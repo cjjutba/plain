@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "title": "Button",
+  "description": "Pill button: default, secondary, outline, ghost, destructive and link, in four sizes plus icon sizes.",
+  "dependencies": [
+    "radix-ui",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens"
+  ],
+  "files": [
+    {
+      "path": "components/ui/button.tsx",
+      "content": "import * as React from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { Slot } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst buttonVariants = cva(\n  \"inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill border border-transparent font-medium whitespace-nowrap transition-[background-color,color,box-shadow,opacity] outline-none select-none focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45 aria-invalid:ring-3 aria-invalid:ring-danger/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-primary text-primary-foreground hover:bg-primary/85\",\n        secondary:\n          \"bg-fill text-ink hover:bg-[color-mix(in_srgb,var(--fill),var(--ink)_6%)] aria-expanded:bg-[color-mix(in_srgb,var(--fill),var(--ink)_6%)]\",\n        outline:\n          \"border-line bg-surface text-ink shadow-card hover:bg-hover aria-expanded:bg-hover\",\n        ghost:\n          \"text-ink-2 hover:bg-hover hover:text-ink aria-expanded:bg-hover aria-expanded:text-ink\",\n        destructive:\n          \"border-line bg-surface text-danger shadow-card hover:border-danger/30 hover:bg-danger/8 focus-visible:ring-danger/20\",\n        link: \"h-auto! rounded-sm px-0! text-brand underline-offset-4 hover:underline\",\n      },\n      size: {\n        xs: \"h-6 gap-1 px-2.5 text-[12px] [&_svg:not([class*='size-'])]:size-3.5\",\n        sm: \"h-7 px-3 text-[13px] [&_svg:not([class*='size-'])]:size-3.5\",\n        default: \"h-control px-3.5 text-[length:var(--fs-ui)] has-[>svg:first-child]:pl-3\",\n        lg: \"h-10 px-5 text-[15px] has-[>svg:first-child]:pl-4\",\n        \"icon-xs\": \"size-6 [&_svg:not([class*='size-'])]:size-3.5\",\n        \"icon-sm\": \"size-7 [&_svg:not([class*='size-'])]:size-3.5\",\n        icon: \"size-control\",\n        \"icon-lg\": \"size-10\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n      size: \"default\",\n    },\n  }\n)\n\nfunction Button({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  asChild = false,\n  ...props\n}: React.ComponentProps<\"button\"> &\n  VariantProps<typeof buttonVariants> & {\n    asChild?: boolean\n  }) {\n  const Comp = asChild ? Slot.Root : \"button\"\n\n  return (\n    <Comp\n      data-slot=\"button\"\n      data-variant={variant}\n      data-size={size}\n      className={cn(buttonVariants({ variant, size, className }))}\n      {...props}\n    />\n  )\n}\n\nexport { Button, buttonVariants }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

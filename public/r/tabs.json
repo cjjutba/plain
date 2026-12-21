@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "title": "Tabs",
+  "description": "Tabs in three looks: pill (default), segmented and line.",
+  "dependencies": [
+    "radix-ui",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens"
+  ],
+  "files": [
+    {
+      "path": "components/ui/tabs.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { Tabs as TabsPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Tabs({\n  className,\n  orientation = \"horizontal\",\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.Root>) {\n  return (\n    <TabsPrimitive.Root\n      data-slot=\"tabs\"\n      orientation={orientation}\n      className={cn(\"group/tabs flex gap-4 data-[orientation=horizontal]:flex-col\", className)}\n      {...props}\n    />\n  )\n}\n\n/*\n * pill: separate pills, the active one in ink. The default, for view\n *       switchers above lists.\n * segmented: one grey track, the active segment raised. For small settings\n *       like Light / Dark.\n * line: text with an underline on the active tab. For page sections.\n */\nconst tabsListVariants = cva(\n  \"group/tabs-list inline-flex w-fit items-center group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:items-stretch\",\n  {\n    variants: {\n      variant: {\n        pill: \"gap-1.5\",\n        segmented: \"gap-0.5 rounded-[12px] bg-fill p-[3px]\",\n        line: \"gap-5 border-b border-line group-data-[orientation=vertical]/tabs:border-b-0\",\n      },\n    },\n    defaultVariants: {\n      variant: \"pill\",\n    },\n  }\n)\n\nfunction TabsList({\n  className,\n  variant = \"pill\",\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>) {\n  return (\n    <TabsPrimitive.List\n      data-slot=\"tabs-list\"\n      data-variant={variant}\n      className={cn(tabsListVariants({ variant }), className)}\n      {...props}\n    />\n  )\n}\n\nfunction TabsTrigger({\n  className,\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {\n  return (\n    <TabsPrimitive.Trigger\n      data-slot=\"tabs-trigger\"\n      className={cn(\n        \"relative inline-flex items-center justify-center gap-1.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        /* pill */\n        \"group-data-[variant=pill]/tabs-list:h-control group-data-[variant=pill]/tabs-list:rounded-pill group-data-[variant=pill]/tabs-list:bg-fill group-data-[variant=pill]/tabs-list:px-3.5 group-data-[variant=pill]/tabs-list:data-[state=active]:bg-ink group-data-[variant=pill]/tabs-list:data-[state=active]:text-page\",\n        /* segmented */\n        \"group-data-[variant=segmented]/tabs-list:h-[calc(var(--control)-6px)] group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:px-3 group-data-[variant=segmented]/tabs-list:data-[state=active]:bg-nav-on group-data-[variant=segmented]/tabs-list:data-[state=active]:text-ink group-data-[variant=segmented]/tabs-list:data-[state=active]:shadow-nav\",\n        /* line */\n        \"group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:h-control group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:data-[state=active]:border-ink group-data-[variant=line]/tabs-list:data-[state=active]:text-ink\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {\n  return (\n    <TabsPrimitive.Content\n      data-slot=\"tabs-content\"\n      className={cn(\"flex-1 outline-none\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

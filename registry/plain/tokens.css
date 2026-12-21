@@ -1,0 +1,191 @@
+/*
+ * Plain tokens.
+ *
+ * Source of truth for every colour, radius and density value in the kit.
+ * Light values live on :root, dark values on .dark. Two switches can sit on
+ * any element: data-brand (the client's accent) and data-density.
+ *
+ * The block at the bottom maps Plain tokens onto shadcn's variable names, so
+ * shadcn and Radix components pick up the theme without edits. Every token
+ * derived from another one is declared on each element that can change its
+ * source, because custom properties inherit computed values.
+ */
+
+:root,
+.light {
+  /* surfaces */
+  --canvas: #f5f5f5; /* sidebar and app background */
+  --page: #ffffff; /* main content */
+  --surface: #ffffff; /* cards, popovers, the composer */
+  --fill: #f2f2f2; /* pills, tabs, chips, tool buttons */
+  --field: #ffffff; /* inputs */
+  --hover: #f0f0f0;
+  --nav-on: #ffffff; /* active sidebar item */
+  --elev-nav: 0 0 0 1px #e4e4e4, 0 1px 2px rgb(0 0 0 / 0.06);
+
+  /* lines */
+  --line: #e8e8e8;
+  --line-soft: #f0f0f0; /* between data rows */
+  --line-strong: #e2e2e2; /* composer edge */
+
+  /* text */
+  --ink: #0a0a0a;
+  --ink-2: #6e6e6e; /* secondary text */
+  --ink-3: #8a8a8a; /* placeholders, meta */
+
+  /* state */
+  --ok: #1f9d55;
+  --warn: #d99a1e;
+  --danger: #e5484d;
+  --switch-off: #dcdcdc;
+
+  /* depth */
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --elev-float: 0 2px 10px rgb(0 0 0 / 0.05);
+  --elev-pop: 0 10px 28px -6px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.04); /* menus, dialogs */
+  --overlay: rgb(0 0 0 / 0.24);
+}
+
+.dark {
+  --canvas: #0d0d0d;
+  --page: #000000;
+  --surface: #141414;
+  --fill: #161616;
+  --field: #0a0a0a;
+  --hover: #1a1a1a;
+  --nav-on: #262626;
+  --elev-nav: none;
+
+  --line: #222222;
+  --line-soft: #141414;
+  --line-strong: #2a2a2a;
+
+  --ink: #ffffff;
+  --ink-2: #9a9a9a;
+  --ink-3: #6b6b6b;
+
+  --ok: #3ccf7d;
+  --warn: #e5ad3a;
+  --danger: #ff6166;
+  --switch-off: #333333;
+
+  --elev-card: none;
+  --elev-float: none;
+  --elev-pop: 0 12px 32px -6px rgb(0 0 0 / 0.7);
+  --overlay: rgb(0 0 0 / 0.6);
+}
+
+/* size, same in both modes. Card, composer and pill radii are fixed values
+   in the @theme block at the bottom. */
+:root {
+  --radius: 10px; /* inputs, menus, nav items (rounded-lg) */
+
+  --control: 32px; /* buttons, inputs, selects */
+  --row: 42px; /* list and table rows */
+  --nav: 34px; /* sidebar items */
+  --fs-ui: 14px;
+}
+
+[data-density="compact"] {
+  --control: 28px;
+  --row: 34px;
+  --nav: 30px;
+  --fs-ui: 13px;
+}
+
+/* brand: one accent per client app, used on focus, links, progress, the
+   selected row and switches. Buttons stay ink. No data-brand means none. */
+[data-brand="blue"] { --brand-l: #2563eb; --brand-d: #5b8cff; --brand-ink-x: #ffffff; }
+[data-brand="green"] { --brand-l: #16a34a; --brand-d: #3ccf7d; --brand-ink-x: #ffffff; }
+[data-brand="coral"] { --brand-l: #f2555a; --brand-d: #ff6b6b; --brand-ink-x: #ffffff; }
+[data-brand="violet"] { --brand-l: #7c5cff; --brand-d: #9b85ff; --brand-ink-x: #ffffff; }
+
+/* derived tokens */
+:root,
+.light,
+.dark,
+[data-brand],
+[data-density] {
+  --brand: var(--brand-l, var(--ink));
+  --brand-ink: var(--brand-ink-x, var(--page));
+
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--page);
+  --secondary: var(--fill);
+  --secondary-foreground: var(--ink);
+  --muted: var(--fill);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--hover);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--brand);
+
+  --chart-1: var(--brand);
+  --chart-2: var(--ink-2);
+  --chart-3: var(--ink-3);
+  --chart-4: var(--ok);
+  --chart-5: var(--warn);
+
+  --sidebar: var(--canvas);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--page);
+  --sidebar-accent: var(--nav-on);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand);
+}
+
+.dark,
+.dark [data-brand],
+.dark [data-density] {
+  --brand: var(--brand-d, var(--ink));
+}
+
+/* Tailwind names for the Plain tokens: bg-fill, text-ink-2, border-line,
+   rounded-pill, shadow-pop, h-control and so on. For the UI font size use
+   text-[length:var(--fs-ui)]: a named text-ui utility would read as a colour
+   to class merging and drop the real text colour. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-fill: var(--fill);
+  --color-field: var(--field);
+  --color-hover: var(--hover);
+  --color-nav-on: var(--nav-on);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-switch-off: var(--switch-off);
+  --color-overlay: var(--overlay);
+
+  --radius-card: 18px;
+  --radius-composer: 26px;
+  --radius-pill: 9999px;
+
+  --shadow-card: var(--elev-card);
+  --shadow-float: var(--elev-float);
+  --shadow-pop: var(--elev-pop);
+  --shadow-nav: var(--elev-nav);
+
+  --spacing-control: var(--control);
+  --spacing-row: var(--row);
+  --spacing-nav: var(--nav);
+}

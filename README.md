@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plain
 
-## Getting Started
+A black and white UI kit for web apps. Tokens and components built on Radix,
+installed with the shadcn CLI, restyled from one CSS file.
 
-First, run the development server:
+Live at https://plain.cjjutba.dev.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What's in it
+
+- **Tokens.** One file, `registry/plain/tokens.css`, holds every colour (light
+  and dark), radius, density size and the accent slot.
+- **13 components.** Button, input, textarea, label, select, checkbox, switch,
+  badge, avatar, tooltip, dropdown menu, dialog and tabs.
+- **Four accents and two densities.** Pick them with `data-brand` and
+  `data-density` on `<html>` or on any container.
+
+Coming next: the app shell (one sidebar in four layouts, expanded or collapsed
+to an icon rail), then list, settings, AI start and overview screens. Those
+will be Plain Pro. Pro has no price or licence yet.
+
+## Use it in a project
+
+The project needs React, Tailwind v4 and shadcn set up. Add the registry to
+`components.json` once:
+
+```json
+"registries": {
+  "@plain": "https://plain.cjjutba.dev/r/{name}.json"
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then add pieces by name. Each one brings what it depends on, the tokens
+included:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx shadcn@latest add @plain/select @plain/dialog
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The tokens land in `styles/plain.css`. Import them after shadcn's CSS:
 
-## Learn More
+```css
+@import "shadcn/tailwind.css";
+@import "../styles/plain.css";
+```
 
-To learn more about Next.js, take a look at the following resources:
+Put `class="dark"` on `<html>` for dark mode. The full guide is at
+https://plain.cjjutba.dev/docs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Work on the kit
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm install
+pnpm dev             # http://localhost:3000
+pnpm lint
+pnpm build           # rebuilds public/r/, then the site
+pnpm registry:build  # only public/r/
+```
 
-## Deploy on Vercel
+The site has six pages:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Route | What it shows |
+| --- | --- |
+| `/` | Home: hero, live preview, component cards, the token file, install |
+| `/components` | Every component card, filterable, with its install command |
+| `/tokens` | Every token in light and dark, both densities, the accents |
+| `/docs` | Install, usage, theming, token utilities, FAQ |
+| `/pricing` | Free and Pro, the roadmap |
+| `/gallery` | Every token and component state, for checking work |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The site starts in dark mode. The mode, accent and density you pick are saved
+in localStorage under `plain-look`, so they hold across pages, reloads and
+restarts. Press D to switch light and dark.
+
+To test an install against your local registry, set
+`NEXT_PUBLIC_SITE_URL=http://localhost:3000` and point the test project's
+`components.json` at `http://localhost:3000/r/{name}.json`.
+
+## Repo layout
+
+```
+registry/plain/tokens.css   the token file (ships as styles/plain.css)
+components/ui/              the components (ship through the registry)
+registry.json               registry items; pnpm registry:build writes public/r/
+app/(site)/                 home, components, tokens, docs, pricing pages
+app/gallery/                the gallery page
+components/site/            parts the site pages share (nav, footer, cards, look)
+components/gallery/         the gallery's sections
+lib/look.ts                 the saved mode, accent and density
+lib/site.ts                 the site URL and registry URL
+DESIGN.md                   the visual rules
+AGENTS.md                   rules for coding agents (CLAUDE.md points here)
+docs/reference/             the preset page where the look was chosen
+```
+
+## Deploy
+
+Vercel builds every push to `main` and serves it at plain.cjjutba.dev. The
+DNS for cjjutba.dev is at Porkbun, with a CNAME for `plain` pointing at
+Vercel.
