@@ -1,0 +1,284 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { BellIcon } from "@/components/icons/bell";
+import { ChevronDownIcon } from "@/components/icons/chevron-down";
+import { CopyIcon } from "@/components/icons/copy";
+import { DownloadIcon } from "@/components/icons/download";
+import { EyeIcon } from "@/components/icons/eye";
+import { FolderIcon } from "@/components/icons/folder";
+import type { IconHandle, IconPlay, IconProps } from "@/components/icons/icon";
+import { InboxIcon } from "@/components/icons/inbox";
+import { LockIcon } from "@/components/icons/lock";
+import { SearchIcon } from "@/components/icons/search";
+import { SettingsIcon } from "@/components/icons/settings";
+import { SparklesIcon } from "@/components/icons/sparkles";
+import { TrashIcon } from "@/components/icons/trash";
+import { InstallCommand } from "@/components/site/install";
+import { Seg } from "@/components/site/look";
+import { Button } from "@/components/ui/button";
+import { CodeBlock } from "@/components/ui/code-block";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Drawer, DrawerBody, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from "@/components/ui/empty-state";
+import { SearchField } from "@/components/ui/search-field";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { ICONS, ICON_CATEGORIES, findIcon, iconExport, searchIcons, type IconItem } from "@/lib/icons";
+import { cn } from "@/lib/utils";
+
+import { DRAWINGS } from "./icon-drawings";
+
+type Variant = NonNullable<IconProps["variant"]>;
+
+/* The icon as a file: what is on the page, without the hooks the motion uses. */
+function svgSource(svg: SVGSVGElement) {
+  const copy = svg.cloneNode(true) as SVGSVGElement;
+  for (const el of [copy, ...copy.querySelectorAll("*")]) {
+    for (const name of ["data-part", "data-slot", "style", "class", "aria-hidden"]) el.removeAttribute(name);
+  }
+  copy.setAttribute("width", "24");
+  copy.setAttribute("height", "24");
+  return new XMLSerializer().serializeToString(copy);
+}
+
+export function IconLibrary() {
+  const [variant, setVariant] = useState<Variant>("outline");
+  const [size, setSize] = useState("24");
+  const [play, setPlay] = useState<IconPlay>("hover");
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<IconItem>(findIcon("bell")!);
+  const [open, setOpen] = useState(false);
+
+  /* /icons#lock opens on the lock. */
+  useEffect(() => {
+    const read = () => {
+      const icon = findIcon(window.location.hash.slice(1));
+      if (icon) setPicked(icon);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  const pick = (icon: IconItem) => {
+    setPicked(icon);
+    window.history.replaceState(window.history.state, "", `#${icon.name}`);
+    if (!window.matchMedia("(min-width: 1024px)").matches) setOpen(true);
+  };
+
+  const found = searchIcons(query);
+  const groups = query.trim()
+    ? [{ id: "found", label: found.length === 1 ? "1 match" : `${found.length} matches`, icons: found }]
+    : ICON_CATEGORIES.map((c) => ({ ...c, icons: ICONS.filter((i) => i.category === c.id) }));
+
+  const detail = <Detail key={picked.name} icon={picked} variant={variant} play={play} />;
+
+  return (
+    <>
+      <div className="mt-8 flex flex-wrap items-center gap-2.5">
+        <SearchField value={query} onValueChange={setQuery} placeholder="Search icons" aria-label="Search icons" className="w-full sm:w-64" />
+        <Seg label="Style" value={variant} onChange={setVariant} options={[{ value: "outline", label: "Outline" }, { value: "solid", label: "Solid" }]} />
+        <Seg label="Size" value={size} onChange={setSize} options={["16", "20", "24", "32"].map((s) => ({ value: s, label: `${s}px` }))} />
+        <Seg
+          label="Play on"
+          value={play}
+          onChange={setPlay}
+          options={[
+            { value: "hover", label: "On hover" },
+            { value: "click", label: "On click" },
+            { value: "none", label: "Still" },
+          ]}
+        />
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {query.trim() && `${found.length} icons found`}
+      </p>
+
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
+        <div className="grid min-w-0 gap-9">
+          {query.trim() && !found.length ? (
+            <EmptyState className="rounded-card border border-line">
+              <EmptyStateIcon>
+                <SearchIcon />
+              </EmptyStateIcon>
+              <EmptyStateTitle>No icon for that yet</EmptyStateTitle>
+              <EmptyStateDescription>Try another word for the same thing.</EmptyStateDescription>
+              <EmptyStateActions>
+                <Button variant="secondary" onClick={() => setQuery("")}>
+                  Show every icon
+                </Button>
+              </EmptyStateActions>
+            </EmptyState>
+          ) : (
+            groups.map((group) => (
+              <section key={group.id} aria-labelledby={`icons-${group.id}`}>
+                <h2 id={`icons-${group.id}`} className="mb-3 text-[14px] font-medium">
+                  {group.label}
+                </h2>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2">
+                  {group.icons.map((icon) => {
+                    const Drawing = DRAWINGS[icon.name];
+                    const on = icon.name === picked.name;
+                    return (
+                      <li key={icon.name}>
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => pick(icon)}
+                          className={cn(
+                            "flex h-26 w-full cursor-pointer flex-col items-center rounded-xl border border-transparent px-1.5 pb-3 text-ink outline-none transition-colors duration-(--motion-fast) hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25",
+                            on && "border-line bg-surface shadow-card hover:bg-surface",
+                          )}
+                        >
+                          <span className="grid flex-1 place-items-center">
+                            <Drawing variant={variant} size={Number(size)} play={play} />
+                          </span>
+                          <span className={cn("w-full truncate text-center text-[12.5px]", on ? "text-ink" : "text-ink-2")}>{icon.title}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+
+        <aside aria-label={`${picked.title} icon`} className="sticky top-24 hidden lg:block">
+          {detail}
+        </aside>
+      </div>
+
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerContent>
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>{picked.title}</DrawerTitle>
+            <DrawerDescription>How to add the {picked.title} icon.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>{detail}</DrawerBody>
+        </DrawerContent>
+      </Drawer>
+
+      <h2 className="mt-16 text-[20px] font-semibold tracking-[-0.015em]">
+        In an app <span className="font-normal text-ink-2">at 16px, where the selected item turns solid.</span>
+      </h2>
+      <InUse play={play} />
+    </>
+  );
+}
+
+/* The panel is narrow, so long commands wrap instead of running off the side. */
+const WRAP = "[&_pre]:w-full! [&_pre]:whitespace-pre-wrap! [&_pre]:wrap-anywhere";
+
+/* One icon up close, with the command, the import and the SVG. */
+function Detail({ icon, variant, play }: { icon: IconItem; variant: Variant; play: IconPlay }) {
+  const Drawing = DRAWINGS[icon.name];
+  const Name = iconExport(icon.name);
+  const handle = useRef<IconHandle>(null);
+  const stage = useRef<HTMLButtonElement>(null);
+  const [svg, setSvg] = useState("");
+
+  /* Read the drawing off the page once it is there, so the copy is ready before the click. */
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const drawn = stage.current?.querySelector("svg");
+      if (drawn) setSvg(svgSource(drawn));
+    });
+    return () => clearTimeout(timer);
+  }, [variant]);
+
+  const props = `${variant === "solid" ? ' variant="solid"' : ""}${play === "hover" ? "" : ` play="${play}"`}`;
+
+  return (
+    <div className="grid min-w-0 gap-4">
+      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+        <button
+          ref={stage}
+          type="button"
+          aria-label={`Play ${icon.title}`}
+          onClick={() => handle.current?.play()}
+          className="grid h-44 w-full cursor-pointer place-items-center bg-page text-ink outline-none focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset"
+        >
+          <Drawing ref={handle} variant={variant} size={88} play={play === "none" ? "none" : "hover"} />
+        </button>
+        <div className="flex items-center gap-4 border-t border-line px-4 py-3">
+          <span className="mr-auto min-w-0">
+            <span className="block truncate text-[14.5px] font-medium">{icon.title}</span>
+            <span className="block truncate font-mono text-[12px] text-ink-3">{Name}</span>
+          </span>
+          <span aria-hidden className="flex items-center gap-3 text-ink-2">
+            <Drawing size={16} play="none" />
+            <Drawing size={16} play="none" variant="solid" />
+            <Drawing size={24} play="none" />
+            <Drawing size={24} play="none" variant="solid" />
+          </span>
+        </div>
+      </div>
+      <InstallCommand className={WRAP} items={`@plain/icon-${icon.name}`} />
+      <CodeBlock className={WRAP} name="React" code={`import { ${Name} } from "@/components/icons/${icon.name}"\n\n<${Name}${props} />`} />
+      <CopyButton
+        value={svg}
+        variant="secondary"
+        size="default"
+        className="w-full text-ink"
+      >
+        Copy SVG
+      </CopyButton>
+    </div>
+  );
+}
+
+const NAV = [
+  { title: "Inbox", Drawing: InboxIcon },
+  { title: "Search", Drawing: SearchIcon },
+  { title: "Projects", Drawing: FolderIcon },
+  { title: "Notifications", Drawing: BellIcon },
+  { title: "Settings", Drawing: SettingsIcon },
+];
+
+function InUse({ play }: { play: IconPlay }) {
+  const [active, setActive] = useState("Inbox");
+  return (
+    <div className="mt-5 grid gap-3 md:grid-cols-[264px_minmax(0,1fr)]">
+      <div className="rounded-card border border-line bg-canvas p-2.5">
+        <SidebarMenu>
+          {NAV.map(({ title, Drawing }) => (
+            <SidebarMenuItem key={title}>
+              <SidebarMenuButton active={active === title} onClick={() => setActive(title)}>
+                <Drawing play={play} variant={active === title ? "solid" : "outline"} />
+                <span>{title}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </div>
+      <div className="flex flex-wrap content-center items-center justify-center gap-2.5 rounded-card border border-line bg-page px-6 py-10">
+        <Button>
+          <SparklesIcon play={play} /> Summarise
+        </Button>
+        <Button variant="secondary">
+          <DownloadIcon play={play} /> Export
+        </Button>
+        <Button variant="outline">
+          Sort <ChevronDownIcon play={play} />
+        </Button>
+        <Button variant="destructive">
+          <TrashIcon play={play} /> Delete
+        </Button>
+        <Button variant="ghost">
+          <CopyIcon play={play} /> Copy link
+        </Button>
+        <Button variant="secondary" size="icon" aria-label="Notifications">
+          <BellIcon play={play} />
+        </Button>
+        <Button variant="secondary" size="icon" aria-label="Preview">
+          <EyeIcon play={play} />
+        </Button>
+        <Button variant="secondary" size="icon" aria-label="Lock">
+          <LockIcon play={play} />
+        </Button>
+      </div>
+    </div>
+  );
+}

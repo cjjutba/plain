@@ -1,11 +1,13 @@
 "use client";
 
-import { MoonIcon, RowsIcon, SwatchBookIcon } from "lucide-react";
 
+import { MoonIcon } from "@/components/icons/moon";
+import { RowsIcon } from "@/components/icons/rows";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 import { Code } from "./frame";
-import { AccentDots, DensitySeg, ModeSeg, useLook } from "./look";
+import { DensitySeg, ModeSeg, useLook } from "./look";
 
 export const MODE_TOKENS = {
   light: {
@@ -32,13 +34,6 @@ export const MODE_TOKENS = {
       ["--ink-2", "#9a9a9a"],
     ],
   },
-} as const;
-
-export const BRAND_TOKENS = {
-  blue: ["#2563eb", "#5b8cff"],
-  green: ["#16a34a", "#3ccf7d"],
-  coral: ["#f2555a", "#ff6b6b"],
-  violet: ["#7c5cff", "#9b85ff"],
 } as const;
 
 export const DENSITY_TOKENS = {
@@ -72,17 +67,19 @@ function Block({ selector, children }: { selector: string; children: React.React
   );
 }
 
-function LiveFile() {
-  const { mode, brand, density } = useLook();
+function LiveFile({ controls }: { controls?: React.ReactNode }) {
+  const { mode, density } = useLook();
   const m = MODE_TOKENS[mode];
   const d = DENSITY_TOKENS[density];
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card lg:sticky lg:top-24">
-      <div className="flex h-11 items-center justify-between border-b border-line px-4">
+    <div className={cn("overflow-hidden rounded-card border border-line bg-surface shadow-card", !controls && "lg:sticky lg:top-24")}>
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
         <span className="font-mono text-[12px] text-ink-3">styles/plain.css</span>
-        <Badge variant="brand" dot="current">
-          Live
-        </Badge>
+        {controls ?? (
+          <Badge variant="brand" dot="current">
+            Live
+          </Badge>
+        )}
       </div>
       <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.8]">
         <Block selector={m.selector}>
@@ -90,15 +87,6 @@ function LiveFile() {
             <Line key={n} name={n} value={v} />
           ))}
         </Block>
-        <span className="block h-[1.8em]" />
-        {brand === "none" ? (
-          <span className="block text-ink-3">{"/* no data-brand: the accent is --ink */"}</span>
-        ) : (
-          <Block selector={`[data-brand="${brand}"]`}>
-            <Line name="--brand-l" value={BRAND_TOKENS[brand][0]} />
-            <Line name="--brand-d" value={BRAND_TOKENS[brand][1]} />
-          </Block>
-        )}
         <span className="block h-[1.8em]" />
         <Block selector={d.selector}>
           {d.vals.map(([n, v]) => (
@@ -122,16 +110,6 @@ const FACTS = [
     control: <ModeSeg />,
   },
   {
-    icon: <SwatchBookIcon />,
-    title: "One accent per app",
-    text: (
-      <>
-        <Code>data-brand</Code> sets focus rings, links, switches, checkboxes and the selected row. Buttons stay ink.
-      </>
-    ),
-    control: <AccentDots />,
-  },
-  {
     icon: <RowsIcon />,
     title: "Two densities",
     text: (
@@ -143,8 +121,23 @@ const FACTS = [
   },
 ];
 
-/** Three switches on the left, the token file on the right changing with them. */
-export function TokenPlayground() {
+/**
+ * Two switches on the left, the token file on the right changing with them.
+ * `compact` is the docs version: the file alone, with the switches in its header.
+ */
+export function TokenPlayground({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <LiveFile
+        controls={
+          <div className="flex flex-wrap items-center gap-2">
+            <ModeSeg />
+            <DensitySeg />
+          </div>
+        }
+      />
+    );
+  }
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[1fr_460px] lg:gap-14">
       <div className="grid gap-3">

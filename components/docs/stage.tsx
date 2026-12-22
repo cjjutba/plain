@@ -1,0 +1,291 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
+import { BracesIcon } from "@/components/icons/braces";
+import { ClipboardIcon } from "@/components/icons/clipboard";
+import { FileTextIcon } from "@/components/icons/file-text";
+import { MessageTextIcon } from "@/components/icons/message-text";
+import { MonitorIcon } from "@/components/icons/monitor";
+import { MoreIcon } from "@/components/icons/more";
+import { SmartphoneIcon } from "@/components/icons/smartphone";
+import { TabletIcon } from "@/components/icons/tablet";
+import { TerminalIcon } from "@/components/icons/terminal";
+import { ChatGPTIcon, ClaudeIcon, CursorIcon, GeminiIcon, McpIcon, V0Icon } from "@/components/site/brand-icons";
+import { ModePair } from "@/components/site/look";
+import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/components/ui/toast";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+import { BlockFrame } from "./block-frame";
+import { Demo } from "./demos";
+import { McpSetup } from "./mcp-setup";
+
+/** What the toolbar copies and opens. Built on the server in the component page. */
+export type StageAgent = {
+  title: string;
+  /** The code on the Code tab: a component's example, or the whole file of a block or a screen. */
+  usage: string;
+  /** The shadcn command for this component. */
+  install: string;
+  /** The prompt for the clipboard, with the example in it. */
+  prompt: string;
+  /** The same prompt without the example, short enough for a URL. */
+  link: string;
+  /** Path to the page as markdown. */
+  markdown: string;
+  /** Path to the registry item. */
+  registry: string;
+};
+
+/*
+ * Where each "open in" button goes. The prompt rides in the URL where the
+ * product reads one, and it is always on the clipboard too, because not every
+ * product fills its box from a link. Gemini has no such link at all.
+ */
+const PROVIDERS = [
+  { id: "claude", label: "Claude", icon: ClaudeIcon, href: (q: string) => `https://claude.ai/new?q=${q}` },
+  { id: "chatgpt", label: "ChatGPT", icon: ChatGPTIcon, href: (q: string) => `https://chatgpt.com/?q=${q}` },
+  { id: "cursor", label: "Cursor", icon: CursorIcon, href: (q: string) => `https://cursor.com/link/prompt?text=${q}` },
+  { id: "gemini", label: "Gemini", icon: GeminiIcon, href: () => "https://gemini.google.com/app" },
+  { id: "v0", label: "v0", icon: V0Icon, href: (q: string) => `https://v0.app/chat?q=${q}` },
+] as const;
+
+/* The widths a block or a screen can be shown at. */
+const DEVICES = [
+  { id: "desktop", label: "Desktop", icon: MonitorIcon, width: 1280 },
+  { id: "tablet", label: "Tablet", icon: TabletIcon, width: 768 },
+  { id: "phone", label: "Phone", icon: SmartphoneIcon, width: 390 },
+] as const;
+
+async function copy(text: string | Promise<string>, done: string) {
+  try {
+    if (typeof text === "string") await navigator.clipboard.writeText(text);
+    else {
+      /* A promise inside the item keeps the write tied to the click, which Safari requires. */
+      const blob = text.then((t) => new Blob([t], { type: "text/plain" }));
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+    }
+    toast.success(done);
+  } catch {
+    toast.error("Could not reach the clipboard");
+  }
+}
+
+/*
+ * The live preview on a component page, with its example code on a second
+ * tab. The bar above it hands the component to an AI tool: open it in a chat
+ * or an editor with a prompt, connect the MCP server, or copy the code, the
+ * install command, the prompt or the whole page as markdown.
+ *
+ * A block or a screen passes `frame`. Its preview is then a window of its own, at the
+ * width of a desktop, a tablet or a phone.
+ *
+ * The mode switch changes the whole site, because menus and dialogs open
+ * outside this box and have to match it.
+ */
+export function Stage({
+  name,
+  code,
+  agent,
+  frame,
+}: {
+  name: string;
+  code: React.ReactNode;
+  agent: StageAgent;
+  /** Set for a block or a screen: which of the two it is, and the height of its window in pixels. */
+  frame?: { height: number; kind: "block" | "screen" };
+}) {
+  const [mcp, setMcp] = useState(false);
+  const [tab, setTab] = useState("preview");
+  const [device, setDevice] = useState<string>("");
+  const query = encodeURIComponent(agent.link);
+
+  /* The link opens the tool. The click also puts the full prompt on the clipboard. */
+  const hand = (label: string) => () => {
+    navigator.clipboard.writeText(agent.prompt).then(
+      () => toast.success("Prompt copied", { description: `Paste it if ${label} opens with an empty box.` }),
+      () => {},
+    );
+  };
+
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="gap-0 overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <div className="flex h-[52px] items-center gap-2 border-b border-line px-3">
+        <TabsList variant="segmented">
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+          <TabsTrigger value="code">Code</TabsTrigger>
+        </TabsList>
+
+        {frame && tab === "preview" && (
+          <ToggleGroup
+            type="single"
+            aria-label="Preview width"
+            value={device || "desktop"}
+            onValueChange={(v) => v && setDevice(v)}
+            className="hidden lg:inline-flex"
+          >
+            {DEVICES.map((d) => (
+              <ToggleGroupItem key={d.id} value={d.id} aria-label={d.label} title={d.label} className="px-2">
+                <d.icon />
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        )}
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <div role="group" aria-label="Open in an AI tool" className="hidden items-center gap-0.5 md:flex">
+            {PROVIDERS.map((p) => (
+              <Tooltip key={p.id}>
+                <TooltipTrigger asChild>
+                  <Button asChild variant="ghost" size="icon-sm" className="text-ink [&_svg]:size-[15px]">
+                    <a href={p.href(query)} target="_blank" rel="noopener noreferrer" aria-label={`Copy a prompt and open ${p.label}`} onClick={hand(p.label)}>
+                      <p.icon />
+                    </a>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Open in {p.label}</TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+
+          <span aria-hidden className="mx-0.5 hidden h-4 w-px bg-line md:block" />
+
+          <Button variant="ghost" size="sm" className="hidden px-2.5 md:inline-flex" onClick={() => setMcp(true)}>
+            <McpIcon />
+            MCP
+          </Button>
+          <CopyButton value={agent.usage} label={frame ? `Copy the ${frame.kind}` : "Copy the example code"} size="sm" className="hidden px-2.5 md:inline-flex">
+            Copy
+          </CopyButton>
+
+          <DropdownMenu>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon-sm" aria-label="More ways to copy and open">
+                    <MoreIcon />
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>More</TooltipContent>
+            </Tooltip>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuGroup className="md:hidden">
+                <DropdownMenuLabel>Open in</DropdownMenuLabel>
+                {PROVIDERS.map((p) => (
+                  <DropdownMenuItem key={p.id} asChild>
+                    <a href={p.href(query)} target="_blank" rel="noopener noreferrer" onClick={hand(p.label)}>
+                      <p.icon />
+                      {p.label}
+                    </a>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setMcp(true)}>
+                  <McpIcon />
+                  Connect the MCP server
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </DropdownMenuGroup>
+              <DropdownMenuLabel>Copy</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => copy(agent.usage, "Code copied")}>
+                <ClipboardIcon />
+                {frame ? (frame.kind === "block" ? "Block code" : "Screen code") : "Example code"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => copy(agent.install, "Command copied")}>
+                <TerminalIcon />
+                Install command
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => copy(agent.prompt, "Prompt copied")}>
+                <MessageTextIcon />
+                Prompt for an agent
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() =>
+                  copy(
+                    fetch(agent.markdown).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))),
+                    "Page copied as markdown",
+                  )
+                }
+              >
+                <FileTextIcon />
+                Page as markdown
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {frame && (
+                <DropdownMenuItem asChild>
+                  <a href={`/view/${name}`} target="_blank" rel="noopener noreferrer">
+                    <MonitorIcon />
+                    Open the preview alone
+                    <ArrowUpRightIcon className="ml-auto text-ink-3" />
+                  </a>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem asChild>
+                <a href={agent.markdown} target="_blank" rel="noopener noreferrer">
+                  <FileTextIcon />
+                  View as markdown
+                  <ArrowUpRightIcon className="ml-auto text-ink-3" />
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href={agent.registry} target="_blank" rel="noopener noreferrer">
+                  <BracesIcon />
+                  Registry JSON
+                  <ArrowUpRightIcon className="ml-auto text-ink-3" />
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <ModePair className="ml-0.5 rounded-[12px] [&_button]:rounded-[9px]" />
+        </div>
+      </div>
+
+      {frame ? (
+        <TabsContent value="preview" className="bg-page">
+          <BlockFrame name={name} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
+        </TabsContent>
+      ) : (
+        <TabsContent value="preview" className="grid min-h-[380px] place-items-center bg-page p-6 sm:p-10">
+          <Demo name={name} />
+        </TabsContent>
+      )}
+      <TabsContent
+        value="code"
+        className="[&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:shadow-none [&_[data-slot=code-block-code]]:max-h-[480px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+      >
+        {code}
+      </TabsContent>
+
+      <Dialog open={mcp} onOpenChange={setMcp}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Connect the MCP server</DialogTitle>
+            <DialogDescription>
+              One URL gives your coding agent {agent.title} and the rest of the kit: search, props, source and the install command. No key.{" "}
+              <Link href="/docs/mcp">Read the docs</Link>
+            </DialogDescription>
+          </DialogHeader>
+          <McpSetup />
+        </DialogContent>
+      </Dialog>
+    </Tabs>
+  );
+}

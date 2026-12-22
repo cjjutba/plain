@@ -1,11 +1,16 @@
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon, CircleDashedIcon } from "lucide-react";
 
+import { ArrowRightIcon } from "@/components/icons/arrow-right";
+import { CheckIcon } from "@/components/icons/check";
+import { CircleDashedIcon } from "@/components/icons/circle-dashed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BLOCK_COUNT } from "@/lib/blocks";
+import { COUNT } from "@/lib/catalog";
+import { SCREEN_COUNT } from "@/lib/screens";
 
-const FREE = ["Tokens for light and dark", "13 components on Radix", "Four accents and two densities", "Install with the shadcn CLI", "Every future fix to these 13"];
-const PRO = ["App shell in four layouts, sidebar expanded or collapsed", "List, settings, AI start and overview screens", "Blocks to build your own screens from", "Same tokens, so it drops into a free install"];
+const FREE = ["Tokens for light and dark", `${COUNT} components, each with its code and props`, `${BLOCK_COUNT} blocks, the app shell included`, `${SCREEN_COUNT} screens, each one a whole page`, "Two densities, for reading and for tables", "An MCP server for your coding agent", "Install with the shadcn CLI", "Every future fix and new component"];
+const PRO = ["Complete starter apps, ready to run", "Routing, sign in and a database already connected", "Built from the free components, blocks and screens"];
 
 export function PricingCards() {
   return (
@@ -29,7 +34,7 @@ export function PricingCards() {
         </ul>
         <div className="mt-8 flex flex-wrap gap-2 pt-1">
           <Button asChild size="lg">
-            <Link href="/docs">
+            <Link href="/docs/installation">
               Get started
               <ArrowRightIcon />
             </Link>
@@ -45,7 +50,7 @@ export function PricingCards() {
           <Badge>In the works</Badge>
         </div>
         <p className="mt-6 text-[48px] leading-none font-semibold tracking-[-0.03em] text-ink-3">Later</p>
-        <p className="mt-2 text-ink-2">Screens and blocks on top of the free kit.</p>
+        <p className="mt-2 text-ink-2">Complete starter apps on top of the free kit.</p>
         <ul className="mt-7 grid gap-3 border-t border-line pt-6">
           {PRO.map((f) => (
             <li key={f} className="flex items-center gap-2.5 text-[14.5px] text-ink-2">
@@ -54,7 +59,7 @@ export function PricingCards() {
             </li>
           ))}
         </ul>
-        <p className="mt-auto pt-8 text-[13px] text-ink-3">No price yet. It ships after the app shell.</p>
+        <p className="mt-auto pt-8 text-[13px] text-ink-3">No price or date yet.</p>
       </div>
     </div>
   );

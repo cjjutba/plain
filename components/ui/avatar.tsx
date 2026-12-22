@@ -32,7 +32,11 @@ function AvatarImage({
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
-      className={cn("aspect-square size-full rounded-full object-cover", className)}
+      className={cn(
+        /* Radix mounts the image once it has loaded, so it fades in over the fallback. */
+        "aspect-square size-full rounded-full object-cover animate-in fade-in-0 duration-(--motion-slow) ease-plain",
+        className
+      )}
       {...props}
     />
   )

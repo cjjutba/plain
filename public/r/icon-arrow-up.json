@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-up",
+  "title": "Arrow up icon",
+  "description": "It leans the way it points and comes back.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-up.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It leans the way it points and comes back. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, -1.5px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ArrowUpIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M8 13.25V2.75M3.75 7 8 2.75 12.25 7\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M8 13.25V2.75M3.75 7 8 2.75 12.25 7\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ArrowUpIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

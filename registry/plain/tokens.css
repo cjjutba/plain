@@ -2,8 +2,8 @@
  * Plain tokens.
  *
  * Source of truth for every colour, radius and density value in the kit.
- * Light values live on :root, dark values on .dark. Two switches can sit on
- * any element: data-brand (the client's accent) and data-density.
+ * Light values live on :root, dark values on .dark. data-density can sit on
+ * any element.
  *
  * The block at the bottom maps Plain tokens onto shadcn's variable names, so
  * shadcn and Radix components pick up the theme without edits. Every token
@@ -39,6 +39,12 @@
   --danger: #e5484d;
   --switch-off: #dcdcdc;
 
+  /* accent: the one colour that is yours. It marks focus, links, progress,
+     the selected row and switches, and never fills a button. It is ink until
+     you give it a value here and a brighter one under .dark. */
+  --brand: var(--ink);
+  --brand-ink: var(--page); /* text on the accent */
+
   /* depth */
   --elev-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --elev-float: 0 2px 10px rgb(0 0 0 / 0.05);
@@ -69,6 +75,9 @@
   --danger: #ff6166;
   --switch-off: #333333;
 
+  --brand: var(--ink);
+  --brand-ink: var(--page);
+
   --elev-card: none;
   --elev-float: none;
   --elev-pop: 0 12px 32px -6px rgb(0 0 0 / 0.7);
@@ -86,6 +95,31 @@
   --fs-ui: 14px;
 }
 
+/* motion, same in both modes. Plain moves fast and lands soft: most things
+   take 120 to 260ms on ease-out. The spring overshoots by about 4% and is
+   only for things you push or flick, like a switch thumb or a pressed
+   button. Overlays never use it. Closing is faster than opening. */
+:root {
+  --motion-fast: 120ms; /* press, hover, close */
+  --motion-base: 180ms; /* menus, switches, tabs */
+  --motion-slow: 260ms; /* dialogs, sheets */
+  --motion-out: cubic-bezier(0.22, 1, 0.36, 1); /* quick start, soft landing */
+  --motion-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-spring: linear(0, 0.084, 0.267, 0.475, 0.665, 0.815, 0.923, 0.991, 1.029, 1.044, 1.045, 1.039, 1.03, 1.021, 1.013, 1.006, 1.002, 1, 0.998, 0.998, 1);
+  --motion-press: 0.97; /* scale of a pressed button */
+  --motion-press-sm: 0.88; /* scale of a pressed checkbox or radio */
+}
+
+/* Less motion: nothing scales or overshoots, and things fade instead of
+   travel where they can. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-spring: var(--motion-out);
+    --motion-press: 1;
+    --motion-press-sm: 1;
+  }
+}
+
 [data-density="compact"] {
   --control: 28px;
   --row: 34px;
@@ -93,22 +127,13 @@
   --fs-ui: 13px;
 }
 
-/* brand: one accent per client app, used on focus, links, progress, the
-   selected row and switches. Buttons stay ink. No data-brand means none. */
-[data-brand="blue"] { --brand-l: #2563eb; --brand-d: #5b8cff; --brand-ink-x: #ffffff; }
-[data-brand="green"] { --brand-l: #16a34a; --brand-d: #3ccf7d; --brand-ink-x: #ffffff; }
-[data-brand="coral"] { --brand-l: #f2555a; --brand-d: #ff6b6b; --brand-ink-x: #ffffff; }
-[data-brand="violet"] { --brand-l: #7c5cff; --brand-d: #9b85ff; --brand-ink-x: #ffffff; }
-
-/* derived tokens */
-:root,
-.light,
-.dark,
-[data-brand],
-[data-density] {
-  --brand: var(--brand-l, var(--ink));
-  --brand-ink: var(--brand-ink-x, var(--page));
-
+/* derived tokens. `shadcn init` writes its own values for these names under
+   :root and .dark in your global CSS, below the import. Each selector is
+   doubled so Plain's values win there without you deleting anything. */
+:root:root,
+.light.light,
+.dark.dark,
+[data-density][data-density] {
   --background: var(--page);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -142,12 +167,6 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--brand);
-}
-
-.dark,
-.dark [data-brand],
-.dark [data-density] {
-  --brand: var(--brand-d, var(--ink));
 }
 
 /* Tailwind names for the Plain tokens: bg-fill, text-ink-2, border-line,
@@ -184,6 +203,9 @@
   --shadow-float: var(--elev-float);
   --shadow-pop: var(--elev-pop);
   --shadow-nav: var(--elev-nav);
+
+  --ease-plain: var(--motion-out);
+  --ease-spring: var(--motion-spring);
 
   --spacing-control: var(--control);
   --spacing-row: var(--row);

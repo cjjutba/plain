@@ -4,33 +4,39 @@ import { Cta } from "@/components/site/cta";
 import { Faq, type QA } from "@/components/site/faq";
 import { Heading, PageHeader, Section } from "@/components/site/frame";
 import { PricingCards } from "@/components/site/pricing";
+import { BLOCK_COUNT } from "@/lib/blocks";
+import { COUNT } from "@/lib/catalog";
+import { SCREEN_COUNT } from "@/lib/screens";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Plain is free. Plain Pro, with full screens and blocks, comes after the app shell.",
+  description: "Plain is free. The components, the blocks and the screens cost nothing. Plain Pro, with complete starter apps, comes later.",
 };
 
 const ROADMAP: { status: "done" | "next" | "later"; title: string; text: string }[] = [
-  { status: "done", title: "Tokens", text: "Colour, size, radius, accent and density in one file." },
-  { status: "done", title: "13 components", text: "Button, input, textarea, label, select, checkbox, switch, badge, avatar, tooltip, dropdown menu, dialog, tabs." },
-  { status: "next", title: "App shell", text: "One sidebar and page in four layouts: Flat, Inset, Floating and Island, expanded or collapsed to an icon rail." },
-  { status: "later", title: "Screens", text: "List, settings, AI start and overview, built from the shell and the components." },
-  { status: "later", title: "Blocks", text: "The parts of those screens, split out so you can build your own." },
+  { status: "done", title: "Tokens", text: "Colour, size, radius and density in one file." },
+  { status: "done", title: `${COUNT} components`, text: "Actions, forms, overlays, navigation, and data and layout. Each has a page with its code and props." },
+  { status: "done", title: "MCP server", text: "Coding agents look up, install and use every component, from one URL." },
+  { status: "done", title: "App shell", text: "One sidebar and page in four layouts: Flat, Inset, Floating and Island, expanded or collapsed to an icon rail." },
+  { status: "done", title: `${BLOCK_COUNT} blocks`, text: "Parts of an app, free like the components: sign in, settings, billing, analytics, a chat with an agent and more." },
+  { status: "done", title: `${SCREEN_COUNT} screens`, text: "Whole pages built from the blocks, and free too: an overview, an inbox, issues, a board, a calendar, projects, settings, plans, a chat with an agent, sign in, onboarding and more." },
+  { status: "next", title: "More screens", text: "The pages an app needs after those. Free as well." },
+  { status: "later", title: "Pro", text: "Complete starter apps as a paid add-on, with routing, sign in and a database set up. No price or date yet." },
 ];
 
 const LABEL = { done: "Shipped", next: "Next", later: "Later" } as const;
 
 const FAQ: QA[] = [
-  { q: "Is the free kit really free?", a: "Yes. Everything on the components and tokens pages installs with the shadcn CLI at no cost." },
-  { q: "When does Pro come out?", a: "After the app shell ships. The roadmap above shows the order." },
-  { q: "Will Pro change the free components?", a: "No. Pro screens are built from the same 13 components and the same token file, so they drop into a free install." },
+  { q: "Is the free kit really free?", a: "Yes. Every component, block and screen, and the token file, install with the shadcn CLI at no cost." },
+  { q: "When does Pro come out?", a: "There is no date yet. The roadmap above shows the order." },
+  { q: "Will Pro change the free components?", a: "No. The starter apps are built from the same components, blocks and screens, on the same token file." },
 ];
 
 export default function PricingPage() {
   return (
     <>
-      <PageHeader label="Pricing" title="Free to start." text="The kit on this site costs nothing. Full screens and blocks come later as Plain Pro." />
-      <Section>
+      <PageHeader label="Pricing" title="Free to start." text="The kit on this site costs nothing. Complete starter apps come later as Plain Pro." />
+      <Section first className="pt-0 sm:pt-0">
         <PricingCards />
       </Section>
       <Section id="roadmap">
@@ -52,7 +58,7 @@ export default function PricingPage() {
           ))}
         </ol>
       </Section>
-      <Section id="faq" className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <Section id="faq" inner="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
         <Heading title="Questions." detail="About price and what comes next." className="lg:sticky lg:top-24 lg:self-start" />
         <Faq items={FAQ} />
       </Section>

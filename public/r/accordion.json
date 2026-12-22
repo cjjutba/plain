@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "title": "Accordion",
+  "description": "Stacked questions that open one at a time or all at once. The plus turns into a cross.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens",
+    "@plain/icon-plus"
+  ],
+  "files": [
+    {
+      "path": "components/ui/accordion.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Accordion as AccordionPrimitive } from \"radix-ui\"\n\nimport { PlusIcon } from \"@/components/icons/plus\"\nimport { cn } from \"@/lib/utils\"\n\nfunction Accordion({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {\n  return (\n    <AccordionPrimitive.Root\n      data-slot=\"accordion\"\n      className={cn(\"border-t border-line text-[length:var(--fs-ui)]\", className)}\n      {...props}\n    />\n  )\n}\n\nfunction AccordionItem({\n  className,\n  ...props\n}: React.ComponentProps<typeof AccordionPrimitive.Item>) {\n  return (\n    <AccordionPrimitive.Item\n      data-slot=\"accordion-item\"\n      className={cn(\"border-b border-line\", className)}\n      {...props}\n    />\n  )\n}\n\n/** The plus turns into a cross when the item is open. */\nfunction AccordionTrigger({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {\n  return (\n    <AccordionPrimitive.Header className=\"flex\">\n      <AccordionPrimitive.Trigger\n        data-slot=\"accordion-trigger\"\n        className={cn(\n          \"group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-left font-medium text-ink outline-none focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45\",\n          className\n        )}\n        {...props}\n      >\n        {children}\n        <span\n          aria-hidden\n          className=\"grid size-6 shrink-0 place-items-center rounded-pill bg-fill text-ink-2 transition-transform duration-(--motion-base) ease-spring group-data-[state=open]/accordion-trigger:rotate-45 motion-reduce:transition-none\"\n        >\n          <PlusIcon play=\"none\" className=\"size-3.5\" />\n        </span>\n      </AccordionPrimitive.Trigger>\n    </AccordionPrimitive.Header>\n  )\n}\n\nfunction AccordionContent({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof AccordionPrimitive.Content>) {\n  return (\n    <AccordionPrimitive.Content\n      data-slot=\"accordion-content\"\n      className=\"overflow-hidden ease-plain data-[state=open]:animate-accordion-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-accordion-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none\"\n      {...props}\n    >\n      <div className={cn(\"pb-5 leading-relaxed text-ink-2\", className)}>{children}</div>\n    </AccordionPrimitive.Content>\n  )\n}\n\nexport { Accordion, AccordionContent, AccordionItem, AccordionTrigger }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

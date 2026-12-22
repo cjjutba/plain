@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-terminal",
+  "title": "Terminal icon",
+  "description": "The prompt moves and the line is typed.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/terminal.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The prompt moves and the line is typed. */\nconst motion: IconMotion = {\n  prompt: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  line: {\n    easing: EASE_OUT,\n    frames: [\n      { strokeDasharray: \"0 6\" },\n      { strokeDasharray: \"6 6\" },\n    ],\n  },\n}\n\nfunction TerminalIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"prompt\" d=\"M3 4.5 6.5 8 3 11.5\" strokeWidth={2.25} />\n          <path data-part=\"line\" d=\"M8.75 11.75H13\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"prompt\" d=\"M3 4.5 6.5 8 3 11.5\" />\n          <path data-part=\"line\" d=\"M8.5 11.75H13\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { TerminalIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

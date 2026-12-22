@@ -2,13 +2,17 @@
 
 import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
 
+import { CheckIcon } from "@/components/icons/check"
+import { ChevronRightIcon } from "@/components/icons/chevron-right"
 import { cn } from "@/lib/utils"
 
-/* Shared by DropdownMenu and Select so every popup list looks the same. */
+/* Shared by DropdownMenu, Select, ContextMenu and Menubar so every popup list
+   looks and moves the same. It grows from its trigger (each Content sets the
+   origin from Radix) and closes faster than it opens. transition-none keeps
+   the duration on the animation only, or the origin itself would animate. */
 const menuPanelClasses =
-  "z-50 overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-pop duration-100 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98]"
+  "z-50 overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-pop transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!"
 
 const menuItemClasses =
   "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink outline-hidden select-none focus:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4"
@@ -93,7 +97,7 @@ function DropdownMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon className="text-ink!" />
+          <CheckIcon play="mount" className="text-ink!" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -120,7 +124,7 @@ function DropdownMenuRadioItem({
     >
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon className="text-ink!" />
+          <CheckIcon play="mount" className="text-ink!" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { MoonIcon, SunIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { MoonIcon } from "@/components/icons/moon";
+import { SunIcon } from "@/components/icons/sun";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { BRANDS, DEFAULT_LOOK, getLook, setLook, subscribeLook, type Brand, type Density, type Mode } from "@/lib/look";
+import { DEFAULT_LOOK, getLook, setLook, subscribeLook, type Density, type Mode } from "@/lib/look";
 import { cn } from "@/lib/utils";
 
 /*
@@ -19,7 +19,6 @@ export function useLook() {
   return {
     ...look,
     setMode: (mode: Mode) => setLook({ mode }),
-    setBrand: (brand: Brand) => setLook({ brand }),
     setDensity: (density: Density) => setLook({ density }),
   };
 }
@@ -32,7 +31,7 @@ export function Seg<T extends string>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: string; dot?: string }[];
+  options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
   return (
@@ -48,7 +47,6 @@ export function Seg<T extends string>({
             value === o.value && "bg-nav-on text-ink shadow-nav",
           )}
         >
-          {o.dot && <span className="size-2.5 rounded-full" style={{ background: o.dot }} />}
           {o.label}
         </button>
       ))}
@@ -56,18 +54,37 @@ export function Seg<T extends string>({
   );
 }
 
-export function ModeToggle() {
+const MODE_OPTIONS = [
+  { value: "light", label: "Light mode", icon: <SunIcon /> },
+  { value: "dark", label: "Dark mode", icon: <MoonIcon /> },
+] as const;
+
+/** Sun and moon side by side. The mode you are in is the raised one. */
+export function ModePair({ className }: { className?: string }) {
   const { mode, setMode } = useLook();
-  const next = mode === "dark" ? "light" : "dark";
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Switch to ${next} mode`} onClick={() => setMode(next)}>
-          {mode === "dark" ? <SunIcon /> : <MoonIcon />}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent shortcut="D">{mode === "dark" ? "Light mode" : "Dark mode"}</TooltipContent>
-    </Tooltip>
+    <div role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-pill bg-fill p-[3px]", className)}>
+      {MODE_OPTIONS.map((o) => (
+        <Tooltip key={o.value}>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={mode === o.value}
+              aria-label={o.label}
+              onClick={() => setMode(o.value)}
+              className={cn(
+                "grid size-[26px] place-items-center rounded-pill text-ink-3 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-[15px]",
+                mode === o.value && "bg-nav-on text-ink shadow-nav",
+              )}
+            >
+              {o.icon}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent shortcut="D">{o.label}</TooltipContent>
+        </Tooltip>
+      ))}
+    </div>
   );
 }
 
@@ -85,38 +102,6 @@ export function DensitySeg() {
       onChange={setDensity}
       options={[{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }]}
     />
-  );
-}
-
-/** Accent picker as colour dots. "None" is the ink dot. */
-export function AccentDots({ className }: { className?: string }) {
-  const { brand, setBrand } = useLook();
-  return (
-    <div role="radiogroup" aria-label="Accent" className={cn("inline-flex w-fit items-center gap-0.5 rounded-[12px] bg-fill p-[3px]", className)}>
-      {BRANDS.map((b) => {
-        const on = brand === b.value;
-        return (
-          <Tooltip key={b.value}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={on}
-                aria-label={b.label === "None" ? "No accent" : b.label}
-                onClick={() => setBrand(b.value)}
-                className={cn(
-                  "grid size-7 place-items-center rounded-[9px] outline-none focus-visible:ring-2 focus-visible:ring-brand",
-                  on && "bg-nav-on shadow-nav",
-                )}
-              >
-                <span className={cn("size-3 rounded-full transition-transform", on && "scale-110")} style={{ background: b.dot }} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>{b.label === "None" ? "No accent" : b.label}</TooltipContent>
-          </Tooltip>
-        );
-      })}
-    </div>
   );
 }
 

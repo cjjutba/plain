@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-rows",
+  "title": "Rows icon",
+  "description": "The dividers move apart.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/rows.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The dividers move apart. */\nconst motion: IconMotion = {\n  top: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, -0.8px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  bottom: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, 0.8px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction RowsIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"top\" d=\"M4 1.5h8a2.5 2.5 0 0 1 2.5 2.5v0.75a0.5 0.5 0 0 1 -0.5 0.5h-12a0.5 0.5 0 0 1 -0.5 -0.5v-0.75a2.5 2.5 0 0 1 2.5 -2.5Z\" {...SOLID} />\n          <path data-part=\"middle\" d=\"M2 6.25h12a0.5 0.5 0 0 1 0.5 0.5v2.5a0.5 0.5 0 0 1 -0.5 0.5h-12a0.5 0.5 0 0 1 -0.5 -0.5v-2.5a0.5 0.5 0 0 1 0.5 -0.5Z\" {...SOLID} />\n          <path data-part=\"bottom\" d=\"M2 10.75h12a0.5 0.5 0 0 1 0.5 0.5v0.75a2.5 2.5 0 0 1 -2.5 2.5h-8a2.5 2.5 0 0 1 -2.5 -2.5v-0.75a0.5 0.5 0 0 1 0.5 -0.5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"frame\" d=\"M4.5 2.75h7a2.25 2.25 0 0 1 2.25 2.25v6a2.25 2.25 0 0 1 -2.25 2.25h-7a2.25 2.25 0 0 1 -2.25 -2.25v-6a2.25 2.25 0 0 1 2.25 -2.25Z\" />\n          <path data-part=\"top\" d=\"M2.25 6.25h11.5\" />\n          <path data-part=\"bottom\" d=\"M2.25 9.75h11.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { RowsIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

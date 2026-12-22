@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-menu",
+  "title": "Menu icon",
+  "description": "The lines meet and part.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/menu.tsx",
+      "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The lines meet and part. */\nconst motion: IconMotion = {\n  top: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, 1.4px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  bottom: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, -1.4px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction MenuIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"top\" d=\"M2.5 5h11\" strokeWidth={2.25} />\n          <path data-part=\"bottom\" d=\"M2.5 11h11\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"top\" d=\"M2.5 5h11\" />\n          <path data-part=\"bottom\" d=\"M2.5 11h11\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { MenuIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

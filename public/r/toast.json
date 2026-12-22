@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "title": "Toast",
+  "description": "Stacked notices in the corner. Call toast() from anywhere.",
+  "dependencies": [
+    "sonner"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens",
+    "@plain/icon-circle-alert",
+    "@plain/icon-circle-check",
+    "@plain/icon-info",
+    "@plain/icon-loader",
+    "@plain/icon-triangle-alert"
+  ],
+  "files": [
+    {
+      "path": "components/ui/toast.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Toaster as Sonner, toast, type ToasterProps } from \"sonner\"\n\nimport { CircleAlertIcon } from \"@/components/icons/circle-alert\"\nimport { CircleCheckIcon } from \"@/components/icons/circle-check\"\nimport { InfoIcon } from \"@/components/icons/info\"\nimport { LoaderIcon } from \"@/components/icons/loader\"\nimport { TriangleAlertIcon } from \"@/components/icons/triangle-alert\"\n\n/*\n * Render <Toaster /> once, near the root. Call toast() from anywhere.\n * Every toast is a surface card. Only the icon takes the state colour.\n */\nfunction Toaster({ style, toastOptions, ...props }: ToasterProps) {\n  return (\n    <Sonner\n      data-slot=\"toaster\"\n      position=\"bottom-right\"\n      gap={10}\n      icons={{\n        success: <CircleCheckIcon className=\"size-4 text-ok\" />,\n        info: <InfoIcon className=\"size-4 text-ink-2\" />,\n        warning: <TriangleAlertIcon className=\"size-4 text-warn\" />,\n        error: <CircleAlertIcon className=\"size-4 text-danger\" />,\n        loading: <LoaderIcon play=\"none\" className=\"size-4 animate-spin text-ink-2\" />,\n      }}\n      style={\n        {\n          \"--normal-bg\": \"var(--surface)\",\n          \"--normal-text\": \"var(--ink)\",\n          \"--normal-border\": \"var(--line)\",\n          \"--border-radius\": \"14px\",\n          fontFamily: \"inherit\",\n          ...style,\n        } as React.CSSProperties\n      }\n      toastOptions={{\n        ...toastOptions,\n        classNames: {\n          toast: \"shadow-pop! text-[length:var(--fs-ui)]!\",\n          description: \"text-ink-2!\",\n          actionButton: \"rounded-pill! bg-ink! px-3! font-medium! text-page!\",\n          cancelButton: \"rounded-pill! bg-fill! px-3! font-medium! text-ink!\",\n          ...toastOptions?.classNames,\n        },\n      }}\n      {...props}\n    />\n  )\n}\n\nexport { Toaster, toast }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

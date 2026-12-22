@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-rotate-ccw",
+  "title": "Rotate icon",
+  "description": "One full turn, back to where it began.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/rotate-ccw.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* One full turn, back to where it began. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(-360deg)\" },\n    ],\n  },\n}\n\nfunction RotateCcwIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M2.95 5.75A5.6 5.6 0 1 1 2.4 8.6M2.75 2.5v3.25H6\" strokeWidth={2.1} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M2.95 5.75A5.6 5.6 0 1 1 2.4 8.6M2.75 2.5v3.25H6\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { RotateCcwIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

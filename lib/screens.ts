@@ -1,0 +1,720 @@
+/*
+ * Every screen, in one place, the way lib/blocks.ts holds the blocks. The
+ * sidebar, the screens grid, the search, the screen pages, the markdown and
+ * the MCP server all read from here, in this order.
+ *
+ * The file that ships is components/screens/<name>.tsx. Its live demo is in
+ * components/docs/screen-demos.tsx, and /view/<name> shows it on its own.
+ */
+import type { Prop } from "@/lib/catalog";
+
+export type Screen = {
+  /** Registry name, file name and URL slug. It ends in -screen, so it never clashes with a block. */
+  name: string;
+  title: string;
+  description: string;
+  usage: string;
+  /** What it does and what is left to you. */
+  notes: string[];
+  props: Prop[];
+  /** Height of the preview, in pixels. */
+  height: number;
+};
+
+const NAVIGATE: Prop = ["onNavigate", "(href: string) => void", "", "Called on a link click, in place of the browser's own navigation."];
+const SEARCH: Prop = ["onSearch", "() => void", "", "Shows the Search item in the sidebar and runs when it is pressed."];
+const ONE_SHELL = "The sidebar comes from App shell. Change its items once, at the top of components/blocks/app-shell.tsx, and every screen follows.";
+
+export const SCREENS: Screen[] = [
+  {
+    name: "overview-screen",
+    title: "Overview",
+    description: "The first page of a workspace: the numbers, what is assigned to you, the setup checklist and what happened lately.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { OverviewScreen, type Task } from "@/components/screens/overview-screen"
+import type { Activity } from "@/components/blocks/activity-feed"
+import type { Day } from "@/components/blocks/analytics"
+
+export function OverviewPage({ tasks, days, activity }: { tasks: Task[]; days: Day[]; activity: Activity[] }) {
+  const router = useRouter()
+
+  return (
+    <OverviewScreen
+      tasks={tasks}
+      analytics={{ days }}
+      activity={{ items: activity }}
+      checklist={null}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "analytics, activity, notifications and checklist each take the props of that block, so their pages list what you can pass.",
+      "Pass checklist={null} once a workspace is set up. Save its onDismiss too, or the card comes back.",
+      "The breakdowns under the chart are off here. Pass analytics={{ breakdowns }} to show them.",
+      "Below 1280px the cards move under the chart, above the activity.",
+      "The app needs a TooltipProvider at the root.",
+    ],
+    props: [
+      ["tasks", "Task[]", "sample data", "What is assigned to the reader: id, title, href and an optional due, already worded."],
+      ["analytics", "ComponentProps<typeof Analytics>", "", "Props for the Analytics block."],
+      ["activity", "ComponentProps<typeof ActivityFeed>", "", "Props for the Activity feed block."],
+      ["notifications", "ComponentProps<typeof NotificationPanel>", "", "Props for the bell in the bar."],
+      ["checklist", "ComponentProps<typeof SetupChecklist> | null", "", "Props for the Setup checklist block, or null to leave it out."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 860,
+  },
+  {
+    name: "issues-screen",
+    title: "Issue list",
+    description: "A list with search, filters and bulk actions, and the open issue beside it with its fields and comments.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { IssuesScreen, type Comment } from "@/components/screens/issues-screen"
+import type { Issue } from "@/components/blocks/filter-table"
+
+export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments: Comment[]; me: string }) {
+  const router = useRouter()
+
+  return (
+    <IssuesScreen
+      defaultIssues={issues}
+      defaultComments={comments}
+      me={me}
+      onChange={(next) => console.log("save", next)}
+      onComment={(issue, text) => console.log("comment", issue, text)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "To list something else, change the Issue type, STATUS and COLUMNS in the Table with filters block. The panel takes its fields from detail, in this file.",
+      "Previous and next follow the list the way it was sorted and filtered when the issue was opened.",
+      "Below 1024px the open issue is a sheet over the list. The button at the top of it opens /issues/<id>, which Issue page is for.",
+      "A new issue gets the next free number so the demo works. Use the id your server returns.",
+      "Bulk actions show an Undo in a toast, so the app needs a Toaster at the root. It needs a TooltipProvider too.",
+    ],
+    props: [
+      ["defaultIssues", "Issue[]", "sample data", "id, title, status, assignee, updated and an optional text."],
+      ["defaultComments", "Comment[]", "sample data", "id, issue (the id it belongs to), who, text and time, already worded."],
+      ["defaultOpenId", "string | null", "null", "The issue that is open at the start, for example from the URL."],
+      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
+      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list after a new issue, an edit, a delete or an undo."],
+      ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 800,
+  },
+  {
+    name: "settings-screen",
+    title: "Settings",
+    description: "Four settings pages in one: general, members, billing and API keys, with the danger zone at the end of the first.",
+    usage: `"use client"
+
+import { usePathname, useRouter } from "next/navigation"
+
+import { SettingsScreen } from "@/components/screens/settings-screen"
+
+/* Render it from app/settings/[[...page]]/page.tsx, so each page has a URL. */
+export function SettingsPage() {
+  const router = useRouter()
+
+  return (
+    <SettingsScreen
+      current={usePathname()}
+      onNavigate={(href) => router.push(href)}
+      onSave={async (id, value) => {
+        const response = await fetch("/api/settings", { method: "PATCH", body: JSON.stringify({ [id]: value }) })
+        if (!response.ok) throw new Error("Not saved")
+      }}
+      apiKeys={{
+        onCreate: async (name) => {
+          const response = await fetch("/api/keys", { method: "POST", body: JSON.stringify({ name }) })
+          if (!response.ok) throw new Error("Not created")
+          return response.json()
+        },
+      }}
+      danger={{ onConfirm: (id) => console.log("do", id) }}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "Each page has its own href, so people can link to it and the back button works. Pass the path as current.",
+      "The pages are in PAGES at the top of the file. To add one, add a line there and a case in the list under it.",
+      "members, billing, apiKeys and danger each take the props of that block, so their pages list what you can pass.",
+      "Every setting saves on its own. If onSave throws, the row goes back and a toast says so. The app needs a Toaster and a TooltipProvider at the root.",
+    ],
+    props: [
+      ["current", "string", '"/settings"', "The href of the open page."],
+      ["groups", "ComponentProps<typeof SettingsGroup>[]", "sample data", "The cards on the general page. Each one is a Settings group."],
+      ["onSave", "(id: string, value: string | boolean) => Promise<void> | void", "", "Called with one setting's new value. Throw if it was not saved."],
+      ["apiKeys", "ComponentProps<typeof ApiKeys>", "", "Props for the API keys block. onCreate is required."],
+      ["danger", "ComponentProps<typeof DangerZone>", "", "Props for the Danger zone block. onConfirm is required."],
+      ["members", "ComponentProps<typeof TeamMembers>", "", "Props for the Team members block."],
+      ["billing", "ComponentProps<typeof Billing>", "", "Props for the Billing and usage block."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 860,
+  },
+  {
+    name: "ask-screen",
+    title: "AI start",
+    description: "Where a chat with an assistant starts: a box to write in, a few prompts and the chats from before.",
+    usage: `"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+
+import { AskScreen, type RecentChat } from "@/components/screens/ask-screen"
+
+export function AskPage({ recent }: { recent: RecentChat[] }) {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+
+  return (
+    <AskScreen
+      recent={recent}
+      busy={busy}
+      onSend={async ({ text }) => {
+        setBusy(true)
+        const response = await fetch("/api/chats", { method: "POST", body: JSON.stringify({ text }) })
+        const { id } = await response.json()
+        router.push(\`/ask/\${id}\`)
+      }}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "Sending makes a chat on your server and goes to its page. AI chat is the screen for that page.",
+      "Say in the description what the assistant can read and what it asks about first. People trust the box more when they know.",
+      "A prompt fills the box and does not send, so people can change it.",
+      "The recent chats hide when the list is empty.",
+    ],
+    props: [
+      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
+      ["title", "ReactNode", '"Ask about your workspace"', "The heading above the box."],
+      ["description", "ReactNode", "sample text", "What the assistant can see and do."],
+      ["prompts", "string[]", "sample data", "Shown while the box is empty."],
+      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
+      ["recent", "RecentChat[]", "sample data", "Newest first: id, title, href and time, already worded."],
+      ["busy", "boolean", "false", "The chat is being made."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 760,
+  },
+  {
+    name: "chat-screen",
+    title: "AI chat",
+    description: "One chat with an agent: its steps, its answers, and a card where it stops and asks before it does something.",
+    usage: `"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+
+import { ChatScreen, type Turn } from "@/components/screens/chat-screen"
+
+export function ChatPage({ title, initial }: { title: string; initial: Turn[] }) {
+  const router = useRouter()
+  const [turns, setTurns] = useState(initial)
+  const [busy, setBusy] = useState(false)
+
+  return (
+    <ChatScreen
+      title={title}
+      turns={turns}
+      busy={busy}
+      onSend={async ({ text }) => {
+        setTurns((all) => [...all, { id: crypto.randomUUID(), role: "user", text }])
+        setBusy(true)
+        const response = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ text }) })
+        const reply: Turn = await response.json()
+        setTurns((all) => [...all, reply])
+        setBusy(false)
+      }}
+      onDecide={async (turn, decision) => {
+        await fetch("/api/approvals", { method: "POST", body: JSON.stringify({ turn, decision }) })
+      }}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "You keep the turns. Add one when someone sends, and replace the last one with a longer text as the reply streams in.",
+      "A turn is plain data: text, and optionally steps, seconds and approval. You can store it as JSON.",
+      "Save the answer to an approval as its decision, so the card is still answered after a reload.",
+      "The card is only the question. Check on your server that the action was allowed before you run it.",
+      "Replies are plain text until you pass renderText with your markdown renderer.",
+    ],
+    props: [
+      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
+      ["title", "ReactNode", "sample text", "The name of the chat, in the bar."],
+      ["turns", "Turn[]", "sample data", "Oldest first: id, role, text, and optionally steps, seconds and approval."],
+      ["busy", "boolean", "false", "A reply is on its way."],
+      ["onStop", "() => void", "", "Called by the stop button."],
+      ["onRetry", "() => void", "", "Ask for the last reply again. Without it the button is hidden."],
+      ["onDecide", "(turn: string, decision: Decision, always: boolean) => Promise<void> | void", "", "Called with the answer on a card. If it throws, the card stays open."],
+      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
+      ["renderText", "(text: string) => ReactNode", "", "Turns a reply into markup."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 800,
+  },
+  {
+    name: "sign-in-screen",
+    title: "Sign in",
+    description: "The whole way in: a provider or an email and password, then the code from an email.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { SignInScreen } from "@/components/screens/sign-in-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function SignInPage() {
+  const router = useRouter()
+
+  return (
+    <SignInScreen
+      appName="Acme"
+      onSignIn={(details) => post("/api/sign-in", details, "That email and password don't match.")}
+      onVerify={(code, email) => post("/api/verify", { code, email }, "That code is wrong or too old.")}
+      onResend={(email) => post("/api/send-code", { email }, "The code could not be sent. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "Your server checks the password and the code, and starts the session. Do not start it before the code is right.",
+      "Leave onVerify out to sign in without a code. Leave onProvider out to hide the Google and GitHub buttons.",
+      "A provider goes straight to onDone, because it has its own second step.",
+      "Use another email goes back to the form with the email still in it.",
+      "The links in the bar and at the bottom go to pages you make: help, terms, privacy, sign up and forgotten password.",
+    ],
+    props: [
+      ["onSignIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onVerify", "(code: string, email: string) => Promise<string | void>", "", "Check the code. Without it there is no code step."],
+      ["onResend", "(email: string) => Promise<string | void>", "", "Send another code."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with google or github. Without it the buttons are hidden."],
+      ["onDone", "() => void", "", "Signed in. Go to the app."],
+      ["appName", "string", '"Acme"', "The name in the bar and in the title."],
+      ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
+      ["homeHref, helpHref, termsHref, privacyHref, forgotHref, signUpHref", "string", "a path of that name", "Where the links go."],
+    ],
+    height: 800,
+  },
+  {
+    name: "inbox-screen",
+    title: "Inbox",
+    description: "What needs an answer: mentions, assignments and replies in a list, with the conversation beside it.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { InboxScreen, type InboxItem } from "@/components/screens/inbox-screen"
+
+export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
+  const router = useRouter()
+
+  return (
+    <InboxScreen
+      defaultItems={items}
+      me={me}
+      onChange={(next) => console.log("save", next)}
+      onReply={async (item, text) => {
+        const response = await fetch(\`/api/inbox/\${item}/replies\`, { method: "POST", body: JSON.stringify({ text }) })
+        if (!response.ok) throw new Error("Not sent")
+      }}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "Opening an item marks it as read. In Unread, the open one stays in the list until you leave it.",
+      "Archive opens the next item and shows an Undo in a toast. The Archived view brings items back too.",
+      "Below 1024px the item takes the place of the list, with a way back. The focus moves along with it.",
+      "The number in the sidebar follows the list on this screen. On your other pages, pass the same count to App shell as counts.",
+      "The app needs a Toaster and a TooltipProvider at the root.",
+    ],
+    props: [
+      ["defaultItems", "InboxItem[]", "sample data", "Newest first: id, who, did, what, href and time, and optionally text, thread, read and archived."],
+      ["defaultOpenId", "string | null", "null", "The item that is open at the start, for example from the URL."],
+      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
+      ["onChange", "(items: InboxItem[]) => void", "", "Called with the whole list after an item is read, marked as unread, archived or brought back."],
+      ["onReply", "(item: string, text: string) => Promise<void> | void", "", "Save a reply. If it throws, the text stays in the box."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 800,
+  },
+  {
+    name: "issue-detail-screen",
+    title: "Issue page",
+    description: "One issue on a page of its own: the text, the tasks in it, the conversation and the fields.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { IssueDetailScreen, type SubTask } from "@/components/screens/issue-detail-screen"
+import type { CommentEntry } from "@/components/blocks/comments"
+import type { Detail } from "@/components/blocks/detail-panel"
+
+async function save(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+}
+
+export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks: SubTask[]; history: CommentEntry[]; me: string }) {
+  const router = useRouter()
+  const url = \`/api/issues/\${issue.id}\`
+
+  return (
+    <IssueDetailScreen
+      key={issue.id}
+      issue={issue}
+      defaultTasks={tasks}
+      defaultHistory={history}
+      me={me}
+      onField={(field, value) => save(url, "PATCH", { [field]: value })}
+      onEdit={(next) => save(url, "PATCH", next)}
+      onTasks={(next) => save(url, "PATCH", { tasks: next })}
+      onComment={(text) => save(\`\${url}/comments\`, "POST", { text })}
+      onDelete={async () => {
+        await save(url, "DELETE")
+        router.push("/issues")
+      }}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "The issue has the same shape as in the Detail panel, so the list and the page can share it. The button in that panel opens this page.",
+      "A field with options is a select. Without options it is plain text.",
+      "A changed field adds a line to the activity. Write the same line on your server, so it is there after a reload.",
+      "Below 1024px the fields sit between the text and the tasks.",
+      "Leave onDelete out for people who may not delete. The app needs a Toaster and a TooltipProvider at the root.",
+    ],
+    props: [
+      ["issue", "Detail", "sample data", "id, title, text and fields, the same shape as in Detail panel."],
+      ["defaultTasks", "SubTask[]", "sample data", "id, title and an optional done."],
+      ["defaultHistory", "CommentEntry[]", "sample data", "Comments and changes, oldest first, the same shape as in Comments."],
+      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
+      ["listHref", "string", '"/issues"', "The list it came from."],
+      ["onField", "(field: string, value: string) => Promise<void> | void", "", "Save one field. If it throws, the field goes back."],
+      ["onEdit", "(next: { title: string; text: string }) => Promise<void> | void", "", "Save the title and the text. If it throws, the form stays open."],
+      ["onTasks", "(tasks: SubTask[]) => void", "", "Called with every task after one is ticked or added."],
+      ["onComment", "(text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
+      ["onDelete", "() => Promise<void> | void", "", "Delete it and leave the page. Without it the action is hidden."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 860,
+  },
+  {
+    name: "board-screen",
+    title: "Board",
+    description: "The issues as a board, one column for each status, with the open one beside it.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { BoardScreen, type BoardComment } from "@/components/screens/board-screen"
+import type { Issue } from "@/components/blocks/filter-table"
+
+export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments: BoardComment[]; me: string }) {
+  const router = useRouter()
+
+  return (
+    <BoardScreen
+      defaultIssues={issues}
+      defaultComments={comments}
+      me={me}
+      onChange={(next) => console.log("save", next)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "It takes the same issues as the Issue list, so both pages can show one list from your database. Their order is the order on the board.",
+      "The columns come from STATUS in components/blocks/filter-table.tsx. A new status there is a new column here.",
+      "The limit for each column is in LIMITS, at the top of the file.",
+      "Moving a card while a filter is on leaves the hidden cards where they are.",
+      "Below 1024px the open issue is a sheet over the board.",
+      "A new issue gets the next free number so the demo works. Use the id your server returns.",
+      "The app needs a Toaster and a TooltipProvider at the root.",
+    ],
+    props: [
+      ["defaultIssues", "Issue[]", "sample data", "The same shape the Filter table block uses, top to bottom."],
+      ["defaultComments", "BoardComment[]", "sample data", "id, issue, who, text and time, oldest first."],
+      ["defaultOpenId", "string | null", "null", "The issue to start with, for example from the URL."],
+      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in. New issues are theirs."],
+      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list after a move, an edit or a new issue."],
+      ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 800,
+  },
+  {
+    name: "projects-screen",
+    title: "Projects",
+    description: "Every project as cards or as a table, with its progress, its people and its date.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { ProjectsScreen, type Project, type ProjectView } from "@/components/screens/projects-screen"
+
+export function ProjectsPage({ projects, view, me }: { projects: Project[]; view: ProjectView; me: string }) {
+  const router = useRouter()
+
+  return (
+    <ProjectsScreen
+      defaultProjects={projects}
+      defaultView={view}
+      me={me}
+      onChange={(next) => console.log("save", next)}
+      onViewChange={(next) => {
+        document.cookie = \`projects-view=\${next}; path=/; max-age=31536000\`
+      }}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "To open the same view next time, save it in onViewChange. In a cookie, the server can read it before the first paint.",
+      "Archiving and changing the status show an Undo in a toast. Archived projects leave this page, so list them somewhere else if people need them.",
+      "A new project gets an id made from its name so the demo works. Use the id your server returns.",
+      "The list is filtered in the browser. Filter on the server if you have hundreds.",
+      "The app needs a Toaster and a TooltipProvider at the root.",
+    ],
+    props: [
+      ["defaultProjects", "Project[]", "sample data", "id, name, status, lead, people, done, total and href, and optionally text, due and archived."],
+      ["defaultView", '"grid" | "list"', '"grid"', "Cards or a table."],
+      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in. They lead a new project unless someone else is picked."],
+      ["onChange", "(projects: Project[]) => void", "", "Called with the whole list after a new project, a change of status, an archive or an undo."],
+      ["onViewChange", "(view: ProjectView) => void", "", "Called when someone switches between cards and the table."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 800,
+  },
+  {
+    name: "calendar-screen",
+    title: "Calendar",
+    description: "The team's meetings, due dates and days off by month, by week or as a list, with a form to add one.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { CalendarScreen, type TeamEvent } from "@/components/screens/calendar-screen"
+
+export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today: string; me: string }) {
+  const router = useRouter()
+
+  return (
+    <CalendarScreen
+      defaultEvents={events}
+      defaultDate={today}
+      me={me}
+      onChange={(next) => console.log("save", next)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "Click an empty day or hour to add an event there. The form opens with those times filled in.",
+      "Times have no time zone. Turn your stored times into the reader's zone before you pass them.",
+      "Deleting shows an Undo in a toast.",
+      "An event with an href gets a button that opens that page, for example the issue that is due.",
+      "Below 1024px the open event is a sheet over the calendar.",
+      "A new event gets a random id so the demo works. Use the id your server returns.",
+      "The app needs a Toaster and a TooltipProvider at the root.",
+    ],
+    props: [
+      ["defaultEvents", "TeamEvent[]", "sample data", "id, title, start and end, and optionally kind, where, text, who and href."],
+      ["kinds", "EventKind[]", "sample data", "What an event can be, with its colour. The first one is the default in the form."],
+      ["defaultDate", "string", '"2026-12-22"', "The day to start on, an ISO date. Pass today."],
+      ["defaultView", '"month" | "week" | "list"', '"month"', "The view to start with."],
+      ["defaultOpenId", "string | null", "null", "The event to start with, for example from the URL."],
+      ["weekStart", "0 | 1", "1", "0 for Sunday, 1 for Monday."],
+      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in. New events have them on it."],
+      ["onChange", "(events: TeamEvent[]) => void", "", "Called with the whole list after an event is added, changed, moved, deleted or brought back."],
+      ["onViewChange", "(view: CalendarView) => void", "", "Called when someone switches the view."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 840,
+  },
+  {
+    name: "onboarding-screen",
+    title: "Onboarding",
+    description: "From a new account to a workspace that is ready: create it and invite people, say what it is for, bring in what you have.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { OnboardingScreen } from "@/components/screens/onboarding-screen"
+
+async function post(url: string, body: BodyInit, problem: string) {
+  const response = await fetch(url, { method: "POST", body })
+  if (!response.ok) return problem
+}
+
+export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspace: boolean }) {
+  const router = useRouter()
+
+  return (
+    <OnboardingScreen
+      appName="Acme"
+      email={email}
+      defaultStep={hasWorkspace ? 1 : 0}
+      onCheck={async (slug) => (await fetch(\`/api/workspaces/free?slug=\${slug}\`)).json()}
+      onCreate={(workspace) => post("/api/workspaces", JSON.stringify(workspace), "The workspace was not made. Try again.")}
+      onUse={(use) => post("/api/workspaces/use", JSON.stringify({ use }), "It was not saved. Try again.")}
+      onImport={(file) => post("/api/import", file, "We could not read that file. Is it a CSV?")}
+      onDone={() => router.push("/overview")}
+      onSignOut={() => router.push("/sign-out")}
+    />
+  )
+}`,
+    notes: [
+      "Only the first step is needed. The other two can be skipped, and both skips go on without an error.",
+      "Once the workspace is made there is no way back to that step, so nobody makes two. Pass defaultStep={1} to someone who left halfway.",
+      "The answers in the second step are in USES at the top of the file. Use the answer to set up a first project, because the text says you do.",
+      "The file is only handed to you. Read it on your server, and return a message people can act on when it does not fit.",
+      "Setup checklist is the block for what comes after this, on the first page of the app.",
+    ],
+    props: [
+      ["onCreate", "(workspace: NewWorkspace) => Promise<string | void>", "", "Called with name, slug and invites. Return nothing when it worked, or the message to show."],
+      ["onCheck", "(slug: string) => Promise<boolean>", "", "Return true if the address is free. Leave it out to skip the check."],
+      ["onUse", "(use: string) => Promise<string | void>", "", "Called with the id of the answer. Not called when the step is skipped."],
+      ["onImport", "(file: File) => Promise<string | void>", "", "Called with the file. Return nothing when it worked, or the message to show."],
+      ["onDone", "() => void", "", "All set, or skipped. Go to the app."],
+      ["defaultStep", "number", "0", "0, 1 or 2."],
+      ["uses", "Use[]", "sample data", "The answers in the second step: id, title, text and icon."],
+      ["email", "string", '"jo@acme.dev"', "The account they signed up with, in the bar."],
+      ["onSignOut", "() => void", "", "Without it the button is hidden."],
+      ["appName", "string", '"Acme"', "The name in the bar."],
+      ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
+    ],
+    height: 800,
+  },
+  {
+    name: "plans-screen",
+    title: "Choose a plan",
+    description: "The plans on a page of their own, with a table of what each one has and the questions people ask before they pay.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import type { PlanOption } from "@/components/blocks/plan-picker"
+import { PlansScreen, type CompareRow } from "@/components/screens/plans-screen"
+
+export function PlansPage({ plans, compare, seats, renews }: { plans: PlanOption[]; compare: CompareRow[]; seats: number; renews: string }) {
+  const router = useRouter()
+
+  return (
+    <PlansScreen
+      picker={{
+        plans,
+        seats,
+        renews,
+        defaultCurrent: { id: "team", per: "month" },
+        onChange: async (plan, per) => {
+          const response = await fetch("/api/billing/plan", { method: "POST", body: JSON.stringify({ plan, per }) })
+          if (!response.ok) return "The card was declined. Update it and try again."
+        },
+      }}
+      compare={compare}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "Open it from onChangePlan in the Billing and usage block.",
+      "picker takes the props of the Plan picker block, so its page lists what you can pass.",
+      "The columns of the table are your plans. Each row has a value for every plan id: true, false, or a short text.",
+      "The questions are sample text and make promises about billing. Write your own before you ship.",
+      "The app needs a Toaster at the root.",
+    ],
+    props: [
+      ["picker", "ComponentProps<typeof PlanPicker>", "", "Props for the Plan picker block."],
+      ["compare", "CompareRow[]", "sample data", "The table: label, and values by plan id. Pass [] to leave it out."],
+      ["questions", "{ q: string; a: ReactNode }[]", "sample data", "The questions at the end. Pass [] to leave them out."],
+      ["title", "ReactNode", '"Choose a plan"', "The heading."],
+      ["description", "ReactNode", "sample text", "One line under it."],
+      ["back", "{ label: string; href: string }", "Billing", "The page it was opened from."],
+      NAVIGATE,
+    ],
+    height: 860,
+  },
+  {
+    name: "status-screen",
+    title: "Not found and errors",
+    description: "One page for when there is no page: a wrong link, something that broke, or a page this account can't open.",
+    usage: `"use client"
+
+/* This is app/error.tsx. In app/not-found.tsx, render <StatusScreen /> on its own. */
+import { StatusScreen } from "@/components/screens/status-screen"
+
+export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  return <StatusScreen kind="error" reference={error.digest} onRetry={retry} homeHref="/" homeLabel="Go home" />
+}`,
+    notes: [
+      "In Next.js, use it in app/not-found.tsx, app/error.tsx and, for no-access, in the page itself or in app/forbidden.tsx.",
+      "Say no-access only for a page people may know about. If its name is a secret, show not-found.",
+      "The reference is what people send you, so make it something you can find in your logs. In Next.js that is error.digest.",
+      "Send a request for access to an owner from onAsk. The screen then says you did.",
+      "Each action shows up only when you pass it. The way home is always there.",
+    ],
+    props: [
+      ["kind", '"not-found" | "error" | "no-access"', '"not-found"', "What went wrong. It picks the icon, the text and the actions."],
+      ["title", "ReactNode", "", "In place of the title for that kind."],
+      ["text", "ReactNode", "", "In place of the text for that kind."],
+      ["onBack", "() => void", "", "Go back one page, for not-found."],
+      ["onRetry", "() => Promise<void> | void", "", "Load the page again, for error. If it throws, a line says it still does not load."],
+      ["reference", "string", "", "The id of the error in your logs, with a copy button."],
+      ["onAsk", "() => Promise<void> | void", "", "Ask an owner for access, for no-access."],
+      ["email", "string", "", "The account that is signed in, for no-access."],
+      ["onSwitch", "() => void", "", "Sign in with another account, for no-access."],
+      ["homeHref, homeLabel", "string", '"/overview", "Go to the overview"', "Where the way home goes, and what it says."],
+      ["helpHref", "string", '"/help"', "The link in the bar."],
+      ["appName", "string", '"Acme"', "The name in the bar."],
+      ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
+      NAVIGATE,
+    ],
+    height: 760,
+  },
+];
+
+export const SCREEN_COUNT = SCREENS.length;
+
+export function findScreen(name: string) {
+  return SCREENS.find((s) => s.name === name);
+}

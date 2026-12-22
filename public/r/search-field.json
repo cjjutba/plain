@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search-field",
+  "title": "Search field",
+  "description": "A search input with the icon in front, a clear button once there is text, and an optional key hint.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens",
+    "@plain/input",
+    "@plain/icon-search",
+    "@plain/icon-x"
+  ],
+  "files": [
+    {
+      "path": "components/ui/search-field.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { SearchIcon } from \"@/components/icons/search\"\nimport { XIcon } from \"@/components/icons/x\"\nimport { cn } from \"@/lib/utils\"\nimport { bareInputClasses, fieldWrapClasses } from \"@/components/ui/input\"\n\n/*\n * A search input: the icon in front, a clear button once there is text,\n * and an optional key hint while it is empty. Escape clears it too.\n */\nfunction SearchField({\n  className,\n  value,\n  defaultValue = \"\",\n  onChange,\n  onKeyDown,\n  onValueChange,\n  shortcut,\n  placeholder = \"Search\",\n  ...props\n}: Omit<React.ComponentProps<\"input\">, \"value\" | \"defaultValue\" | \"type\"> & {\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  /** Keys shown at the end while the field is empty, for example \"⌘K\". */\n  shortcut?: string\n}) {\n  const ref = React.useRef<HTMLInputElement>(null)\n  const [inner, setInner] = React.useState(defaultValue)\n  const text = value ?? inner\n\n  function set(next: string) {\n    if (value === undefined) setInner(next)\n    onValueChange?.(next)\n  }\n\n  return (\n    <div\n      data-slot=\"search-field\"\n      className={cn(fieldWrapClasses, \"h-control items-center gap-2 pr-1.5 pl-2.5\", className)}\n    >\n      <SearchIcon aria-hidden className=\"size-4 shrink-0 text-ink-3\" />\n      <input\n        ref={ref}\n        type=\"search\"\n        data-slot=\"search-field-input\"\n        value={text}\n        placeholder={placeholder}\n        onChange={(e) => {\n          onChange?.(e)\n          set(e.target.value)\n        }}\n        onKeyDown={(e) => {\n          onKeyDown?.(e)\n          if (e.key === \"Escape\" && text) {\n            e.preventDefault()\n            set(\"\")\n          }\n        }}\n        className={cn(bareInputClasses, \"h-full [&::-webkit-search-cancel-button]:hidden\")}\n        {...props}\n      />\n      {text ? (\n        <button\n          type=\"button\"\n          aria-label=\"Clear search\"\n          onClick={() => {\n            set(\"\")\n            ref.current?.focus()\n          }}\n          className=\"grid size-5 shrink-0 place-items-center rounded-md text-ink-3 transition-colors duration-(--motion-fast) ease-plain outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand animate-in fade-in-0 zoom-in-75 duration-(--motion-base) ease-spring motion-reduce:[--tw-enter-scale:1]!\"\n        >\n          <XIcon className=\"size-3.5\" />\n        </button>\n      ) : (\n        shortcut && (\n          <kbd className=\"shrink-0 rounded-md bg-fill px-1.5 py-0.5 font-mono text-[11.5px] text-ink-3 animate-in fade-in-0 duration-(--motion-base) ease-plain\">{shortcut}</kbd>\n        )\n      )}\n    </div>\n  )\n}\n\nexport { SearchField }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

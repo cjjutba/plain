@@ -5,7 +5,7 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-pill border border-transparent px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-brand/25 [&>svg]:pointer-events-none [&>svg]:size-3.5",
+  "inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-pill border border-transparent px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-(--motion-fast) ease-plain focus-visible:ring-3 focus-visible:ring-brand/25 [&>svg]:pointer-events-none [&>svg]:size-3.5",
   {
     variants: {
       variant: {
@@ -54,7 +54,7 @@ function Badge({
           style={{ background: dot === "current" ? "currentColor" : dot }}
         />
       )}
-      {children}
+      <Slot.Slottable>{children}</Slot.Slottable>
     </Comp>
   )
 }

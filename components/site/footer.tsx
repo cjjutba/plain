@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
 import { FRAME } from "./frame";
@@ -10,31 +11,36 @@ const COLUMNS = [
     title: "Kit",
     links: [
       ["/components", "Components"],
-      ["/tokens", "Tokens"],
-      ["/gallery", "Gallery"],
+      ["/blocks", "Blocks"],
+      ["/screens", "Screens"],
+      ["/icons", "Icons"],
+      ["/showcase", "Showcase"],
     ],
   },
   {
-    title: "Guides",
+    title: "Docs",
     links: [
-      ["/docs#install", "Installation"],
-      ["/docs#theming", "Theming"],
-      ["/docs#faq", "FAQ"],
+      ["/docs", "Introduction"],
+      ["/docs/installation", "Installation"],
+      ["/design-system", "Design system"],
+      ["/docs/mcp", "MCP server"],
     ],
   },
   {
     title: "Plain",
     links: [
+      ["/pro", "Pro"],
       ["/pricing", "Pricing"],
-      ["/pricing#roadmap", "What's next"],
+      ["/docs/changelog", "Changelog"],
+      ["/docs/faq", "FAQ"],
     ],
   },
 ];
 
-export function Footer() {
+export function Footer({ wide = false }: { wide?: boolean }) {
   return (
-    <footer className="border-t border-line">
-      <div className={cn(FRAME, "px-5 sm:px-10 lg:px-14")}>
+    <footer className={cn(wide && "border-t border-line")}>
+      <div className={wide ? "px-5 sm:px-8 xl:px-12" : cn(FRAME, "px-5 sm:px-10 lg:px-14")}>
         <div className="grid gap-10 py-14 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Logo />
@@ -55,10 +61,11 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 text-[12.5px] text-ink-3">
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 py-6 text-[12.5px] text-ink-3", wide && "border-t border-line")}>
           <span>© 2026 Plain</span>
-          <span>
-            Press <kbd className="rounded-md bg-fill px-1.5 py-0.5 font-mono text-[11px] text-ink-2">D</kbd> to switch light and dark
+          <span className="flex items-center gap-1.5">
+            Press <Kbd>D</Kbd> to switch light and dark, <Kbd>⌘</Kbd>
+            <Kbd>K</Kbd> to search
           </span>
         </div>
       </div>

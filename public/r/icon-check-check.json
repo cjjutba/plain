@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-check-check",
+  "title": "Check all icon",
+  "description": "Both ticks are drawn, one after the other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/check-check.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* Both ticks are drawn, one after the other. */\nconst motion: IconMotion = {\n  first: {\n    easing: EASE_OUT,\n    duration: 300,\n    frames: [\n      { strokeDasharray: \"0 15\" },\n      { strokeDasharray: \"15 15\" },\n    ],\n  },\n  second: {\n    easing: EASE_OUT,\n    delay: 100,\n    duration: 300,\n    frames: [\n      { strokeDasharray: \"0 13\" },\n      { strokeDasharray: \"13 13\" },\n    ],\n  },\n}\n\nfunction CheckCheckIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"first\" d=\"M1.25 8.75 4 11.5 9.75 4.75\" strokeWidth={2} />\n          <path data-part=\"second\" d=\"M8.2 11.3l.2.2 6.35-6.75\" strokeWidth={2} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"first\" d=\"M1.25 8.75 4 11.5 9.75 4.75\" />\n          <path data-part=\"second\" d=\"M8 11.1l.4.4 6.35-6.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CheckCheckIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

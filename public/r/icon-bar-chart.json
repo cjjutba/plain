@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bar-chart",
+  "title": "Bar chart icon",
+  "description": "The bars grow from the ground.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bar-chart.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The bars grow from the ground. */\nconst motion: IconMotion = {\n  one: {\n    easing: EASE_OUT,\n    origin: \"8px 11px\",\n    duration: 300,\n    frames: [\n      { transform: \"scaleY(0.25)\" },\n      { transform: \"scaleY(1)\" },\n    ],\n  },\n  two: {\n    easing: EASE_OUT,\n    origin: \"8px 11px\",\n    delay: 50,\n    duration: 300,\n    frames: [\n      { transform: \"scaleY(0.25)\" },\n      { transform: \"scaleY(1)\" },\n    ],\n  },\n  three: {\n    easing: EASE_OUT,\n    origin: \"8px 11px\",\n    delay: 100,\n    duration: 300,\n    frames: [\n      { transform: \"scaleY(0.25)\" },\n      { transform: \"scaleY(1)\" },\n    ],\n  },\n}\n\nfunction BarChartIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"axis\" d=\"M2.25 2.75v8.5a2 2 0 0 0 2 2h9\" />\n          <path data-part=\"one\" d=\"M6.25 8.5v1.5\" strokeWidth={2.25} />\n          <path data-part=\"two\" d=\"M9.5 4.25V10\" strokeWidth={2.25} />\n          <path data-part=\"three\" d=\"M12.75 6.25V10\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"axis\" d=\"M2.5 2.75v8.5a2 2 0 0 0 2 2h8.75\" />\n          <path data-part=\"one\" d=\"M6.25 8.25v2\" />\n          <path data-part=\"two\" d=\"M9.25 4.25v6\" />\n          <path data-part=\"three\" d=\"M12.25 6.25v4\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { BarChartIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

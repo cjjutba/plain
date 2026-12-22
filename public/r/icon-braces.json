@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-braces",
+  "title": "Braces icon",
+  "description": "The braces part.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/braces.tsx",
+      "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The braces part. */\nconst motion: IconMotion = {\n  left: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  right: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction BracesIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"left\" d=\"M6 2.75h-.5a2 2 0 0 0-2 2v1.5C3.5 7.25 3 8 2 8c1 0 1.5.75 1.5 1.75v1.5a2 2 0 0 0 2 2H6\" strokeWidth={2.25} />\n          <path data-part=\"right\" d=\"M10 2.75h0.5c1.1 0 2 0.9 2 2v1.5c0 1 0.5 1.75 1.5 1.75c-1 0-1.5 0.75-1.5 1.75v1.5c0 1.1-0.9 2-2 2h-0.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"left\" d=\"M6 2.75h-.5a2 2 0 0 0-2 2v1.5C3.5 7.25 3 8 2 8c1 0 1.5.75 1.5 1.75v1.5a2 2 0 0 0 2 2H6\" />\n          <path data-part=\"right\" d=\"M10 2.75h0.5c1.1 0 2 0.9 2 2v1.5c0 1 0.5 1.75 1.5 1.75c-1 0-1.5 0.75-1.5 1.75v1.5c0 1.1-0.9 2-2 2h-0.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { BracesIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

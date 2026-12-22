@@ -2,8 +2,10 @@
 
 import * as React from "react"
 import { Select as SelectPrimitive } from "radix-ui"
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
+import { CheckIcon } from "@/components/icons/check"
+import { ChevronDownIcon } from "@/components/icons/chevron-down"
+import { ChevronUpIcon } from "@/components/icons/chevron-up"
 import { cn } from "@/lib/utils"
 import { fieldClasses } from "@/components/ui/input"
 import { menuItemClasses, menuPanelClasses } from "@/components/ui/dropdown-menu"
@@ -101,7 +103,7 @@ function SelectItem({
     >
       <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="text-ink!" />
+          <CheckIcon play="mount" className="text-ink!" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

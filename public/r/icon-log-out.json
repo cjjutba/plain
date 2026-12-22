@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-log-out",
+  "title": "Log out icon",
+  "description": "The arrow goes out of the door.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/log-out.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The arrow goes out of the door. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1.5px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction LogOutIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"door\" d=\"M4.75 2h1.75a0.75 0.75 0 0 1 0.75 0.75v10.5a0.75 0.75 0 0 1 -0.75 0.75h-1.75a2.75 2.75 0 0 1 -2.75 -2.75v-6.5a2.75 2.75 0 0 1 2.75 -2.75Z\" {...SOLID} />\n          <path data-part=\"arrow\" d=\"M9.25 8h4.5M11.75 5.75 14 8l-2.25 2.25\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"door\" d=\"M6.25 2.75h-1.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h1.5\" />\n          <path data-part=\"arrow\" d=\"M6.5 8h7M10.5 5l3 3-3 3\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { LogOutIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

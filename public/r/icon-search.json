@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-search",
+  "title": "Search icon",
+  "description": "The lens looks around in a small loop and the handle follows.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/search.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The lens looks around in a small loop and the handle follows. */\nconst motion: IconMotion = {\n  lens: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-0.9px, 0.3px)\" },\n      { transform: \"translate(0.3px, -0.9px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  handle: {\n    delay: 50,\n    duration: 350,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-0.7px, 0.3px)\" },\n      { transform: \"translate(0.3px, -0.7px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction SearchIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"lens\" d=\"M6.75 1.25a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11ZM6.75 3.75a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z\" {...SOLID} />\n          <path data-part=\"handle\" d=\"M12.05 12.05l1.45 1.45\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"lens\" d=\"M6.75 2.25a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z\" />\n          <path data-part=\"handle\" d=\"M11.55 11.55l2.2 2.2\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { SearchIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

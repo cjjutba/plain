@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-group",
+  "title": "Radio group",
+  "description": "One choice from a short list that is all on screen.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens"
+  ],
+  "files": [
+    {
+      "path": "components/ui/radio-group.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { RadioGroup as RadioGroupPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction RadioGroup({\n  className,\n  ...props\n}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {\n  return (\n    <RadioGroupPrimitive.Root\n      data-slot=\"radio-group\"\n      className={cn(\"grid gap-2.5 data-[orientation=horizontal]:flex data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:gap-4\", className)}\n      {...props}\n    />\n  )\n}\n\n/* Same border, size, fill and press as Checkbox, round instead of square. */\nfunction RadioGroupItem({\n  className,\n  ...props\n}: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {\n  return (\n    <RadioGroupPrimitive.Item\n      data-slot=\"radio-group-item\"\n      className={cn(\n        \"peer relative flex size-4 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--ink)_24%,transparent)] bg-field transition-[background-color,border-color,scale] duration-(--motion-base) ease-spring outline-none after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-brand/20 enabled:active:scale-(--motion-press-sm) enabled:active:duration-(--motion-fast) enabled:active:ease-plain disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/14 data-[state=checked]:border-brand data-[state=checked]:bg-brand\",\n        className\n      )}\n      {...props}\n    >\n      {/* The dot grows out of the centre on the spring and shrinks away when another is picked. */}\n      <RadioGroupPrimitive.Indicator\n        forceMount\n        data-slot=\"radio-group-indicator\"\n        className=\"size-1.5 scale-0 rounded-full bg-brand-ink transition-[scale] duration-(--motion-fast) ease-plain data-[state=checked]:scale-100 data-[state=checked]:duration-(--motion-base) data-[state=checked]:ease-spring motion-reduce:transition-none\"\n      />\n    </RadioGroupPrimitive.Item>\n  )\n}\n\nexport { RadioGroup, RadioGroupItem }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

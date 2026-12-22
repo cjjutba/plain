@@ -1,0 +1,64 @@
+"use client"
+
+import * as React from "react"
+import { Form as FormPrimitive } from "radix-ui"
+
+import { cn } from "@/lib/utils"
+
+/*
+ * A form that checks itself with the browser's own rules: required, type,
+ * pattern, minLength. A FormMessage shows when its rule fails, and the
+ * first invalid field takes focus on submit. No form library needed.
+ */
+function Form({ className, ...props }: React.ComponentProps<typeof FormPrimitive.Root>) {
+  return <FormPrimitive.Root data-slot="form" className={cn("flex flex-col gap-5", className)} {...props} />
+}
+
+function FormField({ className, ...props }: React.ComponentProps<typeof FormPrimitive.Field>) {
+  return (
+    <FormPrimitive.Field
+      data-slot="form-field"
+      className={cn("group flex min-w-0 flex-col gap-1.5", className)}
+      {...props}
+    />
+  )
+}
+
+function FormLabel({ className, ...props }: React.ComponentProps<typeof FormPrimitive.Label>) {
+  return (
+    <FormPrimitive.Label
+      data-slot="form-label"
+      className={cn("text-[13px] leading-none font-medium text-ink select-none data-[invalid]:text-danger", className)}
+      {...props}
+    />
+  )
+}
+
+/** Wraps the control. Use asChild with Input, Textarea or a native select. */
+function FormControl(props: React.ComponentProps<typeof FormPrimitive.Control>) {
+  return <FormPrimitive.Control data-slot="form-control" {...props} />
+}
+
+function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
+  return (
+    <p data-slot="form-description" className={cn("text-[13px] leading-snug text-ink-2", className)} {...props} />
+  )
+}
+
+/** Shows when `match` fails: "valueMissing", "typeMismatch", "tooShort", or a function. */
+function FormMessage({ className, ...props }: React.ComponentProps<typeof FormPrimitive.Message>) {
+  return (
+    <FormPrimitive.Message
+      data-slot="form-message"
+      className={cn("text-[13px] leading-snug text-danger animate-in fade-in-0 slide-in-from-top-1 duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!", className)}
+      {...props}
+    />
+  )
+}
+
+/** The submit button. Use asChild with Button. */
+function FormSubmit(props: React.ComponentProps<typeof FormPrimitive.Submit>) {
+  return <FormPrimitive.Submit data-slot="form-submit" {...props} />
+}
+
+export { Form, FormControl, FormDescription, FormField, FormLabel, FormMessage, FormSubmit }

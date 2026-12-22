@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-headphones",
+  "title": "Headphones icon",
+  "description": "The cups press in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/headphones.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The cups press in. */\nconst motion: IconMotion = {\n  left: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  right: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction HeadphonesIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"band\" d=\"M2.35 7a5.75 5.75 0 0 1 11.3 0\" />\n          <path data-part=\"left\" d=\"M1.5 10.5c0.03-0.5 0.26-1.1 0.58-1.42c0.32-0.32 0.92-0.55 1.42-0.58h0.25c0.5 0.03 1.1 0.26 1.42 0.58c0.32 0.32 0.55 0.92 0.58 1.42v1.5c-0.03 0.5-0.26 1.1-0.58 1.42c-0.32 0.32-0.92 0.55-1.42 0.58h-0.25c-0.5-0.03-1.1-0.26-1.42-0.58c-0.32-0.32-0.55-0.92-0.58-1.42Z\" {...SOLID} />\n          <path data-part=\"right\" d=\"M14.5 10.5c-0.03-0.5-0.26-1.1-0.58-1.42c-0.32-0.32-0.92-0.55-1.42-0.58h-0.25c-0.5 0.03-1.1 0.26-1.42 0.58c-0.32 0.32-0.55 0.92-0.58 1.42v1.5c0.03 0.5 0.26 1.1 0.58 1.42c0.32 0.32 0.92 0.55 1.42 0.58h0.25c0.5-0.03 1.1-0.26 1.42-0.58c0.32-0.32 0.55-0.92 0.58-1.42Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"band\" d=\"M2.35 7a5.75 5.75 0 0 1 11.3 0\" />\n          <path data-part=\"left\" d=\"M2.25 10.5c0-.7.55-1.25 1.25-1.25h.25c.7 0 1.25.55 1.25 1.25V12c0 .7-.55 1.25-1.25 1.25H3.5c-.7 0-1.25-.55-1.25-1.25Z\" />\n          <path data-part=\"right\" d=\"M13.75 10.5c0-0.7-0.55-1.25-1.25-1.25h-0.25c-0.7 0-1.25 0.55-1.25 1.25v1.5c0 0.7 0.55 1.25 1.25 1.25h0.25c0.7 0 1.25-0.55 1.25-1.25Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { HeadphonesIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

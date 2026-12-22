@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bell",
+  "title": "Bell icon",
+  "description": "The bell swings from its top and the clapper trails behind it.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bell.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The bell swings from its top and the clapper trails behind it. */\nconst motion: IconMotion = {\n  body: {\n    origin: \"8px 1.5px\",\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(11deg)\" },\n      { transform: \"rotate(-8deg)\" },\n      { transform: \"rotate(4deg)\" },\n      { transform: \"rotate(0deg)\" },\n    ],\n  },\n  clapper: {\n    origin: \"8px 1.5px\",\n    delay: 40,\n    duration: 360,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(15deg)\" },\n      { transform: \"rotate(-11deg)\" },\n      { transform: \"rotate(5deg)\" },\n      { transform: \"rotate(0deg)\" },\n    ],\n  },\n}\n\nfunction BellIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"body\" d=\"M8 1.25a4.5 4.5 0 0 0-4.5 4.5c0 1.93-.43 2.77-1.05 3.7C1.73 10.53 2.5 12 3.8 12h8.4c1.3 0 2.07-1.47 1.35-2.55-.62-.93-1.05-1.77-1.05-3.7A4.5 4.5 0 0 0 8 1.25Z\" {...SOLID} />\n          <path data-part=\"clapper\" d=\"M6.75 13.85c.75.55 1.75.55 2.5 0\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"body\" d=\"M8 2a3.75 3.75 0 0 0-3.75 3.75c0 2.1-.5 3.1-1.17 4.1-.4.6 0 1.4.72 1.4h8.4c.72 0 1.12-.8.72-1.4-.67-1-1.17-2-1.17-4.1A3.75 3.75 0 0 0 8 2Z\" />\n          <path data-part=\"clapper\" d=\"M6.75 13.85c.75.55 1.75.55 2.5 0\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { BellIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

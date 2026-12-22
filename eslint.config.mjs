@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built apps the showcase serves.
+    "public/apps/**",
   ]),
 ]);
 

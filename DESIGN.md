@@ -11,9 +11,9 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 - Colour means state. `ok` marks done, `warn` marks in progress, `danger`
   marks destructive actions. Label dots on pills are the only decorative
   colour.
-- Each client app sets one accent with `data-brand`. The accent shows on focus
-  rings, links, progress bars, switches, the selected row and charts. It never
-  fills a button. With no `data-brand`, the accent is `ink`.
+- There are no preset accents. `brand` is one slot, `ink` by default. An app
+  that sets it sees it on focus rings, links, progress bars, switches, the
+  selected row and charts. It never fills a button.
 
 ## Surfaces
 
@@ -21,11 +21,13 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 - In dark mode `line-soft` is the same grey as `surface`, so dividers inside
   a card use `line`.
 - Cards, settings groups, menus and the composer use `surface` with a 1px
-  `line` border and `shadow-card`. They are never filled grey.
+  `line` border and `shadow-card`. The composer's border is
+  `line-strong`. They are never filled grey.
 - Pills, tabs, chips, label badges and tool buttons use `fill` with no border.
 - Inputs use `field` with a 1px `line` border. Focus adds a 3px ring of the
   accent at 16% and tints the border toward the accent.
-- Data rows are split by `line-soft`. Group headers carry no fill.
+- Data rows on the page are split by `line-soft`. Table uses `line`, because
+  it often sits inside a card. Group headers carry no fill.
 
 ## Shape
 
@@ -47,8 +49,14 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
   (Floating shell) it falls back to `hover`.
 - Inactive items use `ink` at 70%. Section labels use `ink-2`.
 - The collapse button sits top right, beside the workspace switcher. Collapsed,
-  the sidebar becomes a 64px icon rail: counts turn into badges, section labels
+  the sidebar becomes a 64px icon rail: counts turn into dots, section labels
   into short dividers, and the Getting started card hides.
+- Icons never move when it collapses. The right edge slides in and the labels
+  fade. Nothing recentres and no row changes height.
+- On the rail the collapse button merges into the workspace avatar. Hover or
+  focus the avatar and it turns into the expand button.
+- Rail tooltips open with no delay, because they are the labels. Everywhere
+  else a tooltip waits 250ms.
 - Search shows a `⌘K` hint. Nav items show no shortcut numbers.
 
 ## Components
@@ -57,6 +65,8 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
   `outline` for the rest, `ghost` inside toolbars and menus. `destructive` is
   an outline button with red text. A solid red button only appears inside the
   dialog that confirms a delete.
+- Button sizes: `xs` 24px, `sm` 28px, `default` 32px (follows density),
+  `md` 36px, `lg` 40px, each with a matching icon size.
 - Fields (input, textarea, select trigger) share one look from `fieldClasses`
   in `components/ui/input.tsx`.
 - Popups (dropdown menu, select menu) share one panel from
@@ -80,6 +90,95 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 - Compact: 28px controls, 34px rows, 30px nav items, 13px text. Use for long lists and tables.
   Switch with `data-density="compact"` on any container.
 
+## Icons
+
+Plain has its own set in `components/icons`. Nothing in the kit or on the site
+uses another one. Provider logos are the only exception.
+
+- Drawn on a 16 grid with a 1.5 line, round caps and round joins. From 20px the
+  line thins to 1.25. The drawing reaches from about 1 to 15.
+- A gap of about 1 marks the part that moves. Skip it where it would change the
+  meaning (a lock with a gap reads as unlocked) and on arrows and chevrons.
+- Solid is a filled shape with the details cut out, never an outline with a fill
+  behind it. Icons made only of lines get a line of about 2.25 instead. Filled
+  parts carry no stroke and do not overlap, so a see-through text colour stays
+  even.
+- Outline is the default. Solid marks the selected item.
+- Each icon acts out its own job, once, in at most 400ms, and ends where it
+  began. It plays when its control is hovered, tapped or focused with the
+  keyboard. A play that has started always finishes.
+- `play="none"` for an icon that turns to show open or closed, for a separator
+  and for a spinner. `play="mount"` for a tick that has just appeared.
+- Nothing moves under `prefers-reduced-motion`.
+- An icon in a menu or a sidebar plays when its row is pointed at. In a table,
+  only the icon of the button under the pointer does.
+
+## Motion
+
+Plain moves fast and lands soft. Motion shows what changed and where it came
+from. It never decorates. Icons are the one part that moves on hover alone, and
+they have their own rules above. Kit components animate with CSS only, from the
+tokens in `tokens.css`.
+
+- Durations: `--motion-fast` (120ms) for presses, hovers and closing,
+  `--motion-base` (180ms) for menus, switches and tabs, `--motion-slow`
+  (260ms) for dialogs and sheets.
+- Easing: `ease-plain` (`--motion-out`) for almost everything. `ease-spring`
+  (`--motion-spring`, about 4% overshoot) only for things the user pushes or
+  flicks: a switch thumb, a press. Overlays never overshoot.
+- Closing is faster than opening and moves less.
+- Buttons shrink to `--motion-press` (0.97) in 120ms while held and spring
+  back on release. Link buttons do not. Buttons keep `will-change: scale`,
+  so Chrome draws the label on the same pixel grid at rest and pressed and
+  the text never jumps.
+- `ripple` on a button spreads a ring of the text colour from the press
+  point, at 22% and fading over 800ms. Use it for a few large, standalone
+  actions, not for every button in a toolbar.
+- The switch thumb stretches 4px while held and springs across.
+- Tabs share one indicator that slides to the active trigger, in all three
+  looks. It is placed from `offsetLeft` and `offsetTop`, never `layoutId`.
+- Menus and selects grow from 95% out of their trigger and close at 98%.
+- Dialogs rise 8px and grow from 95% while the tint fades in.
+- The copy button trades its icon for a check that draws the way a hand
+  does, down the short arm and up the long one. A text label rolls letter by
+  letter into "Copied" and back: shared letters stay, the old ending rises
+  and blurs out, the new one rises from below. Both directions roll upward.
+  The button's width follows the word as it rolls.
+- Checkboxes and radios press to `--motion-press-sm` (0.88). The tick draws
+  like the copy check, the dash draws left to right, and the radio dot grows
+  from the centre on the spring. Toggles press like buttons. The slider
+  thumb grows to 115% while held.
+- Single toggle groups slide one raised segment, like tabs. Multiple toggle
+  groups fade each segment.
+- Recipes, so things of one kind move alike:
+  - Pop: menus, selects, popovers, hover cards and the Base UI lists grow
+    from 95% over 180ms and close at 98% over 120ms. Base UI parts use
+    `data-starting-style` and `data-ending-style` for the same values.
+  - Tip: tooltips grow from 96% over 120ms. A second tooltip within the skip
+    window opens with no animation.
+  - Modal: dialog, alert dialog and command dialog rise 8px and grow from
+    95% over 260ms, close in 120ms. The tint fades 260ms in, 180ms out.
+  - Sheet: slides from its edge over 260ms, back over 180ms.
+  - Disclose: accordion and collapsible open by height over 260ms and close
+    over 180ms. The command list follows its results' height over 180ms.
+  - Arrive: things added while you work pop from 90% on the spring (tags,
+    OTP characters, the search clear button) or drop 4px and fade (files,
+    tree rows under a branch you opened, field and form errors). Anything on
+    the first paint stays still, and removals are instant.
+  - Fill: progress, meter, stepper lines and the sidebar rail move over
+    260ms with `ease-plain`.
+- Every hover colour change takes `--motion-fast`. The highlighted menu or
+  list item changes at once, so the keyboard never waits.
+- The calendar slides the weeks 24px toward the month you moved to and pops
+  the selected day. The data table's sort arrow turns rather than swapping.
+  Stat values roll digit by digit when they change. Avatar images fade in
+  over the fallback.
+- Panels that use `animate-in` carry `transition-none`. Otherwise the
+  duration also animates `transform-origin` and the panel drifts as it opens.
+- Drawer keeps Vaul's own slide and drag physics.
+- Under `prefers-reduced-motion` nothing scales, travels or overshoots, and
+  presses stop shrinking. Things fade, and the indicators jump.
+
 ## Shells
 
 Four layouts share one sidebar and page: Flat (default, hairline split),
@@ -89,24 +188,68 @@ Inset (page on a rounded panel), Floating (sidebar as a card) and Island
 ## Modes
 
 - Every token has a light and a dark value. Dark mode is the `dark` class.
-- Put `dark`, `data-brand` and `data-density` on `<html>` when they apply to
+- Put `dark` and `data-density` on `<html>` when they apply to
   the whole app. Menus, selects, tooltips and dialogs render into `<body>`,
   so a wrapper further down does not reach them.
 
 ## The Plain site
 
-The site (`app/(site)/`) is built from the kit and follows the same rules,
-plus a few of its own:
+The site (`app/(site)/` and `app/(docs)/`) is built from the kit and follows
+the same rules, plus a few of its own:
 
-- Dark first. The site opens dark, and the visitor's choice of mode, accent
-  and density is saved (see `lib/look.ts`).
-- Content sits in a 1200px frame with hairline side borders. Sections are
-  split by a `line` rule with small plus marks where it meets the frame.
+- Dark first. The site opens dark, and the visitor's choice of mode and
+  density is saved (see `lib/look.ts`).
+- Marketing pages sit in a 1200px column with no rails, rules or grid behind
+  them. Sections are set apart by space alone. The only borders on a
+  marketing page belong to cards and controls.
+- Docs, design system and component pages are full width: the nav on top, a
+  264px tree sidebar on `canvas`, and the content. There is no breadcrumb.
+  Component pages add "On this page" from 1280px up. Docs and design system
+  pages have none and centre the column. Design system pages list tokens as rows: a small picture of the value, its
+  name and class, what it is for, and the value. A component page runs:
+  preview, when to use, when not to use, install, usage, examples, API
+  reference, keyboard, accessibility, motion, small screens, notes for AI,
+  related, source. Each example is a card with a title, one line, the live
+  example on `page`, and its code folded under a Code button. Keys sit in
+  `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the tree moves into the menu
+  sheet. Here the bar and the sidebar keep their hairlines.
+- The sidebar is one tree with six sections: Docs, Design system,
+  Components, Blocks, Screens and Icons. A section title is a link to its first page (`/docs`,
+  `/design-system`, `/components`, `/blocks`, `/screens`, `/icons`), and the arrow beside it opens and closes
+  the list. Components, Blocks and Screens list all of theirs A to Z, with no group
+  labels. Icons is one page, so it has no arrow. Only the section you are in starts open, and moving to another
+  one closes the rest.
+- A card on the components page is one link. Its preview is inert there; the
+  live preview is on the component's own page.
+- A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
+  768 or 390px and scaled down to fit, so its breakpoints are real. A block
+  page is wider than a component page and has no "On this page".
+- The bar above a component preview: Preview and Code, then the Claude,
+  ChatGPT, Cursor, Gemini and v0 logos in their own colours as ghost icon
+  buttons, MCP, Copy, a menu with the rest, and the sun and moon pair.
+  Below 768px the marks, MCP and Copy fold into the menu.
+- The nav holds the eight pages in one pill group in the middle of the bar,
+  with the logo on the left and search, the sun and moon pair and Get started
+  on the right. The active page is a `nav-on` pill, placed from the link's
+  own place in the bar, so it only moves when the page changes.
+- The footer rests at the bottom of the window when a page is short.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
   `ink-2`, in one sentence run.
-- The only texture is the faint `grid-lines` backdrop behind page headers and
-  the closing call to action. No gradients, glows or blurred blobs.
+- No textures. A component preview sits on plain `page`, so nothing competes
+  with the component. No gradients, glows, grids, dots or blurred blobs.
 - Live components, not screenshots. Every preview on the site is the real
-  component and responds to the mode, accent and density switches.
-- Motion is a short fade up on the home hero, off under
-  `prefers-reduced-motion`.
+  component and responds to the mode and density switches. No mock
+  app windows. A whole app only shows up as one of the screens the kit ships,
+  live and with working links.
+- Light and dark show side by side where the page is about modes. A `light`
+  or `dark` class on a wrapper sets the mode for everything inside it.
+- Motion does four jobs. A section fades up 16px the first time it scrolls
+  into view. The active pill slides between nav links when the page changes.
+  The hero tile rows drift sideways and pause on hover. Overlays keep the
+  kit's own open and close. Nothing bounces, and nothing moves on a loop
+  except the tile rows.
+- A link in "On this page" scrolls to its section, and the line beside the
+  current section slides to it. Under `prefers-reduced-motion` both jump.
+- Under `prefers-reduced-motion` the tile rows stop, the pill jumps instead
+  of sliding, and sections only fade. With JavaScript off, every section is
+  visible from the start.

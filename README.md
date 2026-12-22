@@ -8,15 +8,43 @@ Live at https://plain.cjjutba.dev.
 ## What's in it
 
 - **Tokens.** One file, `registry/plain/tokens.css`, holds every colour (light
-  and dark), radius, density size and the accent slot.
-- **13 components.** Button, input, textarea, label, select, checkbox, switch,
-  badge, avatar, tooltip, dropdown menu, dialog and tabs.
-- **Four accents and two densities.** Pick them with `data-brand` and
-  `data-density` on `<html>` or on any container.
+  and dark), radius and density size, plus `--brand`, an accent slot that is
+  ink until you set it.
+- **66 components.** Actions: button, button group, copy button, toggle,
+  toggle group, kbd. Forms: field, input, textarea, label, select, checkbox,
+  radio group, switch, slider, number field, input OTP, input group, search
+  field, combobox, autocomplete, tag input, composer, calendar, date picker,
+  file upload, form. Overlays: dialog, alert dialog, sheet, drawer, popover, hover
+  card, dropdown menu, context menu, tooltip, command menu, toast.
+  Navigation: tabs, breadcrumb, pagination, navigation menu, menubar,
+  stepper, sidebar. Data and layout: badge, avatar, card, alert, accordion,
+  collapsible, code block, skeleton, separator, scroll area, table, data
+  table, spinner, progress, meter, empty state, stat, timeline, tree view,
+  carousel, resizable.
+- **Blocks.** Parts of an app built from the components: app shell, page
+  header, detail panel, notification panel, sign in, verify code, settings
+  group, team members, billing, plan picker, API keys, danger zone, create
+  workspace, setup checklist, table with filters, activity feed, comments,
+  board, event calendar, analytics, chat composer, chat thread, agent steps
+  and approval card. Free, and installed the same way.
+- **Screens.** Whole pages built from the blocks: overview, issue list,
+  issue page, board, calendar, inbox, projects, settings, plans, AI start,
+  AI chat, sign in, onboarding, and one for not found, error and no access.
+  Free too. Installing one brings every block it uses.
+- **Two densities.** `data-density="compact"` on `<html>` or any container.
+- **An MCP server.** `https://plain.cjjutba.dev/mcp` gives a coding agent
+  every component, block and screen: search, props, usage, source and the
+  install command. No key. There is also `/llms.txt`, and each page as
+  markdown, for example `/components/<name>.md` and `/screens/<name>.md`.
 
-Coming next: the app shell (one sidebar in four layouts, expanded or collapsed
-to an icon rail), then list, settings, AI start and overview screens. Those
-will be Plain Pro. Pro has no price or licence yet.
+Radix handles focus and keyboard behaviour. Base UI sits under the four
+parts Radix does not have: combobox, autocomplete, number field and meter.
+A few components bring one small library each: `input-otp`,
+`react-day-picker`, `vaul`, `react-resizable-panels`, `cmdk` and `sonner`.
+The data table and the carousel have none.
+
+Coming next: more screens. Plain Pro will be complete starter apps on top of
+the free kit. It has no price or licence yet.
 
 ## Use it in a project
 
@@ -46,6 +74,16 @@ The tokens land in `styles/plain.css`. Import them after shadcn's CSS:
 Put `class="dark"` on `<html>` for dark mode. The full guide is at
 https://plain.cjjutba.dev/docs.
 
+To let a coding agent find and install components, connect the MCP server.
+For Claude Code:
+
+```bash
+claude mcp add --transport http plain https://plain.cjjutba.dev/mcp
+```
+
+https://plain.cjjutba.dev/docs/mcp has the setup for Cursor, VS Code, Codex,
+Gemini CLI, Claude and ChatGPT.
+
 ## Work on the kit
 
 ```bash
@@ -56,20 +94,39 @@ pnpm build           # rebuilds public/r/, then the site
 pnpm registry:build  # only public/r/
 ```
 
-The site has six pages:
+The site's pages:
 
 | Route | What it shows |
 | --- | --- |
-| `/` | Home: hero, live preview, component cards, the token file, install |
-| `/components` | Every component card, filterable, with its install command |
-| `/tokens` | Every token in light and dark, both densities, the accents |
-| `/docs` | Install, usage, theming, token utilities, FAQ |
+| `/` | Home: hero, live component cards, light and dark side by side, the token file, install |
+| `/components` | Every component as a live preview card, grouped by category |
+| `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
+| `/components/<name>.md` | The same page as markdown, for agents |
+| `/blocks` | Every block as a scaled live preview, grouped by category |
+| `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
+| `/screens` | Every screen as a scaled live preview |
+| `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
+| `/icons` | Every icon by category, with search and style, size and trigger switches. Pick one for its install command, its import and its SVG |
+| `/view/<name>` | One block or screen alone, for the preview frames |
+| `/mcp` | The MCP server (Streamable HTTP, stateless, read only) |
+| `/llms.txt` | The index for language models |
+| `/docs` | Introduction, then installation, theming, dark mode, accessibility, AI agents, the MCP server, FAQ and changelog |
+| `/design-system` | The rules and the tokens: colour, typography, spacing and density, radius, shadows, motion, icons, focus and layers |
 | `/pricing` | Free and Pro, the roadmap |
-| `/gallery` | Every token and component state, for checking work |
+| `/showcase` | Apps built with Plain. The first is Owed, an invoice app, running in the page |
+| `/apps/owed` | Owed on its own: a static export in `public/apps/owed`, built from the `owed` project |
+| `/pro` | Placeholder until it ships |
 
-The site starts in dark mode. The mode, accent and density you pick are saved
+`/tokens` and `/design-system/accents` redirect to `/docs/theming`, and the
+old `/docs/colour`, `/docs/typography` and `/docs/density-and-accents`
+redirect to their pages under `/design-system`.
+
+React Grab loads in development only (the script tag is in `app/layout.tsx`).
+Hold ⌘C over an element to copy its component and file for a coding agent.
+
+The site starts in dark mode. The mode and density you pick are saved
 in localStorage under `plain-look`, so they hold across pages, reloads and
-restarts. Press D to switch light and dark.
+restarts. Press D to switch light and dark, and ⌘K (Ctrl K) to search.
 
 To test an install against your local registry, set
 `NEXT_PUBLIC_SITE_URL=http://localhost:3000` and point the test project's
@@ -80,13 +137,29 @@ To test an install against your local registry, set
 ```
 registry/plain/tokens.css   the token file (ships as styles/plain.css)
 components/ui/              the components (ship through the registry)
+components/blocks/          the blocks (ship through the registry)
+components/screens/         the screens (ship through the registry)
+components/icons/           the animated icons that ship, one file each
 registry.json               registry items; pnpm registry:build writes public/r/
-app/(site)/                 home, components, tokens, docs, pricing pages
-app/gallery/                the gallery page
-components/site/            parts the site pages share (nav, footer, cards, look)
-components/gallery/         the gallery's sections
-lib/look.ts                 the saved mode, accent and density
-lib/site.ts                 the site URL and registry URL
+app/(site)/                 home, pricing and the placeholder pages
+app/(docs)/                 the docs, the design system and the component pages
+components/site/            parts the pages share (nav, footer, search, look)
+components/docs/            the docs shell, the sidebar and the live demos (demos.tsx, demos-more.tsx)
+lib/catalog.ts              every component, the docs pages, the design system pages
+lib/blocks.ts               every block
+lib/screens.ts              every screen
+lib/icons.ts                every icon
+lib/details/                the longer guide for each component, by category
+components/docs/examples/   the live examples on each component page
+lib/examples.ts             cuts one example's code out of its file
+lib/highlight.ts            syntax highlighting for code blocks
+lib/look.ts                 the saved mode and density
+lib/site.ts                 the site URL, registry URL and MCP URL
+lib/agent.ts                the kit as markdown, for the MCP server, llms.txt and the .md pages
+lib/mcp.ts                  the MCP server: tools, resources and the prompt
+lib/mcp-tools.ts            tool names and descriptions, shared by the server and the docs
+lib/mcp-clients.ts          setup for each MCP client, shared by the docs and the dialog
+app/mcp/route.ts            serves the MCP server at /mcp
 DESIGN.md                   the visual rules
 AGENTS.md                   rules for coding agents (CLAUDE.md points here)
 docs/reference/             the preset page where the look was chosen

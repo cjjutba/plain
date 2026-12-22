@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-grip-vertical",
+  "title": "Grip icon",
+  "description": "The two rows slip past each other, like something being moved.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/grip-vertical.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The two rows slip past each other, like something being moved. */\nconst motion: IconMotion = {\n  left: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, -0.9px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  right: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, 0.9px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction GripVerticalIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"left\" d=\"M5.75 2.05a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0 -2.9ZM5.75 6.55a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0 -2.9ZM5.75 11.05a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0 -2.9Z\" {...SOLID} />\n          <path data-part=\"right\" d=\"M10.25 2.05a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0 -2.9ZM10.25 6.55a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0 -2.9ZM10.25 11.05a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0 -2.9Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"left\" d=\"M5.75 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0 -2.2ZM5.75 6.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0 -2.2ZM5.75 11.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0 -2.2Z\" {...SOLID} />\n          <path data-part=\"right\" d=\"M10.25 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0 -2.2ZM10.25 6.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0 -2.2ZM10.25 11.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0 -2.2Z\" {...SOLID} />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { GripVerticalIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

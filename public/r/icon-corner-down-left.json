@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-corner-down-left",
+  "title": "Corner down left icon",
+  "description": "The return key goes down and back up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/corner-down-left.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The return key goes down and back up. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1.5px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction CornerDownLeftIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M13.25 3v3.75a2.5 2.5 0 0 1-2.5 2.5H3M6.5 5.75 3 9.25l3.5 3.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M13.25 3v3.75a2.5 2.5 0 0 1-2.5 2.5H3M6.5 5.75 3 9.25l3.5 3.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CornerDownLeftIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -18,9 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Plain
 
-Plain is a black and white UI kit (tokens, components, later blocks and
-screens) shipped as a shadcn registry and built on Radix. This repo is the
-registry, the gallery and the public site at https://plain.cjjutba.dev.
+Plain is a black and white UI kit (tokens, components, blocks and screens)
+shipped as a shadcn registry and built on Radix. This repo is the registry and the public site at https://plain.cjjutba.dev.
 
 Read `DESIGN.md` before building or restyling anything. `README.md` has the
 repo layout and commands.
@@ -31,34 +30,147 @@ repo layout and commands.
 - `components/ui/`: the components that ship. Each one is a `registry.json`
   item. `pnpm registry:build` writes `public/r/`, and `pnpm build` runs it
   first.
-- `app/(site)/` and `components/site/`: the site pages and their shared parts.
-- `app/gallery/` and `components/gallery/`: the gallery, every state of every
-  token and component.
-- `lib/look.ts`: the saved mode, accent and density. `LOOK_SCRIPT` in it runs
+- `components/blocks/`: the blocks that ship, one file each, built only from
+  `components/ui/`. Each is a `registry:block` item in `registry.json`.
+- `lib/blocks.ts`: every block (category, description, usage, notes, props,
+  preview height). The sidebar, search, block pages, markdown and MCP server
+  read it. The live demo is in `components/docs/block-demos.tsx`, and
+  `app/view/[name]/` shows it alone for the preview frames.
+- `components/screens/`: the screens that ship, one file each, built from
+  `components/blocks/`. Their names end in `-screen`, so they never clash with
+  a block. Each is a `registry:block` item in `registry.json`.
+- `lib/screens.ts`: every screen, the same shape as a block without a
+  category. The live demos are in `components/docs/screen-demos.tsx` and link
+  to each other through `/view/<name>`.
+- `components/icons/`: the animated icons that ship, one file each, on the
+  frame in `icon.tsx`. `lib/icons.ts` lists them with the words people search
+  for, `components/docs/icon-drawings.ts` maps each name to its drawing for
+  `/icons`, and each is an `icon-<name>` item in `registry.json`. `icons` is
+  the item that brings all of them.
+- `components/docs/built-page.tsx` and `frame-card.tsx`: the page and the
+  overview card that blocks and screens share.
+- `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
+  the showcase, and the placeholder page for Pro) and the
+  parts they share with the docs (nav, footer, search, look switches).
+- `public/apps/owed/`: Owed, the invoice app in the showcase, as a static
+  export. Never edit it here. Its source is its own project, `owed`, next to
+  this one, and `pnpm ship` there builds it and copies it in. The rewrites in
+  `next.config.ts` give its pages their addresses, and it reads the same saved
+  look as the site.
+- `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
+  (`/design-system`) and the component pages. Full width, with the tree
+  sidebar on the left. No page has a breadcrumb. Component pages have "On
+  this page" on the right, with Preview first and links to the markdown and
+  the top under it. Docs and design system pages have no "On this page", and
+  their column is centred.
+- `lib/design-tokens.ts`: the values the design system pages list, and the
+  counts on its overview cards. Keep it in step with `tokens.css`. The pages
+  draw them with `TokenList` and `TokenRow` from `components/docs/tokens.tsx`.
+- `lib/catalog.ts`: every component (category, description, usage, props),
+  the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
+  The sidebar, the search, the component pages and every count on the site
+  read it.
+- `components/docs/demos.tsx` and `demos-more.tsx`: one live demo per
+  component, keyed by name. New demos go in `demos-more.tsx`.
+- `lib/details/`: the longer guide on each component page (when not to use
+  it, examples, keyboard, accessibility, motion, small screens, notes for
+  AI, related), keyed by name, split by category. The `.md` pages and the
+  MCP server print the same data. Write it from the component's source and
+  its primitive, never from memory.
+- `components/docs/examples/<name>.tsx`: the live examples. Each one is an
+  exported function with no props, listed by its name in the component's
+  `examples` in `lib/details/`. `lib/examples.ts` cuts the function and the
+  imports it uses out of the file for the code view, so an example ends at
+  the first `}` in column 0 and keeps the data it shows inside it. Register
+  each file in the index for its category in the same folder.
+- `lib/highlight.ts`: syntax highlighting for code blocks, coloured by tokens.
+- `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
-- `lib/site.ts`: the site URL, used for the registry URL and metadata.
+- `lib/site.ts`: the site URL, used for the registry URL, the MCP URL and
+  metadata.
+- `lib/mcp.ts` and `app/mcp/route.ts`: the MCP server at `/mcp`. Tool names
+  and descriptions are in `lib/mcp-tools.ts`, client setup in
+  `lib/mcp-clients.ts`, and the markdown every tool returns in
+  `lib/agent.ts`. `/llms.txt` and `/components/<name>.md` use the same
+  module.
 - `docs/reference/kit-presets.html`: the preset page where the look was chosen.
 
 ## Rules
 
 - Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-pill`,
-  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The only
-  exceptions are accent swatches and the deliberately bad "generated" card in
-  `components/site/compare.tsx`.
+  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The two
+  exceptions are the deliberately bad "generated" card in
+  `components/site/compare.tsx` and the provider logos.
+- Plain ships black and white. There are no preset accents and no
+  `data-brand`. `--brand` stays as one slot, ink by default, for a user's own
+  accent. Don't add colour presets back.
+- The MCP server is read only and stateless. A new tool goes in
+  `lib/mcp-tools.ts` (the docs page lists it from there) and in `lib/mcp.ts`.
+  Anything a tool reads from disk must be listed for `/mcp` under
+  `outputFileTracingIncludes` in `next.config.ts`.
+- Icons are Plain's own. Never add `lucide-react` or another icon package, not
+  even for one icon. If one is missing, draw it: a 16 grid, a 1.5 line, both
+  styles, a gap of about 1 beside the part that moves, and a motion of at most
+  400ms that ends where it began. `DESIGN.md` has the rules. Then add it to the
+  four places above.
+- A component, block or screen that uses an icon lists `@plain/icon-<name>`
+  under `registryDependencies`.
+- Provider logos (Claude, ChatGPT, Cursor and so on) live in
+  `components/site/brand-icons.tsx` in their own colours. A logo whose real
+  colour is black uses `currentColor`, so it turns white in dark mode.
+- The prompt the "open in" buttons hand over is `componentPrompt` in
+  `lib/agent.ts`. Keep it in Plain's words and pointing at Plain's URLs.
 - Write the interface font size as `text-[length:var(--fs-ui)]`. A named size
   like `text-ui` looks like a colour to `cn()`, which then drops the real text
   colour.
 - Components import `cn` from `@/lib/utils`. Add every new one to
   `registry.json`, with the Plain parts it needs under `registryDependencies`
   as `@plain/<name>`, then run `pnpm registry:build`.
-- Build a component only when a block or screen needs it.
-- Every component works in light, dark, both densities and with or without an
-  accent. Check it in `/gallery` in each before calling it done.
+- A new component also needs an entry in `lib/catalog.ts` and a demo in
+  `components/docs/demos.tsx`. Its page, its sidebar link, its search result
+  and the counts come from those two. Then give it a guide in `lib/details/`
+  and two to four examples in `components/docs/examples/`.
+- A new block is a file in `components/blocks/`, an item in `registry.json`
+  listing every Plain part it imports, an entry in `lib/blocks.ts` and a demo
+  in `block-demos.tsx`. Keep its sample data at the top of the file, and call
+  back on every change so an app can save it.
+- A new screen is a file in `components/screens/`, an item in `registry.json`
+  listing every block and component it imports, an entry in `lib/screens.ts`
+  and a demo in `screen-demos.tsx`. Build it from blocks. If a block needs a
+  small prop for it, add the prop to the block instead of copying its markup.
+- Blocks and screens are free. Don't put one behind Pro. Pro will be complete
+  starter apps.
+- A new docs or design system page is a folder under `app/(docs)/` plus one
+  line in `DOC_PAGES` or `DESIGN_PAGES`. Its title, sidebar link, search
+  result and previous and next links come from that line.
+- Marketing pages have no frame lines, section rules or background textures.
+  Don't add a border that is not part of a card or a control.
+- Don't move a highlight between items with `layoutId`. Inside the sticky bar
+  it re-measures on scroll and jumps. Place it from `offsetLeft`, as
+  `usePill` in `components/site/nav.tsx` does.
+- Radix is the primitive library. Use Base UI (`@base-ui/react`) only for a
+  part Radix does not have: combobox, autocomplete, number field, meter.
+  Don't add another library for a component before checking that CSS or
+  Radix cannot do it. The carousel is CSS scroll snap, the board and the
+  event calendar drag with pointer events, and the data table has
+  no table library.
+- Client components never import from `lib/catalog.ts`. A layout or page
+  calls `navIndex()` and passes the result down as props, so the long usage
+  strings stay on the server.
+- Site motion goes through `components/site/motion.tsx` (`motion/react`).
+  Kit components animate with CSS only, so they install without it.
+- A route with a dynamic segment reads `params` inside `<Suspense>`, and so
+  does any client part that calls `usePathname`. See
+  `app/(docs)/components/[name]/page.tsx` and `components/site/nav.tsx`.
+- Every component works in light, dark and both densities. Check its page
+  under `/components` in each before calling it done.
 - Switches that change the look call `useLook()` from
-  `components/site/look.tsx`. Don't keep mode, accent or density in local
+  `components/site/look.tsx`. Don't keep mode or density in local
   state.
 - Never copy code from paid kits (Kobra, uiarc Pro, transitions.dev Pro,
   libraries.dev Pro). MIT sources like shadcn may be adapted.
+- The showcase lists real apps only. Say which ones we made. Don't add a
+  made-up app, customer or quote.
 - Pro has no price or licence yet. Don't add one to the site.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
@@ -72,7 +184,8 @@ pnpm build
 ```
 
 Then look at the changed pages in the browser in dark (the default), light,
-with an accent, in compact and at phone width.
+in compact and at phone width. After a change to the MCP server, call it with
+a client (`tools/list` and each tool you touched).
 
 ## Deploy
 

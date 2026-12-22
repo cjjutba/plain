@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-trash",
+  "title": "Trash icon",
+  "description": "The lid tips open on its right corner and drops shut.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/trash.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The lid tips open on its right corner and drops shut. */\nconst motion: IconMotion = {\n  lid: {\n    origin: \"13px 4px\",\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(-0.75px) rotate(14deg)\" },\n      { transform: \"translateY(-0.75px) rotate(14deg)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction TrashIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"lid\" d=\"M2.75 4.25h10.5M5.75 4.25v-.5a2 2 0 0 1 2-2h.5a2 2 0 0 1 2 2v.5\" />\n          <path data-part=\"body\" d=\"M3.96 6.25h8.08a1 1 0 0 1 1 1.08l-.4 4.65A2.75 2.75 0 0 1 9.9 14.5H6.1a2.75 2.75 0 0 1-2.74-2.52l-.4-4.65a1 1 0 0 1 1-1.08Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"lid\" d=\"M2.75 4.25h10.5M5.75 4.25v-.5a2 2 0 0 1 2-2h.5a2 2 0 0 1 2 2v.5\" />\n          <path data-part=\"body\" d=\"M3.75 7l.42 4.92a2 2 0 0 0 2 1.83h3.66a2 2 0 0 0 2-1.83L12.25 7\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { TrashIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

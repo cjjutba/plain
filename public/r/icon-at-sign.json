@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-at-sign",
+  "title": "At sign icon",
+  "description": "The tail whips once round the letter.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/at-sign.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The tail whips once round the letter. */\nconst motion: IconMotion = {\n  tail: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(-360deg)\" },\n    ],\n  },\n}\n\nfunction AtSignIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"letter\" d=\"M8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0 -4.8Z\" strokeWidth={2.1} />\n          <path data-part=\"tail\" d=\"M10.4 5.4v3.35a1.8 1.8 0 0 0 3.6 0V8a6 6 0 1 0-2.5 4.87\" strokeWidth={2.1} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"letter\" d=\"M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0 -5Z\" />\n          <path data-part=\"tail\" d=\"M10.5 5.5v3.25a1.88 1.88 0 0 0 3.75 0V8a6.25 6.25 0 1 0-2.6 5.07\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { AtSignIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-dashed",
+  "title": "Circle dashed icon",
+  "description": "The dashes move on by one.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-dashed.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The dashes move on by one. */\nconst motion: IconMotion = {\n  ring: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(60deg)\" },\n    ],\n  },\n}\n\nfunction CircleDashedIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"ring\" d=\"M6.77 2.23A5.9 5.9 0 0 1 9.23 2.23M12.38 4.05A5.9 5.9 0 0 1 13.61 6.18M13.61 9.82A5.9 5.9 0 0 1 12.38 11.95M9.23 13.77A5.9 5.9 0 0 1 6.77 13.77M3.62 11.95A5.9 5.9 0 0 1 2.39 9.82M2.39 6.18A5.9 5.9 0 0 1 3.62 4.05\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"ring\" d=\"M6.38 1.96A6.25 6.25 0 0 1 9.62 1.96M12.42 3.58A6.25 6.25 0 0 1 14.04 6.38M14.04 9.62A6.25 6.25 0 0 1 12.42 12.42M9.62 14.04A6.25 6.25 0 0 1 6.38 14.04M3.58 12.42A6.25 6.25 0 0 1 1.96 9.62M1.96 6.38A6.25 6.25 0 0 1 3.58 3.58\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CircleDashedIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

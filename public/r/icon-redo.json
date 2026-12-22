@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-redo",
+  "title": "Redo icon",
+  "description": "It takes one step on round the bend.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/redo.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It takes one step on round the bend. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    origin: \"6.5px 9.5px\",\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1px, 0px) rotate(14deg)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction RedoIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M13.5 5.75h-7c-2.07 0-3.75 1.68-3.75 3.75c0 2.07 1.68 3.75 3.75 3.75h3.75M10.25 2.5l3.25 3.25l-3.25 3.25\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M13.5 5.75h-7c-2.07 0-3.75 1.68-3.75 3.75c0 2.07 1.68 3.75 3.75 3.75h3.75M10.25 2.5l3.25 3.25l-3.25 3.25\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { RedoIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

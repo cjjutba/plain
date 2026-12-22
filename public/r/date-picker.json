@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-picker",
+  "title": "Date picker",
+  "description": "A field that opens a calendar and closes once a day is picked.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens",
+    "@plain/calendar",
+    "@plain/input",
+    "@plain/popover",
+    "@plain/icon-calendar"
+  ],
+  "files": [
+    {
+      "path": "components/ui/date-picker.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { CalendarIcon } from \"@/components/icons/calendar\"\nimport { cn } from \"@/lib/utils\"\nimport { Calendar } from \"@/components/ui/calendar\"\nimport { fieldClasses } from \"@/components/ui/input\"\nimport { Popover, PopoverContent, PopoverTrigger } from \"@/components/ui/popover\"\n\nconst medium = new Intl.DateTimeFormat(\"en\", { dateStyle: \"medium\" })\n\n/* A field that opens a Calendar and closes once a day is picked. */\nfunction DatePicker({\n  className,\n  value,\n  defaultValue,\n  onValueChange,\n  placeholder = \"Pick a date\",\n  format = (date) => medium.format(date),\n  disabled,\n  calendar,\n  ...props\n}: Omit<React.ComponentProps<\"button\">, \"value\" | \"defaultValue\"> & {\n  value?: Date\n  defaultValue?: Date\n  onValueChange?: (date: Date | undefined) => void\n  placeholder?: string\n  /** How the picked day reads in the field. */\n  format?: (date: Date) => string\n  /** Passed on to Calendar: disabled days, a start month, a locale. */\n  calendar?: Omit<React.ComponentProps<typeof Calendar>, \"mode\" | \"selected\" | \"onSelect\">\n}) {\n  const [open, setOpen] = React.useState(false)\n  const [inner, setInner] = React.useState(defaultValue)\n  const date = value ?? inner\n\n  return (\n    <Popover open={open} onOpenChange={setOpen}>\n      <PopoverTrigger asChild>\n        <button\n          type=\"button\"\n          data-slot=\"date-picker\"\n          data-placeholder={date ? undefined : \"\"}\n          disabled={disabled}\n          className={cn(\n            fieldClasses,\n            \"flex h-control w-[220px] items-center gap-2 px-3 text-left data-[placeholder]:text-ink-3 data-[state=open]:border-[color-mix(in_srgb,var(--line),var(--ink)_12%)]\",\n            className\n          )}\n          {...props}\n        >\n          <CalendarIcon aria-hidden className=\"size-4 shrink-0 text-ink-3\" />\n          <span className=\"truncate\">{date ? format(date) : placeholder}</span>\n        </button>\n      </PopoverTrigger>\n      <PopoverContent align=\"start\" className=\"w-auto p-0\">\n        <Calendar\n          autoFocus\n          defaultMonth={date}\n          {...calendar}\n          mode=\"single\"\n          selected={date}\n          onSelect={(next: Date | undefined) => {\n            if (value === undefined) setInner(next)\n            onValueChange?.(next)\n            setOpen(false)\n          }}\n        />\n      </PopoverContent>\n    </Popover>\n  )\n}\n\nexport { DatePicker }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

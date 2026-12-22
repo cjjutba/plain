@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 
+import { CodeBlock } from "@/components/ui/code-block";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { REGISTRY_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
-
-import { CodeBlock } from "./copy";
-
 
 const RUNNERS = {
   pnpm: "pnpm dlx",
@@ -17,8 +15,30 @@ const RUNNERS = {
 } as const;
 type Runner = keyof typeof RUNNERS;
 
-export function Steps({ items = "@plain/select @plain/dialog", stacked = false }: { items?: string; stacked?: boolean }) {
+/** The add command for one or more registry items, with a tab per package manager. */
+export function InstallCommand({ items, className }: { items: string; className?: string }) {
   const [runner, setRunner] = useState<Runner>("pnpm");
+  return (
+    <CodeBlock
+      className={className}
+      name="terminal"
+      code={`${RUNNERS[runner]} shadcn@latest add ${items}`}
+      head={
+        <Tabs value={runner} onValueChange={(v) => setRunner(v as Runner)}>
+          <TabsList variant="segmented" aria-label="Package manager" className="[&_button]:h-6 [&_button]:px-2 [&_button]:text-[12px]">
+            {Object.keys(RUNNERS).map((r) => (
+              <TabsTrigger key={r} value={r}>
+                {r}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      }
+    />
+  );
+}
+
+export function Steps({ items = "@plain/select @plain/dialog", stacked = false }: { items?: string; stacked?: boolean }) {
   const steps = [
     {
       title: "Add the registry",
@@ -28,23 +48,7 @@ export function Steps({ items = "@plain/select @plain/dialog", stacked = false }
     {
       title: "Add what you need",
       text: "Each piece brings the parts it depends on, the tokens included. The source lands in your repo.",
-      block: (
-        <CodeBlock
-          name="terminal"
-          code={`${RUNNERS[runner]} shadcn@latest add ${items}`}
-          head={
-            <Tabs value={runner} onValueChange={(v) => setRunner(v as Runner)}>
-              <TabsList variant="segmented" className="[&_button]:h-6 [&_button]:px-2 [&_button]:text-[12px]">
-                {Object.keys(RUNNERS).map((r) => (
-                  <TabsTrigger key={r} value={r}>
-                    {r}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          }
-        />
-      ),
+      block: <InstallCommand items={items} />,
     },
     {
       title: "Import the tokens",

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-filter",
+  "title": "Filter icon",
+  "description": "Each line draws in, the widest first.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/filter.tsx",
+      "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* Each line draws in, the widest first. */\nconst motion: IconMotion = {\n  wide: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"scaleX(0.75)\" },\n      { transform: \"none\" },\n    ],\n  },\n  mid: {\n    delay: 50,\n    duration: 350,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"scaleX(0.6)\" },\n      { transform: \"none\" },\n    ],\n  },\n  narrow: {\n    delay: 100,\n    duration: 300,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"scaleX(0.4)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction FilterIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"wide\" d=\"M2.25 4h11.5\" strokeWidth={2.25} />\n          <path data-part=\"mid\" d=\"M4.5 8h7\" strokeWidth={2.25} />\n          <path data-part=\"narrow\" d=\"M6.75 12h2.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"wide\" d=\"M2.25 4h11.5\" />\n          <path data-part=\"mid\" d=\"M4.5 8h7\" />\n          <path data-part=\"narrow\" d=\"M6.75 12h2.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { FilterIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

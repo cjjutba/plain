@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pause",
+  "title": "Pause icon",
+  "description": "The bars press down in turn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pause.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The bars press down in turn. */\nconst motion: IconMotion = {\n  left: {\n    origin: \"8px 13px\",\n    frames: [\n      { transform: \"none\" },\n      { transform: \"scaleY(0.75)\" },\n      { transform: \"none\" },\n    ],\n  },\n  right: {\n    origin: \"8px 13px\",\n    delay: 80,\n    duration: 320,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"scaleY(0.75)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction PauseIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"left\" d=\"M4.5 2h0.75a1.75 1.75 0 0 1 1.75 1.75v8.5a1.75 1.75 0 0 1 -1.75 1.75h-0.75a1.75 1.75 0 0 1 -1.75 -1.75v-8.5a1.75 1.75 0 0 1 1.75 -1.75Z\" {...SOLID} />\n          <path data-part=\"right\" d=\"M10.75 2h0.75a1.75 1.75 0 0 1 1.75 1.75v8.5a1.75 1.75 0 0 1 -1.75 1.75h-0.75a1.75 1.75 0 0 1 -1.75 -1.75v-8.5a1.75 1.75 0 0 1 1.75 -1.75Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"left\" d=\"M4.5 2.75h0.75a1 1 0 0 1 1 1v8.5a1 1 0 0 1 -1 1h-0.75a1 1 0 0 1 -1 -1v-8.5a1 1 0 0 1 1 -1Z\" />\n          <path data-part=\"right\" d=\"M10.75 2.75h0.75a1 1 0 0 1 1 1v8.5a1 1 0 0 1 -1 1h-0.75a1 1 0 0 1 -1 -1v-8.5a1 1 0 0 1 1 -1Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { PauseIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

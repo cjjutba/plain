@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer",
+  "title": "Drawer",
+  "description": "A panel that slides up from the bottom of the screen and can be dragged down to close.",
+  "dependencies": [
+    "vaul"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens"
+  ],
+  "files": [
+    {
+      "path": "components/ui/drawer.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Drawer as DrawerPrimitive } from \"vaul\"\n\nimport { cn } from \"@/lib/utils\"\n\n/*\n * A panel that slides up from the bottom and can be dragged down to close.\n * For phones, where it sits under the thumb. On a wide screen, Sheet or\n * Dialog usually fits better.\n */\nfunction Drawer({\n  shouldScaleBackground = false,\n  ...props\n}: React.ComponentProps<typeof DrawerPrimitive.Root>) {\n  return <DrawerPrimitive.Root data-slot=\"drawer\" shouldScaleBackground={shouldScaleBackground} {...props} />\n}\n\nfunction DrawerTrigger(props: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {\n  return <DrawerPrimitive.Trigger data-slot=\"drawer-trigger\" {...props} />\n}\n\nfunction DrawerClose(props: React.ComponentProps<typeof DrawerPrimitive.Close>) {\n  return <DrawerPrimitive.Close data-slot=\"drawer-close\" {...props} />\n}\n\nfunction DrawerContent({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof DrawerPrimitive.Content>) {\n  return (\n    <DrawerPrimitive.Portal>\n      <DrawerPrimitive.Overlay data-slot=\"drawer-overlay\" className=\"fixed inset-0 z-50 bg-overlay\" />\n      <DrawerPrimitive.Content\n        data-slot=\"drawer-content\"\n        className={cn(\n          /* Vaul owns the slide and the drag. Under reduced motion it appears in place. */\n          \"fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-[22px] border border-b-0 border-line bg-surface text-[length:var(--fs-ui)] text-ink shadow-pop outline-none motion-reduce:animate-none! motion-reduce:transition-none!\",\n          className\n        )}\n        {...props}\n      >\n        <div aria-hidden className=\"mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-pill bg-[color-mix(in_srgb,var(--ink)_18%,transparent)]\" />\n        {children}\n      </DrawerPrimitive.Content>\n    </DrawerPrimitive.Portal>\n  )\n}\n\nfunction DrawerHeader({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"drawer-header\" className={cn(\"flex flex-col gap-1.5 px-6 pt-5 pb-1\", className)} {...props} />\n}\n\n/** The scrolling middle, between the header and the footer. */\nfunction DrawerBody({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"drawer-body\" className={cn(\"min-h-0 flex-1 overflow-y-auto px-6 py-4\", className)} {...props} />\n}\n\nfunction DrawerFooter({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"drawer-footer\"\n      className={cn(\"flex flex-col gap-2 px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]\", className)}\n      {...props}\n    />\n  )\n}\n\nfunction DrawerTitle({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Title>) {\n  return (\n    <DrawerPrimitive.Title\n      data-slot=\"drawer-title\"\n      className={cn(\"text-[17px] leading-snug font-semibold tracking-[-0.01em]\", className)}\n      {...props}\n    />\n  )\n}\n\nfunction DrawerDescription({\n  className,\n  ...props\n}: React.ComponentProps<typeof DrawerPrimitive.Description>) {\n  return (\n    <DrawerPrimitive.Description\n      data-slot=\"drawer-description\"\n      className={cn(\"leading-relaxed text-ink-2\", className)}\n      {...props}\n    />\n  )\n}\n\nexport {\n  Drawer,\n  DrawerBody,\n  DrawerClose,\n  DrawerContent,\n  DrawerDescription,\n  DrawerFooter,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

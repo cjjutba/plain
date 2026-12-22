@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "title": "Progress",
+  "description": "How far a task has got, as a bar. Without a value, the bar slides from side to side.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens"
+  ],
+  "files": [
+    {
+      "path": "components/ui/progress.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Progress as ProgressPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\n/*\n * How far a task has got. Leave `value` out while the length is unknown and\n * the bar slides from side to side instead.\n */\nfunction Progress({\n  className,\n  value,\n  max = 100,\n  ...props\n}: React.ComponentProps<typeof ProgressPrimitive.Root>) {\n  const known = typeof value === \"number\"\n\n  return (\n    <ProgressPrimitive.Root\n      data-slot=\"progress\"\n      value={value}\n      max={max}\n      className={cn(\n        \"relative h-1.5 w-full overflow-hidden rounded-pill bg-[color-mix(in_srgb,var(--ink)_12%,transparent)]\",\n        className\n      )}\n      {...props}\n    >\n      <ProgressPrimitive.Indicator\n        data-slot=\"progress-indicator\"\n        className={cn(\n          \"h-full rounded-pill bg-brand\",\n          known\n            ? \"w-full transition-transform duration-(--motion-slow) ease-plain motion-reduce:transition-none\"\n            : \"w-2/5 animate-[progress-slide_1.4s_var(--motion-in-out)_infinite] motion-reduce:w-full motion-reduce:animate-pulse\"\n        )}\n        style={known ? { transform: `translateX(-${100 - (value / max) * 100}%)` } : undefined}\n      />\n      {/* The keyframes travel with the component, so it needs no global CSS. */}\n      {!known && (\n        <style>{\"@keyframes progress-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}\"}</style>\n      )}\n    </ProgressPrimitive.Root>\n  )\n}\n\nexport { Progress }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

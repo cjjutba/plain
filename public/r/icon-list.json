@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-list",
+  "title": "List icon",
+  "description": "The rows move along, one after the other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/list.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The rows move along, one after the other. */\nconst motion: IconMotion = {\n  first: {\n    easing: EASE_OUT,\n    duration: 280,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateX(1.25px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  second: {\n    easing: EASE_OUT,\n    delay: 60,\n    duration: 280,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateX(1.25px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  third: {\n    easing: EASE_OUT,\n    delay: 120,\n    duration: 280,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateX(1.25px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ListIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"first\" d=\"M2.75 2.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z\" {...SOLID} />\n          <path data-part=\"first\" d=\"M6.5 4h7.25\" strokeWidth={2.25} />\n          <path data-part=\"second\" d=\"M2.75 6.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z\" {...SOLID} />\n          <path data-part=\"second\" d=\"M6.5 8h7.25\" strokeWidth={2.25} />\n          <path data-part=\"third\" d=\"M2.75 10.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z\" {...SOLID} />\n          <path data-part=\"third\" d=\"M6.5 12h7.25\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"first\" d=\"M2.75 2.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z\" {...SOLID} />\n          <path data-part=\"first\" d=\"M6.5 4h7.25\" />\n          <path data-part=\"second\" d=\"M2.75 6.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z\" {...SOLID} />\n          <path data-part=\"second\" d=\"M6.5 8h7.25\" />\n          <path data-part=\"third\" d=\"M2.75 10.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z\" {...SOLID} />\n          <path data-part=\"third\" d=\"M6.5 12h7.25\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ListIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

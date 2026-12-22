@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tag-input",
+  "title": "Tag input",
+  "description": "Several short values in one field. Enter or a comma adds one, and Backspace removes the last.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "@plain/tokens",
+    "@plain/input",
+    "@plain/icon-x"
+  ],
+  "files": [
+    {
+      "path": "components/ui/tag-input.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { XIcon } from \"@/components/icons/x\"\nimport { cn } from \"@/lib/utils\"\nimport { bareInputClasses, fieldWrapClasses } from \"@/components/ui/input\"\n\n/*\n * Several short values in one field. Enter or a comma adds what was typed,\n * Backspace on an empty input removes the last one, and a paste with commas\n * adds them all.\n */\nfunction TagInput({\n  className,\n  value,\n  defaultValue = [],\n  onValueChange,\n  max,\n  placeholder,\n  disabled,\n  ...props\n}: Omit<React.ComponentProps<\"input\">, \"value\" | \"defaultValue\" | \"onChange\"> & {\n  value?: string[]\n  defaultValue?: string[]\n  onValueChange?: (value: string[]) => void\n  /** The most tags the field takes. */\n  max?: number\n}) {\n  const [inner, setInner] = React.useState(defaultValue)\n  /* Tags on screen at first paint stay still; tags added later pop in. */\n  const [first] = React.useState(() => new Set(value ?? defaultValue))\n  const [text, setText] = React.useState(\"\")\n  const tags = value ?? inner\n  const full = max !== undefined && tags.length >= max\n\n  function set(next: string[]) {\n    if (value === undefined) setInner(next)\n    onValueChange?.(next)\n  }\n\n  function add(raw: string) {\n    const next = [...tags]\n    for (const part of raw.split(\",\")) {\n      const tag = part.trim()\n      if (tag && !next.includes(tag) && (max === undefined || next.length < max)) next.push(tag)\n    }\n    if (next.length !== tags.length) set(next)\n    setText(\"\")\n  }\n\n  return (\n    <div\n      data-slot=\"tag-input\"\n      className={cn(fieldWrapClasses, \"min-h-control flex-wrap items-center gap-1 p-[3px]\", className)}\n    >\n      {tags.map((tag) => (\n        <span\n          key={tag}\n          data-slot=\"tag-input-tag\"\n          className={cn(\n            \"inline-flex h-[calc(var(--control)-8px)] max-w-full items-center gap-1 rounded-md bg-fill pr-1 pl-2 text-[13px] text-ink\",\n            !first.has(tag) && \"animate-in fade-in-0 zoom-in-90 duration-(--motion-base) ease-spring motion-reduce:[--tw-enter-scale:1]!\"\n          )}\n        >\n          <span className=\"truncate\">{tag}</span>\n          <button\n            type=\"button\"\n            disabled={disabled}\n            aria-label={`Remove ${tag}`}\n            onClick={() => set(tags.filter((t) => t !== tag))}\n            className=\"grid size-4 shrink-0 place-items-center rounded-sm text-ink-3 transition-colors duration-(--motion-fast) ease-plain outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand\"\n          >\n            <XIcon className=\"size-3\" />\n          </button>\n        </span>\n      ))}\n      <input\n        data-slot=\"tag-input-input\"\n        value={text}\n        disabled={disabled}\n        placeholder={tags.length ? undefined : placeholder}\n        readOnly={full}\n        onChange={(e) => (e.target.value.includes(\",\") ? add(e.target.value) : setText(e.target.value))}\n        onKeyDown={(e) => {\n          if (e.key === \"Enter\" && text.trim()) {\n            e.preventDefault()\n            add(text)\n          } else if (e.key === \"Backspace\" && !text && tags.length) {\n            set(tags.slice(0, -1))\n          }\n        }}\n        onBlur={() => text.trim() && add(text)}\n        className={cn(bareInputClasses, \"h-[calc(var(--control)-8px)] min-w-[8ch] px-2\")}\n        {...props}\n      />\n    </div>\n  )\n}\n\nexport { TagInput }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

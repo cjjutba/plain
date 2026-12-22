@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-undo",
+  "title": "Undo icon",
+  "description": "It takes one step back round the bend.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/undo.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It takes one step back round the bend. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    origin: \"9.5px 9.5px\",\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1px, 0px) rotate(-14deg)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction UndoIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M2.5 5.75h7a3.75 3.75 0 0 1 0 7.5H5.75M5.75 2.5 2.5 5.75 5.75 9\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M2.5 5.75h7a3.75 3.75 0 0 1 0 7.5H5.75M5.75 2.5 2.5 5.75 5.75 9\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { UndoIcon }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}
