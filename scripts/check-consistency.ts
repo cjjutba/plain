@@ -140,8 +140,8 @@ same(
   "components",
   "lib/catalog.ts",
   componentNames,
-  "components/docs/demos.tsx",
-  [...objectKeys("components/docs/demos.tsx", "export const DEMOS"), ...objectKeys("components/docs/demos-more.tsx", "export const MORE_DEMOS")],
+  "components/docs/demos/index.tsx",
+  objectKeys("components/docs/demos/index.tsx", "export const DEMOS"),
 );
 
 const ui = new Set(filesIn("components/ui"));
@@ -170,14 +170,14 @@ const blockNames = BLOCKS.map((b) => b.name);
 duplicates("blocks", "lib/blocks.ts", blockNames);
 same("blocks", "lib/blocks.ts", blockNames, "components/blocks/", filesIn("components/blocks"));
 same("blocks", "lib/blocks.ts", blockNames, "registry.json", blockItems.filter((n) => !n.endsWith("-screen")));
-same("blocks", "lib/blocks.ts", blockNames, "components/docs/block-demos.tsx", objectKeys("components/docs/block-demos.tsx", "const DEMOS"));
+same("blocks", "lib/blocks.ts", blockNames, "components/docs/block-demos/index.tsx", objectKeys("components/docs/block-demos/index.tsx", "const DEMOS"));
 
 const screenNames = SCREENS.map((s) => s.name);
 duplicates("screens", "lib/screens.ts", screenNames);
 for (const name of screenNames) if (!name.endsWith("-screen")) fail("screens", `${name} does not end in -screen`);
 same("screens", "lib/screens.ts", screenNames, "components/screens/", filesIn("components/screens"));
 same("screens", "lib/screens.ts", screenNames, "registry.json", blockItems.filter((n) => n.endsWith("-screen")));
-same("screens", "lib/screens.ts", screenNames, "components/docs/screen-demos.tsx", objectKeys("components/docs/screen-demos.tsx", "const DEMOS"));
+same("screens", "lib/screens.ts", screenNames, "components/docs/screen-demos/index.tsx", objectKeys("components/docs/screen-demos/index.tsx", "const DEMOS"));
 
 /* Icons: the four places AGENTS.md names. */
 const iconNames = ICONS.map((i) => i.name as string);
