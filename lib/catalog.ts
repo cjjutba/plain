@@ -3,7 +3,7 @@
  * components grid, the search menu, the counts on the home page and the
  * component pages all read from here, so a new component is one entry.
  *
- * The live preview for each name is in components/docs/demos.tsx.
+ * The live preview for each name is in components/docs/demos/.
  */
 
 import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
