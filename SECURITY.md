@@ -2,10 +2,11 @@
 
 ## Supported versions
 
-Plain ships from `main`. Only the latest `main`, and the site and MCP server
-deployed from it at https://plain.cjjutba.dev, get security fixes. If you
-installed components through the registry, update them by running the
-install again.
+Only the latest release gets security fixes. It is what the site, the registry
+and the MCP server at https://plain.cjjutba.dev serve. `main` holds changes
+that are not released yet, and a fix goes live with a new release. If you
+installed components through the registry, update them by running the install
+again.
 
 ## Reporting a problem
 

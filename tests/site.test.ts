@@ -1,0 +1,46 @@
+/*
+ * The site URL and robots.txt per deployment. Install commands, the markdown
+ * pages, llms.txt and the MCP server all build their URLs from lib/site.ts.
+ */
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
+const PRODUCTION = "https://plain.cjjutba.dev";
+const BRANCH_HOST = "plain-git-main-example.vercel.app";
+
+async function load(env: Record<string, string>) {
+  for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+  const site = await import("@/lib/site");
+  const { default: robots } = await import("@/app/robots");
+  const { llmsText } = await import("@/lib/agent");
+  return { ...site, robots: robots(), llms: llmsText() };
+}
+
+beforeEach(() => {
+  vi.resetModules();
+  for (const name of ["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_VERCEL_ENV", "NEXT_PUBLIC_VERCEL_BRANCH_URL"]) vi.stubEnv(name, undefined);
+});
+afterEach(() => vi.unstubAllEnvs());
+
+test("a preview uses its own branch URL and keeps crawlers out", async () => {
+  const site = await load({ NEXT_PUBLIC_VERCEL_ENV: "preview", NEXT_PUBLIC_VERCEL_BRANCH_URL: BRANCH_HOST });
+  expect(site.REGISTRY_URL).toBe(`https://${BRANCH_HOST}/r/{name}.json`);
+  expect(site.MCP_URL).toBe(`https://${BRANCH_HOST}/mcp`);
+  expect(site.llms).toContain(`https://${BRANCH_HOST}/components/button.md`);
+  expect(site.llms).not.toContain(PRODUCTION);
+  expect(site.robots).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+});
+
+test("production keeps the public URL, even though Vercel sets a branch URL there too", async () => {
+  const site = await load({ NEXT_PUBLIC_VERCEL_ENV: "production", NEXT_PUBLIC_VERCEL_BRANCH_URL: "plain-git-production-example.vercel.app" });
+  expect(site.SITE_URL).toBe(PRODUCTION);
+  expect(site.robots).toEqual({ rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: `${PRODUCTION}/sitemap.xml` });
+});
+
+test("outside Vercel the public URL is the default", async () => {
+  expect((await load({})).SITE_URL).toBe(PRODUCTION);
+});
+
+test("NEXT_PUBLIC_SITE_URL wins everywhere", async () => {
+  const site = await load({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000", NEXT_PUBLIC_VERCEL_ENV: "preview", NEXT_PUBLIC_VERCEL_BRANCH_URL: BRANCH_HOST });
+  expect(site.SITE_URL).toBe("http://localhost:3000");
+});

@@ -113,9 +113,10 @@ saved, so they hold across pages.
 
 ## Branches and pull requests
 
-`main` deploys to production at plain.cjjutba.dev on every push, so every
-change goes through a reviewed pull request. Nobody pushes to `main`
-directly.
+Every change goes through a reviewed pull request into `main`. Nobody pushes
+to `main` directly. `main` is staging: a merge does not change
+plain.cjjutba.dev. Your change goes live with the next release, which moves
+the `production` branch to the released commit.
 
 1. Fork the repo, or create a branch if you have write access. Name it for
    the change, such as `fix-select-focus` or `add-rating-block`.
