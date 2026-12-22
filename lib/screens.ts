@@ -466,7 +466,7 @@ export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
     notes: [
       ONE_SHELL,
       "A change shows at once and is saved behind it. If onRead or onArchive throws or answers { error }, only that change goes back, and a toast says so.",
-      "onReply may answer the saved entry, and the thread then uses its id. If it fails, the text stays in the box.",
+      "onReply may answer the saved entry, or a part of it such as its id, and the thread uses it. If it fails, the text stays in the box.",
       "To follow new items, pass a new list: as items when your app keeps the list, or as defaultItems when the screen does. A new list never drops a change that is still being saved.",
       "Opening an item marks it as read. In Unread, the open one stays in the list until you leave it.",
       "Archive opens the next item and shows an Undo in a toast. The Archived view brings items back too.",
@@ -481,7 +481,7 @@ export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
       ["me", "string", '"You"', "The name of the person who is signed in, for the replies they write."],
       ["onRead", "(ids: string[], read: boolean) => Promise<void | ActionError> | void | ActionError", "", "Save that these are read, or unread again."],
       ["onArchive", "(ids: string[], archived: boolean) => Promise<void | ActionError> | void | ActionError", "", "Save that these are archived, or back in the inbox. Without it, and without onChange, there is no Archive button."],
-      ["onReply", "(item: string, text: string) => Promise<CommentEntry | void | ActionError> | CommentEntry | void | ActionError", "", "Save a reply. Without it there is no box."],
+      ["onReply", "(item: string, text: string) => Promise<Partial<CommentEntry> | void | ActionError> | Partial<CommentEntry> | void | ActionError", "", "Save a reply. Without it there is no box."],
       ["onChange", "(items: InboxItem[]) => void", "", "Called with the whole list after a change is saved."],
       NAVIGATE,
       SEARCH,

@@ -88,8 +88,8 @@ function InboxScreen({
   onArchive?: (ids: string[], archived: boolean) => Answer
   /** Called with the whole list after a change is saved. */
   onChange?: (items: InboxItem[]) => void
-  /** Save a reply. If it throws, the text stays in the box. Answer the saved entry to use its id. Without it there is no box. */
-  onReply?: (item: string, text: string) => Promise<CommentEntry | void | ActionError> | CommentEntry | void | ActionError
+  /** Save a reply. If it throws, the text stays in the box. Answer the saved entry, or a part of it such as its id, to use it. Without it there is no box. */
+  onReply?: (item: string, text: string) => Promise<Partial<CommentEntry> | void | ActionError> | Partial<CommentEntry> | void | ActionError
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
@@ -146,7 +146,7 @@ function InboxScreen({
     const done = await attempt(() => onReply?.(item.id, text), "It was not sent. Your text is still here, so try again.")
     /* The box keeps the text and shows the message. */
     if (!done.ok) throw new Error(done.message)
-    const entry = done.value ?? { id: newId("reply"), who: me, text, time: "Just now" }
+    const entry = { id: newId("reply"), who: me, text, time: "Just now", ...(done.value ?? {}) }
     await change({ ids: [item.id], apply: addReply(item.id, entry, item.thread?.length ?? 0) })
   }
 

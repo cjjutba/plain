@@ -92,12 +92,13 @@ test("a list the app keeps gets each change", async () => {
   expect([isUnread("1"), isUnread("2")]).toEqual([false, false]);
 });
 
-test("a reply uses the saved entry, and without onReply there is no made-up sender", async () => {
+test("a reply shows what the server saved of it", async () => {
   const user = userEvent.setup();
-  const onReply = vi.fn().mockResolvedValue({ id: "c9", who: "Ben Ito", text: "On it, today.", time: "Now" });
+  const onReply = vi.fn().mockResolvedValue({ id: "c9", text: "On it, today." });
   render(<InboxScreen defaultItems={[item("1", { read: true })]} defaultOpenId="1" me="Ben Ito" onReply={onReply} />, { wrapper });
   await user.type(screen.getByRole("textbox", { name: "Write a reply" }), "On it");
   await user.click(screen.getByRole("button", { name: "Reply" }));
   expect(onReply).toHaveBeenCalledWith("1", "On it");
   expect(await screen.findByText("On it, today.")).toBeTruthy();
+  expect(screen.getByText("Ben Ito")).toBeTruthy();
 });
