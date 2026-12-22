@@ -88,7 +88,8 @@ repo layout and commands.
 - `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
 - `lib/site.ts`: the site URL, used for the registry URL, the MCP URL and
-  metadata.
+  metadata. On a Vercel preview it is the preview's own branch URL, so never
+  write plain.cjjutba.dev by hand in a page, a tool or a markdown answer.
 - `lib/mcp.ts` and `app/mcp/route.ts`: the MCP server at `/mcp`. Tool names
   and descriptions are in `lib/mcp-tools.ts`, client setup in
   `lib/mcp-clients.ts`, and the markdown every tool returns in
@@ -202,6 +203,8 @@ output changes its snapshot, so check it is meant and run `pnpm test -u`.
 
 ## Deploy
 
-`main` is public on GitHub, and Vercel deploys every push to it to
-production at plain.cjjutba.dev, so every change goes through a reviewed
-pull request. Branches get preview URLs.
+`main` is staging and `production` is live at plain.cjjutba.dev. Every change
+goes through a reviewed pull request into `main`, which Vercel builds at a
+private preview URL. Production changes only on a release, site and docs fixes
+included: the release moves the `production` branch to the released commit.
+Never push to `production` yourself. Every other branch gets a preview URL.

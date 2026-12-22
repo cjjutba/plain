@@ -107,8 +107,8 @@ pnpm test:install    # installs every item into a fresh Next app and builds it
 ```
 
 GitHub Actions runs `pnpm check`'s steps on every pull request and push to
-`main`, and fails if the build changes a committed file (such as a stale
-`public/r/`). A second job runs `pnpm test:install`: it scaffolds a fresh
+`main` or `production`, and fails if the build changes a committed file
+(such as a stale `public/r/`). A second job runs `pnpm test:install`: it scaffolds a fresh
 Next app, serves the freshly built `public/r/` on 127.0.0.1, runs `shadcn add`
 for every item, and checks the files, the npm dependencies, the imports, a
 typecheck and a production build with the tokens wired in. Add
@@ -189,8 +189,16 @@ docs/reference/             the preset page where the look was chosen
 
 ## Deploy
 
-Vercel builds every push to `main` and serves it at plain.cjjutba.dev, so
-every change goes through a reviewed pull request. Branches get preview URLs.
+`main` is staging and `production` is live. Every change goes through a
+reviewed pull request into `main`, and Vercel builds each merge at a private
+preview URL. The site, the registry and the MCP server at plain.cjjutba.dev
+change only on a release, which moves the `production` branch to the released
+commit.
+
+Every other branch gets a preview URL too. A preview shows its own URL in the
+install commands, the markdown pages, `/llms.txt` and the MCP answers
+(`lib/site.ts`), and its `robots.txt` disallows everything.
+
 The DNS for cjjutba.dev is at Porkbun, with a CNAME for `plain` pointing at
 Vercel.
 
