@@ -11,8 +11,14 @@ type CarouselState = {
   viewport: React.RefObject<HTMLDivElement | null>
   index: number
   count: number
+  /** Nothing is left to scroll to on that side. */
+  atStart: boolean
+  atEnd: boolean
   go: (to: number) => void
+  step: (by: number) => void
   measure: () => void
+  /** The visitor took over the scrolling. */
+  release: () => void
 }
 
 const CarouselContext = React.createContext<CarouselState | null>(null)
@@ -23,55 +29,97 @@ function useCarousel() {
   return state
 }
 
+/* How far to scroll for this slide to start where the row starts. Negative in a right to left page, as scrollLeft is. */
+function offsetOf(slide: HTMLElement, el: HTMLElement) {
+  return isRtl(el) ? slide.offsetLeft + slide.offsetWidth - el.clientWidth : slide.offsetLeft
+}
+
+function isRtl(el: Element) {
+  return getComputedStyle(el).direction === "rtl"
+}
+
+/* Parts inside a slide that use the arrow keys themselves. */
+const ARROW_USERS =
+  "input,textarea,select,video,audio,[contenteditable]:not([contenteditable=false]),[role=slider],[role=spinbutton],[role=textbox],[role=combobox],[role=radio],[role=tab],[role=option],[role^=menuitem],[role=treeitem],[role=gridcell]"
+
 /*
  * Slides in a row that scroll sideways and snap. The browser does the
  * scrolling, so swipe, trackpad and touch all work, and the arrows and
  * dots only tell it where to go. Left and Right move it from the keyboard.
  */
-function Carousel({ className, children, ...props }: React.ComponentProps<"div">) {
+function Carousel({ className, children, onKeyDown, ...props }: React.ComponentProps<"div">) {
   const viewport = React.useRef<HTMLDivElement>(null)
-  const [index, setIndex] = React.useState(0)
-  const [count, setCount] = React.useState(0)
+  /* Where a press is taking it. The index only changes halfway through the scroll, so a second quick press counts from here. */
+  const target = React.useRef<number | null>(null)
+  const [state, setState] = React.useState({ index: 0, count: 0, atStart: true, atEnd: true })
 
   const measure = React.useCallback(() => {
     const el = viewport.current
     if (!el) return
     const slides = Array.from(el.children) as HTMLElement[]
-    setCount(slides.length)
-    /* The slide whose start is nearest the left edge is the current one. */
-    let nearest = 0
-    slides.forEach((s, i) => {
-      if (Math.abs(s.offsetLeft - el.scrollLeft) < Math.abs(slides[nearest].offsetLeft - el.scrollLeft)) nearest = i
+    /* The slide whose start is nearest the start of the row is the current one. */
+    let index = 0
+    let nearest = Infinity
+    slides.forEach((slide, i) => {
+      const away = Math.abs(offsetOf(slide, el) - el.scrollLeft)
+      if (away < nearest) [index, nearest] = [i, away]
     })
-    setIndex(nearest)
+    if (index === target.current) target.current = null
+    /* A pixel to spare, because scrollLeft can be a fraction. */
+    const atStart = Math.abs(el.scrollLeft) <= 1
+    const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 1
+    setState((was) =>
+      was.index === index && was.count === slides.length && was.atStart === atStart && was.atEnd === atEnd
+        ? was
+        : { index, count: slides.length, atStart, atEnd }
+    )
   }, [])
 
   const go = React.useCallback((to: number) => {
     const el = viewport.current
-    const slide = el?.children[to] as HTMLElement | undefined
-    if (el && slide) el.scrollTo({ left: slide.offsetLeft })
+    if (!el) return
+    const at = Math.max(0, Math.min(to, el.children.length - 1))
+    const slide = el.children[at] as HTMLElement | undefined
+    if (!slide) return
+    target.current = at
+    el.scrollTo({ left: offsetOf(slide, el) })
   }, [])
 
+  const step = React.useCallback((by: number) => go((target.current ?? state.index) + by), [go, state.index])
+  const release = React.useCallback(() => void (target.current = null), [])
+
   React.useEffect(() => {
-    measure()
     const el = viewport.current
     if (!el) return
-    const watch = new ResizeObserver(measure)
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [measure])
+    measure()
+    const resized = new ResizeObserver(measure)
+    resized.observe(el)
+    /* Slides that load later. */
+    const added = new MutationObserver(measure)
+    added.observe(el, { childList: true })
+    /* The last slides may never reach the start of the row, so a press can end short of its target. */
+    el.addEventListener("scrollend", release)
+    return () => {
+      resized.disconnect()
+      added.disconnect()
+      el.removeEventListener("scrollend", release)
+    }
+  }, [measure, release])
 
   return (
-    <CarouselContext.Provider value={{ viewport, index, count, go, measure }}>
+    <CarouselContext.Provider value={{ viewport, ...state, go, step, measure, release }}>
       <div
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") go(index - 1)
-          else if (e.key === "ArrowRight") go(index + 1)
-          else return
-          e.preventDefault()
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          /* Alt+Left is the browser's back. */
+          if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+          if ((event.target as Element).closest(ARROW_USERS)) return
+          event.preventDefault()
+          step((event.key === "ArrowRight") === isRtl(event.currentTarget) ? -1 : 1)
         }}
         className={cn("relative flex w-full min-w-0 flex-col gap-3", className)}
         {...props}
@@ -82,16 +130,35 @@ function Carousel({ className, children, ...props }: React.ComponentProps<"div">
   )
 }
 
-function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
-  const { viewport, measure } = useCarousel()
+function CarouselContent({
+  className,
+  ref,
+  onScroll,
+  onPointerDown,
+  onWheel,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { viewport, measure, release } = useCarousel()
+  React.useImperativeHandle(ref, () => viewport.current!, [viewport])
 
   return (
     <div
       ref={viewport}
       data-slot="carousel-content"
-      onScroll={measure}
+      onScroll={(event) => {
+        onScroll?.(event)
+        measure()
+      }}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        release()
+      }}
+      onWheel={(event) => {
+        onWheel?.(event)
+        release()
+      }}
       className={cn(
-        "flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth rounded-(--card-radius) [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden",
+        "relative flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth rounded-(--card-radius) [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden",
         className
       )}
       {...props}
@@ -116,58 +183,83 @@ function CarouselControls({ className, ...props }: React.ComponentProps<"div">) 
   return <div data-slot="carousel-controls" className={cn("flex items-center gap-2", className)} {...props} />
 }
 
-function CarouselPrevious({ className, ...props }: React.ComponentProps<typeof Button>) {
-  const { index, go } = useCarousel()
+/*
+ * At the ends the arrows only look disabled. A button that becomes disabled
+ * while it has focus drops it, and the next Tab starts from the top of the page.
+ */
+function CarouselPrevious({ className, children, onClick, ...props }: React.ComponentProps<typeof Button>) {
+  const { atStart, step } = useCarousel()
 
   return (
     <Button
+      type="button"
       variant="outline"
       size="icon-sm"
       data-slot="carousel-previous"
       aria-label="Previous slide"
-      disabled={index === 0}
-      onClick={() => go(index - 1)}
+      aria-disabled={atStart || undefined}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented && !atStart) step(-1)
+      }}
       className={className}
       {...props}
     >
-      <ChevronLeftIcon />
+      {children ?? <ChevronLeftIcon className="rtl:-scale-x-100" />}
     </Button>
   )
 }
 
-function CarouselNext({ className, ...props }: React.ComponentProps<typeof Button>) {
-  const { index, count, go } = useCarousel()
+function CarouselNext({ className, children, onClick, ...props }: React.ComponentProps<typeof Button>) {
+  const { atEnd, step } = useCarousel()
 
   return (
     <Button
+      type="button"
       variant="outline"
       size="icon-sm"
       data-slot="carousel-next"
       aria-label="Next slide"
-      disabled={index >= count - 1}
-      onClick={() => go(index + 1)}
+      aria-disabled={atEnd || undefined}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented && !atEnd) step(1)
+      }}
       className={className}
       {...props}
     >
-      <ChevronRightIcon />
+      {children ?? <ChevronRightIcon className="rtl:-scale-x-100" />}
     </Button>
   )
 }
 
-function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
+/** One dot per slide. Each is a 24px button around a small mark, so a thumb hits the right one. */
+function CarouselDots({
+  className,
+  dotLabel = (slide, count) => `Slide ${slide} of ${count}`,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** What a screen reader hears on each dot. The first slide is 1. */
+  dotLabel?: (slide: number, count: number) => string
+}) {
   const { index, count, go } = useCarousel()
 
   return (
-    <div data-slot="carousel-dots" className={cn("flex items-center gap-1.5", className)} {...props}>
+    <div data-slot="carousel-dots" className={cn("flex flex-wrap items-center", className)} {...props}>
       {Array.from({ length: count }, (_, i) => (
         <button
           key={i}
           type="button"
-          aria-label={`Slide ${i + 1} of ${count}`}
+          aria-label={dotLabel(i + 1, count)}
           aria-current={i === index}
           onClick={() => go(i)}
-          className="relative h-1.5 w-1.5 rounded-full bg-[color-mix(in_srgb,var(--ink)_22%,transparent)] transition-[width,background-color] duration-(--motion-base) ease-plain after:absolute after:-inset-1.5 focus-ring aria-[current=true]:w-4 aria-[current=true]:bg-ink motion-reduce:transition-none"
-        />
+          className="group/dot grid size-6 place-items-center rounded-full focus-ring"
+        >
+          <span
+            aria-hidden
+            className="h-1.5 w-1.5 rounded-full bg-[color-mix(in_srgb,var(--ink)_22%,transparent)] transition-[width,background-color] duration-(--motion-base) ease-plain group-hover/dot:bg-ink-3 group-aria-[current=true]/dot:w-4 group-aria-[current=true]/dot:bg-ink motion-reduce:transition-none"
+          />
+        </button>
       ))}
     </div>
   )

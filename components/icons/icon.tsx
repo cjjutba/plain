@@ -29,7 +29,8 @@ type IconMotion = Record<
   }
 >
 
-type IconHandle = { play: () => void }
+/** The svg element, with one method more: play() runs the motion. */
+type IconHandle = SVGSVGElement & { play: () => void }
 
 type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
   /** Outline for most places. Solid for the selected item. */
@@ -38,7 +39,7 @@ type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
   play?: IconPlay
   /** Any CSS length. A size class wins over it. */
   size?: number | string
-  ref?: React.Ref<IconHandle>
+  ref?: React.Ref<IconHandle> | React.Ref<SVGSVGElement>
 }
 
 /* The control the icon belongs to. The whole control sets it off. */
@@ -77,7 +78,8 @@ function Icon({
     })
   }, [motion])
 
-  React.useImperativeHandle(ref, () => ({ play: start }), [start])
+  /* The element itself, so a Tooltip or a Popover can sit straight on an icon and measure it. */
+  React.useImperativeHandle(ref as React.Ref<IconHandle>, () => Object.assign(svg.current!, { play: start }), [start])
 
   React.useEffect(() => {
     if (play === "none" || !svg.current) return

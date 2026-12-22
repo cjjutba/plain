@@ -73,7 +73,7 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
       className={cn("text-ink-3 [&>svg]:size-3.5", className)}
       {...props}
     >
-      {children ?? <ChevronRightIcon play="none" />}
+      {children ?? <ChevronRightIcon play="none" className="rtl:-scale-x-100" />}
     </li>
   )
 }

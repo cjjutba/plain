@@ -13,6 +13,8 @@ function CodeBlock({
   code,
   html,
   head,
+  copyLabel = name ? `Copy ${name}` : "Copy code",
+  copiedLabel,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
@@ -24,6 +26,9 @@ function CodeBlock({
   html?: string
   /** Extra controls in the header, before the copy button. */
   head?: React.ReactNode
+  /** What a screen reader hears on the copy button, and after a copy. */
+  copyLabel?: string
+  copiedLabel?: string
 }) {
   return (
     <div
@@ -35,24 +40,28 @@ function CodeBlock({
       {...props}
     >
       {name ? (
-        <div className="flex h-11 items-center gap-2 border-b border-line pr-1.5 pl-4">
-          <span className="mr-auto truncate font-mono text-[12px] text-ink-2">{name}</span>
+        <div className="flex h-11 items-center gap-2 border-b border-line ps-4 pe-1.5">
+          <span className="me-auto truncate font-mono text-[12px] text-ink-2">{name}</span>
           {head}
-          <CopyButton value={code} label={`Copy ${name}`} />
+          <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} />
         </div>
       ) : (
-        <CopyButton value={code} label="Copy code" className="absolute top-1.5 right-1.5 z-10 bg-surface" />
+        <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} className="absolute end-1.5 top-1.5 z-10 bg-surface" />
       )}
       {html ? (
         <div
           data-slot="code-block-code"
+          dir="ltr"
           className="overflow-x-auto font-mono text-[12.5px] leading-[1.7] [&_pre]:w-fit [&_pre]:min-w-full [&_pre]:bg-transparent! [&_pre]:px-4 [&_pre]:py-3.5 [&_pre]:focus-ring-inset"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
         <pre
           data-slot="code-block-code"
-          className="overflow-x-auto px-4 py-3.5 font-mono text-[12.5px] leading-[1.7]"
+          dir="ltr"
+          /* Takes focus so the arrow keys can scroll a long line, as Shiki's own markup does. */
+          tabIndex={0}
+          className="overflow-x-auto px-4 py-3.5 font-mono text-[12.5px] leading-[1.7] focus-ring-inset"
         >
           <code>{code}</code>
         </pre>

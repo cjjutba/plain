@@ -54,10 +54,10 @@ export const DETAILS: Record<string, Details> = {
       "An initials fallback reads as its letters, like J R. Print the person's name in text beside the avatar, or label the group with aria-label.",
       "Give AvatarImage an alt with the person's name. Use alt=\"\" when the name is already printed next to it.",
       "AvatarBadge has no text, so a screen reader hears nothing for it. Write the status in words beside it.",
-      "The fallback shows while the image loads and if it fails, so it is always in the markup.",
+      "The fallback shows until the image has loaded, and stays if it fails.",
     ],
     motion: [
-      "The fallback shows first. Once the image has loaded it fades in over it in 260ms.",
+      "The fallback shows first. Once the image has loaded it takes its place and fades in over the grey circle in 260ms.",
       "A fade does not move anything, so it stays under reduced motion.",
     ],
     responsive: [
@@ -69,7 +69,8 @@ export const DETAILS: Record<string, Details> = {
       "Set the size with the size prop, not with size classes. The fallback text and the badge scale from it.",
       "Colour AvatarBadge with bg-ok, bg-warn, bg-danger or bg-ink-3, and write the status in text next to it.",
       "AvatarGroupCount is 32px by default. When the group uses a smaller size, resize the count with className.",
-      "Put the avatars in an AvatarGroup in the order they should stack. Each one overlaps the one before it.",
+      "Put the avatars in an AvatarGroup in the order they should stack. Each one overlaps the one before it by 4px, or 2px for the two small sizes, so two initials stay readable.",
+      "The ring takes --avatar-ring, or the page colour. Card, Dialog, Sheet and Drawer set it. On any other surface set it on the group, such as className=\"[--avatar-ring:var(--fill)]\".",
     ],
     related: ["badge", "card", "dropdown-menu", "hover-card", "tooltip", "table"],
   },
@@ -89,7 +90,7 @@ export const DETAILS: Record<string, Details> = {
     keyboard: [],
     a11y: [
       "A card is a div with no role. Screen readers read its content in order.",
-      "CardTitle renders an h3. Place cards under an h2 so the heading outline stays in order.",
+      "CardTitle renders an h3, which fits under an h2. Pass level={2} on a page whose only other heading is the h1, so the outline does not skip one. The look stays the same.",
       "For a clickable card, put one real link inside CardTitle and stretch it. Do not add onClick to the card, since it cannot be reached by keyboard.",
     ],
     motion: [
@@ -125,7 +126,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     keyboard: [],
     a11y: [
-      "An alert has role=\"alert\", so a screen reader announces it as soon as it appears. Pass role=\"status\" for a calm note that should not interrupt.",
+      "The warn and danger variants have role=\"alert\", so a screen reader interrupts to announce them when they appear. The others have role=\"status\" and wait their turn. Pass role=\"note\" for a box that is on the page from the start.",
       "The variant colours only the icon, so the title has to say the state in words.",
       "The icon is decoration. The title and the description carry the meaning.",
       "A dismiss button needs an aria-label, since it shows only an icon.",
@@ -168,12 +169,12 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "Each trigger is a button inside a heading, with aria-expanded, and it controls a region labelled by the trigger.",
-      "The heading is an h3. Put the accordion under an h2 so the outline stays in order.",
+      "The heading is an h3, which fits under an h2. Pass level on AccordionTrigger when the heading above it is another one.",
       "The plus is decoration and hidden from screen readers. The trigger text is the name, so write it as a clear label.",
     ],
     motion: [
       "The content opens by height over 260ms and closes over 180ms, both with ease-plain. The plus turns 45 degrees into a cross on the spring over 180ms.",
-      "Under reduced motion the content snaps open and shut. The cross still turns, without overshoot.",
+      "Under reduced motion the content snaps open and shut, and the plus turns into a cross at once.",
     ],
     responsive: [
       "The accordion fills its parent, so set a max width on the root. Trigger text wraps and the plus stays at the right edge.",
@@ -240,12 +241,13 @@ export const DETAILS: Record<string, Details> = {
       { id: "LongLines", title: "Long lines", text: "Lines do not wrap. They scroll sideways inside the block." },
     ],
     keyboard: [
-      ["Tab", "Moves focus to the copy button."],
+      ["Tab", "Moves focus to the copy button, then to the code."],
+      ["Arrow Left / Arrow Right", "On the code, scrolls a long line."],
       ["Enter / Space", "Copies the code."],
     ],
     a11y: [
       "The code sits in a pre with a code element, so a screen reader reads it as text.",
-      "The copy button is named Copy plus the file name, or Copy code without one. After a click its name becomes Copied.",
+      "The copy button is named Copy plus the file name, or Copy code without one. After a click its name becomes Copied. copyLabel and copiedLabel change the words.",
       "The file name is plain text in the header, not a heading.",
     ],
     motion: [
@@ -260,6 +262,7 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Always pass the raw code. The copy button copies code, even when you also pass html.",
       "Pass name for a file or a label like terminal. Leave it out for a short command.",
+      "With Shiki, pass a light and a dark theme and defaultColor: \"light-dark()\", so the colours follow the mode. One dark theme cannot be read on the light card.",
       "Pass html only from your own highlighter, such as Shiki on the server. It is set as raw HTML, so never build it from user input.",
       "Do not wrap it in a pre or add another copy button.",
       "Use plain code for a word inside a sentence. Use Kbd for keys.",

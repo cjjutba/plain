@@ -6,7 +6,7 @@ import { PencilIcon } from "@/components/icons/pencil";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function SheetDemo() {
@@ -24,7 +24,7 @@ export default function SheetDemo() {
           <SheetTitle>Edit issue</SheetTitle>
           <SheetDescription>Changes save when you press Save.</SheetDescription>
         </SheetHeader>
-        <div className="grid gap-4">
+        <SheetBody className="grid content-start gap-4">
           <div className="grid gap-1.5">
             <Label htmlFor={`${id}-t`}>Title</Label>
             <Input id={`${id}-t`} defaultValue="Export invoices as CSV" />
@@ -33,7 +33,7 @@ export default function SheetDemo() {
             <Label htmlFor={`${id}-d`}>Notes</Label>
             <Textarea id={`${id}-d`} placeholder="Add a note" />
           </div>
-        </div>
+        </SheetBody>
         <SheetFooter>
           <SheetClose asChild>
             <Button variant="ghost">Cancel</Button>

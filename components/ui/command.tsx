@@ -20,29 +20,41 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   )
 }
 
-/** The command menu in a dialog. Open it from a search button or ⌘K. */
+/**
+ * The command menu in a dialog. Open it from a search button or ⌘K. Every prop
+ * of Command goes through, so shouldFilter={false} works for results a server
+ * has already searched.
+ */
 function CommandDialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  modal,
   title = "Command menu",
   description = "Search for a page or an action.",
   children,
   className,
-  ...props
-}: React.ComponentProps<typeof Dialog> & {
-  title?: string
-  description?: string
-  className?: string
-}) {
+  ...command
+}: Pick<React.ComponentProps<typeof Dialog>, "open" | "defaultOpen" | "onOpenChange" | "modal"> &
+  Omit<React.ComponentProps<typeof Command>, "title"> & {
+    /** The dialog's name for screen readers. */
+    title?: string
+    /** Read after the title. */
+    description?: string
+    /** On the dialog's card. */
+    className?: string
+  }) {
   return (
-    <Dialog {...props}>
+    <Dialog open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} modal={modal}>
       <DialogContent
         showCloseButton={false}
-        className={cn("top-[18%] translate-y-0 gap-0 overflow-hidden rounded-[14px] p-0 sm:max-w-[560px]", className)}
+        className={cn("top-[18%] mt-0 max-h-[calc(82dvh-1rem)] gap-0 overflow-hidden rounded-[14px] p-0 sm:max-w-[560px]", className)}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command>{children}</Command>
+        <Command {...command}>{children}</Command>
       </DialogContent>
     </Dialog>
   )
@@ -72,8 +84,9 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        /* cmdk measures the results into --cmdk-list-height, so the list grows and shrinks as you type */
-        "h-(--cmdk-list-height) max-h-[340px] scroll-py-1 overflow-x-hidden overflow-y-auto p-1 outline-none transition-[height] duration-(--motion-base) ease-plain motion-reduce:transition-none",
+        /* cmdk measures the results into --cmdk-list-height, so the list grows and shrinks as you type.
+           It leaves out the padding, which is the 0.5rem. */
+        "h-[calc(var(--cmdk-list-height)+0.5rem)] max-h-[340px] scroll-py-1 overflow-x-hidden overflow-y-auto p-1 outline-none transition-[height] duration-(--motion-base) ease-plain motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -134,7 +147,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-slot="command-shortcut"
-      className={cn("ml-auto font-mono text-[11.5px] text-ink-2", className)}
+      className={cn("ms-auto font-mono text-[11.5px] text-ink-2", className)}
       {...props}
     />
   )

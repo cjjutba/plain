@@ -29,7 +29,7 @@ export function CustomLabels() {
       >
         Copy invite link
       </CopyButton>
-      <CopyButton value="INV-2041" variant="outline" size="sm" copiedLabel="Done" className="text-ink">
+      <CopyButton value="INV-2041" variant="outline" copiedLabel="Done" className="text-ink">
         Copy ID
       </CopyButton>
     </div>

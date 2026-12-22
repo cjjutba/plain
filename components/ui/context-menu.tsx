@@ -16,6 +16,10 @@ function ContextMenu(props: React.ComponentProps<typeof ContextMenuPrimitive.Roo
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
 }
 
+function ContextMenuPortal(props: React.ComponentProps<typeof ContextMenuPrimitive.Portal>) {
+  return <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
+}
+
 function ContextMenuTrigger(props: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {
   return <ContextMenuPrimitive.Trigger data-slot="context-menu-trigger" {...props} />
 }
@@ -50,13 +54,14 @@ function ContextMenuItem({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Item> & {
   inset?: boolean
-  variant?: "default" | "destructive"
+  /** "danger" is another name for destructive. */
+  variant?: "default" | "destructive" | "danger"
 }) {
   return (
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
       data-inset={inset || undefined}
-      data-variant={variant}
+      data-variant={variant === "danger" ? "destructive" : variant}
       className={cn(
         menuItemClasses,
         "data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger-ink",
@@ -69,16 +74,18 @@ function ContextMenuItem({
 
 function ContextMenuCheckboxItem({
   className,
+  inset,
   children,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.CheckboxItem>) {
+}: React.ComponentProps<typeof ContextMenuPrimitive.CheckboxItem> & { inset?: boolean }) {
   return (
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
-      className={cn(menuItemClasses, "pr-8", className)}
+      data-inset={inset || undefined}
+      className={cn(menuItemClasses, "pe-8", className)}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+      <span className="pointer-events-none absolute end-2 flex items-center justify-center">
         <ContextMenuPrimitive.ItemIndicator>
           <CheckIcon play="mount" className="text-ink!" />
         </ContextMenuPrimitive.ItemIndicator>
@@ -94,16 +101,18 @@ function ContextMenuRadioGroup(props: React.ComponentProps<typeof ContextMenuPri
 
 function ContextMenuRadioItem({
   className,
+  inset,
   children,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.RadioItem>) {
+}: React.ComponentProps<typeof ContextMenuPrimitive.RadioItem> & { inset?: boolean }) {
   return (
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
-      className={cn(menuItemClasses, "pr-8", className)}
+      data-inset={inset || undefined}
+      className={cn(menuItemClasses, "pe-8", className)}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+      <span className="pointer-events-none absolute end-2 flex items-center justify-center">
         <ContextMenuPrimitive.ItemIndicator>
           <CheckIcon play="mount" className="text-ink!" />
         </ContextMenuPrimitive.ItemIndicator>
@@ -115,12 +124,14 @@ function ContextMenuRadioItem({
 
 function ContextMenuLabel({
   className,
+  inset,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.Label>) {
+}: React.ComponentProps<typeof ContextMenuPrimitive.Label> & { inset?: boolean }) {
   return (
     <ContextMenuPrimitive.Label
       data-slot="context-menu-label"
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2", className)}
+      data-inset={inset || undefined}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2 data-[inset]:ps-8", className)}
       {...props}
     />
   )
@@ -143,7 +154,7 @@ function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span
   return (
     <span
       data-slot="context-menu-shortcut"
-      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-2", className)}
+      className={cn("ms-auto ps-4 font-mono text-[11.5px] text-ink-2", className)}
       {...props}
     />
   )
@@ -155,17 +166,19 @@ function ContextMenuSub(props: React.ComponentProps<typeof ContextMenuPrimitive.
 
 function ContextMenuSubTrigger({
   className,
+  inset,
   children,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger>) {
+}: React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger> & { inset?: boolean }) {
   return (
     <ContextMenuPrimitive.SubTrigger
       data-slot="context-menu-sub-trigger"
+      data-inset={inset || undefined}
       className={cn(menuItemClasses, "data-[state=open]:bg-hover", className)}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto size-3.5!" />
+      <ChevronRightIcon className="ms-auto size-3.5! rtl:-scale-x-100" />
     </ContextMenuPrimitive.SubTrigger>
   )
 }
@@ -178,7 +191,11 @@ function ContextMenuSubContent({
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.SubContent
         data-slot="context-menu-sub-content"
-        className={cn(menuPanelClasses, "min-w-40 origin-(--radix-context-menu-content-transform-origin)", className)}
+        className={cn(
+          menuPanelClasses,
+          "max-h-(--radix-context-menu-content-available-height) min-w-40 origin-(--radix-context-menu-content-transform-origin)",
+          className
+        )}
         {...props}
       />
     </ContextMenuPrimitive.Portal>
@@ -192,6 +209,7 @@ export {
   ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuPortal,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,

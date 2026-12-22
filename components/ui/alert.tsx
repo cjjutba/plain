@@ -16,6 +16,8 @@ const alertVariants = cva(
         ok: "[&>svg]:text-ok-ink",
         warn: "[&>svg]:text-warn-ink",
         danger: "[&>svg]:text-danger-ink",
+        /* Another name for danger, the one buttons use. */
+        destructive: "[&>svg]:text-danger-ink",
       },
     },
     defaultVariants: {
@@ -24,6 +26,10 @@ const alertVariants = cva(
   }
 )
 
+/*
+ * warn and danger interrupt a screen reader. The calm ones wait their turn.
+ * Pass `role` to choose yourself: "note" for a box that is there from the start.
+ */
 function Alert({
   className,
   variant = "default",
@@ -33,7 +39,7 @@ function Alert({
     <div
       data-slot="alert"
       data-variant={variant}
-      role="alert"
+      role={variant === "warn" || variant === "danger" || variant === "destructive" ? "alert" : "status"}
       className={cn(alertVariants({ variant }), className)}
       {...props}
     />

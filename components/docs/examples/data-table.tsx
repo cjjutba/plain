@@ -48,6 +48,7 @@ export function BulkActions() {
       </div>
       {/* A new key resets the table's own selection, sort and page. */}
       <DataTable
+        aria-label="Notifications"
         key={rows.length}
         columns={columns}
         rows={rows}
@@ -100,7 +101,7 @@ export function CellsAndValues() {
         aria-label="Filter files"
         className="mb-1"
       />
-      <DataTable columns={columns} rows={assets} rowId={(r) => r.name} filter={query} pageSize={5} />
+      <DataTable aria-label="Files" columns={columns} rows={assets} rowId={(r) => r.name} filter={query} pageSize={5} />
     </div>
   )
 }
@@ -144,6 +145,7 @@ export function NoMatches() {
         className="mb-1"
       />
       <DataTable
+        aria-label="Deploys"
         columns={columns}
         rows={deploys}
         rowId={(r) => r.id}
