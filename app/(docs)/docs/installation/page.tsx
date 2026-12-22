@@ -49,7 +49,14 @@ export default function Page() {
               </p>
               <List
                 items={[
-                  "Without --overwrite the CLI asks about each file that differs, and No is the default. In a script or an agent, with no one to answer, it skips the file and lists it under Skipped.",
+                  <>
+                    The CLI asks about each file that differs, and No is the default. <Code>--overwrite</Code> says yes to all of them.
+                  </>,
+                  <>
+                    In a script, or in an agent with no terminal, nobody can answer. The command then stops at the first question without an error, and the
+                    files after it are missing. Use <Code>--overwrite</Code>, or put <Code>yes n |</Code> in front of the command to keep your files and
+                    get the rest.
+                  </>,
                   "If you keep your own Button, Plain's blocks and larger components run on it. It lacks sizes and variants they use, so expect type errors and a mixed look.",
                   "A later add from shadcn or another registry can offer to replace Plain's file in the same way.",
                 ]}

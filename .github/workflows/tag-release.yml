@@ -1,0 +1,43 @@
+name: Tag the release
+
+# Puts a git tag, v and the version in package.json, on each commit that
+# production moves to with a new version. People pin the registry to that tag:
+# https://plain.cjjutba.dev/docs/installation#pin. A fix released without a new
+# version keeps the tag where it is.
+
+on:
+  push:
+    branches: [production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag the version if it has no tag yet
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tag
+        run: |
+          version=$(jq -r .version package.json)
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::package.json has the version '$version', which is not a release"
+            exit 1
+          fi
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag is already there"
+            exit 0
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          echo "Tagged $GITHUB_SHA as $tag"

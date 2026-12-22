@@ -17,7 +17,7 @@ import { componentDetails } from "@/lib/details";
 import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
 import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
-import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
+import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
 import { filesOf, findItem, kindOf, packageName, packagesOf, partsOf, sourcesOf } from "@/lib/registry";
 
 const TOKEN_FILE = "registry/plain/tokens.css";
@@ -79,7 +79,7 @@ const code = (names: string[]) => names.map((n) => `\`${n}\``).join(", ");
 const beforeInstall = () =>
   [
     `The project needs the \`@plain\` registry in \`components.json\`. Add it once with \`${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}\`, then import \`styles/plain.css\` last in the global stylesheet. All the steps: ${SITE_URL}/docs/installation`,
-    "The CLI skips a file that is already there and differs, unless someone answers its question. Read the Skipped list it prints before you use the component.",
+    OVERWRITE_FOR_AGENTS,
   ].join("\n\n");
 
 /** The source of every file an item writes. */
@@ -190,7 +190,7 @@ const and = (items: string[]) => (items.length < 2 ? items.join("") : `${items.s
 const promptSetup = () => [
   `   If components.json has no "@plain" registry yet, run this first: ${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}`,
   `   Then import styles/plain.css in the global stylesheet, after every other import. Setup: ${SITE_URL}/docs/installation`,
-  "   Plain replaces files with the same name in components/ui. If the CLI lists any under Skipped, show me the difference (add --diff) before you use --overwrite.",
+  "   Plain replaces files with the same name in components/ui. Run the command with --dry-run first. If it would overwrite any, show me the change (--diff) and ask before you add --overwrite. With no terminal the CLI stops at its first question and leaves files out, so check that they all landed.",
 ];
 
 /* Above this, a prompt in a URL gets cut off by some tools, so the link version leaves the example out. */
@@ -484,7 +484,7 @@ export function setupMarkdown() {
       fence("bash", installCommand(["button", "dialog"])),
       list([
         "Each component brings the parts it depends on, the tokens included. Files land in `components/ui`, and the tokens in `styles/plain.css`. Use `pnpm dlx`, `yarn dlx` or `bunx --bun` in place of `npx` to match the project.",
-        "The CLI asks before it replaces a file that differs. With no terminal to answer in, it keeps the old file and lists it under Skipped. Read that list. Compare with `--diff`, ask the user, and only then run the command again with `--overwrite`.",
+        OVERWRITE_FOR_AGENTS,
         "In a monorepo from shadcn, run this inside the ui package, so the components and their icons land together.",
       ]),
       "## 3. Import the tokens",

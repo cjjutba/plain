@@ -38,10 +38,11 @@ pnpm dev   # http://localhost:3000
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `next typegen`, then `tsc` |
 | `pnpm check:consistency` | Checks that registry.json, `public/r/`, the catalog, blocks, screens, demos, details, examples, icons and design tokens agree |
-| `pnpm test` | The MCP server contract tests (vitest) |
+| `pnpm test` | Tests for the MCP server, the tokens, the site and the components (vitest) |
 | `pnpm registry:build` | Rebuilds `public/r/` from `registry.json` |
 | `pnpm build` | Runs `registry:build`, then builds the site |
-| `pnpm check` | All of the above in order: lint, typecheck, check:consistency, test, build |
+| `pnpm test:install` | Installs Plain into a fresh Next app, the way a user would, and builds it |
+| `pnpm check` | All of the above in order: lint, typecheck, check:consistency, test, build. Not `test:install`, which takes minutes and runs in CI |
 
 Run `pnpm check` before you open a pull request. CI runs the same steps on
 every pull request and fails if the build changes a committed file. The usual

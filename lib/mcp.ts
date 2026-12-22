@@ -35,7 +35,7 @@ import {
 import { BLOCKS, findBlock } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, type Category } from "@/lib/catalog";
 import { ICON_CATEGORIES, findIcon, searchIcons, type IconCategory } from "@/lib/icons";
-import { RUNNERS, type Runner } from "@/lib/install";
+import { OVERWRITE_FOR_AGENTS, RUNNERS, type Runner } from "@/lib/install";
 import { searchKit } from "@/lib/kit-search";
 import { COMPONENT_URI, PROMPT, RESOURCES, TOOLS, type ToolName } from "@/lib/mcp-tools";
 import { filesOf, findItem, kindOf, landing, packageName, packagesOf } from "@/lib/registry";
@@ -47,7 +47,7 @@ const INSTRUCTIONS = `Plain is a black and white React UI kit, installed with th
 How to work with it:
 1. Find it. Call search_components with what the user needs. It searches components, blocks, screens and icons at once and says which kind each result is. Prefer a screen or a block over building the same thing from components. list_components, list_blocks and list_screens show everything.
 2. Call get_component before you write code with a component. It returns the props, a usage example and the source. Do not guess props.
-3. If the component is not in the project yet (no file at components/ui/<name>.tsx), run the command from get_install_command. If components.json has no "@plain" registry, follow get_setup_guide first. Then read the CLI's output: a file it lists under Skipped was not installed, and the project still has its own version.
+3. If the component is not in the project yet (no file at components/ui/<name>.tsx), run the command from get_install_command. If components.json has no "@plain" registry, follow get_setup_guide first. Run it with --dry-run first when the project already has files in components/ui: with no terminal the CLI stops at its first question about an existing file and leaves the rest out.
 4. For a larger part of an app, such as the frame, a members list or a table with filters, call list_blocks before you build it. get_block returns the source, and get_install_command installs it like a component.
 5. For a whole page, such as an overview, a list with details, settings, a chat or a sign in, call list_screens first. get_screen returns the source, and installing it brings the blocks it is built from.
 6. For an icon, call search_icons, then install it as @plain/icon-<name>. Plain has its own set with motion built in. Do not add lucide-react or another icon package.
@@ -339,7 +339,7 @@ export function createServer() {
         ...(ranges.length ? [`It installs: ${ranges.map((p) => `\`${p}\``).join(", ")}.`] : []),
         'The CLI needs the "@plain" registry in components.json. If it is missing, call get_setup_guide.',
         ...(files.includes("styles/plain.css") ? ["The global stylesheet has to import `styles/plain.css`, after its other imports. Without it nothing has a colour or a size."] : []),
-        "Plain replaces files with the same name. The CLI asks before it overwrites a file that differs, and with no terminal to answer in it keeps the old one. So check its output: anything listed under Skipped is still the project's own version, or already the same. Run the command with `--diff` to see which, and ask the user before you add `--overwrite`.",
+        OVERWRITE_FOR_AGENTS,
       ].join("\n\n");
 
       return { ...text(body), structuredContent: { command, files, packages, items } };
