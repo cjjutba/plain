@@ -40,9 +40,12 @@ import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { SearchField } from "@/components/ui/search-field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { attempt, followLink, formatDate, initials, localDay, newId } from "@/lib/block-utils"
+import { addItem, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 
 type ProjectStatus = "active" | "paused" | "done"
 type Project = {
@@ -63,60 +66,45 @@ type Project = {
 }
 type ProjectView = "grid" | "list"
 
-/* Sample data. Pass your own through `defaultProjects`. */
-const ME = "Jo Rivera"
-const PROJECTS: Project[] = [
-  { id: "website-redesign", name: "Website redesign", text: "New pages for the product, pricing and the docs, before the launch in February.", status: "active", lead: "Maya Chen", people: ["Maya Chen", "Jo Rivera", "Tomas Silva", "Priya Nair", "Jonas Weber"], done: 18, total: 24, due: "2027-02-02", href: "/projects/website-redesign" },
-  { id: "billing", name: "Billing", text: "Exports, failed cards and seat counts that are right on the same day.", status: "active", lead: "Jo Rivera", people: ["Jo Rivera", "Jonas Weber"], done: 9, total: 21, due: "2027-01-22", href: "/projects/billing" },
-  { id: "webhooks", name: "Webhooks", text: "Five tries, a log of each one, and a button to send it again.", status: "active", lead: "Priya Nair", people: ["Priya Nair", "Jo Rivera", "Maya Chen"], done: 4, total: 16, due: "2027-03-12", href: "/projects/webhooks" },
-  { id: "audit-log", name: "Audit log", text: "Who changed what, in the reader's own time zone.", status: "active", lead: "Tomas Silva", people: ["Tomas Silva"], done: 7, total: 8, due: "2026-12-30", href: "/projects/audit-log" },
-  { id: "mobile-app", name: "Mobile app", text: "Read the inbox and answer from a phone. Waits for the new API.", status: "paused", lead: "Jonas Weber", people: ["Jonas Weber", "Maya Chen"], done: 3, total: 30, href: "/projects/mobile-app" },
-  { id: "dark-mode", name: "Dark mode", text: "Every page in dark, with no flash on the first load.", status: "done", lead: "Maya Chen", people: ["Maya Chen", "Priya Nair"], done: 12, total: 12, due: "2026-12-18", href: "/projects/dark-mode" },
-]
+type Draft = Pick<Project, "name" | "text" | "lead" | "due">
 
+/* Active is the normal state, so it is grey like the others. */
 const STATUS = {
-  active: { label: "Active", badge: "warn" },
-  paused: { label: "Paused", badge: "default" },
+  active: { label: "Active", badge: "default" },
+  paused: { label: "Paused", badge: "outline" },
   done: { label: "Done", badge: "ok" },
 } as const
 const STATUSES = Object.keys(STATUS) as ProjectStatus[]
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase()
-
-const slug = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-
 /*
  * Every project as cards or as a table, with a status switch and a search.
- * It keeps the projects itself and calls back after each change.
+ * A change shows right away and goes back when it was not saved.
  */
 function ProjectsScreen({
-  defaultProjects = PROJECTS,
+  defaultProjects,
   defaultView = "grid",
-  me = ME,
+  me = "You",
+  onCreate,
+  onUpdate,
   onChange,
   onViewChange,
   onNavigate,
   onSearch,
   shell,
 }: {
+  /** New data in it shows. */
   defaultProjects?: Project[]
   /** Cards or a table. */
   defaultView?: ProjectView
   /** The name of the person who is signed in. */
   me?: string
-  /** Called with the whole list after a new project, a change of status, an archive or an undo. */
+  /** Save a new project. Answer the saved one, so it gets the id of your server. If it throws or answers `{ error }`, the form stays open. */
+  onCreate?: (project: Draft) => Created<Project>
+  /** Save new values of one project: its status, or that it is archived. If it throws or answers `{ error }`, they go back. */
+  onUpdate?: (id: string, values: Partial<Project>) => Answer
+  /** Called with the whole list once a change is saved. On its own it turns every change on. */
   onChange?: (projects: Project[]) => void
   /** Save it, to open the same view next time. */
   onViewChange?: (view: ProjectView) => void
@@ -126,13 +114,14 @@ function ProjectsScreen({
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const [projects, setProjects] = React.useState(defaultProjects)
-  /* The list as it is now, for an Undo pressed after something else changed. */
-  const latest = React.useRef(projects)
+  const { items: projects, change, keyOf } = useSavedList<Project>({ defaultItems: defaultProjects, onChange })
   const [view, setView] = React.useState(defaultView)
   const [status, setStatus] = React.useState<ProjectStatus | "all">("all")
   const [query, setQuery] = React.useState("")
   const [creating, setCreating] = React.useState(false)
+  /* Counts the changes, so a late failure does not cover the message of a newer one. */
+  const turn = React.useRef(0)
+  const [canCreate, canUpdate] = [onCreate, onUpdate].map((save) => !!(save || onChange))
 
   const kept = projects.filter((p) => !p.archived)
   const needle = query.trim().toLowerCase()
@@ -141,47 +130,41 @@ function ProjectsScreen({
   const shown = status === "all" ? found : found.filter((p) => p.status === status)
   const people = [...new Set([...projects.flatMap((p) => [p.lead, ...p.people]), me])].sort()
 
-  function save(next: Project[]) {
-    latest.current = next
-    setProjects(next)
-    onChange?.(next)
+  const put = (id: string, values: Partial<Project>) => change({ ids: [id], apply: patchItems<Project>([id], values), save: onUpdate && ((now) => onUpdate(now(id), values)) })
+
+  async function update({ id, name, status, archived = false }: Project, values: Partial<Project>, message: string) {
+    const at = (turn.current += 1)
+    async function undo() {
+      const failed = await put(id, values.status ? { status } : { archived })
+      if (failed) toast.error("The change was not undone", { description: failed.error })
+    }
+    toast(message, { id: "projects", action: { label: "Undo", onClick: undo } })
+    const failed = await put(id, values)
+    if (failed && !failed.replaced) toast.error(`${name} was not changed`, { id: at === turn.current ? "projects" : undefined, description: failed.error })
   }
 
-  function change(project: Project, part: Partial<Project>, message: string) {
-    const put = (values: Partial<Project>) => save(latest.current.map((p) => (p.id === project.id ? { ...p, ...values } : p)))
-    put(part)
-    const before = Object.fromEntries(Object.keys(part).map((key) => [key, project[key as keyof Project]]))
-    toast(message, { id: "projects", action: { label: "Undo", onClick: () => put(before) } })
-  }
-
-  function create(draft: Pick<Project, "name" | "text" | "lead" | "due">) {
-    /* Stands in for the id your server gives it. */
-    const base = slug(draft.name) || "project"
-    const id = projects.some((p) => p.id === base) ? `${base}-${projects.length + 1}` : base
-    save([{ ...draft, id, status: "active", people: [draft.lead], done: 0, total: 0, href: `/projects/${id}` }, ...projects])
+  /** Answers what went wrong, for the form. */
+  async function create(draft: Draft) {
+    const saved = await attempt(() => onCreate?.(draft), "It was not created. Try again.")
+    if (!saved.ok) return saved.message
+    const id = saved.value?.id ?? newId()
+    change({ ids: [id], apply: addItem<Project>({ ...draft, status: "active", people: [draft.lead], done: 0, total: 0, href: `/projects/${id}`, ...(saved.value ?? {}), id }) })
     setCreating(false)
     setStatus("all")
     setQuery("")
   }
 
   /** A link that goes through your router. */
-  const link = (href: string) => ({
-    href,
-    onClick: (event: React.MouseEvent) => {
-      /* Leave new tab and new window clicks to the browser. */
-      if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-      event.preventDefault()
-      onNavigate(href)
-    },
-  })
+  const link = (href: string) => ({ href, onClick: (event: React.MouseEvent) => followLink(event, href, onNavigate) })
 
-  const menu = (project: Project) => (
-    <ProjectMenu
-      project={project}
-      onStatus={(next) => change(project, { status: next }, `${project.name} is ${STATUS[next].label.toLowerCase()}`)}
-      onArchive={() => change(project, { archived: true }, `${project.name} is archived`)}
-    />
-  )
+  const menu = (project: Project) =>
+    canUpdate && (
+      <ProjectMenu
+        project={project}
+        onStatus={(next) => update(project, { status: next }, `${project.name} is ${STATUS[next].label.toLowerCase()}`)}
+        onArchive={() => update(project, { archived: true }, `${project.name} is archived`)}
+      />
+    )
 
   const columns: DataTableColumn<Project>[] = [
     {
@@ -213,11 +196,11 @@ function ProjectsScreen({
       header: "Due",
       /* The ISO date sorts in order. The cell shows it for people. */
       value: (p) => p.due ?? "9999",
-      cell: (p) => <span className="font-mono text-[12.5px] whitespace-nowrap text-ink-2">{p.due ? day.format(new Date(p.due)) : "No date"}</span>,
+      cell: (p) => <span className="font-mono text-[12.5px] whitespace-nowrap text-ink-2">{formatDate(p.due, day, "No date")}</span>,
       sortable: true,
       className: "hidden sm:table-cell",
     },
-    { id: "menu", header: <span className="sr-only">Actions</span>, value: () => "", cell: menu, align: "right", className: "w-10" },
+    ...(canUpdate ? [{ id: "menu", header: <span className="sr-only">Actions</span>, value: () => "", cell: menu, align: "right" as const, className: "w-10" }] : []),
   ]
 
   return (
@@ -225,12 +208,15 @@ function ProjectsScreen({
       title="Projects"
       current="/projects"
       onNavigate={onNavigate}
-      onSearch={onSearch} {...shell}
+      onSearch={onSearch}
+      {...shell}
       actions={
-        <Button onClick={() => setCreating(true)}>
-          <PlusIcon />
-          New project
-        </Button>
+        canCreate && (
+          <Button onClick={() => setCreating(true)}>
+            <PlusIcon />
+            New project
+          </Button>
+        )
       }
     >
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-4">
@@ -239,13 +225,17 @@ function ProjectsScreen({
             <EmptyStateIcon>
               <FolderIcon />
             </EmptyStateIcon>
-            <EmptyStateTitle>No projects yet</EmptyStateTitle>
-            <EmptyStateDescription>A project keeps issues with one goal together, with a lead and a date.</EmptyStateDescription>
-            <EmptyStateActions>
-              <Button variant="outline" onClick={() => setCreating(true)}>
-                Make the first one
-              </Button>
-            </EmptyStateActions>
+            <EmptyStateTitle>{projects.length ? "No open projects" : "No projects yet"}</EmptyStateTitle>
+            <EmptyStateDescription>
+              {projects.length ? "Every project is archived." : "A project keeps issues with one goal together, with a lead and a date."}
+            </EmptyStateDescription>
+            {canCreate && (
+              <EmptyStateActions>
+                <Button variant="outline" onClick={() => setCreating(true)}>
+                  {projects.length ? "Start a new one" : "Make the first one"}
+                </Button>
+              </EmptyStateActions>
+            )}
           </EmptyState>
         ) : (
           <>
@@ -318,7 +308,7 @@ function ProjectsScreen({
             ) : (
               <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
                 {shown.map((project) => (
-                  <li key={project.id} className="grid">
+                  <li key={keyOf(project.id)} className="grid">
                     {/* The name is the link, and it covers the card. The menu sits above it. */}
                     <Card className="relative gap-4 transition-colors duration-(--motion-fast) hover:border-line-strong">
                       <div className="flex items-start justify-between gap-3">
@@ -339,7 +329,7 @@ function ProjectsScreen({
                       <ProjectProgress project={project} />
                       <div className="flex h-6 items-center justify-between gap-3">
                         <People names={project.people} />
-                        <span className="font-mono text-[12px] text-ink-2">{project.due ? day.format(new Date(project.due)) : "No date"}</span>
+                        <span className="font-mono text-[12px] text-ink-2">{formatDate(project.due, day, "No date")}</span>
                       </div>
                     </Card>
                   </li>
@@ -427,24 +417,27 @@ function NewProject({
   onOpenChange: (open: boolean) => void
   people: string[]
   me: string
-  onCreate: (draft: Pick<Project, "name" | "text" | "lead" | "due">) => void
+  onCreate: (draft: Draft) => Promise<string | undefined>
 }) {
   const [error, setError] = React.useState("")
+  /* What the server said, which is not about one field. */
+  const [failed, setFailed] = React.useState("")
+  const [pending, setPending] = React.useState(false)
   const [due, setDue] = React.useState<Date>()
   const id = React.useId()
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
     const data = new FormData(event.currentTarget)
     const name = String(data.get("name")).trim()
     if (!name) return setError("Give the project a name.")
-    onCreate({
-      name,
-      text: String(data.get("text")).trim(),
-      lead: String(data.get("lead")),
-      /* The picker gives midnight here. Keep the day, not the moment. */
-      due: due && [due.getFullYear(), due.getMonth() + 1, due.getDate()].map((n) => String(n).padStart(2, "0")).join("-"),
-    })
+    setPending(true)
+    setFailed("")
+    /* The picker gives midnight here. Keep the day, not the moment. */
+    const problem = await onCreate({ name, text: String(data.get("text")).trim(), lead: String(data.get("lead")), due: due && localDay(due) })
+    setPending(false)
+    if (problem) return setFailed(problem)
     setDue(undefined)
   }
 
@@ -452,7 +445,9 @@ function NewProject({
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (pending) return
         setError("")
+        setFailed("")
         setDue(undefined)
         onOpenChange(next)
       }}
@@ -502,13 +497,17 @@ function NewProject({
               <DatePicker id={`${id}-due`} value={due} onValueChange={setDue} placeholder="No date" className="w-full" />
             </Field>
           </div>
+          <FieldError>{failed}</FieldError>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline">
+              <Button type="button" variant="outline" disabled={pending}>
                 Cancel
               </Button>
             </DialogClose>
-            <Button type="submit">Create project</Button>
+            <Button type="submit" disabled={pending}>
+              {pending && <Spinner />}
+              Create project
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -474,6 +474,12 @@ import { useRouter } from "next/navigation"
 import { IssuesScreen, type Comment } from "@/components/screens/issues-screen"
 import type { Issue } from "@/components/blocks/filter-table"
 
+async function save(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+  return response
+}
+
 export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments: Comment[]; me: string }) {
   const router = useRouter()
 
@@ -482,8 +488,17 @@ export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments
       defaultIssues={issues}
       defaultComments={comments}
       me={me}
-      onChange={(next) => console.log("save", next)}
-      onComment={(issue, text) => console.log("comment", issue, text)}
+      onCreate={async (issue) => (await save("/api/issues", "POST", issue)).json()}
+      onUpdate={async (id, values) => {
+        await save(\`/api/issues/\${id}\`, "PATCH", values)
+      }}
+      onDelete={async (ids) => {
+        await save("/api/issues", "DELETE", { ids })
+      }}
+      onRestore={async (deleted) => {
+        await save("/api/issues/restore", "POST", { ids: deleted.map((issue) => issue.id) })
+      }}
+      onComment={async (issue, text) => (await save(\`/api/issues/\${issue}/comments\`, "POST", { text })).json()}
       onNavigate={(href) => router.push(href)}
     />
   )
@@ -493,16 +508,22 @@ export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments
       "To list something else, change the Issue type, STATUS and COLUMNS in the Table with filters block. The panel takes its fields from detail, in this file.",
       "Previous and next follow the list the way it was sorted and filtered when the issue was opened.",
       "Below 1024px the open issue is a sheet over the list. The button at the top of it opens /issues/<id>, which Issue page is for.",
-      "A new issue gets the next free number so the demo works. Use the id your server returns.",
-      "Bulk actions show an Undo in a toast, so the app needs a Toaster at the root. It needs a TooltipProvider too.",
+      "A change shows right away. If its callback throws or answers { error }, only that change goes back, and a message says so.",
+      "A callback you leave out takes its control away. To save the whole list yourself, pass only onChange, which turns them all on.",
+      "Answer the saved item in onCreate, so it gets the id of your server. The form stays open until then.",
+      "Mark as done calls onUpdate once for each ticked issue. A delete has an Undo when you pass onRestore, and asks first when you do not. Both use a toast, so the app needs a Toaster at the root. It needs a TooltipProvider too.",
     ],
     props: [
-      ["defaultIssues", "Issue[]", "sample data", "id, title, status, assignee, updated and an optional text."],
-      ["defaultComments", "Comment[]", "sample data", "id, issue (the id it belongs to), who, text and time, already worded."],
+      ["defaultIssues", "Issue[]", "[]", "New data in it shows. id, title, status, assignee, updated and an optional text."],
+      ["defaultComments", "Comment[]", "[]", "id, issue (the id it belongs to), who, text and time, already worded."],
       ["defaultOpenId", "string | null", "null", "The issue that is open at the start, for example from the URL."],
-      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
-      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list after a new issue, an edit, a delete or an undo."],
-      ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
+      ["me", "string", '"You"', "The name of the person who is signed in."],
+      ["onCreate", "(issue: Omit<Issue, \"id\" | \"updated\">) => Promise<Partial<Issue> | { error: string } | void> | void", "", "Save a new issue, and answer the saved one."],
+      ["onUpdate", "(id: string, values: Partial<Issue>) => Promise<{ error: string } | void> | void", "", "Save new values of one issue."],
+      ["onDelete", "(ids: string[]) => Promise<{ error: string } | void> | void", "", "Delete these."],
+      ["onRestore", "(issues: Issue[]) => Promise<Issue[] | void> | void", "", "Bring back what was just deleted, for Undo."],
+      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list once a change is saved."],
+      ["onComment", "(issue: string, text: string) => Promise<Partial<CommentEntry> | { error: string } | void> | void", "", "Save a comment, and answer the saved one. If it throws, the text stays in the box. Without it there is no box."],
       NAVIGATE,
       SEARCH,
     ],
@@ -524,6 +545,7 @@ import type { Detail } from "@/components/blocks/detail-panel"
 async function save(url: string, method: string, body?: object) {
   const response = await fetch(url, { method, body: body && JSON.stringify(body) })
   if (!response.ok) throw new Error("Not saved")
+  return response
 }
 
 export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks: SubTask[]; history: CommentEntry[]; me: string }) {
@@ -537,10 +559,17 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
       defaultTasks={tasks}
       defaultHistory={history}
       me={me}
-      onField={(field, value) => save(url, "PATCH", { [field]: value })}
-      onEdit={(next) => save(url, "PATCH", next)}
-      onTasks={(next) => save(url, "PATCH", { tasks: next })}
-      onComment={(text) => save(\`\${url}/comments\`, "POST", { text })}
+      onField={async (field, value) => {
+        await save(url, "PATCH", { [field]: value })
+      }}
+      onEdit={async (next) => {
+        await save(url, "PATCH", next)
+      }}
+      onTaskAdd={async (title) => (await save(\`\${url}/tasks\`, "POST", { title })).json()}
+      onTaskChange={async (id, done) => {
+        await save(\`\${url}/tasks/\${id}\`, "PATCH", { done })
+      }}
+      onComment={async (text) => (await save(\`\${url}/comments\`, "POST", { text })).json()}
       onDelete={async () => {
         await save(url, "DELETE")
         router.push("/issues")
@@ -552,22 +581,25 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
     notes: [
       ONE_SHELL,
       "The issue has the same shape as in the Detail panel, so the list and the page can share it. The button in that panel opens this page.",
-      "A field with options is a select. Without options it is plain text.",
+      "A field with options is a select. Without options, or without onField, it is plain text.",
+      "What was not saved goes back, and a message says so. Leave a callback out for people who may not do it, and its control is not there.",
       "A changed field adds a line to the activity. Write the same line on your server, so it is there after a reload.",
       "Below 1024px the fields sit between the text and the tasks.",
-      "Leave onDelete out for people who may not delete. The app needs a Toaster and a TooltipProvider at the root.",
+      "The app needs a Toaster and a TooltipProvider at the root.",
     ],
     props: [
-      ["issue", "Detail", "sample data", "id, title, text and fields, the same shape as in Detail panel."],
-      ["defaultTasks", "SubTask[]", "sample data", "id, title and an optional done."],
-      ["defaultHistory", "CommentEntry[]", "sample data", "Comments and changes, oldest first, the same shape as in Comments."],
-      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
+      ["issue", "Detail", "", "Required. New data in it shows. id, title, text and fields, the same shape as in Detail panel."],
+      ["defaultTasks", "SubTask[]", "[]", "id, title and an optional done."],
+      ["defaultHistory", "CommentEntry[]", "[]", "Comments and changes, oldest first, the same shape as in Comments."],
+      ["me", "string", '"You"', "The name of the person who is signed in."],
       ["listHref", "string", '"/issues"', "The list it came from."],
-      ["onField", "(field: string, value: string) => Promise<void> | void", "", "Save one field. If it throws, the field goes back."],
-      ["onEdit", "(next: { title: string; text: string }) => Promise<void> | void", "", "Save the title and the text. If it throws, the form stays open."],
-      ["onTasks", "(tasks: SubTask[]) => void", "", "Called with every task after one is ticked or added."],
-      ["onComment", "(text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
-      ["onDelete", "() => Promise<void> | void", "", "Delete it and leave the page. Without it the action is hidden."],
+      ["onField", "(field: string, value: string) => Promise<{ error: string } | void> | void", "", "Save one field. If it throws, the field goes back."],
+      ["onEdit", "(next: { title: string; text: string }) => Promise<{ error: string } | void> | void", "", "Save the title and the text. If it throws, the form stays open."],
+      ["onTaskAdd", "(title: string) => Promise<Partial<SubTask> | { error: string } | void> | void", "", "Save a new task, and answer the saved one."],
+      ["onTaskChange", "(id: string, done: boolean) => Promise<{ error: string } | void> | void", "", "Save that a task is done, or not."],
+      ["onTasks", "(tasks: SubTask[]) => Promise<{ error: string } | void> | void", "", "Save every task at once, in place of the two above."],
+      ["onComment", "(text: string) => Promise<Partial<CommentEntry> | { error: string } | void> | void", "", "Save a comment, and answer the saved one. If it throws, the text stays in the box. Without it there is no box."],
+      ["onDelete", "() => Promise<{ error: string } | void> | void", "", "Delete it and leave the page. Without it the action is hidden."],
       NAVIGATE,
       SEARCH,
     ],
@@ -585,6 +617,12 @@ import { useRouter } from "next/navigation"
 import { BoardScreen, type BoardComment } from "@/components/screens/board-screen"
 import type { Issue } from "@/components/blocks/filter-table"
 
+async function save(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+  return response
+}
+
 export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments: BoardComment[]; me: string }) {
   const router = useRouter()
 
@@ -593,7 +631,14 @@ export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments:
       defaultIssues={issues}
       defaultComments={comments}
       me={me}
-      onChange={(next) => console.log("save", next)}
+      onMove={async (id, status, before) => {
+        await save(\`/api/issues/\${id}/move\`, "POST", { status, before })
+      }}
+      onCreate={async (issue) => (await save("/api/issues", "POST", issue)).json()}
+      onUpdate={async (id, values) => {
+        await save(\`/api/issues/\${id}\`, "PATCH", values)
+      }}
+      onComment={async (issue, text) => (await save(\`/api/issues/\${issue}/comments\`, "POST", { text })).json()}
       onNavigate={(href) => router.push(href)}
     />
   )
@@ -605,16 +650,21 @@ export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments:
       "The limit for each column is in LIMITS, at the top of the file.",
       "Moving a card while a filter is on leaves the hidden cards where they are.",
       "Below 1024px the open issue is a sheet over the board.",
-      "A new issue gets the next free number so the demo works. Use the id your server returns.",
+      "A change shows right away. If its callback throws or answers { error }, only that change goes back, and a message says so.",
+      "A callback you leave out takes its control away. To save the whole list yourself, pass only onChange, which turns them all on.",
+      "Answer the saved issue in onCreate, so the card gets the id of your server. It has no number until then.",
       "The app needs a Toaster and a TooltipProvider at the root.",
     ],
     props: [
-      ["defaultIssues", "Issue[]", "sample data", "The same shape the Filter table block uses, top to bottom."],
-      ["defaultComments", "BoardComment[]", "sample data", "id, issue, who, text and time, oldest first."],
+      ["defaultIssues", "Issue[]", "[]", "New data in it shows. The same shape the Filter table block uses, top to bottom."],
+      ["defaultComments", "BoardComment[]", "[]", "id, issue, who, text and time, oldest first."],
       ["defaultOpenId", "string | null", "null", "The issue to start with, for example from the URL."],
-      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in. New issues are theirs."],
-      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list after a move, an edit or a new issue."],
-      ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
+      ["me", "string", '"You"', "The name of the person who is signed in. New issues are theirs."],
+      ["onMove", "(id: string, status: Status, before: string | null) => Promise<{ error: string } | void> | void", "", "Save a move. before is the issue it now sits above, or null at the end."],
+      ["onCreate", "(issue: Omit<Issue, \"id\" | \"updated\">) => Promise<Partial<Issue> | { error: string } | void> | void", "", "Save a new issue, and answer the saved one."],
+      ["onUpdate", "(id: string, values: Partial<Issue>) => Promise<{ error: string } | void> | void", "", "Save new values of one issue."],
+      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list once a change is saved."],
+      ["onComment", "(issue: string, text: string) => Promise<Partial<CommentEntry> | { error: string } | void> | void", "", "Save a comment, and answer the saved one. If it throws, the text stays in the box. Without it there is no box."],
       NAVIGATE,
       SEARCH,
     ],
@@ -631,6 +681,12 @@ import { useRouter } from "next/navigation"
 
 import { ProjectsScreen, type Project, type ProjectView } from "@/components/screens/projects-screen"
 
+async function save(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+  return response
+}
+
 export function ProjectsPage({ projects, view, me }: { projects: Project[]; view: ProjectView; me: string }) {
   const router = useRouter()
 
@@ -639,7 +695,10 @@ export function ProjectsPage({ projects, view, me }: { projects: Project[]; view
       defaultProjects={projects}
       defaultView={view}
       me={me}
-      onChange={(next) => console.log("save", next)}
+      onCreate={async (project) => (await save("/api/projects", "POST", project)).json()}
+      onUpdate={async (id, values) => {
+        await save(\`/api/projects/\${id}\`, "PATCH", values)
+      }}
       onViewChange={(next) => {
         document.cookie = \`projects-view=\${next}; path=/; max-age=31536000\`
       }}
@@ -651,15 +710,19 @@ export function ProjectsPage({ projects, view, me }: { projects: Project[]; view
       ONE_SHELL,
       "To open the same view next time, save it in onViewChange. In a cookie, the server can read it before the first paint.",
       "Archiving and changing the status show an Undo in a toast. Archived projects leave this page, so list them somewhere else if people need them.",
-      "A new project gets an id made from its name so the demo works. Use the id your server returns.",
+      "A change shows right away. If its callback throws or answers { error }, only that change goes back, and a message says so.",
+      "A callback you leave out takes its control away. To save the whole list yourself, pass only onChange, which turns them all on.",
+      "Answer the saved project in onCreate, so it gets the id of your server. The form stays open until then. Without an href its page is /projects/<id>.",
       "The list is filtered in the browser. Filter on the server if you have hundreds.",
       "The app needs a Toaster and a TooltipProvider at the root.",
     ],
     props: [
-      ["defaultProjects", "Project[]", "sample data", "id, name, status, lead, people, done, total and href, and optionally text, due and archived."],
+      ["defaultProjects", "Project[]", "[]", "New data in it shows. id, name, status, lead, people, done, total and href, and optionally text, due and archived."],
       ["defaultView", '"grid" | "list"', '"grid"', "Cards or a table."],
-      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in. They lead a new project unless someone else is picked."],
-      ["onChange", "(projects: Project[]) => void", "", "Called with the whole list after a new project, a change of status, an archive or an undo."],
+      ["me", "string", '"You"', "The name of the person who is signed in. They lead a new project unless someone else is picked."],
+      ["onCreate", "(project: Pick<Project, \"name\" | \"text\" | \"lead\" | \"due\">) => Promise<Partial<Project> | { error: string } | void> | void", "", "Save a new project, and answer the saved one."],
+      ["onUpdate", "(id: string, values: Partial<Project>) => Promise<{ error: string } | void> | void", "", "Save new values of one project."],
+      ["onChange", "(projects: Project[]) => void", "", "Called with the whole list once a change is saved."],
       ["onViewChange", "(view: ProjectView) => void", "", "Called when someone switches between cards and the table."],
       NAVIGATE,
       SEARCH,
@@ -677,6 +740,12 @@ import { useRouter } from "next/navigation"
 
 import { CalendarScreen, type TeamEvent } from "@/components/screens/calendar-screen"
 
+async function save(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+  return response
+}
+
 export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today: string; me: string }) {
   const router = useRouter()
 
@@ -685,7 +754,16 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
       defaultEvents={events}
       defaultDate={today}
       me={me}
-      onChange={(next) => console.log("save", next)}
+      onCreate={async (event) => (await save("/api/events", "POST", event)).json()}
+      onUpdate={async (id, values) => {
+        await save(\`/api/events/\${id}\`, "PATCH", values)
+      }}
+      onDelete={async (id) => {
+        await save(\`/api/events/\${id}\`, "DELETE")
+      }}
+      onRestore={async (event) => {
+        await save(\`/api/events/\${event.id}/restore\`, "POST")
+      }}
       onNavigate={(href) => router.push(href)}
     />
   )
@@ -693,22 +771,29 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
     notes: [
       ONE_SHELL,
       "Click an empty day or hour to add an event there. The form opens with those times filled in.",
-      "Times have no time zone. Turn your stored times into the reader's zone before you pass them.",
-      "Deleting shows an Undo in a toast.",
+      "A time with a Z or an offset is a moment. It shows in timeZone, or where the reader is, and comes back in UTC after a change. A time without one is what the clock says, and so are the times of a new event.",
+      "Deleting shows an Undo in a toast when you pass onRestore, and asks first when you do not.",
       "An event with an href gets a button that opens that page, for example the issue that is due.",
       "Below 1024px the open event is a sheet over the calendar.",
-      "A new event gets a random id so the demo works. Use the id your server returns.",
+      "A change shows right away. If its callback throws or answers { error }, only that change goes back, and a message says so.",
+      "A callback you leave out takes its control away. To save the whole list yourself, pass only onChange, which turns them all on.",
+      "Answer the saved item in onCreate, so it gets the id of your server. The form stays open until then.",
       "The app needs a Toaster and a TooltipProvider at the root.",
     ],
     props: [
-      ["defaultEvents", "TeamEvent[]", "sample data", "id, title, start and end, and optionally kind, where, text, who and href."],
-      ["kinds", "EventKind[]", "sample data", "What an event can be, with its colour. The first one is the default in the form."],
-      ["defaultDate", "string", '"2026-12-22"', "The day to start on, an ISO date. Pass today."],
+      ["defaultEvents", "TeamEvent[]", "[]", "New data in it shows. id, title, start and end, and optionally kind, where, text, who and href."],
+      ["kinds", "EventKind[]", "KINDS", "What an event can be, with its colour. The first one is the default in the form."],
+      ["timeZone", "string", "", "Where the clock is, such as Asia/Manila. Without it, where the reader is."],
+      ["defaultDate", "string", "", "The day to start on, an ISO date. Without it, today, once the page has loaded."],
       ["defaultView", '"month" | "week" | "list"', '"month"', "The view to start with."],
       ["defaultOpenId", "string | null", "null", "The event to start with, for example from the URL."],
       ["weekStart", "0 | 1", "1", "0 for Sunday, 1 for Monday."],
-      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in. New events have them on it."],
-      ["onChange", "(events: TeamEvent[]) => void", "", "Called with the whole list after an event is added, changed, moved, deleted or brought back."],
+      ["me", "string", '"You"', "The name of the person who is signed in. New events have them on it."],
+      ["onCreate", "(event: Omit<TeamEvent, \"id\">) => Promise<Partial<TeamEvent> | { error: string } | void> | void", "", "Save a new event, and answer the saved one."],
+      ["onUpdate", "(id: string, values: Partial<TeamEvent>) => Promise<{ error: string } | void> | void", "", "Save new values of one event."],
+      ["onDelete", "(id: string) => Promise<{ error: string } | void> | void", "", "Delete it."],
+      ["onRestore", "(event: TeamEvent) => Promise<Partial<TeamEvent> | void> | void", "", "Bring back what was just deleted, for Undo."],
+      ["onChange", "(events: TeamEvent[]) => void", "", "Called with the whole list once a change is saved."],
       ["onViewChange", "(view: CalendarView) => void", "", "Called when someone switches the view."],
       NAVIGATE,
       SEARCH,

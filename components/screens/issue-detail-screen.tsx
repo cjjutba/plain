@@ -8,12 +8,16 @@ import { MoreIcon } from "@/components/icons/more"
 import { PencilIcon } from "@/components/icons/pencil"
 import { PlusIcon } from "@/components/icons/plus"
 import { TrashIcon } from "@/components/icons/trash"
+import { useFollowed } from "@/lib/block-hooks"
+import { attempt, followLink, newId } from "@/lib/block-utils"
+import { addItem, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
-import { Comments, type CommentEntry } from "@/components/blocks/comments"
+import { Comments, type CommentEntry, type SentComment } from "@/components/blocks/comments"
 import { DetailFields, type Detail } from "@/components/blocks/detail-panel"
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -38,65 +42,24 @@ import { toast } from "@/components/ui/toast"
 
 type SubTask = { id: string; title: string; done?: boolean }
 
-/* Sample data. Pass your own through the props. */
-const PEOPLE = ["Jo Rivera", "Jonas Weber", "Maya Chen", "Priya Nair", "Tomas Silva"].map((name) => ({ value: name, label: name }))
-const ISSUE: Detail = {
-  id: "PLN-142",
-  title: "Export fails for accounts with no invoices",
-  text: "The date range comes back null when the workspace has no invoices yet, and the export stops with a 500.\n\nIt should give an empty file with the column names in it.",
-  fields: [
-    {
-      id: "status",
-      label: "Status",
-      value: "open",
-      options: [
-        { value: "open", label: "Open" },
-        { value: "progress", label: "In progress" },
-        { value: "done", label: "Done" },
-      ],
-    },
-    {
-      id: "priority",
-      label: "Priority",
-      value: "high",
-      options: [
-        { value: "low", label: "Low" },
-        { value: "medium", label: "Medium" },
-        { value: "high", label: "High" },
-      ],
-    },
-    { id: "assignee", label: "Assignee", value: "Jo Rivera", options: PEOPLE },
-    { id: "project", label: "Project", value: "Billing" },
-    { id: "due", label: "Due", value: "2026-12-23", mono: true },
-    { id: "created", label: "Created", value: "2026-12-17", mono: true },
-  ],
-}
-const TASKS: SubTask[] = [
-  { id: "1", title: "Return the column names when there are no rows", done: true },
-  { id: "2", title: "Use the whole month when the range is empty" },
-  { id: "3", title: "Say in the dialog that the file will be empty" },
-]
-const HISTORY: CommentEntry[] = [
-  { id: "1", who: "Maya Chen", did: "opened this issue", time: "Dec 17" },
-  { id: "2", who: "Maya Chen", text: "I can reproduce it with an empty workspace. The date range comes back null.", time: "2h ago" },
-  { id: "3", who: "Maya Chen", did: "assigned it to Jo Rivera", time: "2h ago" },
-  { id: "4", who: "Jo Rivera", text: "An empty file is fine. Can it go out this week?", time: "1h ago" },
-]
+const NONE: never[] = []
 
 /*
  * One issue on a page of its own: the text, the tasks in it, the conversation
  * and the fields. A changed field also adds a line to the conversation. On a
- * narrow window the fields sit under the text. It keeps everything itself and
- * calls back after each change.
+ * narrow window the fields sit under the text. What the app does not save has
+ * no control.
  */
 function IssueDetailScreen({
-  issue = ISSUE,
-  defaultTasks = TASKS,
-  defaultHistory = HISTORY,
-  me = "Jo Rivera",
+  issue,
+  defaultTasks,
+  defaultHistory = NONE,
+  me = "You",
   listHref = "/issues",
   onField,
   onEdit,
+  onTaskAdd,
+  onTaskChange,
   onTasks,
   onComment,
   onDelete,
@@ -104,7 +67,8 @@ function IssueDetailScreen({
   onSearch,
   shell,
 }: {
-  issue?: Detail
+  /** New data in it shows, and so does new data in the two below. */
+  issue: Detail
   defaultTasks?: SubTask[]
   /** Comments and changes, oldest first. */
   defaultHistory?: CommentEntry[]
@@ -112,43 +76,41 @@ function IssueDetailScreen({
   me?: string
   /** The list it came from. */
   listHref?: string
-  /** Save one field. If it throws, the field goes back. */
-  onField?: (field: string, value: string) => Promise<void> | void
-  /** Save the title and the text. If it throws, the form stays open. */
-  onEdit?: (next: { title: string; text: string }) => Promise<void> | void
-  /** Called with every task after one is ticked or added. */
-  onTasks?: (tasks: SubTask[]) => void
-  /** Save a comment. If it throws, the text stays in the box. */
-  onComment?: (text: string) => Promise<void> | void
-  /** Delete it and leave the page. Leave out to hide the action. */
-  onDelete?: () => Promise<void> | void
+  /** Save one field. If it throws or answers `{ error }`, the field goes back. */
+  onField?: (field: string, value: string) => Answer
+  /** Save the title and the text. If it throws or answers `{ error }`, the form stays open. */
+  onEdit?: (next: { title: string; text: string }) => Answer
+  /** Save a new task. Answer the saved one, so it gets the id of your server. */
+  onTaskAdd?: (title: string) => Created<SubTask>
+  /** Save that a task is done, or not. If it throws or answers `{ error }`, the tick goes back. */
+  onTaskChange?: (id: string, done: boolean) => Answer
+  /** Save every task at once, in place of the two above. If it throws or answers `{ error }`, the last change goes back. */
+  onTasks?: (tasks: SubTask[]) => Answer
+  /** Save a comment, and answer the saved one. If it throws, the text stays in the box. */
+  onComment?: (text: string) => Promise<SentComment> | SentComment
+  /** Delete it and leave the page. If it throws or answers `{ error }`, the dialog says so. */
+  onDelete?: () => Answer
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const [current, setCurrent] = React.useState(issue)
-  const [tasks, setTasks] = React.useState(defaultTasks)
-  const [history, setHistory] = React.useState(defaultHistory)
+  const [current, setCurrent] = useFollowed(issue)
+  const [history, setHistory] = useFollowed(defaultHistory)
   const [editing, setEditing] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
   const edit = React.useRef<HTMLButtonElement>(null)
 
-  const log = (entry: Pick<CommentEntry, "text" | "did">) =>
-    setHistory((all) => [...all, { ...entry, id: crypto.randomUUID(), who: me, time: "Just now" }])
+  const log = (entry: Partial<CommentEntry>) => setHistory((all) => [...all, { id: newId(), who: me, time: "Just now", ...entry }])
 
   async function change(id: string, value: string) {
-    await onField?.(id, value)
+    const saved = await attempt(() => onField?.(id, value), "Try again.")
+    if (!saved.ok) return { error: saved.message }
     setCurrent((now) => ({ ...now, fields: now.fields.map((f) => (f.id === id ? { ...f, value } : f)) }))
     const field = current.fields.find((f) => f.id === id)
     const label = field?.options?.find((o) => o.value === value)?.label ?? value
     log({ did: `changed ${field?.label.toLowerCase()} to ${label}` })
-  }
-
-  function saveTasks(next: SubTask[]) {
-    setTasks(next)
-    onTasks?.(next)
   }
 
   function closeForm() {
@@ -162,12 +124,7 @@ function IssueDetailScreen({
         <span className="flex min-w-0 items-center gap-1.5">
           <a
             href={listHref}
-            onClick={(event) => {
-              /* Leave new tab and new window clicks to the browser. */
-              if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-              event.preventDefault()
-              onNavigate(listHref)
-            }}
+            onClick={(event) => followLink(event, listHref, onNavigate)}
             className="rounded-sm font-medium text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink focus-ring"
           >
             Issues
@@ -178,7 +135,8 @@ function IssueDetailScreen({
       }
       current={listHref}
       onNavigate={onNavigate}
-      onSearch={onSearch} {...shell}
+      onSearch={onSearch}
+      {...shell}
       actions={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -220,7 +178,8 @@ function IssueDetailScreen({
             text={current.text ?? ""}
             onCancel={closeForm}
             onSave={async (next) => {
-              await onEdit?.(next)
+              const saved = await attempt(() => onEdit?.(next), "It was not saved. Try again.")
+              if (!saved.ok) return saved.message
               setCurrent((now) => ({ ...now, ...next }))
               closeForm()
             }}
@@ -229,30 +188,36 @@ function IssueDetailScreen({
           <div className="min-w-0">
             <div className="flex items-start justify-between gap-4">
               <h2 className="min-w-0 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance break-words">{current.title}</h2>
-              <Button ref={edit} variant="outline" onClick={() => setEditing(true)}>
-                <PencilIcon />
-                Edit
-              </Button>
+              {onEdit && (
+                <Button ref={edit} variant="outline" onClick={() => setEditing(true)}>
+                  <PencilIcon />
+                  Edit
+                </Button>
+              )}
             </div>
             <p className="mt-4 max-w-[68ch] leading-relaxed whitespace-pre-wrap text-ink-2">{current.text || "No description yet."}</p>
           </div>
         )}
 
         <aside aria-label="Details" className="min-w-0 self-start rounded-(--card-radius) border border-line bg-surface px-5 py-4 shadow-(--elev-card) lg:row-span-2">
-          <DetailFields fields={current.fields} onChange={change} />
+          <DetailFields fields={current.fields} onChange={onField && change} />
         </aside>
 
         <div className="grid min-w-0 content-start gap-8">
-          <Tasks tasks={tasks} onChange={saveTasks} />
+          <Tasks defaultTasks={defaultTasks} onAdd={onTaskAdd} onTick={onTaskChange} onAll={onTasks} />
           <div className="border-t border-line pt-8">
             <Comments
               me={me}
               title="Activity"
               items={history}
-              onSend={async (text) => {
-                await onComment?.(text)
-                log({ text })
-              }}
+              onSend={
+                onComment &&
+                (async (text) => {
+                  const sent = await attempt<SentComment>(() => onComment(text), "It was not sent. Your text is still here, so try again.")
+                  if (!sent.ok) return { error: sent.message }
+                  log({ text, ...(sent.value ?? {}) })
+                })
+              }
             />
           </div>
         </div>
@@ -271,7 +236,8 @@ function EditForm({
 }: {
   title: string
   text: string
-  onSave: (next: { title: string; text: string }) => Promise<void>
+  /** Answers what went wrong. */
+  onSave: (next: { title: string; text: string }) => Promise<string | undefined>
   onCancel: () => void
 }) {
   const [error, setError] = React.useState("")
@@ -286,12 +252,10 @@ function EditForm({
     if (!next.title) return setError("Give the issue a title.")
     setPending(true)
     setError("")
-    try {
-      await onSave(next)
-    } catch {
-      setError("It was not saved. Try again.")
-      setPending(false)
-    }
+    const problem = await onSave(next)
+    if (!problem) return
+    setError(problem)
+    setPending(false)
   }
 
   return (
@@ -326,10 +290,44 @@ function EditForm({
   )
 }
 
-function Tasks({ tasks, onChange }: { tasks: SubTask[]; onChange: (tasks: SubTask[]) => void }) {
+function Tasks({
+  defaultTasks,
+  onAdd,
+  onTick,
+  onAll,
+}: {
+  defaultTasks?: SubTask[]
+  onAdd?: (title: string) => Created<SubTask>
+  onTick?: (id: string, done: boolean) => Answer
+  onAll?: (tasks: SubTask[]) => Answer
+}) {
+  const { items: tasks, change, current, keyOf } = useSavedList<SubTask>({ defaultItems: defaultTasks })
   const [title, setTitle] = React.useState("")
+  const [error, setError] = React.useState("")
   const id = React.useId()
   const done = tasks.filter((t) => t.done).length
+  const canTick = !!(onTick || onAll)
+  /* The whole list goes out one save at a time, or an older one could end up on top. */
+  const after = onAll ? tasks.map((t) => t.id) : []
+
+  async function add() {
+    const task = { id: newId(), title: title.trim() }
+    if (!task.title) return
+    setTitle("")
+    setError("")
+    const save = onAdd ? () => onAdd(task.title) : () => onAll?.(current())
+    const failed = await change({ ids: [task.id], after, creates: true, apply: addItem<SubTask>(task, true), save })
+    if (!failed) return
+    setError(`${task.title} was not added. ${failed.error}`)
+    setTitle((now) => now || task.title)
+  }
+
+  async function tick(task: SubTask, on: boolean) {
+    setError("")
+    const save = (now: (id: string) => string) => (onTick ? onTick(now(task.id), on) : onAll?.(current()))
+    const failed = await change({ ids: [task.id], after, apply: patchItems<SubTask>([task.id], { done: on }), save })
+    if (failed && !failed.replaced) setError(`${task.title} was not saved. ${failed.error}`)
+  }
 
   return (
     <section aria-labelledby={id} className="grid gap-3">
@@ -344,29 +342,36 @@ function Tasks({ tasks, onChange }: { tasks: SubTask[]; onChange: (tasks: SubTas
       {tasks.length > 0 && (
         <ul className="-mx-2">
           {tasks.map((task) => (
-            <li key={task.id}>
-              <label className="flex min-h-(--control) cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 leading-snug transition-colors duration-(--motion-fast) hover:bg-hover">
-                <Checkbox checked={!!task.done} onCheckedChange={(on) => onChange(tasks.map((t) => (t.id === task.id ? { ...t, done: on === true } : t)))} />
-                <span className={cn("min-w-0 break-words", task.done && "text-ink-3 line-through")}>{task.title}</span>
+            <li key={keyOf(task.id)}>
+              <label
+                className={cn(
+                  "flex min-h-(--control) items-center gap-2.5 rounded-lg px-2 py-1.5 leading-snug transition-colors duration-(--motion-fast)",
+                  canTick && "cursor-pointer hover:bg-hover"
+                )}
+              >
+                <Checkbox checked={!!task.done} disabled={!canTick} onCheckedChange={(on) => tick(task, on === true)} />
+                <span className={cn("min-w-0 break-words", task.done && "text-ink-2 line-through")}>{task.title}</span>
               </label>
             </li>
           ))}
         </ul>
       )}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (!title.trim()) return
-          onChange([...tasks, { id: crypto.randomUUID(), title: title.trim() }])
-          setTitle("")
-        }}
-        className="flex gap-2"
-      >
-        <Input aria-label="Add a task" placeholder="Add a task" value={title} onChange={(event) => setTitle(event.target.value)} autoComplete="off" />
-        <Button type="submit" variant="secondary" size="icon" aria-label="Add" disabled={!title.trim()}>
-          <PlusIcon />
-        </Button>
-      </form>
+      {tasks.length === 0 && !(onAdd || onAll) && <p className="text-ink-2">No tasks.</p>}
+      <FieldError>{error}</FieldError>
+      {(onAdd || onAll) && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            add()
+          }}
+          className="flex gap-2"
+        >
+          <Input aria-label="Add a task" placeholder="Add a task" value={title} onChange={(event) => setTitle(event.target.value)} autoComplete="off" />
+          <Button type="submit" variant="secondary" size="icon" aria-label="Add" disabled={!title.trim()}>
+            <PlusIcon />
+          </Button>
+        </form>
+      )}
     </section>
   )
 }
@@ -380,7 +385,7 @@ function DeleteDialog({
   id: string
   open: boolean
   onOpenChange: (open: boolean) => void
-  onDelete: () => Promise<void> | void
+  onDelete: () => Answer
 }) {
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
@@ -388,12 +393,9 @@ function DeleteDialog({
   async function remove() {
     setPending(true)
     setError("")
-    try {
-      await onDelete()
-      onOpenChange(false)
-    } catch {
-      setError("It was not deleted. Try again.")
-    }
+    const gone = await attempt(onDelete, "It was not deleted. Try again.")
+    if (gone.ok) onOpenChange(false)
+    else setError(gone.message)
     setPending(false)
   }
 
@@ -407,14 +409,22 @@ function DeleteDialog({
         <FieldError>{error}</FieldError>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-          <Button variant="destructive" disabled={pending} onClick={remove}>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={pending}
+            onClick={(event) => {
+              /* It closes when the delete is through, not before. */
+              event.preventDefault()
+              remove()
+            }}
+          >
             {pending && <Spinner />}
             Delete issue
-          </Button>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   )
 }
 
-export { ISSUE, IssueDetailScreen, type SubTask }
+export { IssueDetailScreen, type SubTask }
