@@ -19,7 +19,7 @@ import { spawn } from "node:child_process";
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
-import { basename, extname, join, relative, resolve, sep } from "node:path";
+import { basename, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 type RegistryFile = { path: string; type: string; target?: string; content?: string };
@@ -147,14 +147,16 @@ function serveRegistry() {
 
 /*
  * Where shadcn writes a file, relative to the app root (~/) or the source root,
- * for the aliases init sets up. Without a target, ui files go to components/ui
- * and every other file goes flat into components, so
- * components/screens/sign-in-screen.tsx lands as components/sign-in-screen.tsx.
+ * for the aliases init sets up. Without a target a file keeps its path. On
+ * Windows, shadcn 4.24 writes every file without a target that is not ui flat
+ * into components (components/screens/sign-in-screen.tsx lands as
+ * components/sign-in-screen.tsx) and rewrites the imports to match.
  */
 function targetOf(file: RegistryFile) {
   if (file.target) return file.target.replace(/^~\//, "");
   if (file.type === "registry:ui") return "components/ui/" + basename(file.path);
-  return "components/" + basename(file.path);
+  if (isWindows) return "components/" + basename(file.path);
+  return file.path;
 }
 
 /* The import path of a file in the repo, and where that file lands in the app. */
@@ -188,9 +190,23 @@ function walk(dir: string, found: string[] = []) {
   return found;
 }
 
-async function scaffold() {
+/* The fixture folder is emptied on every run, so only ever empty one this script made. */
+function claimWork() {
+  const marker = join(work, ".plain-e2e");
+  const inside = (parent: string, child: string) => {
+    const path = relative(parent, child);
+    return !path.startsWith("..") && !isAbsolute(path);
+  };
+  if (inside(work, root) || inside(root, work)) throw new Error("The fixture folder " + work + " must be outside the repo");
+  if (existsSync(work) && readdirSync(work).length && !existsSync(marker)) {
+    throw new Error(work + " is not empty and was not made by this script; pick another --dir");
+  }
   rmSync(work, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
+  writeFileSync(marker, "Made by scripts/e2e-install.ts in the Plain repo. It deletes this folder on the next run.\n");
+}
+
+async function scaffold() {
   if (template === "next") {
     const version = repoPackage.dependencies.next;
     step("Scaffold create-next-app@" + version);
@@ -229,6 +245,7 @@ async function main() {
   console.log("Plain install test: " + items.length + " items, template " + template + ", shadcn " + flags.shadcn);
   console.log("Fixture: " + app);
 
+  claimWork();
   let server: Server | undefined;
   let registry = flags.registry ?? process.env.PLAIN_REGISTRY;
   if (!registry) {
@@ -388,7 +405,8 @@ function checkBuiltCss(dir: string) {
     .join("\n");
   if (!css) fail("css", "the build wrote no CSS under " + relative(app, dir));
   for (const selector of [".bg-fill", ".rounded-pill", ".text-ink", "--fs-ui"]) {
-    if (!css.includes(selector)) fail("css", "the built CSS has no " + selector);
+    const escaped = selector.replace(/[.-]/g, "\\$&");
+    if (!new RegExp(escaped + "(?![\\w-])").test(css)) fail("css", "the built CSS has no " + selector);
   }
 }
 
