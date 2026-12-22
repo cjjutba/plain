@@ -142,7 +142,7 @@ export const DETAILS: Record<string, Details> = {
     examples: [
       { id: "MoveToProject", title: "Controlled value", text: "Keep the pick in state, and turn on a button once something is chosen." },
       { id: "SearchByEmail", title: "Custom filter", text: "A filter function matches the name or the email, and each row shows both." },
-      { id: "InADialog", title: "In a dialog", text: "The list opens over the dialog. Escape closes the list first, and the dialog on the next press." },
+      { id: "InADialog", title: "In a dialog", text: "The list opens over the dialog. Escape closes the list first, and the dialog on the next press. Put it straight in the dialog: inside a popover that is itself in a dialog, the list can open behind the popover." },
       { id: "RequiredReviewer", title: "Required with an error", text: "Submitting with nothing picked shows a message, and aria-invalid turns the field red." },
     ],
     keyboard: [

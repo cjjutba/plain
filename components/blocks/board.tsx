@@ -255,7 +255,7 @@ function Board({
               )}
             </header>
 
-            <ul data-list className="relative flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
+            <ul data-list className="relative -mt-1 flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-1 pb-2">
               {adding === column.id && (
                 <AddCard
                   column={column.title}

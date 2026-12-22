@@ -18,7 +18,9 @@ function InputGroup({ className, onMouseDown, ...props }: React.ComponentProps<"
       data-slot="input-group"
       onMouseDown={(event) => {
         onMouseDown?.(event)
-        if (event.defaultPrevented || (event.target as Element).closest("a, button, input, label, select, textarea, [tabindex]")) return
+        /* A dialog or a page around the group can have a tabindex too, so look no further than the group. */
+        const part = (event.target as Element).closest("a, button, input, label, select, textarea, [tabindex]")
+        if (event.defaultPrevented || (part && part !== event.currentTarget && event.currentTarget.contains(part))) return
         const input = event.currentTarget.querySelector("input")
         if (!input || input.disabled) return
         event.preventDefault()

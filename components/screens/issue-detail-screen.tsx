@@ -9,7 +9,7 @@ import { PencilIcon } from "@/components/icons/pencil"
 import { PlusIcon } from "@/components/icons/plus"
 import { TrashIcon } from "@/components/icons/trash"
 import { useFollowed } from "@/lib/block-hooks"
-import { attempt, followLink, newId } from "@/lib/block-utils"
+import { addOnce, attempt, followLink, newId } from "@/lib/block-utils"
 import { addItem, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
@@ -102,7 +102,7 @@ function IssueDetailScreen({
   const [deleting, setDeleting] = React.useState(false)
   const edit = React.useRef<HTMLButtonElement>(null)
 
-  const log = (entry: Partial<CommentEntry>) => setHistory((all) => [...all, { id: newId(), who: me, time: "Just now", ...entry }])
+  const log = (entry: Partial<CommentEntry>) => setHistory((all) => addOnce(all, { id: newId(), who: me, time: "Just now", ...entry }))
 
   async function change(id: string, value: string) {
     const saved = await attempt(() => onField?.(id, value), "Try again.")

@@ -60,7 +60,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 /** The scrolling middle, between the header and the footer. */
 function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-body" className={cn("min-h-0 flex-1 overflow-y-auto px-6 py-4", className)} {...props} />
+  return <div data-slot="drawer-body" className={cn("relative min-h-0 flex-1 overflow-y-auto px-6 py-4", className)} {...props} />
 }
 
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {

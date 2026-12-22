@@ -67,9 +67,12 @@ function Comments({
   const count = items.filter((item) => item.text).length
   const ready = text.trim() !== ""
 
+  const box = React.useRef<HTMLTextAreaElement>(null)
+
   async function send() {
     if (!ready || pending) return
     const sent = text.trim()
+    const from = document.activeElement
     setPending(true)
     setError("")
     const result = await attempt<SentComment>(() => onSend?.(sent), "It was not sent. Your text is still here, so try again.")
@@ -78,6 +81,8 @@ function Comments({
       setText("")
     } else setError(result.message)
     setPending(false)
+    /* The button is off now, and the focus went with it. */
+    if (document.activeElement === document.body || document.activeElement === from) box.current?.focus()
   }
 
   return (
@@ -129,6 +134,7 @@ function Comments({
           className="grid gap-2"
         >
           <Textarea
+            ref={box}
             aria-label={placeholder}
             placeholder={placeholder}
             value={text}

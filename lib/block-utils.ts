@@ -1,6 +1,11 @@
+type LinkClick = Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey" | "defaultPrevented" | "preventDefault"> & { button?: number }
+
 /*
  * Small helpers the blocks and screens share. No React in here, so a server
  * component can import them too.
+ *
+ * The type stands above this on purpose: the shadcn CLI drops a comment on the
+ * first line of a file.
  */
 
 /** "Jo Rivera" to "JR". The first and the last word, so a middle name does not show. */
@@ -12,8 +17,6 @@ export function initials(name: string) {
     .join("")
     .toUpperCase()
 }
-
-type LinkClick = Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey" | "defaultPrevented" | "preventDefault"> & { button?: number }
 
 /**
  * For the onClick of a link: hands a plain click to your router and leaves the
@@ -83,4 +86,9 @@ export function formatDate(value: Date | string | number | null | undefined, for
   if (value === null || value === undefined || value === "") return fallback
   const date = value instanceof Date ? value : new Date(value)
   return Number.isNaN(date.getTime()) ? fallback : format.format(date)
+}
+
+/** The list with the item at its end, unless fresh data from the server brought it first. */
+export function addOnce<T extends { id: string }>(list: T[], item: T) {
+  return list.some((other) => other.id === item.id) ? list : [...list, item]
 }

@@ -96,7 +96,7 @@ function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-body"
       /* Out to the edge of the panel, so the scrollbar sits there and a focus outline is not cut off. */
-      className={cn("-mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
+      className={cn("relative -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
       {...props}
     />
   )

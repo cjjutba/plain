@@ -262,23 +262,23 @@ export function Stage({
       </div>
 
       {frame ? (
-        <TabsContent value="preview" className="bg-page">
+        <TabsContent value="preview" className="bg-page focus-ring-inset">
           <BlockFrame name={name} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
         </TabsContent>
       ) : (
-        <TabsContent value="preview" className="grid min-h-[380px] place-items-center bg-page p-6 sm:p-10">
+        <TabsContent value="preview" className="grid min-h-[380px] place-items-center bg-page focus-ring-inset p-6 sm:p-10">
           {preview}
         </TabsContent>
       )}
       <TabsContent
         value="code"
-        className="[&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:shadow-none [&_[data-slot=code-block-code]]:max-h-[480px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+        className="focus-ring-inset [&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:shadow-none [&_[data-slot=code-block-code]]:max-h-[480px] [&_[data-slot=code-block-code]]:overflow-y-auto"
       >
         {code}
       </TabsContent>
 
       <Dialog open={mcp} onOpenChange={setMcp}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>Connect the MCP server</DialogTitle>
             <DialogDescription>

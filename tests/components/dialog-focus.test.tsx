@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 const KINDS = {
@@ -47,4 +48,22 @@ test.each(Object.entries(KINDS))("a %s with no trigger gives the focus back when
   await user.click(screen.getByRole("button", { name: "Open" }));
   await user.keyboard("{Escape}");
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open" }));
+});
+
+test("a press on the prefix of a field inside a dialog focuses the field", async () => {
+  const user = userEvent.setup();
+  render(
+    <Dialog open>
+      <DialogContent aria-describedby={undefined}>
+        <DialogTitle>Edit</DialogTitle>
+        <button>First</button>
+        <InputGroup>
+          <InputGroupAddon>https://</InputGroupAddon>
+          <InputGroupInput aria-label="Site" />
+        </InputGroup>
+      </DialogContent>
+    </Dialog>,
+  );
+  await user.click(screen.getByText("https://"));
+  expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Site" }));
 });

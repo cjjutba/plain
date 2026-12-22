@@ -134,8 +134,8 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
                       )}
                     </div>
                     {s.links.length > 0 && (
-                      <CollapsibleContent>
-                        <SidebarMenuSub className="pb-2">
+                      <CollapsibleContent className="-mr-1">
+                        <SidebarMenuSub className="pr-1 pb-2">
                           {s.links.map((l, n) => (
                             <SidebarMenuItem key={l.href}>
                               {l.group && l.group !== s.links[n - 1]?.group && (

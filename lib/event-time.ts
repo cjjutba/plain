@@ -1,10 +1,13 @@
+export type Span = { start: string; end: string }
+
 /*
  * Time for the event calendar. Inside the calendar a time is what the clock on
  * the wall says, counted in milliseconds as if that wall were in UTC. A day is
  * then always 24 hours, and no clock change gets in the way.
+ *
+ * The type stands above this on purpose: the shadcn CLI drops a comment on the
+ * first line of a file.
  */
-
-export type Span = { start: string; end: string }
 
 export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
