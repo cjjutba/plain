@@ -160,6 +160,8 @@ lib/mcp.ts                  the MCP server: tools, resources and the prompt
 lib/mcp-tools.ts            tool names and descriptions, shared by the server and the docs
 lib/mcp-clients.ts          setup for each MCP client, shared by the docs and the dialog
 app/mcp/route.ts            serves the MCP server at /mcp
+app/sitemap.ts, robots.ts    the sitemap and robots.txt, from the catalog
+proxy.ts                    a real 404 for an unknown component, block or screen name
 DESIGN.md                   the visual rules
 AGENTS.md                   rules for coding agents (CLAUDE.md points here)
 docs/reference/             the preset page where the look was chosen
@@ -170,3 +172,8 @@ docs/reference/             the preset page where the look was chosen
 Vercel builds every push to `main` and serves it at plain.cjjutba.dev. The
 DNS for cjjutba.dev is at Porkbun, with a CNAME for `plain` pointing at
 Vercel.
+
+## License
+
+The kit, the site and the MCP server are MIT licensed. See [LICENSE](LICENSE).
+Pro is separate and has no licence yet.
