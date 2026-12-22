@@ -10,7 +10,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit -p .",
     "check:consistency": "tsx scripts/check-consistency.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm check:consistency && pnpm build",
+    "test": "vitest run",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:consistency && pnpm test && pnpm build",
     "registry:build": "shadcn build"
   },
   "dependencies": {
@@ -44,7 +45,8 @@
     "react-grab": "^0.2.0",
     "tailwindcss": "4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.3.4"
 }

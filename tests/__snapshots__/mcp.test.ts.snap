@@ -1,0 +1,493 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tools/list > schemas match the snapshot 1`] = `
+[
+  {
+    "inputSchema": {
+      "properties": {
+        "category": {
+          "enum": [
+            "actions",
+            "forms",
+            "overlays",
+            "navigation",
+            "display",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "list_components",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "actions",
+                  "forms",
+                  "overlays",
+                  "navigation",
+                  "display",
+                ],
+                "type": "string",
+              },
+              "name": {
+                "type": "string",
+              },
+              "title": {
+                "type": "string",
+              },
+              "url": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "title",
+              "category",
+              "description",
+              "url",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "count": {
+          "type": "number",
+        },
+      },
+      "required": [
+        "count",
+        "components",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "maximum": 25,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "query": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "query",
+      ],
+      "type": "object",
+    },
+    "name": "search_components",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "actions",
+                  "forms",
+                  "overlays",
+                  "navigation",
+                  "display",
+                ],
+                "type": "string",
+              },
+              "name": {
+                "type": "string",
+              },
+              "title": {
+                "type": "string",
+              },
+              "url": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "title",
+              "category",
+              "description",
+              "url",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "count": {
+          "type": "number",
+        },
+        "query": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "query",
+        "count",
+        "components",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "include_source": {
+          "type": "boolean",
+        },
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+      ],
+      "type": "object",
+    },
+    "name": "get_component",
+    "outputSchema": undefined,
+  },
+  {
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+    },
+    "name": "list_blocks",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "type": "string",
+              },
+              "name": {
+                "type": "string",
+              },
+              "title": {
+                "type": "string",
+              },
+              "url": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "title",
+              "category",
+              "description",
+              "url",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "count": {
+          "type": "number",
+        },
+      },
+      "required": [
+        "count",
+        "blocks",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "include_source": {
+          "type": "boolean",
+        },
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+      ],
+      "type": "object",
+    },
+    "name": "get_block",
+    "outputSchema": undefined,
+  },
+  {
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+    },
+    "name": "list_screens",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "number",
+        },
+        "screens": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "type": "string",
+              },
+              "name": {
+                "type": "string",
+              },
+              "title": {
+                "type": "string",
+              },
+              "url": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "title",
+              "category",
+              "description",
+              "url",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "count",
+        "screens",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "include_source": {
+          "type": "boolean",
+        },
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+      ],
+      "type": "object",
+    },
+    "name": "get_screen",
+    "outputSchema": undefined,
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "category": {
+          "enum": [
+            "actions",
+            "arrows",
+            "people",
+            "files",
+            "objects",
+            "status",
+            "layout",
+            "text",
+            "code",
+          ],
+          "type": "string",
+        },
+        "query": {
+          "maxLength": 100,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "search_icons",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "number",
+        },
+        "icons": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "actions",
+                  "arrows",
+                  "people",
+                  "files",
+                  "objects",
+                  "status",
+                  "layout",
+                  "text",
+                  "code",
+                ],
+                "type": "string",
+              },
+              "component": {
+                "type": "string",
+              },
+              "item": {
+                "type": "string",
+              },
+              "name": {
+                "type": "string",
+              },
+              "title": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "title",
+              "category",
+              "component",
+              "item",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "count",
+        "icons",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "include_source": {
+          "type": "boolean",
+        },
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+      ],
+      "type": "object",
+    },
+    "name": "get_icon",
+    "outputSchema": undefined,
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "names": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "type": "array",
+        },
+        "package_manager": {
+          "enum": [
+            "pnpm",
+            "npm",
+            "yarn",
+            "bun",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "names",
+      ],
+      "type": "object",
+    },
+    "name": "get_install_command",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string",
+        },
+        "components": {
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "files": {
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "packages": {
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "command",
+        "files",
+        "packages",
+        "components",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+    },
+    "name": "get_setup_guide",
+    "outputSchema": undefined,
+  },
+  {
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+    },
+    "name": "get_design_rules",
+    "outputSchema": undefined,
+  },
+  {
+    "inputSchema": {
+      "properties": {
+        "include_css": {
+          "type": "boolean",
+        },
+      },
+      "type": "object",
+    },
+    "name": "get_tokens",
+    "outputSchema": undefined,
+  },
+]
+`;

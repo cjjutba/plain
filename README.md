@@ -94,6 +94,7 @@ pnpm dev             # http://localhost:3000
 pnpm lint
 pnpm typecheck       # route types, then tsc
 pnpm check:consistency  # registry, catalog, demos, details, icons and tokens agree
+pnpm test            # MCP server contract tests (vitest)
 pnpm build           # rebuilds public/r/, then the site
 pnpm registry:build  # only public/r/
 pnpm check           # all of the above, the same as CI
