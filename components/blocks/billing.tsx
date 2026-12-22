@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { CreditCardIcon } from "@/components/icons/credit-card"
 import { DownloadIcon } from "@/components/icons/download"
 import { cn } from "@/lib/utils"
