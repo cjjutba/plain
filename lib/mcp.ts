@@ -115,7 +115,11 @@ function unknown(names: string[]) {
 export function createServer() {
   const server = new McpServer(
     { name: "plain", title: "Plain", version: KIT_VERSION, websiteUrl: SITE_URL },
-    { instructions: INSTRUCTIONS },
+    {
+      instructions: INSTRUCTIONS,
+      /* The catalog is fixed for each deploy, so nothing is ever announced. This also makes subscriptions/listen answer at once instead of holding a stream open. */
+      capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false } },
+    },
   );
 
   /* ---------------------------------------------------------------- */
