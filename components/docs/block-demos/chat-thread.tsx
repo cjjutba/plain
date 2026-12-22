@@ -7,6 +7,7 @@ import { ApprovalCard } from "@/components/blocks/approval-card";
 import { ChatComposer } from "@/components/blocks/chat-composer";
 import { type ChatMessage, ChatThread } from "@/components/blocks/chat-thread";
 
+import { APPROVAL, MODELS } from "../samples/home";
 import { later, STEPS } from "./shared";
 
 const REPLY =
@@ -22,7 +23,7 @@ export default function ChatThreadDemo() {
       text: "Their card was declined on December 10, so the invoice is 12 days late. I wrote a reminder that asks for a new card. It goes to sam@northwind.dev.",
     },
     { id: "c", role: "user", text: "Good. Send it." },
-    { id: "d", role: "assistant", before: <ApprovalCard onDecide={() => later(600)} />, text: "" },
+    { id: "d", role: "assistant", before: <ApprovalCard {...APPROVAL} onDecide={() => later(600)} />, text: "" },
   ]);
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -54,16 +55,14 @@ export default function ChatThreadDemo() {
       <ChatThread
         messages={messages}
         busy={busy}
-        onRetry={messages.at(-1)?.id.startsWith("r") ? () => reply(messages.slice(0, -1)) : undefined}
+        onRetry={() => reply(messages.at(-1)?.role === "user" ? messages : messages.slice(0, -1))}
       >
         <ChatComposer
-          prompts={[]}
+          models={MODELS}
           placeholder="Reply"
           busy={busy}
           onStop={stop}
-          onSend={({ text, files }) =>
-            reply([...messages, { id: `u${Date.now()}`, role: "user", text: text || files.map((f) => f.name).join(", ") }])
-          }
+          onSend={({ text, files }) => reply([...messages, { id: `u${Date.now()}`, role: "user", text, files }])}
         />
       </ChatThread>
     </div>

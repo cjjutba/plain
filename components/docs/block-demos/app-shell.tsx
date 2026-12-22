@@ -9,6 +9,8 @@ import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateIcon, E
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
+import { SHELL } from "../samples/shell";
+
 const LAYOUTS: { value: AppShellLayout; label: string }[] = [
   { value: "flat", label: "Flat" },
   { value: "inset", label: "Inset" },
@@ -19,9 +21,14 @@ const LAYOUTS: { value: AppShellLayout; label: string }[] = [
 export default function AppShellDemo() {
   const [layout, setLayout] = useState<AppShellLayout>("flat");
   const [current, setCurrent] = useState("/projects");
-  const title = current.slice(1, 2).toUpperCase() + current.slice(2);
+  const page = current.split("/").at(-1) ?? "";
+  const title = page.slice(0, 1).toUpperCase() + page.slice(1);
   return (
     <AppShell
+      {...SHELL}
+      onWorkspaceChange={(workspace) => toast(`Open ${workspace}`)}
+      onAccount={() => setCurrent("/settings")}
+      onSignOut={() => toast("Sign out here")}
       layout={layout}
       title={title}
       current={current}

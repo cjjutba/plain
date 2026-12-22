@@ -40,46 +40,93 @@ export const BLOCKS: Block[] = [
     name: "app-shell",
     title: "App shell",
     category: "layout",
-    description: "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, and a sheet on phones.",
-    usage: `"use client"
+    description: "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, a sheet on phones, and a part for your layout file that stays while the pages change.",
+    usage: `// components/frame.tsx
+"use client"
 
 import { usePathname, useRouter } from "next/navigation"
 
-import { AppShell } from "@/components/blocks/app-shell"
-import { Button } from "@/components/ui/button"
+import { AppFrame, type ShellUser } from "@/components/blocks/app-shell"
+import { toast } from "@/components/ui/toast"
 
-export function Workspace({ children }: { children: React.ReactNode }) {
+type FrameProps = { user: ShellUser; workspaces: string[]; unread: number; children: React.ReactNode }
+
+export function Frame({ user, workspaces, unread, children }: FrameProps) {
   const router = useRouter()
 
   return (
-    <AppShell
+    <AppFrame
       layout="inset"
-      title="Projects"
       current={usePathname()}
+      user={user}
+      workspaces={workspaces}
+      counts={{ "/inbox": unread }}
       onNavigate={(href) => router.push(href)}
-      actions={<Button>New project</Button>}
+      onAccount={() => router.push("/settings")}
+      onSignOut={async () => {
+        const response = await fetch("/api/sign-out", { method: "POST" }).catch(() => null)
+        if (response?.ok) router.push("/sign-in")
+        else toast.error("You are still signed in. Try again.")
+      }}
     >
       {children}
+    </AppFrame>
+  )
+}
+
+// app/(app)/layout.tsx
+import { Frame } from "@/components/frame"
+import { getSession } from "@/lib/session"
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, workspaces, unread } = await getSession()
+
+  return (
+    <Frame user={user} workspaces={workspaces} unread={unread}>
+      {children}
+    </Frame>
+  )
+}
+
+// app/(app)/projects/page.tsx
+import { AppShell } from "@/components/blocks/app-shell"
+import { Button } from "@/components/ui/button"
+
+export default function ProjectsPage() {
+  return (
+    <AppShell title="Projects" actions={<Button>New project</Button>}>
+      Your page
     </AppShell>
   )
 }`,
     notes: [
-      "The nav items, the workspaces and the user are at the top of the file. Replace them with your own.",
-      "It fills the window, and only the page area scrolls.",
+      "AppFrame is the sidebar. Put it in a layout and it stays while the pages change, with its width, its scroll and the focus. AppShell is a page: the bar with the title, and the content.",
+      "Inside an AppFrame, an AppShell draws only its page and leaves out what it says about the sidebar. Without a frame around it, it draws both, so one page can use it alone. The screens work the same way.",
+      "A layout file runs on the server and cannot pass functions or icons, so keep a small client component like Frame between the two. Define your own nav there.",
+      "Nobody is signed in until you pass user, and what has no callback is not drawn: no switcher without onWorkspaceChange, no Sign out without onSignOut.",
+      "current is a path. The item it belongs to is marked, so /projects/12 marks Projects. The longest match wins, so /settings/members marks Members and not Settings.",
+      "It fills the window, and only the page area scrolls. A Skip to content link comes first for the keyboard.",
       "Without onNavigate the items are plain links. With it, a click calls your router, and a new tab click still works.",
       "To remember the rail between visits, save the value from onCollapsedChange and pass it back as defaultCollapsed.",
       "On the rail, the workspace avatar turns into the expand button on hover or focus. To switch workspace, expand it first.",
       "The rail shows labels in tooltips, so the app needs a TooltipProvider at the root.",
     ],
     props: [
-      ["title", "ReactNode", "", "The name of the page, in the bar."],
-      ["layout", '"flat" | "inset" | "floating" | "island"', '"flat"', "Flat splits with a hairline. Inset puts the page on a rounded panel. Floating makes the sidebar a card. Island sets it in a grey panel."],
-      ["current", "string", "", "The href of the active nav item."],
-      ["counts", "Record<string, number>", "", "Live numbers for the nav items, by href. They replace the ones at the top of the file, and 0 hides one."],
+      ["title", "ReactNode", "", "AppShell only. The name of the page, in the bar. Pass an empty string when the page draws its own heading."],
+      ["actions", "ReactNode", "", "AppShell only. Buttons at the end of the bar."],
+      ["flush", "boolean", "false", "AppShell only. Takes the padding off the page area and stops it scrolling, for a page with its own panes."],
+      ["current", "string", "", "The path of the page. The item it belongs to is marked."],
+      ["user", "ShellUser", "", "Who is signed in: name, and optionally email and image. Without it the account row is not there."],
+      ["workspaces", "string[]", "[]", "The names to switch between. With one it is just the name."],
+      ["workspace", "string", "the first one", "The open workspace. Leave it out to let the shell keep it."],
+      ["onWorkspaceChange", "(workspace: string) => void", "", "Called with the one that was picked. Without it there is no menu to switch."],
+      ["nav", "NavGroup[]", "APP_NAV", "Groups with a label and items: title, href, icon and an optional count. To begin with, the pages of the kit's screens."],
+      ["counts", "Record<string, number>", "", "Live numbers for the items, by href. They replace the ones in nav, and 0 hides one."],
+      ["onAccount", "() => void", "", "Shows Account settings in the account menu."],
+      ["onSignOut", "() => void", "", "Shows Sign out in the account menu."],
       ["onNavigate", "(href: string) => void", "", "Called on a nav click, in place of the browser's own navigation."],
-      ["onSearch", "() => void", "", "Shows the Search item and runs when it is pressed. Open your command menu here, and bind ⌘K to it."],
-      ["actions", "ReactNode", "", "Buttons at the end of the bar."],
-      ["flush", "boolean", "false", "Takes the padding off the page area and stops it scrolling, for a page with its own panes."],
+      ["onSearch", "() => void", "", "Shows the Search item and runs when it is pressed. Open your command menu here, and bind ⌘K or Ctrl K to it."],
+      ["layout", '"flat" | "inset" | "floating" | "island"', '"flat"', "Flat splits with a hairline. Inset puts the page on a rounded panel. Floating makes the sidebar a card. Island sets it in a grey panel."],
       ["defaultCollapsed", "boolean", "false", "Start as the icon rail."],
       ["onCollapsedChange", "(collapsed: boolean) => void", "", "Called when the sidebar collapses or opens."],
     ],
@@ -216,8 +263,9 @@ export function Bell({ items }: { items: Notice[] }) {
     <NotificationPanel
       items={items}
       onOpenItem={(item) => router.push(item.href)}
-      onRead={(ids) => {
-        fetch("/api/notifications/read", { method: "POST", body: JSON.stringify({ ids }) })
+      onRead={async (ids) => {
+        const response = await fetch("/api/notifications/read", { method: "POST", body: JSON.stringify({ ids }) })
+        if (!response.ok) throw new Error("Not saved")
       }}
       onSettings={() => router.push("/settings/notifications")}
     />
@@ -226,14 +274,15 @@ export function Bell({ items }: { items: Notice[] }) {
     notes: [
       "Put it in the top bar of the app. In App shell it goes in the actions on the right.",
       "Opening the list marks nothing as read. Opening an item does, and so does Mark all read.",
+      "The dot clears at once. If onRead throws or answers { error }, those items turn unread again and the list says so.",
       "The time is text you write, like 2h or Yesterday, in the reader's own time zone.",
       "New items show up when you pass a new list. It does not poll or connect to anything.",
     ],
     props: [
-      ["items", "Notice[]", "sample data", "id, who, did, what, body, time, href, avatar and read. Newest first."],
-      ["onRead", "(ids: string[]) => void", "", "Called with the ids that are now read."],
+      ["items", "Notice[]", "[]", "id, who, did, what, body, time, href, avatar and read. Newest first."],
+      ["onRead", "(ids: string[]) => Promise<void | ActionError> | void | ActionError", "", "Save the ids that are now read. Without it there is no Mark all read."],
       ["onOpenItem", "(item: Notice) => void", "", "Go to the item with your router. Without it the link loads the page."],
-      ["onSettings", "() => void", "", "Shows the settings button."],
+      ["onSettings", "() => void", "", "Shows the settings button. The list closes when it is pressed."],
       ["defaultOpen", "boolean", "false", "Start with the list open."],
     ],
     height: 620,
@@ -1042,20 +1091,35 @@ export function Issues({ issues }: { issues: Issue[] }) {
     description: "What happened and who did it, newest first, under a heading for each day.",
     usage: `"use client"
 
+import { useState } from "react"
+
 import { ActivityFeed, type Activity } from "@/components/blocks/activity-feed"
 
-export function ProjectActivity({ items, loadMore }: { items: Activity[]; loadMore?: () => Promise<void> }) {
-  return <ActivityFeed items={items} onLoadMore={loadMore} timeZone="Europe/Amsterdam" />
+export function ProjectActivity({ first, next }: { first: Activity[]; next: string | null }) {
+  const [items, setItems] = useState(first)
+  const [cursor, setCursor] = useState(next)
+
+  async function loadMore() {
+    const response = await fetch(\`/api/activity?before=\${cursor}\`)
+    if (!response.ok) throw new Error("Not loaded")
+    const page: { items: Activity[]; next: string | null } = await response.json()
+    setItems((all) => [...all, ...page.items])
+    setCursor(page.next)
+  }
+
+  return <ActivityFeed items={items} onLoadMore={cursor ? loadMore : undefined} timeZone="Europe/Amsterdam" />
 }`,
     notes: [
       "Pass items newest first. They are grouped by day in that order.",
       "Set timeZone to the reader's own. The server and the browser then agree on which day an event falls on.",
-      "To add a kind of event, add it to Kind, KINDS and the list in the switch.",
+      "The kinds are comment, done, file and member. Any other kind shows with a plain dot, under All. To give it an icon and a place in the switch, add it to Kind and KINDS.",
       "The switch only filters what is loaded. Filter on the server if the feed is long.",
+      "If onLoadMore throws or answers { error }, the feed says so under the button, and the button tries again.",
     ],
     props: [
-      ["items", "Activity[]", "sample data", "id, kind, who, did, what, href, body and at, an ISO time."],
-      ["onLoadMore", "() => Promise<void>", "", "Shows the Show older button. Leave it out when there is no more."],
+      ["items", "Activity[]", "[]", "id, kind, who, did, what, href, body and at, an ISO time."],
+      ["onLoadMore", "() => Promise<void | ActionError>", "", "Shows the Show older button. Fetch the next page and add it to items. Leave it out when there is no more."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
       ["timeZone", "string", "\"UTC\"", "A time zone name, like Europe/Amsterdam."],
     ],
     height: 760,
@@ -1236,21 +1300,23 @@ const metrics: Metric[] = [
 ]
 
 export function Overview({ days }: { days: Day[] }) {
-  return <Analytics metrics={metrics} days={days} breakdowns={[]} />
+  return <Analytics metrics={metrics} days={days} currency="EUR" />
 }`,
     notes: [
       "The chart is SVG written in the file. There is no chart library to install.",
-      "Pass one entry a day, oldest first, with a zero for a quiet day. Pass 180 days to compare the longest range with the one before.",
+      "Pass one entry a day, oldest first. A metric a day leaves out counts as zero. Pass 180 days to compare the longest range with the one before.",
+      "With no days or no metrics it says there are no numbers yet, so a new workspace needs nothing special.",
       "The totals add the days up. A rate or an average does not add up, so leave those out or change total.",
       "For something that happens a few times a month, set running on the metric. The line then adds up over the range, in place of a spike a day.",
       "Point at the chart to read a day, or focus it and use the arrow keys. Show table lists the same numbers.",
-      "Money is in cents. The breakdowns do not follow the range by themselves, so load new ones in onRangeChange.",
+      "Money is in the smallest unit of the currency, the way payment providers send it: cents for USD, whole yen for JPY.",
+      "The breakdowns do not follow the range by themselves, so load new ones in onRangeChange.",
     ],
     props: [
       ["title", "ReactNode", "\"Analytics\"", "The heading."],
-      ["metrics", "Metric[]", "sample data", "id, label, format (number or money), good, the direction that is good news, and running, which draws the total so far."],
-      ["days", "Day[]", "sample data", "A date and a value for each metric id. Oldest first."],
-      ["breakdowns", "Breakdown[]", "sample data", "A title, rows of label and value, and format (number or money). Pass [] for none."],
+      ["metrics", "Metric[]", "[]", "id, label, format (number or money), good, the direction that is good news, and running, which draws the total so far."],
+      ["days", "Day[]", "[]", "A date and a value for each metric id. Oldest first."],
+      ["breakdowns", "Breakdown[]", "[]", "A title, rows of label and value, and format (number or money)."],
       ["defaultRange", "number", "30", "7, 30 or 90."],
       ["currency", "string", "\"USD\"", "A three letter currency code."],
       ["onRangeChange", "(days: number) => void", "", "Called when the range changes."],
@@ -1267,37 +1333,54 @@ export function Overview({ days }: { days: Day[] }) {
 
 import { useState } from "react"
 
-import { ChatComposer } from "@/components/blocks/chat-composer"
+import { ChatComposer, type Model } from "@/components/blocks/chat-composer"
 
-export function Chat() {
+const models: Model[] = [
+  { id: "fast", name: "Fast", hint: "Short answers, right away" },
+  { id: "deep", name: "Deep", hint: "Takes longer on hard problems" },
+]
+
+export function NewChat({ onMade }: { onMade: (id: string) => void }) {
   const [busy, setBusy] = useState(false)
 
   return (
     <ChatComposer
       busy={busy}
+      models={models}
+      prompts={["Summarise this week", "Draft a release note"]}
       onSend={async ({ text, files, model }) => {
+        const form = new FormData()
+        form.append("text", text)
+        form.append("model", model)
+        for (const file of files) form.append("files", file)
+
         setBusy(true)
-        console.log("send", text, files, model)
-        setBusy(false)
+        try {
+          const response = await fetch("/api/chats", { method: "POST", body: form })
+          if (!response.ok) throw new Error("Not sent")
+          onMade((await response.json()).id)
+        } finally {
+          setBusy(false)
+        }
       }}
-      onStop={() => setBusy(false)}
     />
   )
 }`,
     notes: [
-      "The models and the prompts at the top of the file are samples. Use the ones your app has.",
+      "The box clears at once. If onSend throws or answers { error }, the text and the files come back with a message, above anything typed in the meantime.",
+      "Resolve onSend once the message is on your server. A reply that fails after that belongs in the error of Chat thread.",
       "Files can be picked, pasted or dropped. A message takes up to five, 10 MB each. Change MAX_FILES and MAX_SIZE, and check both on your server.",
-      "While busy is set, send turns into stop. People can type the next message, but it waits.",
-      "The prompts fill the box and do not send. They hide once there is text, so pass [] when the chat has started.",
-      "It is the box only. The messages above it are yours to render.",
+      "While busy is set, send turns into stop once you pass onStop. People can type the next message, but it waits.",
+      "The prompts fill the box and do not send. They hide once there is text, so pass none when the chat has started.",
+      "It is the box only. Chat thread shows the messages above it.",
     ],
     props: [
-      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
+      ["onSend", "(message: Message) => Promise<void | ActionError> | void | ActionError", "", "Send it: text, files and the model id. If it fails, the message goes back in the box."],
       ["onStop", "() => void", "", "Called by the stop button."],
       ["busy", "boolean", "false", "A reply is on its way."],
-      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
+      ["models", "Model[]", "[]", "id, name and hint. Without any there is no menu."],
       ["defaultModel", "string", "the first one", "The model id to start with."],
-      ["prompts", "string[]", "sample data", "Shown while the box is empty."],
+      ["prompts", "string[]", "[]", "Shown while the box is empty."],
       ["placeholder", "string", "\"Ask anything\"", "The text in the empty box."],
     ],
     height: 420,
@@ -1314,17 +1397,43 @@ import { useState } from "react"
 
 import { ChatComposer } from "@/components/blocks/chat-composer"
 import { ChatThread, type ChatMessage } from "@/components/blocks/chat-thread"
+import { newId } from "@/lib/block-utils"
 
 export function Chat() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  /* Asks for the reply to the last message of the person. */
+  async function reply(all: ChatMessage[]) {
+    setMessages(all)
+    setBusy(true)
+    setError("")
+    try {
+      const history = all.map(({ role, text }) => ({ role, text }))
+      const response = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ messages: history }) })
+      if (!response.ok) throw new Error("No reply")
+      const { text } = await response.json()
+      setMessages([...all, { id: newId("reply"), role: "assistant", text }])
+    } catch {
+      setError("The reply did not come through.")
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <div className="h-dvh">
-      <ChatThread messages={messages}>
+      <ChatThread
+        messages={messages}
+        busy={busy}
+        error={error}
+        onRetry={() => reply(messages.at(-1)?.role === "assistant" ? messages.slice(0, -1) : messages)}
+      >
         <ChatComposer
-          prompts={messages.length ? [] : undefined}
-          onSend={({ text }) => {
-            setMessages((all) => [...all, { id: crypto.randomUUID(), role: "user", text }])
+          busy={busy}
+          onSend={({ text, files }) => {
+            reply([...messages, { id: newId("message"), role: "user", text, files }])
           }}
         />
       </ChatThread>
@@ -1334,14 +1443,17 @@ export function Chat() {
     notes: [
       "Give it a height, or a flex parent that has one. The messages scroll and the composer stays.",
       "To stream a reply, add an assistant message and keep replacing its text while busy is set.",
+      "When a reply fails, set error to what the reader should know. It shows at the end, with Try again beside it.",
+      "Try again asks for the last reply again. It also shows under your own message when nothing came after it, so onRetry has to work for both.",
       "Replies are plain text with line breaks. Pass renderText to use your markdown renderer.",
-      "Agent steps, an Approval card or a file go in a message's before, above its text.",
-      "Try again shows on the last reply only, and only with onRetry.",
+      "Agent steps, an Approval card or a file go in a message's before, above its text. The files of the composer go in files, and a message can be files alone.",
+      "The usage sends the text only. Upload the files too if your assistant reads them.",
     ],
     props: [
-      ["messages", "ChatMessage[]", "sample data", "id, role (user or assistant), text and before. Oldest first."],
+      ["messages", "ChatMessage[]", "[]", "id, role (user or assistant), text, files and before. Oldest first."],
       ["busy", "boolean", "false", "A reply is on its way."],
-      ["onRetry", "() => void", "", "Ask for the last reply again."],
+      ["error", "ReactNode", "", "Why the last reply did not come, for the reader."],
+      ["onRetry", "() => void", "", "Ask for the last reply again. Without it there is no button."],
       ["renderText", "(text: string) => ReactNode", "", "Turns a reply into markup."],
       ["empty", "ReactNode", "\"Ask something to start.\"", "Shown before the first message."],
       ["children", "ReactNode", "", "The composer."],
@@ -1368,8 +1480,8 @@ export function Work({ steps, seconds }: { steps: AgentStep[]; seconds?: number 
       "Write titles in the past tense once a step is done: Searched invoices, not Searching.",
     ],
     props: [
-      ["steps", "AgentStep[]", "sample data", "id, title, state (waiting, running, done or failed), note and output."],
-      ["seconds", "number", "", "How long it took. Shown once it is done."],
+      ["steps", "AgentStep[]", "[]", "id, title, state (waiting, running, done or failed), note and output. With none it draws nothing."],
+      ["seconds", "number | null", "", "How long it took. Shown once it is done."],
     ],
     height: 420,
     thumb: 620,
@@ -1388,32 +1500,34 @@ export function AskToRun({ callId, command }: { callId: string; command: string 
     <ApprovalCard
       title="Run this command?"
       description="It changes files in your project."
-      details={[]}
       command={command}
       allowLabel="Run"
       denyLabel="Don't run"
       alwaysLabel="Always allow this command"
       onDecide={async (decision, always) => {
-        await fetch(\`/api/calls/\${callId}\`, { method: "POST", body: JSON.stringify({ decision, always }) })
+        const response = await fetch(\`/api/calls/\${callId}\`, { method: "POST", body: JSON.stringify({ decision, always }) })
+        if (!response.ok) throw new Error("Not saved")
       }}
     />
   )
 }`,
     notes: [
       "Show everything the action will do: the real recipient, the whole command. People can only approve what they see.",
+      "A command over 12 lines or 900 characters starts folded and says how much is left. It has to be opened before it can be allowed. Saying no always works.",
+      "Characters that do not show, such as a zero width space or one that turns the text around, are drawn as their code, with a line that says so.",
       "Name the button after the action, like Send email, not OK.",
-      "If onDecide throws, the card stays open and says the answer was not saved.",
+      "Check the response in onDecide. If it throws or answers { error }, the card stays open and says so. If it returns, the card says Allowed.",
       "Hold the action on your server until the answer arrives. The card alone stops nothing.",
       "Pass decision to show an answer that was saved earlier.",
     ],
     props: [
-      ["onDecide", "(decision: Decision, always: boolean) => Promise<void> | void", "", "Called with allowed or denied, and if the checkbox was ticked."],
-      ["title", "string", "\"Send this email?\"", "The question."],
-      ["description", "ReactNode", "sample text", "What happens if they say yes."],
-      ["details", "{ label: string; value: ReactNode }[]", "sample data", "What it will act on."],
+      ["title", "string", "", "The question, about this one action."],
+      ["onDecide", "(decision: Decision, always: boolean) => Promise<void | ActionError> | void | ActionError", "", "Save the answer: allowed or denied, and if the checkbox was ticked. Without it there are no buttons."],
+      ["description", "ReactNode", "", "What happens if they say yes."],
+      ["details", "{ label: string; value: ReactNode }[]", "[]", "What it will act on. Hidden characters are only marked in values that are text."],
       ["command", "string", "", "The exact command or query, in mono."],
-      ["allowLabel", "string", "\"Send email\"", "The words on the main button."],
-      ["denyLabel", "string", "\"Don't send\"", "The words on the other button."],
+      ["allowLabel", "string", "\"Allow\"", "The words on the main button."],
+      ["denyLabel", "string", "\"Don't allow\"", "The words on the other button."],
       ["alwaysLabel", "string", "", "Shows a checkbox that skips the question next time."],
       ["destructive", "boolean", "false", "Makes the main button red."],
       ["decision", "Decision", "", "An answer saved earlier: allowed or denied."],

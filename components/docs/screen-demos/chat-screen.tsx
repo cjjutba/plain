@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ChatScreen, type Turn, TURNS } from "@/components/screens/chat-screen";
+import { ChatScreen, type Turn } from "@/components/screens/chat-screen";
 
+import { MODELS, TURNS } from "../samples/home";
+import { SHELL } from "../samples/shell";
 import { later, search, useGo } from "./shared";
 import { store } from "./store";
 
@@ -17,7 +19,7 @@ const KEPT = "I did not send it. The draft is saved in this chat if you want to 
 export default function ChatDemo() {
   const go = useGo();
   const [turns, setTurns] = useState(TURNS);
-  const [title, setTitle] = useState<string>();
+  const [title, setTitle] = useState("Northwind has not paid INV-0040");
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
 
@@ -58,14 +60,20 @@ export default function ChatDemo() {
 
   return (
     <ChatScreen
+      shell={SHELL}
+      models={MODELS}
       title={title}
       turns={turns}
       busy={busy}
       onNavigate={go}
       onSearch={search}
       onStop={stop}
+      onRetry={() => {
+        setTurns((all) => (all.at(-1)?.role === "assistant" ? all.slice(0, -1) : all));
+        reply(REPLY.split(" "), 12);
+      }}
       onSend={({ text, files }) => {
-        setTurns((all) => [...all, { id: `u${Date.now()}`, role: "user", text: text || files.map((f) => f.name).join(", ") }]);
+        setTurns((all) => [...all, { id: `u${Date.now()}`, role: "user", text, files }]);
         reply(REPLY.split(" "), 12);
       }}
       onDecide={async (turn, decision) => {

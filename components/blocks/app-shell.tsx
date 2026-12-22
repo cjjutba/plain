@@ -126,10 +126,11 @@ type ShellOptions = {
   counts?: Record<string, number>
   /** The person who is signed in. Without one the account menu is not there. */
   user?: ShellUser
-  /** The names to switch between. With one there is no menu, and with none there is no switcher. */
+  /** The names to switch between. With one it is just the name, and with none nothing is there. */
   workspaces?: string[]
   /** The open workspace. Leave it out to let the shell keep it, starting at the first. */
   workspace?: string
+  /** Called with the one that was picked. Without it there is no menu to switch. */
   onWorkspaceChange?: (workspace: string) => void
   /** Opens the account page. Without it the item is not there. */
   onAccount?: () => void
@@ -201,7 +202,7 @@ function AppSidebar({
   const searchKey = useSearchKey()
   const active = activeHref(nav, current)
   const name = workspace ?? workspaces[0]
-  const canSwitch = workspaces.some((other) => other !== name)
+  const canSwitch = !!onWorkspaceChange && workspaces.some((other) => other !== name)
 
   const switcher = name && (
     <>
@@ -366,7 +367,7 @@ function AppFrame({
   const [menu, setMenu] = React.useState(false)
   /* Kept here, so the sidebar and the phone menu never disagree. */
   const [own, setOwn] = React.useState<string>()
-  const workspace = controlled ?? own ?? sidebar.workspaces?.[0]
+  const workspace = controlled ?? sidebar.workspaces?.find((name) => name === own) ?? sidebar.workspaces?.[0]
   const { onNavigate, onSearch, onAccount, onSignOut } = sidebar
   const look = LAYOUTS[layout]
 
@@ -401,7 +402,7 @@ function AppFrame({
         Skip to content
       </a>
       <div className={cn("hidden shrink-0 md:block", look.side)}>
-        <AppSidebar {...sidebar} workspace={workspace} onWorkspaceChange={switchTo} collapsed={collapsed} onToggle={toggle} className={look.sidebar} />
+        <AppSidebar {...sidebar} workspace={workspace} onWorkspaceChange={onWorkspaceChange && switchTo} collapsed={collapsed} onToggle={toggle} className={look.sidebar} />
       </div>
       <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden bg-page", look.main)}>
         <FrameContext.Provider
@@ -418,7 +419,7 @@ function AppFrame({
                 <AppSidebar
                   {...sidebar}
                   workspace={workspace}
-                  onWorkspaceChange={switchTo}
+                  onWorkspaceChange={onWorkspaceChange && switchTo}
                   onAccount={closing(onAccount)}
                   onSignOut={closing(onSignOut)}
                   onSearch={closing(onSearch)}
@@ -445,7 +446,7 @@ function AppFrame({
 type AppShellProps = ShellOptions & {
   /** The path of the page. The item it belongs to is marked, so /projects/12 marks Projects. */
   current?: string
-  /** The name of the page, in the bar. */
+  /** The name of the page, in the bar. Pass "" when the page draws its own heading. */
   title: React.ReactNode
   /** Buttons at the end of the bar. */
   actions?: React.ReactNode
@@ -476,7 +477,11 @@ function AppShell({ title, actions, flush = false, children, ...frame }: AppShel
     <>
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4 md:px-6">
         {menu}
-        <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">{title}</h1>
+        {title ? (
+          <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">{title}</h1>
+        ) : (
+          <span className="flex-1" />
+        )}
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </header>
       {/* relative keeps hidden text inside the part that scrolls, or it would stretch the document. */}

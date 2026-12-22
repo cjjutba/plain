@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { ChatComposer, type Message, type Model } from "@/components/blocks/chat-composer"
+import { followLink, type ActionError } from "@/lib/block-utils"
 
 type RecentChat = {
   id: string
@@ -13,15 +14,6 @@ type RecentChat = {
   time: string
 }
 
-/* Sample data. Pass your own through the props. */
-const PROMPTS = ["Which invoices are overdue?", "Summarise this week", "Draft a release note"]
-const RECENT: RecentChat[] = [
-  { id: "1", title: "Northwind has not paid INV-0040", href: "/ask/1", time: "2h ago" },
-  { id: "2", title: "What changed in the billing API", href: "/ask/2", time: "Yesterday" },
-  { id: "3", title: "Release note for the CSV import", href: "/ask/3", time: "Dec 18" },
-  { id: "4", title: "Who works on the audit log", href: "/ask/4", time: "Dec 16" },
-]
-
 /*
  * Where a chat with an assistant starts: a box to write in, a few prompts,
  * and the chats from before. Sending is the moment to make a chat and go to
@@ -29,10 +21,10 @@ const RECENT: RecentChat[] = [
  */
 function AskScreen({
   title = "Ask about your workspace",
-  description = "It reads your issues, invoices and files, and asks before it changes anything.",
-  prompts = PROMPTS,
+  description,
+  prompts,
   models,
-  recent = RECENT,
+  recent = [],
   busy = false,
   onSend,
   onNavigate,
@@ -42,14 +34,16 @@ function AskScreen({
   title?: React.ReactNode
   /** Say what the assistant can see and do. */
   description?: React.ReactNode
+  /** Things to start with. A press fills the box and does not send. */
   prompts?: string[]
-  /** The models to pick from. Pass [] to hide the menu. */
+  /** The models to pick from. Without any there is no menu. */
   models?: Model[]
   /** Newest first. */
   recent?: RecentChat[]
   /** The chat is being made. */
   busy?: boolean
-  onSend: (message: Message) => void
+  /** Make the chat and go to its page. If it throws or answers `{ error }`, the message goes back in the box. */
+  onSend: (message: Message) => Promise<void | ActionError> | void | ActionError
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
@@ -74,12 +68,7 @@ function AskScreen({
                 <li key={chat.id} className="border-b border-line-soft last:border-0">
                   <a
                     href={chat.href}
-                    onClick={(event) => {
-                      /* Leave new tab and new window clicks to the browser. */
-                      if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-                      event.preventDefault()
-                      onNavigate(chat.href)
-                    }}
+                    onClick={(event) => followLink(event, chat.href, onNavigate)}
                     className="flex min-h-(--row) items-center gap-4 rounded-lg px-3 transition-colors duration-(--motion-fast) hover:bg-hover focus-ring"
                   >
                     <span className="min-w-0 flex-1 truncate">{chat.title}</span>
