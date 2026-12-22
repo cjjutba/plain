@@ -66,3 +66,36 @@ jobs:
             git diff --stat
             exit 1
           fi
+
+  install:
+    name: Install every item into a fresh Next app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install test
+        run: pnpm test:install
+        env:
+          PLAIN_E2E_DIR: ${{ runner.temp }}/plain-e2e
+
+      - name: Upload the fixture and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plain-e2e-next
+          path: |
+            ${{ runner.temp }}/plain-e2e
+            !${{ runner.temp }}/plain-e2e/**/node_modules
+            !${{ runner.temp }}/plain-e2e/**/.next
+          include-hidden-files: true
+          retention-days: 7
