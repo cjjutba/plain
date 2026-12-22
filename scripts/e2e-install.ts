@@ -315,9 +315,11 @@ async function main() {
 async function checkFiles(items: RegistryItem[], base: string, registry: string) {
   step("Check files");
   const moves = importMoves(items);
+  /* Without RSC (Vite), shadcn drops "use client" from some files and keeps it in others. */
   const rsc = readJson(join(app, "components.json")).rsc !== false;
+  const directive = (source: string) => (rsc ? source : source.replace(/^["']use client["'];?\n+/, ""));
   const moved = (source: string) =>
-    (rsc ? source : source.replace(/^["']use client["'];?\n+/, "")).replace(/(["'])(@\/[^"']+)\1/g, (whole, quote: string, path: string) =>
+    directive(source).replace(/(["'])(@\/[^"']+)\1/g, (whole, quote: string, path: string) =>
       moves.has(path) ? quote + moves.get(path) + quote : whole,
     );
   let count = 0;
@@ -335,7 +337,7 @@ async function checkFiles(items: RegistryItem[], base: string, registry: string)
         fail("files", name + ": " + file.path + " was not written to " + relative(app, target));
         continue;
       }
-      if (file.content !== undefined && lf(readFileSync(target, "utf8")) !== moved(lf(file.content))) {
+      if (file.content !== undefined && directive(lf(readFileSync(target, "utf8"))) !== moved(lf(file.content))) {
         fail("files", name + ": " + relative(app, target) + " differs from what the registry served");
       }
     }
