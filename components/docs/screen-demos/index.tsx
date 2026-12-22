@@ -1,11 +1,15 @@
+"use client";
+
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
 /*
  * One module per demo, loaded by name. A page that shows one screen gets the
  * code of that screen and not of the others.
+ * This file has to stay a client component. A server page that imports the
+ * list would send every one of them.
  */
-export const DEMOS: Record<string, ComponentType> = {
+const DEMOS: Record<string, ComponentType> = {
   "overview-screen": dynamic(() => import("./overview-screen")),
   "issues-screen": dynamic(() => import("./issues-screen")),
   "settings-screen": dynamic(() => import("./settings-screen")),

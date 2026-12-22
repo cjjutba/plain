@@ -141,8 +141,10 @@ same(
   "lib/catalog.ts",
   componentNames,
   "components/docs/demos/index.tsx",
-  objectKeys("components/docs/demos/index.tsx", "export const DEMOS"),
+  objectKeys("components/docs/demos/index.tsx", "const DEMOS"),
 );
+
+same("details", "lib/catalog.ts", componentNames, "components/docs/example.tsx", objectKeys("components/docs/example.tsx", "const EXAMPLES"));
 
 const ui = new Set(filesIn("components/ui"));
 const examples = EXAMPLES as Record<string, Record<string, unknown>>;

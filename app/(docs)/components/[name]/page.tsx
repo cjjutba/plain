@@ -8,8 +8,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { Demo } from "@/components/docs/demos";
+import { Example } from "@/components/docs/example";
 import { ExampleCard } from "@/components/docs/example-card";
-import { EXAMPLES } from "@/components/docs/examples";
 import { A, DocShell, List, Table, type DocSection } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Stage } from "@/components/docs/stage";
@@ -86,7 +86,6 @@ async function Content({ params }: Props) {
   const at = COMPONENTS.indexOf(item);
   const step = (c?: (typeof COMPONENTS)[number]) => c && { href: `/components/${c.name}`, title: c.title, text: c.description };
   const details = componentDetails(name);
-  const examples = EXAMPLES[name as keyof typeof EXAMPLES] as Record<string, React.ComponentType> | undefined;
 
   const { file, packages, parts, icons } = componentInfo(item);
   const source = readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), file), "utf8");
@@ -188,25 +187,21 @@ async function Content({ params }: Props) {
         </>
       ),
     },
-    details?.examples.length && examples && {
+    details?.examples.length && {
       id: "examples",
       title: "Examples",
       body: (
         <div className="grid gap-4">
-          {details.examples.map((e) => {
-            const Demo = examples[e.id];
-            if (!Demo) return null;
-            return (
-              <ExampleCard
-                key={e.id}
-                id={`example-${e.id.toLowerCase()}`}
-                title={e.title}
-                text={e.text}
-                preview={<Demo />}
-                code={<Snippet code={exampleSource(name, e.id)} />}
-              />
-            );
-          })}
+          {details.examples.map((e) => (
+            <ExampleCard
+              key={e.id}
+              id={`example-${e.id.toLowerCase()}`}
+              title={e.title}
+              text={e.text}
+              preview={<Example component={name} id={e.id} />}
+              code={<Snippet code={exampleSource(name, e.id)} />}
+            />
+          ))}
         </div>
       ),
     },

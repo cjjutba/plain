@@ -1,11 +1,15 @@
+"use client";
+
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
 /*
  * One module per demo, loaded by name. A page that shows one component gets the
  * code of that component and not of the others.
+ * This file has to stay a client component. A server page that imports the
+ * list would send every one of them.
  */
-export const DEMOS: Record<string, ComponentType> = {
+const DEMOS: Record<string, ComponentType> = {
   button: dynamic(() => import("./button")),
   "copy-button": dynamic(() => import("./copy-button")),
   "toggle-group": dynamic(() => import("./toggle-group")),
