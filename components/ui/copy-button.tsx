@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
 /*
- * Copies `value`, then shows a green check for a moment.
+ * Copies `value`, then shows a green check for a moment, or a red cross when
+ * the browser would not copy, as it won't on a page without https.
  *
  * The copy icon shrinks and blurs away while the check grows in and draws
  * its stroke the way a hand does: down the short arm, then up the long one.
@@ -20,53 +21,72 @@ function CopyButton({
   value,
   label = "Copy",
   copiedLabel = "Copied",
+  failedLabel = "Not copied",
+  onCopyError,
   className,
   variant = "ghost",
-  size = "icon-sm",
-  onClick,
   children,
+  size = children ? "sm" : "icon-sm",
+  onClick,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "value"> & {
   /** The text that lands on the clipboard. */
   value: string
-  /** What a screen reader hears. Becomes "Copied" after a click. */
+  /** What a screen reader hears on the icon button. Not used with a text label, which is read instead. */
   label?: string
-  /** The text a string label turns into after a click. */
+  /** What the label becomes after a copy, for a screen reader and in a text label. */
   copiedLabel?: string
+  /** What it becomes when the copy did not work. */
+  failedLabel?: string
+  /** Called with the browser's error when the copy did not work. */
+  onCopyError?: (error: unknown) => void
 }) {
-  const [copied, setCopied] = React.useState(false)
+  /* `on` is what the button shows. `failed` stays as it was while the label rolls back. */
+  const [on, setOn] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
   React.useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
 
+  function show(didFail: boolean) {
+    setFailed(didFail)
+    setOn(true)
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => setOn(false), 1800)
+  }
+
   const text = typeof children === "string" ? children : null
+  const after = failed ? failedLabel : copiedLabel
 
   return (
     <Button
+      type="button"
       data-slot="copy-button"
-      data-copied={copied || undefined}
+      data-copied={(on && !failed) || undefined}
+      data-failed={(on && failed) || undefined}
       variant={variant}
       size={size}
-      aria-label={children ? undefined : copied ? "Copied" : label}
+      aria-label={children ? undefined : on ? after : label}
       className={cn("text-ink-2", className)}
       onClick={async (event) => {
         onClick?.(event)
+        if (event.defaultPrevented) return
         try {
           await navigator.clipboard.writeText(value)
-        } catch {
+        } catch (error) {
+          show(true)
+          onCopyError?.(error)
           return
         }
-        setCopied(true)
-        if (timer.current) clearTimeout(timer.current)
-        timer.current = setTimeout(() => setCopied(false), 1800)
+        show(false)
       }}
       {...props}
     >
-      <CopyIcons copied={copied} />
+      <CopyIcons on={on} failed={failed} />
       {text !== null ? (
         <>
-          <RollingText from={text} to={copiedLabel} on={copied} />
-          <span className="sr-only">{copied ? copiedLabel : text}</span>
+          <RollingText from={text} to={after} on={on} />
+          <span className="sr-only">{on ? after : text}</span>
         </>
       ) : (
         children
@@ -75,14 +95,14 @@ function CopyButton({
   )
 }
 
-/* The copy icon and the check share one cell and trade places. */
-function CopyIcons({ copied }: { copied: boolean }) {
+/* The copy icon and the mark share one cell and trade places. The mark is a check, or a cross when it failed. */
+function CopyIcons({ on, failed }: { on: boolean; failed: boolean }) {
   return (
     <span aria-hidden className="inline-grid shrink-0 place-items-center *:col-start-1 *:row-start-1">
       <CopyIcon
         className={cn(
           "transition-[opacity,scale,filter] ease-plain",
-          copied
+          on
             ? "scale-50 opacity-0 blur-[2px] duration-(--motion-fast) motion-reduce:scale-100"
             : "duration-(--motion-base) delay-75"
         )}
@@ -95,20 +115,21 @@ function CopyIcons({ copied }: { copied: boolean }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         className={cn(
-          "text-ok-ink transition-[opacity,scale]",
-          copied
+          failed ? "text-danger-ink" : "text-ok-ink",
+          "transition-[opacity,scale]",
+          on
             ? "duration-(--motion-base) ease-spring"
             : "scale-50 opacity-0 duration-(--motion-fast) ease-plain motion-reduce:scale-100"
         )}
       >
         <path
-          d="M3 8.5l3.25 3.25L13 4.5"
-          pathLength={1}
+          d={failed ? "M4.5 4.5l7 7M11.5 4.5l-7 7" : "M3 8.5l3.25 3.25L13 4.5"}
+          pathLength={failed ? 2 : 1}
           strokeDasharray={1}
-          strokeDashoffset={copied ? 0 : 1}
+          strokeDashoffset={on ? 0 : 1}
           className={cn(
             "transition-[stroke-dashoffset] ease-plain motion-reduce:transition-none",
-            copied ? "delay-75 duration-(--motion-slow)" : "duration-(--motion-fast)"
+            on ? "delay-75 duration-(--motion-slow)" : "duration-(--motion-fast)"
           )}
         />
       </svg>
@@ -123,10 +144,17 @@ function CopyIcons({ copied }: { copied: boolean }) {
  * to the width of the new word at the same time, so the button grows or
  * shrinks to fit. Widths come from ResizeObserver, which ignores the press
  * scale on the button.
+ *
+ * Letters that join up, as in Arabic or Hindi, fall apart when each has its
+ * own box, so those words roll in one piece.
  */
+const SEPARATE_LETTERS =
+  /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{N}\p{P}\p{Z}]*$/u
+
 function RollingText({ from, to, on }: { from: string; to: string; on: boolean }) {
+  const apart = SEPARATE_LETTERS.test(from + to)
   let shared = 0
-  while (shared < from.length && shared < to.length && from[shared] === to[shared]) shared++
+  while (apart && shared < from.length && shared < to.length && from[shared] === to[shared]) shared++
 
   /* No animation until the first change, so nothing rolls on page load. */
   const [prev, setPrev] = React.useState(on)
@@ -157,13 +185,14 @@ function RollingText({ from, to, on }: { from: string; to: string; on: boolean }
   return (
     <span
       aria-hidden
-      className="inline-flex overflow-x-clip whitespace-pre transition-[width] duration-(--motion-slow) ease-plain"
+      className="inline-flex overflow-x-clip whitespace-pre transition-[width] duration-(--motion-slow) ease-plain motion-reduce:transition-none"
       style={widths ? { width: on ? widths.to : widths.from } : undefined}
     >
       <span ref={head}>{from.slice(0, shared)}</span>
-      <span className="inline-grid justify-items-start *:col-start-1 *:row-start-1">
-        <Letters ref={tailFrom} text={from.slice(shared)} shown={!on} moved={moved} />
-        <Letters ref={tailTo} text={to.slice(shared)} shown={on} moved={moved} />
+      {/* Until the widths are known, the ending that waits takes no room, or the button starts out too wide. */}
+      <span className={cn("relative inline-grid justify-items-start *:col-start-1 *:row-start-1", !widths && (on ? "*:first:absolute" : "*:last:absolute"))}>
+        <Letters ref={tailFrom} text={from.slice(shared)} apart={apart} shown={!on} moved={moved} />
+        <Letters ref={tailTo} text={to.slice(shared)} apart={apart} shown={on} moved={moved} />
       </span>
     </span>
   )
@@ -172,18 +201,21 @@ function RollingText({ from, to, on }: { from: string; to: string; on: boolean }
 function Letters({
   ref,
   text,
+  apart,
   shown,
   moved,
 }: {
   ref: React.Ref<HTMLSpanElement>
   text: string
+  /** One box per letter, or one for the whole word. */
+  apart: boolean
   shown: boolean
   /** False until the first change, so the first paint is still. */
   moved: boolean
 }) {
   return (
     <span ref={ref} className="inline-flex">
-      {Array.from(text).map((char, i) => (
+      {(apart ? Array.from(text) : [text]).map((char, i) => (
         <span
           key={i}
           className={cn(
