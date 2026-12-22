@@ -25,8 +25,8 @@ export default function Page() {
               </p>
               <Snippet name="terminal" lang="bash" code={`claude mcp add --transport http plain ${MCP_URL}`} />
               <p>
-                That line is for Claude Code. <A href="/docs/mcp">MCP server</A> has the setup for Cursor, VS Code, Codex, Gemini CLI, Claude and
-                ChatGPT, and the list of tools.
+                That line is for Claude Code. <A href="/docs/mcp">MCP server</A> has the setup for Grok Build (formerly Cursor), VS Code, Codex,
+                Devin Desktop, Gemini CLI, Claude and ChatGPT, and the list of tools.
               </p>
             </>
           ),
