@@ -1322,6 +1322,51 @@
       ]
     },
     {
+      "name": "block-hooks",
+      "type": "registry:lib",
+      "title": "Block hooks",
+      "description": "The small hooks the forms and lists of the blocks share: a form that stays locked after a send, state that follows fresh data, and a countdown.",
+      "registryDependencies": [
+        "@plain/block-utils"
+      ],
+      "files": [
+        {
+          "path": "lib/block-hooks.ts",
+          "type": "registry:lib",
+          "target": "@lib/block-hooks.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-saved-list",
+      "type": "registry:lib",
+      "title": "Saved list hook",
+      "description": "A list that changes right away, saves behind it, and takes back only the change whose save failed.",
+      "registryDependencies": [
+        "@plain/block-utils"
+      ],
+      "files": [
+        {
+          "path": "lib/use-saved-list.ts",
+          "type": "registry:lib",
+          "target": "@lib/use-saved-list.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-drag",
+      "type": "registry:lib",
+      "title": "Drag hook",
+      "description": "Dragging with a mouse, a pen or a finger, with Escape to let go. The board and the event calendar use it.",
+      "files": [
+        {
+          "path": "lib/use-drag.ts",
+          "type": "registry:lib",
+          "target": "@lib/use-drag.ts"
+        }
+      ]
+    },
+    {
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
