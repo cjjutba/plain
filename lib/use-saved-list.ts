@@ -114,10 +114,13 @@ export function useSavedList<T extends Item>({
     }
 
     const now: IdNow = (id) => idIn(live.current.renamed)(id)
-    async function run() {
+    async function run(): Promise<ActionError | undefined> {
       if (before.length) await Promise.all(before)
       /* It was never made, and whoever tried has said so. */
-      if (ids.some((id) => lost.current.has(id))) return settle(key, false)
+      if (ids.some((id) => lost.current.has(id))) {
+        settle(key, false)
+        return
+      }
       const result = await attempt(() => save?.(now), fallback)
       if (!result.ok) {
         if (creates) ids.forEach((id) => lost.current.add(id))
