@@ -50,7 +50,7 @@ const keyNames = (combo: string) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = findComponent((await params).name);
-  return item ? { title: item.title, description: item.description } : {};
+  return item ? { title: `${item.title} component for React`, description: item.description } : {};
 }
 
 /* What shows while a page streams in after a click: the outline of the title and the stage. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { AppWindowIcon } from "@/components/icons/app-window";
@@ -20,12 +20,27 @@ import type { NavIndex } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { useLook } from "./look";
+import { ModKey } from "./mod-key";
 
 /** The site search. ⌘K or Ctrl K opens it from any page. */
 export function Search({ index, field = false }: { index: NavIndex; field?: boolean }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { mode, setMode } = useLook();
+  const [query, setQuery] = useState("");
+  const [icons, setIcons] = useState<readonly { name: string; title: string; words: string }[]>([]);
+  const asked = useRef(false);
+
+  /* The icon names load with the first search, not with every page. */
+  const load = (next: string) => {
+    setQuery(next);
+    if (!next.trim() || asked.current) return;
+    asked.current = true;
+    import("@/lib/icons").then(
+      (m) => setIcons(m.ICONS),
+      () => (asked.current = false),
+    );
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -40,6 +55,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
 
   const go = (href: string) => {
     setOpen(false);
+    setQuery("");
     router.push(href);
   };
 
@@ -54,7 +70,9 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
           <SearchIcon className="size-4 shrink-0" />
           <span className="flex-1 truncate">Search</span>
           <KbdGroup>
-            <Kbd>⌘</Kbd>
+            <Kbd>
+              <ModKey />
+            </Kbd>
             <Kbd>K</Kbd>
           </KbdGroup>
         </button>
@@ -64,7 +82,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
       </Button>
 
       <CommandDialog open={open} onOpenChange={setOpen} title="Search" description="Search the docs, the design system, the components, the blocks, the screens and the icons.">
-        <CommandInput placeholder="Search docs, components, blocks and screens" />
+        <CommandInput value={query} onValueChange={load} placeholder="Search docs, components, blocks, screens and icons" />
         <CommandList>
           <CommandEmpty>Nothing found.</CommandEmpty>
           <CommandGroup heading="Docs">
@@ -118,6 +136,13 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
               <ShapesIcon />
               All icons
             </CommandItem>
+            {query.trim() !== "" &&
+              icons.map((i) => (
+                <CommandItem key={i.name} value={`Icon ${i.title} ${i.name}`} keywords={i.words.split(" ")} onSelect={() => go(`/icons#${i.name}`)}>
+                  <ShapesIcon />
+                  {i.title}
+                </CommandItem>
+              ))}
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Look">

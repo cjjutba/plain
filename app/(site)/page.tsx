@@ -152,7 +152,7 @@ const FAQ: QA[] = [
   },
   {
     q: "Does it work with AI coding agents?",
-    a: "Yes. Plain has its own MCP server. Connect it and an agent can search the components, read their props and source, and install them by name. Each component page also has a button that opens it in Claude, ChatGPT, Cursor, Gemini or v0.",
+    a: "Yes. Plain has its own MCP server. Connect it and an agent can search the components, read their props and source, and install them by name. Each component page also has a button that opens it in Claude, ChatGPT, Grok Build (formerly Cursor), Gemini or v0.",
   },
 ];
 

@@ -60,7 +60,7 @@ export type StageAgent = {
 const PROVIDERS = [
   { id: "claude", label: "Claude", icon: ClaudeIcon, href: (q: string) => `https://claude.ai/new?q=${q}` },
   { id: "chatgpt", label: "ChatGPT", icon: ChatGPTIcon, href: (q: string) => `https://chatgpt.com/?q=${q}` },
-  { id: "cursor", label: "Cursor", icon: CursorIcon, href: (q: string) => `https://cursor.com/link/prompt?text=${q}` },
+  { id: "grok-build", label: "Grok Build", icon: CursorIcon, href: (q: string) => `https://cursor.com/link/prompt?text=${q}` },
   { id: "gemini", label: "Gemini", icon: GeminiIcon, href: () => "https://gemini.google.com/app" },
   { id: "v0", label: "v0", icon: V0Icon, href: (q: string) => `https://v0.app/chat?q=${q}` },
 ] as const;

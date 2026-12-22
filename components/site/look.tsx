@@ -62,14 +62,24 @@ const MODE_OPTIONS = [
 /** Sun and moon side by side. The mode you are in is the raised one. */
 export function ModePair({ className }: { className?: string }) {
   const { mode, setMode } = useLook();
+  /* A radio group is one Tab stop, and the arrow keys pick. With two, every arrow picks the other. */
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
+    e.preventDefault();
+    const other = mode === "dark" ? "light" : "dark";
+    setMode(other);
+    e.currentTarget.querySelector<HTMLElement>(`[value="${other}"]`)?.focus();
+  };
   return (
-    <div role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-pill bg-fill p-[3px]", className)}>
+    <div onKeyDown={onKeyDown} role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-pill bg-fill p-[3px]", className)}>
       {MODE_OPTIONS.map((o) => (
         <Tooltip key={o.value}>
           <TooltipTrigger asChild>
             <button
               type="button"
               role="radio"
+              value={o.value}
+              tabIndex={mode === o.value ? 0 : -1}
               aria-checked={mode === o.value}
               aria-label={o.label}
               onClick={() => setMode(o.value)}
@@ -105,13 +115,17 @@ export function DensitySeg() {
   );
 }
 
-/** Keyboard: D flips the mode, unless you are typing. */
+/* Places where a letter already does something: it types, or it jumps to an item. */
+const TAKES_LETTERS =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="menubar"], [role="listbox"], [role="combobox"], [role="tree"], [role="textbox"]';
+
+/** Keyboard: D flips the mode, unless the key is meant for something else. */
 export function ModeHotkey() {
   const { mode, setMode } = useLook();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.metaKey || e.ctrlKey || e.altKey || t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest(TAKES_LETTERS)) return;
       if (e.key === "d" || e.key === "D") setMode(mode === "dark" ? "light" : "dark");
     };
     window.addEventListener("keydown", onKey);

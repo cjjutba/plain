@@ -11,6 +11,7 @@ import type { NavIndex } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { FRAME } from "./frame";
+import { Logo } from "./logo";
 import { ModePair } from "./look";
 import { Search } from "./search";
 
@@ -26,17 +27,6 @@ export const PAGES: Page[] = [
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs", also: "/design-system" },
 ];
-
-export function Logo() {
-  return (
-    <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-[16px] font-semibold tracking-[-0.015em] focus-ring">
-      <span aria-hidden className="grid size-5 place-items-center rounded-[6px] bg-ink">
-        <span className="size-2 rounded-[2px] bg-page" />
-      </span>
-      Plain
-    </Link>
-  );
-}
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 const isOn = (path: string, page: Page) => under(path, page.href) || (page.also !== undefined && under(path, page.also));

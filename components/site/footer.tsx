@@ -4,7 +4,8 @@ import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
 import { FRAME } from "./frame";
-import { Logo } from "./nav";
+import { Logo } from "./logo";
+import { ModKey } from "./mod-key";
 
 const COLUMNS = [
   {
@@ -64,7 +65,9 @@ export function Footer({ wide = false }: { wide?: boolean }) {
         <div className={cn("flex flex-wrap items-center justify-between gap-3 py-6 text-[12.5px] text-ink-2", wide && "border-t border-line")}>
           <span>© 2026 Plain</span>
           <span className="flex items-center gap-1.5">
-            Press <Kbd>D</Kbd> to switch light and dark, <Kbd>⌘</Kbd>
+            Press <Kbd>D</Kbd> to switch light and dark, <Kbd>
+              <ModKey />
+            </Kbd>{" "}
             <Kbd>K</Kbd> to search
           </span>
         </div>

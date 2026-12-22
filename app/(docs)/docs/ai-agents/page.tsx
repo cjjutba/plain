@@ -39,7 +39,7 @@ export default function Page() {
               <p>The bar above every component preview hands that component to an AI tool.</p>
               <List
                 items={[
-                  "The Claude, ChatGPT, Cursor, Gemini and v0 buttons copy a prompt and open the tool. The prompt says what the component is, gives the install command and a usage example, lists the rules to keep, and links the docs, the markdown and the MCP server. Where the tool takes a prompt from a link, it is already in the box. Where it does not, paste it.",
+                  "The Claude, ChatGPT, Grok Build, Gemini and v0 buttons copy a prompt and open the tool. The prompt says what the component is, gives the install command and a usage example, lists the rules to keep, and links the docs, the markdown and the MCP server. Where the tool takes a prompt from a link, it is already in the box. Where it does not, paste it.",
                   "MCP opens the setup for every client.",
                   "Copy copies the example code.",
                   "The menu beside them copies the install command, the prompt or the whole page as markdown, and links the registry JSON.",

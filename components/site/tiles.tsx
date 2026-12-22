@@ -24,6 +24,8 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
+import { MarqueeBox } from "./marquee";
+
 function Tile({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div className="relative flex h-[148px] shrink-0 items-center justify-center rounded-card border border-line bg-surface px-7 pb-5 shadow-card">
@@ -202,15 +204,18 @@ function Row({ children, reverse = false, seconds }: { children: React.ReactNode
 /*
  * Two rows of real components drifting past, as a specimen strip. It is for
  * looking at, so it is hidden from assistive tech and takes no clicks. The
+ * button under it stops it. The
  * ones you can use are in the grid further down.
  */
 export function Tiles() {
   return (
-    <div aria-hidden inert className="grid gap-3.5">
-      <Row seconds={80}>{ROW_ONE}</Row>
-      <Row seconds={95} reverse>
-        {ROW_TWO}
-      </Row>
-    </div>
+    <MarqueeBox>
+      <div aria-hidden inert className="grid gap-3.5">
+        <Row seconds={80}>{ROW_ONE}</Row>
+        <Row seconds={95} reverse>
+          {ROW_TWO}
+        </Row>
+      </div>
+    </MarqueeBox>
   );
 }
