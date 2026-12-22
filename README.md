@@ -90,9 +90,16 @@ Gemini CLI, Claude and ChatGPT.
 pnpm install
 pnpm dev             # http://localhost:3000
 pnpm lint
+pnpm typecheck       # route types, then tsc
+pnpm check:consistency  # registry, catalog, demos, details, icons and tokens agree
 pnpm build           # rebuilds public/r/, then the site
 pnpm registry:build  # only public/r/
+pnpm check           # all of the above, the same as CI
 ```
+
+GitHub Actions runs `pnpm check`'s steps on every pull request and push to
+`main`, and fails if the build changes a committed file (such as a stale
+`public/r/`).
 
 The site's pages:
 

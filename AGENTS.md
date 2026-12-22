@@ -178,10 +178,15 @@ repo layout and commands.
 ## Before calling work done
 
 ```bash
-pnpm lint
-npx tsc --noEmit -p .
-pnpm build
+pnpm check   # lint, typecheck, check:consistency, build
 ```
+
+`pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
+clone. `pnpm check:consistency` (`scripts/check-consistency.ts`) fails when
+the lists above disagree: registry.json, public/r, the catalog, blocks,
+screens, demos, details, examples, the four icon places and the design
+tokens. CI runs the same steps and fails if the build changes a committed
+file, so commit `public/r/` after `pnpm registry:build`.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with
