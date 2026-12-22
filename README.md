@@ -3,7 +3,8 @@
 A black and white UI kit for web apps. Tokens and components built on Radix,
 installed with the shadcn CLI, restyled from one CSS file.
 
-Live at https://plain.cjjutba.dev.
+Live at https://plain.cjjutba.dev. Open source under the MIT license, and
+contributions are welcome: see [Contributing](#contributing).
 
 ## What's in it
 
@@ -88,7 +89,11 @@ Gemini CLI, Claude and ChatGPT.
 
 ## Work on the kit
 
+You need Node 24 and pnpm (the version is pinned in `packageManager`).
+
 ```bash
+git clone https://github.com/cjjutba/plain.git
+cd plain
 pnpm install
 pnpm dev             # http://localhost:3000
 pnpm lint
@@ -179,11 +184,25 @@ docs/reference/             the preset page where the look was chosen
 
 ## Deploy
 
-Vercel builds every push to `main` and serves it at plain.cjjutba.dev. The
-DNS for cjjutba.dev is at Porkbun, with a CNAME for `plain` pointing at
+Vercel builds every push to `main` and serves it at plain.cjjutba.dev, so
+every change goes through a reviewed pull request. Branches get preview URLs.
+The DNS for cjjutba.dev is at Porkbun, with a CNAME for `plain` pointing at
 Vercel.
+
+## Contributing
+
+Bug reports, requests and pull requests are welcome.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, the checks, how to add a
+  component, block, screen or icon, and the pull request flow.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): the Contributor Covenant 2.1.
+- [SECURITY.md](SECURITY.md): report security problems privately, not in an
+  issue.
+- [Issues](https://github.com/cjjutba/plain/issues/new/choose): bug reports,
+  component, block and screen requests, and MCP server problems.
 
 ## License
 
 The kit, the site and the MCP server are MIT licensed. See [LICENSE](LICENSE).
-Pro is separate and has no licence yet.
+Pro is separate and has no licence yet. Fonts and logos from other projects
+keep their own terms: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

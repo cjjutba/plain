@@ -202,5 +202,6 @@ output changes its snapshot, so check it is meant and run `pnpm test -u`.
 
 ## Deploy
 
-`main` is on GitHub (private) and Vercel deploys every push to it, at
-plain.cjjutba.dev. Branches get preview URLs.
+`main` is public on GitHub, and Vercel deploys every push to it to
+production at plain.cjjutba.dev, so every change goes through a reviewed
+pull request. Branches get preview URLs.

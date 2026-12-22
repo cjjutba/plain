@@ -1,0 +1,48 @@
+name: MCP server issue
+description: A problem with the MCP server at plain.cjjutba.dev/mcp, /llms.txt or the markdown pages.
+labels: ["mcp"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The MCP server is read only and needs no key. The setup for each client is at https://plain.cjjutba.dev/docs/mcp.
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      description: The MCP client and its version.
+      placeholder: "Claude Code 2.1, Cursor 1.8, VS Code 1.105"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is affected
+      options:
+        - Connecting to the server
+        - A tool's result
+        - A resource or the prompt
+        - /llms.txt or a .md page
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: The tool and the arguments you called it with, if it is about a tool.
+      placeholder: 'search_components { "query": "date" }'
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you got, and what you expected. Paste the error or the part of the result that is wrong.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Client config
+      description: How you added the server. Leave out any tokens or keys from other servers.
+      render: json

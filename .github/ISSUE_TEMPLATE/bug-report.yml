@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in a component, block, screen, icon or the site does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Check the open issues first in case it is already there.
+        For a problem with the MCP server, use the MCP server template instead.
+  - type: input
+    id: item
+    attributes:
+      label: Where
+      description: The component, block, screen or icon, or the page on the site.
+      placeholder: "@plain/select, or https://plain.cjjutba.dev/components/select"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: The steps, or a small code sample. A link to a repo or sandbox helps.
+      placeholder: |
+        1. npx shadcn@latest add @plain/select
+        2. Open the select with the keyboard
+        3. ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: look
+    attributes:
+      label: When it happens
+      description: Tick every one you saw it in.
+      options:
+        - label: Dark mode
+        - label: Light mode
+        - label: Compact density
+        - label: Phone width
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and OS. If it is in your own project, your React, Tailwind and shadcn versions too.
+      placeholder: "Chrome 140 on macOS, React 19, Tailwind 4.3, shadcn 4.24"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, console errors or anything that helps.
