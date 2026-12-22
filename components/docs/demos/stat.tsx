@@ -14,7 +14,9 @@ export default function StatDemo() {
         </StatLabel>
         <StatValue>$48,200</StatValue>
         <StatHint>
-          <StatDelta trend="up">12.4%</StatDelta>
+          <StatDelta trend="up">
+            <span className="sr-only">Up </span>12.4%
+          </StatDelta>
           vs last month
         </StatHint>
       </Stat>
@@ -26,7 +28,7 @@ export default function StatDemo() {
         <StatValue>2.1%</StatValue>
         <StatHint>
           <StatDelta trend="down" good="down">
-            0.4 pts
+            <span className="sr-only">Down </span>0.4 pts
           </StatDelta>
           vs last month
         </StatHint>

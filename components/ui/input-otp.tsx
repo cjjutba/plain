@@ -5,7 +5,8 @@ import { OTPInput, OTPInputContext } from "input-otp"
 
 import { cn } from "@/lib/utils"
 
-/* One code typed across several boxes. Paste fills them all at once. */
+/* One code typed across several boxes. Paste fills them all at once. aria-invalid
+   here turns every box red. */
 function InputOTP({
   className,
   containerClassName,
@@ -16,7 +17,7 @@ function InputOTP({
   return (
     <OTPInput
       data-slot="input-otp"
-      containerClassName={cn("flex items-center gap-2 has-disabled:opacity-60", containerClassName)}
+      containerClassName={cn("group/input-otp flex items-center gap-2 has-disabled:opacity-60", containerClassName)}
       className={cn("disabled:cursor-not-allowed", className)}
       {...props}
     />
@@ -42,7 +43,7 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex h-10 w-9 items-center justify-center rounded-lg border border-line-field bg-field font-mono text-[16px] text-ink transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain aria-invalid:border-danger data-[active=true]:z-10 data-[active=true]:focus-outline-inset",
+        "relative flex h-10 w-9 items-center justify-center rounded-lg border border-line-field bg-field font-mono text-[16px] text-ink transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain group-has-[input[aria-invalid=true]]/input-otp:border-danger group-has-[input[aria-invalid=true]]/input-otp:ring-3 group-has-[input[aria-invalid=true]]/input-otp:ring-danger/14 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/14 data-[active=true]:z-10 data-[active=true]:focus-outline-inset",
         className
       )}
       {...props}

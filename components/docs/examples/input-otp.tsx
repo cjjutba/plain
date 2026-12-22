@@ -28,7 +28,7 @@ export function CheckOnComplete() {
       >
         <InputOTPGroup>
           {[0, 1, 2, 3, 4, 5].map((index) => (
-            <InputOTPSlot key={index} index={index} aria-invalid={wrong} />
+            <InputOTPSlot key={index} index={index} />
           ))}
         </InputOTPGroup>
       </InputOTP>

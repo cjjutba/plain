@@ -38,6 +38,7 @@ export function AttachToTicket() {
     setTimeout(() => {
       setSending(false)
       setSent(body.getAll("attachments").length)
+      setFiles([])
     }, 1200)
   }
 
@@ -48,6 +49,7 @@ export function AttachToTicket() {
         maxSize={10 * 1024 * 1024}
         title="Drop screenshots or logs"
         hint="Any file, up to 10 MB each"
+        value={files}
         onValueChange={(next) => {
           setFiles(next)
           setSent(0)

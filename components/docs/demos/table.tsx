@@ -8,13 +8,13 @@ import { INVOICES, TONE, usd } from "./shared";
 export default function TableDemo() {
   return (
     <div className="w-full max-w-[420px] rounded-xl border border-line bg-surface px-1 pb-1 shadow-card">
-      <Table>
+      <Table aria-label="Invoices">
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead>Invoice</TableHead>
             <TableHead>Customer</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
+            <TableHead className="text-end">Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -25,7 +25,7 @@ export default function TableDemo() {
               <TableCell>
                 <Badge variant={TONE[row.status]}>{row.status}</Badge>
               </TableCell>
-              <TableCell className="text-right tabular-nums">{usd.format(row.amount)}</TableCell>
+              <TableCell className="text-end tabular-nums">{usd.format(row.amount)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

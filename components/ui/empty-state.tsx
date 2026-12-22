@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
@@ -33,9 +34,12 @@ function EmptyStateIcon({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function EmptyStateTitle({ className, ...props }: React.ComponentProps<"h3">) {
+/** An h3. Where that skips a level, pass asChild and put your own heading inside. */
+function EmptyStateTitle({ className, asChild = false, ...props }: React.ComponentProps<"h3"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "h3"
+
   return (
-    <h3
+    <Comp
       data-slot="empty-state-title"
       className={cn("text-[15px] leading-snug font-semibold text-ink", className)}
       {...props}

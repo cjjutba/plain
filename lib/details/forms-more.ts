@@ -23,7 +23,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "Focus and the value live in one real input, with autocomplete=\"one-time-code\" and inputmode=\"numeric\" by default. A screen reader sees one text field, and the boxes are drawn from its value.",
       "The boxes have no name. Name the field with aria-label, or with a Label and an id on InputOTP.",
-      "aria-invalid on InputOTP is for screen readers. The red border reads aria-invalid from each InputOTPSlot, so set it on both.",
+      "aria-invalid on InputOTP tells screen readers and turns every box red.",
       "InputOTPSeparator has role=\"separator\".",
     ],
     motion: [
@@ -40,7 +40,7 @@ export const DETAILS: Record<string, Details> = {
       "Set pattern. Use REGEXP_ONLY_DIGITS from input-otp for numeric codes. For letters also set inputMode=\"text\", so the phone shows a full keyboard.",
       "Submit from onComplete. Do not add a button for the last step.",
       "Name it with aria-label, or a Label plus an id on InputOTP.",
-      "On a wrong code, set aria-invalid on InputOTP and on every InputOTPSlot, and show the message with FieldError.",
+      "On a wrong code, set aria-invalid on InputOTP and show the message with FieldError.",
     ],
     related: ["input", "field", "number-field", "form", "label", "button"],
   },
@@ -74,10 +74,11 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "The group fills its container. Its height follows the density, 32px or 28px in compact.",
       "Text is 16px below the md breakpoint, so iOS Safari does not zoom in on focus. From md it uses the interface size.",
+      "A press on a prefix, a unit or an icon focuses the input, so the whole box is the target.",
       "Addons never shrink or wrap, so a long prefix like https:// takes room from the input on a narrow screen.",
     ],
     ai: [
-      "Put every part inside InputGroup: one InputGroupInput and any InputGroupAddon. Use align=\"end\" for the right side.",
+      "Put every part inside InputGroup: one InputGroupInput and any InputGroupAddon. Use align=\"end\" for the far side.",
       "Pass type, value, disabled and aria-invalid to InputGroupInput, not to InputGroup. The group reads them from the input.",
       "Do not give InputGroupInput its own border or ring. The group draws both.",
       "For an action inside an addon, use a ghost Button with size=\"icon-sm\" and an aria-label, as a direct child of the addon.",
@@ -99,7 +100,7 @@ export const DETAILS: Record<string, Details> = {
       { id: "InToolbar", title: "In a toolbar", text: "A starting value shows the clear button. The field shrinks while the buttons keep their size." },
     ],
     keyboard: [
-      ["Escape", "Clears the text and keeps focus in the field. With no text, it does nothing."],
+      ["Escape", "Clears the text and keeps focus in the field. With no text, or while a Japanese, Chinese or Korean word is being composed, it does nothing."],
       ["Enter", "Submits the form around it, if there is one. The field does nothing else."],
       ["Tab", "Moves on to the clear button when there is text."],
       ["Enter / Space", "On the clear button, clears the text and returns focus to the input."],
@@ -107,7 +108,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "It renders input type=\"search\", which screen readers announce as a search field. The magnifier icon is hidden from them.",
       "Give it a name with aria-label or a Label. A placeholder is not a label.",
-      "The clear button is named \"Clear search\" and sends focus back to the input.",
+      "The clear button is named \"Clear search\" and sends focus back to the input. Pass clearLabel for another language. A disabled or read only field has none.",
       "The key hint is plain text. If you bind the key, also pass aria-keyshortcuts to the field. Put the result count in an element with aria-live=\"polite\".",
     ],
     motion: [
@@ -118,11 +119,13 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "It fills its container, and its height follows the density. Text is 16px below md, so iOS does not zoom in.",
       "The key hint shows at every width, even on a phone with no keyboard. Leave shortcut off in layouts for touch.",
+      "The clear button is 20px with a tap area of 32px.",
     ],
     ai: [
       "Use it to filter what is already on the page. For search across the app, open a Command menu.",
       "Always pass aria-label, since the field has no visible label.",
-      "Control it with value and onValueChange when something else depends on the text. Otherwise use defaultValue.",
+      "Control it with value and onValueChange when something else depends on the text. value with onChange works too, and clearing calls both. Otherwise use defaultValue.",
+      "Pass a ref to focus it from your code. Your onKeyDown runs first, and event.preventDefault() in it keeps Escape from clearing.",
       "Pass shortcut only when you also bind the key. Bind it with a window keydown listener that ignores events from inputs. The prop draws a hint and nothing else.",
       "onValueChange fires on every keystroke and on clear. Debounce it before you call a server.",
     ],
@@ -234,18 +237,19 @@ export const DETAILS: Record<string, Details> = {
     examples: [
       { id: "InviteByEmail", title: "Validate in onValueChange", text: "Drop what is not an email address, say why under the field and turn the field red." },
       { id: "States", title: "Limit reached and disabled", text: "At max the input stops taking text. Disabled dims the field and its remove buttons." },
-      { id: "InAForm", title: "Send it with a form", text: "A hidden input carries the tags in a native form post." },
+      { id: "InAForm", title: "Send it with a form", text: "With a name each tag posts as its own value, and required asks for at least one." },
     ],
     keyboard: [
       ["Enter", "Adds the typed text as a tag. It does not submit the form while there is text."],
       ["Comma", "Adds the text before the comma. A pasted list with commas adds every part."],
-      ["Backspace", "On an empty input, removes the last tag."],
+      ["Backspace", "On an empty input, removes the last tag. Holding it down stops at the tags."],
       ["Shift Tab", "From the input, goes back through the remove buttons."],
       ["Enter / Space", "On a remove button, removes that tag."],
     ],
     a11y: [
       "The text input is the labelled control. A Label with htmlFor works because TagInput passes id to the input.",
-      "Each remove button is named \"Remove\" plus the tag, like \"Remove billing\".",
+      "Each remove button is named \"Remove\" plus the tag, like \"Remove billing\". Pass removeLabel for another language.",
+      "After a tag is removed with its button, focus goes to the next remove button, or to the input after the last one.",
       "Tags are plain spans, not list items, and adding or removing one is not announced. If it matters, show the count in an element with aria-live.",
       "At max the input becomes read only and nothing says why. Say it in a FieldDescription and link it with aria-describedby.",
     ],
@@ -257,12 +261,12 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "Tags wrap onto new lines and the field grows taller. The input keeps a minimum width of 8 characters, so it drops to its own line before it gets too narrow to type in.",
       "A tag longer than the field is cut with an ellipsis, and its remove button stays visible.",
-      "Remove buttons are 16px. That is small for a finger, and Backspace on an empty input is the other way to remove the last tag.",
+      "Remove buttons are 16px with a tap area of 28px. Backspace on an empty input is the other way to remove the last tag.",
     ],
     ai: [
       "Keep the tags in state as string[], with value and onValueChange, when anything else depends on them.",
-      "TagInput does not post in a native form. A name goes to the text input, which holds only the unfinished text. Add a hidden input with the tags joined, or send the state yourself.",
-      "Do not pass onKeyDown, onBlur or onChange. They replace the built-in handlers that add tags.",
+      "Give it a name to post it with a form. It sends one value per tag, so read them with formData.getAll(name). Do not add a hidden input of your own.",
+      "Your ref, onKeyDown and onBlur run beside the built-in ones. Call event.preventDefault() in yours to stop a key from adding or removing a tag.",
       "Validate in onValueChange and drop what is not valid. Show the message under the field with FieldError.",
       "Set max when the count is limited, and say the limit in the description.",
       "Duplicates are skipped, and case counts: Design and design are two tags.",
@@ -380,7 +384,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     examples: [
       { id: "LogoUpload", title: "One file", text: "Without multiple a new file replaces the old one, and the button waits for a file." },
-      { id: "AttachToTicket", title: "Send the files", text: "Collect the files, build a FormData on press and show a loading button while it runs." },
+      { id: "AttachToTicket", title: "Send the files", text: "Collect the files, build a FormData on press, show a loading button while it runs, then empty the list through value." },
       { id: "LockedUpload", title: "Disabled", text: "The area dims and takes no files, with a line that says why." },
     ],
     keyboard: [
@@ -389,8 +393,9 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "A real file input, visually hidden, sits inside the label. The title and the hint become its name, so a screen reader reads them on focus. Drag and drop is only for pointer users, and the chooser is the keyboard way.",
-      "A file that is too large is named in a message with role=\"alert\", announced as soon as it appears.",
-      "Each remove button is named \"Remove\" plus the file name, and the files are a real list.",
+      "A file that was left out is named with the reason in a message with role=\"alert\", announced as soon as it appears.",
+      "After a file is removed, focus goes to the next remove button, or to the drop area after the last one.",
+      "Each remove button is named \"Remove\" plus the file name, or by removeLabel, and the files are a real list.",
       "Adding a file is not announced. If people need a confirmation, show one in an element with aria-live.",
     ],
     motion: [
@@ -405,10 +410,10 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Set accept and maxSize, and say both in hint. Do not leave people to find out by trying.",
-      "accept only filters the file chooser. A dropped file skips it, so check file.type and file.size again before you upload, and on the server.",
-      "It does not upload. Read the files in onValueChange and send them yourself, for example in a FormData.",
-      "It is not controlled. There is defaultValue and onValueChange but no value. To reset it from outside, remount it with a key.",
-      "Without multiple a new file replaces the old one. With multiple, new files are added, and the same file can be added twice.",
+      "accept and maxSize are checked on a drop as well as in the chooser. A name and a type can be faked, so check both again on the server.",
+      "It does not upload on its own. Give it a name and the files post with the form around it, or read them in onValueChange and send them yourself.",
+      "Control it with value and onValueChange when the app has to empty or fill the list. Otherwise use defaultValue. A form reset goes back to the first files.",
+      "Without multiple a new file replaces the old one, and the rest of a drop is named as left out. With multiple, new files are added, and the same file can be added twice.",
       "Do not draw your own file list under it. The component lists the files with their sizes.",
     ],
     related: ["input", "progress", "button", "field", "alert", "empty-state"],
@@ -433,7 +438,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "FormLabel is tied to its control. The field gives the control an id, so you do not set htmlFor.",
       "Each FormMessage is linked to the control through aria-describedby. A failed submit moves focus to the first invalid field, so a screen reader reads its message.",
-      "A field with serverInvalid gets aria-invalid, which also turns the border of the kit Input red. Browser rules alone turn the label red and leave the border.",
+      "A control that fails a rule, or has serverInvalid on its field, gets aria-invalid, so its border turns red along with the label.",
       "Messages are plain spans, not live regions. Keep them short and say what to do.",
     ],
     motion: [

@@ -34,9 +34,19 @@ function FormLabel({ className, ...props }: React.ComponentProps<typeof FormPrim
   )
 }
 
-/** Wraps the control. Use asChild with Input, Textarea or a native select. */
+/**
+ * Wraps the control. Use asChild with Input, Textarea or a native select. Radix
+ * marks a control as invalid only for a server error, so a failed browser rule
+ * adds aria-invalid here, and the field turns red as it does everywhere else.
+ */
 function FormControl(props: React.ComponentProps<typeof FormPrimitive.Control>) {
-  return <FormPrimitive.Control data-slot="form-control" {...props} />
+  return (
+    <FormPrimitive.ValidityState name={props.name}>
+      {(validity) => (
+        <FormPrimitive.Control data-slot="form-control" {...(validity?.valid === false && { "aria-invalid": true })} {...props} />
+      )}
+    </FormPrimitive.ValidityState>
+  )
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {

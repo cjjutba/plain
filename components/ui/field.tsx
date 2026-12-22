@@ -46,7 +46,7 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>)
   return (
     <Label
       data-slot="field-label"
-      className={cn("group-data-[invalid]:text-danger-ink", className)}
+      className={cn("group-data-[invalid]:text-danger-ink in-[fieldset:disabled]:opacity-50", className)}
       {...props}
     />
   )
@@ -83,11 +83,12 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="field-group" className={cn("flex flex-col gap-5", className)} {...props} />
 }
 
+/** A disabled fieldset dims its legend and labels. The controls in it dim themselves. */
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
       data-slot="field-set"
-      className={cn("flex min-w-0 flex-col gap-3 disabled:opacity-60", className)}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
       {...props}
     />
   )
@@ -97,7 +98,7 @@ function FieldLegend({ className, ...props }: React.ComponentProps<"legend">) {
   return (
     <legend
       data-slot="field-legend"
-      className={cn("mb-1 text-[13px] leading-none font-medium text-ink", className)}
+      className={cn("mb-1 text-[13px] leading-none font-medium text-ink in-[fieldset:disabled]:opacity-50", className)}
       {...props}
     />
   )
