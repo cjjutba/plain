@@ -88,7 +88,7 @@ const STATS = [
   [String(TOOL_COUNT), "MCP tools for agents"],
   ["2", "Densities"],
   ["2", "Modes, dark first"],
-  ["1", "Token file to edit"],
+  ["1", "Token file behind it all"],
 ];
 
 function Stats() {

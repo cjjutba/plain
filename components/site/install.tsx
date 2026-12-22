@@ -92,7 +92,7 @@ export function Steps({ items = "@plain/select @plain/dialog", stacked = false }
     },
     {
       title: "Set the fonts",
-      text: "The registry installs no fonts. Plain is drawn with Instrument Sans, and Geist Mono for data. Any pair works.",
+      text: `The registry installs no fonts. Plain is drawn with Instrument Sans, and Geist Mono for data. Any pair works.${stacked ? "" : " The installation page has the lines that load them."}`,
       block: stacked ? (
         <div className="grid gap-3">
           <CodeBlock name="app/layout.tsx" code={FONTS_TSX} />
