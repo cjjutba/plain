@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { PreviewCard } from "@/components/docs/preview-card";
-import { Command } from "@/components/site/copy";
+import { Command, RegistryFirst } from "@/components/site/copy";
 import { CATEGORIES, COUNT, byCategory } from "@/lib/catalog";
 
 export const metadata: Metadata = {
@@ -19,7 +19,10 @@ export default function ComponentsPage() {
             {COUNT} components, each one rendered from the file you install. Open a card for the live preview, the code, the props and the install command.
           </p>
         </div>
-        <Command value="npx shadcn@latest add @plain/button" />
+        <div className="grid justify-items-start gap-2 sm:justify-items-end">
+          <Command value="npx shadcn@latest add @plain/button" />
+          <RegistryFirst />
+        </div>
       </header>
 
       <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-1.5">

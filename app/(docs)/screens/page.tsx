@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { FrameCard } from "@/components/docs/frame-card";
-import { Command } from "@/components/site/copy";
+import { Command, RegistryFirst } from "@/components/site/copy";
 import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
 export const metadata: Metadata = {
@@ -19,7 +19,10 @@ export default function ScreensPage() {
             Whole pages, built from the blocks and free like them. Together they are one small app, and the links in each preview go to the next.
           </p>
         </div>
-        <Command value="npx shadcn@latest add @plain/overview-screen" />
+        <div className="grid justify-items-start gap-2 sm:justify-items-end">
+          <Command value="npx shadcn@latest add @plain/overview-screen" />
+          <RegistryFirst />
+        </div>
       </header>
 
       <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-1.5">

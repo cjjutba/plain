@@ -18,8 +18,9 @@ export default function Page() {
           body: (
             <>
               <p>
-                Add <Code>dark</Code> to html. Every token has a dark value, so nothing else changes and no component needs a{" "}
-                <Code>dark:</Code> class.
+                Add <Code>dark</Code> to html. Every token has a dark value, so nothing else changes and your own screens need no{" "}
+                <Code>dark:</Code> classes. The class also sets <Code>color-scheme</Code>, so scrollbars, time pickers and other parts the browser
+                draws turn dark too.
               </p>
               <ModeSeg />
               <Snippet name="app/layout.tsx" code={`<html lang="en" className="dark">`} />

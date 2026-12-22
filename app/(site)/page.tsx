@@ -127,27 +127,26 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
 /* Six that show the range, one or two from each category. */
 const FEATURED = ["button", "command", "date-picker", "data-table", "tabs", "combobox"];
 
-const COMING = [
-  { href: "/blocks", title: "Blocks", text: "Parts of an app: the app shell, sign in, settings, billing, analytics, a chat with an agent. Free." },
-  { href: "/screens", title: "Screens", text: "Whole pages built from the blocks: an overview, an inbox, issues, a board, a calendar, settings, a chat with an agent, onboarding. Free." },
-  { href: "/pro", title: "Pro", text: "Complete starter apps on top of the free kit, with routing, sign in and a database. Later." },
+const BUILT = [
+  { href: "/blocks", title: "Blocks", count: BLOCK_COUNT, text: "Parts of an app: the app shell, sign in, settings, billing, analytics, a chat with an agent. Free." },
+  { href: "/screens", title: "Screens", count: SCREEN_COUNT, text: "Whole pages built from the blocks: an overview, an inbox, issues, a board, a calendar, settings, a chat with an agent, onboarding. Free." },
 ];
 
 const FAQ: QA[] = [
   {
     q: "How is this different from shadcn/ui?",
-    a: "shadcn gives you neutral parts to style yourself. Plain is one finished look: black and white, with fixed rules for colour, shape and type. It installs the same way and sits next to any shadcn components you already have.",
+    a: "shadcn gives you neutral parts to style yourself. Plain is one finished look: black and white, with fixed rules for colour, shape and type. It installs the same way, into the same folder, so it replaces shadcn files with the same name. In an existing project, commit first.",
   },
   { q: "Is it free?", a: "Yes. Every component, block and screen on this site installs at no cost. Pro, with complete starter apps, comes later and has no price yet." },
   {
     q: "Can I change the code?",
-    a: "Yes. The CLI copies the source into your repo, so each component is a file you own. Running add again asks before it overwrites anything.",
+    a: "Yes. The CLI copies the source into your repo, so each component is a file you own. Running add again asks before it overwrites a file.",
   },
   {
     q: "What do I need to use it?",
     a: (
       <>
-        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. The docs walk through it in three steps.
+        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. The docs walk through it in four steps.
       </>
     ),
   },
@@ -171,6 +170,40 @@ export default function Home() {
         <Shelf groups={groups} featured={FEATURED} />
       </Section>
 
+      <Section id="blocks">
+        <SectionTop title={`${BLOCK_COUNT} blocks and ${SCREEN_COUNT} screens.`} detail="Built from the same components, free, and installed the same way.">
+          <More href="/screens">All screens</More>
+        </SectionTop>
+        <div className="grid gap-4 md:grid-cols-2">
+          {BUILT.map((c) => (
+            <Link
+              key={c.href}
+              href={c.href}
+              className="group flex flex-col rounded-card border border-line bg-surface p-6 shadow-card transition-colors hover:bg-hover focus-ring"
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="text-[17px] font-semibold tracking-[-0.01em]">{c.title}</span>
+                <span className="font-mono text-[12.5px] text-ink-2 tabular-nums">{c.count}</span>
+                <ArrowRightIcon className="ml-auto size-4 text-ink-3 transition-colors group-hover:text-ink" />
+              </span>
+              <span className="mt-3 text-[14.5px] leading-relaxed text-ink-2">{c.text}</span>
+            </Link>
+          ))}
+        </div>
+        <Link
+          href="/pro"
+          className="group mt-4 flex flex-col rounded-card border border-dashed border-line p-6 transition-colors hover:border-solid hover:bg-surface focus-ring"
+        >
+          <span className="flex items-center justify-between">
+            <span className="text-[17px] font-semibold tracking-[-0.01em]">Pro</span>
+            <Badge dot="var(--warn)">In the works</Badge>
+          </span>
+          <span className="mt-3 text-[14.5px] leading-relaxed text-ink-2">
+            Complete starter apps on top of the free kit, with routing, sign in and a database. Later.
+          </span>
+        </Link>
+      </Section>
+
       <Section id="modes">
         <SectionTop title="Light and dark from the same tokens." detail="Drag the line. Both sides are the same components.">
           <div className="flex items-center gap-3 text-[13px] text-ink-2">
@@ -186,14 +219,14 @@ export default function Home() {
       <Compare />
 
       <Section id="theming">
-        <SectionTop title="One file sets the look." detail="Flip the switches and watch the file change.">
+        <SectionTop title="One file sets the look." detail="Flip the switches and watch the values change.">
           <More href="/docs/theming">Theming docs</More>
         </SectionTop>
         <TokenPlayground />
       </Section>
 
       <Section id="install">
-        <SectionTop title="Three steps to install." detail="The code lands in your repo, so you can edit any of it.">
+        <SectionTop title="Four steps to install." detail="The code lands in your repo, so you can edit any of it.">
           <More href="/docs/installation">Installation docs</More>
         </SectionTop>
         <Steps />
@@ -212,26 +245,6 @@ export default function Home() {
         </Link>
       </Section>
 
-      <Section id="next">
-        <SectionTop title="More is on the way." detail="Components come first. These three build on them.">
-          <More href="/pricing#roadmap">Roadmap</More>
-        </SectionTop>
-        <div className="grid gap-4 md:grid-cols-3">
-          {COMING.map((c) => (
-            <Link
-              key={c.href}
-              href={c.href}
-              className="group flex flex-col rounded-card border border-dashed border-line p-6 transition-colors hover:border-solid hover:bg-surface focus-ring"
-            >
-              <span className="flex items-center justify-between">
-                <span className="text-[17px] font-semibold tracking-[-0.01em]">{c.title}</span>
-                <Badge dot="var(--warn)">In the works</Badge>
-              </span>
-              <span className="mt-3 text-[14.5px] leading-relaxed text-ink-2">{c.text}</span>
-            </Link>
-          ))}
-        </div>
-      </Section>
 
       <Section id="faq" inner="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
         <Heading title="Questions." detail="Before you install." className="lg:sticky lg:top-24 lg:self-start" />

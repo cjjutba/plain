@@ -2205,8 +2205,8 @@ export type DocLink = { href: string; title: string; text: string };
 /* The guides under /docs, in reading order. */
 export const DOC_PAGES: DocLink[] = [
   { href: "/docs", title: "Introduction", text: "What Plain is and how the pieces fit." },
-  { href: "/docs/installation", title: "Installation", text: "Three steps with the shadcn CLI." },
-  { href: "/docs/theming", title: "Theming", text: "One token file sets the look." },
+  { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI, and what happens to components you already have." },
+  { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in a few lines of your own CSS." },
   { href: "/docs/dark-mode", title: "Dark mode", text: "One class, and a script to stop the flash." },
   { href: "/docs/accessibility", title: "Accessibility", text: "What the kit handles for you, and what is still yours." },
   { href: "/docs/ai-agents", title: "Using with AI agents", text: "Three ways to hand Plain to a coding agent or a chat." },
@@ -2221,11 +2221,11 @@ export const DESIGN_PAGES: DocLink[] = [
   { href: "/design-system/colour", title: "Colour", text: "Every colour token in light and dark." },
   { href: "/design-system/typography", title: "Typography", text: "Two fonts, three weights." },
   { href: "/design-system/spacing", title: "Spacing and density", text: "A 4px grid and two sizes of control." },
-  { href: "/design-system/radius", title: "Radius", text: "Four radii, and what each one is for." },
+  { href: "/design-system/radius", title: "Radius", text: "Five radii, and what each one is for." },
   { href: "/design-system/shadows", title: "Shadows", text: "Four shadows. Most things have none." },
   { href: "/design-system/motion", title: "Motion", text: "Short, and only where it explains something." },
   { href: "/design-system/iconography", title: "Iconography", text: "Plain's own icons: three sizes, two styles, one motion each." },
-  { href: "/design-system/focus", title: "Focus", text: "The ring every control shows from the keyboard." },
+  { href: "/design-system/focus", title: "Focus", text: "The outline every control shows from the keyboard." },
   { href: "/design-system/layers", title: "Layers", text: "What sits above what." },
 ];
 

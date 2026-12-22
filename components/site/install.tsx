@@ -4,25 +4,19 @@ import { useState } from "react";
 
 import { CodeBlock } from "@/components/ui/code-block";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { REGISTRY_URL } from "@/lib/site";
+import { FONTS_CSS, FONTS_TSX, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
 import { cn } from "@/lib/utils";
 
-const RUNNERS = {
-  pnpm: "pnpm dlx",
-  npm: "npx",
-  yarn: "yarn dlx",
-  bun: "bunx --bun",
-} as const;
-type Runner = keyof typeof RUNNERS;
+import { Code } from "./frame";
 
-/** The add command for one or more registry items, with a tab per package manager. */
-export function InstallCommand({ items, className }: { items: string; className?: string }) {
+/** One shadcn command, with a tab per package manager. */
+export function ShadcnCommand({ args, className }: { args: string; className?: string }) {
   const [runner, setRunner] = useState<Runner>("pnpm");
   return (
     <CodeBlock
       className={className}
       name="terminal"
-      code={`${RUNNERS[runner]} shadcn@latest add ${items}`}
+      code={`${RUNNERS[runner]} shadcn@latest ${args}`}
       head={
         <Tabs value={runner} onValueChange={(v) => setRunner(v as Runner)}>
           <TabsList variant="segmented" aria-label="Package manager" className="[&_button]:h-6 [&_button]:px-2 [&_button]:text-[12px]">
@@ -38,22 +32,75 @@ export function InstallCommand({ items, className }: { items: string; className?
   );
 }
 
+/** The add command for one or more registry items. */
+export function InstallCommand({ items, className }: { items: string; className?: string }) {
+  return <ShadcnCommand args={`add ${items}`} className={className} />;
+}
+
+/**
+ * The whole way in, in order. `stacked` is the installation page, which also
+ * shows what to do by hand and in a src/ project.
+ */
 export function Steps({ items = "@plain/select @plain/dialog", stacked = false }: { items?: string; stacked?: boolean }) {
   const steps = [
     {
       title: "Add the registry",
-      text: "Once per project, in components.json. The project needs React, Tailwind v4 and shadcn set up.",
-      block: <CodeBlock name="components.json" code={`{\n  "registries": {\n    "@plain": "${REGISTRY_URL}"\n  }\n}`} />,
+      text: "Once per project. It needs React 19, Tailwind v4 and a components.json, which shadcn init writes.",
+      block: (
+        <div className="grid gap-3">
+          <ShadcnCommand args={REGISTRY_ADD} />
+          {stacked && (
+            <>
+              <p className="text-[14px] leading-relaxed text-ink-2">
+                Or by hand: put this entry inside the outer braces of <Code>components.json</Code>. If the file already has <Code>registries</Code>, add
+                only the <Code>@plain</Code> line.
+              </p>
+              <CodeBlock name="components.json" code={REGISTRY_ENTRY} />
+            </>
+          )}
+        </div>
+      ),
     },
     {
       title: "Add what you need",
-      text: "Each piece brings the parts it depends on, the tokens included. The source lands in your repo.",
+      text: "Each piece brings the parts it depends on, the tokens included. In a project that has shadcn components, commit first: files with the same name are replaced.",
       block: <InstallCommand items={items} />,
     },
     {
       title: "Import the tokens",
-      text: "The CLI writes styles/plain.css. Import it after shadcn's own CSS, and you're done.",
-      block: <CodeBlock name="app/globals.css" code={'@import "shadcn/tailwind.css";\n@import "../styles/plain.css";'} />,
+      text: "The CLI writes styles/plain.css beside package.json. Import it last. Without it the components have no colours and no sizes.",
+      block: (
+        <div className="grid gap-3">
+          <CodeBlock name="app/globals.css" code={TOKEN_IMPORT} />
+          {stacked && (
+            <>
+              <p className="text-[14px] leading-relaxed text-ink-2">
+                <Code>shadcn init</Code> writes the first three lines. If your project is older and one is missing, install <Code>tw-animate-css</Code>{" "}
+                and <Code>shadcn</Code> and add it. The path of the last line depends on where your stylesheet is:
+              </p>
+              <ul className="grid gap-1.5 text-[14px] text-ink-2">
+                {TOKEN_PATHS.map(([stylesheet, path]) => (
+                  <li key={stylesheet}>
+                    <Code>{stylesheet}</Code> imports <Code>{path}</Code>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      ),
+    },
+    {
+      title: "Set the fonts",
+      text: "The registry installs no fonts. Plain is drawn with Instrument Sans, and Geist Mono for data. Any pair works.",
+      block: stacked ? (
+        <div className="grid gap-3">
+          <CodeBlock name="app/layout.tsx" code={FONTS_TSX} />
+          <CodeBlock name="app/globals.css" code={FONTS_CSS} />
+        </div>
+      ) : (
+        <CodeBlock name="app/globals.css" code={FONTS_CSS} />
+      ),
     },
   ];
 

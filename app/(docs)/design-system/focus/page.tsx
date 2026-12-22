@@ -19,13 +19,14 @@ export default function Page() {
       href="/design-system/focus"
       sections={[
         {
-          id: "ring",
-          title: "The ring",
+          id: "outline",
+          title: "One outline",
           body: (
             <>
               <p>
-                Everything you can reach with Tab shows where focus is. Press Tab now to step through the controls below. The ring is the
-                accent colour, which is ink until you <A href="/docs/theming#accent">set your own</A>.
+                Everything you can reach with Tab shows where focus is, with the same mark: a solid 2px outline. Press Tab now to step through
+                the controls below. Its colour is <Code>--focus</Code>, which follows the accent, so it is ink until you{" "}
+                <A href="/docs/theming#accent">set your own</A>.
               </p>
               <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-5 shadow-card">
                 <Button>Save</Button>
@@ -46,6 +47,10 @@ export default function Page() {
                   />
                 ))}
               </TokenList>
+              <p>
+                It is an outline and not a shadow, so it follows the corners, nothing on the control covers it, and it stays in Windows high contrast.
+                A field with an error shows its red border and the outline together.
+              </p>
             </>
           ),
         },
@@ -55,12 +60,13 @@ export default function Page() {
           body: (
             <>
               <p>
-                The ring uses <Code>:focus-visible</Code>, so it shows when you move with the keyboard and stays away when you click with a
+                The outline uses <Code>:focus-visible</Code>, so it shows when you move with the keyboard and stays away when you click with a
                 mouse. Fields are the exception: they show it on click too, because that is where typing will go.
               </p>
               <p>
-                Never remove the outline without putting a ring in its place. Every component here pairs <Code>outline-none</Code> with a{" "}
-                <Code>focus-visible:</Code> class.
+                The four classes come with the token file, so your own parts can match. Use <Code>focus-ring</Code> on anything that takes focus, and{" "}
+                <Code>focus-ring-inset</Code> where the box is clipped. Each one removes the browser&apos;s outline and draws this one, so never
+                write <Code>outline-none</Code> on its own.
               </p>
               <Snippet
                 name="tailwind"

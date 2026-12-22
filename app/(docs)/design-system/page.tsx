@@ -70,7 +70,7 @@ const PREVIEWS: Record<string, React.ReactNode> = {
       <PlusIcon />
     </span>
   ),
-  "/design-system/focus": <span className="h-8 w-20 rounded-pill border border-line bg-surface ring-3 ring-brand/25" />,
+  "/design-system/focus": <span className="h-8 w-20 rounded-pill border border-line bg-surface focus-outline" />,
   "/design-system/layers": (
     <span className="relative block h-12 w-20">
       <span className="absolute inset-x-0 top-0 h-7 rounded-md border border-line bg-canvas" />
@@ -128,7 +128,7 @@ export default function Page() {
             <span className="min-w-0 flex-1">
               <span className="block text-[14.5px] font-medium text-ink">Make it yours</span>
               <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-2">
-                Set your own accent, radius and fonts in one file, and every component follows.
+                Set your own accent, radius and fonts in your CSS, and every component follows.
               </span>
             </span>
             <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
@@ -163,7 +163,8 @@ export default function Page() {
             <>
               <p>
                 Every value on these pages is a CSS variable in one file, <Code>styles/plain.css</Code>. Components read them through Tailwind
-                names and never hold a raw colour or size, so a change in that file reaches all of them.
+                names and hold no raw colour, so one changed variable reaches all of them. Small text, such as a hint or a count, has a fixed size
+                and does not follow the density.
               </p>
               <List
                 items={[
@@ -174,7 +175,7 @@ export default function Page() {
                     Sizes change with <Code>data-density</Code>.
                   </>,
                   <>
-                    To change them, start with <A href="/docs/theming">Theming</A>.
+                    To change them, write your values in your own CSS. <A href="/docs/theming#change">Theming</A> shows where.
                   </>,
                 ]}
               />

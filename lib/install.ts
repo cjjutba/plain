@@ -1,0 +1,93 @@
+/*
+ * How Plain gets into a project, as plain data: the commands, the CSS and the
+ * names it shares with shadcn. The installation page, the home page, the FAQ
+ * and the text for agents (lib/agent.ts) all read it, so they give one path.
+ *
+ * Client parts import this file, so keep it to short strings.
+ */
+import { REGISTRY_URL } from "@/lib/site";
+
+export const RUNNERS = {
+  pnpm: "pnpm dlx",
+  npm: "npx",
+  yarn: "yarn dlx",
+  bun: "bunx --bun",
+} as const;
+export type Runner = keyof typeof RUNNERS;
+
+/** Step 1. The quotes keep every shell away from the braces. */
+export const REGISTRY_ADD = `registry add "@plain=${REGISTRY_URL}"`;
+
+/** The same by hand: the one entry to put in components.json, not a whole file. */
+export const REGISTRY_ENTRY = `"registries": {
+  "@plain": "${REGISTRY_URL}"
+}`;
+
+/** Step 3. The first three lines are what shadcn init writes. */
+export const TOKEN_IMPORT = `@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../styles/plain.css"; /* add this one, last */`;
+
+/** The CLI writes styles/plain.css beside package.json, so the path depends on where the stylesheet is. */
+export const TOKEN_PATHS: [stylesheet: string, path: string][] = [
+  ["app/globals.css", "../styles/plain.css"],
+  ["src/app/globals.css", "../../styles/plain.css"],
+  ["src/index.css", "../styles/plain.css"],
+];
+
+/** Step 4, in Next.js. */
+export const FONTS_TSX = `import { Geist_Mono, Instrument_Sans } from "next/font/google"
+
+const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] })
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] })
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={\`\${sans.variable} \${mono.variable}\`}>
+      <body>{children}</body>
+    </html>
+  )
+}`;
+
+export const FONTS_CSS = `@theme inline {
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}`;
+
+const REPO = "cjjutba/plain";
+export const REPO_URL = `https://github.com/${REPO}`;
+
+/** The registry as it was in one release. Every release has a git tag, v and its number. */
+export const PINNED_REGISTRY = `https://raw.githubusercontent.com/${REPO}/v<version>/public/r/{name}.json`;
+
+/*
+ * The components with the same file name as one of shadcn's, so installing one
+ * replaces the other. tests/site.test.ts checks that each is still in the kit.
+ */
+export const SHARED_WITH_SHADCN = [
+  "accordion", "alert", "alert-dialog", "avatar", "badge", "breadcrumb", "button", "button-group", "calendar", "card",
+  "carousel", "checkbox", "collapsible", "combobox", "command", "context-menu", "dialog", "drawer", "dropdown-menu", "field",
+  "form", "hover-card", "input", "input-group", "input-otp", "kbd", "label", "menubar", "navigation-menu", "pagination",
+  "popover", "progress", "radio-group", "resizable", "scroll-area", "select", "separator", "sheet", "sidebar", "skeleton",
+  "slider", "spinner", "switch", "table", "tabs", "textarea", "toggle", "toggle-group", "tooltip",
+] as const;
+
+/** Where the file name is the same and the parts are not, so code written for shadcn's version stops compiling. */
+export const DIFFERENT_API: { name: (typeof SHARED_WITH_SHADCN)[number]; title: string; text: string }[] = [
+  {
+    name: "sidebar",
+    title: "Sidebar",
+    text: "Plain has no SidebarProvider, SidebarInset, SidebarTrigger or useSidebar. You hold the open state and pass collapsed. shadcn's sidebar blocks need shadcn's file.",
+  },
+  {
+    name: "form",
+    title: "Form",
+    text: "Plain's is the Radix form, which uses the browser's own checks. shadcn's wraps react-hook-form, so a FormField with control and render does not work with it.",
+  },
+  {
+    name: "carousel",
+    title: "Carousel",
+    text: "Plain's is CSS scroll snap. There is no Embla under it, so opts, plugins and setApi are gone.",
+  },
+];

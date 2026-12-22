@@ -1,45 +1,29 @@
 "use client";
 
-
 import { MoonIcon } from "@/components/icons/moon";
 import { RowsIcon } from "@/components/icons/rows";
 import { Badge } from "@/components/ui/badge";
+import { COLOUR_GROUPS, DENSITY } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
 
 import { Code } from "./frame";
 import { DensitySeg, ModeSeg, useLook } from "./look";
 
-export const MODE_TOKENS = {
-  light: {
-    selector: ":root",
-    vals: [
-      ["--canvas", "#f5f5f5"],
-      ["--page", "#ffffff"],
-      ["--surface", "#ffffff"],
-      ["--fill", "#f2f2f2"],
-      ["--line", "#e8e8e8"],
-      ["--ink", "#0a0a0a"],
-      ["--ink-2", "#6e6e6e"],
-    ],
-  },
-  dark: {
-    selector: ".dark",
-    vals: [
-      ["--canvas", "#0d0d0d"],
-      ["--page", "#000000"],
-      ["--surface", "#141414"],
-      ["--fill", "#161616"],
-      ["--line", "#222222"],
-      ["--ink", "#ffffff"],
-      ["--ink-2", "#9a9a9a"],
-    ],
-  },
-} as const;
+/* From lib/design-tokens.ts, which the consistency check holds to tokens.css. */
+const SHOWN = ["--canvas", "--page", "--surface", "--fill", "--line", "--ink", "--ink-2"];
+const COLOURS = COLOUR_GROUPS.flatMap((g) => g.tokens).filter((t) => SHOWN.includes(t.token));
+const valuesOf = (mode: "light" | "dark") => COLOURS.map((t) => [t.token, t[mode]]);
+const sizesOf = (density: "comfortable" | "compact") => DENSITY.map((d) => [d.token, d[density]]);
 
-export const DENSITY_TOKENS = {
-  comfortable: { selector: ":root", vals: [["--control", "32px"], ["--row", "42px"], ["--nav", "34px"], ["--fs-ui", "14px"]] },
-  compact: { selector: '[data-density="compact"]', vals: [["--control", "28px"], ["--row", "34px"], ["--nav", "30px"], ["--fs-ui", "13px"]] },
-} as const;
+const MODE_TOKENS = {
+  light: { selector: ":root", vals: valuesOf("light") },
+  dark: { selector: ".dark", vals: valuesOf("dark") },
+};
+
+const DENSITY_TOKENS = {
+  comfortable: { selector: ":root", vals: sizesOf("comfortable") },
+  compact: { selector: '[data-density="compact"]', vals: sizesOf("compact") },
+};
 
 function Line({ name, value }: { name: string; value: string }) {
   const swatch = value.startsWith("#");

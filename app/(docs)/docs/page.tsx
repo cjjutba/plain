@@ -75,8 +75,8 @@ export default function Page() {
                   <Code>styles/plain.css</Code>, with a light and a dark value.
                 </>,
                 <>
-                  <strong className="font-medium text-ink">{COUNT} components.</strong> Each one is a single file in <Code>components/ui</Code>. They
-                  are all live on the <A href="/components">components page</A>.
+                  <strong className="font-medium text-ink">{COUNT} components.</strong> They land in <Code>components/ui</Code>, a file each. They are
+                  all live on the <A href="/components">components page</A>.
                 </>,
                 <>
                   <strong className="font-medium text-ink">{BLOCK_COUNT} blocks and {SCREEN_COUNT} screens.</strong> <A href="/blocks">Blocks</A> are parts of an app, and{" "}
@@ -109,7 +109,7 @@ export default function Page() {
                   </>,
                   <>
                     The token file sets the look. Components read tokens through Tailwind names such as <Code>bg-fill</Code> and{" "}
-                    <Code>text-ink-2</Code>, and never a raw colour.
+                    <Code>text-ink-2</Code>, and hold no raw colour. Your own values go in your CSS, as <A href="/docs/theming">Theming</A> shows.
                   </>,
                   <>The component files are yours. Edit a variant, rename a prop or delete what you don&apos;t use.</>,
                 ]}

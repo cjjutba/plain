@@ -7,7 +7,8 @@
       "name": "tokens",
       "type": "registry:file",
       "title": "Plain tokens",
-      "description": "Colours, sizes, radii and density for the Plain kit, with Tailwind names (bg-fill, text-ink-2, rounded-pill, h-control). Import the file from your global CSS after shadcn's variables.",
+      "description": "Colours, sizes, radii and density for the Plain kit, with Tailwind names (bg-fill, text-ink-2, rounded-pill, h-control). Import the file from your global CSS, after the other imports.",
+      "docs": "Plain needs its tokens. The first time, import styles/plain.css in your global stylesheet, after the other imports: @import \"../styles/plain.css\"; (from src/app/globals.css it is \"../../styles/plain.css\"). Without it the components have no colours and no sizes. To change a value, write it in your own CSS below that line, not in plain.css. Setup: https://plain.cjjutba.dev/docs/installation",
       "files": [
         {
           "path": "registry/plain/tokens.css",
