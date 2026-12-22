@@ -7,7 +7,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-5 rounded-(--card-radius) border border-line bg-surface p-5 text-[length:var(--fs-ui)] text-ink shadow-(--elev-card)",
+        "flex flex-col gap-5 rounded-(--card-radius) border border-line bg-surface p-5 text-[length:var(--fs-ui)] text-ink shadow-(--elev-card) [--avatar-ring:var(--surface)]",
         className
       )}
       {...props}
@@ -29,9 +29,18 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
+function CardTitle({
+  className,
+  level = 3,
+  ...props
+}: React.ComponentProps<"h3"> & {
+  /** The heading level, one below the heading above the card. It changes the tag and not the look. */
+  level?: 1 | 2 | 3 | 4 | 5 | 6
+}) {
+  const Heading = `h${level}` as const
+
   return (
-    <h3
+    <Heading
       data-slot="card-title"
       className={cn("col-start-1 text-[15px] leading-snug font-semibold tracking-[-0.01em]", className)}
       {...props}

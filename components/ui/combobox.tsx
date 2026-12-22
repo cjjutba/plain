@@ -8,6 +8,7 @@ import { ChevronDownIcon } from "@/components/icons/chevron-down"
 import { XIcon } from "@/components/icons/x"
 import { cn } from "@/lib/utils"
 import { bareInputClasses, fieldWrapClasses } from "@/components/ui/input"
+import { usePortalContainer } from "@/components/ui/portal-container"
 
 /*
  * A select you can type into. It only accepts a value from the list. For
@@ -21,30 +22,36 @@ const popupClasses =
   "max-h-[min(20rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-(--elev-pop) transition-[opacity,scale] duration-(--motion-base) ease-plain outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-(--motion-fast) motion-reduce:data-starting-style:scale-100! motion-reduce:data-ending-style:scale-100!"
 
 const itemClasses =
-  "relative flex min-h-8 cursor-default items-center gap-2 rounded-lg py-1.5 pr-8 pl-2 text-[length:var(--fs-ui)] text-ink outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-hover [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "relative flex min-h-8 cursor-default items-center gap-2 rounded-lg py-1.5 ps-2 pe-8 text-[length:var(--fs-ui)] text-ink outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-hover [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
 function ComboboxInput({
   className,
   showClear = true,
+  clearLabel = "Clear",
+  openLabel = "Open list",
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.Input> & {
   /** Show a clear button while a value is selected. */
   showClear?: boolean
+  /** What a screen reader hears on the clear button. */
+  clearLabel?: string
+  /** What a screen reader hears on the arrow. */
+  openLabel?: string
 }) {
   return (
     <ComboboxPrimitive.InputGroup
       data-slot="combobox-input-group"
-      className={cn(fieldWrapClasses, "h-(--control) items-center pr-1", className)}
+      className={cn(fieldWrapClasses, "h-(--control) items-center pe-1", className)}
     >
       <ComboboxPrimitive.Input
         data-slot="combobox-input"
-        className={cn(bareInputClasses, "h-full pr-1 pl-3")}
+        className={cn(bareInputClasses, "h-full ps-3 pe-1")}
         {...props}
       />
       {showClear && (
         <ComboboxPrimitive.Clear
           data-slot="combobox-clear"
-          aria-label="Clear"
+          aria-label={clearLabel}
           className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 hover:bg-hover hover:text-ink focus-ring"
         >
           <XIcon className="size-3.5" />
@@ -52,7 +59,7 @@ function ComboboxInput({
       )}
       <ComboboxPrimitive.Trigger
         data-slot="combobox-trigger"
-        aria-label="Open list"
+        aria-label={openLabel}
         className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 hover:text-ink focus-ring"
       >
         <ChevronDownIcon className="size-4" />
@@ -65,16 +72,36 @@ function ComboboxContent({
   className,
   sideOffset = 6,
   align = "start",
+  side,
+  container,
+  ref,
   children,
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.Popup> &
-  Pick<React.ComponentProps<typeof ComboboxPrimitive.Positioner>, "sideOffset" | "align" | "side">) {
-  const { side, ...popup } = props
+  Pick<React.ComponentProps<typeof ComboboxPrimitive.Positioner>, "sideOffset" | "align" | "side"> &
+  /** Where the list is drawn. The end of the page, or inside the dialog it was opened from. */
+  Pick<React.ComponentProps<typeof ComboboxPrimitive.Portal>, "container">) {
+  const { inside, container: dialog, popupRef } = usePortalContainer(ref)
 
   return (
-    <ComboboxPrimitive.Portal>
-      <ComboboxPrimitive.Positioner sideOffset={sideOffset} align={align} side={side} className="z-50 outline-none">
-        <ComboboxPrimitive.Popup data-slot="combobox-content" className={cn(popupClasses, className)} {...popup}>
+    /* contents: the wrapper takes no space, so it adds no gap to a dialog's layout. */
+    <ComboboxPrimitive.Portal container={container === undefined ? dialog : container} className="contents">
+      <ComboboxPrimitive.Positioner
+        sideOffset={sideOffset}
+        align={align}
+        side={side}
+        /* Fixed, so a dialog that scrolls does not cut the list off. */
+        positionMethod={inside ? "fixed" : "absolute"}
+        /* Scrolling the list in a Drawer does not drag the Drawer. */
+        data-vaul-no-drag
+        className="z-50 outline-none"
+      >
+        <ComboboxPrimitive.Popup
+          ref={popupRef}
+          data-slot="combobox-content"
+          className={cn(popupClasses, className)}
+          {...props}
+        >
           {children}
         </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
@@ -103,23 +130,24 @@ function ComboboxItem({
   return (
     <ComboboxPrimitive.Item data-slot="combobox-item" className={cn(itemClasses, className)} {...props}>
       {children}
-      <ComboboxPrimitive.ItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+      <ComboboxPrimitive.ItemIndicator className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
         <CheckIcon play="mount" className="text-ink" />
       </ComboboxPrimitive.ItemIndicator>
     </ComboboxPrimitive.Item>
   )
 }
 
+/* The outer box stays on the page, empty, or a screen reader misses the
+   message when it appears. Only the inner one takes up room. */
 function ComboboxEmpty({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.Empty>) {
   return (
-    <ComboboxPrimitive.Empty
-      data-slot="combobox-empty"
-      className={cn("px-2 py-5 text-center text-[13.5px] text-ink-2 empty:hidden", className)}
-      {...props}
-    />
+    <ComboboxPrimitive.Empty data-slot="combobox-empty" {...props}>
+      <div className={cn("px-2 py-5 text-center text-[13.5px] text-ink-2", className)}>{children}</div>
+    </ComboboxPrimitive.Empty>
   )
 }
 

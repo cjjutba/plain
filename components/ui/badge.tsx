@@ -16,6 +16,8 @@ const badgeVariants = cva(
         ok: "bg-ok/12 text-ok-ink",
         warn: "bg-warn/14 text-warn-ink",
         danger: "bg-danger/10 text-danger-ink",
+        /* Another name for danger, the one buttons use. */
+        destructive: "bg-danger/10 text-danger-ink",
       },
     },
     defaultVariants: {
@@ -43,7 +45,7 @@ function Badge({
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), dot && "pl-2", className)}
+      className={cn(badgeVariants({ variant }), dot && "ps-2", className)}
       {...props}
     >
       {dot && (
