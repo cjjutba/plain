@@ -105,8 +105,8 @@ export function ProjectHeader() {
     <PageHeader
       title="Website redesign"
       back={{ label: "Projects", href: "/projects" }}
-      action={{ label: "New issue", icon: <PlusIcon />, onSelect: () => console.log("new") }}
-      actions={[{ label: "Share", icon: <ShareIcon />, onSelect: () => console.log("share") }]}
+      action={{ label: "New issue", icon: <PlusIcon />, onSelect: () => router.push("/projects/website/new") }}
+      actions={[{ label: "Share", icon: <ShareIcon />, onSelect: () => navigator.clipboard.writeText(location.href) }]}
       tabs={[
         { label: "Issues", href: "/projects/website", count: 12 },
         { label: "Files", href: "/projects/website/files" },
@@ -256,6 +256,7 @@ export function SignInPage() {
         if (!response.ok) return "That email and password don't match."
         router.push("/")
       }}
+      onNavigate={(href) => router.push(href)}
       className="mx-auto w-full max-w-sm"
     />
   )
@@ -266,6 +267,7 @@ export function SignInPage() {
       "Use one message for a wrong email and a wrong password, so nobody can test which emails have an account.",
       "Leave onProvider out to hide the Google and GitHub buttons, or pass providers for Apple, Microsoft, a passkey or SSO.",
       "The fields have the names and autocomplete values password managers look for.",
+      "After it worked the form stays locked for ten seconds, so nobody sends it twice while the next page loads. A callback may also answer { error }, as a server action does.",
     ],
     props: [
       ["onSignIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
@@ -273,11 +275,12 @@ export function SignInPage() {
       ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["providerLayout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
       ["defaultEmail", "string", "", "Fills in the email, for someone who comes back to this step."],
-      ["appName", "string", "\"Acme\"", "The name in the title."],
+      ["appName", "string", "", "The name in the title."],
       ["logo", "ReactNode", "", "Your logo, above the title."],
       ["forgotHref", "string", "\"/forgot-password\"", "Where the forgotten password link goes."],
       ["signUpHref", "string", "\"/sign-up\"", "Where the create an account link goes."],
       ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
     ],
     height: 660,
     thumb: 1080,
@@ -286,7 +289,7 @@ export function SignInPage() {
     name: "verify-code",
     title: "Verify code",
     category: "auth",
-    description: "The six digit code from an email. The last digit checks it, and a new code can be sent after a countdown.",
+    description: "The code from an email, six digits unless you say otherwise. The last digit checks it, and a new code can be sent after a countdown.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -306,7 +309,8 @@ export function VerifyPage({ email }: { email: string }) {
         router.push("/")
       }}
       onResend={async () => {
-        await fetch("/api/send-code", { method: "POST", body: JSON.stringify({ email }) })
+        const response = await fetch("/api/send-code", { method: "POST", body: JSON.stringify({ email }) })
+        if (!response.ok) return "The code could not be sent. Try again."
       }}
       className="mx-auto w-full max-w-sm"
     />
@@ -317,11 +321,13 @@ export function VerifyPage({ email }: { email: string }) {
       "Phones offer the code from a text message, through autocomplete one-time-code.",
       "A wrong code clears the boxes, shows your message and puts the cursor back in the first one.",
       "The countdown is only a courtesy. Limit tries and sends on your server.",
+      "After a new code is sent, a line says so. The countdown runs on the clock, so it is right when people come back from their inbox.",
     ],
     props: [
       ["onVerify", "(code: string) => Promise<string | void>", "", "Called on the last digit. Return nothing when it worked, or the message to show."],
-      ["onResend", "() => Promise<string | void>", "", "Send another code. The countdown starts over after it."],
-      ["email", "string", "\"jo@acme.dev\"", "Where the code went."],
+      ["onResend", "() => Promise<string | void>", "", "Send another code. The countdown starts over after it. Without it there is no button."],
+      ["email", "string", "", "Where the code went."],
+      ["length", "number", "6", "How many digits it has. More than four show in two groups."],
       ["onChangeEmail", "() => void", "", "Shows the Use another email button."],
       ["wait", "number", "30", "Seconds before another code can be sent."],
       ["autoFocus", "boolean", "false", "Start in the first box."],
@@ -337,19 +343,19 @@ export function VerifyPage({ email }: { email: string }) {
     description: "Google, Apple, Microsoft, GitHub, a passkey or SSO, stacked or side by side, each with its own wait and error.",
     usage: `"use client"
 
-import { ProviderButtons } from "@/components/blocks/provider-buttons"
+import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 
-export function OtherWaysIn({ signIn }: { signIn: (provider: string) => Promise<{ error?: string }> }) {
+export function OtherWaysIn({ signIn }: { signIn: (provider: Provider) => Promise<{ error: string } | void> }) {
   return (
     <ProviderButtons
       providers={["google", "microsoft", "sso"]}
-      onProvider={async (provider) => (await signIn(provider)).error}
+      onProvider={signIn}
     />
   )
 }`,
     notes: [
       "Pick the two or three your customers use. Companies look for Microsoft and SSO, developers for GitHub, and everyone for Google.",
-      "The button that was pressed spins and the others wait. A message shows under them when it fails.",
+      "The button that was pressed spins and the others wait. A message shows under them when it fails, and they stay locked for ten seconds after it worked, while the next page loads.",
       "In a row the buttons say only the name. A screen reader still hears the whole sentence.",
       "OrDivider, in the same file, is the line between these and a form.",
       "The logos belong to their owners and keep their own colours. Check each brand's rules for a sign in button before you ship.",
@@ -359,7 +365,7 @@ export function OtherWaysIn({ signIn }: { signIn: (provider: string) => Promise<
       ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["layout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
       ["disabled", "boolean", "false", "Set it while the form beside them is busy."],
-      ["onPendingChange", "(pending: boolean) => void", "", "Called when one starts and ends, so the form can wait."],
+      ["onPendingChange", "(pending: boolean) => void", "", "Called with true when one starts, and with false when they can be pressed again, so the form can wait."],
     ],
     height: 360,
     thumb: 560,
@@ -387,6 +393,7 @@ export function SignInPage() {
         if (!response.ok) return "The code could not be sent. Try again."
         router.push("/sign-in/code")
       }}
+      onNavigate={(href) => router.push(href)}
       className="mx-auto w-full max-w-sm"
     />
   )
@@ -396,6 +403,7 @@ export function SignInPage() {
       "If your server knows the company uses SSO, send them there from onEmail.",
       "Say the same thing for an email you don't know, so nobody can test which ones have an account.",
       "Change description if you send a link and not a code.",
+      "After it worked the form stays locked for ten seconds, so nobody sends it twice while the next page loads. A callback may also answer { error }, as a server action does.",
     ],
     props: [
       ["onEmail", "(email: string) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
@@ -403,12 +411,13 @@ export function SignInPage() {
       ["providers", "Provider[]", "[\"google\", \"apple\", \"microsoft\", \"sso\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["providerLayout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
       ["defaultEmail", "string", "", "Fills in the email, for someone who comes back to this step."],
-      ["title, description", "string", "", "The words at the top."],
-      ["appName", "string", "\"Acme\"", "The name in the title."],
+      ["title, description", "string", "", "The words at the top. Without a title it says Sign in, with the name if there is one."],
+      ["appName", "string", "", "The name in the title."],
       ["logo", "ReactNode", "", "Your logo, above the title."],
       ["signUpHref", "string", "\"/sign-up\"", "Where the create an account link goes."],
       ["autoFocus", "boolean", "false", "Start in the email."],
       ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
     ],
     height: 660,
     thumb: 1080,
@@ -436,6 +445,7 @@ export function SignUpPage() {
         if (!response.ok) return "The account was not made. Try again."
         router.push("/welcome")
       }}
+      onNavigate={(href) => router.push(href)}
       className="mx-auto w-full max-w-sm"
     />
   )
@@ -446,6 +456,7 @@ export function SignUpPage() {
       "The only rule is 8 characters, set in MIN_PASSWORD at the top of the file. Check it on your server too.",
       "Telling someone their email already has an account also tells a stranger. If that matters to you, let them through and send that email a sign in link.",
       "Agreeing to the terms is a line and not a checkbox. Ask a lawyer if the places you sell in need a box.",
+      "After it worked the form stays locked for ten seconds, so nobody sends it twice while the next page loads. A callback may also answer { error }, as a server action does.",
     ],
     props: [
       ["onSignUp", "(account: NewAccount) => Promise<string | SignUpProblem | void>", "", "Called with name, email and password. Return nothing when it worked."],
@@ -453,11 +464,12 @@ export function SignUpPage() {
       ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["providerLayout", "\"stack\" | \"row\"", "\"row\"", "Whole sentences under each other, or short names side by side."],
       ["defaultValues", "{ name?: string; email?: string }", "", "Fills in the form, for an invite or someone who comes back."],
-      ["description", "string", "sample text", "The line under the title. Say what is free."],
-      ["appName", "string", "\"Acme\"", "The name in the title."],
+      ["description", "string", "", "The line under the title. Say what is free."],
+      ["appName", "string", "", "The name in the title."],
       ["logo", "ReactNode", "", "Your logo, above the title."],
       ["signInHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
       ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
     ],
     height: 820,
     thumb: 1240,
@@ -484,6 +496,7 @@ export function ForgotPasswordPage() {
         if (!response.ok) return "The email could not be sent. Try again."
         router.push("/forgot-password/sent")
       }}
+      onNavigate={(href) => router.push(href)}
       className="mx-auto w-full max-w-sm"
     />
   )
@@ -493,6 +506,7 @@ export function ForgotPasswordPage() {
       "Show Check your email after it.",
       "The page the link opens, where they set the new password, is yours to make.",
       "Limit how often one email can be sent to, on your server.",
+      "After it worked the form stays locked for ten seconds, so nobody sends it twice while the next page loads. A callback may also answer { error }, as a server action does.",
     ],
     props: [
       ["onSend", "(email: string) => Promise<string | void>", "", "Return nothing when it was sent, or the message to show."],
@@ -500,6 +514,7 @@ export function ForgotPasswordPage() {
       ["signInHref", "string", "\"/sign-in\"", "Where the way back goes."],
       ["autoFocus", "boolean", "false", "Start in the email."],
       ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
     ],
     height: 440,
     thumb: 720,
@@ -521,6 +536,7 @@ export function LinkSentPage({ email }: { email: string }) {
   return (
     <CheckEmail
       email={email}
+      expires="It works for 15 minutes."
       onResend={async () => {
         const response = await fetch("/api/send-link", { method: "POST", body: JSON.stringify({ email }) })
         if (!response.ok) return "The email could not be sent. Try again."
@@ -537,10 +553,10 @@ export function LinkSentPage({ email }: { email: string }) {
       "For a code people type in, use Verify code.",
     ],
     props: [
-      ["onResend", "() => Promise<string | void>", "", "Send another. The countdown starts over after it."],
-      ["email", "string", "\"jo@acme.dev\"", "Where the link went."],
+      ["onResend", "() => Promise<string | void>", "", "Send another. The countdown starts over after it. Without it there is no button."],
+      ["email", "string", "", "Where the link went."],
       ["what", "string", "\"a link to sign in\"", "What was sent, as it reads after \"We sent\"."],
-      ["expires", "string", "\"It works for 15 minutes.\"", "How long the link works."],
+      ["expires", "string", "", "How long the link works, as a sentence: \"It works for 15 minutes.\""],
       ["onChangeEmail", "() => void", "", "Shows the Use another email button."],
       ["wait", "number", "30", "Seconds before another can be sent."],
       ["bare", "boolean", "false", "No card around it, for a page that is only this."],
@@ -553,11 +569,22 @@ export function LinkSentPage({ email }: { email: string }) {
     title: "Auth layout",
     category: "auth",
     description: "The page around a sign in form: your name, the form in the middle, the small print, and an optional second half.",
-    usage: `import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
+    usage: `"use client"
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+import { useRouter } from "next/navigation"
+
+import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
+
+export function SignInFrame({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
+
   return (
-    <AuthLayout title="Sign in to Acme" appName="Acme" action={<AuthLink href="/help">Help</AuthLink>}>
+    <AuthLayout
+      title="Sign in to Acme"
+      appName="Acme"
+      action={<AuthLink href="/help">Help</AuthLink>}
+      onNavigate={(href) => router.push(href)}
+    >
       {children}
     </AuthLayout>
   )
@@ -566,16 +593,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       "Put any of the account blocks in it. They are cards by default and sit on the grey background.",
       "For a page with no card, pass bare to the block and className=\"bg-page\" here.",
       "aside fills the right half from 1024px up and hides below it, so keep nothing there that people need.",
-      "title is the page's heading for screen readers. Change it with the step and the next one fades in.",
+      "title names the step. Change it with the step: the next one fades in and takes the focus, unless a field in it took it first.",
+      "The account blocks draw their own h1. Pass heading for a form that has none, and the title is there for screen readers.",
     ],
     props: [
-      ["title", "string", "", "The page's heading, for screen readers."],
+      ["title", "string", "", "The name of the step."],
       ["children", "ReactNode", "", "The form."],
+      ["heading", "boolean", "false", "Adds the title as a hidden h1, for a form that has none."],
       ["action", "ReactNode", "", "What sits top right. AuthLink is a quiet link for it."],
       ["aside", "ReactNode", "", "The other half of the page."],
-      ["appName", "string", "\"Acme\"", "The name at the top."],
+      ["appName", "string", "", "The name at the top. Without it and a logo there is no link home."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
     ],
     height: 760,
     thumb: 1280,
@@ -584,7 +614,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     name: "settings-group",
     title: "Settings group",
     category: "settings",
-    description: "A card of settings where each row saves on its own. A save that fails puts the row back.",
+    description: "A card of settings where each row saves on its own. A save that fails puts the row back and says so.",
     usage: `"use client"
 
 import { SettingsGroup, type Setting } from "@/components/blocks/settings-group"
@@ -609,13 +639,15 @@ export function WorkspaceSettings() {
     notes: [
       "A row is a switch, a select or a text field, set by its type.",
       "A switch and a select save at once. Text saves on Enter or when you leave the field, and Escape puts the old text back.",
-      "If onSave throws, the row goes back to its last saved value and a toast says so. The app needs a Toaster at the root.",
+      "If onSave throws or answers { error }, the row goes back to its last saved value and says so under its label.",
+      "One row saves one change at a time. A change made while another one saves goes out right after it.",
+      "A row follows a new value you pass in settings, as soon as it is not saving. With no settings there is no card, so nothing wrong shows while they load.",
       "A required text can't be saved empty.",
     ],
     props: [
-      ["settings", "Setting[]", "sample data", "id, type, label, value, and optionally hint. A select also takes options."],
-      ["onSave", "(id: string, value: string | boolean) => Promise<void> | void", "", "Called with one row's new value. Throw if it was not saved."],
-      ["title", "ReactNode", "\"Workspace\"", "The title of the card."],
+      ["settings", "Setting[]", "[]", "id, type, label, value, and optionally hint. A select also takes options."],
+      ["onSave", "(id: string, value: string | boolean) => Promise<void> | void", "", "Called with one row's new value. Throw if it was not saved. Without it the rows can only be read."],
+      ["title", "ReactNode", "\"Settings\"", "The title of the card."],
       ["description", "ReactNode", "\"Changes save as you make them.\"", "One line under the title."],
     ],
     height: 560,
@@ -630,29 +662,45 @@ export function WorkspaceSettings() {
 
 import { TeamMembers, type Member } from "@/components/blocks/team-members"
 
-export function Members({ members }: { members: Member[] }) {
+async function send(method: string, path: string, body?: object) {
+  const response = await fetch("/api/members" + path, { method, body: JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+  return response
+}
+
+export function Members({ members }: { members?: Member[] }) {
   return (
     <TeamMembers
       defaultMembers={members}
-      onInvite={(member) => console.log("invite", member.email, member.role)}
-      onRoleChange={(id, role) => console.log("role", id, role)}
-      onRemove={(id) => console.log("remove", id)}
-      onResend={(id) => console.log("send again", id)}
+      onInvite={async ({ email, role }) => (await send("POST", "", { email, role })).json()}
+      onRoleChange={async (id, role) => {
+        await send("PATCH", \`/\${id}\`, { role })
+      }}
+      onRemove={async (id) => {
+        await send("DELETE", \`/\${id}\`)
+      }}
+      onResend={async (id) => {
+        await send("POST", \`/\${id}/invite\`)
+      }}
     />
   )
 }`,
     notes: [
-      "It keeps the list itself and calls back after each change. Save the change in the callback.",
+      "It keeps the list itself, and new data in defaultMembers takes its place. To keep the list in your app, pass members and change it from onChange.",
+      "Every callback is awaited. If one throws or answers { error }, that change goes back and the block says so. A person leaves the list only once onRemove is through.",
+      "Leave a callback out and its control is not there. With none of them it is a plain list, for someone who may only look.",
       "A member with no name is an open invite. It shows an Invited mark and can be sent again or cancelled.",
       "The last owner can't be removed or given another role. Check the same rule on your server.",
       "An address that is already on the list shows an error in the invite dialog.",
     ],
     props: [
-      ["defaultMembers", "Member[]", "sample data", "id, email, role, and a name once they have joined."],
-      ["onInvite", "(member: Member) => void", "", "Called after an invite. The new member's id is the email until you give it one."],
-      ["onRoleChange", "(id: string, role: Role) => void", "", "Called after a role changes."],
-      ["onRemove", "(id: string) => void", "", "Called after a member is removed or an invite is cancelled."],
-      ["onResend", "(id: string) => void", "", "Called when someone sends an invite again."],
+      ["defaultMembers", "Member[]", "[]", "id, email, role, and a name once they have joined."],
+      ["members", "Member[]", "", "The same list, when your app keeps it."],
+      ["onChange", "(members: Member[]) => void", "", "Called with the whole list after a change is saved."],
+      ["onInvite", "(member: Member) => Promise<{ id: string } | void>", "", "Send the invite. Answer the saved member and its id is used from then on. Without an answer the id stays the email."],
+      ["onRoleChange", "(id: string, role: Role) => Promise<void> | void", "", "Save a new role."],
+      ["onRemove", "(id: string) => Promise<void> | void", "", "Remove a member or cancel an invite. The dialog waits for it."],
+      ["onResend", "(id: string) => Promise<void> | void", "", "Send an invite again."],
     ],
     height: 600,
     thumb: 760,
@@ -664,34 +712,41 @@ export function Members({ members }: { members: Member[] }) {
     description: "The plan, how much of it is used, the card on file and past invoices.",
     usage: `"use client"
 
-import { Billing, type Invoice, type Plan, type Usage } from "@/components/blocks/billing"
+import { useRouter } from "next/navigation"
 
-export function BillingPage({ plan, usage, invoices }: { plan: Plan; usage: Usage[]; invoices: Invoice[] }) {
+import { Billing, type Invoice, type PaymentCard, type Plan, type Usage } from "@/components/blocks/billing"
+
+type Props = { plan?: Plan | null; usage?: Usage[]; card?: PaymentCard | null; invoices?: Invoice[] }
+
+export function BillingPage({ plan, usage, card, invoices }: Props) {
+  const router = useRouter()
+
   return (
     <Billing
       plan={plan}
       usage={usage}
-      card={{ brand: "Visa", last4: "4242", expires: "08/28" }}
+      card={card}
       invoices={invoices}
-      onChangePlan={() => console.log("change plan")}
-      onUpdateCard={() => console.log("update card")}
+      onChangePlan={() => router.push("/plans")}
+      onUpdateCard={() => window.open("/api/billing/portal", "_self")}
     />
   )
 }`,
     notes: [
-      "Prices are in cents, the way payment providers send them.",
+      "Amounts are in the smallest unit of the currency, the way payment providers send them: 4800 is $48 in USD and ¥4,800 in JPY.",
       "A meter turns amber at 80% of the limit and red at the limit.",
       "It never takes a card number. Open your payment provider's own page from onUpdateCard.",
-      "Pass card={null} when there is no card on file, and an empty invoices list before the first one.",
+      "A part you leave out is not drawn, so nothing wrong shows while it loads. Pass plan={null} or card={null} when there is none, and an empty invoices list before the first one.",
+      "An invoice status the list does not know, such as past_due, shows in grey in its own words. The names are STATUS at the top of the file.",
     ],
     props: [
-      ["plan", "Plan", "sample data", "name, price in cents, per (month or year) and renews, an ISO date."],
-      ["usage", "Usage[]", "sample data", "label, used, limit and an optional unit."],
-      ["card", "{ brand; last4; expires } | null", "sample data", "The card on file, or null."],
-      ["invoices", "Invoice[]", "sample data", "id, date, amount in cents, status (paid, due or failed) and href, the file to download."],
+      ["plan", "Plan | null", "", "name, price, per (month or year), and renews or ends, an ISO date."],
+      ["usage", "Usage[]", "[]", "label, used, and an optional limit and unit. Leave limit out when there is none."],
+      ["card", "{ brand; last4; expires } | null", "", "The card on file, or null."],
+      ["invoices", "Invoice[]", "", "id, date, amount, status (paid, due, open, failed, uncollectible, void or draft) and href, the file to download."],
       ["currency", "string", "\"USD\"", "A three letter currency code."],
-      ["onChangePlan", "() => void", "", "Called by Change plan."],
-      ["onUpdateCard", "() => void", "", "Called by Update card or Add card."],
+      ["onChangePlan", "() => void", "", "Called by Change plan. Without it there is no button."],
+      ["onUpdateCard", "() => void", "", "Called by Update card or Add card. Without it there is no button."],
     ],
     height: 760,
     thumb: 860,
@@ -705,35 +760,47 @@ export function BillingPage({ plan, usage, invoices }: { plan: Plan; usage: Usag
 
 import { PlanPicker, type PlanOption } from "@/components/blocks/plan-picker"
 
-export function Plans({ plans, seats, renews }: { plans: PlanOption[]; seats: number; renews: string }) {
+type Choice = { id: string; per: "month" | "year" }
+type Props = { plans: PlanOption[]; current?: Choice; planned?: Choice; seats: number; renews?: string }
+
+export function Plans({ plans, current, planned, seats, renews }: Props) {
   return (
     <PlanPicker
       plans={plans}
-      defaultCurrent={{ id: "team", per: "month" }}
+      defaultCurrent={current}
+      defaultPlanned={planned}
       seats={seats}
       renews={renews}
       onChange={async (plan, per) => {
         const response = await fetch("/api/billing/plan", { method: "POST", body: JSON.stringify({ plan, per }) })
         if (!response.ok) return "The card was declined. Update it and try again."
       }}
+      onCancelPlanned={async () => {
+        const response = await fetch("/api/billing/plan/planned", { method: "DELETE" })
+        if (!response.ok) return "The change was not called off. Try again."
+      }}
     />
   )
 }`,
     notes: [
       "Pass the plans cheapest first. That order decides what is an upgrade.",
-      "Prices are in cents, for one person, by month and by year. The saving on the switch is worked out from them.",
+      "Prices are in the smallest unit of the currency, such as cents, for one person, by month and by year. The saving on the switch is worked out from them.",
       "An upgrade starts at once and a smaller plan waits for the next invoice. If your billing does it another way, change WHEN at the top of the file, because people read it before they confirm.",
+      "Pass defaultPlanned with the smaller plan that is on its way, or a reload forgets it. Keep, on the plan they have, calls it off.",
+      "Leave renews out when nothing renews, as on a free plan, and no date is promised.",
       "The plan after the one they have gets the ink button. The rest are outlined.",
       "It never takes a card. Send people to your payment provider when onChange needs one.",
       "It confirms in a toast, so the app needs a Toaster at the root.",
     ],
     props: [
-      ["plans", "PlanOption[]", "sample data", "Cheapest first: id, name, text, price ({ month, year } in cents) and features."],
-      ["defaultCurrent", "{ id: string; per: \"month\" | \"year\" }", "sample data", "The plan the workspace is on, and how it pays."],
-      ["seats", "number", "6", "How many people it pays for. Every total is times this."],
-      ["renews", "string", "sample data", "The date of the next invoice, an ISO date."],
+      ["plans", "PlanOption[]", "", "Cheapest first: id, name, text, price ({ month, year }) and features."],
+      ["defaultCurrent", "{ id: string; per: \"month\" | \"year\" } | null", "", "The plan the workspace is on, and how it pays. Leave it out when it has none."],
+      ["defaultPlanned", "{ id: string; per: \"month\" | \"year\" } | null", "", "The smaller plan that starts at the next invoice."],
+      ["seats", "number", "1", "How many people it pays for. Every total is times this."],
+      ["renews", "string", "", "The date of the next invoice, an ISO date."],
       ["currency", "string", "\"USD\"", "A three letter currency code."],
-      ["onChange", "(plan: string, per: \"month\" | \"year\") => Promise<string | void>", "", "Change the plan. Return nothing when it worked, or the message to show."],
+      ["onChange", "(plan: string, per: \"month\" | \"year\") => Promise<string | void>", "", "Change the plan. Return nothing when it worked, or the message to show. Without it the plans can only be read."],
+      ["onCancelPlanned", "() => Promise<string | void>", "", "Call off the planned move. Without it, onChange is called with the plan they have."],
     ],
     height: 700,
     thumb: 1040,
@@ -747,7 +814,7 @@ export function Plans({ plans, seats, renews }: { plans: PlanOption[]; seats: nu
 
 import { ApiKeys, type ApiKey } from "@/components/blocks/api-keys"
 
-export function KeysPage({ keys }: { keys: ApiKey[] }) {
+export function KeysPage({ keys }: { keys?: ApiKey[] }) {
   return (
     <ApiKeys
       defaultKeys={keys}
@@ -766,12 +833,14 @@ export function KeysPage({ keys }: { keys: ApiKey[] }) {
     notes: [
       "Make the key on your server and store only a hash of it. The list needs the last four characters and nothing more.",
       "The dialog with the new key closes only from its button, not from Escape or a click outside.",
-      "Revoking asks first. If onRevoke throws, the key stays in the list with a message that it still works.",
+      "Revoking asks first, and the dialog waits. If onRevoke throws or answers { error }, the key stays and the dialog says that it still works.",
+      "New data in defaultKeys takes the place of the list, as soon as nothing is being saved.",
     ],
     props: [
-      ["onCreate", "(name: string) => Promise<{ key: ApiKey; secret: string }>", "", "Make the key and return it with the whole secret, which shows once."],
-      ["onRevoke", "(id: string) => Promise<void> | void", "", "Called after someone confirms. Throw if it failed."],
-      ["defaultKeys", "ApiKey[]", "sample data", "id, name, last4, created and lastUsed, both ISO dates."],
+      ["onCreate", "(name: string) => Promise<{ key: ApiKey; secret: string }>", "", "Make the key and return it with the whole secret, which shows once. Without it nobody can make one."],
+      ["onRevoke", "(id: string) => Promise<void> | void", "", "Called after someone confirms. Throw if it failed. Without it nobody can revoke one."],
+      ["defaultKeys", "ApiKey[]", "[]", "id, name, last4, created and lastUsed, both ISO dates."],
+      ["description", "ReactNode", "\"Treat a key like a password. Keep it out of your code.\"", "One line under the title. Say what a key may do."],
     ],
     height: 480,
     thumb: 760,
@@ -808,14 +877,14 @@ export function WorkspaceDanger() {
   )
 }`,
     notes: [
-      "Put it last on the settings page.",
+      "Put it last on the settings page. With no actions there is no card.",
       "Set confirm on what can't be undone. People type that word before the button works, and the first button turns red.",
-      "The dialog stays open while onConfirm runs. If it throws, the dialog says nothing has changed.",
+      "The dialog stays open while onConfirm runs. If it throws or answers { error }, the dialog stays and says that it did not work.",
       "The dialog only slows people down. Check the permission on your server.",
     ],
     props: [
       ["onConfirm", "(id: string) => Promise<void> | void", "", "Called after someone confirms. Throw if it failed."],
-      ["actions", "DangerAction[]", "sample data", "id, title, text, button, question, and confirm for the word to type."],
+      ["actions", "DangerAction[]", "[]", "id, title, text, button, question, and confirm for the word to type."],
     ],
     height: 440,
     thumb: 760,
@@ -839,6 +908,7 @@ export function NewWorkspacePage() {
       domain="acme.app/"
       onCheck={async (slug) => {
         const response = await fetch(\`/api/workspaces/free?slug=\${slug}\`)
+        if (!response.ok) throw new Error("Not checked")
         return (await response.json()).free
       }}
       onCreate={async (workspace) => {
@@ -852,14 +922,15 @@ export function NewWorkspacePage() {
 }`,
     notes: [
       "The address follows the name until someone edits it. After that it is theirs.",
-      "onCheck runs once typing stops for a third of a second. An answer for an older address is ignored.",
+      "onCheck runs once typing stops for a third of a second. An answer for an older address is ignored. If it throws, a line says the address could not be checked and offers to try again, and the form still works.",
       "Check the address again on your server when it is created. Two people can pick the same one.",
       "It takes up to ten invites. Change MAX_INVITES at the top of the file. Your server sends the emails.",
+      "After it worked the form stays locked for ten seconds, so nobody sends it twice while the next page loads. A callback may also answer { error }, as a server action does.",
     ],
     props: [
       ["onCreate", "(workspace: NewWorkspace) => Promise<string | void>", "", "Called with name, slug and invites. Return nothing when it worked, or the message to show."],
       ["onCheck", "(slug: string) => Promise<boolean>", "", "Return true if the address is free. Without it there is no check."],
-      ["domain", "string", "\"acme.app/\"", "Shown before the address."],
+      ["domain", "string", "", "Shown before the address, such as \"acme.app/\"."],
     ],
     height: 600,
     thumb: 900,
@@ -871,36 +942,43 @@ export function NewWorkspacePage() {
     description: "The first things to do in a new workspace. Finishing a step opens the next one.",
     usage: `"use client"
 
+import { useRouter } from "next/navigation"
+
 import { SetupChecklist, type SetupStep } from "@/components/blocks/setup-checklist"
 
-const steps: SetupStep[] = [
-  { id: "invite", title: "Invite your team", text: "They get an email with a link to join.", action: "Invite people" },
-  { id: "import", title: "Bring in your issues", text: "Import a CSV file.", action: "Import a file" },
-]
+const PAGES: Record<string, string> = { invite: "/settings/members", import: "/import" }
 
-export function GettingStarted() {
+async function save(path: string) {
+  const response = await fetch("/api/setup/" + path, { method: "POST" })
+  if (!response.ok) throw new Error("Not saved")
+}
+
+/* Your server knows which steps are done: { id: "invite", title: "Invite your team", done: members.length > 1, ... } */
+export function GettingStarted({ steps }: { steps?: SetupStep[] }) {
+  const router = useRouter()
+
   return (
     <SetupChecklist
       defaultSteps={steps}
-      onAction={async (id) => {
-        console.log("do", id)
-      }}
-      onSkip={(id) => console.log("marked as done", id)}
-      onDismiss={() => console.log("closed")}
+      onAction={(id) => router.push(PAGES[id])}
+      onSkip={(id) => save(id)}
+      onDismiss={() => save("dismiss")}
     />
   )
 }`,
     notes: [
-      "A step is done when onAction finishes. Return false if someone backed out, and the step stays open.",
+      "A button that only opens a page finishes nothing. The step is done when your data says so, through done in defaultSteps.",
+      "If the step is done on the spot, such as in a dialog, answer true from onAction and it is ticked right away.",
       "Mark as done is for people who did the step somewhere else.",
-      "It keeps the steps itself. Save them from onAction and onSkip, and pass them back as defaultSteps.",
+      "Every callback is awaited. If one throws or answers { error }, the step stays open and says why.",
+      "New data in defaultSteps shows as soon as nothing is being saved. With no steps there is no card.",
       "Save onDismiss too and stop rendering the card, or it comes back on the next visit.",
     ],
     props: [
-      ["defaultSteps", "SetupStep[]", "sample data", "id, title, text, action (the words on the button) and done."],
-      ["onAction", "(id: string) => Promise<boolean | void> | boolean | void", "", "Do the step. Return false if it was not finished."],
-      ["onSkip", "(id: string) => void", "", "Called when someone marks a step as done."],
-      ["onDismiss", "() => void", "", "Called when the card is closed."],
+      ["defaultSteps", "SetupStep[]", "[]", "id, title, text, action (the words on the button) and done."],
+      ["onAction", "(id: string) => Promise<boolean | void> | boolean | void", "", "Do the step, or open the page for it. Answer true only when it is done."],
+      ["onSkip", "(id: string) => Promise<void> | void", "", "Save that someone marked a step as done. Without it there is no Mark as done."],
+      ["onDismiss", "() => Promise<void> | void", "", "Save that the card was closed. Without it there is no close button."],
     ],
     height: 480,
     thumb: 720,

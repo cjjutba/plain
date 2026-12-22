@@ -65,6 +65,7 @@ export function SignInPage() {
       onVerify={(code, email) => post("/api/verify", { code, email }, "That code is wrong or too old.")}
       onResend={(email) => post("/api/send-code", { email }, "The code could not be sent. Try again.")}
       onDone={() => router.push("/overview")}
+      onNavigate={(href) => router.push(href)}
     />
   )
 }`,
@@ -74,17 +75,19 @@ export function SignInPage() {
       "A provider goes straight to onDone, because it has its own second step.",
       "Use another email goes back to the form with the email still in it.",
       "The links in the bar and at the bottom go to pages you make: help, terms, privacy, sign up and forgotten password.",
+      "The next step takes the focus, and its first field if it has one. Pass onNavigate so the links use your router.",
     ],
     props: [
       ["onSignIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
       ["onVerify", "(code: string, email: string) => Promise<string | void>", "", "Check the code. Without it there is no code step."],
-      ["onResend", "(email: string) => Promise<string | void>", "", "Send another code."],
+      ["onResend", "(email: string) => Promise<string | void>", "", "Send another code. Without it there is no button to ask for one."],
       ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
       ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["onDone", "() => void", "", "Signed in. Go to the app."],
-      ["appName", "string", '"Acme"', "The name in the bar and in the title."],
+      ["appName", "string", "", "The name in the bar and in the title."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, helpHref, termsHref, privacyHref, forgotHref, signUpHref", "string", "a path of that name", "Where the links go."],
+      NAVIGATE,
     ],
     height: 800,
   },
@@ -114,6 +117,7 @@ export function SignInPage() {
       onVerify={(code, email) => post("/api/verify", { code, email }, "That code is wrong or too old.")}
       onProvider={(provider) => post("/api/sign-in/provider", { provider }, "That did not work. Try again.")}
       onDone={() => router.push("/overview")}
+      onNavigate={(href) => router.push(href)}
     />
   )
 }`,
@@ -123,6 +127,7 @@ export function SignInPage() {
       "Say the same thing for an email you don't know. Send it a sign up link if you want new people to come in here too.",
       "Pass providers to change the buttons. Three or four is plenty.",
       "To send a link and not a code, put Check your email in place of Verify code.",
+      "The next step takes the focus, and its first field if it has one. Pass onNavigate so the links use your router.",
     ],
     props: [
       ["onEmail", "(email: string) => Promise<string | void>", "", "Send the code. Return nothing when it worked, or the message to show."],
@@ -130,9 +135,10 @@ export function SignInPage() {
       ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
       ["providers", "Provider[]", "[\"google\", \"apple\", \"microsoft\", \"sso\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["onDone", "() => void", "", "Signed in. Go to the app."],
-      ["appName", "string", "\"Acme\"", "The name in the bar and in the title."],
+      ["appName", "string", "", "The name in the bar and in the title."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, helpHref, termsHref, privacyHref, signUpHref", "string", "a path of that name", "Where the links go."],
+      NAVIGATE,
     ],
     height: 800,
   },
@@ -162,6 +168,7 @@ export function SignInPage({ releases }: { releases: News[] }) {
       onSignIn={(details) => post("/api/sign-in", details, "That email and password don't match.")}
       onProvider={(provider) => post("/api/sign-in/provider", { provider }, "That did not work. Try again.")}
       onDone={() => router.push("/overview")}
+      onNavigate={(href) => router.push(href)}
     />
   )
 }`,
@@ -176,11 +183,12 @@ export function SignInPage({ releases }: { releases: News[] }) {
       ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
       ["providers", "Provider[]", "[\"google\", \"microsoft\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["onDone", "() => void", "", "Signed in. Go to the app."],
-      ["news", "News[]", "sample data", "What the right half lists: title, text and date, already worded."],
+      ["news", "News[]", "[]", "What the right half lists: title, text and date, already worded. With no news and no aside there is no right half."],
       ["aside", "ReactNode", "", "Takes the place of the news."],
-      ["appName", "string", "\"Acme\"", "The name in the bar and in the title."],
+      ["appName", "string", "", "The name in the bar and in the title."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, helpHref, termsHref, privacyHref, forgotHref, signUpHref", "string", "a path of that name", "Where the links go."],
+      NAVIGATE,
     ],
     height: 800,
   },
@@ -210,6 +218,7 @@ export function SignUpPage() {
       onVerify={(code, email) => post("/api/verify", { code, email }, "That code is wrong or too old.")}
       onResend={(email) => post("/api/send-code", { email }, "The code could not be sent. Try again.")}
       onDone={() => router.push("/welcome")}
+      onNavigate={(href) => router.push(href)}
     />
   )
 }`,
@@ -219,18 +228,20 @@ export function SignUpPage() {
       "Going back and changing the email calls onSignUp again. Let your server replace an account whose email was never proved.",
       "Leave onVerify out to let people in at once and confirm the email later.",
       "Pass defaultEmail when they come from an invite.",
+      "The next step takes the focus, and its first field if it has one. Pass onNavigate so the links use your router.",
     ],
     props: [
       ["onSignUp", "(account: NewAccount) => Promise<string | SignUpProblem | void>", "", "Called with name, email and password. Return a message, or { field, message } to show it under a field."],
       ["onVerify", "(code: string, email: string) => Promise<string | void>", "", "Check the code. Without it there is no code step."],
-      ["onResend", "(email: string) => Promise<string | void>", "", "Send another code."],
+      ["onResend", "(email: string) => Promise<string | void>", "", "Send another code. Without it there is no button to ask for one."],
       ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
       ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["onDone", "() => void", "", "The account is ready. Go to onboarding."],
       ["defaultEmail", "string", "", "Fills in the email."],
-      ["appName", "string", "\"Acme\"", "The name in the bar and in the title."],
+      ["appName", "string", "", "The name in the bar and in the title."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, helpHref, termsHref, privacyHref, signInHref", "string", "a path of that name", "Where the links go."],
+      NAVIGATE,
     ],
     height: 880,
   },
@@ -241,6 +252,8 @@ export function SignUpPage() {
     description: "The email, then a note that the link is on its way.",
     usage: `"use client"
 
+import { useRouter } from "next/navigation"
+
 import { ForgotPasswordScreen } from "@/components/screens/forgot-password-screen"
 
 async function post(url: string, body: object, problem: string) {
@@ -249,10 +262,13 @@ async function post(url: string, body: object, problem: string) {
 }
 
 export function ForgotPasswordPage() {
+  const router = useRouter()
+
   return (
     <ForgotPasswordScreen
       appName="Acme"
       onSend={(email) => post("/api/forgot-password", { email }, "The email could not be sent. Try again.")}
+      onNavigate={(href) => router.push(href)}
     />
   )
 }`,
@@ -261,13 +277,15 @@ export function ForgotPasswordPage() {
       "The page the link opens, where they set the new password, is yours to make.",
       "The text says the link works for an hour. Change it in the file if yours is shorter.",
       "onSend also runs when they ask for another link.",
+      "The next step takes the focus, and its first field if it has one. Pass onNavigate so the links use your router.",
     ],
     props: [
       ["onSend", "(email: string) => Promise<string | void>", "", "Send the link. Return nothing when it was sent, or the message to show."],
       ["defaultEmail", "string", "", "Fills in the email, when they typed it on the sign in page."],
-      ["appName", "string", "\"Acme\"", "The name in the bar."],
+      ["appName", "string", "", "The name in the bar."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, helpHref, termsHref, privacyHref, signInHref", "string", "a path of that name", "Where the links go."],
+      NAVIGATE,
     ],
     height: 720,
   },
@@ -292,9 +310,12 @@ export function LinkSentPage({ email }: { email: string }) {
 
   return (
     <CheckEmailScreen
+      appName="Acme"
       email={email}
+      expires="It works for 15 minutes."
       onResend={() => post("/api/send-link", { email }, "The email could not be sent. Try again.")}
       onChangeEmail={() => router.push("/sign-in")}
+      onNavigate={(href) => router.push(href)}
     />
   )
 }`,
@@ -304,15 +325,16 @@ export function LinkSentPage({ email }: { email: string }) {
       "The link may open in another browser. Let it sign them in there, and do not count on this tab.",
     ],
     props: [
-      ["onResend", "() => Promise<string | void>", "", "Send another. Return nothing when it was sent, or the message to show."],
-      ["email", "string", "\"jo@acme.dev\"", "Where the link went."],
+      ["onResend", "() => Promise<string | void>", "", "Send another. Return nothing when it was sent, or the message to show. Without it there is no button."],
+      ["email", "string", "", "Where the link went."],
       ["onChangeEmail", "() => void", "", "Shows the Use another email button."],
       ["what", "string", "\"a link to sign in\"", "What was sent, as it reads after \"We sent\"."],
-      ["expires", "string", "\"It works for 15 minutes.\"", "How long the link works."],
+      ["expires", "string", "", "How long the link works, as a sentence: \"It works for 15 minutes.\""],
       ["wait", "number", "30", "Seconds before another can be sent."],
-      ["appName", "string", "\"Acme\"", "The name in the bar."],
+      ["appName", "string", "", "The name in the bar."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, helpHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+      NAVIGATE,
     ],
     height: 720,
   },
@@ -325,12 +347,19 @@ export function LinkSentPage({ email }: { email: string }) {
 
 import { useRouter } from "next/navigation"
 
-import { OnboardingScreen } from "@/components/screens/onboarding-screen"
+import { BugIcon } from "@/components/icons/bug"
+import { RocketIcon } from "@/components/icons/rocket"
+import { OnboardingScreen, type Use } from "@/components/screens/onboarding-screen"
 
 async function post(url: string, body: BodyInit, problem: string) {
   const response = await fetch(url, { method: "POST", body })
   if (!response.ok) return problem
 }
+
+const uses: Use[] = [
+  { id: "product", title: "Build a product", text: "Projects with a goal, a lead and a date.", icon: <RocketIcon /> },
+  { id: "bugs", title: "Track bugs", text: "One list, sorted by how bad it is.", icon: <BugIcon /> },
+]
 
 export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspace: boolean }) {
   const router = useRouter()
@@ -340,8 +369,14 @@ export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspa
       appName="Acme"
       email={email}
       defaultStep={hasWorkspace ? 1 : 0}
-      onCheck={async (slug) => (await fetch(\`/api/workspaces/free?slug=\${slug}\`)).json()}
+      domain="acme.app/"
+      onCheck={async (slug) => {
+        const response = await fetch(\`/api/workspaces/free?slug=\${slug}\`)
+        if (!response.ok) throw new Error("Not checked")
+        return response.json()
+      }}
       onCreate={(workspace) => post("/api/workspaces", JSON.stringify(workspace), "The workspace was not made. Try again.")}
+      uses={uses}
       onUse={(use) => post("/api/workspaces/use", JSON.stringify({ use }), "It was not saved. Try again.")}
       onImport={(file) => post("/api/import", file, "We could not read that file. Is it a CSV?")}
       onDone={() => router.push("/overview")}
@@ -350,9 +385,9 @@ export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspa
   )
 }`,
     notes: [
-      "Only the first step is needed. The other two can be skipped, and both skips go on without an error.",
+      "Only the first step is needed. The second is there when you pass uses and onUse, the third when you pass onImport, and people can skip both.",
       "Once the workspace is made there is no way back to that step, so nobody makes two. Pass defaultStep={1} to someone who left halfway.",
-      "The answers in the second step are in USES at the top of the file. Use the answer to set up a first project, because the text says you do.",
+      "Use the answer from the second step to set up a first project, because the text says you do.",
       "The file is only handed to you. Read it on your server, and return a message people can act on when it does not fit.",
       "Setup checklist is the block for what comes after this, on the first page of the app.",
     ],
@@ -362,11 +397,12 @@ export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspa
       ["onUse", "(use: string) => Promise<string | void>", "", "Called with the id of the answer. Not called when the step is skipped."],
       ["onImport", "(file: File) => Promise<string | void>", "", "Called with the file. Return nothing when it worked, or the message to show."],
       ["onDone", "() => void", "", "All set, or skipped. Go to the app."],
-      ["defaultStep", "number", "0", "0, 1 or 2."],
-      ["uses", "Use[]", "sample data", "The answers in the second step: id, title, text and icon."],
-      ["email", "string", '"jo@acme.dev"', "The account they signed up with, in the bar."],
+      ["defaultStep", "number", "0", "The step to start on, from 0."],
+      ["uses", "Use[]", "[]", "The answers in the second step: id, title, text and icon."],
+      ["domain", "string", "", "Shown before the address of the workspace, such as \"acme.app/\"."],
+      ["email", "string", "", "The account they signed up with, in the bar."],
       ["onSignOut", "() => void", "", "Without it the button is hidden."],
-      ["appName", "string", '"Acme"', "The name in the bar."],
+      ["appName", "string", "", "The name in the bar."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
     ],
     height: 800,
@@ -834,28 +870,52 @@ export function ChatPage({ title, initial }: { title: string; initial: Turn[] })
 
 import { usePathname, useRouter } from "next/navigation"
 
+import type { ApiKey } from "@/components/blocks/api-keys"
+import type { Member } from "@/components/blocks/team-members"
 import { SettingsScreen } from "@/components/screens/settings-screen"
 
+type Props = Pick<React.ComponentProps<typeof SettingsScreen>, "shell" | "groups" | "billing"> & { members?: Member[]; keys?: ApiKey[] }
+
+async function send(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+  return response
+}
+
 /* Render it from app/settings/[[...page]]/page.tsx, so each page has a URL. */
-export function SettingsPage() {
+export function SettingsPage({ shell, groups, billing, members, keys }: Props) {
   const router = useRouter()
 
   return (
     <SettingsScreen
       current={usePathname()}
       onNavigate={(href) => router.push(href)}
+      shell={shell}
+      groups={groups}
       onSave={async (id, value) => {
-        const response = await fetch("/api/settings", { method: "PATCH", body: JSON.stringify({ [id]: value }) })
-        if (!response.ok) throw new Error("Not saved")
+        await send("PATCH", "/api/settings", { [id]: value })
       }}
-      apiKeys={{
-        onCreate: async (name) => {
-          const response = await fetch("/api/keys", { method: "POST", body: JSON.stringify({ name }) })
-          if (!response.ok) throw new Error("Not created")
-          return response.json()
+      members={{
+        defaultMembers: members,
+        onInvite: async ({ email, role }) => (await send("POST", "/api/members", { email, role })).json(),
+        onRemove: async (id) => {
+          await send("DELETE", \`/api/members/\${id}\`)
         },
       }}
-      danger={{ onConfirm: (id) => console.log("do", id) }}
+      billing={{ ...billing, onChangePlan: () => router.push("/plans") }}
+      apiKeys={{
+        defaultKeys: keys,
+        onCreate: async (name) => (await send("POST", "/api/keys", { name })).json(),
+        onRevoke: async (id) => {
+          await send("DELETE", \`/api/keys/\${id}\`)
+        },
+      }}
+      danger={{
+        actions: [{ id: "delete", title: "Delete the workspace", text: "This can't be undone.", button: "Delete workspace", question: "Delete Acme?", confirm: "acme" }],
+        onConfirm: async (id) => {
+          await send("POST", \`/api/workspace/\${id}\`)
+        },
+      }}
     />
   )
 }`,
@@ -863,17 +923,18 @@ export function SettingsPage() {
       ONE_SHELL,
       "Each page has its own href, so people can link to it and the back button works. Pass the path as current.",
       "The pages are in PAGES at the top of the file. To add one, add a line there and a case in the list under it.",
-      "members, billing, apiKeys and danger each take the props of that block, so their pages list what you can pass.",
-      "Every setting saves on its own. If onSave throws, the row goes back and a toast says so. The app needs a Toaster and a TooltipProvider at the root.",
+      "members, billing, apiKeys and danger each take the props of that block, so their pages list what you can pass. Leave members, billing or apiKeys out and that page is not listed. Pass them while their data loads too.",
+      "Every setting saves on its own. If onSave throws or answers { error }, the row goes back and says so. The app needs a TooltipProvider at the root.",
     ],
     props: [
       ["current", "string", '"/settings"', "The href of the open page."],
-      ["groups", "ComponentProps<typeof SettingsGroup>[]", "sample data", "The cards on the general page. Each one is a Settings group."],
+      ["groups", "ComponentProps<typeof SettingsGroup>[]", "[]", "The cards on the general page. Each one is a Settings group."],
       ["onSave", "(id: string, value: string | boolean) => Promise<void> | void", "", "Called with one setting's new value. Throw if it was not saved."],
-      ["apiKeys", "ComponentProps<typeof ApiKeys>", "", "Props for the API keys block. onCreate is required."],
-      ["danger", "ComponentProps<typeof DangerZone>", "", "Props for the Danger zone block. onConfirm is required."],
+      ["apiKeys", "ComponentProps<typeof ApiKeys>", "", "Props for the API keys block."],
+      ["danger", "ComponentProps<typeof DangerZone>", "", "Props for the Danger zone block, at the end of the general page. onConfirm is required."],
       ["members", "ComponentProps<typeof TeamMembers>", "", "Props for the Team members block."],
       ["billing", "ComponentProps<typeof Billing>", "", "Props for the Billing and usage block."],
+      ["shell", "ShellOptions", "", "The user, the workspaces, the links and the rest of the App shell."],
       NAVIGATE,
       SEARCH,
     ],
@@ -891,7 +952,10 @@ import { useRouter } from "next/navigation"
 import type { PlanOption } from "@/components/blocks/plan-picker"
 import { PlansScreen, type CompareRow } from "@/components/screens/plans-screen"
 
-export function PlansPage({ plans, compare, seats, renews }: { plans: PlanOption[]; compare: CompareRow[]; seats: number; renews: string }) {
+type Choice = { id: string; per: "month" | "year" }
+type Props = { plans: PlanOption[]; compare: CompareRow[]; current?: Choice; planned?: Choice; seats: number; renews?: string }
+
+export function PlansPage({ plans, compare, current, planned, seats, renews }: Props) {
   const router = useRouter()
 
   return (
@@ -900,7 +964,8 @@ export function PlansPage({ plans, compare, seats, renews }: { plans: PlanOption
         plans,
         seats,
         renews,
-        defaultCurrent: { id: "team", per: "month" },
+        defaultCurrent: current,
+        defaultPlanned: planned,
         onChange: async (plan, per) => {
           const response = await fetch("/api/billing/plan", { method: "POST", body: JSON.stringify({ plan, per }) })
           if (!response.ok) return "The card was declined. Update it and try again."
@@ -915,13 +980,14 @@ export function PlansPage({ plans, compare, seats, renews }: { plans: PlanOption
       "Open it from onChangePlan in the Billing and usage block.",
       "picker takes the props of the Plan picker block, so its page lists what you can pass.",
       "The columns of the table are your plans. Each row has a value for every plan id: true, false, or a short text.",
-      "The questions are sample text and make promises about billing. Write your own before you ship.",
+      "A plan that a row leaves out has an empty cell, not a No.",
+      "The questions make promises about billing, so write your own. Without them there is no such part.",
       "The app needs a Toaster at the root.",
     ],
     props: [
-      ["picker", "ComponentProps<typeof PlanPicker>", "", "Props for the Plan picker block."],
-      ["compare", "CompareRow[]", "sample data", "The table: label, and values by plan id. Pass [] to leave it out."],
-      ["questions", "{ q: string; a: ReactNode }[]", "sample data", "The questions at the end. Pass [] to leave them out."],
+      ["picker", "ComponentProps<typeof PlanPicker>", "", "Props for the Plan picker block. plans is required."],
+      ["compare", "CompareRow[]", "[]", "The table: label, and values by plan id. Without rows there is no table."],
+      ["questions", "{ q: string; a: ReactNode }[]", "[]", "The questions at the end."],
       ["title", "ReactNode", '"Choose a plan"', "The heading."],
       ["description", "ReactNode", "sample text", "One line under it."],
       ["back", "{ label: string; href: string }", "Billing", "The page it was opened from."],
@@ -936,17 +1002,17 @@ export function PlansPage({ plans, compare, seats, renews }: { plans: PlanOption
     description: "One page for when there is no page: a wrong link, something that broke, or a page this account can't open.",
     usage: `"use client"
 
-/* This is app/error.tsx. In app/not-found.tsx, render <StatusScreen /> on its own. */
+/* This is app/error.tsx. In app/not-found.tsx, render <StatusScreen appName="Acme" /> on its own. */
 import { StatusScreen } from "@/components/screens/status-screen"
 
 export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
-  return <StatusScreen kind="error" reference={error.digest} onRetry={retry} homeHref="/" homeLabel="Go home" />
+  return <StatusScreen appName="Acme" kind="error" reference={error.digest} onRetry={retry} homeHref="/" homeLabel="Go home" />
 }`,
     notes: [
       "In Next.js, use it in app/not-found.tsx, app/error.tsx and, for no-access, in the page itself or in app/forbidden.tsx.",
       "Say no-access only for a page people may know about. If its name is a secret, show not-found.",
       "The reference is what people send you, so make it something you can find in your logs. In Next.js that is error.digest.",
-      "Send a request for access to an owner from onAsk. The screen then says you did.",
+      "Send a request for access to an owner from onAsk. The screen then says you did. If it throws or answers { error }, it says why not.",
       "Each action shows up only when you pass it. The way home is always there.",
     ],
     props: [
@@ -961,7 +1027,7 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
       ["onSwitch", "() => void", "", "Sign in with another account, for no-access."],
       ["homeHref, homeLabel", "string", '"/overview", "Go to the overview"', "Where the way home goes, and what it says."],
       ["helpHref", "string", '"/help"', "The link in the bar."],
-      ["appName", "string", '"Acme"', "The name in the bar."],
+      ["appName", "string", "", "The name in the bar."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       NAVIGATE,
     ],

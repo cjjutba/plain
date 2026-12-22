@@ -1413,8 +1413,9 @@
       "description": "The top of a page: a title, a status, the main action and a row of views. The other actions move into a menu on phones.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/icon-arrow-left",
@@ -1486,8 +1487,10 @@
       "description": "Sign in with a provider or an email and password, with errors in place and a button to show the password.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
@@ -1495,6 +1498,7 @@
         "@plain/input",
         "@plain/input-group",
         "@plain/spinner",
+        "@plain/icon-check",
         "@plain/icon-eye",
         "@plain/icon-eye-off"
       ],
@@ -1513,8 +1517,9 @@
       "description": "The six digit code from an email. The last digit checks it, and a new code can be sent after a countdown.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1536,11 +1541,13 @@
       "description": "Google, Apple, Microsoft, GitHub, a passkey or SSO, stacked or side by side, each with its own wait and error.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/field",
         "@plain/spinner",
+        "@plain/icon-check",
         "@plain/icon-key",
         "@plain/icon-shield"
       ],
@@ -1559,14 +1566,17 @@
       "description": "Sign in without a password: the email first, then the other ways in.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
         "@plain/field",
         "@plain/input",
-        "@plain/spinner"
+        "@plain/spinner",
+        "@plain/icon-check"
       ],
       "files": [
         {
@@ -1583,8 +1593,10 @@
       "description": "A new account with a provider or a name, an email and one password, with each error under its own field.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
@@ -1611,14 +1623,17 @@
       "description": "Asks for the email and sends a link, with the same answer whether or not there is an account.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/field",
         "@plain/input",
         "@plain/spinner",
-        "@plain/icon-arrow-left"
+        "@plain/icon-arrow-left",
+        "@plain/icon-check"
       ],
       "files": [
         {
@@ -1635,8 +1650,9 @@
       "description": "Says where the link went, opens that inbox when it can, and sends another after a countdown.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1658,8 +1674,9 @@
       "description": "The page around a sign in form: your name, the form in the middle, the small print, and an optional second half.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
-        "@plain/tokens"
+        "@plain/utils",
+        "@plain/tokens",
+        "@plain/block-utils"
       ],
       "files": [
         {
@@ -1677,12 +1694,14 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/card",
         "@plain/input",
         "@plain/select",
         "@plain/spinner",
         "@plain/switch",
-        "@plain/toast"
+        "@plain/field"
       ],
       "files": [
         {
@@ -1699,7 +1718,11 @@
       "description": "Who is in a workspace, with search, roles, invites and a confirm step before anyone is removed.",
       "dependencies": [],
       "registryDependencies": [
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/alert-dialog",
         "@plain/avatar",
         "@plain/badge",
@@ -1711,6 +1734,7 @@
         "@plain/input",
         "@plain/search-field",
         "@plain/select",
+        "@plain/spinner",
         "@plain/icon-mail",
         "@plain/icon-more",
         "@plain/icon-user-minus",
@@ -1731,8 +1755,9 @@
       "description": "The plan, how much of it is used, the card on file and past invoices.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/badge",
         "@plain/button",
         "@plain/card",
@@ -1756,8 +1781,10 @@
       "description": "The plans side by side, by month or by year, with a summary of what changes before anything does.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/badge",
         "@plain/button",
         "@plain/card",
@@ -1783,7 +1810,10 @@
       "description": "Make, copy and revoke API keys. The whole key shows once, right after it is made.",
       "dependencies": [],
       "registryDependencies": [
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/alert-dialog",
         "@plain/button",
         "@plain/card",
@@ -1813,6 +1843,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/alert-dialog",
         "@plain/button",
         "@plain/card",
@@ -1836,6 +1867,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1860,12 +1893,16 @@
       "description": "The first things to do in a new workspace. Finishing a step opens the next one.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
+        "@plain/utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/accordion",
         "@plain/button",
         "@plain/card",
         "@plain/progress",
+        "@plain/field",
+        "@plain/spinner",
         "@plain/icon-check",
         "@plain/icon-x"
       ],
@@ -2190,6 +2227,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/api-keys",
         "@plain/app-shell",
         "@plain/billing",
@@ -2256,6 +2294,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/sign-in",
         "@plain/verify-code"
@@ -2276,6 +2315,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/email-sign-in",
         "@plain/provider-buttons",
@@ -2297,6 +2337,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/sign-in"
       ],
@@ -2316,6 +2357,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/provider-buttons",
         "@plain/sign-up",
@@ -2337,6 +2379,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/check-email",
         "@plain/forgot-password"
@@ -2486,6 +2529,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/create-workspace",
         "@plain/button",
         "@plain/card",
@@ -2494,10 +2539,7 @@
         "@plain/radio-group",
         "@plain/spinner",
         "@plain/stepper",
-        "@plain/icon-bug",
-        "@plain/icon-headphones",
-        "@plain/icon-list-checks",
-        "@plain/icon-rocket"
+        "@plain/icon-check"
       ],
       "files": [
         {
@@ -2515,6 +2557,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/plan-picker",
         "@plain/accordion",
         "@plain/table",
@@ -2538,6 +2581,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/copy-button",
         "@plain/field",
