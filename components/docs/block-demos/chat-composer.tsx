@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ChatComposer } from "@/components/blocks/chat-composer";
 
+import { MODELS } from "../samples/home";
 import { InMiddle } from "./shared";
 
 function ChatComposerDemo() {
@@ -13,6 +14,8 @@ function ChatComposerDemo() {
   return (
     <ChatComposer
       busy={busy}
+      models={MODELS}
+      prompts={["Summarise this week", "Draft a release note", "Find overdue issues"]}
       onSend={() => {
         setBusy(true);
         timer.current = setTimeout(() => setBusy(false), 5000);

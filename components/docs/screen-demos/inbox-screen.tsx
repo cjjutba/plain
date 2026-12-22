@@ -1,10 +1,12 @@
 "use client";
 
-import { InboxScreen, ITEMS } from "@/components/screens/inbox-screen";
+import { InboxScreen } from "@/components/screens/inbox-screen";
 
+import { INBOX } from "../samples/home";
+import { SHELL } from "../samples/shell";
 import { Fresh, later, search, useGo, useWide } from "./shared";
 
-let inbox = ITEMS;
+let inbox = INBOX;
 
 function InboxDemo() {
   const wide = useWide();
@@ -12,16 +14,14 @@ function InboxDemo() {
   return (
     <InboxScreen
       key={String(wide)}
+      shell={SHELL}
+      me="Jo Rivera"
       defaultItems={inbox}
       defaultOpenId={wide ? "7" : null}
       onChange={(next) => {
         inbox = next;
       }}
-      onReply={async (item, text) => {
-        await later(400);
-        const reply = { id: `r${Date.now()}`, who: "Jo Rivera", text, time: "Just now" };
-        inbox = inbox.map((i) => (i.id === item ? { ...i, thread: [...(i.thread ?? []), reply] } : i));
-      }}
+      onReply={() => later(400)}
       onNavigate={go}
       onSearch={search}
     />
