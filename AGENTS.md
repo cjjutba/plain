@@ -39,8 +39,9 @@ repo layout and commands.
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
-- `lib/screens.ts`: every screen, the same shape as a block without a
-  category. The live demos are in `components/docs/screen-demos.tsx` and link
+- `lib/screens.ts`: every screen, the same shape as a block, with its own
+  categories in `SCREEN_CATEGORIES`. The screens page, the sidebar, the search
+  and the MCP server group them by it. The live demos are in `components/docs/screen-demos.tsx` and link
   to each other through `/view/<name>`.
 - `components/icons/`: the animated icons that ship, one file each, on the
   frame in `icon.tsx`. `lib/icons.ts` lists them with the words people search
@@ -93,6 +94,9 @@ repo layout and commands.
   `lib/mcp-clients.ts`, and the markdown every tool returns in
   `lib/agent.ts`. `/llms.txt` and `/components/<name>.md` use the same
   module.
+- `docs/research/`: what real products share, one file per category of screen.
+  Read it before you add a screen there, and write one before you start a new
+  category. Study the live products. No screenshots in the repo.
 - `docs/reference/kit-presets.html`: the preset page where the look was chosen.
 
 ## Rules
@@ -138,6 +142,8 @@ repo layout and commands.
   listing every block and component it imports, an entry in `lib/screens.ts`
   and a demo in `screen-demos.tsx`. Build it from blocks. If a block needs a
   small prop for it, add the prop to the block instead of copying its markup.
+- Screens follow patterns real products share, never one product's page. No
+  company's name, copy or layout as a whole.
 - Blocks and screens are free. Don't put one behind Pro. Pro will be complete
   starter apps.
 - A new docs or design system page is a folder under `app/(docs)/` plus one

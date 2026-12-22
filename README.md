@@ -104,7 +104,7 @@ The site's pages:
 | `/components/<name>.md` | The same page as markdown, for agents |
 | `/blocks` | Every block as a scaled live preview, grouped by category |
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
-| `/screens` | Every screen as a scaled live preview |
+| `/screens` | Every screen by category, as a scaled live preview |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches. Pick one for its install command, its import and its SVG |
 | `/view/<name>` | One block or screen alone, for the preview frames |

@@ -16,7 +16,7 @@ import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES, byCategory, findCompon
 import { componentDetails } from "@/lib/details";
 import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
-import { SCREENS, findScreen, type Screen } from "@/lib/screens";
+import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
 import registry from "@/registry.json";
 
 export const RUNNERS = {
@@ -276,7 +276,7 @@ export function blockMarkdown(name: string, { source = true }: { source?: boolea
 
 export function screenMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
   const screen = findScreen(name);
-  return screen ? builtMarkdown("screen", screen, "screen, a whole page", source) : null;
+  return screen ? builtMarkdown("screen", screen, `screen, a whole page, ${SCREEN_CATEGORIES.find((c) => c.id === screen.category)!.label}`, source) : null;
 }
 
 /** What the "open in" buttons hand over for a block or a screen. See componentPrompt. */
@@ -313,7 +313,7 @@ export function screensMarkdown() {
     [
       "# Plain screens",
       "Whole pages, built from Plain blocks and components. Together they are one small app. Each one is a file the project owns, and installing it brings every block it uses. Call get_screen with a name for its props, usage and source.",
-      list(SCREENS.map((s) => `\`${s.name}\`: ${s.description}`)),
+      ...SCREEN_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(screensIn(c.id).map((s) => `\`${s.name}\`: ${s.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );
 }

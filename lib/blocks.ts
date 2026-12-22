@@ -12,7 +12,7 @@ export type BlockCategory = "layout" | "auth" | "settings" | "onboarding" | "dat
 
 export const BLOCK_CATEGORIES: { id: BlockCategory; label: string; text: string }[] = [
   { id: "layout", label: "Layout", text: "The frame the rest of an app sits in." },
-  { id: "auth", label: "Account", text: "Getting people through the door." },
+  { id: "auth", label: "Auth", text: "Signing in, signing up and getting back in." },
   { id: "settings", label: "Settings", text: "Cards for a settings page." },
   { id: "onboarding", label: "Onboarding", text: "The first minutes in a new workspace." },
   { id: "data", label: "Data", text: "Lists people search, filter and act on." },
@@ -264,17 +264,20 @@ export function SignInPage() {
       "It is only the form. Your server checks the password and starts the session.",
       "Return a message from onSignIn to show it under the password. A thrown error shows a general one.",
       "Use one message for a wrong email and a wrong password, so nobody can test which emails have an account.",
-      "Leave onProvider out to hide the Google and GitHub buttons. To change them, edit PROVIDERS at the top of the file.",
+      "Leave onProvider out to hide the Google and GitHub buttons, or pass providers for Apple, Microsoft, a passkey or SSO.",
       "The fields have the names and autocomplete values password managers look for.",
     ],
     props: [
       ["onSignIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
-      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with google or github. Without it the buttons are hidden."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
+      ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
+      ["providerLayout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
       ["defaultEmail", "string", "", "Fills in the email, for someone who comes back to this step."],
       ["appName", "string", "\"Acme\"", "The name in the title."],
       ["logo", "ReactNode", "", "Your logo, above the title."],
       ["forgotHref", "string", "\"/forgot-password\"", "Where the forgotten password link goes."],
       ["signUpHref", "string", "\"/sign-up\"", "Where the create an account link goes."],
+      ["bare", "boolean", "false", "No card around it, for a page that is only this."],
     ],
     height: 660,
     thumb: 1080,
@@ -322,9 +325,260 @@ export function VerifyPage({ email }: { email: string }) {
       ["onChangeEmail", "() => void", "", "Shows the Use another email button."],
       ["wait", "number", "30", "Seconds before another code can be sent."],
       ["autoFocus", "boolean", "false", "Start in the first box."],
+      ["bare", "boolean", "false", "No card around it, for a page that is only this."],
     ],
     height: 460,
     thumb: 720,
+  },
+  {
+    name: "provider-buttons",
+    title: "Provider buttons",
+    category: "auth",
+    description: "Google, Apple, Microsoft, GitHub, a passkey or SSO, stacked or side by side, each with its own wait and error.",
+    usage: `"use client"
+
+import { ProviderButtons } from "@/components/blocks/provider-buttons"
+
+export function OtherWaysIn({ signIn }: { signIn: (provider: string) => Promise<{ error?: string }> }) {
+  return (
+    <ProviderButtons
+      providers={["google", "microsoft", "sso"]}
+      onProvider={async (provider) => (await signIn(provider)).error}
+    />
+  )
+}`,
+    notes: [
+      "Pick the two or three your customers use. Companies look for Microsoft and SSO, developers for GitHub, and everyone for Google.",
+      "The button that was pressed spins and the others wait. A message shows under them when it fails.",
+      "In a row the buttons say only the name. A screen reader still hears the whole sentence.",
+      "OrDivider, in the same file, is the line between these and a form.",
+      "The logos belong to their owners and keep their own colours. Check each brand's rules for a sign in button before you ship.",
+    ],
+    props: [
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
+      ["layout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
+      ["disabled", "boolean", "false", "Set it while the form beside them is busy."],
+      ["onPendingChange", "(pending: boolean) => void", "", "Called when one starts and ends, so the form can wait."],
+    ],
+    height: 360,
+    thumb: 560,
+  },
+  {
+    name: "email-sign-in",
+    title: "Email first sign in",
+    category: "auth",
+    description: "Sign in without a password: the email first, then the other ways in.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { EmailSignIn } from "@/components/blocks/email-sign-in"
+
+export function SignInPage() {
+  const router = useRouter()
+
+  return (
+    <EmailSignIn
+      autoFocus
+      appName="Acme"
+      onEmail={async (email) => {
+        const response = await fetch("/api/send-code", { method: "POST", body: JSON.stringify({ email }) })
+        if (!response.ok) return "The code could not be sent. Try again."
+        router.push("/sign-in/code")
+      }}
+      className="mx-auto w-full max-w-sm"
+    />
+  )
+}`,
+    notes: [
+      "It only asks for the email. What comes next is up to you: Verify code for a code, Check your email for a link.",
+      "If your server knows the company uses SSO, send them there from onEmail.",
+      "Say the same thing for an email you don't know, so nobody can test which ones have an account.",
+      "Change description if you send a link and not a code.",
+    ],
+    props: [
+      ["onEmail", "(email: string) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
+      ["providers", "Provider[]", "[\"google\", \"apple\", \"microsoft\", \"sso\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
+      ["providerLayout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
+      ["defaultEmail", "string", "", "Fills in the email, for someone who comes back to this step."],
+      ["title, description", "string", "", "The words at the top."],
+      ["appName", "string", "\"Acme\"", "The name in the title."],
+      ["logo", "ReactNode", "", "Your logo, above the title."],
+      ["signUpHref", "string", "\"/sign-up\"", "Where the create an account link goes."],
+      ["autoFocus", "boolean", "false", "Start in the email."],
+      ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+    ],
+    height: 660,
+    thumb: 1080,
+  },
+  {
+    name: "sign-up",
+    title: "Sign up",
+    category: "auth",
+    description: "A new account with a provider or a name, an email and one password, with each error under its own field.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { SignUp } from "@/components/blocks/sign-up"
+
+export function SignUpPage() {
+  const router = useRouter()
+
+  return (
+    <SignUp
+      appName="Acme"
+      onSignUp={async (account) => {
+        const response = await fetch("/api/sign-up", { method: "POST", body: JSON.stringify(account) })
+        if (response.status === 422) return { field: "password", message: "That password is in a known leak. Pick another." }
+        if (!response.ok) return "The account was not made. Try again."
+        router.push("/welcome")
+      }}
+      className="mx-auto w-full max-w-sm"
+    />
+  )
+}`,
+    notes: [
+      "Return { field, message } to show a problem under the email or the password. A plain message shows above the button.",
+      "There is one password box. The eye shows what was typed, so a second box is not needed.",
+      "The only rule is 8 characters, set in MIN_PASSWORD at the top of the file. Check it on your server too.",
+      "Telling someone their email already has an account also tells a stranger. If that matters to you, let them through and send that email a sign in link.",
+      "Agreeing to the terms is a line and not a checkbox. Ask a lawyer if the places you sell in need a box.",
+    ],
+    props: [
+      ["onSignUp", "(account: NewAccount) => Promise<string | SignUpProblem | void>", "", "Called with name, email and password. Return nothing when it worked."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
+      ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
+      ["providerLayout", "\"stack\" | \"row\"", "\"row\"", "Whole sentences under each other, or short names side by side."],
+      ["defaultValues", "{ name?: string; email?: string }", "", "Fills in the form, for an invite or someone who comes back."],
+      ["description", "string", "sample text", "The line under the title. Say what is free."],
+      ["appName", "string", "\"Acme\"", "The name in the title."],
+      ["logo", "ReactNode", "", "Your logo, above the title."],
+      ["signInHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+      ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+    ],
+    height: 820,
+    thumb: 1240,
+  },
+  {
+    name: "forgot-password",
+    title: "Forgot password",
+    category: "auth",
+    description: "Asks for the email and sends a link, with the same answer whether or not there is an account.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { ForgotPassword } from "@/components/blocks/forgot-password"
+
+export function ForgotPasswordPage() {
+  const router = useRouter()
+
+  return (
+    <ForgotPassword
+      autoFocus
+      onSend={async (email) => {
+        const response = await fetch("/api/forgot-password", { method: "POST", body: JSON.stringify({ email }) })
+        if (!response.ok) return "The email could not be sent. Try again."
+        router.push("/forgot-password/sent")
+      }}
+      className="mx-auto w-full max-w-sm"
+    />
+  )
+}`,
+    notes: [
+      "Answer the same way for an email with no account. Otherwise this form tells strangers who your customers are.",
+      "Show Check your email after it.",
+      "The page the link opens, where they set the new password, is yours to make.",
+      "Limit how often one email can be sent to, on your server.",
+    ],
+    props: [
+      ["onSend", "(email: string) => Promise<string | void>", "", "Return nothing when it was sent, or the message to show."],
+      ["defaultEmail", "string", "", "Fills in the email, when they typed it on the sign in page."],
+      ["signInHref", "string", "\"/sign-in\"", "Where the way back goes."],
+      ["autoFocus", "boolean", "false", "Start in the email."],
+      ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+    ],
+    height: 440,
+    thumb: 720,
+  },
+  {
+    name: "check-email",
+    title: "Check your email",
+    category: "auth",
+    description: "Says where the link went, opens that inbox when it can, and sends another after a countdown.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { CheckEmail } from "@/components/blocks/check-email"
+
+export function LinkSentPage({ email }: { email: string }) {
+  const router = useRouter()
+
+  return (
+    <CheckEmail
+      email={email}
+      onResend={async () => {
+        const response = await fetch("/api/send-link", { method: "POST", body: JSON.stringify({ email }) })
+        if (!response.ok) return "The email could not be sent. Try again."
+      }}
+      onChangeEmail={() => router.push("/sign-in")}
+      className="mx-auto w-full max-w-sm"
+    />
+  )
+}`,
+    notes: [
+      "The button that opens the inbox shows for Gmail, Outlook, Yahoo and iCloud addresses. A company address does not say where its mail is, so it gets none. The list is INBOXES at the top of the file.",
+      "what and expires fit it to a new password or a confirmed address.",
+      "The countdown is only a courtesy. Limit sends on your server.",
+      "For a code people type in, use Verify code.",
+    ],
+    props: [
+      ["onResend", "() => Promise<string | void>", "", "Send another. The countdown starts over after it."],
+      ["email", "string", "\"jo@acme.dev\"", "Where the link went."],
+      ["what", "string", "\"a link to sign in\"", "What was sent, as it reads after \"We sent\"."],
+      ["expires", "string", "\"It works for 15 minutes.\"", "How long the link works."],
+      ["onChangeEmail", "() => void", "", "Shows the Use another email button."],
+      ["wait", "number", "30", "Seconds before another can be sent."],
+      ["bare", "boolean", "false", "No card around it, for a page that is only this."],
+    ],
+    height: 440,
+    thumb: 720,
+  },
+  {
+    name: "auth-layout",
+    title: "Auth layout",
+    category: "auth",
+    description: "The page around a sign in form: your name, the form in the middle, the small print, and an optional second half.",
+    usage: `import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <AuthLayout title="Sign in to Acme" appName="Acme" action={<AuthLink href="/help">Help</AuthLink>}>
+      {children}
+    </AuthLayout>
+  )
+}`,
+    notes: [
+      "Put any of the account blocks in it. They are cards by default and sit on the grey background.",
+      "For a page with no card, pass bare to the block and className=\"bg-page\" here.",
+      "aside fills the right half from 1024px up and hides below it, so keep nothing there that people need.",
+      "title is the page's heading for screen readers. Change it with the step and the next one fades in.",
+    ],
+    props: [
+      ["title", "string", "", "The page's heading, for screen readers."],
+      ["children", "ReactNode", "", "The form."],
+      ["action", "ReactNode", "", "What sits top right. AuthLink is a quiet link for it."],
+      ["aside", "ReactNode", "", "The other half of the page."],
+      ["appName", "string", "\"Acme\"", "The name at the top."],
+      ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
+      ["homeHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+    ],
+    height: 760,
+    thumb: 1280,
   },
   {
     name: "settings-group",

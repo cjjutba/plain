@@ -104,12 +104,14 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
             )}
           </CommandGroup>
           <CommandGroup heading="Screens">
-            {index.screens.map((s) => (
-              <CommandItem key={s.name} value={`Screen ${s.title} ${s.name}`} onSelect={() => go(`/screens/${s.name}`)}>
-                <AppWindowIcon />
-                {s.title}
-              </CommandItem>
-            ))}
+            {index.screens.flatMap((g) =>
+              g.items.map((s) => (
+                <CommandItem key={s.name} value={`Screen ${s.title} ${s.name} ${g.label}`} onSelect={() => go(`/screens/${s.name}`)}>
+                  <AppWindowIcon />
+                  {s.title}
+                </CommandItem>
+              )),
+            )}
           </CommandGroup>
           <CommandGroup heading="Icons">
             <CommandItem value="Icons icon library animated svg" onSelect={() => go("/icons")}>

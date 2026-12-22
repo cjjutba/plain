@@ -8,7 +8,7 @@
 
 import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { ICONS } from "@/lib/icons";
-import { SCREENS } from "@/lib/screens";
+import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
 export type Category = "actions" | "forms" | "overlays" | "navigation" | "display";
 
@@ -2245,8 +2245,8 @@ export type NavIndex = {
   count: number;
   /** Every block, by category. */
   blocks: { id: string; label: string; items: { name: string; title: string }[] }[];
-  /** Every screen, A to Z. */
-  screens: { name: string; title: string }[];
+  /** Every screen, by category. */
+  screens: { id: string; label: string; items: { name: string; title: string }[] }[];
   /** How many icons there are. They share one page. */
   icons: number;
 };
@@ -2267,7 +2267,11 @@ export function navIndex(): NavIndex {
       label: c.label,
       items: BLOCKS.filter((b) => b.category === c.id).map(({ name, title }) => ({ name, title })),
     })),
-    screens: SCREENS.map(({ name, title }) => ({ name, title })).sort((a, b) => a.title.localeCompare(b.title)),
+    screens: SCREEN_CATEGORIES.map((c) => ({
+      id: c.id,
+      label: c.label,
+      items: screensIn(c.id).map(({ name, title }) => ({ name, title })),
+    })),
     icons: ICONS.length,
   };
 }
