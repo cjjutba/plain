@@ -335,7 +335,7 @@ function EventForm({
   const date = (key: "from" | "to", label: string, value: string, set: (iso: string) => void) => (
     <Field>
       <FieldLabel htmlFor={`${id}-${key}`}>{label}</FieldLabel>
-      <DatePicker id={`${id}-${key}`} value={toDate(value)} onValueChange={(d) => d && set(localDay(d))} className="w-full" />
+      <DatePicker id={`${id}-${key}`} value={toDate(value)} onValueChange={(d) => d && set(localDay(d))} clearable={false} className="w-full" />
     </Field>
   )
   const time = (key: "start" | "end", label: string) => (

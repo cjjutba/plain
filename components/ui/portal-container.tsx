@@ -20,6 +20,12 @@ function hand<T>(ref: React.Ref<T> | undefined, node: T) {
   }
 }
 
+type HostHandlers = {
+  onEscapeKeyDown?: (event: KeyboardEvent) => void
+  onOpenAutoFocus?: (event: Event) => void
+  onCloseAutoFocus?: (event: Event) => void
+}
+
 /*
  * An open dialog switches off clicks and scrolling everywhere outside its own
  * element. A Combobox or Autocomplete list is drawn at the end of the page, so
@@ -28,10 +34,13 @@ function hand<T>(ref: React.Ref<T> | undefined, node: T) {
  *
  * Escape closes one thing at a time: the dialog leaves the key alone while a
  * list is open on top of it.
+ *
+ * Closing gives the focus back to what had it. Radix does that only for a
+ * dialog with a Trigger, and one that `open` controls often has none.
  */
 function usePortalHost(
   ref: React.Ref<HTMLDivElement> | undefined,
-  onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined
+  { onEscapeKeyDown, onOpenAutoFocus, onCloseAutoFocus }: HostHandlers
 ) {
   const [container, setContainer] = React.useState<HTMLElement | null>(null)
   const popups = React.useRef(new Set<HTMLElement>())
@@ -56,9 +65,25 @@ function usePortalHost(
     [ref]
   )
 
+  const from = React.useRef<Element | null>(null)
+
   return {
     host,
     ref: attach,
+    onOpenAutoFocus(event: Event) {
+      /* The focus has not moved yet. */
+      from.current = document.activeElement
+      onOpenAutoFocus?.(event)
+    },
+    onCloseAutoFocus(event: Event) {
+      onCloseAutoFocus?.(event)
+      const back = from.current
+      from.current = null
+      /* A menu item that opened it is gone by now, so the Trigger gets it, if there is one. */
+      if (event.defaultPrevented || !(back instanceof HTMLElement) || back === document.body || !back.isConnected) return
+      event.preventDefault()
+      back.focus()
+    },
     onEscapeKeyDown(event: KeyboardEvent) {
       onEscapeKeyDown?.(event)
       if (Array.from(popups.current).some((popup) => popup.hasAttribute("data-open"))) event.preventDefault()

@@ -335,6 +335,8 @@ function FilterTable({
           columns={columns}
           rows={rows}
           rowId={(row) => row.id}
+          aria-label="Issues"
+          rowLabel={(row) => row.title}
           pageSize={pageSize}
           selectable={canUpdate || canDelete}
           selected={selected}

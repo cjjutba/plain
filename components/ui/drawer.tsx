@@ -30,10 +30,9 @@ function DrawerContent({
   className,
   children,
   ref,
-  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
-  const { host, ...content } = usePortalHost(ref, onEscapeKeyDown)
+  const { host, ...content } = usePortalHost(ref, props)
 
   return (
     <DrawerPrimitive.Portal>

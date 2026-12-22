@@ -25,10 +25,9 @@ function AlertDialogContent({
   className,
   children,
   ref,
-  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
-  const { host, ...content } = usePortalHost(ref, onEscapeKeyDown)
+  const { host, ...content } = usePortalHost(ref, props)
 
   return (
     <AlertDialogPrimitive.Portal>

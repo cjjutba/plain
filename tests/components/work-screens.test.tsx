@@ -70,7 +70,7 @@ test("a new issue keeps the form open until it is saved, and opens with the serv
 test("undoing a delete shows a restored issue once, also when it got a new id", async () => {
   const user = userEvent.setup();
   render(<IssuesScreen defaultIssues={ISSUES} onDelete={async () => {}} onRestore={async (gone) => gone.map((i) => ({ ...i, id: `${i.id}b` }))} />);
-  await user.click(screen.getAllByRole("checkbox", { name: "Select row" })[0]);
+  await user.click(screen.getByRole("checkbox", { name: "Select First" }));
   await user.click(screen.getByRole("button", { name: "Delete" }));
   await waitFor(() => expect(screen.queryByText("First")).toBeNull());
   await user.click(await undo("1 issue deleted"));

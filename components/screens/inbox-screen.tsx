@@ -112,7 +112,7 @@ function InboxScreen({
   async function save(ids: string[], part: Partial<InboxItem>, send: (() => Answer) | undefined, fallback: string) {
     const failed = await change({ ids, apply: patchItems(ids, part), save: send, fallback })
     /* It takes the place of the toast with Undo, which has nothing left to undo. */
-    if (failed) toast.error(failed.error, { id: "inbox", action: undefined })
+    if (failed && !failed.replaced) toast.error(failed.error, { id: "inbox", action: undefined })
   }
 
   const markRead = (ids: string[], read: boolean) =>

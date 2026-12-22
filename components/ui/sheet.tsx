@@ -44,7 +44,6 @@ function SheetContent({
   showCloseButton = true,
   closeLabel = "Close",
   ref,
-  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -52,7 +51,7 @@ function SheetContent({
   /** What a screen reader hears on the close button. */
   closeLabel?: string
 }) {
-  const { host, ...content } = usePortalHost(ref, onEscapeKeyDown)
+  const { host, ...content } = usePortalHost(ref, props)
 
   return (
     <SheetPrimitive.Portal>

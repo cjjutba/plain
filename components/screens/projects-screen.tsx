@@ -303,7 +303,7 @@ function ProjectsScreen({
               </EmptyState>
             ) : view === "list" ? (
               <div className="rounded-(--card-radius) border border-line bg-surface p-2 pb-2.5 shadow-(--elev-card)">
-                <DataTable columns={columns} rows={shown} rowId={(p) => p.id} pageSize={12} />
+                <DataTable columns={columns} rows={shown} rowId={(p) => p.id} pageSize={12} aria-label="Projects" />
               </div>
             ) : (
               <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
@@ -358,13 +358,13 @@ function ProjectProgress({ project, className = "grid gap-2" }: { project: Proje
 
 function People({ names }: { names: string[] }) {
   return (
-    <AvatarGroup role="img" aria-label={names.join(", ")} className="-space-x-1 *:data-[slot=avatar]:ring-surface">
+    <AvatarGroup role="img" aria-label={names.join(", ")} className="[--avatar-ring:var(--surface)]">
       {names.slice(0, 3).map((name) => (
         <Avatar key={name} size="sm">
           <AvatarFallback>{initials(name)}</AvatarFallback>
         </Avatar>
       ))}
-      {names.length > 3 && <AvatarGroupCount className="size-6 text-[10px] ring-surface">+{names.length - 3}</AvatarGroupCount>}
+      {names.length > 3 && <AvatarGroupCount className="size-6 text-[10px]">+{names.length - 3}</AvatarGroupCount>}
     </AvatarGroup>
   )
 }
