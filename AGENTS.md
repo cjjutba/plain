@@ -34,14 +34,14 @@ repo layout and commands.
   `components/ui/`. Each is a `registry:block` item in `registry.json`.
 - `lib/blocks.ts`: every block (category, description, usage, notes, props,
   preview height). The sidebar, search, block pages, markdown and MCP server
-  read it. The live demo is in `components/docs/block-demos.tsx`, and
+  read it. The live demo is in `components/docs/block-demos/`, and
   `app/view/[name]/` shows it alone for the preview frames.
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
 - `lib/screens.ts`: every screen, the same shape as a block, with its own
   categories in `SCREEN_CATEGORIES`. The screens page, the sidebar, the search
-  and the MCP server group them by it. The live demos are in `components/docs/screen-demos.tsx` and link
+  and the MCP server group them by it. The live demos are in `components/docs/screen-demos/` and link
   to each other through `/view/<name>`.
 - `components/icons/`: the animated icons that ship, one file each, on the
   frame in `icon.tsx`. `lib/icons.ts` lists them with the words people search
@@ -71,8 +71,10 @@ repo layout and commands.
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site
   read it.
-- `components/docs/demos.tsx` and `demos-more.tsx`: one live demo per
-  component, keyed by name. New demos go in `demos-more.tsx`.
+- `components/docs/demos/`: one live demo per component, a file each, with a
+  default export. `index.tsx` lists them by name and loads each one on its own,
+  so a page never downloads the others. `block-demos/` and `screen-demos/` work
+  the same way.
 - `lib/details/`: the longer guide on each component page (when not to use
   it, examples, keyboard, accessibility, motion, small screens, notes for
   AI, related), keyed by name, split by category. The `.md` pages and the
@@ -145,12 +147,12 @@ repo layout and commands.
   `registry.json`, npm packages with a range such as `cmdk@^1`, with the Plain parts it needs under `registryDependencies`
   as `@plain/<name>`, then run `pnpm registry:build`.
 - A new component also needs an entry in `lib/catalog.ts` and a demo in
-  `components/docs/demos.tsx`. Its page, its sidebar link, its search result
+  `components/docs/demos/`. Its page, its sidebar link, its search result
   and the counts come from those two. Then give it a guide in `lib/details/`
   and two to four examples in `components/docs/examples/`.
 - A new block is a file in `components/blocks/`, an item in `registry.json`
   listing every Plain part it imports, an entry in `lib/blocks.ts` and a demo
-  in `block-demos.tsx`. A block never ships sample people, bills or messages:
+  in `block-demos/`. A block never ships sample people, bills or messages:
   data props start empty and the samples live in
   `components/docs/samples/` for the demos. Call back on every change so an
   app can save it.
@@ -163,7 +165,7 @@ repo layout and commands.
   and ids. Use it instead of copying them.
 - A new screen is a file in `components/screens/`, an item in `registry.json`
   listing every block and component it imports, an entry in `lib/screens.ts`
-  and a demo in `screen-demos.tsx`. Build it from blocks. If a block needs a
+  and a demo in `screen-demos/`. Build it from blocks. If a block needs a
   small prop for it, add the prop to the block instead of copying its markup.
   A screen inside the app shell takes `shell`, and passes it to `AppShell`.
 - Screens follow patterns real products share, never one product's page. No
