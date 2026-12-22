@@ -4,7 +4,7 @@
  * the MCP server all read from here, in this order.
  *
  * The file that ships is components/screens/<name>.tsx. Its live demo is in
- * components/docs/screen-demos.tsx, and /view/<name> shows it on its own.
+ * components/docs/screen-demos/, and /view/<name> shows it on its own.
  */
 import type { Prop } from "@/lib/catalog";
 
