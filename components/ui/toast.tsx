@@ -17,7 +17,9 @@ function watchMode(onChange: () => void) {
   return () => observer.disconnect()
 }
 
-const classNames: NonNullable<ToasterProps["toastOptions"]>["classNames"] = {
+type ClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>
+
+const classNames: ClassNames = {
   toast: "shadow-(--elev-pop)! text-[length:var(--fs-ui)]!",
   description: "text-ink-2!",
   actionButton: "rounded-full! bg-ink! px-3! font-medium! text-page!",
@@ -36,7 +38,7 @@ function Toaster({ style, toastOptions, ...props }: ToasterProps) {
     () => document.documentElement.classList.contains("dark"),
     () => false
   )
-  const given = Object.entries(toastOptions?.classNames ?? {}) as [keyof typeof classNames, string | undefined][]
+  const given = Object.entries(toastOptions?.classNames ?? {}) as [keyof ClassNames, string | undefined][]
 
   return (
     <Sonner

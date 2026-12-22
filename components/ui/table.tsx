@@ -35,8 +35,26 @@ function Table({
   )
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead data-slot="table-header" className={cn("[&_tr]:border-b [&_tr]:border-line [&_tr]:hover:bg-transparent", className)} {...props} />
+function TableHeader({
+  className,
+  sticky = false,
+  ...props
+}: React.ComponentProps<"thead"> & {
+  /** Keeps the header in view while the box around the table scrolls. Give that box a height. */
+  sticky?: boolean
+}) {
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn(
+        "[&_tr]:hover:bg-transparent",
+        /* The line under a sticky header is drawn by its cells: a collapsed border stays behind with the rows. */
+        sticky ? "sticky top-0 z-10 bg-surface [&_tr]:border-0 [&_th]:shadow-[inset_0_-1px_0_var(--line)]" : "[&_tr]:border-b [&_tr]:border-line",
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
