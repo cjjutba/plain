@@ -433,13 +433,13 @@ exports[`tools/list > schemas match the snapshot 1`] = `
         "command": {
           "type": "string",
         },
-        "components": {
+        "files": {
           "items": {
             "type": "string",
           },
           "type": "array",
         },
-        "files": {
+        "items": {
           "items": {
             "type": "string",
           },
@@ -456,7 +456,7 @@ exports[`tools/list > schemas match the snapshot 1`] = `
         "command",
         "files",
         "packages",
-        "components",
+        "items",
       ],
       "type": "object",
     },

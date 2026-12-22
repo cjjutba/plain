@@ -312,7 +312,7 @@ export function createServer() {
         command: z.string(),
         files: z.array(z.string()).describe("Files the command writes."),
         packages: z.array(z.string()).describe("npm packages it installs."),
-        components: z.array(z.string()).describe("Every Plain component, block, screen and icon that lands, the ones brought as parts included."),
+        items: z.array(z.string()).describe("Every Plain component, block, screen and icon that lands, the ones brought as parts included."),
       }),
     },
     async ({ names, package_manager }) => {
@@ -350,7 +350,7 @@ export function createServer() {
         'The CLI needs the "@plain" registry in components.json. If it is missing, call get_setup_guide. The CLI asks before it overwrites a file that is already there.',
       ].join("\n\n");
 
-      return { ...text(body), structuredContent: { command, files, packages, components: [...all] } };
+      return { ...text(body), structuredContent: { command, files, packages, items: [...all] } };
     },
   );
 
