@@ -40,10 +40,12 @@ export function BlockFrame({
   }, []);
 
   const wide = width ?? (room < 640 ? 390 : 1280);
+  /* Until the box is measured, CSS holds the same shape, so nothing below it jumps. */
+  const guess = { "--wide": width ?? 1280, "--narrow": width ?? 390, "--tall": height, maxHeight: height } as React.CSSProperties;
   const scale = room ? Math.min(1, room / wide) : 1;
 
   return (
-    <div ref={box} inert={still} className={cn("overflow-hidden bg-page", className)} style={{ height: still ? undefined : height * scale }}>
+    <div ref={box} inert={still} className={cn("overflow-hidden bg-page", !still && !room && "aspect-[var(--wide)/var(--tall)] max-sm:aspect-[var(--narrow)/var(--tall)]", className)} style={still ? undefined : room ? { height: height * scale } : guess}>
       {room > 0 && (
         <iframe
           src={src}

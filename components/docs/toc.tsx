@@ -60,8 +60,15 @@ export function Toc({ items, markdown }: { items: TocItem[]; markdown?: string }
       const atEnd = range > 240 && window.scrollY >= range - 4;
       setActive(atEnd ? items.at(-1)?.id : current);
     };
+    /* Once at the start too: a link to a section opens the page there without a scroll to hear about. */
+    const first = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("hashchange", onScroll);
+    return () => {
+      cancelAnimationFrame(first);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onScroll);
+    };
   }, [items]);
 
   if (items.length < 2) return null;

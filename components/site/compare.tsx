@@ -4,6 +4,8 @@ import { XIcon } from "@/components/icons/x";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
+import { FOUR_RULES } from "@/lib/site";
+
 import { Heading, Section } from "./frame";
 
 /*
@@ -59,13 +61,6 @@ function PlainVersion() {
   );
 }
 
-const RULES = [
-  ["No gradients, no glow.", "Surfaces are white, grey or black. Depth comes from a 1px border and a soft shadow."],
-  ["Colour means state.", "Green is done, amber is in progress, red is destructive. Label dots are the only decoration."],
-  ["One main action.", "A view has one ink button. Every other button is grey or outlined."],
-  ["Mono only for data.", "IDs, dates, times, file names and keys. Everything else is Instrument Sans."],
-];
-
 export function Compare() {
   return (
     <Section id="why">
@@ -91,7 +86,7 @@ export function Compare() {
         </figure>
       </div>
       <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        {RULES.map(([title, text], n) => (
+        {FOUR_RULES.map(([title, text], n) => (
           <li key={title}>
             <span className="font-mono text-[12px] text-ink-2">0{n + 1}</span>
             <h3 className="mt-2 text-[15px] font-medium">{title}</h3>
