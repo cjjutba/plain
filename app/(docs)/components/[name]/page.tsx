@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 
 import Link from "next/link";
 
+import { Demo } from "@/components/docs/demos";
 import { ExampleCard } from "@/components/docs/example-card";
 import { EXAMPLES } from "@/components/docs/examples";
 import { A, DocShell, List, Table, type DocSection } from "@/components/docs/page";
@@ -342,6 +343,7 @@ async function Content({ params }: Props) {
       top={
         <Stage
           name={name}
+          preview={<Demo name={name} />}
           code={<Snippet code={item.usage} />}
           agent={{
             title: item.title,
