@@ -39,6 +39,7 @@ function Composer({
   busy = false,
   disabled = false,
   allowEmpty = false,
+  onMouseDown,
   children,
   ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit" | "defaultValue"> & {
@@ -51,6 +52,7 @@ function Composer({
   onStop?: () => void
   /** A reply is on its way. Sending waits, and the send button turns into stop. */
   busy?: boolean
+  /** Turns off the text and sending. Your own buttons in the bar stay on, so disable them yourself. */
   disabled?: boolean
   /** Lets a message go without text, for example when a file is attached. */
   allowEmpty?: boolean
@@ -73,24 +75,39 @@ function Composer({
           "flex w-full min-w-0 cursor-text flex-col rounded-(--composer-radius) border border-line-strong bg-surface p-2.5 text-[length:var(--fs-ui)] text-ink shadow-(--elev-card) transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:opacity-60 has-[textarea:focus-visible]:focus-outline-inset",
           className
         )}
+        {...props}
         onSubmit={(event) => {
           event.preventDefault()
           if (!ready) return
           onSend?.(text.trim())
           setValue("")
+          /* The send button is about to be disabled, which would drop the focus. */
+          const form = event.currentTarget
+          const submitter = (event.nativeEvent as SubmitEvent).submitter
+          if (submitter || form.contains(document.activeElement)) focusText(form)
         }}
         /* The whole box is the field, so a press on its empty space focuses the text. */
         onMouseDown={(event) => {
-          if ((event.target as HTMLElement).closest("button, a, input, textarea, [role]")) return
+          onMouseDown?.(event)
+          if (event.defaultPrevented) return
+          const form = event.currentTarget
+          const pressed = event.target as HTMLElement
+          /* A menu opened from the bar is drawn elsewhere on the page, but its presses arrive here too. */
+          if (!form.contains(pressed)) return
+          const part = pressed.closest("button, a, input, textarea, select, label, summary, [contenteditable], [role]")
+          if (part && part !== form && form.contains(part)) return
           event.preventDefault()
-          event.currentTarget.querySelector("textarea")?.focus()
+          focusText(form)
         }}
-        {...props}
       >
         {children}
       </form>
     </ComposerContext.Provider>
   )
+}
+
+function focusText(form: HTMLElement | null) {
+  form?.querySelector<HTMLElement>("[data-slot=composer-input]")?.focus()
 }
 
 /** The text. It grows with what is typed up to 200px, then scrolls. */
@@ -109,8 +126,9 @@ function ComposerInput({ className, onKeyDown, onChange, ...props }: Omit<React.
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
-        /* isComposing: Enter is choosing a word in a Japanese or Chinese keyboard. */
-        if (event.defaultPrevented || event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
+        if (event.defaultPrevented || event.key !== "Enter" || event.shiftKey) return
+        /* Enter is choosing a word in a Japanese, Chinese or Korean keyboard. Safari ends the word first and only says 229. */
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return
         if (window.matchMedia("(pointer: coarse)").matches) return
         event.preventDefault()
         event.currentTarget.form?.requestSubmit()
@@ -134,6 +152,7 @@ function ComposerSend({
   className,
   label = "Send",
   stopLabel = "Stop",
+  onClick,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "children"> & {
   label?: string
@@ -149,16 +168,15 @@ function ComposerSend({
       size="icon-md"
       aria-label={stop ? stopLabel : label}
       disabled={!stop && !ready}
-      onClick={
-        stop
-          ? (event) => {
-              /* The button turns back into submit right after this, so stop this click here. */
-              event.preventDefault()
-              onStop()
-            }
-          : undefined
-      }
-      className={cn("ml-auto", className)}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!stop || event.defaultPrevented) return
+        /* The button turns back into submit right after this, so stop this click here. */
+        event.preventDefault()
+        onStop()
+        focusText(event.currentTarget.form)
+      }}
+      className={cn("ms-auto", className)}
       {...props}
     >
       {/* Both icons share one cell and trade places. */}
