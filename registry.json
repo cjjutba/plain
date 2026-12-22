@@ -1367,6 +1367,19 @@
       ]
     },
     {
+      "name": "event-time",
+      "type": "registry:lib",
+      "title": "Event time",
+      "description": "Days, times and time zones for the event calendar: reading a time, moving an event, and placing events side by side.",
+      "files": [
+        {
+          "path": "lib/event-time.ts",
+          "type": "registry:lib",
+          "target": "@lib/event-time.ts"
+        }
+      ]
+    },
+    {
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
@@ -1437,6 +1450,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/select",
         "@plain/sheet",
@@ -1886,6 +1901,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
         "@plain/badge",
         "@plain/button",
         "@plain/data-table",
@@ -1941,6 +1959,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/field",
@@ -1964,6 +1984,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/avatar",
         "@plain/badge",
         "@plain/button",
@@ -1993,6 +2016,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/event-time",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/empty-state",
@@ -2001,7 +2027,8 @@
         "@plain/toggle-group",
         "@plain/icon-chevron-left",
         "@plain/icon-chevron-right",
-        "@plain/icon-filter"
+        "@plain/icon-filter",
+        "@plain/icon-plus"
       ],
       "files": [
         {
