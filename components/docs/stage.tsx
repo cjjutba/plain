@@ -33,7 +33,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { BlockFrame } from "./block-frame";
-import { Demo } from "./demos";
 import { McpSetup } from "./mcp-setup";
 
 /** What the toolbar copies and opens. Built on the server in the component page. */
@@ -93,7 +92,8 @@ async function copy(text: string | Promise<string>, done: string) {
  * or an editor with a prompt, connect the MCP server, or copy the code, the
  * install command, the prompt or the whole page as markdown.
  *
- * A block or a screen passes `frame`. Its preview is then a window of its own, at the
+ * The page renders the preview and passes it in, so this file holds no demo. A
+ * block or a screen passes `frame` instead. Its preview is then a window of its own, at the
  * width of a desktop, a tablet or a phone.
  *
  * The mode switch changes the whole site, because menus and dialogs open
@@ -101,11 +101,14 @@ async function copy(text: string | Promise<string>, done: string) {
  */
 export function Stage({
   name,
+  preview,
   code,
   agent,
   frame,
 }: {
   name: string;
+  /** The live component. Leave it out with `frame`. */
+  preview?: React.ReactNode;
   code: React.ReactNode;
   agent: StageAgent;
   /** Set for a block or a screen: which of the two it is, and the height of its window in pixels. */
@@ -264,7 +267,7 @@ export function Stage({
         </TabsContent>
       ) : (
         <TabsContent value="preview" className="grid min-h-[380px] place-items-center bg-page p-6 sm:p-10">
-          <Demo name={name} />
+          {preview}
         </TabsContent>
       )}
       <TabsContent

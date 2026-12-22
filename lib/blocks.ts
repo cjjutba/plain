@@ -4,7 +4,7 @@
  * and the MCP server all read from here.
  *
  * The file that ships is components/blocks/<name>.tsx. Its live demo is in
- * components/docs/block-demos.tsx, and /view/<name> shows it on its own.
+ * components/docs/block-demos/, and /view/<name> shows it on its own.
  */
 import type { Prop } from "@/lib/catalog";
 
