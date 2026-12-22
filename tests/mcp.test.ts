@@ -17,9 +17,10 @@ import { GET, OPTIONS, POST } from "@/app/mcp/route";
 import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
-import { PROMPT, RESOURCES, TOOLS } from "@/lib/mcp-tools";
+import { MCP_CLIENTS } from "@/lib/mcp-clients";
+import { JSON_TOOLS, PROMPT, RESOURCES, TOOLS } from "@/lib/mcp-tools";
 import { SCREENS } from "@/lib/screens";
-import { KIT_VERSION, SITE_URL } from "@/lib/site";
+import { KIT_VERSION, MCP_URL, SITE_URL } from "@/lib/site";
 
 const PROTOCOL = "2025-06-18";
 const URL_ = "http://localhost/mcp";
@@ -163,6 +164,11 @@ describe("tools/list", () => {
       const required = args.filter(([, , text]) => !text.startsWith("Optional.")).map(([name]) => name);
       expect([...(schema.required ?? [])].sort(), doc.name).toEqual(required.sort());
     }
+  });
+
+  test("the tools the docs page says return JSON are the ones with an output schema", async () => {
+    const { tools } = await result<{ tools: Tool[] }>("tools/list");
+    expect(tools.filter((t) => t.outputSchema).map((t) => t.name)).toEqual([...JSON_TOOLS]);
   });
 
   test("schemas match the snapshot", async () => {
@@ -337,5 +343,68 @@ describe("resources and prompt", () => {
     const prompt = await result<{ messages: { role: string; content: Content }[] }>("prompts/get", { name: PROMPT.name, arguments: { task: "a settings page" } });
     expect(prompt.messages[0].role).toBe("user");
     expect(prompt.messages[0].content.text).toContain("Build this with the Plain UI kit: a settings page");
+  });
+});
+
+/* lib/mcp-clients.ts: the setup the docs page and the component dialog print for each client. */
+describe("client setup", () => {
+  const urlsIn = (text: string) => text.match(/https?:\/\/[^\s'"\\]+/g) ?? [];
+
+  test("every client is well formed", () => {
+    expect(new Set(MCP_CLIENTS.map((c) => c.id)).size).toBe(MCP_CLIENTS.length);
+    expect(new Set(MCP_CLIENTS.map((c) => c.label)).size).toBe(MCP_CLIENTS.length);
+    for (const c of MCP_CLIENTS) {
+      expect(c.id, c.label).toMatch(/^[a-z][a-z-]*$/);
+      expect(c.label.trim().length, c.id).toBeGreaterThan(0);
+      expect(c.text, c.id).toMatch(/^[A-Z].*\.$/);
+      expect(c.text, `${c.id} uses no em or en dash`).not.toMatch(/[\u2013\u2014]/);
+      expect(c.blocks.length, c.id).toBeGreaterThan(0);
+      expect(new Set(c.blocks.map((b) => b.name)).size, c.id).toBe(c.blocks.length);
+      expect(new URL(c.docs).protocol, c.id).toBe("https:");
+    }
+  });
+
+  test("every snippet points at the site's MCP URL and no other", () => {
+    for (const c of MCP_CLIENTS) {
+      for (const b of c.blocks) {
+        expect(b.code, `${c.id} ${b.name}`).toContain(MCP_URL);
+        for (const url of urlsIn(b.code)) expect(url, `${c.id} ${b.name}`).toBe(MCP_URL);
+      }
+    }
+  });
+
+  test("every JSON snippet parses and names the server plain", () => {
+    for (const c of MCP_CLIENTS) {
+      for (const b of c.blocks.filter((b) => b.name.endsWith(".json"))) {
+        const config = JSON.parse(b.code) as { mcpServers?: Json; servers?: Json };
+        expect(Object.keys(config.mcpServers ?? config.servers ?? {}), `${c.id} ${b.name}`).toEqual(["plain"]);
+      }
+      for (const b of c.blocks.filter((b) => b.name === "terminal")) expect(b.code, c.id).toMatch(/\bplain\b/);
+    }
+  });
+
+  test("the VS Code command and the Codex config are valid", () => {
+    const vscode = MCP_CLIENTS.find((c) => c.id === "vscode")!.blocks.find((b) => b.name === "terminal")!.code;
+    expect(JSON.parse(vscode.match(/^code --add-mcp '(.*)'$/)![1])).toEqual({ name: "plain", type: "http", url: MCP_URL });
+
+    const codex = MCP_CLIENTS.find((c) => c.id === "codex")!.blocks.find((b) => b.name.endsWith(".toml"))!.code;
+    expect(codex).toBe(`[mcp_servers.plain]\nurl = "${MCP_URL}"`);
+  });
+
+  test("the one-click links add the site's MCP URL", () => {
+    const linked = MCP_CLIENTS.filter((c) => c.link);
+    expect(linked.map((c) => c.id).sort()).toEqual(["chatgpt", "claude", "grok-build"]);
+
+    const grok = new URL(MCP_CLIENTS.find((c) => c.id === "grok-build")!.link!.href);
+    expect(`${grok.protocol}//${grok.host}${grok.pathname}`).toBe("cursor://anysphere.cursor-deeplink/mcp/install");
+    expect(grok.searchParams.get("name")).toBe("plain");
+    expect(JSON.parse(atob(grok.searchParams.get("config")!))).toEqual({ url: MCP_URL });
+
+    const claude = new URL(MCP_CLIENTS.find((c) => c.id === "claude")!.link!.href);
+    expect(claude.origin + claude.pathname).toBe("https://claude.ai/customize/connectors");
+    expect(claude.searchParams.get("modal")).toBe("add-custom-connector");
+    expect(claude.searchParams.get("connectorUrl")).toBe(MCP_URL);
+
+    expect(MCP_CLIENTS.find((c) => c.id === "chatgpt")!.link!.href).toBe("https://chatgpt.com/plugins");
   });
 });

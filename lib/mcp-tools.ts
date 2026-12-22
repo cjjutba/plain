@@ -15,12 +15,15 @@ export type ToolDoc = {
   title: string;
   description: string;
   args: ToolArg[];
+  /** Also returns the data as JSON (structuredContent), with an output schema. */
+  json?: true;
 };
 
 export const TOOLS = [
   {
     name: "list_components",
     title: "List components",
+    json: true,
     description:
       "List every Plain component with its registry name, category and a one-line description. Call this first when you need to know what the kit has. Pass a category to narrow the list.",
     args: [["category", '"actions" | "forms" | "overlays" | "navigation" | "display"', "Optional. Only this category."]],
@@ -28,6 +31,7 @@ export const TOOLS = [
   {
     name: "search_components",
     title: "Search components",
+    json: true,
     description:
       "Find Plain components by what they do. Matches names, descriptions and usage notes, and knows common other names such as modal, dropdown, snackbar and typeahead. Use it when the user describes a need rather than naming a component.",
     args: [
@@ -48,6 +52,7 @@ export const TOOLS = [
   {
     name: "list_blocks",
     title: "List blocks",
+    json: true,
     description:
       "List every Plain block with its registry name and a one-line description. A block is a finished part of an app built from Plain components, such as an app shell, a sign in form, a kanban board, an event calendar, a billing page or a chat composer. Call this before you build a layout, a sign in, settings or list view, a board, a calendar, onboarding or a chat box by hand.",
     args: [],
@@ -65,6 +70,7 @@ export const TOOLS = [
   {
     name: "list_screens",
     title: "List screens",
+    json: true,
     description:
       "List every Plain screen with its registry name, category and a one-line description. A screen is a whole page built from Plain blocks, such as an overview, an inbox, an issue list, one issue, a board, a calendar, projects, settings, a plans page, a chat with an agent, sign in, sign up, a forgotten password, onboarding or a not found page. Call this first when the user asks for a page or an app, before list_blocks.",
     args: [],
@@ -82,6 +88,7 @@ export const TOOLS = [
   {
     name: "search_icons",
     title: "Search icons",
+    json: true,
     description:
       "Find Plain icons by name or by what they mean, such as bin, gear or close. It knows the names other icon sets use. Leave the query out to list every icon, or pass a category to narrow the list. Call this before you add an icon, and do not install another icon package.",
     args: [
@@ -102,6 +109,7 @@ export const TOOLS = [
   {
     name: "get_install_command",
     title: "Get the install command",
+    json: true,
     description:
       "Get the shadcn CLI command that adds one or more Plain components, blocks, screens or icons to a project, with the files it writes and the packages it installs. Take the names from list_components, search_components, list_blocks, list_screens or search_icons. An icon is icon-<name>, and icons is the whole set.",
     args: [
@@ -135,6 +143,9 @@ export const TOOLS = [
 export type ToolName = (typeof TOOLS)[number]["name"];
 
 export const TOOL_COUNT = TOOLS.length;
+
+/** The tools that also return their data as JSON. */
+export const JSON_TOOLS: readonly ToolName[] = TOOLS.filter((t) => "json" in t && t.json).map((t) => t.name);
 
 /** One prompt, for clients that list prompts as slash commands. */
 export const PROMPT = {
