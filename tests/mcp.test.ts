@@ -355,7 +355,7 @@ describe("get_install_command", () => {
     expect(r.structuredContent!.command).toBe("pnpm dlx shadcn@latest add @plain/dialog");
     expect(r.structuredContent!.files).toEqual(expect.arrayContaining(["components/ui/dialog.tsx", "components/ui/button.tsx", "styles/plain.css"]));
     expect(r.structuredContent!.packages).toContain("radix-ui");
-    expect(r.structuredContent!.components).toEqual(expect.arrayContaining(["dialog", "button"]));
+    expect(r.structuredContent!.items).toEqual(expect.arrayContaining(["dialog", "button"]));
   });
 
   test("takes an icon by its bare name and another package manager", async () => {
@@ -364,7 +364,7 @@ describe("get_install_command", () => {
       command: "npx shadcn@latest add @plain/icon-bell",
       files: ["components/icons/bell.tsx", "components/icons/icon.tsx"],
       packages: [],
-      components: ["icon-bell", "icon"],
+      items: ["icon-bell", "icon"],
     });
   });
 
