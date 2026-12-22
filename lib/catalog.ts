@@ -140,7 +140,10 @@ export function Align() {
       "Use it for formatting and view options that apply at once.",
       "To switch between views that each have content, use Tabs with the segmented look.",
     ],
-    props: [["type", '"single" | "multiple"', "", "One value, or each segment on its own."]],
+    props: [
+      ["type", '"single" | "multiple"', "", "One value, or each segment on its own."],
+      ["orientation", '"horizontal" | "vertical"', "", "vertical stacks the segments, and Up and Down move between them."],
+    ],
     primitive: radix("Toggle Group", "toggle-group"),
   },
   {
@@ -259,7 +262,7 @@ export function Description() {
     </div>
   )
 }`,
-    notes: ["It grows as you type, so it needs no resize handle.", "Set a min-h class for the empty height."],
+    notes: ["It grows as you type. A browser that cannot do that shows a resize handle.", "Set a min-h class for the empty height."],
   },
   {
     name: "label",
@@ -302,6 +305,7 @@ export function Status() {
   )
 }`,
     notes: ["Use it for five or more options, or when space is tight.", "For two to four options a Toggle group or segmented Tabs shows them all at once."],
+    props: [["size", '"sm" | "default"', '"default"', "On SelectTrigger. sm fits dense tables and toolbars."]],
     primitive: radix("Select", "select"),
   },
   {
@@ -356,8 +360,8 @@ export function WorkspaceUrl({ error }: { error?: string }) {
   return (
     <Field invalid={Boolean(error)}>
       <FieldLabel htmlFor="url">URL</FieldLabel>
-      <Input id="url" aria-invalid={Boolean(error)} aria-describedby="url-error" />
-      <FieldDescription>Letters, numbers and dashes.</FieldDescription>
+      <Input id="url" aria-invalid={Boolean(error)} aria-describedby={error ? "url-hint url-error" : "url-hint"} />
+      <FieldDescription id="url-hint">Letters, numbers and dashes.</FieldDescription>
       <FieldError id="url-error">{error}</FieldError>
     </Field>
   )
@@ -370,7 +374,7 @@ export function WorkspaceUrl({ error }: { error?: string }) {
     props: [
       ["orientation", '"vertical" | "horizontal"', '"vertical"', "horizontal puts the control on the right, for a switch or a checkbox."],
       ["invalid", "boolean", "false", "Turns the label red."],
-      ["disabled", "boolean", "false", "Fades the label and the hint."],
+      ["disabled", "boolean", "false", "Fades the label. Disable the control itself too."],
     ],
     isNew: true,
   },
@@ -411,16 +415,31 @@ export function Plan() {
     usage: `import { Slider } from "@/components/ui/slider"
 
 export function Volume() {
-  return <Slider defaultValue={[60]} max={100} step={1} aria-label="Volume" />
+  return <Slider defaultValue={[60]} aria-label="Volume" getValueText={(value) => value + " percent"} />
 }
 
 export function PriceRange() {
-  return <Slider defaultValue={[20, 80]} step={5} aria-label="Price range" />
+  return (
+    <Slider
+      defaultValue={[20, 80]}
+      step={5}
+      aria-label="Price range"
+      thumbLabels={["Lowest price", "Highest price"]}
+      getValueText={(value) => "$" + value}
+    />
+  )
 }`,
     notes: [
       "Use it when the rough position matters more than the exact number: volume, opacity, a price range.",
       "When people need an exact value, use NumberField, or put one beside the slider.",
       "The value is always an array, even with one thumb.",
+      "Name it with aria-label or aria-labelledby. A Label with htmlFor does not reach the thumb.",
+    ],
+    props: [
+      ["value", "number[]", "", "One number per thumb, when you control it."],
+      ["defaultValue", "number[]", "[min]", "The numbers to start with."],
+      ["thumbLabels", "string[]", "", "A name for each thumb of a range. Without it they are Minimum and Maximum."],
+      ["getValueText", "(value: number, index: number) => string", "", "What a screen reader says for a value, like \"$500\"."],
     ],
     primitive: radix("Slider", "slider"),
     isNew: true,
@@ -464,11 +483,13 @@ export function Seats() {
     title: "Input OTP",
     category: "forms",
     description: "One box per digit for a code sent by email or text. It is a single input, so paste and autofill work.",
-    usage: `import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp"
+    usage: `import { REGEXP_ONLY_DIGITS } from "input-otp"
+
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp"
 
 export function VerifyCode({ onComplete }: { onComplete: (code: string) => void }) {
   return (
-    <InputOTP maxLength={6} onComplete={onComplete} aria-label="Verification code">
+    <InputOTP maxLength={6} pattern={REGEXP_ONLY_DIGITS} onComplete={onComplete} aria-label="Verification code">
       <InputOTPGroup>
         <InputOTPSlot index={0} />
         <InputOTPSlot index={1} />
@@ -486,6 +507,8 @@ export function VerifyCode({ onComplete }: { onComplete: (code: string) => void 
     notes: [
       "Submit in onComplete, so nobody has to press a button after the last digit.",
       "Render one InputOTPSlot for each character up to maxLength.",
+      "Without a pattern it takes letters too.",
+      "aria-invalid on InputOTP turns every box red.",
       "The phone keyboard offers the code from the text message on its own.",
     ],
     primitive: { label: "input-otp", href: "https://input-otp.rodz.dev" },
@@ -546,8 +569,10 @@ export function IssueSearch() {
     ],
     props: [
       ["value", "string", "", "The text, when you control it."],
-      ["onValueChange", "(value: string) => void", "", "Called on every change, and on clear."],
-      ["shortcut", "string", "", "A key to show on the right while the field is empty."],
+      ["defaultValue", "string", '""', "The text to start with."],
+      ["onValueChange", "(value: string) => void", "", "Called on every change, and on clear. onChange works too."],
+      ["shortcut", "string", "", "A key to show at the end while the field is empty."],
+      ["clearLabel", "string", '"Clear search"', "Names the clear button for screen readers."],
     ],
     isNew: true,
   },
@@ -653,13 +678,19 @@ export function Labels() {
     notes: [
       "Use it for a short free list: labels, email addresses, keywords.",
       "Pasting text with commas adds every part at once. A value that is already there is skipped.",
-      "To pick several from a fixed list, use checkboxes or a Combobox with multiple.",
+      "With a name it posts one value per tag, as a group of checkboxes does. Read them with formData.getAll(name).",
+      "To pick several from a fixed list, use checkboxes.",
     ],
     props: [
       ["value", "string[]", "", "The tags, when you control them."],
       ["defaultValue", "string[]", "[]", "The tags to start with."],
       ["onValueChange", "(value: string[]) => void", "", "Called when a tag is added or removed."],
       ["max", "number", "", "The most tags the field takes."],
+      ["name", "string", "", "Posts each tag with the form, under this name."],
+      ["required", "boolean", "false", "The form needs at least one tag."],
+      ["disabled", "boolean", "false", "Dims the field. Tags cannot be added or removed."],
+      ["readOnly", "boolean", "false", "Shows the tags with no remove buttons."],
+      ["removeLabel", "(tag: string) => string", '"Remove " + tag', "Names each remove button for screen readers."],
     ],
     isNew: true,
   },
@@ -790,17 +821,26 @@ export function Attachments({ onFiles }: { onFiles: (files: File[]) => void }) {
   )
 }`,
     notes: [
-      "It collects the files and hands them to you. Sending them to your server is your code.",
-      "Files over maxSize are left out and named in a message under the drop area.",
+      "It collects the files and hands them to you. With a name, they also post with the form around it.",
+      "A file of the wrong type, over maxSize or one too many is left out and named in a message with the reason.",
+      "To empty it after an upload, control it with value and set an empty array.",
       "Say what you accept in hint, so nobody finds out by trying.",
     ],
     props: [
       ["title", "ReactNode", '"Drop files here or click to browse"', "The line inside the drop area."],
       ["hint", "ReactNode", "", "A second line: the types and size you accept."],
       ["multiple", "boolean", "false", "Take more than one file."],
-      ["accept", "string", "", "File types, as on a file input."],
+      ["accept", "string", "", "File types, as on a file input. Checked on a drop too."],
       ["maxSize", "number", "", "The largest file allowed, in bytes."],
+      ["value", "File[]", "", "The files, when you control them."],
+      ["defaultValue", "File[]", "[]", "The files to start with."],
       ["onValueChange", "(files: File[]) => void", "", "Called when a file is added or removed."],
+      ["name", "string", "", "Posts the listed files with the form, under this name."],
+      ["required", "boolean", "false", "The form needs at least one file on the list."],
+      ["disabled", "boolean", "false", "Dims the area. Nothing can be added or removed."],
+      ["rejectedMessage", "(file: File, reason: \"type\" | \"size\" | \"count\") => string", "", "The line that says why a file was left out."],
+      ["removeLabel", "(file: File) => string", '"Remove " + file.name', "Names each remove button for screen readers."],
+      ["formatSize", "(bytes: number) => string", "", "Writes a size, for another language or unit."],
     ],
     isNew: true,
   },
@@ -832,7 +872,7 @@ export function Invite({ action }: { action: (data: FormData) => void }) {
 }`,
     notes: [
       "The rules are the HTML ones: required, type, pattern, minLength, min and max. Each FormMessage names the rule it answers.",
-      "On submit, focus goes to the first field that failed.",
+      "On submit, focus goes to the first field that failed, and it gets aria-invalid and the red border.",
       "For errors that come back from the server, pass serverInvalid to the field and forceMatch to the message.",
       "It needs no form library. If you already use one, keep it and lay the fields out with Field.",
     ],
@@ -949,7 +989,7 @@ export function Rename() {
       <PopoverTrigger asChild>
         <Button variant="outline">Rename</Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="grid gap-3">
+      <PopoverContent align="start" aria-label="Rename view" className="grid gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="view">View name</Label>
           <Input id="view" defaultValue="Active issues" />
@@ -959,7 +999,7 @@ export function Rename() {
     </Popover>
   )
 }`,
-    notes: ["Use it when the content has fields or more than a list of actions.", "For a list of actions, use Dropdown menu. For a hint, use Tooltip."],
+    notes: ["Use it when the content has fields or more than a list of actions.", "For a list of actions, use Dropdown menu. For a hint, use Tooltip.", "Give PopoverContent an aria-label. It is a dialog, and it has no title of its own."],
     primitive: radix("Popover", "popover"),
   },
   {
@@ -1114,6 +1154,8 @@ toast.success("Invoice sent", {
     notes: [
       "Use it to confirm something that already happened: saved, sent, copied.",
       "Don't put an error the person must fix in a toast. Show it beside the field or in an Alert.",
+      "Toaster follows the dark class on the page. Pass theme to set it yourself.",
+      "Class names in toastOptions.classNames are added to Plain's own, part by part.",
     ],
     primitive: { label: "Sonner", href: "https://sonner.emilkowal.ski" },
   },
@@ -1188,7 +1230,7 @@ export function Author() {
   )
 }`,
     notes: [
-      "The card is extra. Touch and keyboard users never see it, so everything in it must also be on the page the link goes to.",
+      "The card is extra. It opens on hover and on keyboard focus, but touch and screen reader users never get it, so everything in it must also be on the page the link goes to.",
       "The trigger should be a link. For a button that opens a panel, use Popover.",
       "For one short line of text, use Tooltip.",
     ],
@@ -1310,7 +1352,10 @@ export function IssueViews() {
       "segmented picks small settings and ranges, such as 7 days or 30 days.",
       "line splits a page into sections.",
     ],
-    props: [["variant", '"pill" | "segmented" | "line"', '"pill"', "On TabsList."]],
+    props: [
+      ["variant", '"pill" | "segmented" | "line"', '"pill"', "On TabsList."],
+      ["orientation", '"horizontal" | "vertical"', '"horizontal"', "On Tabs. vertical puts the list beside the panel."],
+    ],
     primitive: radix("Tabs", "tabs"),
   },
   {
@@ -1447,12 +1492,14 @@ export function Pages() {
 }`,
     notes: [
       "The links are real anchors, so a page can be opened in a new tab and shared.",
-      "With a router, pass asChild and put its Link inside.",
+      "With a router, pass asChild and put its Link inside. It works on Previous and Next too, and they keep their arrow.",
+      "On the first and the last page, pass disabled to Previous or Next. The link loses its address, so neither a click nor Enter follows it.",
       "For a feed people read from the top, a Load more button is simpler.",
     ],
     props: [
       ["isActive", "boolean", "false", "On PaginationLink. Marks the current page."],
-      ["asChild", "boolean", "false", "On PaginationLink. Render the child instead, a router Link."],
+      ["asChild", "boolean", "false", "On PaginationLink, Previous and Next. Render the child instead, a router Link."],
+      ["disabled", "boolean", "false", "On PaginationLink, Previous and Next. There is no page to go to."],
     ],
     isNew: true,
   },
@@ -1534,6 +1581,10 @@ export function EditorMenu() {
       "Use it in a tool with many commands, like an editor. Once one menu is open, moving along the bar opens the next.",
       "Most web apps do not need one. A few buttons and one DropdownMenu are easier to learn.",
     ],
+    props: [
+      ["variant", '"default" | "danger"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
+      ["inset", "boolean", "false", "On MenubarItem. Lines the text up with items that have an icon."],
+    ],
     primitive: radix("Menubar", "menubar"),
     isNew: true,
   },
@@ -1561,7 +1612,8 @@ export function Setup({ step }: { step: number }) {
     ],
     props: [
       ["value", "number", "", "The current step, counted from 0."],
-      ["orientation", '"horizontal" | "vertical"', '"horizontal"', "vertical stacks the steps with the line on the left."],
+      ["orientation", '"horizontal" | "vertical"', '"horizontal"', "vertical stacks the steps with the line beside them."],
+      ["doneLabel", "string", '"done"', "What a screen reader hears after the title of a finished step."],
       ["title", "ReactNode", "", "On StepperItem. The name of the step."],
       ["description", "ReactNode", "", "On StepperItem. A line under the name."],
     ],
@@ -1798,7 +1850,16 @@ export function Members({ names }: { names: string[] }) {
     </ScrollArea>
   )
 }`,
-    notes: ["Use it for lists inside cards, menus and panels.", "Let the page itself scroll natively."],
+    notes: [
+      "Use it for lists inside cards, menus and panels.",
+      "Give it a height, or a max height to let it grow with its content first.",
+      "Let the page itself scroll natively.",
+    ],
+    props: [
+      ["viewportRef", "Ref<HTMLDivElement>", "", "The element that scrolls, to read or set its position."],
+      ["viewportClassName", "string", "", "Classes for the element that scrolls."],
+      ["type", '"hover" | "scroll" | "auto" | "always"', '"hover"', "When the scrollbar shows."],
+    ],
     primitive: radix("Scroll Area", "scroll-area"),
   },
   {
@@ -1815,7 +1876,7 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
         <TableRow>
           <TableHead>Invoice</TableHead>
           <TableHead>Customer</TableHead>
-          <TableHead className="text-right">Amount</TableHead>
+          <TableHead className="text-end">Amount</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -1823,7 +1884,7 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
           <TableRow key={row.id}>
             <TableCell className="font-mono text-[12.5px] text-ink-2">{row.id}</TableCell>
             <TableCell>{row.customer}</TableCell>
-            <TableCell className="text-right tabular-nums">{row.amount}</TableCell>
+            <TableCell className="text-end tabular-nums">{row.amount}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -1833,8 +1894,14 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
     notes: [
       "Use it when rows come from the server already sorted and paged.",
       "For sorting, filtering and selection in the browser, use DataTable, which is built on this.",
-      "Right-align numbers and give them tabular-nums so the digits line up.",
+      "Align numbers to the end and give them tabular-nums so the digits line up.",
       "A wide table scrolls sideways inside its own box, so the page never does.",
+      "For a header that stays in view, give that box a height with containerProps and pass sticky to TableHeader.",
+    ],
+    props: [
+      ["containerProps", 'ComponentProps<"div">', "", "On Table. Props for the box that scrolls: a max height, a tabIndex, a name."],
+      ["containerRef", "Ref<HTMLDivElement>", "", "On Table. The box that scrolls."],
+      ["sticky", "boolean", "false", "On TableHeader. Keeps the header in view while the box scrolls."],
     ],
     isNew: true,
   },
@@ -1894,7 +1961,7 @@ import { Spinner } from "@/components/ui/spinner"
 export function Save({ saving }: { saving: boolean }) {
   return (
     <Button disabled={saving}>
-      {saving && <Spinner />}
+      {saving && <Spinner aria-hidden />}
       {saving ? "Saving" : "Save"}
     </Button>
   )
@@ -1903,6 +1970,7 @@ export function Save({ saving }: { saving: boolean }) {
       "Use it for a short wait with no known length, inside the thing that is waiting.",
       "While a page or a list loads, show a Skeleton in the shape of what is coming.",
       "When you know how far along it is, use Progress.",
+      "Beside text that already says it, pass aria-hidden, so it is not said twice.",
       "It is 16px. Change the size with a size class, like size-6.",
     ],
     props: [["label", "string", '"Loading"', "What screen readers announce."]],
@@ -1991,7 +2059,9 @@ export function NoIssues() {
       "Say what goes here and give the button that adds the first one.",
       "When a search or a filter finds nothing, say that instead, and offer to clear the filter.",
       "Keep it to one main action. A second one can be a ghost button.",
+      "The title is an h3. Where that skips a level, pass asChild and put your own heading inside.",
     ],
+    props: [["asChild", "boolean", "false", "On EmptyStateTitle. Render your own heading instead of the h3."]],
     isNew: true,
   },
   {
@@ -2008,7 +2078,7 @@ export function Churn() {
       <StatValue>2.1%</StatValue>
       <StatHint>
         <StatDelta trend="down" good="down">
-          0.4 pts
+          <span className="sr-only">Down </span>0.4 pts
         </StatDelta>
         vs last month
       </StatHint>
@@ -2020,6 +2090,7 @@ export function Churn() {
       "trend sets the arrow. good says which direction is good news, so churn going down is green.",
       "It has no border of its own. Put it in a Card, or give it one with className.",
       "Always say what the change is compared with.",
+      "A screen reader hears neither the arrow nor the colour, so say up or down in words, on screen or in an sr-only span.",
     ],
     props: [
       ["trend", '"up" | "down" | "flat"', '"up"', "On StatDelta. The arrow."],
@@ -2100,11 +2171,14 @@ export function Files({ onOpen }: { onOpen: (id: string) => void }) {
     notes: [
       "It is one tab stop. Up and Down move, Right opens a branch or steps into it, Left closes it or steps out, and Enter selects.",
       "Clicking a branch opens or closes it. Only a leaf can be selected.",
+      "The branches around the selected item open on their own, so it always shows. When you control expanded, opening them is up to you.",
       "For one level of sections, use Accordion. For app navigation, use Sidebar.",
     ],
     props: [
       ["items", "TreeNode[]", "", "id, label, and optionally icon and children."],
+      ["expanded", "string[]", "", "Ids of the open branches, when you control them."],
       ["defaultExpanded", "string[]", "[]", "Ids of the branches that start open."],
+      ["onExpandedChange", "(ids: string[]) => void", "", "Called with every open branch when one opens or closes."],
       ["selected", "string", "", "The selected id, when you control it."],
       ["defaultSelected", "string", "", "The id selected at first."],
       ["onSelectedChange", "(id: string) => void", "", "Called when a leaf is selected."],
@@ -2165,7 +2239,7 @@ export function Workspace() {
       <ResizablePanel defaultSize="30%" minSize="20%">
         Sidebar
       </ResizablePanel>
-      <ResizableHandle withHandle />
+      <ResizableHandle withHandle aria-label="Resize sidebar" />
       <ResizablePanel>Editor</ResizablePanel>
     </ResizablePanelGroup>
   )
@@ -2173,7 +2247,7 @@ export function Workspace() {
     notes: [
       "Use it for an editor, an inbox or any view where people want to give one side more room.",
       "The group fills its parent, so the parent needs a height.",
-      "Focus the handle and the arrow keys resize too.",
+      "Focus the handle and the arrow keys resize too. Give each handle an aria-label that says what it resizes.",
       "Give the group an id and a defaultLayout from storage to remember the sizes between visits.",
     ],
     props: [

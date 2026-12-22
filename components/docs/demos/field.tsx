@@ -9,8 +9,8 @@ export default function FieldDemo() {
     <FieldGroup className="w-full max-w-[300px]">
       <Field>
         <FieldLabel htmlFor="field-name">Workspace name</FieldLabel>
-        <Input id="field-name" defaultValue="Acme" />
-        <FieldDescription>Shown in the sidebar and on invoices.</FieldDescription>
+        <Input id="field-name" defaultValue="Acme" aria-describedby="field-name-hint" />
+        <FieldDescription id="field-name-hint">Shown in the sidebar and on invoices.</FieldDescription>
       </Field>
       <Field invalid>
         <FieldLabel htmlFor="field-url">URL</FieldLabel>
@@ -20,9 +20,9 @@ export default function FieldDemo() {
       <Field orientation="horizontal">
         <FieldContent>
           <FieldLabel htmlFor="field-public">Public workspace</FieldLabel>
-          <FieldDescription>Anyone with the link can view it.</FieldDescription>
+          <FieldDescription id="field-public-hint">Anyone with the link can view it.</FieldDescription>
         </FieldContent>
-        <Switch id="field-public" />
+        <Switch id="field-public" aria-describedby="field-public-hint" />
       </Field>
     </FieldGroup>
   );

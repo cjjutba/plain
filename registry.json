@@ -1182,7 +1182,9 @@
       "type": "registry:ui",
       "title": "Empty state",
       "description": "What a list shows before it has anything in it: an icon, a title, one line and the first action.",
-      "dependencies": [],
+      "dependencies": [
+        "radix-ui@^1"
+      ],
       "registryDependencies": [
         "utils",
         "@plain/tokens"

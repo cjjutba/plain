@@ -116,7 +116,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "The panel is 288px wide (w-72) unless you pass another width in className.",
-      "Radix flips the panel to the other side and shifts it so it stays inside the screen.",
+      "Radix flips the panel to the other side and shifts it so it stays inside the screen. A long one is as tall as the space left and scrolls.",
     ],
     ai: [
       "Open with PopoverTrigger asChild around a Button.",
@@ -289,7 +289,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     motion: [
       "Toasts slide up and fade over 400ms. Older ones shrink behind the newest, and a swipe sends one off in 200ms.",
-      "Under reduced motion Sonner removes its transitions, so toasts appear and leave at once. The loading spinner is Plain's own icon and keeps turning.",
+      "Under reduced motion Sonner removes its transitions, so toasts appear and leave at once. The loading spinner stops turning and pulses instead.",
     ],
     responsive: [
       "On a wide screen the stack sits at the bottom right, 24px from the edges, and each toast is 356px wide.",
@@ -298,6 +298,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Toaster is mounted once in the root layout. Never add a second one.",
+      "It follows the dark class on the html element. Do not pass theme unless a page is always in one mode.",
       "Import toast from \"@/components/ui/toast\", not from sonner. Call it from event handlers, not during render.",
       "Use toast for things that already happened. Keep the title to a few words and put detail in description.",
       "For reversible actions, do the action and show a toast with an Undo action. Do not ask first.",

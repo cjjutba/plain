@@ -15,7 +15,7 @@ export default function SliderDemo() {
           <Label id="slider-volume">Volume</Label>
           <span className="font-mono text-[12.5px] text-ink-2">{volume[0]}%</span>
         </div>
-        <Slider value={volume} onValueChange={setVolume} aria-labelledby="slider-volume" />
+        <Slider value={volume} onValueChange={setVolume} getValueText={(value) => `${value}%`} aria-labelledby="slider-volume" />
       </div>
       <div className="grid gap-3">
         <div className="flex items-center justify-between">
@@ -24,7 +24,14 @@ export default function SliderDemo() {
             ${price[0]} to ${price[1]}
           </span>
         </div>
-        <Slider value={price} onValueChange={setPrice} step={5} aria-labelledby="slider-price" />
+        <Slider
+          value={price}
+          onValueChange={setPrice}
+          step={5}
+          aria-labelledby="slider-price"
+          thumbLabels={["From", "To"]}
+          getValueText={(value) => `$${value}`}
+        />
       </div>
     </div>
   );

@@ -48,7 +48,7 @@ export function UnderAList() {
       <Pagination>
         <PaginationContent>
           <PaginationItem>
-            <PaginationPrevious href="#" aria-disabled={page === 1} onClick={go(page - 1)} />
+            <PaginationPrevious href="#" disabled={page === 1} onClick={go(page - 1)} />
           </PaginationItem>
           {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
             <PaginationItem key={number}>
@@ -58,7 +58,7 @@ export function UnderAList() {
             </PaginationItem>
           ))}
           <PaginationItem>
-            <PaginationNext href="#" aria-disabled={page === pages} onClick={go(page + 1)} />
+            <PaginationNext href="#" disabled={page === pages} onClick={go(page + 1)} />
           </PaginationItem>
         </PaginationContent>
       </Pagination>
@@ -91,12 +91,12 @@ export function OlderAndNewer() {
       <Pagination aria-label="Release notes">
         <PaginationContent className="w-full justify-between">
           <PaginationItem>
-            <PaginationPrevious href="#" aria-disabled={index === releases.length - 1} onClick={go(index + 1)}>
+            <PaginationPrevious href="#" disabled={index === releases.length - 1} onClick={go(index + 1)}>
               Older
             </PaginationPrevious>
           </PaginationItem>
           <PaginationItem>
-            <PaginationNext href="#" aria-disabled={index === 0} onClick={go(index - 1)}>
+            <PaginationNext href="#" disabled={index === 0} onClick={go(index - 1)}>
               Newer
             </PaginationNext>
           </PaginationItem>
@@ -127,12 +127,12 @@ export function WithSummary() {
       <Pagination className="w-auto">
         <PaginationContent>
           <PaginationItem>
-            <PaginationPrevious href="#" className="px-2" aria-disabled={page === 1} onClick={go(page - 1)}>
+            <PaginationPrevious href="#" className="px-2" disabled={page === 1} onClick={go(page - 1)}>
               <span className="sr-only">Previous page</span>
             </PaginationPrevious>
           </PaginationItem>
           <PaginationItem>
-            <PaginationNext href="#" className="px-2" aria-disabled={page === pages} onClick={go(page + 1)}>
+            <PaginationNext href="#" className="px-2" disabled={page === pages} onClick={go(page + 1)}>
               <span className="sr-only">Next page</span>
             </PaginationNext>
           </PaginationItem>

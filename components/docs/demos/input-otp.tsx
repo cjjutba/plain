@@ -1,5 +1,6 @@
 "use client";
 
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useState } from "react";
 
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
@@ -10,7 +11,7 @@ export default function InputOtpDemo() {
   return (
     <div className="grid justify-items-center gap-3">
       <Label htmlFor="otp-code">Enter the 6 digit code</Label>
-      <InputOTP id="otp-code" maxLength={6} value={code} onChange={setCode}>
+      <InputOTP id="otp-code" maxLength={6} pattern={REGEXP_ONLY_DIGITS} value={code} onChange={setCode}>
         <InputOTPGroup>
           <InputOTPSlot index={0} />
           <InputOTPSlot index={1} />

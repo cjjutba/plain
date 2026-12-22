@@ -69,7 +69,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "Text is 16px below 768px, like Input, so iOS Safari does not zoom on focus.",
-      "It is full width and grows taller as people type. It has no resize handle (resize-none).",
+      "It is full width and grows taller as people type. A browser without field-sizing shows a resize handle instead.",
     ],
     ai: [
       "Give every Textarea a Label with a matching htmlFor and id.",
@@ -148,7 +148,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "The trigger is as wide as its content (w-fit). In a form, add className=\"w-full\" so it lines up with the inputs.",
-      "The list is at least as wide as the trigger. It is no taller than the space left on the screen, then it scrolls with arrows at the edges.",
+      "The list is at least as wide as the trigger and never wider than the screen, where a long option wraps. It is no taller than the space left on the screen, then it scrolls with arrows at the edges.",
       "Trigger text is 16px below 768px, like Input. The small size is 13px at every width.",
     ],
     ai: [
@@ -222,13 +222,13 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "It renders a button with role switch. aria-checked is true or false, and a screen reader says \"on\" or \"off\".",
       "Name it with a Label and a matching htmlFor and id, or with an aria-label.",
-      "The state is not only a colour. The thumb sits on the left when off and on the right when on.",
+      "The state is not only a colour. The thumb sits at the start when off and at the end when on, also in a right to left layout.",
       "A disabled switch leaves the tab order. Say why in text near it.",
     ],
     motion: [
       "The thumb slides in 180ms with ease-spring, which overshoots by about 4 percent. The track colour changes in 180ms with ease-plain.",
       "While pressed the thumb stretches 4px (3px for sm) and springs across on release.",
-      "Under reduced motion the spring becomes the plain ease, so the thumb lands without overshoot.",
+      "Under reduced motion the thumb changes sides at once and does not stretch.",
     ],
     responsive: [
       "The default switch is 32px by 19px and sm is 26px by 15px. The tap area reaches 8px out to each side and 6px above and below.",
@@ -260,6 +260,7 @@ export const DETAILS: Record<string, Details> = {
       "Field renders a div with role group. FieldSet renders a fieldset and FieldLegend its legend, which names a set of related controls such as radios.",
       "FieldLabel is a label. It does not link itself, so set htmlFor on the label and id on the control.",
       "invalid only turns the label red. Set aria-invalid on the control as well and point aria-describedby at the hint and the error.",
+      "A disabled FieldSet dims its legend and its labels, and the controls in it dim themselves.",
       "FieldError has role alert, so a screen reader reads it when it appears. It renders nothing while it has no children.",
     ],
     motion: [
@@ -333,7 +334,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     examples: [
       { id: "WithNumberField", title: "With a number field", text: "The slider and the number field edit the same value, so people can drag or type." },
-      { id: "Range", title: "Range", text: "Two thumbs, a step of 100 and a minimum gap between the thumbs." },
+      { id: "Range", title: "Range", text: "Two named thumbs, a step of 100 and a minimum gap between them." },
       { id: "Vertical", title: "Vertical", text: "Set orientation to vertical and give the parent a height. The last one is disabled." },
     ],
     keyboard: [
@@ -346,8 +347,9 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "Each thumb has role slider with aria-valuemin, aria-valuenow, aria-valuemax and aria-orientation. A disabled slider leaves the tab order.",
-      "With two thumbs, Radix names them Minimum and Maximum. With three or more it says Value 1 of 3, and so on.",
-      "A screen reader hears only the number. Show the current value, with its unit, as text beside the slider.",
+      "With one thumb, aria-label or aria-labelledby on Slider names the thumb. A Label with htmlFor does not, so give the Label an id and point aria-labelledby at it.",
+      "With several, that name is for the group, and thumbLabels names each thumb. Without it two are Minimum and Maximum, and three or more are Value 1 of 3, and so on.",
+      "A screen reader hears only the number. Pass getValueText to add the unit, and show the same text beside the slider.",
     ],
     motion: [
       "The track and the range follow the pointer with no easing.",
@@ -356,12 +358,13 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "The root sets touch-action none, so dragging on it never scrolls the page on a phone.",
-      "The root is 16px tall and full width. A tap anywhere on it moves the nearest thumb there, so the track is a bigger target than the 16px thumb.",
+      "The slider is 16px tall and full width, and takes a tap 8px above and below that. A tap moves the nearest thumb there, so the track is a bigger target than the 16px thumb.",
       "A vertical slider fills the height of its parent and is at least 128px tall.",
     ],
     ai: [
       "Always pass the value as an array, even with one thumb: value={[60]}, and read onValueChange={([next]) => ...}.",
-      "Put a visible Label and the current value as text beside every slider.",
+      "Put a visible Label and the current value as text beside every slider. Point aria-labelledby at the Label's id.",
+      "For a range, pass thumbLabels, like [\"Lowest price\", \"Highest price\"].",
       "Set min, max and step to fit the data. The defaults are 0, 100 and 1. Use a step of 5 or 10 for coarse ranges.",
       "Save in onValueCommit. onValueChange fires on every step of a drag.",
       "Pass two numbers for a range, and set minStepsBetweenThumbs when the thumbs must not touch.",

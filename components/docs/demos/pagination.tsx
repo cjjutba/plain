@@ -16,10 +16,10 @@ export default function PaginationDemo() {
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious href="#" aria-disabled={page === 1} onClick={go(page - 1)} />
+          <PaginationPrevious href="#" disabled={page === 1} onClick={go(page - 1)} />
         </PaginationItem>
         <PaginationItem>
-          <PaginationLink href="#" isActive={page === 1} onClick={go(1)}>
+          <PaginationLink href="#" isActive={page === 1} aria-label="Page 1" onClick={go(1)}>
             1
           </PaginationLink>
         </PaginationItem>
@@ -30,7 +30,7 @@ export default function PaginationDemo() {
         )}
         {near.map((n) => (
           <PaginationItem key={n}>
-            <PaginationLink href="#" isActive={page === n} onClick={go(n)}>
+            <PaginationLink href="#" isActive={page === n} aria-label={`Page ${n}`} onClick={go(n)}>
               {n}
             </PaginationLink>
           </PaginationItem>
@@ -41,12 +41,12 @@ export default function PaginationDemo() {
           </PaginationItem>
         )}
         <PaginationItem>
-          <PaginationLink href="#" isActive={page === last} onClick={go(last)}>
+          <PaginationLink href="#" isActive={page === last} aria-label={`Page ${last}`} onClick={go(last)}>
             {last}
           </PaginationLink>
         </PaginationItem>
         <PaginationItem>
-          <PaginationNext href="#" aria-disabled={page === last} onClick={go(page + 1)} />
+          <PaginationNext href="#" disabled={page === last} onClick={go(page + 1)} />
         </PaginationItem>
       </PaginationContent>
     </Pagination>

@@ -367,7 +367,8 @@ export const DETAILS: Record<string, Details> = {
       "The thumb is thin (10px with padding), so people on a phone scroll by swiping the content.",
     ],
     ai: [
-      "Give it a height such as h-48, or a width for horizontal scroll. A max-h on the root does not make it scroll.",
+      "Give it a height such as h-48, a max height such as max-h-72, or a width for horizontal scroll.",
+      "To scroll from code, or for a virtual list, use viewportRef. It is the element that scrolls. ref is the box around it.",
       "For horizontal scroll, wrap the content in a w-max element and add <ScrollBar orientation=\"horizontal\" /> as a child.",
       "Use type=\"always\" when the bar must stay in view, like a log. Leave the default for lists.",
       "Do not wrap a page in it. Do not nest one inside another that scrolls the same way.",

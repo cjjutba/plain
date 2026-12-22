@@ -19,7 +19,13 @@ export function WithNumberField() {
     <div className="grid w-full max-w-md gap-3">
       <Label htmlFor="opacity-value">Layer opacity</Label>
       <div className="flex items-center gap-5">
-        <Slider value={[opacity]} onValueChange={(values) => setOpacity(values[0])} className="flex-1" />
+        <Slider
+          value={[opacity]}
+          onValueChange={(values) => setOpacity(values[0])}
+          aria-label="Layer opacity"
+          getValueText={(value) => `${value}%`}
+          className="flex-1"
+        />
         <NumberField
           id="opacity-value"
           value={opacity}
@@ -58,6 +64,8 @@ export function Range() {
         step={100}
         minStepsBetweenThumbs={5}
         aria-labelledby="budget-label"
+        thumbLabels={["From", "To"]}
+        getValueText={money}
       />
       <p className="text-[13px] text-ink-2">The thumbs stay at least $500 apart.</p>
     </div>
@@ -75,7 +83,7 @@ export function Vertical() {
     <div className="flex h-44 items-stretch justify-center gap-10">
       {channels.map(([name, value, disabled]) => (
         <div key={name} className="grid grid-rows-[1fr_auto] justify-items-center gap-3">
-          <Slider defaultValue={[value]} orientation="vertical" disabled={disabled} />
+          <Slider defaultValue={[value]} orientation="vertical" disabled={disabled} aria-label={name} />
           <span className="text-[13px] text-ink-2">{name}</span>
         </div>
       ))}

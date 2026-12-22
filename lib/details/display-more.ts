@@ -8,30 +8,33 @@ export const DETAILS: Record<string, Details> = {
       { text: "To line things up on a page, like form fields or a pricing layout. A table tells screen readers there is data in rows and columns. Use a grid or flex for layout." },
     ],
     examples: [
-      { id: "Totals", title: "Caption and totals", text: "A caption names the table and a footer row adds the total, with the numbers right-aligned." },
+      { id: "Totals", title: "Caption and totals", text: "A caption names the table and a footer row adds the total, with the numbers lined up at the end." },
       { id: "Selectable", title: "Checkbox column", text: "A checkbox in each row, and data-state=\"selected\" tints the rows that are chosen." },
       { id: "Wide", title: "Wide table", text: "More columns than fit scroll sideways inside the box while the page stays put." },
+      { id: "StickyHeader", title: "Sticky header", text: "The box has a height and the header stays in view while the rows scroll under it." },
     ],
     keyboard: [],
     a11y: [
       "It renders a real table with thead, tbody and th cells, so screen readers announce the column header as people move between cells.",
       "Name the table with TableCaption or an aria-label on Table. The caption shows under the table.",
+      "A table that scrolls needs a way in from the keyboard. Pass containerProps with tabIndex 0, role region and an aria-label.",
       "A header cell with no text, like an actions column, needs one. Put a span with sr-only inside TableHead.",
       "Controls inside cells need their own names. A checkbox in a row needs an aria-label that says which row.",
     ],
     motion: [
-      "A row changes background on hover over 120ms. Nothing else moves, so reduced motion changes nothing here.",
+      "A row in the body changes background on hover over 120ms. Header and footer rows do not. Nothing else moves, so reduced motion changes nothing here.",
     ],
     responsive: [
-      "Table sits in a box with overflow-x-auto, so a wide table scrolls sideways inside it and the page does not.",
+      "Table sits in a box with overflow-x-auto, so a wide table scrolls sideways inside it and the page does not. The same box is what a sticky header sticks to.",
       "Header cells never wrap. Cells do, so add whitespace-nowrap to them if you want the table to scroll instead of squeezing the text.",
       "Row height is h-row: 42px in comfortable density and 34px in compact.",
     ],
     ai: [
       "Build it from the parts: Table, TableHeader, TableBody, then TableRow with TableHead or TableCell. Add TableFooter and TableCaption only when you need them.",
-      "Right-align a number column with text-right on both its TableHead and its TableCell, and add tabular-nums to the cells.",
+      "Align a number column to the end with text-end on both its TableHead and its TableCell, and add tabular-nums to the cells.",
       "Set IDs, dates and file names in font-mono text-[12.5px] text-ink-2. Everything else stays in the interface font.",
-      "Do not add row borders, row fills or a scroll wrapper. The hairlines and the sideways scroll are built in.",
+      "Do not add row borders, row fills or a scroll wrapper. The hairlines and the sideways scroll are built in, and containerProps and containerRef reach the box.",
+      "For a sticky header, pass sticky to TableHeader and a height such as max-h-80 in containerProps.className. On a background other than a card, give TableHeader the same bg class.",
       "Use Table when the server sorts and pages the rows. Use DataTable when the browser does.",
     ],
     related: ["data-table", "pagination", "badge", "checkbox", "card", "skeleton"],
@@ -93,7 +96,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     keyboard: [],
     a11y: [
-      "It is an svg with role=\"status\" and the label \"Loading\". Screen readers announce the label when it appears. Pass label to say what is loading.",
+      "It is an svg with role=\"status\" and the label \"Loading\". Pass label to say what is loading. Some screen readers stay silent when a status appears together with its text, so for news that matters keep an empty role=\"status\" element on the page and write into it.",
       "Next to text that already says what is happening, pass aria-hidden so it is not announced twice.",
       "It does not mark the area it loads. Set aria-busy on the list or card yourself.",
     ],
@@ -142,6 +145,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Always pass aria-label or aria-labelledby.",
+      "A value outside 0 to max is held inside it, and a max of 0 is an empty bar.",
       "Pass value as a number from 0 to max. Leave value out when the length is unknown, because 0 reads as zero percent.",
       "Show the number or the step count as text beside the bar. Progress draws none.",
       "Update value and let the component animate. Do not add your own transition or set a fill colour.",
@@ -196,7 +200,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     keyboard: [],
     a11y: [
-      "The title is an h3. Place it under an h2 so the heading outline does not skip a level.",
+      "The title is an h3. Where the heading above it is not an h2, pass asChild to EmptyStateTitle and put the right heading inside.",
       "The icon is hidden from screen readers. The title and the description carry the meaning.",
       "It has no live region. If a list empties while someone types, announce the result count in a separate role=\"status\" element.",
     ],
@@ -231,7 +235,7 @@ export const DETAILS: Record<string, Details> = {
     keyboard: [],
     a11y: [
       "It is plain text in a div, so screen readers read the label, the value and the hint in order. Keep the label first.",
-      "The arrow in StatDelta is hidden from screen readers, and they cannot see the colour. Put the direction in words, like \"Down 0.4 pts\", or add a visually hidden word.",
+      "The arrow in StatDelta is hidden from screen readers, and they cannot see the colour. Put the direction in words, like \"Down 0.4 pts\", or in an sr-only span.",
       "Set aria-busy on the Stat while it loads.",
     ],
     motion: [
@@ -296,8 +300,8 @@ export const DETAILS: Record<string, Details> = {
       { text: "When people need to pick a folder or several items. Only a leaf can be selected, and only one at a time." },
     ],
     examples: [
-      { id: "OpenFile", title: "Controlled selection", text: "The selected file lives in your state and shows beside the tree." },
-      { id: "ExpandAll", title: "Expand and collapse all", text: "defaultExpanded is read once, so a new key starts the tree again with other branches open." },
+      { id: "OpenFile", title: "Controlled selection", text: "The selected file lives in your state and shows beside the tree. Its folder opens on its own." },
+      { id: "ExpandAll", title: "Expand and collapse all", text: "expanded holds the open branches, so two buttons can open or close them all." },
     ],
     keyboard: [
       ["Tab", "Moves focus into the tree, onto one row, and out of it. The tree is one tab stop."],
@@ -306,11 +310,13 @@ export const DETAILS: Record<string, Details> = {
       ["Arrow Left", "Closes an open branch. Otherwise moves to the parent row."],
       ["Home / End", "Moves to the first or last visible row."],
       ["Enter / Space", "Opens or closes a branch. Selects a leaf."],
+      ["Any letter", "Moves to the next visible row that starts with it."],
     ],
     a11y: [
-      "The list has role=\"tree\" and each row has role=\"treeitem\" with aria-level and aria-selected, plus aria-expanded on branches. Rows are flat, so aria-level carries the depth.",
+      "The list has role=\"tree\" and each row has role=\"treeitem\" with aria-level and aria-selected, plus aria-expanded on branches. Rows are flat, so aria-level carries the depth, and aria-posinset and aria-setsize the place among its siblings.",
       "Give the tree an aria-label or an aria-labelledby.",
-      "Only one row is in the tab order at a time, and focus returns to the last row you used.",
+      "Only one row is in the tab order at a time, and focus returns to the last row you used, or to the selected row after it changes from outside.",
+      "Keys held with Alt, Ctrl or Cmd are left to the browser, so Alt and Left still goes back a page.",
       "The rows of a closed branch are not rendered, so screen readers do not find them until it opens.",
     ],
     motion: [
@@ -327,7 +333,9 @@ export const DETAILS: Record<string, Details> = {
       "Give every node an id that is unique across the whole tree, not only among its siblings.",
       "Pass an aria-label to TreeView.",
       "Only leaves call onSelectedChange. A click on a branch opens or closes it. Do not build a folder picker with it.",
-      "Control selection with selected and onSelectedChange. Use defaultExpanded for the branches open at first, and a key to reset them later.",
+      "Control selection with selected and onSelectedChange. The branches around it open when it is selected or loaded.",
+      "Use defaultExpanded for the branches open at first. Use expanded with onExpandedChange to save them, to open or close them all, or to load a branch when it opens. Then open the branches around the selected item yourself.",
+      "Your ref and handlers on TreeView run beside the built-in ones. Call event.preventDefault() in yours to stop a key or a click.",
       "Pass Plain icons as elements on the node, with no size class. TreeView sizes them to 16px. It is a client component, so use it from one when you pass functions.",
     ],
     related: ["accordion", "collapsible", "sidebar", "scroll-area", "breadcrumb"],

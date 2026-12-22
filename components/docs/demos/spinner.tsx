@@ -13,11 +13,11 @@ export default function SpinnerDemo() {
       </div>
       <div className="flex items-center gap-2.5">
         <Button disabled>
-          <Spinner />
+          <Spinner aria-hidden />
           Saving
         </Button>
         <Button variant="outline" disabled>
-          <Spinner />
+          <Spinner aria-hidden />
           Loading more
         </Button>
       </div>
