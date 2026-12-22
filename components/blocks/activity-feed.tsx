@@ -131,7 +131,7 @@ function ActivityFeed({
                         (item.href ? (
                           <a
                             href={item.href}
-                            className="rounded-sm font-medium break-words text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+                            className="rounded-sm font-medium break-words text-ink underline-offset-4 hover:underline focus-ring"
                           >
                             {item.what}
                           </a>

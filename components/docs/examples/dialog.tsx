@@ -95,7 +95,7 @@ export function ReleaseNotes() {
           {releases.map((release) => (
             <section key={release.version} className="grid gap-1.5">
               <h3 className="font-medium">
-                {release.version} <span className="font-normal text-ink-3">{release.date}</span>
+                {release.version} <span className="font-normal text-ink-2">{release.date}</span>
               </h3>
               <ul className="grid list-disc gap-1 pl-4 text-ink-2">
                 {release.notes.map((note) => (

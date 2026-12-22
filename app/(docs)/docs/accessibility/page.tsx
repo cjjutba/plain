@@ -12,7 +12,7 @@ const CONTRAST: [string, string, string, string][] = [
   ["text-ink on page", "19.8 : 1", "21 : 1", "Any text"],
   ["text-ink-2 on page", "5.1 : 1", "7.5 : 1", "Any text"],
   ["text-ink-2 on canvas", "4.7 : 1", "6.9 : 1", "Any text"],
-  ["text-ink-3 on page", "3.5 : 1", "3.9 : 1", "Placeholders and meta only"],
+  ["text-ink-2 on page", "3.5 : 1", "3.9 : 1", "Placeholders and meta only"],
 ];
 
 const KEYS: [string, string][] = [
@@ -89,7 +89,7 @@ export default function Page() {
                 ))}
               </Table>
               <p>
-                <Code>text-ink-3</Code> is below 4.5 to 1 on purpose. It is for placeholders, timestamps and counts, where the text beside it
+                <Code>text-ink-2</Code> is below 4.5 to 1 on purpose. It is for placeholders, timestamps and counts, where the text beside it
                 carries the meaning. Do not set a sentence in it.
               </p>
               <p>

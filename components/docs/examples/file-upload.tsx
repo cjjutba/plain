@@ -58,7 +58,7 @@ export function AttachToTicket() {
         {sending ? "Sending" : "Attach to ticket"}
       </Button>
       {sent > 0 && (
-        <p role="status" className="text-[13px] text-ok">
+        <p role="status" className="text-[13px] text-ok-ink">
           {sent} {sent === 1 ? "file" : "files"} attached to INC-482.
         </p>
       )}

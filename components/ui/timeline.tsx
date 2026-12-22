@@ -44,7 +44,7 @@ function TimelineDot({
       data-slot="timeline-dot"
       data-tone={tone}
       className={cn(
-        "relative z-10 col-start-1 grid size-6 place-items-center rounded-full text-ink-2 data-[tone=brand]:text-brand data-[tone=danger]:text-danger data-[tone=ok]:text-ok data-[tone=warn]:text-warn [&_svg]:size-3.5",
+        "relative z-10 col-start-1 grid size-6 place-items-center rounded-full text-ink-2 data-[tone=brand]:text-brand data-[tone=danger]:text-danger-ink data-[tone=ok]:text-ok-ink data-[tone=warn]:text-warn-ink [&_svg]:size-3.5",
         children ? "bg-fill" : "after:size-2 after:rounded-full after:bg-current",
         className
       )}
@@ -64,7 +64,7 @@ function TimelineTitle({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function TimelineTime({ className, ...props }: React.ComponentProps<"time">) {
-  return <time data-slot="timeline-time" className={cn("font-mono text-[12px] text-ink-3", className)} {...props} />
+  return <time data-slot="timeline-time" className={cn("font-mono text-[12px] text-ink-2", className)} {...props} />
 }
 
 function TimelineDescription({ className, ...props }: React.ComponentProps<"p">) {

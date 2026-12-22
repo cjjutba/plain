@@ -20,10 +20,10 @@ function Toaster({ style, toastOptions, ...props }: ToasterProps) {
       position="bottom-right"
       gap={10}
       icons={{
-        success: <CircleCheckIcon className="size-4 text-ok" />,
+        success: <CircleCheckIcon className="size-4 text-ok-ink" />,
         info: <InfoIcon className="size-4 text-ink-2" />,
-        warning: <TriangleAlertIcon className="size-4 text-warn" />,
-        error: <CircleAlertIcon className="size-4 text-danger" />,
+        warning: <TriangleAlertIcon className="size-4 text-warn-ink" />,
+        error: <CircleAlertIcon className="size-4 text-danger-ink" />,
         loading: <LoaderIcon play="none" className="size-4 animate-spin text-ink-2" />,
       }}
       style={
@@ -39,10 +39,10 @@ function Toaster({ style, toastOptions, ...props }: ToasterProps) {
       toastOptions={{
         ...toastOptions,
         classNames: {
-          toast: "shadow-pop! text-[length:var(--fs-ui)]!",
+          toast: "shadow-(--elev-pop)! text-[length:var(--fs-ui)]!",
           description: "text-ink-2!",
-          actionButton: "rounded-pill! bg-ink! px-3! font-medium! text-page!",
-          cancelButton: "rounded-pill! bg-fill! px-3! font-medium! text-ink!",
+          actionButton: "rounded-full! bg-ink! px-3! font-medium! text-page!",
+          cancelButton: "rounded-full! bg-fill! px-3! font-medium! text-ink!",
           ...toastOptions?.classNames,
         },
       }}

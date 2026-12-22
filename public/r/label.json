@@ -4,7 +4,7 @@
   "title": "Label",
   "description": "Form label.",
   "dependencies": [
-    "radix-ui"
+    "radix-ui@^1"
   ],
   "registryDependencies": [
     "utils",

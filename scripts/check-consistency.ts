@@ -21,7 +21,8 @@ import { EXAMPLES } from "@/components/docs/examples";
 type RegistryItem = {
   name: string;
   type: string;
-  files?: { path: string }[];
+  files?: { path: string; type: string; target?: string }[];
+  dependencies?: string[];
   registryDependencies?: string[];
 };
 
@@ -68,6 +69,12 @@ const items = new Map(registry.items.map((item) => [item.name, item]));
 duplicates("registry", "registry.json", registry.items.map((i) => i.name));
 const registered = new Set(registry.items.flatMap((i) => (i.files ?? []).map((f) => f.path)));
 
+/* Every install has these, or an item that needs them says so through the tokens. */
+const ALWAYS_THERE = new Set(["react", "react-dom"]);
+const packageOf = (path: string) => path.split("/").slice(0, path.startsWith("@") ? 2 : 1).join("/");
+const nameOf = (dependency: string) => dependency.replace(/^(@?[^@]+)@.*$/, "$1");
+const pkgJson: { dependencies: Record<string, string> } = JSON.parse(read("package.json"));
+
 for (const item of registry.items) {
   if (!existsSync(join(root, "public/r", `${item.name}.json`))) fail("registry", `public/r/${item.name}.json is missing, run pnpm registry:build`);
   const deps = new Set<string>();
@@ -76,12 +83,27 @@ for (const item of registry.items) {
     deps.add(dep.slice("@plain/".length));
     if (!items.has(dep.slice("@plain/".length))) fail("registry", `${item.name} depends on ${dep}, which is not an item`);
   }
-  for (const { path } of item.files ?? []) {
+  /* npm packages: listed with a range, and exactly the ones the files import. */
+  const listed = new Set((item.dependencies ?? []).map(nameOf));
+  const imported = new Set<string>();
+  for (const dependency of item.dependencies ?? []) {
+    const range = dependency.slice(nameOf(dependency).length + 1);
+    if (!range) fail("registry", `${item.name} lists ${dependency} with no version range, so an old copy in the app would stay`);
+    const ours = pkgJson.dependencies[nameOf(dependency)];
+    if (range && ours && !ours.replace(/^\^/, "").startsWith(range.replace(/^\^/, ""))) fail("registry", `${item.name} asks for ${dependency}, but package.json has ${ours}`);
+  }
+  for (const { path, type, target } of item.files ?? []) {
+    /* A file that is not ui, lib or a hook lands loose in components on Windows unless it has a target. */
+    if (type === "registry:component" && !target?.startsWith("@components/")) fail("registry", `${item.name} lists ${path} without a target under @components/`);
     if (!existsSync(join(root, path))) {
       fail("registry", `${item.name} lists ${path}, which does not exist`);
       continue;
     }
     if (!/\.tsx?$/.test(path)) continue;
+    for (const [, from] of read(path).matchAll(/(?:from|import) ["']([^"']+)["']/g))
+      if (!from.startsWith("@/") && !from.startsWith(".") && !ALWAYS_THERE.has(packageOf(from))) imported.add(packageOf(from));
+    for (const [, file] of read(path).matchAll(/from ["']@\/lib\/([a-z0-9-]+)["']/g))
+      if (file !== "utils" && file !== item.name && !deps.has(file)) fail("registry", `${item.name} imports lib/${file} but does not list @plain/${file}`);
     for (const [, kind, file] of read(path).matchAll(/from ["']@\/components\/(ui|blocks|screens|icons)\/([a-z0-9-]+)["']/g)) {
       const name = kind === "icons" ? (file === "icon" ? null : `icon-${file}`) : file;
       const bundled = (item.files ?? []).some((f) => f.path === `components/${kind}/${file}.tsx`);
@@ -89,7 +111,20 @@ for (const item of registry.items) {
         fail("registry", `${item.name} imports components/${kind}/${file} but does not list @plain/${name}`);
     }
   }
+  for (const name of imported) if (!listed.has(name)) fail("registry", `${item.name} imports ${name} but does not list it under dependencies`);
+  for (const name of listed) if (!imported.has(name)) fail("registry", `${item.name} lists ${name} under dependencies but imports it nowhere`);
 }
+
+/*
+ * Class names that a class merger does not know. cn("h-control", "h-9") keeps
+ * both and the wrong one wins, so a className on the component does nothing.
+ */
+const UNMERGEABLE = /(?<![\w-])(?:(?:min-|max-)?[hw]|size)-(?:control|row|nav)(?![\w-])|(?<![\w-])rounded(?:-[trblse]{1,2})?-(?:card|composer|pill)(?![\w-])|(?<![\w-])shadow-(?:card|float|pop|nav)(?![\w-])/g;
+for (const dir of ["components/ui", "components/blocks", "components/screens"])
+  for (const file of readdirSync(join(root, dir)))
+    for (const [name] of read(`${dir}/${file}`).matchAll(UNMERGEABLE))
+      fail("classes", `${dir}/${file} uses ${name}, which className cannot override. Write h-(--control), rounded-full, rounded-(--card-radius) or shadow-(--elev-card)`);
+
 for (const dir of ["components/ui", "components/blocks", "components/screens", "components/icons"])
   for (const file of readdirSync(join(root, dir)))
     if (!registered.has(`${dir}/${file}`)) fail("registry", `${dir}/${file} is not in registry.json`);
@@ -175,6 +210,18 @@ for (const token of [
   ...EASINGS.map((e) => e.token),
 ])
   if (!defined.has(token)) fail("tokens", `lib/design-tokens.ts names ${token}, which registry/plain/tokens.css does not define`);
+
+/* The colours the pages print are the ones in tokens.css, in both modes. */
+const [lightCss, darkCss] = [tokensCss.slice(tokensCss.indexOf(":root,\n.light {"), tokensCss.indexOf("\n.dark {")), tokensCss.slice(tokensCss.indexOf("\n.dark {"))];
+function valueOf(css: string, token: string): string | undefined {
+  const value = css.match(new RegExp(`^\\s*${token}:\\s*([^;]+);`, "m"))?.[1];
+  const other = value?.match(/^var\((--[a-z0-9-]+)\)$/)?.[1];
+  return other ? valueOf(css, other) : value;
+}
+for (const { token, light, dark } of COLOUR_GROUPS.flatMap((g) => g.tokens)) {
+  if (valueOf(lightCss, token) !== light) fail("tokens", `lib/design-tokens.ts says ${token} is ${light} in light, tokens.css says ${valueOf(lightCss, token)}`);
+  if (valueOf(darkCss, token) !== dark) fail("tokens", `lib/design-tokens.ts says ${token} is ${dark} in dark, tokens.css says ${valueOf(darkCss, token)}`);
+}
 
 /* Docs and design system pages: each line has its folder under app/(docs). */
 for (const { href } of [...DOC_PAGES, ...DESIGN_PAGES])

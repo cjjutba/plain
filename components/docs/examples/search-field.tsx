@@ -35,7 +35,7 @@ export function FocusShortcut() {
         aria-label="Search projects"
         aria-keyshortcuts="/"
       />
-      <p aria-live="polite" className="mt-2 px-1 text-[13px] text-ink-3">
+      <p aria-live="polite" className="mt-2 px-1 text-[13px] text-ink-2">
         {found.length} of {projects.length} projects
       </p>
       <ul className="mt-1 grid text-[length:var(--fs-ui)]">
@@ -72,7 +72,7 @@ export function SubmitToSearch() {
         enterKeyHint="search"
         aria-label="Search customers"
       />
-      <p aria-live="polite" className="px-1 text-[13px] text-ink-3">
+      <p aria-live="polite" className="px-1 text-[13px] text-ink-2">
         {searched ? `Showing customers that match "${searched}".` : "Press Enter to search. Nothing runs while you type."}
       </p>
     </form>

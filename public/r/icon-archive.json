@@ -10,7 +10,8 @@
     {
       "path": "components/icons/archive.tsx",
       "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The lid lifts and drops back on. */\nconst motion: IconMotion = {\n  lid: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(-1.1px)\" },\n      { transform: \"translateY(0.4px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ArchiveIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"lid\" d=\"M2.75 1.75h10.5a1.75 1.75 0 0 1 1.75 1.75v1a1.75 1.75 0 0 1 -1.75 1.75h-10.5a1.75 1.75 0 0 1 -1.75 -1.75v-1a1.75 1.75 0 0 1 1.75 -1.75Z\" {...SOLID} />\n          <path data-part=\"box\" d=\"M2.75 7.25h10.5a0.5 0.5 0 0 1 0.5 0.5v3.5a2.75 2.75 0 0 1 -2.75 2.75h-6a2.75 2.75 0 0 1 -2.75 -2.75v-3.5a0.5 0.5 0 0 1 0.5 -0.5ZM6 9.75c0-0.41 0.34-0.75 0.75-0.75h2.5c0.41 0 0.75 0.34 0.75 0.75c0 0.41-0.34 0.75-0.75 0.75h-2.5c-0.41 0-0.75-0.34-0.75-0.75Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"lid\" d=\"M2.75 2.5h10.5a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-10.5a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1Z\" />\n          <path data-part=\"box\" d=\"M3 8.25v3a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-3\" />\n          <path data-part=\"box\" d=\"M6.75 9.5h2.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ArchiveIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/archive.tsx"
     }
   ],
   "type": "registry:component"

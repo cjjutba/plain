@@ -45,7 +45,7 @@ function DatePicker({
           disabled={disabled}
           className={cn(
             fieldClasses,
-            "flex h-control w-[220px] items-center gap-2 px-3 text-left data-[placeholder]:text-ink-3 data-[state=open]:border-[color-mix(in_srgb,var(--line),var(--ink)_12%)]",
+            "flex h-(--control) w-[220px] items-center gap-2 px-3 text-left data-[placeholder]:text-ink-3 data-[state=open]:border-[color-mix(in_srgb,var(--line),var(--ink)_12%)]",
             className
           )}
           {...props}

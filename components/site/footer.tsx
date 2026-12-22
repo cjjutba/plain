@@ -44,7 +44,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
         <div className="grid gap-10 py-14 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Logo />
-            <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-3">Black and white UI for web apps. Built on Radix, installed with the shadcn CLI.</p>
+            <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-2">Black and white UI for web apps. Built on Radix, installed with the shadcn CLI.</p>
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title}>
@@ -61,7 +61,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
             </div>
           ))}
         </div>
-        <div className={cn("flex flex-wrap items-center justify-between gap-3 py-6 text-[12.5px] text-ink-3", wide && "border-t border-line")}>
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 py-6 text-[12.5px] text-ink-2", wide && "border-t border-line")}>
           <span>© 2026 Plain</span>
           <span className="flex items-center gap-1.5">
             Press <Kbd>D</Kbd> to switch light and dark, <Kbd>⌘</Kbd>

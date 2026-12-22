@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const linkClasses =
-  "rounded-sm text-ink-2 underline-offset-4 transition-colors duration-(--motion-fast) outline-none hover:text-ink hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+  "rounded-sm text-ink-2 underline-offset-4 transition-colors duration-(--motion-fast) hover:text-ink hover:underline focus-ring"
 
 /*
  * The page around a sign in form: your name at the top, the form in the
@@ -49,7 +49,7 @@ function AuthLayout({
         <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-5 sm:px-8">
           <a
             href={homeHref}
-            className="flex items-center gap-2.5 rounded-sm font-semibold tracking-[-0.01em] outline-none focus-visible:ring-3 focus-visible:ring-brand/25"
+            className="flex items-center gap-2.5 rounded-sm font-semibold tracking-[-0.01em] focus-ring"
           >
             {logo ?? (
               <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-ink text-[13px] text-page">
@@ -81,7 +81,7 @@ function AuthLayout({
 
       {aside && (
         <aside className="hidden p-3 lg:block">
-          <div className="flex h-full flex-col rounded-card border border-line bg-canvas p-10 xl:p-14">{aside}</div>
+          <div className="flex h-full flex-col rounded-(--card-radius) border border-line bg-canvas p-10 xl:p-14">{aside}</div>
         </aside>
       )}
     </div>

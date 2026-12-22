@@ -43,7 +43,7 @@ export function Seg<T extends string>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "inline-flex h-7 items-center gap-2 rounded-[9px] px-2.5 text-[13px] text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-brand",
+            "inline-flex h-7 items-center gap-2 rounded-[9px] px-2.5 text-[13px] text-ink-2 focus-ring",
             value === o.value && "bg-nav-on text-ink shadow-nav",
           )}
         >
@@ -74,7 +74,7 @@ export function ModePair({ className }: { className?: string }) {
               aria-label={o.label}
               onClick={() => setMode(o.value)}
               className={cn(
-                "grid size-[26px] place-items-center rounded-pill text-ink-3 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-[15px]",
+                "grid size-[26px] place-items-center rounded-pill text-ink-3 transition-colors hover:text-ink focus-ring [&_svg]:size-[15px]",
                 mode === o.value && "bg-nav-on text-ink shadow-nav",
               )}
             >

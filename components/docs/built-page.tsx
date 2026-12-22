@@ -117,7 +117,7 @@ export function BuiltPage<T extends Item>({
                 <tr key={prop}>
                   <td className="font-mono text-[12.5px] text-ink">{prop}</td>
                   <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                  <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-3">none</span>}</td>
+                  <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
                   <td>{text}</td>
                 </tr>
               ))}

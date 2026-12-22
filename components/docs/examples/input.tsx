@@ -48,7 +48,7 @@ export function Controlled() {
     <div className="grid w-full max-w-sm gap-1.5">
       <Label htmlFor="controlled-name">Project name</Label>
       <Input id="controlled-name" value={name} onChange={(event) => setName(event.target.value)} />
-      <p className="font-mono text-[12.5px] text-ink-3">/projects/{slug || "untitled"}</p>
+      <p className="font-mono text-[12.5px] text-ink-2">/projects/{slug || "untitled"}</p>
     </div>
   )
 }

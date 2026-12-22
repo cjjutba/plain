@@ -40,7 +40,7 @@ function SearchField({
   return (
     <div
       data-slot="search-field"
-      className={cn(fieldWrapClasses, "h-control items-center gap-2 pr-1.5 pl-2.5", className)}
+      className={cn(fieldWrapClasses, "h-(--control) items-center gap-2 pr-1.5 pl-2.5", className)}
     >
       <SearchIcon aria-hidden className="size-4 shrink-0 text-ink-3" />
       <input
@@ -71,13 +71,13 @@ function SearchField({
             set("")
             ref.current?.focus()
           }}
-          className="grid size-5 shrink-0 place-items-center rounded-md text-ink-3 transition-colors duration-(--motion-fast) ease-plain outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand animate-in fade-in-0 zoom-in-75 duration-(--motion-base) ease-spring motion-reduce:[--tw-enter-scale:1]!"
+          className="grid size-5 shrink-0 place-items-center rounded-md text-ink-3 transition-colors duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring animate-in fade-in-0 zoom-in-75 duration-(--motion-base) ease-spring motion-reduce:[--tw-enter-scale:1]!"
         >
           <XIcon className="size-3.5" />
         </button>
       ) : (
         shortcut && (
-          <kbd className="shrink-0 rounded-md bg-fill px-1.5 py-0.5 font-mono text-[11.5px] text-ink-3 animate-in fade-in-0 duration-(--motion-base) ease-plain">{shortcut}</kbd>
+          <kbd className="shrink-0 rounded-md bg-fill px-1.5 py-0.5 font-mono text-[11.5px] text-ink-2 animate-in fade-in-0 duration-(--motion-base) ease-plain">{shortcut}</kbd>
         )
       )}
     </div>

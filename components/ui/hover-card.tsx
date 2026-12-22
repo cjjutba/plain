@@ -35,7 +35,7 @@ function HoverCardContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-72 origin-(--radix-hover-card-content-transform-origin) rounded-xl border border-line bg-popover p-4 text-[length:var(--fs-ui)] text-popover-foreground shadow-pop outline-none transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!",
+          "z-50 w-72 origin-(--radix-hover-card-content-transform-origin) rounded-xl border border-line bg-popover p-4 text-[length:var(--fs-ui)] text-popover-foreground shadow-(--elev-pop) outline-none transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!",
           className
         )}
         {...props}

@@ -124,7 +124,7 @@ function DataTable<T>({
                       type="button"
                       onClick={() => cycle(c.id)}
                       className={cn(
-                        "-mx-1.5 inline-flex h-7 items-center gap-1 rounded-md px-1.5 transition-colors duration-(--motion-fast) ease-plain outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand",
+                        "-mx-1.5 inline-flex h-7 items-center gap-1 rounded-md px-1.5 transition-colors duration-(--motion-fast) ease-plain hover:text-ink focus-ring",
                         dir && "text-ink"
                       )}
                     >
@@ -174,14 +174,14 @@ function DataTable<T>({
           })}
           {visible.length === 0 && (
             <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={columns.length + (selectable ? 1 : 0)} className="h-24 text-center text-ink-3">
+              <TableCell colSpan={columns.length + (selectable ? 1 : 0)} className="h-24 text-center text-ink-2">
                 {empty}
               </TableCell>
             </TableRow>
           )}
         </TableBody>
       </Table>
-      <div className="flex items-center gap-2 border-t border-line px-3 pt-2.5 text-[13px] text-ink-3">
+      <div className="flex items-center gap-2 border-t border-line px-3 pt-2.5 text-[13px] text-ink-2">
         <span aria-live="polite" className="tabular-nums">
           {selectable && picked.length > 0
             ? `${picked.length} selected`

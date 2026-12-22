@@ -9,7 +9,7 @@ import { ChevronRightIcon } from "@/components/icons/chevron-right"
 import { cn } from "@/lib/utils"
 
 const navButton =
-  "grid size-7 place-items-center rounded-lg text-ink-2 transition-colors duration-(--motion-fast) ease-plain outline-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-40"
+  "grid size-7 place-items-center rounded-lg text-ink-2 transition-colors duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-40"
 
 /*
  * A month grid. mode="single" picks a day, mode="range" picks a start and
@@ -56,11 +56,11 @@ function Calendar({
         button_next: navButton,
         month_grid: "border-collapse",
         weekdays: "flex",
-        weekday: "w-8 pb-1 text-[12px] font-normal text-ink-3",
+        weekday: "w-8 pb-1 text-[12px] font-normal text-ink-2",
         week: "mt-0.5 flex",
         day: "size-8 p-0 text-center",
         day_button:
-          "inline-flex size-8 items-center justify-center rounded-lg text-[13.5px] tabular-nums transition-colors duration-(--motion-fast) ease-plain outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none",
+          "inline-flex size-8 items-center justify-center rounded-lg text-[13.5px] tabular-nums transition-colors duration-(--motion-fast) ease-plain hover:bg-hover focus-ring disabled:pointer-events-none",
         today: "[&>button]:font-semibold [&>button]:underline [&>button]:decoration-ink-3 [&>button]:underline-offset-4",
         selected: "[&>button]:animate-in [&>button]:zoom-in-90 [&>button]:duration-(--motion-base) [&>button]:ease-spring motion-reduce:[&>button]:[--tw-enter-scale:1]! [&>button]:bg-brand [&>button]:text-brand-ink [&>button]:decoration-transparent [&>button]:hover:bg-brand",
         range_start: "rounded-l-lg bg-brand/12",

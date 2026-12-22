@@ -222,7 +222,7 @@ function InputDemo() {
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-mail`}>Billing email</Label>
         <Input id={`${id}-mail`} type="email" defaultValue="billing@acme" aria-invalid aria-describedby={`${id}-err`} />
-        <p id={`${id}-err`} className="text-[12.5px] text-danger">
+        <p id={`${id}-err`} className="text-[12.5px] text-danger-ink">
           Enter a full email address.
         </p>
       </div>
@@ -236,7 +236,7 @@ function TextareaDemo() {
     <div className="grid w-full max-w-[280px] gap-1.5">
       <Label htmlFor={id}>Description</Label>
       <Textarea id={id} placeholder="What is this project for?" className="min-h-24" />
-      <p className="text-[12.5px] text-ink-3">It grows as you type.</p>
+      <p className="text-[12.5px] text-ink-2">It grows as you type.</p>
     </div>
   );
 }
@@ -271,11 +271,11 @@ function SelectDemo() {
             Backlog
           </SelectItem>
           <SelectItem value="progress">
-            <CircleDotIcon className="text-warn" />
+            <CircleDotIcon className="text-warn-ink" />
             In progress
           </SelectItem>
           <SelectItem value="done">
-            <CircleCheckIcon className="text-ok" />
+            <CircleCheckIcon className="text-ok-ink" />
             Done
           </SelectItem>
         </SelectContent>
@@ -316,7 +316,7 @@ function SwitchDemo() {
         <div key={r.label} className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
           <div>
             <Label htmlFor={`${id}-${n}`}>{r.label}</Label>
-            <p className="mt-1 text-[12.5px] text-ink-3">{r.hint}</p>
+            <p className="mt-1 text-[12.5px] text-ink-2">{r.hint}</p>
           </div>
           <Switch id={`${id}-${n}`} defaultChecked={r.on} />
         </div>
@@ -716,7 +716,7 @@ function CardDemo() {
       </CardHeader>
       <CardContent>
         <p className="text-[26px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
-          $12<span className="text-[13px] font-normal tracking-normal text-ink-3"> per seat a month</span>
+          $12<span className="text-[13px] font-normal tracking-normal text-ink-2"> per seat a month</span>
         </p>
       </CardContent>
       <CardFooter>

@@ -10,7 +10,8 @@
     {
       "path": "components/icons/minus.tsx",
       "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The line draws in and lets go. */\nconst motion: IconMotion = {\n  line: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"scaleX(0.6)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction MinusIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"line\" d=\"M3 8h10\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"line\" d=\"M3 8h10\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { MinusIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/minus.tsx"
     }
   ],
   "type": "registry:component"

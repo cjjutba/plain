@@ -52,7 +52,7 @@ function TagInput({
   return (
     <div
       data-slot="tag-input"
-      className={cn(fieldWrapClasses, "min-h-control flex-wrap items-center gap-1 p-[3px]", className)}
+      className={cn(fieldWrapClasses, "min-h-(--control) flex-wrap items-center gap-1 p-[3px]", className)}
     >
       {tags.map((tag) => (
         <span
@@ -69,7 +69,7 @@ function TagInput({
             disabled={disabled}
             aria-label={`Remove ${tag}`}
             onClick={() => set(tags.filter((t) => t !== tag))}
-            className="grid size-4 shrink-0 place-items-center rounded-sm text-ink-3 transition-colors duration-(--motion-fast) ease-plain outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
+            className="grid size-4 shrink-0 place-items-center rounded-sm text-ink-3 transition-colors duration-(--motion-fast) ease-plain hover:text-ink focus-ring"
           >
             <XIcon className="size-3" />
           </button>

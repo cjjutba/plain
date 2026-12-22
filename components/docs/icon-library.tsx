@@ -127,7 +127,7 @@ export function IconLibrary() {
                           aria-pressed={on}
                           onClick={() => pick(icon)}
                           className={cn(
-                            "flex h-26 w-full cursor-pointer flex-col items-center rounded-xl border border-transparent px-1.5 pb-3 text-ink outline-none transition-colors duration-(--motion-fast) hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25",
+                            "flex h-26 w-full cursor-pointer flex-col items-center rounded-xl border border-transparent px-1.5 pb-3 text-ink transition-colors duration-(--motion-fast) hover:bg-hover focus-ring",
                             on && "border-line bg-surface shadow-card hover:bg-surface",
                           )}
                         >
@@ -198,14 +198,14 @@ function Detail({ icon, variant, play }: { icon: IconItem; variant: Variant; pla
           type="button"
           aria-label={`Play ${icon.title}`}
           onClick={() => handle.current?.play()}
-          className="grid h-44 w-full cursor-pointer place-items-center bg-page text-ink outline-none focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset"
+          className="grid h-44 w-full cursor-pointer place-items-center bg-page text-ink focus-ring-inset"
         >
           <Drawing ref={handle} variant={variant} size={88} play={play === "none" ? "none" : "hover"} />
         </button>
         <div className="flex items-center gap-4 border-t border-line px-4 py-3">
           <span className="mr-auto min-w-0">
             <span className="block truncate text-[14.5px] font-medium">{icon.title}</span>
-            <span className="block truncate font-mono text-[12px] text-ink-3">{Name}</span>
+            <span className="block truncate font-mono text-[12px] text-ink-2">{Name}</span>
           </span>
           <span aria-hidden className="flex items-center gap-3 text-ink-2">
             <Drawing size={16} play="none" />

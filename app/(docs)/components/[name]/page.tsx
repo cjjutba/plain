@@ -221,7 +221,7 @@ async function Content({ params }: Props) {
                     <tr key={prop}>
                       <td className="font-mono text-[12.5px] text-ink">{prop}</td>
                       <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                      <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-3">none</span>}</td>
+                      <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
                       <td>{text}</td>
                     </tr>
                   ))}
@@ -250,7 +250,7 @@ async function Content({ params }: Props) {
               <span className="flex flex-wrap items-center gap-1.5">
                 {keys.split(" / ").map((alt, n) => (
                   <span key={alt} className="flex items-center gap-1.5">
-                    {n > 0 && <span className="text-[12px] text-ink-3">or</span>}
+                    {n > 0 && <span className="text-[12px] text-ink-2">or</span>}
                     {keyNames(alt).map((k) => (
                       <Kbd key={k} aria-label={ARROWS[k] ? k : undefined}>
                         {ARROWS[k] ?? k}
@@ -283,7 +283,7 @@ async function Content({ params }: Props) {
           <ol className="grid gap-2.5 p-4 text-[14px]">
             {details.ai.map((n, i) => (
               <li key={n} className="flex gap-3">
-                <span className="mt-0.5 font-mono text-[12px] text-ink-3 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <span className="mt-0.5 font-mono text-[12px] text-ink-2 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <span>{n}</span>
               </li>
             ))}
@@ -303,7 +303,7 @@ async function Content({ params }: Props) {
               <li key={n}>
                 <Link
                   href={`/components/${n}`}
-                  className="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors outline-none hover:border-line-strong hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+                  className="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-medium text-ink">{r.title}</span>

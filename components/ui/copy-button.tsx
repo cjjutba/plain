@@ -95,7 +95,7 @@ function CopyIcons({ copied }: { copied: boolean }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         className={cn(
-          "text-ok transition-[opacity,scale]",
+          "text-ok-ink transition-[opacity,scale]",
           copied
             ? "duration-(--motion-base) ease-spring"
             : "scale-50 opacity-0 duration-(--motion-fast) ease-plain motion-reduce:scale-100"

@@ -35,7 +35,7 @@ export function IssueSwitcher() {
       <Button variant="outline" onClick={() => setOpen(true)}>
         <SearchIcon />
         Go to issue
-        <span className="font-mono text-[12px] text-ink-3">{current.id}</span>
+        <span className="font-mono text-[12px] text-ink-2">{current.id}</span>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Go to issue" description="Search issues by number or title.">
         <CommandInput placeholder="Search issues" />
@@ -51,9 +51,9 @@ export function IssueSwitcher() {
                   setOpen(false)
                 }}
               >
-                <span className="font-mono text-[12px] text-ink-3">{issue.id}</span>
+                <span className="font-mono text-[12px] text-ink-2">{issue.id}</span>
                 {issue.title}
-                <span className="ml-auto text-[12px] text-ink-3">{issue.status}</span>
+                <span className="ml-auto text-[12px] text-ink-2">{issue.status}</span>
               </CommandItem>
             ))}
           </CommandGroup>

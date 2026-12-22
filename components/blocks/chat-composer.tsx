@@ -117,7 +117,7 @@ function ChatComposer({
             {files.map(({ id, file }) => (
               <li
                 key={id}
-                className="flex max-w-full items-center gap-2 rounded-pill bg-fill py-1 pr-1 pl-3 text-[13px] animate-in fade-in-0 duration-(--motion-base)"
+                className="flex max-w-full items-center gap-2 rounded-full bg-fill py-1 pr-1 pl-3 text-[13px] animate-in fade-in-0 duration-(--motion-base)"
               >
                 <FileIcon className="size-3.5 shrink-0 text-ink-2" />
                 <span className="max-w-44 truncate font-mono text-[12px]">{file.name}</span>
@@ -196,7 +196,7 @@ function ChatComposer({
         </ComposerBar>
       </Composer>
 
-      <p role="status" className="px-3 text-[13px] text-danger empty:hidden">
+      <p role="status" className="px-3 text-[13px] text-danger-ink empty:hidden">
         {problem}
       </p>
 

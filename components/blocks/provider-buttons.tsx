@@ -94,7 +94,7 @@ function OrDivider({ children = "or", className }: { children?: React.ReactNode;
   return (
     <div
       className={cn(
-        "flex items-center gap-3 text-[13px] text-ink-3 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line",
+        "flex items-center gap-3 text-[13px] text-ink-2 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line",
         className
       )}
     >

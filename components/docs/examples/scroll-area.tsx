@@ -24,7 +24,7 @@ export function Horizontal() {
             className="flex h-20 w-36 flex-col justify-between rounded-lg bg-fill p-3 text-[length:var(--fs-ui)]"
           >
             <span className="font-medium">{project.name}</span>
-            <span className="text-ink-3">{project.issues} issues</span>
+            <span className="text-ink-2">{project.issues} issues</span>
           </div>
         ))}
       </div>
@@ -86,7 +86,7 @@ export function Notifications() {
           {items.map((item) => (
             <li key={item.title} className="flex items-center gap-3 px-4 py-3">
               <span className="mr-auto leading-snug">{item.title}</span>
-              <span className="font-mono text-[12px] text-ink-3">{item.time}</span>
+              <span className="font-mono text-[12px] text-ink-2">{item.time}</span>
             </li>
           ))}
         </ul>

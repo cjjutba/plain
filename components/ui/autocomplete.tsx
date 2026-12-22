@@ -20,7 +20,7 @@ function AutocompleteInput({
   return (
     <AutocompletePrimitive.Input
       data-slot="autocomplete-input"
-      className={cn(fieldClasses, "h-control px-3", className)}
+      className={cn(fieldClasses, "h-(--control) px-3", className)}
       {...props}
     />
   )
@@ -42,7 +42,7 @@ function AutocompleteContent({
         <AutocompletePrimitive.Popup
           data-slot="autocomplete-content"
           className={cn(
-            "max-h-[min(20rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-pop transition-[opacity,scale] duration-(--motion-base) ease-plain outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-(--motion-fast) motion-reduce:data-starting-style:scale-100! motion-reduce:data-ending-style:scale-100!",
+            "max-h-[min(20rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-(--elev-pop) transition-[opacity,scale] duration-(--motion-base) ease-plain outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-(--motion-fast) motion-reduce:data-starting-style:scale-100! motion-reduce:data-ending-style:scale-100!",
             className
           )}
           {...popup}
@@ -90,7 +90,7 @@ function AutocompleteEmpty({
   return (
     <AutocompletePrimitive.Empty
       data-slot="autocomplete-empty"
-      className={cn("px-2 py-5 text-center text-[13.5px] text-ink-3 empty:hidden", className)}
+      className={cn("px-2 py-5 text-center text-[13.5px] text-ink-2 empty:hidden", className)}
       {...props}
     />
   )

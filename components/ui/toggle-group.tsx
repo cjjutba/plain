@@ -86,7 +86,7 @@ function ToggleGroup({
           aria-hidden
           data-slot="toggle-group-indicator"
           className={cn(
-            "pointer-events-none absolute top-0 left-0 -z-1 rounded-[9px] bg-nav-on shadow-nav",
+            "pointer-events-none absolute top-0 left-0 -z-1 rounded-[9px] bg-nav-on shadow-(--elev-nav)",
             animate && "transition-[translate,width,height] duration-(--motion-base) ease-plain motion-reduce:transition-none"
           )}
           style={{ translate: `${box.x}px ${box.y}px`, width: box.w, height: box.h }}
@@ -105,7 +105,7 @@ function ToggleGroupItem({
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
       className={cn(
-        "inline-flex h-[calc(var(--control)-6px)] min-w-[calc(var(--control)-6px)] items-center justify-center gap-1.5 rounded-[9px] px-2.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] duration-(--motion-base) ease-plain outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45 data-[state=on]:bg-nav-on data-[state=on]:text-ink data-[state=on]:shadow-nav group-data-[measured]/toggle-group:data-[state=on]:bg-transparent! group-data-[measured]/toggle-group:data-[state=on]:shadow-none! [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex h-[calc(var(--control)-6px)] min-w-[calc(var(--control)-6px)] items-center justify-center gap-1.5 rounded-[9px] px-2.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] duration-(--motion-base) ease-plain hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 data-[state=on]:bg-nav-on data-[state=on]:text-ink data-[state=on]:shadow-(--elev-nav) group-data-[measured]/toggle-group:data-[state=on]:bg-transparent! group-data-[measured]/toggle-group:data-[state=on]:shadow-none! [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

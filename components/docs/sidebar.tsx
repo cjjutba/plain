@@ -117,13 +117,13 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
                       <Link href={s.href} onClick={() => open(s.id)}>
                         <s.icon variant={active ? "solid" : "outline"} />
                         <span className="flex-1">{s.title}</span>
-                        {s.count !== undefined && <span className="font-mono text-[11.5px] font-normal text-ink-3 tabular-nums">{s.count}</span>}
+                        {s.count !== undefined && <span className="font-mono text-[11.5px] font-normal text-ink-2 tabular-nums">{s.count}</span>}
                       </Link>
                     </SidebarMenuButton>
                     {s.links.length > 0 ? (
                       <CollapsibleTrigger
                         aria-label={`${isOpen ? "Collapse" : "Expand"} ${s.title}`}
-                        className="grid h-nav w-8 shrink-0 place-items-center rounded-l-none rounded-r-lg text-ink-3 transition-colors outline-none group-hover/row:text-ink-2 hover:text-ink! focus-visible:ring-3 focus-visible:ring-brand/25"
+                        className="grid h-nav w-8 shrink-0 place-items-center rounded-l-none rounded-r-lg text-ink-3 transition-colors group-hover/row:text-ink-2 hover:text-ink! focus-ring"
                       >
                         <ChevronRightIcon play="none" className="size-3.5 transition-transform duration-200 group-data-[state=open]/section:rotate-90 motion-reduce:transition-none" />
                       </CollapsibleTrigger>
@@ -138,7 +138,7 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
                         {s.links.map((l, n) => (
                           <SidebarMenuItem key={l.href}>
                             {l.group && l.group !== s.links[n - 1]?.group && (
-                              <span className="block px-3 pt-3 pb-1 text-[12px] text-ink-3">{l.group}</span>
+                              <span className="block px-3 pt-3 pb-1 text-[12px] text-ink-2">{l.group}</span>
                             )}
                             <SidebarMenuButton asChild active={path === l.href}>
                               <Link href={l.href}>

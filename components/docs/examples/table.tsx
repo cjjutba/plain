@@ -104,7 +104,7 @@ export function Selectable() {
           ))}
         </TableBody>
       </Table>
-      <p aria-live="polite" className="px-3 pt-3 text-[13px] text-ink-3 tabular-nums">
+      <p aria-live="polite" className="px-3 pt-3 text-[13px] text-ink-2 tabular-nums">
         {picked.length} of {rows.length} selected
       </p>
     </div>

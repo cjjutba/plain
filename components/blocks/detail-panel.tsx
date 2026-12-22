@@ -72,7 +72,7 @@ function DetailPanel({
 
   const bar = (
     <div className="flex h-13 shrink-0 items-center gap-0.5 border-b border-line pr-3 pl-5">
-      <span className={cn("mr-auto truncate text-ink-3", shown?.label ? "text-[13px]" : "font-mono text-[12px]")}>{shown?.label ?? shown?.id}</span>
+      <span className={cn("mr-auto truncate text-ink-2", shown?.label ? "text-[13px]" : "font-mono text-[12px]")}>{shown?.label ?? shown?.id}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Previous" disabled={!onPrevious} onClick={onPrevious}>
         <ChevronUpIcon />
       </Button>
@@ -183,7 +183,7 @@ function FieldRow({ field, onChange }: { field: DetailField; onChange: (value: s
   }
 
   return (
-    <div className="grid min-h-control grid-cols-[104px_minmax(0,1fr)] items-center gap-3">
+    <div className="grid min-h-(--control) grid-cols-[104px_minmax(0,1fr)] items-center gap-3">
       <dt id={id} className="text-ink-2">
         {field.label}
       </dt>

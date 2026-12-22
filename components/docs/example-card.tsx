@@ -36,7 +36,7 @@ export function ExampleCard({
           aria-expanded={open}
           aria-controls={panel}
           onClick={() => setOpen((o) => !o)}
-          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-pill bg-fill px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25"
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-pill bg-fill px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:text-ink focus-ring"
         >
           {open ? "Hide code" : "Code"}
           <ChevronDownIcon play="none" className={cn("size-3.5 transition-transform duration-(--motion-base) motion-reduce:transition-none", open && "rotate-180")} />

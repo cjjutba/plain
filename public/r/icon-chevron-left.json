@@ -10,7 +10,8 @@
     {
       "path": "components/icons/chevron-left.tsx",
       "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A nudge in the direction it points. Nothing separates, so there is no gap. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1.5px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ChevronLeftIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M10.5 4.9v6.2c0 0.98-1.18 1.47-1.87 0.78l-3.1-3.1c-0.21-0.21-0.32-0.49-0.32-0.78c0-0.29 0.12-0.57 0.32-0.78l3.1-3.1c0.69-0.69 1.87-0.2 1.87 0.78Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M9.75 4.25 6 8l3.75 3.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ChevronLeftIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/chevron-left.tsx"
     }
   ],
   "type": "registry:component"

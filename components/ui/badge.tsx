@@ -5,7 +5,7 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-pill border border-transparent px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-(--motion-fast) ease-plain focus-visible:ring-3 focus-visible:ring-brand/25 [&>svg]:pointer-events-none [&>svg]:size-3.5",
+  "inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border border-transparent px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-(--motion-fast) ease-plain focus-ring [&>svg]:pointer-events-none [&>svg]:size-3.5",
   {
     variants: {
       variant: {
@@ -13,9 +13,9 @@ const badgeVariants = cva(
         solid: "bg-ink text-page",
         outline: "border-line text-ink-2 [a&]:hover:bg-hover",
         brand: "bg-brand/12 text-brand",
-        ok: "bg-ok/12 text-ok",
-        warn: "bg-warn/14 text-[color-mix(in_srgb,var(--warn),var(--ink)_25%)]",
-        danger: "bg-danger/10 text-danger",
+        ok: "bg-ok/12 text-ok-ink",
+        warn: "bg-warn/14 text-warn-ink",
+        danger: "bg-danger/10 text-danger-ink",
       },
     },
     defaultVariants: {

@@ -49,7 +49,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="hidden h-control w-60 min-w-36 shrink items-center gap-2 rounded-pill border border-line bg-field pr-1.5 pl-3 text-left text-ink-3 transition-colors outline-none hover:border-line-strong hover:text-ink-2 focus-visible:ring-3 focus-visible:ring-brand/25 xl:flex"
+          className="hidden h-control w-60 min-w-36 shrink items-center gap-2 rounded-pill border border-line bg-field pr-1.5 pl-3 text-left text-ink-2 transition-colors hover:border-line-strong hover:text-ink-2 focus-ring xl:flex"
         >
           <SearchIcon className="size-4 shrink-0" />
           <span className="flex-1 truncate">Search</span>
@@ -133,7 +133,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
             </CommandItem>
           </CommandGroup>
         </CommandList>
-        <div className="flex h-10 items-center justify-end gap-2 border-t border-line px-4 text-[12.5px] text-ink-3">
+        <div className="flex h-10 items-center justify-end gap-2 border-t border-line px-4 text-[12.5px] text-ink-2">
           Open
           <Kbd>
             <CornerDownLeftIcon className="size-3" />

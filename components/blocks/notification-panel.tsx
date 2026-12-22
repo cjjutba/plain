@@ -133,7 +133,7 @@ function NotificationPanel({
                     }
                     setOpen(false)
                   }}
-                  className="flex gap-3 rounded-lg px-2.5 py-2.5 outline-none hover:bg-hover focus-visible:bg-hover"
+                  className="flex gap-3 rounded-lg px-2.5 py-2.5 focus-ring-inset hover:bg-hover"
                 >
                   <Avatar>
                     {item.avatar && <AvatarImage src={item.avatar} alt="" />}
@@ -145,7 +145,7 @@ function NotificationPanel({
                       {item.what && <span className="font-medium text-ink">{item.what}</span>}
                     </span>
                     {item.body && <span className="mt-1 line-clamp-2 text-[13px]">{item.body}</span>}
-                    <span className="mt-1 block font-mono text-[11.5px] text-ink-3">{item.time}</span>
+                    <span className="mt-1 block font-mono text-[11.5px] text-ink-2">{item.time}</span>
                   </span>
                   <span className="grid h-5 w-2 shrink-0 place-items-center">
                     {!isRead(item) && (

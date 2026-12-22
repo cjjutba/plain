@@ -65,7 +65,7 @@ export default function Page() {
               <Snippet
                 name="tailwind"
                 lang="html"
-                code={`<a class="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand" href="/docs">Docs</a>`}
+                code={`<a class="rounded-md focus-ring" href="/docs">Docs</a>`}
               />
             </>
           ),

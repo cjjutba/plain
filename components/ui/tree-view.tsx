@@ -147,7 +147,7 @@ function TreeView({
             className={cn(
               fresh &&
                 "animate-in fade-in-0 slide-in-from-top-1 fill-mode-[both] duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!",
-              "group/item flex h-nav cursor-default items-center gap-1.5 rounded-lg pr-2 text-ink/75 outline-none select-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 aria-selected:bg-fill aria-selected:font-medium aria-selected:text-ink [&_svg]:shrink-0"
+              "group/item flex h-(--nav) cursor-default items-center gap-1.5 rounded-lg pr-2 text-ink/75 select-none hover:bg-hover hover:text-ink focus-ring aria-selected:bg-fill aria-selected:font-medium aria-selected:text-ink [&_svg]:shrink-0"
             )}
           >
             <ChevronRightIcon

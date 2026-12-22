@@ -40,7 +40,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-left font-medium text-ink outline-none focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45",
+          "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-left font-medium text-ink focus-ring disabled:pointer-events-none disabled:opacity-45",
           className
         )}
         {...props}
@@ -48,7 +48,7 @@ function AccordionTrigger({
         {children}
         <span
           aria-hidden
-          className="grid size-6 shrink-0 place-items-center rounded-pill bg-fill text-ink-2 transition-transform duration-(--motion-base) ease-spring group-data-[state=open]/accordion-trigger:rotate-45 motion-reduce:transition-none"
+          className="grid size-6 shrink-0 place-items-center rounded-full bg-fill text-ink-2 transition-transform duration-(--motion-base) ease-spring group-data-[state=open]/accordion-trigger:rotate-45 motion-reduce:transition-none"
         >
           <PlusIcon play="none" className="size-3.5" />
         </span>

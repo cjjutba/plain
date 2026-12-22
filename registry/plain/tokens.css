@@ -13,37 +13,48 @@
 
 :root,
 .light {
+  color-scheme: light; /* scrollbars, time pickers and other browser parts */
+
   /* surfaces */
   --canvas: #f5f5f5; /* sidebar and app background */
   --page: #ffffff; /* main content */
   --surface: #ffffff; /* cards, popovers, the composer */
-  --fill: #f2f2f2; /* pills, tabs, chips, tool buttons */
+  --fill: #f0f0f0; /* pills, tabs, chips, tool buttons */
   --field: #ffffff; /* inputs */
-  --hover: #f0f0f0;
+  --hover: #e9e9e9; /* pointed at, and the highlighted row of a menu or list */
   --nav-on: #ffffff; /* active sidebar item */
   --elev-nav: 0 0 0 1px #e4e4e4, 0 1px 2px rgb(0 0 0 / 0.06);
 
   /* lines */
   --line: #e8e8e8;
   --line-soft: #f0f0f0; /* between data rows */
-  --line-strong: #e2e2e2; /* composer edge */
+  --line-strong: #dedede; /* composer edge */
+  --line-field: #d0d0d0; /* edge of inputs. Set it to var(--edge) for 3 to 1 */
+  --edge: #8c8c8c; /* edge of an empty checkbox, radio or switch, 3 to 1 on a card */
 
   /* text */
   --ink: #0a0a0a;
-  --ink-2: #6e6e6e; /* secondary text */
-  --ink-3: #8a8a8a; /* placeholders, meta */
+  --ink-2: #616161; /* secondary text: anything people read */
+  --ink-3: #737373; /* placeholders and decoration */
 
-  /* state */
+  /* state: marks, dots, tints and bars. 3 to 1 on a card. */
   --ok: #1f9d55;
-  --warn: #d99a1e;
+  --warn: #b87d0e;
   --danger: #e5484d;
-  --switch-off: #dcdcdc;
+  --switch-off: var(--edge);
+
+  /* state as text, 4.5 to 1 on a card, on canvas and on its own tint */
+  --ok-ink: #167542;
+  --warn-ink: #855700;
+  --danger-ink: #c4262c;
+  --danger-fill: #c9343a; /* the solid red button, with white text */
 
   /* accent: the one colour that is yours. It marks focus, links, progress,
      the selected row and switches, and never fills a button. It is ink until
      you give it a value here and a brighter one under .dark. */
   --brand: var(--ink);
   --brand-ink: var(--page); /* text on the accent */
+  --focus: var(--brand); /* the 2px focus outline */
 
   /* depth */
   --elev-card: 0 1px 2px rgb(0 0 0 / 0.04);
@@ -53,41 +64,58 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   --canvas: #0d0d0d;
   --page: #000000;
   --surface: #141414;
-  --fill: #161616;
+  --fill: #222222;
   --field: #0a0a0a;
-  --hover: #1a1a1a;
-  --nav-on: #262626;
-  --elev-nav: none;
+  --hover: #2a2a2a;
+  --nav-on: #303030;
+  --elev-nav: 0 0 #0000; /* not none, which would break a list of shadows */
 
-  --line: #222222;
+  --line: #262626;
   --line-soft: #141414;
-  --line-strong: #2a2a2a;
+  --line-strong: #333333;
+  --line-field: #3d3d3d;
+  --edge: #6b6b6b;
 
   --ink: #ffffff;
-  --ink-2: #9a9a9a;
-  --ink-3: #6b6b6b;
+  --ink-2: #a3a3a3;
+  --ink-3: #858585;
 
   --ok: #3ccf7d;
   --warn: #e5ad3a;
   --danger: #ff6166;
-  --switch-off: #333333;
+  --switch-off: var(--edge);
+
+  --ok-ink: var(--ok);
+  --warn-ink: var(--warn);
+  --danger-ink: var(--danger);
+  --danger-fill: #c9343a;
 
   --brand: var(--ink);
   --brand-ink: var(--page);
+  --focus: var(--brand);
 
-  --elev-card: none;
-  --elev-float: none;
+  --elev-card: 0 0 #0000;
+  --elev-float: 0 0 #0000;
   --elev-pop: 0 12px 32px -6px rgb(0 0 0 / 0.7);
   --overlay: rgb(0 0 0 / 0.6);
 }
 
-/* size, same in both modes. Card, composer and pill radii are fixed values
-   in the @theme block at the bottom. */
-:root {
+/* `shadcn init` writes its own --radius under :root in your global CSS, below
+   the import. The doubled selector lets this one win. To change it, write
+   :root:root { --radius: 6px } in your own CSS, below the import. */
+:root:root {
   --radius: 10px; /* inputs, menus, nav items (rounded-lg) */
+}
+
+/* size, same in both modes */
+:root {
+  --card-radius: 18px;
+  --composer-radius: 26px;
 
   --control: 32px; /* buttons, inputs, selects */
   --row: 42px; /* list and table rows */
@@ -189,14 +217,21 @@
   --color-ink-3: var(--ink-3);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-line-field: var(--line-field);
+  --color-edge: var(--edge);
+  --color-focus: var(--focus);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-fill: var(--danger-fill);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-switch-off: var(--switch-off);
   --color-overlay: var(--overlay);
 
-  --radius-card: 18px;
-  --radius-composer: 26px;
+  --radius-card: var(--card-radius);
+  --radius-composer: var(--composer-radius);
   --radius-pill: 9999px;
 
   --shadow-card: var(--elev-card);
@@ -210,4 +245,32 @@
   --spacing-control: var(--control);
   --spacing-row: var(--row);
   --spacing-nav: var(--nav);
+}
+
+/* One focus mark for everything: a solid 2px outline. An outline follows the
+   corners, is never covered by a border or a shadow, and stays in Windows
+   high contrast. focus-ring sets it for the keyboard. focus-ring-inset is for
+   parts whose box is clipped. focus-outline is the bare outline, for a mark
+   drawn by a parent or a pseudo-element, as in has-[input:focus-visible]:focus-outline. */
+@utility focus-outline {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@utility focus-outline-inset {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+@utility focus-ring-inset {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
 }

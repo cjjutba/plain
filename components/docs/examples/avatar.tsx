@@ -41,7 +41,7 @@ export function Assignees() {
   return (
     <div className="flex w-full max-w-sm items-center gap-3 text-[length:var(--fs-ui)]">
       <div className="mr-auto grid min-w-0 leading-snug">
-        <span className="font-mono text-[12px] text-ink-3">PLN-214</span>
+        <span className="font-mono text-[12px] text-ink-2">PLN-214</span>
         <span className="truncate font-medium">Fix rounding on invoice totals</span>
       </div>
       <AvatarGroup role="group" aria-label="Assigned to Ana Costa, Jo Rivera, Sam Okafor and 2 more">

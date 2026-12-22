@@ -165,7 +165,7 @@ function FilterTable({
                   type="button"
                   aria-current={row.id === openId || undefined}
                   onClick={() => onOpen(row.id, shown.map((i) => i.id))}
-                  className={cn(titleClasses, "rounded-sm text-left underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25")}
+                  className={cn(titleClasses, "rounded-sm text-left underline-offset-4 hover:underline focus-ring")}
                 >
                   {row.title}
                 </button>
@@ -215,7 +215,7 @@ function FilterTable({
           {(["all", ...STATUSES] as const).map((s) => (
             <ToggleGroupItem key={s} value={s} className="@max-xl:flex-1 @max-xl:px-1.5">
               {s === "all" ? "All" : STATUS[s].label}
-              <span className="font-mono text-[11.5px] font-normal text-ink-3 tabular-nums @max-[390px]:hidden">
+              <span className="font-mono text-[11.5px] font-normal text-ink-2 tabular-nums @max-[390px]:hidden">
                 {s === "all" ? found.length : found.filter((i) => i.status === s).length}
               </span>
             </ToggleGroupItem>
@@ -255,7 +255,7 @@ function FilterTable({
         </div>
       </div>
 
-      <div className="rounded-card border border-line bg-surface p-2 pb-2.5 shadow-card [&_tr:has([aria-current=true])]:bg-hover">
+      <div className="rounded-(--card-radius) border border-line bg-surface p-2 pb-2.5 shadow-(--elev-card) [&_tr:has([aria-current=true])]:bg-hover">
         {selected.length > 0 && (
           <div role="group" aria-label="Selected issues" className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-fill p-1.5">
             <Button size="icon-sm" variant="ghost" aria-label="Clear selection" onClick={() => setSelected([])}>

@@ -32,7 +32,7 @@ function Hero() {
       <div className="px-5 sm:px-10 lg:px-14">
         <Link
           href="/docs/changelog"
-          className={`${enter} inline-flex h-8 items-center gap-2 rounded-pill border border-line bg-surface pr-3 pl-1 text-[13px] text-ink-2 shadow-card transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand`}
+          className={`${enter} inline-flex h-8 items-center gap-2 rounded-pill border border-line bg-surface pr-3 pl-1 text-[13px] text-ink-2 shadow-card transition-colors hover:text-ink focus-ring`}
         >
           <span className="inline-flex h-6 items-center rounded-pill bg-fill px-2.5 font-medium text-ink">v{KIT_RELEASE}</span>
           {COUNT} components · {BLOCK_COUNT} blocks · {SCREEN_COUNT} screens
@@ -64,7 +64,7 @@ function Hero() {
         </div>
         <ul
           aria-label="Built with"
-          className={`${enter} mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-ink-3`}
+          className={`${enter} mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-ink-2`}
           style={{ animationDelay: "320ms" }}
         >
           <li aria-hidden>Built with</li>
@@ -97,7 +97,7 @@ function Stats() {
       {STATS.map(([n, label], i) => (
         <div key={label} className={i === 4 ? "col-span-2 sm:col-span-1" : undefined}>
           <p className="text-[32px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{n}</p>
-          <p className="mt-2 text-[13px] text-ink-3">{label}</p>
+          <p className="mt-2 text-[13px] text-ink-2">{label}</p>
         </div>
       ))}
     </section>
@@ -173,7 +173,7 @@ export default function Home() {
 
       <Section id="modes">
         <SectionTop title="Light and dark from the same tokens." detail="Drag the line. Both sides are the same components.">
-          <div className="flex items-center gap-3 text-[13px] text-ink-3">
+          <div className="flex items-center gap-3 text-[13px] text-ink-2">
             Switch this site
             <ModeSeg />
           </div>
@@ -199,7 +199,7 @@ export default function Home() {
         <Steps />
         <Link
           href="/docs/mcp"
-          className="group mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface p-5 shadow-card transition-colors outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+          className="group mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface p-5 shadow-card transition-colors hover:bg-hover focus-ring"
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-page text-ink-2">
             <BotIcon className="size-4" />
@@ -221,7 +221,7 @@ export default function Home() {
             <Link
               key={c.href}
               href={c.href}
-              className="group flex flex-col rounded-card border border-dashed border-line p-6 transition-colors outline-none hover:border-solid hover:bg-surface focus-visible:ring-2 focus-visible:ring-brand"
+              className="group flex flex-col rounded-card border border-dashed border-line p-6 transition-colors hover:border-solid hover:bg-surface focus-ring"
             >
               <span className="flex items-center justify-between">
                 <span className="text-[17px] font-semibold tracking-[-0.01em]">{c.title}</span>

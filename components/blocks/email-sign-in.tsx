@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 
 const linkClasses =
-  "rounded-sm font-medium text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+  "rounded-sm font-medium text-ink underline-offset-4 hover:underline focus-ring"
 
 /*
  * The first step of signing in without a password: only the email. What comes

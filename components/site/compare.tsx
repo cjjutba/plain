@@ -46,7 +46,7 @@ function PlainVersion() {
         </div>
         <p className="mt-1.5 text-[13px] text-ink-2">Adds SSO, an audit log and 10 more seats.</p>
         <p className="mt-4 text-[26px] font-semibold tracking-[-0.02em] tabular-nums">
-          $12<span className="text-[13px] font-normal text-ink-3"> per seat a month</span>
+          $12<span className="text-[13px] font-normal text-ink-2"> per seat a month</span>
         </p>
         <div className="mt-4 flex gap-2">
           <Button tabIndex={-1}>Upgrade</Button>
@@ -76,7 +76,7 @@ export function Compare() {
             <Generated />
           </div>
           <figcaption className="flex items-center gap-2 px-3 pt-3 pb-1.5 text-[13.5px] text-ink-2">
-            <XIcon className="size-4 text-danger" />
+            <XIcon className="size-4 text-danger-ink" />
             Gradient text, glow, three emoji, a button that shouts
           </figcaption>
         </figure>
@@ -85,7 +85,7 @@ export function Compare() {
             <PlainVersion />
           </div>
           <figcaption className="flex items-center gap-2 px-3 pt-3 pb-1.5 text-[13.5px] text-ink-2">
-            <CheckIcon className="size-4 text-ok" />
+            <CheckIcon className="size-4 text-ok-ink" />
             The price, what you get, one main action
           </figcaption>
         </figure>
@@ -93,7 +93,7 @@ export function Compare() {
       <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {RULES.map(([title, text], n) => (
           <li key={title}>
-            <span className="font-mono text-[12px] text-ink-3">0{n + 1}</span>
+            <span className="font-mono text-[12px] text-ink-2">0{n + 1}</span>
             <h3 className="mt-2 text-[15px] font-medium">{title}</h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{text}</p>
           </li>

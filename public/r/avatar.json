@@ -4,7 +4,7 @@
   "title": "Avatar",
   "description": "Avatar with initials fallback, presence dot, group and overflow count.",
   "dependencies": [
-    "radix-ui"
+    "radix-ui@^1"
   ],
   "registryDependencies": [
     "utils",

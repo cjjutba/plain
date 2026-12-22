@@ -102,7 +102,7 @@ function ChatThread({
             follow.current = end
             setAtEnd(end)
           }}
-          className="h-full overflow-y-auto outline-none focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset"
+          className="h-full overflow-y-auto focus-ring-inset"
         >
           <div
             ref={content}
@@ -177,7 +177,7 @@ function ChatThread({
                 behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
               })
             }}
-            className="absolute bottom-3 left-1/2 -ml-4 animate-in bg-surface shadow-pop fade-in-0 duration-(--motion-base) ease-plain"
+            className="absolute bottom-3 left-1/2 -ml-4 animate-in bg-surface shadow-(--elev-pop) fade-in-0 duration-(--motion-base) ease-plain"
           >
             <ArrowDownIcon />
           </Button>

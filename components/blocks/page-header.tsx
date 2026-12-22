@@ -74,7 +74,7 @@ function PageHeader({
         <a
           href={back.href}
           onClick={(event) => follow(event, back.href)}
-          className="mb-3 inline-flex items-center gap-1.5 rounded-sm text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25"
+          className="mb-3 inline-flex items-center gap-1.5 rounded-sm text-ink-2 transition-colors hover:text-ink focus-ring"
         >
           <ArrowLeftIcon className="size-4" />
           {back.label}
@@ -141,11 +141,11 @@ function PageHeader({
               href={tab.href}
               onClick={(event) => follow(event, tab.href)}
               aria-current={current === tab.href ? "page" : undefined}
-              className="flex items-center gap-1.5 rounded-t-sm border-b-2 border-transparent pt-1 pb-2.5 font-medium whitespace-nowrap text-ink-2 transition-colors duration-(--motion-base) ease-plain outline-none hover:text-ink focus-visible:bg-hover aria-[current=page]:border-ink aria-[current=page]:text-ink"
+              className="flex items-center gap-1.5 rounded-t-sm border-b-2 border-transparent pt-1 pb-2.5 font-medium whitespace-nowrap text-ink-2 transition-colors duration-(--motion-base) ease-plain focus-ring-inset hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink"
             >
               {tab.label}
               {tab.count !== undefined && (
-                <span className="font-mono text-[11.5px] font-normal text-ink-3 tabular-nums">{tab.count}</span>
+                <span className="font-mono text-[11.5px] font-normal text-ink-2 tabular-nums">{tab.count}</span>
               )}
             </a>
           ))}

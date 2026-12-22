@@ -27,7 +27,7 @@ export function PricingCards() {
         <ul className="mt-7 grid gap-3 border-t border-line pt-6">
           {FREE.map((f) => (
             <li key={f} className="flex items-center gap-2.5 text-[14.5px]">
-              <CheckIcon className="size-4 shrink-0 text-ok" />
+              <CheckIcon className="size-4 shrink-0 text-ok-ink" />
               {f}
             </li>
           ))}
@@ -49,7 +49,7 @@ export function PricingCards() {
           <h3 className="text-[17px] font-semibold">Plain Pro</h3>
           <Badge>In the works</Badge>
         </div>
-        <p className="mt-6 text-[48px] leading-none font-semibold tracking-[-0.03em] text-ink-3">Later</p>
+        <p className="mt-6 text-[48px] leading-none font-semibold tracking-[-0.03em] text-ink-2">Later</p>
         <p className="mt-2 text-ink-2">Complete starter apps on top of the free kit.</p>
         <ul className="mt-7 grid gap-3 border-t border-line pt-6">
           {PRO.map((f) => (
@@ -59,7 +59,7 @@ export function PricingCards() {
             </li>
           ))}
         </ul>
-        <p className="mt-auto pt-8 text-[13px] text-ink-3">No price or date yet.</p>
+        <p className="mt-auto pt-8 text-[13px] text-ink-2">No price or date yet.</p>
       </div>
     </div>
   );

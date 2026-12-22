@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { bareInputClasses, fieldWrapClasses } from "@/components/ui/input"
 
 const stepClasses =
-  "flex w-8 shrink-0 items-center justify-center text-ink-2 transition-colors duration-(--motion-fast) ease-plain outline-none select-none hover:bg-hover hover:text-ink focus-visible:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:size-3.5"
+  "flex w-8 shrink-0 items-center justify-center text-ink-2 transition-colors duration-(--motion-fast) ease-plain focus-ring-inset select-none hover:bg-hover hover:text-ink focus-visible:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:size-3.5"
 
 /*
  * A number with minus and plus on either side. Arrow keys step it, Shift
@@ -35,7 +35,7 @@ function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       data-slot="number-field-group"
-      className={cn(fieldWrapClasses, "h-control items-stretch overflow-hidden", className)}
+      className={cn(fieldWrapClasses, "h-(--control) items-stretch overflow-hidden", className)}
       {...props}
     />
   )

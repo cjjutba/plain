@@ -8,14 +8,14 @@ import { cn } from "@/lib/utils"
  * icon takes the state colour, because colour means state.
  */
 const alertVariants = cva(
-  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-xl border border-line bg-surface px-4 py-3.5 text-[length:var(--fs-ui)] text-ink shadow-card has-[>svg]:grid-cols-[16px_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5",
+  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-xl border border-line bg-surface px-4 py-3.5 text-[length:var(--fs-ui)] text-ink shadow-(--elev-card) has-[>svg]:grid-cols-[16px_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5",
   {
     variants: {
       variant: {
         default: "[&>svg]:text-ink-2",
-        ok: "[&>svg]:text-ok",
-        warn: "[&>svg]:text-warn",
-        danger: "[&>svg]:text-danger",
+        ok: "[&>svg]:text-ok-ink",
+        warn: "[&>svg]:text-warn-ink",
+        danger: "[&>svg]:text-danger-ink",
       },
     },
     defaultVariants: {

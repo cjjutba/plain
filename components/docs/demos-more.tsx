@@ -219,7 +219,7 @@ function InputOtpDemo() {
           <InputOTPSlot index={5} />
         </InputOTPGroup>
       </InputOTP>
-      <p className="text-[13px] text-ink-3">We sent it to sam@acme.co.</p>
+      <p className="text-[13px] text-ink-2">We sent it to sam@acme.co.</p>
     </div>
   );
 }
@@ -269,7 +269,7 @@ function SearchFieldDemo() {
             <span className="truncate">{issue}</span>
           </li>
         ))}
-        {found.length === 0 && <li className="py-4 text-center text-ink-3">No issue matches.</li>}
+        {found.length === 0 && <li className="py-4 text-center text-ink-2">No issue matches.</li>}
       </ul>
     </div>
   );
@@ -336,7 +336,7 @@ function AutocompleteDemo() {
           </AutocompleteList>
         </AutocompleteContent>
       </Autocomplete>
-      <p className="text-[13px] text-ink-3">Any text is allowed. The list only suggests.</p>
+      <p className="text-[13px] text-ink-2">Any text is allowed. The list only suggests.</p>
     </div>
   );
 }
@@ -347,7 +347,7 @@ function TagInputDemo() {
     <div className="grid w-full max-w-[300px] gap-1.5">
       <Label htmlFor="tag-input-labels">Labels</Label>
       <TagInput id="tag-input-labels" value={tags} onValueChange={setTags} max={5} placeholder="Add a label" />
-      <p className="text-[13px] text-ink-3">
+      <p className="text-[13px] text-ink-2">
         Enter or a comma adds one. {tags.length} of 5 used.
       </p>
     </div>
@@ -385,7 +385,7 @@ function DatePickerDemo() {
     <div className="grid gap-1.5">
       <Label htmlFor="date-due">Due date</Label>
       <DatePicker id="date-due" defaultValue={new Date(2026, 11, 24)} />
-      <p className="text-[13px] text-ink-3">Closes once you pick a day.</p>
+      <p className="text-[13px] text-ink-2">Closes once you pick a day.</p>
     </div>
   );
 }
@@ -530,7 +530,7 @@ function HoverCardDemo() {
             <div className="grid gap-1">
               <p className="font-medium">Mia Andersson</p>
               <p className="text-[13px] text-ink-2">Design lead. Owns the token file and the gallery.</p>
-              <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-ink-3">
+              <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-ink-2">
                 <CalendarIcon className="size-3.5" />
                 Joined March 2024
               </p>
@@ -1084,7 +1084,7 @@ function CarouselDemo() {
         {SLIDES.map(([title, text], i) => (
           <CarouselItem key={title} aria-label={`${i + 1} of ${SLIDES.length}`}>
             <div className="flex h-[150px] flex-col justify-end rounded-card border border-line bg-surface p-5">
-              <p className="font-mono text-[12px] text-ink-3">0{i + 1}</p>
+              <p className="font-mono text-[12px] text-ink-2">0{i + 1}</p>
               <p className="mt-1.5 text-[17px] font-semibold tracking-[-0.01em]">{title}</p>
               <p className="mt-1 text-[13.5px] text-ink-2">{text}</p>
             </div>

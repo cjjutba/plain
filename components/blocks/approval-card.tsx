@@ -86,7 +86,7 @@ function ApprovalCard({
           className
         )}
       >
-        <Icon aria-hidden className={cn("size-4 shrink-0", answered === "allowed" ? "text-ok" : "text-ink-3")} />
+        <Icon aria-hidden className={cn("size-4 shrink-0", answered === "allowed" ? "text-ok-ink" : "text-ink-3")} />
         <span className="min-w-0">
           <span className="font-medium text-ink">{answered === "allowed" ? "Allowed" : "Not allowed"}</span>
           {": "}

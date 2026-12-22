@@ -125,11 +125,24 @@ repo layout and commands.
   colour is black uses `currentColor`, so it turns white in dark mode.
 - The prompt the "open in" buttons hand over is `componentPrompt` in
   `lib/agent.ts`. Keep it in Plain's words and pointing at Plain's URLs.
+- In `components/ui`, `components/blocks` and `components/screens` write the
+  sizes, corners and shadows in the form a class merger knows:
+  `h-(--control)`, `min-h-(--row)`, `rounded-full`, `rounded-(--card-radius)`,
+  `shadow-(--elev-card)`. `cn("h-control", "h-9")` keeps both and the wrong one
+  wins, so a `className` on the component would do nothing.
+  `pnpm check:consistency` fails on the short names there. They are fine in an
+  app and on the site.
+- Focus is `focus-ring` or `focus-ring-inset`, never a ring utility.
+- A component that takes `ref`, `onClick`, `onKeyDown` or another handler it
+  also needs itself merges the two: the caller's runs first, and the
+  component's own only if the event was not prevented. A button inside a
+  component has `type="button"`.
+- Built-in words (Close, Clear, Remove) are props with English defaults.
 - Write the interface font size as `text-[length:var(--fs-ui)]`. A named size
   like `text-ui` looks like a colour to `cn()`, which then drops the real text
   colour.
 - Components import `cn` from `@/lib/utils`. Add every new one to
-  `registry.json`, with the Plain parts it needs under `registryDependencies`
+  `registry.json`, npm packages with a range such as `cmdk@^1`, with the Plain parts it needs under `registryDependencies`
   as `@plain/<name>`, then run `pnpm registry:build`.
 - A new component also needs an entry in `lib/catalog.ts` and a demo in
   `components/docs/demos.tsx`. Its page, its sidebar link, its search result
@@ -137,12 +150,22 @@ repo layout and commands.
   and two to four examples in `components/docs/examples/`.
 - A new block is a file in `components/blocks/`, an item in `registry.json`
   listing every Plain part it imports, an entry in `lib/blocks.ts` and a demo
-  in `block-demos.tsx`. Keep its sample data at the top of the file, and call
-  back on every change so an app can save it.
+  in `block-demos.tsx`. A block never ships sample people, bills or messages:
+  data props start empty and the samples live in
+  `components/docs/samples/` for the demos. Call back on every change so an
+  app can save it.
+- Every callback that saves something may be async and is awaited. It fails by
+  throwing or by answering `{ error: "Say why" }`, which `attempt` in
+  `lib/block-utils.ts` reads. On failure the block puts back what it showed and
+  says so. A create may answer the saved item, so the server's id is used. A
+  control whose callback is missing is not drawn.
+- `lib/block-utils.ts` also has the shared link handler, initials, money, dates
+  and ids. Use it instead of copying them.
 - A new screen is a file in `components/screens/`, an item in `registry.json`
   listing every block and component it imports, an entry in `lib/screens.ts`
   and a demo in `screen-demos.tsx`. Build it from blocks. If a block needs a
   small prop for it, add the prop to the block instead of copying its markup.
+  A screen inside the app shell takes `shell`, and passes it to `AppShell`.
 - Screens follow patterns real products share, never one product's page. No
   company's name, copy or layout as a whole.
 - Blocks and screens are free. Don't put one behind Pro. Pro will be complete

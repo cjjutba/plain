@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="grid gap-3 sm:grid-cols-2">
                 {(["light", "dark"] as const).map((m) => (
                   <div key={m} className={`${m} rounded-xl border border-line bg-page p-5 text-ink`}>
-                    <p className="font-mono text-[12.5px] text-ink-3">class=&quot;{m}&quot;</p>
+                    <p className="font-mono text-[12.5px] text-ink-2">class=&quot;{m}&quot;</p>
                     <p className="mt-2 font-medium">Always {m}</p>
                     <p className="mt-1 text-[14px] text-ink-2">This box ignores the switch above.</p>
                   </div>

@@ -10,7 +10,8 @@
     {
       "path": "components/icons/reply-all.tsx",
       "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The second arrow follows the first. */\nconst motion: IconMotion = {\n  front: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1.25px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  back: {\n    easing: EASE_OUT,\n    delay: 60,\n    duration: 340,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1.25px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ReplyAllIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"front\" d=\"M4.75 4.25 1.5 7.5l3.25 3.25\" strokeWidth={2} />\n          <path data-part=\"back\" d=\"M14.25 12.5v-1a4 4 0 0 0-4-4H5.5M8.75 4.25 5.5 7.5l3.25 3.25\" strokeWidth={2} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"front\" d=\"M4.75 4.25 1.5 7.5l3.25 3.25\" />\n          <path data-part=\"back\" d=\"M14.25 12.5v-1a4 4 0 0 0-4-4H5.5M8.75 4.25 5.5 7.5l3.25 3.25\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ReplyAllIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/reply-all.tsx"
     }
   ],
   "type": "registry:component"

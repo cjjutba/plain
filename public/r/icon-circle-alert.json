@@ -10,7 +10,8 @@
     {
       "path": "components/icons/circle-alert.tsx",
       "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The mark shakes its head. */\nconst motion: IconMotion = {\n  mark: {\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(-12deg)\" },\n      { transform: \"rotate(10deg)\" },\n      { transform: \"rotate(-5deg)\" },\n      { transform: \"rotate(0deg)\" },\n    ],\n  },\n  whole: {\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(-12deg)\" },\n      { transform: \"rotate(10deg)\" },\n      { transform: \"rotate(-5deg)\" },\n      { transform: \"rotate(0deg)\" },\n    ],\n  },\n}\n\nfunction CircleAlertIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"whole\" d=\"M8 1a7 7 0 1 0 0 14 7 7 0 0 0 0 -14ZM8 4c0.41 0 0.75 0.34 0.75 0.75v3.65c0 0.41-0.34 0.75-0.75 0.75c-0.41 0-0.75-0.34-0.75-0.75v-3.65c0-0.41 0.34-0.75 0.75-0.75ZM8 10.15a0.95 0.95 0 1 0 0 1.9 0.95 0.95 0 0 0 0 -1.9Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"ring\" d=\"M8 1.75a6.25 6.25 0 1 0 0 12.5 6.25 6.25 0 0 0 0 -12.5Z\" />\n          <path data-part=\"mark\" d=\"M8 4.75V8.4\" />\n          <path data-part=\"mark\" d=\"M8 10.15a0.95 0.95 0 1 0 0 1.9 0.95 0.95 0 0 0 0 -1.9Z\" {...SOLID} />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CircleAlertIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/circle-alert.tsx"
     }
   ],
   "type": "registry:component"

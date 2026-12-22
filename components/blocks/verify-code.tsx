@@ -142,7 +142,7 @@ function VerifyCode({
               Checking
             </>
           )}
-          {state === "done" && <span className="text-ok">Code accepted</span>}
+          {state === "done" && <span className="text-ok-ink">Code accepted</span>}
           {state === "typing" && <FieldError>{error}</FieldError>}
         </div>
       </div>

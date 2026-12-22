@@ -70,7 +70,7 @@ function Composer({
         data-slot="composer"
         data-busy={busy || undefined}
         className={cn(
-          "flex w-full min-w-0 cursor-text flex-col rounded-composer border border-line-strong bg-surface p-2.5 text-[length:var(--fs-ui)] text-ink shadow-card transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:opacity-60 has-[textarea:focus-visible]:border-[color-mix(in_srgb,var(--brand)_40%,var(--line))] has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-brand/12",
+          "flex w-full min-w-0 cursor-text flex-col rounded-(--composer-radius) border border-line-strong bg-surface p-2.5 text-[length:var(--fs-ui)] text-ink shadow-(--elev-card) transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:opacity-60 has-[textarea:focus-visible]:focus-outline-inset",
           className
         )}
         onSubmit={(event) => {

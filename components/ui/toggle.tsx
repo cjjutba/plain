@@ -9,16 +9,16 @@ import { cn } from "@/lib/utils"
 /* One button that stays pressed: bold, pin, mute. On is the grey fill. It
    presses like Button: down to --motion-press, back on the spring. */
 const toggleVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,scale] duration-(--motion-base) ease-spring will-change-[scale] active:scale-(--motion-press) active:duration-(--motion-fast) active:ease-plain outline-none select-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45 data-[state=on]:bg-fill data-[state=on]:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,scale] duration-(--motion-base) ease-spring will-change-[scale] active:scale-(--motion-press) active:duration-(--motion-fast) active:ease-plain select-none hover:bg-hover hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 data-[state=on]:bg-fill data-[state=on]:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "",
-        outline: "border-line bg-surface shadow-card data-[state=on]:bg-fill",
+        outline: "border-line bg-surface shadow-(--elev-card) data-[state=on]:bg-fill",
       },
       size: {
         sm: "h-7 min-w-7 px-2 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
-        default: "h-control min-w-(--control) px-2.5 text-[length:var(--fs-ui)]",
+        default: "h-(--control) min-w-(--control) px-2.5 text-[length:var(--fs-ui)]",
         lg: "h-10 min-w-10 px-3 text-[15px]",
       },
     },

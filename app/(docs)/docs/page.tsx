@@ -36,7 +36,7 @@ export default function Page() {
             <Link
               key={s.href}
               href={s.href}
-              className="group rounded-xl border border-line bg-surface p-4 shadow-card transition-colors outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+              className="group rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:bg-hover focus-ring"
             >
               <span className="flex items-center justify-between text-[14.5px] font-medium">
                 {s.title}
@@ -124,7 +124,7 @@ export default function Page() {
             <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {RULES.map(([title, text], n) => (
                 <li key={title} className="border-t border-line pt-4">
-                  <span className="font-mono text-[12px] text-ink-3">0{n + 1}</span>
+                  <span className="font-mono text-[12px] text-ink-2">0{n + 1}</span>
                   <h3 className="mt-1.5 text-[15px] font-medium text-ink">{title}</h3>
                   <p className="mt-1 text-[14px]">{text}</p>
                 </li>

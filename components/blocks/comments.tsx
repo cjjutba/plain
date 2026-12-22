@@ -93,7 +93,7 @@ function Comments({
     <section aria-labelledby={id} className={cn("grid min-w-0 gap-4 text-[length:var(--fs-ui)] text-ink", className)}>
       <h3 id={id} className="font-medium">
         {title}
-        {count > 0 && <span className="ml-1.5 font-mono text-[11.5px] font-normal text-ink-3">{count}</span>}
+        {count > 0 && <span className="ml-1.5 font-mono text-[11.5px] font-normal text-ink-2">{count}</span>}
       </h3>
 
       {items.length > 0 && (
@@ -109,7 +109,7 @@ function Comments({
                   <div className="min-w-0">
                     <p className="flex items-baseline gap-2 leading-6">
                       <span className="truncate font-medium">{item.who}</span>
-                      <span className="shrink-0 text-[12.5px] text-ink-3">{item.time}</span>
+                      <span className="shrink-0 text-[12.5px] text-ink-2">{item.time}</span>
                     </p>
                     <p className="leading-relaxed break-words whitespace-pre-wrap text-ink-2">{item.text}</p>
                   </div>
@@ -119,7 +119,7 @@ function Comments({
                   <span aria-hidden className="mt-2 size-1.5 justify-self-center rounded-full bg-ink-3" />
                   <p className="text-[13px] leading-relaxed text-ink-2">
                     <span className="font-medium text-ink">{item.who}</span> {item.did}
-                    <span className="ml-2 text-[12.5px] whitespace-nowrap text-ink-3">{item.time}</span>
+                    <span className="ml-2 text-[12.5px] whitespace-nowrap text-ink-2">{item.time}</span>
                   </p>
                 </>
               )}

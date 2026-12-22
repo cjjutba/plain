@@ -28,7 +28,7 @@ function Tile({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div className="relative flex h-[148px] shrink-0 items-center justify-center rounded-card border border-line bg-surface px-7 pb-5 shadow-card">
       {children}
-      <span className="absolute bottom-2.5 left-4 font-mono text-[11px] text-ink-3">{name}</span>
+      <span className="absolute bottom-2.5 left-4 font-mono text-[11px] text-ink-2">{name}</span>
     </div>
   );
 }
@@ -131,7 +131,7 @@ const ROW_TWO = (
       <Select defaultValue="progress">
         <SelectTrigger className="w-[190px]" aria-label="Status">
           <span className="flex items-center gap-2">
-            <CircleDotIcon className="size-4 text-warn" />
+            <CircleDotIcon className="size-4 text-warn-ink" />
             In progress
           </span>
         </SelectTrigger>

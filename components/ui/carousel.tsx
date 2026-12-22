@@ -91,7 +91,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="carousel-content"
       onScroll={measure}
       className={cn(
-        "flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth rounded-card [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden",
+        "flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth rounded-(--card-radius) [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden",
         className
       )}
       {...props}
@@ -166,7 +166,7 @@ function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
           aria-label={`Slide ${i + 1} of ${count}`}
           aria-current={i === index}
           onClick={() => go(i)}
-          className="relative h-1.5 w-1.5 rounded-pill bg-[color-mix(in_srgb,var(--ink)_22%,transparent)] transition-[width,background-color] duration-(--motion-base) ease-plain outline-none after:absolute after:-inset-1.5 focus-visible:ring-2 focus-visible:ring-brand aria-[current=true]:w-4 aria-[current=true]:bg-ink motion-reduce:transition-none"
+          className="relative h-1.5 w-1.5 rounded-full bg-[color-mix(in_srgb,var(--ink)_22%,transparent)] transition-[width,background-color] duration-(--motion-base) ease-plain after:absolute after:-inset-1.5 focus-ring aria-[current=true]:w-4 aria-[current=true]:bg-ink motion-reduce:transition-none"
         />
       ))}
     </div>

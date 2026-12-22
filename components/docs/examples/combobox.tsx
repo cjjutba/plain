@@ -69,7 +69,7 @@ export function SearchByEmail() {
               <ComboboxItem key={person.value} value={person}>
                 <span className="flex flex-col">
                   <span>{person.label}</span>
-                  <span className="text-[12.5px] text-ink-3">{person.email}</span>
+                  <span className="text-[12.5px] text-ink-2">{person.email}</span>
                 </span>
               </ComboboxItem>
             )}

@@ -109,7 +109,7 @@ function SidebarMenuButton({
       data-active={active}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-nav w-full min-w-10 items-center gap-2.5 overflow-hidden rounded-lg px-3 text-left text-ink/70 transition-[background-color,color,box-shadow] duration-(--motion-fast) ease-plain outline-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 data-[active=true]:bg-nav-on data-[active=true]:font-medium data-[active=true]:text-ink data-[active=true]:shadow-nav [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4 [&>span]:truncate has-[>[data-slot=avatar][data-size=sm]]:px-2",
+        "flex h-(--nav) w-full min-w-10 items-center gap-2.5 overflow-hidden rounded-lg px-3 text-left text-ink/70 transition-[background-color,color,box-shadow] duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring data-[active=true]:bg-nav-on data-[active=true]:font-medium data-[active=true]:text-ink data-[active=true]:shadow-(--elev-nav) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4 [&>span]:truncate has-[>[data-slot=avatar][data-size=sm]]:px-2",
         "[&>*]:transition-[opacity,rotate] [&>*]:duration-(--motion-base) [&>*]:ease-plain motion-reduce:[&>*]:transition-none group-data-[collapsed=true]/sidebar:[&>*:not(:first-child)]:opacity-0 group-data-[collapsed=true]/sidebar:[&>span:not([data-slot=avatar])]:opacity-0",
         className
       )}
@@ -135,7 +135,7 @@ function SidebarMenuBadge({ className, children, ...props }: React.ComponentProp
     <span
       data-slot="sidebar-menu-badge"
       className={cn(
-        "pointer-events-none absolute inset-x-0 top-0 flex h-nav items-center justify-end px-3 font-mono text-[11.5px] text-ink-3 tabular-nums after:absolute after:top-1.5 after:left-[25px] after:size-1.5 after:rounded-full after:bg-brand after:opacity-0 after:transition-opacity after:duration-(--motion-base) after:ease-plain group-data-[collapsed=true]/sidebar:after:opacity-100 motion-reduce:after:transition-none",
+        "pointer-events-none absolute inset-x-0 top-0 flex h-(--nav) items-center justify-end px-3 font-mono text-[11.5px] text-ink-2 tabular-nums after:absolute after:top-1.5 after:left-[25px] after:size-1.5 after:rounded-full after:bg-brand after:opacity-0 after:transition-opacity after:duration-(--motion-base) after:ease-plain group-data-[collapsed=true]/sidebar:after:opacity-100 motion-reduce:after:transition-none",
         className
       )}
       {...props}

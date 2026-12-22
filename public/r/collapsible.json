@@ -4,7 +4,7 @@
   "title": "Collapsible",
   "description": "One section that opens and closes with a height animation.",
   "dependencies": [
-    "radix-ui"
+    "radix-ui@^1"
   ],
   "registryDependencies": [
     "utils",

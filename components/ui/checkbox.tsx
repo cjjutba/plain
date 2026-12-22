@@ -19,7 +19,7 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer group/checkbox relative flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-[color-mix(in_srgb,var(--ink)_24%,transparent)] bg-field text-brand-ink transition-[background-color,border-color,scale] duration-(--motion-base) ease-spring outline-none after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-brand/20 enabled:active:scale-(--motion-press-sm) enabled:active:duration-(--motion-fast) enabled:active:ease-plain disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/14 data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand",
+        "peer group/checkbox relative flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-edge bg-field text-brand-ink transition-[background-color,border-color,scale] duration-(--motion-base) ease-spring after:absolute after:-inset-2 focus-ring enabled:active:scale-(--motion-press-sm) enabled:active:duration-(--motion-fast) enabled:active:ease-plain disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/14 data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand",
         className
       )}
       {...props}

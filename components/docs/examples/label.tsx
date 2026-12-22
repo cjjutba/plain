@@ -11,7 +11,7 @@ export function Optional() {
     <div className="grid w-full max-w-sm gap-1.5">
       <Label htmlFor="optional-vat">
         VAT number
-        <span className="font-normal text-ink-3">Optional</span>
+        <span className="font-normal text-ink-2">Optional</span>
       </Label>
       <Input id="optional-vat" placeholder="NL123456789B01" className="font-mono" />
     </div>

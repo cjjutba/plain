@@ -29,14 +29,14 @@ function CodeBlock({
     <div
       data-slot="code-block"
       className={cn(
-        "group/code-block relative overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-card",
+        "group/code-block relative overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-(--elev-card)",
         className
       )}
       {...props}
     >
       {name ? (
         <div className="flex h-11 items-center gap-2 border-b border-line pr-1.5 pl-4">
-          <span className="mr-auto truncate font-mono text-[12px] text-ink-3">{name}</span>
+          <span className="mr-auto truncate font-mono text-[12px] text-ink-2">{name}</span>
           {head}
           <CopyButton value={code} label={`Copy ${name}`} />
         </div>
@@ -46,7 +46,7 @@ function CodeBlock({
       {html ? (
         <div
           data-slot="code-block-code"
-          className="overflow-x-auto font-mono text-[12.5px] leading-[1.7] [&_pre]:w-fit [&_pre]:min-w-full [&_pre]:bg-transparent! [&_pre]:px-4 [&_pre]:py-3.5 [&_pre]:outline-none"
+          className="overflow-x-auto font-mono text-[12.5px] leading-[1.7] [&_pre]:w-fit [&_pre]:min-w-full [&_pre]:bg-transparent! [&_pre]:px-4 [&_pre]:py-3.5 [&_pre]:focus-ring-inset"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (

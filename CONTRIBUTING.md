@@ -76,8 +76,9 @@ fails if you miss a place.
 - **A block** is one file in `components/blocks/`, built only from
   `components/ui/`. It needs a `registry:block` item in `registry.json`
   listing every Plain part it imports, an entry in `lib/blocks.ts` and a
-  demo in `components/docs/block-demos.tsx`. Keep its sample data at the top
-  of the file, and call back on every change so an app can save it.
+  demo in `components/docs/block-demos.tsx`. Its sample data goes in
+  `components/docs/samples/`, and it calls back on every change so an app
+  can save it.
 - **A screen** is one file in `components/screens/`, named `<name>-screen`
   and built from blocks. It needs an item in `registry.json`, an entry in
   `lib/screens.ts` and a demo in `components/docs/screen-demos.tsx`.

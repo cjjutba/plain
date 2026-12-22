@@ -28,7 +28,7 @@ function FormLabel({ className, ...props }: React.ComponentProps<typeof FormPrim
   return (
     <FormPrimitive.Label
       data-slot="form-label"
-      className={cn("text-[13px] leading-none font-medium text-ink select-none data-[invalid]:text-danger", className)}
+      className={cn("text-[13px] leading-none font-medium text-ink select-none data-[invalid]:text-danger-ink", className)}
       {...props}
     />
   )
@@ -50,7 +50,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<typeof FormPr
   return (
     <FormPrimitive.Message
       data-slot="form-message"
-      className={cn("text-[13px] leading-snug text-danger animate-in fade-in-0 slide-in-from-top-1 duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!", className)}
+      className={cn("text-[13px] leading-snug text-danger-ink animate-in fade-in-0 slide-in-from-top-1 duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!", className)}
       {...props}
     />
   )

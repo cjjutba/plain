@@ -318,7 +318,7 @@ function EventCalendar({
       {view === "month" && (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <div className="flex shrink-0 flex-col @xl:min-h-full @xl:flex-1">
-            <div aria-hidden className="grid shrink-0 grid-cols-7 pb-2 text-[12.5px] text-ink-3">
+            <div aria-hidden className="grid shrink-0 grid-cols-7 pb-2 text-[12.5px] text-ink-2">
               {days(week).map((d) => (
                 <span key={d} className="text-center @xl:pl-2.5 @xl:text-left">
                   {weekday(d)}
@@ -329,7 +329,7 @@ function EventCalendar({
             <div
               key={monthStart}
               onKeyDown={(event) => (event.target as Element).matches("[data-key]") && keys(event)}
-              className="flex flex-1 animate-in flex-col overflow-hidden rounded-card border border-line bg-surface fade-in-0 duration-(--motion-base) ease-plain"
+              className="flex flex-1 animate-in flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface fade-in-0 duration-(--motion-base) ease-plain"
             >
               {Array.from({ length: Math.round((startOfWeek(monthEnd) - startOfWeek(monthStart)) / (7 * DAY)) + 1 }, (_, n) => startOfWeek(monthStart) + n * 7 * DAY).map((start) => (
                 <MonthWeek
@@ -356,7 +356,7 @@ function EventCalendar({
           </div>
           <section aria-label={longDay(day)} className="pt-5 @xl:hidden">
             <h3 className="px-1 pb-1.5 font-medium">{longDay(day)}</h3>
-            {on(events, day).length ? <ul>{rows(on(events, day), day)}</ul> : <p className="px-1 py-1 text-ink-3">Nothing on this day.</p>}
+            {on(events, day).length ? <ul>{rows(on(events, day), day)}</ul> : <p className="px-1 py-1 text-ink-2">Nothing on this day.</p>}
           </section>
         </div>
       )}
@@ -406,7 +406,7 @@ function EventCalendar({
               <section key={d} aria-label={longDay(d)} className="grid gap-x-6 border-t border-line py-3 first:border-0 first:pt-0 @xl:grid-cols-[210px_minmax(0,1fr)]">
                 <h3 className="px-1 py-2 font-medium">
                   {longDay(d)}
-                  {d === today && <span className="ml-2 text-[12.5px] font-normal text-ink-3">Today</span>}
+                  {d === today && <span className="ml-2 text-[12.5px] font-normal text-ink-2">Today</span>}
                 </h3>
                 <ul>{rows(on(events, d), d)}</ul>
               </section>
@@ -476,7 +476,7 @@ function MonthWeek({
                   onDay(d)
                 }}
                 className={cn(
-                  "inline-grid size-6 place-items-center rounded-full text-[12.5px] tabular-nums outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25",
+                  "inline-grid size-6 place-items-center rounded-full text-[12.5px] tabular-nums hover:bg-hover focus-ring",
                   out && "text-ink-3",
                   d === day && "@max-xl:bg-fill @max-xl:font-medium",
                   d === today && "bg-ink! font-medium text-page"
@@ -496,7 +496,7 @@ function MonthWeek({
                   <button
                     type="button"
                     style={{ gridColumn: column + 1 }}
-                    className="row-start-5 mx-1 hidden self-start rounded-md px-1.5 text-left text-[12px] leading-5 text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 @xl:block"
+                    className="row-start-5 mx-1 hidden self-start rounded-md px-1.5 text-left text-[12px] leading-5 text-ink-2 hover:bg-hover hover:text-ink focus-ring @xl:block"
                   >
                     {more} more
                   </button>
@@ -552,7 +552,7 @@ function Week({
   }, [])
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface">
       <div onKeyDown={onKeyDown} className="grid shrink-0 grid-cols-7 border-b border-line px-1 @xl:grid-cols-[56px_repeat(7,minmax(0,1fr))] @xl:px-0">
         {days(start).map((d) => (
           <button
@@ -564,7 +564,7 @@ function Week({
             aria-pressed={d === day}
             aria-current={d === today ? "date" : undefined}
             onClick={() => onDay(d)}
-            className="group/day flex flex-col items-center gap-1 rounded-lg py-2 text-[12.5px] text-ink-3 outline-none focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset @xl:flex-row @xl:justify-center @xl:gap-1.5 @xl:first:col-start-2"
+            className="group/day flex flex-col items-center gap-1 rounded-lg py-2 text-[12.5px] text-ink-2 focus-ring-inset @xl:flex-row @xl:justify-center @xl:gap-1.5 @xl:first:col-start-2"
           >
             {weekday(d)}
             <span
@@ -582,7 +582,7 @@ function Week({
 
       {long.length > 0 && (
         <div className="hidden max-h-28 shrink-0 auto-rows-[24px] grid-cols-[56px_repeat(7,minmax(0,1fr))] overflow-y-auto border-b border-line py-1 @xl:grid">
-          <span className="row-start-1 pr-2 text-right text-[11.5px] leading-6 text-ink-3">All day</span>
+          <span className="row-start-1 pr-2 text-right text-[11.5px] leading-6 text-ink-2">All day</span>
           {/* Nothing to see: these are the days an event can be dropped on. */}
           {days(start).map((d, n) => (
             <span key={d} aria-hidden data-day={d} style={{ gridColumn: n + 2, gridRow: `1 / ${Math.max(...long.map((p) => p.lane)) + 2}` }} />
@@ -606,7 +606,7 @@ function Week({
         <div className="relative grid grid-cols-[56px_minmax(0,1fr)] @xl:grid-cols-[56px_repeat(7,minmax(0,1fr))]" style={{ height: 24 * HOUR }}>
           <div aria-hidden className="relative">
             {Array.from({ length: 23 }, (_, n) => (
-              <span key={n} style={{ top: (n + 1) * HOUR }} className="absolute right-2 -translate-y-1/2 text-[11.5px] whitespace-nowrap text-ink-3 tabular-nums">
+              <span key={n} style={{ top: (n + 1) * HOUR }} className="absolute right-2 -translate-y-1/2 text-[11.5px] whitespace-nowrap text-ink-2 tabular-nums">
                 {hourName((n + 1) * 60 * MINUTE)}
               </span>
             ))}
@@ -641,10 +641,10 @@ function Week({
                     }}
                     style={{ top: ((from - d) / 60 / MINUTE) * HOUR + 1, height, left: `calc(${(column / columns) * 100}% + 2px)`, width: `calc(${100 / columns}% - 5px)` }}
                     className={cn(
-                      "group/event absolute flex flex-col overflow-hidden rounded-md border px-2 text-left text-[12.5px] leading-tight outline-none select-none focus-visible:ring-3 focus-visible:ring-brand/25 aria-[current=true]:border-ink",
+                      "group/event absolute flex flex-col overflow-hidden rounded-md border px-2 text-left text-[12.5px] leading-tight select-none focus-ring aria-[current=true]:border-ink",
                       height < 36 ? "justify-center" : "py-1.5",
                       tone.block,
-                      held && "z-10 cursor-grabbing shadow-pop"
+                      held && "z-10 cursor-grabbing shadow-(--elev-pop)"
                     )}
                   >
                     <span className="max-w-full truncate font-medium">{event.title}</span>
@@ -692,11 +692,11 @@ function Bar({
       }}
       style={place && { gridColumn: `${place.from + 1 + offset} / ${place.to + 2 + offset}`, gridRow: row }}
       className={cn(
-        "mx-1 flex h-[22px] min-w-0 items-center gap-1.5 self-start rounded-md border px-1.5 text-left text-[12.5px] leading-none outline-none select-none focus-visible:ring-3 focus-visible:ring-brand/25 aria-[current=true]:border-ink",
+        "mx-1 flex h-[22px] min-w-0 items-center gap-1.5 self-start rounded-md border px-1.5 text-left text-[12.5px] leading-none select-none focus-ring aria-[current=true]:border-ink",
         tone.block,
         place?.before && "ml-0 rounded-l-none border-l-0",
         place?.after && "mr-0 rounded-r-none border-r-0",
-        held && "z-10 cursor-grabbing shadow-pop",
+        held && "z-10 cursor-grabbing shadow-(--elev-pop)",
         className
       )}
     >
@@ -713,7 +713,7 @@ function EventRow({ event, tone, open, onOpen, day, kind }: Chip & { day: number
         type="button"
         aria-current={open || undefined}
         onClick={onOpen}
-        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-(--motion-fast) outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset aria-[current=true]:bg-fill"
+        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset aria-[current=true]:bg-fill"
       >
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", tone.dot)} />
         <span className="min-w-0 flex-1">

@@ -286,13 +286,13 @@ function Board({
             key={column.id}
             data-column={column.id}
             aria-labelledby={`${id}-${column.id}`}
-            className="flex max-h-full min-w-[264px] flex-1 snap-start flex-col rounded-card bg-fill/60 max-sm:min-w-[84%] sm:max-w-[380px] dark:bg-canvas"
+            className="flex max-h-full min-w-[264px] flex-1 snap-start flex-col rounded-(--card-radius) bg-fill/60 max-sm:min-w-[84%] sm:max-w-[380px] dark:bg-canvas"
           >
             <header className="flex h-11 shrink-0 items-center gap-2 pr-1.5 pl-4">
               <h3 id={`${id}-${column.id}`} className="truncate font-medium">
                 {column.title}
               </h3>
-              <span className={cn("mr-auto font-mono text-[11.5px] tabular-nums", full ? "text-[color-mix(in_srgb,var(--warn),var(--ink)_25%)]" : "text-ink-3")}>
+              <span className={cn("mr-auto font-mono text-[11.5px] tabular-nums", full ? "text-warn-ink" : "text-ink-2")}>
                 {column.limit === undefined ? list.length : `${list.length}/${column.limit}`}
                 {full && <span className="sr-only"> over the limit</span>}
               </span>
@@ -323,7 +323,7 @@ function Board({
                   data-card={card.id}
                   onPointerDown={(event) => press(event, card)}
                   className={cn(
-                    "relative shrink-0 cursor-grab rounded-xl border border-line bg-surface shadow-card transition-colors duration-(--motion-fast) select-none [-webkit-touch-callout:none] in-data-dragging:cursor-grabbing",
+                    "relative shrink-0 cursor-grab rounded-xl border border-line bg-surface shadow-(--elev-card) transition-colors duration-(--motion-fast) select-none [-webkit-touch-callout:none] in-data-dragging:cursor-grabbing",
                     drag?.card.id === card.id ? "border-dashed border-line-strong bg-transparent shadow-none *:invisible" : "hover:border-line-strong",
                     openId === card.id && "border-line-strong bg-hover"
                   )}
@@ -344,7 +344,7 @@ function Board({
                           if (/^Arrow/.test(event.key)) event.preventDefault()
                           if (way) step(card, way)
                         }}
-                        className="cursor-[inherit] text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-brand/25"
+                        className="cursor-[inherit] text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:focus-outline"
                       >
                         {card.title}
                       </button>
@@ -363,7 +363,7 @@ function Board({
                 </li>
               ))}
               {list.length === 0 && adding !== column.id && (
-                <li className="grid flex-1 place-items-center rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-ink-3">Nothing here</li>
+                <li className="grid flex-1 place-items-center rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-ink-2">Nothing here</li>
               )}
             </ul>
           </section>
@@ -384,7 +384,7 @@ function Board({
             ref={ghost}
             aria-hidden
             style={{ left: drag.left, top: drag.top, width: drag.width, height: drag.height }}
-            className="pointer-events-none fixed z-50 rotate-[1.5deg] rounded-xl border border-line-strong bg-surface text-[length:var(--fs-ui)] text-ink shadow-pop motion-reduce:rotate-0"
+            className="pointer-events-none fixed z-50 rotate-[1.5deg] rounded-xl border border-line-strong bg-surface text-[length:var(--fs-ui)] text-ink shadow-(--elev-pop) motion-reduce:rotate-0"
           >
             <CardFace card={drag.card} title={drag.card.title} />
           </div>,
@@ -403,7 +403,7 @@ function CardFace({ card, title, menu }: { card: BoardCard; title: React.ReactNo
         {menu}
       </div>
       {(card.code || card.tag || card.due || card.who) && (
-        <div className="flex h-6 items-center gap-2 text-[12px] text-ink-3">
+        <div className="flex h-6 items-center gap-2 text-[12px] text-ink-2">
           {card.code && <span className="shrink-0 font-mono">{card.code}</span>}
           {card.tag && <Badge className="h-5 px-2 text-[11.5px]">{card.tag}</Badge>}
           <span className="ml-auto truncate font-mono">{card.due}</span>

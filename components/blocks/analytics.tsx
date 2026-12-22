@@ -151,7 +151,7 @@ function Analytics({
                   aria-pressed={on}
                   aria-label={m.label}
                   onClick={() => setPicked(m.id)}
-                  className="absolute inset-0 z-10 outline-none focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset aria-pressed:shadow-[inset_0_-2px_0_var(--ink)]"
+                  className="absolute inset-0 z-10 focus-ring-inset aria-pressed:shadow-[inset_0_-2px_0_var(--ink)]"
                 />
                 <Stat>
                   <StatLabel className={cn(on && "text-ink")}>{m.label}</StatLabel>
@@ -305,7 +305,7 @@ function LineChart({
   }
 
   return (
-    <div className="flex gap-3 text-[12px] text-ink-3 tabular-nums">
+    <div className="flex gap-3 text-[12px] text-ink-2 tabular-nums">
       <div aria-hidden className="relative w-10 shrink-0" style={{ height: HEIGHT }}>
         {ticks.map((value) => (
           <span key={value} className="absolute right-0 -translate-y-1/2" style={{ top: `${y(value)}%` }}>
@@ -331,7 +331,7 @@ function LineChart({
             setAt(Math.min(last, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * last))))
           }}
           onPointerLeave={() => setAt(null)}
-          className="relative touch-pan-y rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-brand/25"
+          className="relative touch-pan-y rounded-sm focus-ring"
           style={{ height: HEIGHT }}
         >
           {ticks.map((value) => (
@@ -354,7 +354,7 @@ function LineChart({
               <div
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute top-2 z-10 grid gap-1.5 rounded-lg border border-line bg-popover px-3 py-2.5 whitespace-nowrap text-ink-2 shadow-pop",
+                  "pointer-events-none absolute top-2 z-10 grid gap-1.5 rounded-lg border border-line bg-popover px-3 py-2.5 whitespace-nowrap text-ink-2 shadow-(--elev-pop)",
                   at > last / 2 ? "-translate-x-[calc(100%+12px)]" : "translate-x-3"
                 )}
                 style={{ left: `${x(at)}%` }}

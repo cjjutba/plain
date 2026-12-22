@@ -23,7 +23,7 @@ function Progress({
       value={value}
       max={max}
       className={cn(
-        "relative h-1.5 w-full overflow-hidden rounded-pill bg-[color-mix(in_srgb,var(--ink)_12%,transparent)]",
+        "relative h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_12%,transparent)]",
         className
       )}
       {...props}
@@ -31,7 +31,7 @@ function Progress({
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
         className={cn(
-          "h-full rounded-pill bg-brand",
+          "h-full rounded-full bg-brand",
           known
             ? "w-full transition-transform duration-(--motion-slow) ease-plain motion-reduce:transition-none"
             : "w-2/5 animate-[progress-slide_1.4s_var(--motion-in-out)_infinite] motion-reduce:w-full motion-reduce:animate-pulse"

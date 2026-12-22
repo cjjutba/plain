@@ -31,7 +31,7 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative grow overflow-hidden rounded-pill bg-[color-mix(in_srgb,var(--ink)_12%,transparent)] data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5"
+        className="relative grow overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_12%,transparent)] data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
@@ -42,7 +42,7 @@ function Slider({
         <SliderPrimitive.Thumb
           key={i}
           data-slot="slider-thumb"
-          className="block size-4 shrink-0 rounded-full border border-[color-mix(in_srgb,var(--ink)_22%,transparent)] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18)] transition-[box-shadow,scale] duration-(--motion-base) ease-spring outline-none active:scale-[1.15] active:duration-(--motion-fast) active:ease-plain motion-reduce:active:scale-100 hover:ring-4 hover:ring-brand/12 focus-visible:ring-4 focus-visible:ring-brand/25 disabled:pointer-events-none"
+          className="block size-4 shrink-0 rounded-full border border-edge bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18)] transition-[box-shadow,scale] duration-(--motion-base) ease-spring focus-ring active:scale-[1.15] active:duration-(--motion-fast) active:ease-plain motion-reduce:active:scale-100 hover:ring-4 hover:ring-brand/12 disabled:pointer-events-none"
         />
       ))}
     </SliderPrimitive.Root>

@@ -74,7 +74,7 @@ function LiveFile({ controls }: { controls?: React.ReactNode }) {
   return (
     <div className={cn("overflow-hidden rounded-card border border-line bg-surface shadow-card", !controls && "lg:sticky lg:top-24")}>
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
-        <span className="font-mono text-[12px] text-ink-3">styles/plain.css</span>
+        <span className="font-mono text-[12px] text-ink-2">styles/plain.css</span>
         {controls ?? (
           <Badge variant="brand" dot="current">
             Live

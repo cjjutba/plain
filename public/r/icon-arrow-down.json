@@ -10,7 +10,8 @@
     {
       "path": "components/icons/arrow-down.tsx",
       "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It leans the way it points and comes back. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, 1.5px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ArrowDownIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M8 2.75v10.5M3.75 9 8 13.25 12.25 9\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M8 2.75v10.5M3.75 9 8 13.25 12.25 9\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ArrowDownIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/arrow-down.tsx"
     }
   ],
   "type": "registry:component"

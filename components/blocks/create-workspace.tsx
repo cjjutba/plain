@@ -127,7 +127,7 @@ function CreateWorkspace({
             />
             <InputGroupAddon align="end">
               {onCheck && slug && answer === null && <Spinner className="size-3.5" label="Checking" />}
-              {answer && <CheckIcon aria-hidden play="mount" className="text-ok" />}
+              {answer && <CheckIcon aria-hidden play="mount" className="text-ok-ink" />}
             </InputGroupAddon>
           </InputGroup>
           <div id={`${id}-state`} aria-live="polite">
@@ -141,7 +141,7 @@ function CreateWorkspace({
 
         <Field invalid={wrong.length > 0}>
           <FieldLabel htmlFor={`${id}-invites`}>
-            Invite people <span className="font-normal text-ink-3">(optional)</span>
+            Invite people <span className="font-normal text-ink-2">(optional)</span>
           </FieldLabel>
           <TagInput
             id={`${id}-invites`}

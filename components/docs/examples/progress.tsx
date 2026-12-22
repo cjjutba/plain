@@ -20,7 +20,7 @@ export function UploadQueue() {
         <li key={file.name} className="grid gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <span className="truncate font-medium">{file.name}</span>
-            <span className="shrink-0 font-mono text-[12px] text-ink-3">
+            <span className="shrink-0 font-mono text-[12px] text-ink-2">
               {file.value === 100 ? "Done" : file.value === 0 ? "Queued" : `${file.value}%`}
             </span>
           </div>
@@ -51,8 +51,8 @@ export function SetupSteps() {
       />
       <ol className="grid gap-1.5">
         {steps.map((step, i) => (
-          <li key={step} className={i < done ? "flex items-center gap-2 text-ink" : "flex items-center gap-2 text-ink-3"}>
-            {i < done ? <CheckIcon aria-hidden className="size-4 text-ok" /> : <span className="size-4" />}
+          <li key={step} className={i < done ? "flex items-center gap-2 text-ink" : "flex items-center gap-2 text-ink-2"}>
+            {i < done ? <CheckIcon aria-hidden className="size-4 text-ok-ink" /> : <span className="size-4" />}
             {step}
           </li>
         ))}

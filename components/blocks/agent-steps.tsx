@@ -30,7 +30,7 @@ const SAMPLE: AgentStep[] = [
 const STATE = { waiting: "Waiting", running: "Running", done: "Done", failed: "Failed" }
 
 const rowClasses =
-  "flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-brand/25"
+  "flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left focus-ring"
 const chevronClasses =
   "size-3.5 shrink-0 text-ink-3 transition-transform duration-(--motion-base) ease-plain group-data-[state=open]/steps:rotate-90 motion-reduce:transition-none"
 
@@ -82,7 +82,7 @@ function AgentSteps({
               <span
                 className={cn(
                   "grid size-5 place-items-center",
-                  step.state === "failed" ? "text-danger" : step.state === "done" ? "text-ok" : "text-ink-3"
+                  step.state === "failed" ? "text-danger-ink" : step.state === "done" ? "text-ok-ink" : "text-ink-2"
                 )}
               >
                 {step.state === "running" ? (
@@ -125,7 +125,7 @@ function StepLine({ step }: { step: AgentStep }) {
   return (
     <>
       <span className={cn("max-w-full shrink-0 truncate leading-5", step.state === "waiting" && "text-ink-3")}>{step.title}</span>
-      {step.note && <span className="min-w-0 truncate font-mono text-[12px] text-ink-3">{step.note}</span>}
+      {step.note && <span className="min-w-0 truncate font-mono text-[12px] text-ink-2">{step.note}</span>}
     </>
   )
 }

@@ -36,7 +36,7 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         fieldClasses,
-        "flex w-fit items-center justify-between gap-2 pr-2 pl-3 whitespace-nowrap select-none data-[placeholder]:text-ink-3 data-[size=default]:h-control data-[size=sm]:h-7 data-[size=sm]:text-[13px] data-[state=open]:border-[color-mix(in_srgb,var(--line),var(--ink)_12%)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-fit items-center justify-between gap-2 pr-2 pl-3 whitespace-nowrap select-none data-[placeholder]:text-ink-3 data-[size=default]:h-(--control) data-[size=sm]:h-7 data-[size=sm]:text-[13px] data-[state=open]:border-[color-mix(in_srgb,var(--line),var(--ink)_12%)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -84,7 +84,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-3", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2", className)}
       {...props}
     />
   )

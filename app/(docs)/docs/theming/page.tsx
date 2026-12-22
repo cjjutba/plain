@@ -10,10 +10,10 @@ export const metadata: Metadata = docMeta("/docs/theming");
 
 const UTILITIES: [string, string][] = [
   ["bg-page, bg-surface, bg-fill, bg-canvas, bg-field, bg-hover", "Surfaces"],
-  ["text-ink, text-ink-2, text-ink-3", "Text"],
+  ["text-ink, text-ink-2, text-ink-2", "Text"],
   ["border-line, border-line-soft, border-line-strong", "Lines"],
   ["text-brand, bg-brand, ring-brand", "The accent"],
-  ["text-ok, text-warn, text-danger", "State"],
+  ["text-ok-ink, text-warn-ink, text-danger-ink", "State"],
   ["rounded-lg, rounded-card, rounded-composer, rounded-pill", "Shape"],
   ["h-control, h-row, h-nav", "Sizes that follow the density"],
   ["shadow-card, shadow-float, shadow-pop, shadow-nav", "Depth"],

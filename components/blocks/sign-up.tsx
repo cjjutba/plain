@@ -22,7 +22,7 @@ type SignUpProblem = { field: "email" | "password"; message: string }
 const MIN_PASSWORD = 8
 
 const linkClasses =
-  "rounded-sm font-medium text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+  "rounded-sm font-medium text-ink underline-offset-4 hover:underline focus-ring"
 
 /*
  * A new account: a provider, or a name, an email and one password. There is
@@ -189,7 +189,7 @@ function SignUp({
               <FieldError>{passwordError}</FieldError>
             ) : (
               <FieldDescription className="flex items-center gap-1.5">
-                {length >= MIN_PASSWORD && <CheckIcon aria-hidden play="mount" className="size-3.5 text-ok" />}
+                {length >= MIN_PASSWORD && <CheckIcon aria-hidden play="mount" className="size-3.5 text-ok-ink" />}
                 At least {MIN_PASSWORD} characters
               </FieldDescription>
             )}

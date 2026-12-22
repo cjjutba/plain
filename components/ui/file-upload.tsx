@@ -71,7 +71,7 @@ function FileUpload({
           setOver(false)
           if (!disabled) take(e.dataTransfer.files)
         }}
-        className="group/drop flex cursor-pointer flex-col items-center gap-2 rounded-card border border-dashed border-line-strong bg-field px-5 py-7 text-center transition-[background-color,border-color,box-shadow] duration-(--motion-base) ease-plain hover:bg-hover has-[input:focus-visible]:border-brand has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-brand/16 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 data-[dragging]:border-brand data-[dragging]:bg-brand/6"
+        className="group/drop flex cursor-pointer flex-col items-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-field px-5 py-7 text-center transition-[background-color,border-color,box-shadow] duration-(--motion-base) ease-plain hover:bg-hover has-[input:focus-visible]:focus-outline data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 data-[dragging]:border-brand data-[dragging]:bg-brand/6"
       >
         {/* The icon lifts toward the pointer while a file is dragged over. */}
         <span
@@ -81,7 +81,7 @@ function FileUpload({
           <UploadIcon className="size-4" />
         </span>
         <span className="text-[length:var(--fs-ui)] font-medium text-ink">{title}</span>
-        {hint && <span className="text-[13px] text-ink-3">{hint}</span>}
+        {hint && <span className="text-[13px] text-ink-2">{hint}</span>}
         <input
           type="file"
           className="sr-only"
@@ -97,7 +97,7 @@ function FileUpload({
       </label>
 
       {rejected.length > 0 && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-[13px] text-danger-ink">
           {rejected.join(", ")} {rejected.length === 1 ? "is" : "are"} over the {maxSize !== undefined && size(maxSize)} limit.
         </p>
       )}
@@ -111,12 +111,12 @@ function FileUpload({
             >
               <FileIcon aria-hidden className="size-4 shrink-0 text-ink-3" />
               <span className="min-w-0 flex-1 truncate text-ink">{file.name}</span>
-              <span className="shrink-0 font-mono text-[12px] text-ink-3">{size(file.size)}</span>
+              <span className="shrink-0 font-mono text-[12px] text-ink-2">{size(file.size)}</span>
               <button
                 type="button"
                 aria-label={`Remove ${file.name}`}
                 onClick={() => set(files.filter((_, n) => n !== i))}
-                className="grid size-7 shrink-0 place-items-center rounded-md text-ink-3 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
+                className="grid size-7 shrink-0 place-items-center rounded-md text-ink-3 hover:bg-hover hover:text-ink focus-ring"
               >
                 <XIcon className="size-3.5" />
               </button>

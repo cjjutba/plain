@@ -7,7 +7,7 @@ import { MoreIcon } from "@/components/icons/more"
 import { cn } from "@/lib/utils"
 
 const linkClasses =
-  "inline-flex h-control min-w-(--control) items-center justify-center gap-1 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink-2 tabular-nums transition-colors duration-(--motion-fast) ease-plain outline-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 aria-disabled:pointer-events-none aria-disabled:opacity-45 data-[active=true]:bg-fill data-[active=true]:font-medium data-[active=true]:text-ink [&_svg]:size-4"
+  "inline-flex h-(--control) min-w-(--control) items-center justify-center gap-1 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink-2 tabular-nums transition-colors duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring aria-disabled:pointer-events-none aria-disabled:opacity-45 data-[active=true]:bg-fill data-[active=true]:font-medium data-[active=true]:text-ink [&_svg]:size-4"
 
 /* Page links for a list that is split across pages. */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
@@ -75,7 +75,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
     <span
       aria-hidden
       data-slot="pagination-ellipsis"
-      className={cn("flex size-control items-center justify-center text-ink-3", className)}
+      className={cn("flex size-(--control) items-center justify-center text-ink-3", className)}
       {...props}
     >
       <MoreIcon className="size-4" />

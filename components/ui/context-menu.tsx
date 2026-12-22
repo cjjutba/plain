@@ -59,7 +59,7 @@ function ContextMenuItem({
       data-variant={variant}
       className={cn(
         menuItemClasses,
-        "data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger",
+        "data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}
@@ -120,7 +120,7 @@ function ContextMenuLabel({
   return (
     <ContextMenuPrimitive.Label
       data-slot="context-menu-label"
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-3", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2", className)}
       {...props}
     />
   )
@@ -143,7 +143,7 @@ function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span
   return (
     <span
       data-slot="context-menu-shortcut"
-      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-3", className)}
+      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-2", className)}
       {...props}
     />
   )

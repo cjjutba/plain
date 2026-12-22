@@ -55,7 +55,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-9 px-3 text-left align-middle text-[12.5px] font-normal whitespace-nowrap text-ink-3 [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pr-0",
+        "h-9 px-3 text-left align-middle text-[12.5px] font-normal whitespace-nowrap text-ink-2 [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -67,7 +67,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("h-row px-3 align-middle [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pr-0", className)}
+      className={cn("h-(--row) px-3 align-middle [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pr-0", className)}
       {...props}
     />
   )
@@ -75,7 +75,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
 
 function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
   return (
-    <caption data-slot="table-caption" className={cn("mt-3 text-[13px] text-ink-3", className)} {...props} />
+    <caption data-slot="table-caption" className={cn("mt-3 text-[13px] text-ink-2", className)} {...props} />
   )
 }
 

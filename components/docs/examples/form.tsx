@@ -33,7 +33,7 @@ export function TakenEmail() {
       <FormSubmit asChild>
         <Button className="justify-self-start">Send invite</Button>
       </FormSubmit>
-      {state === "sent" && <p className="text-[13px] text-ok">Invite sent.</p>}
+      {state === "sent" && <p className="text-[13px] text-ok-ink">Invite sent.</p>}
     </Form>
   )
 }
@@ -71,7 +71,7 @@ export function PasswordRules() {
       <FormSubmit asChild>
         <Button className="justify-self-start">Update password</Button>
       </FormSubmit>
-      {done && <p className="text-[13px] text-ok">Password updated.</p>}
+      {done && <p className="text-[13px] text-ok-ink">Password updated.</p>}
     </Form>
   )
 }
@@ -107,7 +107,7 @@ export function PatternAndLimits() {
       <FormSubmit asChild>
         <Button className="justify-self-start">Create project</Button>
       </FormSubmit>
-      {created && <p className="text-[13px] text-ok">Project {created} created.</p>}
+      {created && <p className="text-[13px] text-ok-ink">Project {created} created.</p>}
     </Form>
   )
 }

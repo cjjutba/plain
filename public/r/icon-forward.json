@@ -10,7 +10,8 @@
     {
       "path": "components/icons/forward.tsx",
       "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It pushes on to the next person. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1.5px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ForwardIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M2.5 12.75v-1.25c0-2.21 1.79-4 4-4h7M9.75 3.75l3.75 3.75l-3.75 3.75\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M2.5 12.75v-1.25c0-2.21 1.79-4 4-4h7M9.75 3.75l3.75 3.75l-3.75 3.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ForwardIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/forward.tsx"
     }
   ],
   "type": "registry:component"

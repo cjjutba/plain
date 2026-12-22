@@ -18,7 +18,7 @@ function Menubar({ className, ...props }: React.ComponentProps<typeof MenubarPri
     <MenubarPrimitive.Root
       data-slot="menubar"
       className={cn(
-        "flex w-fit items-center gap-0.5 rounded-xl border border-line bg-surface p-1 text-[length:var(--fs-ui)] shadow-card",
+        "flex w-fit items-center gap-0.5 rounded-xl border border-line bg-surface p-1 text-[length:var(--fs-ui)] shadow-(--elev-card)",
         className
       )}
       {...props}
@@ -38,7 +38,7 @@ function MenubarTrigger({
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
-        "flex h-[calc(var(--control)-4px)] items-center rounded-lg px-2.5 font-medium text-ink-2 outline-none select-none hover:text-ink focus-visible:bg-hover focus-visible:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink",
+        "flex h-[calc(var(--control)-4px)] items-center rounded-lg px-2.5 font-medium text-ink-2 focus-ring select-none hover:text-ink focus-visible:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink",
         className
       )}
       {...props}
@@ -83,7 +83,7 @@ function MenubarItem({
       data-variant={variant}
       className={cn(
         menuItemClasses,
-        "data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger",
+        "data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}
@@ -141,7 +141,7 @@ function MenubarLabel({ className, ...props }: React.ComponentProps<typeof Menub
   return (
     <MenubarPrimitive.Label
       data-slot="menubar-label"
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-3", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2", className)}
       {...props}
     />
   )
@@ -164,7 +164,7 @@ function MenubarShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-slot="menubar-shortcut"
-      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-3", className)}
+      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-2", className)}
       {...props}
     />
   )

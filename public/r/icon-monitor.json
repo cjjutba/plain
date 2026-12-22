@@ -10,7 +10,8 @@
     {
       "path": "components/icons/monitor.tsx",
       "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The screen dips on its stand. */\nconst motion: IconMotion = {\n  screen: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(0.8px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction MonitorIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"screen\" d=\"M4 1.5h8a3 3 0 0 1 3 3v4.25a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-4.25a3 3 0 0 1 3 -3Z\" {...SOLID} />\n          <path data-part=\"stand\" d=\"M5.5 13.75h5\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"screen\" d=\"M4 2.25h8a2.25 2.25 0 0 1 2.25 2.25v4.25a2.25 2.25 0 0 1 -2.25 2.25h-8a2.25 2.25 0 0 1 -2.25 -2.25v-4.25a2.25 2.25 0 0 1 2.25 -2.25Z\" />\n          <path data-part=\"stand\" d=\"M5.5 13.75h5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { MonitorIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/monitor.tsx"
     }
   ],
   "type": "registry:component"

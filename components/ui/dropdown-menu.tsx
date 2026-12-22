@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
    origin from Radix) and closes faster than it opens. transition-none keeps
    the duration on the animation only, or the origin itself would animate. */
 const menuPanelClasses =
-  "z-50 overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-pop transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!"
+  "z-50 overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-(--elev-pop) transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!"
 
 const menuItemClasses =
   "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink outline-hidden select-none focus:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4"
@@ -72,7 +72,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         menuItemClasses,
-        "group/menu-item data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger",
+        "group/menu-item data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}
@@ -141,7 +141,7 @@ function DropdownMenuLabel({
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
       data-inset={inset || undefined}
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-3 data-[inset]:pl-8", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2 data-[inset]:pl-8", className)}
       {...props}
     />
   )
@@ -164,7 +164,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-3", className)}
+      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-2", className)}
       {...props}
     />
   )
