@@ -8,22 +8,28 @@ import { Analytics } from "@/components/blocks/analytics";
 import { ApiKeys } from "@/components/blocks/api-keys";
 import { AppShell, type AppShellLayout } from "@/components/blocks/app-shell";
 import { ApprovalCard } from "@/components/blocks/approval-card";
+import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout";
 import { Billing } from "@/components/blocks/billing";
 import { Board } from "@/components/blocks/board";
 import { ChatComposer } from "@/components/blocks/chat-composer";
 import { ChatThread, type ChatMessage } from "@/components/blocks/chat-thread";
+import { CheckEmail } from "@/components/blocks/check-email";
 import { Comments } from "@/components/blocks/comments";
 import { CreateWorkspace } from "@/components/blocks/create-workspace";
 import { DangerZone } from "@/components/blocks/danger-zone";
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel";
+import { EmailSignIn } from "@/components/blocks/email-sign-in";
 import { EventCalendar } from "@/components/blocks/event-calendar";
 import { FilterTable } from "@/components/blocks/filter-table";
+import { ForgotPassword } from "@/components/blocks/forgot-password";
 import { NotificationPanel } from "@/components/blocks/notification-panel";
 import { PageHeader } from "@/components/blocks/page-header";
 import { PlanPicker } from "@/components/blocks/plan-picker";
+import { ProviderButtons } from "@/components/blocks/provider-buttons";
 import { SettingsGroup } from "@/components/blocks/settings-group";
 import { SetupChecklist } from "@/components/blocks/setup-checklist";
 import { SignIn } from "@/components/blocks/sign-in";
+import { SignUp } from "@/components/blocks/sign-up";
 import { TeamMembers } from "@/components/blocks/team-members";
 import { VerifyCode } from "@/components/blocks/verify-code";
 import { ArchiveIcon } from "@/components/icons/archive";
@@ -346,6 +352,65 @@ const DEMOS: Record<string, () => React.ReactNode> = {
         onChangeEmail={() => toast("Go back to the email step here")}
       />
     </InMiddle>
+  ),
+  "provider-buttons": () => (
+    <InMiddle className="max-w-[360px]">
+      <ProviderButtons
+        providers={["google", "apple", "microsoft", "github", "passkey", "sso"]}
+        onProvider={async (provider) => {
+          await later();
+          if (provider === "sso") return "No company sign in is set up for this demo.";
+        }}
+      />
+    </InMiddle>
+  ),
+  "email-sign-in": () => (
+    <InMiddle className="max-w-[384px]">
+      <EmailSignIn
+        logo={<span className="grid size-10 place-items-center rounded-xl bg-ink text-[15px] font-semibold text-page">A</span>}
+        onEmail={async () => {
+          await later();
+          toast("Show the code step here");
+        }}
+        onProvider={() => later(1500)}
+        signUpHref="#"
+      />
+    </InMiddle>
+  ),
+  "sign-up": () => (
+    <InMiddle className="max-w-[400px]">
+      <SignUp
+        onSignUp={async ({ email }) => {
+          await later();
+          return { field: "email", message: `${email} already has an account. Sign in instead.` };
+        }}
+        onProvider={() => later(1500)}
+        signInHref="#"
+        termsHref="#"
+        privacyHref="#"
+      />
+    </InMiddle>
+  ),
+  "forgot-password": () => (
+    <InMiddle className="max-w-[400px]">
+      <ForgotPassword
+        onSend={async () => {
+          await later();
+          toast("Show Check your email here");
+        }}
+        signInHref="#"
+      />
+    </InMiddle>
+  ),
+  "check-email": () => (
+    <InMiddle className="max-w-[400px]">
+      <CheckEmail email="you@gmail.com" onResend={() => later()} onChangeEmail={() => toast("Go back to the email step here")} />
+    </InMiddle>
+  ),
+  "auth-layout": () => (
+    <AuthLayout title="Sign in to Acme" action={<AuthLink href="#">Help</AuthLink>} homeHref="#" termsHref="#" privacyHref="#">
+      <EmailSignIn onEmail={() => later()} signUpHref="#" />
+    </AuthLayout>
   ),
   "settings-group": () => (
     <OnPage className="max-w-[680px]">

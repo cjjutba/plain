@@ -26,12 +26,13 @@ type Section = {
   /** A number beside the title. */
   count?: number;
   /** Empty when the section is a single page. It then has no arrow. */
-  links: { href: string; title: string }[];
+  links: { href: string; title: string; /** A label above the first link of each group. */ group?: string }[];
 };
 
 function sections(index: NavIndex): Section[] {
   /* A to Z, the way the components are listed. The search still groups them. */
   const blocks = index.blocks.flatMap((g) => g.items).sort((a, b) => a.title.localeCompare(b.title));
+  const screens = index.screens.flatMap((g) => g.items.map((s) => ({ href: `/screens/${s.name}`, title: s.title, group: g.label })));
   return [
     { id: "docs", title: "Docs", href: "/docs", icon: BookOpenIcon, links: index.docs },
     { id: "design", title: "Design system", href: "/design-system", icon: SwatchBookIcon, links: index.design },
@@ -56,8 +57,8 @@ function sections(index: NavIndex): Section[] {
       title: "Screens",
       href: "/screens",
       icon: AppWindowIcon,
-      count: index.screens.length,
-      links: index.screens.map((s) => ({ href: `/screens/${s.name}`, title: s.title })),
+      count: screens.length,
+      links: screens,
     },
     { id: "icons", title: "Icons", href: "/icons", icon: ShapesIcon, count: index.icons, links: [] },
   ];
@@ -134,8 +135,11 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
                   {s.links.length > 0 && (
                     <CollapsibleContent>
                       <SidebarMenuSub className="pb-2">
-                        {s.links.map((l) => (
+                        {s.links.map((l, n) => (
                           <SidebarMenuItem key={l.href}>
+                            {l.group && l.group !== s.links[n - 1]?.group && (
+                              <span className="block px-3 pt-3 pb-1 text-[12px] text-ink-3">{l.group}</span>
+                            )}
                             <SidebarMenuButton asChild active={path === l.href}>
                               <Link href={l.href}>
                                 <span>{l.title}</span>

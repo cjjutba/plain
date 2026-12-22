@@ -9,4 +9,4 @@ export const MCP_URL = `${SITE_URL}/mcp`;
 export const CONTACT_URL = "https://cjjutba.dev";
 
 /** The version the changelog and the MCP server report. */
-export const KIT_VERSION = "0.6.0";
+export const KIT_VERSION = "0.7.0";
