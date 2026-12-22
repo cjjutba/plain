@@ -205,7 +205,7 @@ tokens in `tokens.css`.
 - The calendar slides the weeks 24px toward the month you moved to and pops
   the selected day. The data table's sort arrow turns rather than swapping.
   Stat values roll digit by digit when they change. Avatar images fade in
-  over the fallback.
+  over the grey circle once loaded.
 - Panels that use `animate-in` carry `transition-none`. Otherwise the
   duration also animates `transform-origin` and the panel drifts as it opens.
 - Drawer keeps Vaul's own slide and drag physics.
@@ -258,7 +258,7 @@ the same rules, plus a few of its own:
   768 or 390px and scaled down to fit, so its breakpoints are real. A block
   page is wider than a component page and has no "On this page".
 - The bar above a component preview: Preview and Code, then the Claude,
-  ChatGPT, Cursor, Gemini and v0 logos in their own colours as ghost icon
+  ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
   buttons, MCP, Copy, a menu with the rest, and the sun and moon pair.
   Below 768px the marks, MCP and Copy fold into the menu.
 - The nav holds the eight pages in one pill group in the middle of the bar,

@@ -7,7 +7,8 @@
       "name": "tokens",
       "type": "registry:file",
       "title": "Plain tokens",
-      "description": "Colours, sizes, radii and density for the Plain kit, with Tailwind names (bg-fill, text-ink-2, rounded-pill, h-control). Import the file from your global CSS after shadcn's variables.",
+      "description": "Colours, sizes, radii and density for the Plain kit, with Tailwind names (bg-fill, text-ink-2, rounded-pill, h-control). Import the file from your global CSS, after the other imports.",
+      "docs": "Plain needs its tokens. The first time, import styles/plain.css in your global stylesheet, after the other imports: @import \"../styles/plain.css\"; (from src/app/globals.css it is \"../../styles/plain.css\"). Without it the components have no colours and no sizes. To change a value, write it in your own CSS below that line, not in plain.css. Setup: https://plain.cjjutba.dev/docs/installation",
       "files": [
         {
           "path": "registry/plain/tokens.css",
@@ -253,6 +254,10 @@
         {
           "path": "components/ui/dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -479,6 +484,10 @@
       "files": [
         {
           "path": "components/ui/sheet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -758,6 +767,10 @@
         {
           "path": "components/ui/combobox.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -777,6 +790,10 @@
       "files": [
         {
           "path": "components/ui/autocomplete.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -831,6 +848,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/button",
         "@plain/calendar",
         "@plain/input",
         "@plain/popover",
@@ -936,6 +954,10 @@
         {
           "path": "components/ui/alert-dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -973,6 +995,10 @@
       "files": [
         {
           "path": "components/ui/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1182,7 +1208,9 @@
       "type": "registry:ui",
       "title": "Empty state",
       "description": "What a list shows before it has anything in it: an icon, a title, one line and the first action.",
-      "dependencies": [],
+      "dependencies": [
+        "radix-ui@^1"
+      ],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -1367,10 +1395,23 @@
       ]
     },
     {
+      "name": "event-time",
+      "type": "registry:lib",
+      "title": "Event time",
+      "description": "Days, times and time zones for the event calendar: reading a time, moving an event, and placing events side by side.",
+      "files": [
+        {
+          "path": "lib/event-time.ts",
+          "type": "registry:lib",
+          "target": "@lib/event-time.ts"
+        }
+      ]
+    },
+    {
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
-      "description": "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, and a sheet on phones.",
+      "description": "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, a sheet on phones, and a part for your layout file that stays while the pages change.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -1415,6 +1456,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/icon-arrow-left",
@@ -1437,6 +1479,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/select",
         "@plain/sheet",
@@ -1463,10 +1507,12 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/popover",
         "@plain/toggle-group",
+        "@plain/field",
         "@plain/icon-bell",
         "@plain/icon-check-check",
         "@plain/icon-settings"
@@ -1488,6 +1534,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
@@ -1495,6 +1543,7 @@
         "@plain/input",
         "@plain/input-group",
         "@plain/spinner",
+        "@plain/icon-check",
         "@plain/icon-eye",
         "@plain/icon-eye-off"
       ],
@@ -1515,6 +1564,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1538,9 +1588,11 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/field",
         "@plain/spinner",
+        "@plain/icon-check",
         "@plain/icon-key",
         "@plain/icon-shield"
       ],
@@ -1561,12 +1613,15 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
         "@plain/field",
         "@plain/input",
-        "@plain/spinner"
+        "@plain/spinner",
+        "@plain/icon-check"
       ],
       "files": [
         {
@@ -1585,6 +1640,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
@@ -1613,12 +1670,15 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/field",
         "@plain/input",
         "@plain/spinner",
-        "@plain/icon-arrow-left"
+        "@plain/icon-arrow-left",
+        "@plain/icon-check"
       ],
       "files": [
         {
@@ -1637,6 +1697,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1659,7 +1720,8 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "@plain/tokens"
+        "@plain/tokens",
+        "@plain/block-utils"
       ],
       "files": [
         {
@@ -1677,12 +1739,14 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/card",
         "@plain/input",
         "@plain/select",
         "@plain/spinner",
         "@plain/switch",
-        "@plain/toast"
+        "@plain/field"
       ],
       "files": [
         {
@@ -1699,7 +1763,11 @@
       "description": "Who is in a workspace, with search, roles, invites and a confirm step before anyone is removed.",
       "dependencies": [],
       "registryDependencies": [
+        "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/alert-dialog",
         "@plain/avatar",
         "@plain/badge",
@@ -1711,6 +1779,7 @@
         "@plain/input",
         "@plain/search-field",
         "@plain/select",
+        "@plain/spinner",
         "@plain/icon-mail",
         "@plain/icon-more",
         "@plain/icon-user-minus",
@@ -1733,6 +1802,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/badge",
         "@plain/button",
         "@plain/card",
@@ -1758,6 +1828,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/badge",
         "@plain/button",
         "@plain/card",
@@ -1783,7 +1855,10 @@
       "description": "Make, copy and revoke API keys. The whole key shows once, right after it is made.",
       "dependencies": [],
       "registryDependencies": [
+        "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/alert-dialog",
         "@plain/button",
         "@plain/card",
@@ -1813,6 +1888,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/alert-dialog",
         "@plain/button",
         "@plain/card",
@@ -1836,6 +1912,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1862,10 +1940,14 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/accordion",
         "@plain/button",
         "@plain/card",
         "@plain/progress",
+        "@plain/field",
+        "@plain/spinner",
         "@plain/icon-check",
         "@plain/icon-x"
       ],
@@ -1886,6 +1968,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
         "@plain/badge",
         "@plain/button",
         "@plain/data-table",
@@ -1915,10 +2000,12 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/spinner",
         "@plain/timeline",
         "@plain/toggle-group",
+        "@plain/field",
         "@plain/icon-circle-check",
         "@plain/icon-file-up",
         "@plain/icon-message",
@@ -1941,6 +2028,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/field",
@@ -1964,6 +2053,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/avatar",
         "@plain/badge",
         "@plain/button",
@@ -1993,6 +2085,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/event-time",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/empty-state",
@@ -2001,7 +2096,8 @@
         "@plain/toggle-group",
         "@plain/icon-chevron-left",
         "@plain/icon-chevron-right",
-        "@plain/icon-filter"
+        "@plain/icon-filter",
+        "@plain/icon-plus"
       ],
       "files": [
         {
@@ -2020,11 +2116,14 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/stat",
         "@plain/table",
-        "@plain/toggle-group"
+        "@plain/toggle-group",
+        "@plain/empty-state",
+        "@plain/icon-bar-chart"
       ],
       "files": [
         {
@@ -2043,6 +2142,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/composer",
         "@plain/dropdown-menu",
@@ -2072,8 +2172,10 @@
         "@plain/button",
         "@plain/copy-button",
         "@plain/spinner",
+        "@plain/field",
         "@plain/icon-arrow-down",
-        "@plain/icon-rotate-ccw"
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-file"
       ],
       "files": [
         {
@@ -2115,6 +2217,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/checkbox",
@@ -2139,6 +2242,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/activity-feed",
         "@plain/analytics",
         "@plain/app-shell",
@@ -2162,6 +2266,9 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/detail-panel",
@@ -2171,6 +2278,7 @@
         "@plain/field",
         "@plain/input",
         "@plain/select",
+        "@plain/spinner",
         "@plain/textarea",
         "@plain/icon-plus"
       ],
@@ -2190,6 +2298,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/api-keys",
         "@plain/app-shell",
         "@plain/billing",
@@ -2213,6 +2322,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/app-shell",
         "@plain/chat-composer"
       ],
@@ -2232,6 +2342,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/agent-steps",
         "@plain/app-shell",
         "@plain/approval-card",
@@ -2256,6 +2367,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/sign-in",
         "@plain/verify-code"
@@ -2276,6 +2388,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/email-sign-in",
         "@plain/provider-buttons",
@@ -2297,6 +2410,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/sign-in"
       ],
@@ -2316,6 +2430,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/provider-buttons",
         "@plain/sign-up",
@@ -2337,6 +2452,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/check-email",
         "@plain/forgot-password"
@@ -2377,6 +2493,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/avatar",
@@ -2407,6 +2525,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/detail-panel",
@@ -2442,6 +2563,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/avatar",
         "@plain/badge",
@@ -2457,6 +2580,7 @@
         "@plain/progress",
         "@plain/search-field",
         "@plain/select",
+        "@plain/spinner",
         "@plain/textarea",
         "@plain/toast",
         "@plain/toggle-group",
@@ -2486,6 +2610,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/create-workspace",
         "@plain/button",
         "@plain/card",
@@ -2494,10 +2620,7 @@
         "@plain/radio-group",
         "@plain/spinner",
         "@plain/stepper",
-        "@plain/icon-bug",
-        "@plain/icon-headphones",
-        "@plain/icon-list-checks",
-        "@plain/icon-rocket"
+        "@plain/icon-check"
       ],
       "files": [
         {
@@ -2515,6 +2638,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/plan-picker",
         "@plain/accordion",
         "@plain/table",
@@ -2538,6 +2662,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/copy-button",
         "@plain/field",
@@ -2563,6 +2689,9 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/board",
         "@plain/comments",
@@ -2589,15 +2718,20 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/event-time",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/detail-panel",
         "@plain/event-calendar",
+        "@plain/alert-dialog",
         "@plain/button",
         "@plain/date-picker",
         "@plain/dialog",
         "@plain/field",
         "@plain/input",
         "@plain/select",
+        "@plain/spinner",
         "@plain/switch",
         "@plain/textarea",
         "@plain/toast",

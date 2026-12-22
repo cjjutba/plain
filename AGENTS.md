@@ -97,6 +97,13 @@ repo layout and commands.
   `lib/mcp-clients.ts`, and the markdown every tool returns in
   `lib/agent.ts`. `/llms.txt` and `/components/<name>.md` use the same
   module.
+- `lib/install.ts`: the install steps, and the file names Plain shares with
+  shadcn. `lib/registry.ts`: what each registry item writes and brings.
+  `lib/kit-search.ts`: the search behind the MCP server, with its aliases.
+  `lib/og.tsx`: the picture a shared link shows.
+- `components/docs/example.tsx`: loads the examples of one component. Add a line
+  for each new component. It and the three demo `index.tsx` files stay client
+  components, or a page would download every demo.
 - `docs/research/`: what real products share, one file per category of screen.
   Read it before you add a screen there, and write one before you start a new
   category. Study the live products. No screenshots in the repo.
@@ -122,7 +129,7 @@ repo layout and commands.
   four places above.
 - A component, block or screen that uses an icon lists `@plain/icon-<name>`
   under `registryDependencies`.
-- Provider logos (Claude, ChatGPT, Cursor and so on) live in
+- Provider logos (Claude, ChatGPT, Grok Build and so on) live in
   `components/site/brand-icons.tsx` in their own colours. A logo whose real
   colour is black uses `currentColor`, so it turns white in dark mode.
 - The prompt the "open in" buttons hand over is `componentPrompt` in

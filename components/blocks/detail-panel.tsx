@@ -145,7 +145,7 @@ function DetailPanel({
         aria-describedby={undefined}
         /* The sheet hears Escape before the box does. */
         onEscapeKeyDown={(event) => holdsText(event.target) && event.preventDefault()}
-        className={cn("gap-0 p-0 data-[side=right]:w-[min(420px,calc(100%-2rem))]", className)}
+        className={cn("gap-0 p-0 w-[min(420px,calc(100%-2rem))]", className)}
       >
         {bar}
         <SheetTitle className={titleClasses}>{shown?.title}</SheetTitle>

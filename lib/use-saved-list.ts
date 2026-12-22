@@ -77,8 +77,7 @@ export function useSavedList<T extends Item>({
   const latest = React.useRef({ onChange, controlled })
   React.useEffect(() => {
     latest.current = { onChange, controlled }
-    /* With a list from the app, what the app shows is the truth again after each render. */
-    live.current = controlled ? { ...state, source, base: source } : state
+    live.current = state
   })
   const waiting = React.useRef(new Map<string, Promise<unknown>>())
   const lost = React.useRef(new Set<string>())

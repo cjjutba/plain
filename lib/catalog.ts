@@ -234,7 +234,7 @@ export function Bold() {
     name: "input",
     title: "Input",
     category: "forms",
-    description: "A text field with a hairline border and a ring on focus.",
+    description: "A text field with a hairline border and an outline on focus.",
     usage: `import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -1716,7 +1716,7 @@ export function Labels() {
 }`,
     notes: [
       "Labels are grey with a dot. The dot is the only decorative colour in the kit.",
-      "Status uses the tinted variants: ok for done, warn for in progress, danger for failed.",
+      "Status uses the tinted variants: ok for done, warn for what needs attention, danger for failed.",
     ],
     props: [
       ["variant", '"default" | "solid" | "outline" | "brand" | "ok" | "warn" | "danger" | "destructive"', '"default"', "The look. destructive is another name for danger."],

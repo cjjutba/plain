@@ -145,7 +145,7 @@ function InboxScreen({
   async function reply(item: InboxItem, text: string) {
     const done = await attempt(() => onReply?.(item.id, text), "It was not sent. Your text is still here, so try again.")
     /* The box keeps the text and shows the message. */
-    if (!done.ok) throw new Error(done.message)
+    if (!done.ok) return { error: done.message }
     const entry = { id: newId("reply"), who: me, text, time: "Just now", ...(done.value ?? {}) }
     await change({ ids: [item.id], apply: addReply(item.id, entry, item.thread?.length ?? 0) })
   }
