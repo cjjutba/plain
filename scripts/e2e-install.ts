@@ -241,13 +241,20 @@ async function scaffold() {
 
 async function main() {
   const started = Date.now();
-  const items: RegistryItem[] = readJson(join(root, "registry.json")).items;
-  console.log("Plain install test: " + items.length + " items, template " + template + ", shadcn " + flags.shadcn);
-  console.log("Fixture: " + app);
-
   claimWork();
   let server: Server | undefined;
   let registry = flags.registry ?? process.env.PLAIN_REGISTRY;
+
+  /* A remote registry may be behind this checkout (the live site follows production), so take its own item list. */
+  let items: RegistryItem[] = readJson(join(root, "registry.json")).items;
+  if (registry) {
+    const response = await fetch(registry.replace("{name}", "registry"));
+    if (!response.ok) throw new Error(registry.replace("{name}", "registry") + " answered " + response.status);
+    items = (await response.json()).items;
+  }
+  console.log("Plain install test: " + items.length + " items, template " + template + ", shadcn " + flags.shadcn);
+  console.log("Fixture: " + app);
+
   if (!registry) {
     step("Build and serve public/r");
     await run("pnpm", ["registry:build"], { cwd: root, log: "registry-build" });

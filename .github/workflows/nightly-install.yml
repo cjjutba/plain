@@ -3,7 +3,8 @@ name: Nightly install
 # Installs Plain the way a user would, from the live site and with the newest
 # shadcn, so upstream drift shows up before a user reports it. A failure opens
 # one issue labelled nightly-install, or comments on the open one; a pass
-# closes it. A pull request that changes this file or the test runs the same
+# closes it. The live site follows the production branch, so those jobs install
+# the items it serves. A pull request that changes this file or the test runs the same
 # jobs without touching the issue.
 
 on:
