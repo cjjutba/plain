@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -34,12 +35,12 @@ export function InviteForm() {
         <Button>Invite teammate</Button>
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={onSubmit} className="grid gap-5">
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-col gap-5">
           <DialogHeader>
             <DialogTitle>Invite a teammate</DialogTitle>
             <DialogDescription>They get an email with a link that works for seven days.</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4">
+          <DialogBody className="grid gap-4">
             <div className="grid gap-1.5">
               <Label htmlFor="invite-email">Email</Label>
               <Input id="invite-email" name="email" type="email" placeholder="name@acme.co" required />
@@ -57,7 +58,7 @@ export function InviteForm() {
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </DialogBody>
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="ghost">
@@ -86,12 +87,12 @@ export function ReleaseNotes() {
       <DialogTrigger asChild>
         <Button variant="outline">Release notes</Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[min(80dvh,560px)] grid-rows-[auto_minmax(0,1fr)_auto]">
+      <DialogContent className="max-h-[min(80dvh,560px)]">
         <DialogHeader>
           <DialogTitle>Release notes</DialogTitle>
           <DialogDescription>What changed in the last five releases.</DialogDescription>
         </DialogHeader>
-        <div className="-mx-6 grid gap-5 overflow-y-auto px-6">
+        <DialogBody className="grid gap-5">
           {releases.map((release) => (
             <section key={release.version} className="grid gap-1.5">
               <h3 className="font-medium">
@@ -104,7 +105,7 @@ export function ReleaseNotes() {
               </ul>
             </section>
           ))}
-        </div>
+        </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
             <Button>Got it</Button>

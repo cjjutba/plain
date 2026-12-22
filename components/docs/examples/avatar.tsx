@@ -63,7 +63,7 @@ export function ProfileRow() {
       <Avatar size="lg">
         <AvatarImage src="/people/jr.jpg" alt="" />
         <AvatarFallback>JR</AvatarFallback>
-        <AvatarBadge className="ring-surface" />
+        <AvatarBadge />
       </Avatar>
       <div className="mr-auto grid min-w-0 leading-snug">
         <span className="truncate font-medium">Jo Rivera</span>

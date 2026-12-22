@@ -19,7 +19,7 @@ export default function DataTableDemo() {
   return (
     <div className="w-full max-w-[420px] rounded-xl border border-line bg-surface p-2 pb-2.5 shadow-card">
       <SearchField value={query} onValueChange={setQuery} placeholder="Filter invoices" aria-label="Filter invoices" className="mb-1" />
-      <DataTable columns={COLUMNS} rows={INVOICES} rowId={(r) => r.id} filter={query} pageSize={4} selectable />
+      <DataTable aria-label="Invoices" rowLabel={(r) => r.customer} columns={COLUMNS} rows={INVOICES} rowId={(r) => r.id} filter={query} pageSize={4} selectable />
     </div>
   );
 }
