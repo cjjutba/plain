@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import type { Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
 import { EmailSignIn } from "@/components/blocks/email-sign-in"
 import type { Provider } from "@/components/blocks/provider-buttons"
@@ -12,7 +13,7 @@ import { VerifyCode } from "@/components/blocks/verify-code"
  * on the page itself, with no card. Going back keeps the email.
  */
 function EmailSignInScreen({
-  appName = "Acme",
+  appName,
   logo,
   onEmail,
   onProvider,
@@ -24,18 +25,20 @@ function EmailSignInScreen({
   helpHref = "/help",
   termsHref = "/terms",
   privacyHref = "/privacy",
+  onNavigate,
 }: {
+  /** The name at the top and in the title. */
   appName?: string
   /** Your mark, beside the name. */
   logo?: React.ReactNode
   /** Send the code, also when they ask for another. Return nothing when it worked, or the message to show. */
-  onEmail: (email: string) => Promise<string | void>
+  onEmail: (email: string) => Promise<Answer> | Answer
   /** Leave out to hide the provider buttons. */
-  onProvider?: (provider: Provider) => Promise<string | void>
+  onProvider?: (provider: Provider) => Promise<Answer> | Answer
   /** Which buttons, in order. */
   providers?: Provider[]
   /** Check the code. Return nothing when it worked, or the message to show. */
-  onVerify: (code: string, email: string) => Promise<string | void>
+  onVerify: (code: string, email: string) => Promise<Answer> | Answer
   /** Signed in. Go to the app. */
   onDone?: () => void
   homeHref?: string
@@ -43,19 +46,26 @@ function EmailSignInScreen({
   helpHref?: string
   termsHref?: string
   privacyHref?: string
+  /** Go to a page with your router, in place of a full page load. */
+  onNavigate?: (href: string) => void
 }) {
   const [step, setStep] = React.useState<"email" | "code">("email")
   const [email, setEmail] = React.useState("")
 
   return (
     <AuthLayout
-      title={step === "code" ? "Enter the code" : `Sign in to ${appName}`}
+      title={step === "code" ? "Check your email" : appName ? `Sign in to ${appName}` : "Sign in"}
       appName={appName}
       logo={logo}
-      action={<AuthLink href={helpHref}>Help</AuthLink>}
+      action={
+        <AuthLink href={helpHref} onNavigate={onNavigate}>
+          Help
+        </AuthLink>
+      }
       homeHref={homeHref}
       termsHref={termsHref}
       privacyHref={privacyHref}
+      onNavigate={onNavigate}
       className="bg-page"
     >
       {step === "code" ? (
@@ -78,6 +88,7 @@ function EmailSignInScreen({
           defaultEmail={email}
           providers={providers}
           signUpHref={signUpHref}
+          onNavigate={onNavigate}
           onEmail={async (value) => {
             const message = await onEmail(value)
             if (message) return message

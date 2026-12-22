@@ -43,7 +43,7 @@ function ProviderButtons({
   layout?: "stack" | "row"
   /** Set it while the form beside them is busy. */
   disabled?: boolean
-  /** Called with true when one starts and with false when it fails, so the form beside them can wait. */
+  /** Called with true when one starts, and with false when they can be pressed again, so the form beside them can wait. */
   onPendingChange?: (pending: boolean) => void
   className?: string
 }) {
@@ -52,17 +52,28 @@ function ProviderButtons({
   const [chosen, setChosen] = React.useState<Provider | null>(null)
   const [error, setError] = React.useState("")
 
+  /* Said from here, so the form beside them unlocks too when the lock after a success runs out. */
+  const locked = busy !== null
+  const told = React.useRef(false)
+  const tell = React.useRef(onPendingChange)
+  React.useEffect(() => {
+    tell.current = onPendingChange
+  })
+  React.useEffect(() => {
+    if (told.current === locked) return
+    told.current = locked
+    tell.current?.(locked)
+  }, [locked])
+
   async function choose(provider: Provider) {
     if (busy) return
     setChosen(provider)
     start("send")
-    onPendingChange?.(true)
     setError("")
     const message = await ask(() => onProvider(provider), "Something went wrong. Try again.")
     if (!message) return finish()
     setError(message)
     fail()
-    onPendingChange?.(false)
   }
 
   return (

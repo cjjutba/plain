@@ -2,13 +2,12 @@
 
 import * as React from "react"
 
+import { ask, useBusy, type Answer } from "@/lib/block-hooks"
+import type { ActionError } from "@/lib/block-utils"
 import { CreateWorkspace, type NewWorkspace } from "@/components/blocks/create-workspace"
-import { BugIcon } from "@/components/icons/bug"
-import { HeadphonesIcon } from "@/components/icons/headphones"
-import { ListChecksIcon } from "@/components/icons/list-checks"
-import { RocketIcon } from "@/components/icons/rocket"
+import { CheckIcon } from "@/components/icons/check"
 import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader } from "@/components/ui/card"
 import { FieldError } from "@/components/ui/field"
 import { FileUpload } from "@/components/ui/file-upload"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -17,28 +16,21 @@ import { Stepper, StepperItem } from "@/components/ui/stepper"
 
 type Use = { id: string; title: string; text: string; icon: React.ReactNode }
 
-/* What people come here to do. Each one can fill the workspace with something to start from. */
-const USES: Use[] = [
-  { id: "product", title: "Build a product", text: "Projects with a goal, a lead and a date.", icon: <RocketIcon /> },
-  { id: "bugs", title: "Track bugs", text: "One list, sorted by how bad it is.", icon: <BugIcon /> },
-  { id: "support", title: "Answer customers", text: "Requests in, answers out, nothing lost.", icon: <HeadphonesIcon /> },
-  { id: "tasks", title: "Plan our week", text: "A short list for each person.", icon: <ListChecksIcon /> },
-]
-const STEPS = ["Workspace", "Your work", "Issues"]
 const MAX_FILE = 10 * 1024 * 1024
 
 /*
  * From a new account to a workspace that is ready to use: make it and invite
  * people, say what it is for, and bring in what you have. Only the first step
- * is needed. Once the workspace is made there is no way back to that step, so
- * nobody makes two.
+ * is needed, and the other two are there when you pass what they need. Once the
+ * workspace is made there is no way back to that step, so nobody makes two.
  */
 function OnboardingScreen({
-  appName = "Acme",
+  appName,
   logo,
-  email = "jo@acme.dev",
+  email,
   defaultStep = 0,
-  uses = USES,
+  uses = [],
+  domain,
   onCheck,
   onCreate,
   onUse,
@@ -46,34 +38,46 @@ function OnboardingScreen({
   onDone,
   onSignOut,
 }: {
+  /** The name at the top. */
   appName?: string
   /** Your mark, beside the name. */
   logo?: React.ReactNode
   /** The account they signed up with. */
   email?: string
-  /** 0, 1 or 2. Pass 1 when the workspace is made already, for someone who comes back. */
+  /** 0 for the first step. Pass 1 when the workspace is made already, for someone who comes back. */
   defaultStep?: number
+  /** The answers in the second step. Leave them or onUse out and there is no such step. */
   uses?: Use[]
+  /** Shown before the address, such as "acme.app/". */
+  domain?: string
   /** Return true if the address is free. Leave out to skip the check. */
-  onCheck?: (slug: string) => Promise<boolean>
+  onCheck?: (slug: string) => Promise<boolean | ActionError>
   /** Make the workspace and send the invites. Return nothing when it worked, or the message to show. */
-  onCreate: (workspace: NewWorkspace) => Promise<string | void>
+  onCreate: (workspace: NewWorkspace) => Promise<Answer> | Answer
   /** Save what it is for. Not called when they skip the step. */
-  onUse?: (use: string) => Promise<string | void>
-  /** Read the file. Return nothing when it worked, or the message to show. */
-  onImport?: (file: File) => Promise<string | void>
+  onUse?: (use: string) => Promise<Answer> | Answer
+  /** Read the file. Return nothing when it worked, or the message to show. Leave out and there is no such step. */
+  onImport?: (file: File) => Promise<Answer> | Answer
   /** All set, or skipped. Go to the app. */
   onDone?: () => void
   /** Leave out to hide the link. */
   onSignOut?: () => void
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const steps = [
+    { id: "workspace", title: "Workspace" },
+    ...(onUse && uses.length > 0 ? [{ id: "use", title: "Your work" }] : []),
+    ...(onImport ? [{ id: "import", title: "Issues" }] : []),
+  ]
+  const [reached, setReached] = React.useState(defaultStep)
+  const step = Math.min(reached, steps.length - 1)
+  const { id, title } = steps[step]
   const [use, setUse] = React.useState("")
   const [file, setFile] = React.useState<File>()
   const main = React.useRef<HTMLDivElement>(null)
 
   function go(next: number) {
-    setStep(next)
+    if (next >= steps.length) return onDone?.()
+    setReached(next)
     window.scrollTo(0, 0)
     /* The button that was pressed is gone, so the focus moves to the new step. */
     requestAnimationFrame(() => main.current?.focus())
@@ -82,15 +86,17 @@ function OnboardingScreen({
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-[length:var(--fs-ui)] text-ink">
       <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-5 sm:px-8">
-        <span className="flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
-          {logo ?? (
-            <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-ink text-[13px] text-page">
-              {appName.slice(0, 1)}
-            </span>
-          )}
-          {appName}
-        </span>
-        <span className="flex min-w-0 items-center gap-1 text-ink-2">
+        {(appName || logo) && (
+          <span className="flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
+            {logo ?? (
+              <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-ink text-[13px] text-page">
+                {appName?.slice(0, 1)}
+              </span>
+            )}
+            {appName}
+          </span>
+        )}
+        <span className="ml-auto flex min-w-0 items-center gap-1 text-ink-2">
           <span className="truncate max-sm:hidden">{email}</span>
           {onSignOut && (
             <Button variant="ghost" onClick={onSignOut}>
@@ -101,34 +107,37 @@ function OnboardingScreen({
       </header>
 
       <main className="mx-auto grid w-full max-w-[480px] flex-1 content-start gap-8 px-4 pt-6 pb-12 sm:pt-12">
-        <h1 className="sr-only">Set up {appName}</h1>
-        <Stepper value={step} aria-label="Steps">
-          {STEPS.map((title) => (
-            <StepperItem key={title} title={title} />
-          ))}
-        </Stepper>
+        <h1 className="sr-only">Set up {appName ?? "your workspace"}</h1>
+        {steps.length > 1 && (
+          <Stepper value={step} aria-label="Steps">
+            {steps.map((s) => (
+              <StepperItem key={s.id} title={s.title} />
+            ))}
+          </Stepper>
+        )}
 
         {/* Keyed by the step, so the next card fades in as a new one. */}
         <div
-          key={step}
+          key={id}
           ref={main}
           tabIndex={-1}
           role="group"
-          aria-label={`Step ${step + 1} of ${STEPS.length}, ${STEPS[step]}`}
+          aria-label={`Step ${step + 1} of ${steps.length}, ${title}`}
           className="animate-in outline-none fade-in-0 duration-(--motion-slow) ease-plain"
         >
-          {step === 0 && (
+          {id === "workspace" && (
             <CreateWorkspace
+              domain={domain}
               onCheck={onCheck}
               onCreate={async (workspace) => {
                 const message = await onCreate(workspace)
                 if (message) return message
-                go(1)
+                go(step + 1)
               }}
             />
           )}
 
-          {step === 1 && (
+          {id === "use" && (
             <StepCard
               title="What will you use it for?"
               description="We set up a first project to match. You can change or delete it."
@@ -137,9 +146,9 @@ function OnboardingScreen({
               onSubmit={async () => {
                 const message = await onUse?.(use)
                 if (message) return message
-                go(2)
+                go(step + 1)
               }}
-              onSkip={() => go(2)}
+              onSkip={() => go(step + 1)}
               problem="It was not saved. Try again."
             >
               <RadioGroup aria-label="What will you use it for?" value={use} onValueChange={setUse}>
@@ -162,7 +171,7 @@ function OnboardingScreen({
             </StepCard>
           )}
 
-          {step === 2 && (
+          {id === "import" && (
             <StepCard
               title="Bring in your issues"
               description="Most tools can export a CSV file. We match its columns to ours."
@@ -173,7 +182,7 @@ function OnboardingScreen({
                 if (message) return message
                 onDone?.()
               }}
-              onBack={() => go(1)}
+              onBack={step > 1 ? () => go(step - 1) : undefined}
               onSkip={() => onDone?.()}
               skip="Start empty"
               problem="The file was not imported. Try again."
@@ -183,6 +192,8 @@ function OnboardingScreen({
                 maxSize={MAX_FILE}
                 title="Drop a CSV here or click to choose"
                 hint="Up to 10 MB"
+                /* The same file again for someone who went back and returned, so what is imported is what they see. */
+                defaultValue={file ? [file] : []}
                 onValueChange={(files) => setFile(files[0])}
               />
             </StepCard>
@@ -213,48 +224,46 @@ function StepCard({
   skip?: string
   /** Shown when onSubmit throws. */
   problem: string
-  onSubmit: () => Promise<string | void>
+  onSubmit: () => Promise<Answer> | Answer
   onSkip: () => void
   onBack?: () => void
   children: React.ReactNode
 }) {
-  const [pending, setPending] = React.useState(false)
+  const { busy, start, finish, fail, free } = useBusy()
   const [error, setError] = React.useState("")
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (!ready || pending) return
-    setPending(true)
+    if (!ready || busy) return
+    start("send")
     setError("")
-    try {
-      const message = await onSubmit()
-      if (message) setError(message)
-    } catch {
-      setError(problem)
-    }
-    setPending(false)
+    const message = await ask(onSubmit, problem)
+    if (!message) return finish()
+    setError(message)
+    fail()
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-[19px]">{title}</CardTitle>
+        <h2 className="col-start-1 text-[19px] leading-snug font-semibold tracking-[-0.01em]">{title}</h2>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <form onSubmit={submit} className="grid gap-5">
+      <form onSubmit={submit} onChange={free} className="grid gap-5">
         {children}
         <FieldError>{error}</FieldError>
         <div className="flex items-center gap-2">
           {onBack && (
-            <Button type="button" variant="ghost" size="lg" disabled={pending} onClick={onBack} className="mr-auto -ml-2">
+            <Button type="button" variant="ghost" size="lg" disabled={busy !== null} onClick={onBack} className="mr-auto -ml-2">
               Back
             </Button>
           )}
-          <Button type="button" variant="ghost" size="lg" disabled={pending} onClick={onSkip} className="ml-auto">
+          <Button type="button" variant="ghost" size="lg" disabled={busy !== null} onClick={onSkip} className="ml-auto">
             {skip}
           </Button>
-          <Button type="submit" size="lg" disabled={!ready || pending}>
-            {pending && <Spinner />}
+          <Button type="submit" size="lg" disabled={!ready || busy !== null}>
+            {busy === "send" && <Spinner />}
+            {busy === "done" && <CheckIcon aria-hidden play="mount" />}
             {button}
           </Button>
         </div>

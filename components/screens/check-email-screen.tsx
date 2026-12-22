@@ -10,7 +10,7 @@ import { CheckEmail } from "@/components/blocks/check-email"
  * link itself opens a page of yours.
  */
 function CheckEmailScreen({
-  appName = "Acme",
+  appName,
   logo,
   email,
   what,
@@ -22,7 +22,9 @@ function CheckEmailScreen({
   helpHref = "/help",
   termsHref = "/terms",
   privacyHref = "/privacy",
+  onNavigate,
 }: React.ComponentProps<typeof CheckEmail> & {
+  /** The name at the top. */
   appName?: string
   /** Your mark, beside the name. */
   logo?: React.ReactNode
@@ -30,16 +32,23 @@ function CheckEmailScreen({
   helpHref?: string
   termsHref?: string
   privacyHref?: string
+  /** Go to a page with your router, in place of a full page load. */
+  onNavigate?: (href: string) => void
 }) {
   return (
     <AuthLayout
       title="Check your email"
       appName={appName}
       logo={logo}
-      action={<AuthLink href={helpHref}>Help</AuthLink>}
+      action={
+        <AuthLink href={helpHref} onNavigate={onNavigate}>
+          Help
+        </AuthLink>
+      }
       homeHref={homeHref}
       termsHref={termsHref}
       privacyHref={privacyHref}
+      onNavigate={onNavigate}
       className="bg-page"
     >
       <CheckEmail bare email={email} what={what} expires={expires} wait={wait} onResend={onResend} onChangeEmail={onChangeEmail} />
