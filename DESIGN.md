@@ -83,6 +83,17 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 - Checkboxes and switches fill with the accent when on.
 - Badges: grey with a colour dot for labels, tinted for status.
 
+## Auth pages
+
+What real sign in pages share is in `docs/research/auth.md`.
+
+- The form is 400px wide at most. Its inputs are 40px, the height of its
+  buttons.
+- The ink button is the form's own. Providers are always `outline`.
+- A card sits on `canvas`. With no card (`bare`), the page is `page`.
+- One password box with an eye, never a second box to confirm it.
+- An error shows under the thing that caused it, and focus goes there.
+
 ## Density
 
 - Comfortable: 32px controls, 42px rows, 34px nav items, 14px text. Use for chat, start pages
@@ -216,8 +227,8 @@ the same rules, plus a few of its own:
 - The sidebar is one tree with six sections: Docs, Design system,
   Components, Blocks, Screens and Icons. A section title is a link to its first page (`/docs`,
   `/design-system`, `/components`, `/blocks`, `/screens`, `/icons`), and the arrow beside it opens and closes
-  the list. Components, Blocks and Screens list all of theirs A to Z, with no group
-  labels. Icons is one page, so it has no arrow. Only the section you are in starts open, and moving to another
+  the list. Components and Blocks list all of theirs A to Z, with no group
+  labels. Screens are grouped by category, with a small label above each group. Icons is one page, so it has no arrow. Only the section you are in starts open, and moving to another
   one closes the rest.
 - A card on the components page is one link. Its preview is inert there; the
   live preview is on the component's own page.

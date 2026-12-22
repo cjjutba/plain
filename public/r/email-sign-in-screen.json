@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "email-sign-in-screen",
+  "title": "Email first sign in",
+  "description": "The email, then the code from it. No password and no card, with the other ways in below.",
+  "dependencies": [],
+  "registryDependencies": [
+    "@plain/tokens",
+    "@plain/auth-layout",
+    "@plain/email-sign-in",
+    "@plain/provider-buttons",
+    "@plain/verify-code"
+  ],
+  "files": [
+    {
+      "path": "components/screens/email-sign-in-screen.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { AuthLayout, AuthLink } from \"@/components/blocks/auth-layout\"\nimport { EmailSignIn } from \"@/components/blocks/email-sign-in\"\nimport type { Provider } from \"@/components/blocks/provider-buttons\"\nimport { VerifyCode } from \"@/components/blocks/verify-code\"\n\n/*\n * Sign in without a password: the email, then the code from it. The form sits\n * on the page itself, with no card. Going back keeps the email.\n */\nfunction EmailSignInScreen({\n  appName = \"Acme\",\n  logo,\n  onEmail,\n  onProvider,\n  providers,\n  onVerify,\n  onDone,\n  homeHref = \"/\",\n  signUpHref = \"/sign-up\",\n  helpHref = \"/help\",\n  termsHref = \"/terms\",\n  privacyHref = \"/privacy\",\n}: {\n  appName?: string\n  /** Your mark, beside the name. */\n  logo?: React.ReactNode\n  /** Send the code, also when they ask for another. Return nothing when it worked, or the message to show. */\n  onEmail: (email: string) => Promise<string | void>\n  /** Leave out to hide the provider buttons. */\n  onProvider?: (provider: Provider) => Promise<string | void>\n  /** Which buttons, in order. */\n  providers?: Provider[]\n  /** Check the code. Return nothing when it worked, or the message to show. */\n  onVerify: (code: string, email: string) => Promise<string | void>\n  /** Signed in. Go to the app. */\n  onDone?: () => void\n  homeHref?: string\n  signUpHref?: string\n  helpHref?: string\n  termsHref?: string\n  privacyHref?: string\n}) {\n  const [step, setStep] = React.useState<\"email\" | \"code\">(\"email\")\n  const [email, setEmail] = React.useState(\"\")\n\n  return (\n    <AuthLayout\n      title={step === \"code\" ? \"Enter the code\" : `Sign in to ${appName}`}\n      appName={appName}\n      logo={logo}\n      action={<AuthLink href={helpHref}>Help</AuthLink>}\n      homeHref={homeHref}\n      termsHref={termsHref}\n      privacyHref={privacyHref}\n      className=\"bg-page\"\n    >\n      {step === \"code\" ? (\n        <VerifyCode\n          bare\n          autoFocus\n          email={email}\n          onVerify={async (code) => {\n            const message = await onVerify(code, email)\n            if (message) return message\n            onDone?.()\n          }}\n          onResend={() => onEmail(email)}\n          onChangeEmail={() => setStep(\"email\")}\n        />\n      ) : (\n        <EmailSignIn\n          bare\n          appName={appName}\n          defaultEmail={email}\n          providers={providers}\n          signUpHref={signUpHref}\n          onEmail={async (value) => {\n            const message = await onEmail(value)\n            if (message) return message\n            setEmail(value)\n            setStep(\"code\")\n          }}\n          onProvider={\n            onProvider &&\n            (async (provider) => {\n              const message = await onProvider(provider)\n              if (message) return message\n              onDone?.()\n            })\n          }\n        />\n      )}\n    </AuthLayout>\n  )\n}\n\nexport { EmailSignInScreen }\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:block"
+}

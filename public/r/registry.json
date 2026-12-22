@@ -1423,7 +1423,9 @@
       "description": "Sign in with a provider or an email and password, with errors in place and a button to show the password.",
       "dependencies": [],
       "registryDependencies": [
+        "utils",
         "@plain/tokens",
+        "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1458,6 +1460,140 @@
       "files": [
         {
           "path": "components/blocks/verify-code.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "provider-buttons",
+      "type": "registry:block",
+      "title": "Provider buttons",
+      "description": "Google, Apple, Microsoft, GitHub, a passkey or SSO, stacked or side by side, each with its own wait and error.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/field",
+        "@plain/spinner",
+        "@plain/icon-key",
+        "@plain/icon-shield"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/provider-buttons.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "email-sign-in",
+      "type": "registry:block",
+      "title": "Email first sign in",
+      "description": "Sign in without a password: the email first, then the other ways in.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/card",
+        "@plain/field",
+        "@plain/input",
+        "@plain/spinner"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/email-sign-in.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sign-up",
+      "type": "registry:block",
+      "title": "Sign up",
+      "description": "A new account with a provider or a name, an email and one password, with each error under its own field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/card",
+        "@plain/field",
+        "@plain/input",
+        "@plain/input-group",
+        "@plain/spinner",
+        "@plain/icon-check",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/sign-up.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "forgot-password",
+      "type": "registry:block",
+      "title": "Forgot password",
+      "description": "Asks for the email and sends a link, with the same answer whether or not there is an account.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/card",
+        "@plain/field",
+        "@plain/input",
+        "@plain/spinner",
+        "@plain/icon-arrow-left"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/forgot-password.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "check-email",
+      "type": "registry:block",
+      "title": "Check your email",
+      "description": "Says where the link went, opens that inbox when it can, and sends another after a countdown.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/card",
+        "@plain/field",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-mail"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/check-email.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "auth-layout",
+      "type": "registry:block",
+      "title": "Auth layout",
+      "description": "The page around a sign in form: your name, the form in the middle, the small print, and an optional second half.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/auth-layout.tsx",
           "type": "registry:component"
         }
       ]
@@ -2026,12 +2162,108 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/auth-layout",
         "@plain/sign-in",
         "@plain/verify-code"
       ],
       "files": [
         {
           "path": "components/screens/sign-in-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "email-sign-in-screen",
+      "type": "registry:block",
+      "title": "Email first sign in",
+      "description": "The email, then the code from it. No password and no card, with the other ways in below.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/auth-layout",
+        "@plain/email-sign-in",
+        "@plain/provider-buttons",
+        "@plain/verify-code"
+      ],
+      "files": [
+        {
+          "path": "components/screens/email-sign-in-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "split-sign-in-screen",
+      "type": "registry:block",
+      "title": "Split sign in",
+      "description": "The form on the left and what is new in your app on the right.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/auth-layout",
+        "@plain/sign-in"
+      ],
+      "files": [
+        {
+          "path": "components/screens/split-sign-in-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sign-up-screen",
+      "type": "registry:block",
+      "title": "Sign up",
+      "description": "A new account with a provider or a password, then the code that proves the email.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/auth-layout",
+        "@plain/provider-buttons",
+        "@plain/sign-up",
+        "@plain/verify-code"
+      ],
+      "files": [
+        {
+          "path": "components/screens/sign-up-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "forgot-password-screen",
+      "type": "registry:block",
+      "title": "Forgot password",
+      "description": "The email, then a note that the link is on its way.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/auth-layout",
+        "@plain/check-email",
+        "@plain/forgot-password"
+      ],
+      "files": [
+        {
+          "path": "components/screens/forgot-password-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "check-email-screen",
+      "type": "registry:block",
+      "title": "Check your email",
+      "description": "Where people wait for a link, with a button that opens their inbox.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/auth-layout",
+        "@plain/check-email"
+      ],
+      "files": [
+        {
+          "path": "components/screens/check-email-screen.tsx",
           "type": "registry:component"
         }
       ]

@@ -22,15 +22,17 @@ Live at https://plain.cjjutba.dev.
   table, spinner, progress, meter, empty state, stat, timeline, tree view,
   carousel, resizable.
 - **Blocks.** Parts of an app built from the components: app shell, page
-  header, detail panel, notification panel, sign in, verify code, settings
-  group, team members, billing, plan picker, API keys, danger zone, create
-  workspace, setup checklist, table with filters, activity feed, comments,
-  board, event calendar, analytics, chat composer, chat thread, agent steps
-  and approval card. Free, and installed the same way.
-- **Screens.** Whole pages built from the blocks: overview, issue list,
-  issue page, board, calendar, inbox, projects, settings, plans, AI start,
-  AI chat, sign in, onboarding, and one for not found, error and no access.
-  Free too. Installing one brings every block it uses.
+  header, detail panel, notification panel, sign in, provider buttons, email
+  first sign in, sign up, forgot password, check your email, verify code, auth
+  layout, settings group, team members, billing, plan picker, API keys, danger
+  zone, create workspace, setup checklist, table with filters, activity feed,
+  comments, board, event calendar, analytics, chat composer, chat thread,
+  agent steps and approval card. Free, and installed the same way.
+- **Screens.** Whole pages built from the blocks: overview, issue list, issue
+  page, board, calendar, inbox, projects, settings, plans, AI start, AI chat,
+  sign in, email first sign in, split sign in, sign up, forgot password, check
+  your email, onboarding, and one for not found, error and no access. Free
+  too. Installing one brings every block it uses.
 - **Two densities.** `data-density="compact"` on `<html>` or any container.
 - **An MCP server.** `https://plain.cjjutba.dev/mcp` gives a coding agent
   every component, block and screen: search, props, usage, source and the
@@ -104,7 +106,7 @@ The site's pages:
 | `/components/<name>.md` | The same page as markdown, for agents |
 | `/blocks` | Every block as a scaled live preview, grouped by category |
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
-| `/screens` | Every screen as a scaled live preview |
+| `/screens` | Every screen by category, as a scaled live preview |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches. Pick one for its install command, its import and its SVG |
 | `/view/<name>` | One block or screen alone, for the preview frames |

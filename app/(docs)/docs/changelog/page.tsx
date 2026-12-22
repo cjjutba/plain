@@ -6,7 +6,7 @@ import { Code } from "@/components/site/frame";
 import { findBlock } from "@/lib/blocks";
 import { COMPONENTS, COUNT, NEW_COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
-import { SCREENS } from "@/lib/screens";
+import { findScreen } from "@/lib/screens";
 import { MCP_URL } from "@/lib/site";
 
 export const metadata: Metadata = docMeta("/docs/changelog");
@@ -17,6 +17,26 @@ const V01 = ["button", "input", "textarea", "label", "select", "checkbox", "swit
 
 /* The blocks 0.5 added. */
 const V05 = ["app-shell", "page-header", "detail-panel", "notification-panel", "sign-in", "verify-code", "settings-group", "team-members", "billing", "api-keys", "danger-zone", "create-workspace", "setup-checklist", "filter-table", "activity-feed", "analytics", "chat-composer", "chat-thread", "agent-steps", "approval-card"];
+
+/* The screens each release added. */
+const V06_SCREENS = ["overview-screen", "issues-screen", "settings-screen", "ask-screen", "chat-screen", "sign-in-screen", "inbox-screen", "issue-detail-screen", "board-screen", "projects-screen", "calendar-screen", "onboarding-screen", "plans-screen", "status-screen"];
+const V07_SCREENS = ["email-sign-in-screen", "split-sign-in-screen", "sign-up-screen", "forgot-password-screen", "check-email-screen"];
+const V07_BLOCKS = ["provider-buttons", "email-sign-in", "sign-up", "forgot-password", "check-email", "auth-layout"];
+
+/** A sentence of links to blocks or screens. */
+function Built({ kind, names }: { kind: "blocks" | "screens"; names: string[] }) {
+  return (
+    <p>
+      {names.map((name, n) => (
+        <span key={name}>
+          {n > 0 && ", "}
+          <A href={`/${kind}/${name}`}>{(kind === "blocks" ? findBlock(name) : findScreen(name))?.title}</A>
+        </span>
+      ))}
+      .
+    </p>
+  );
+}
 
 function Names({ of }: { of: "0.1" | "0.2" | "0.3" }) {
   const items = COMPONENTS.filter((c) => (of === "0.3" ? c.isNew && !V05_COMPONENTS.includes(c.name) : of === "0.1" ? V01.includes(c.name) : !c.isNew && !V01.includes(c.name)));
@@ -39,20 +59,42 @@ export default function Page() {
       href="/docs/changelog"
       sections={[
         {
+          id: "v0-7",
+          title: "0.7, December 2026",
+          body: (
+            <>
+              <p className="font-medium text-ink">Five more ways in</p>
+              <Built kind="screens" names={V07_SCREENS} />
+              <p className="font-medium text-ink">Six new blocks</p>
+              <Built kind="blocks" names={V07_BLOCKS} />
+              <p className="font-medium text-ink">Changed</p>
+              <List
+                items={[
+                  <>
+                    <A href="/blocks/sign-in">Sign in</A> takes <Code>providers</Code>, so it can show Apple, Microsoft, a passkey or SSO, and{" "}
+                    <Code>providerLayout</Code> to put them side by side. A provider that fails now says so under the buttons, not under the password.
+                  </>,
+                  <>
+                    Its <Code>Provider</Code> type has six values, where it had two. Update the type of your own <Code>onProvider</Code> if it named them.
+                  </>,
+                  <>
+                    <A href="/blocks/sign-in">Sign in</A> and <A href="/blocks/verify-code">Verify code</A> take <Code>bare</Code>, for a page with no card.
+                  </>,
+                  <>
+                    <A href="/screens">Screens</A> are listed by category, on their page, in the sidebar and in <Code>list_screens</Code>.
+                  </>,
+                ]}
+              />
+            </>
+          ),
+        },
+        {
           id: "v0-6",
           title: "0.6, December 2026",
           body: (
             <>
               <p className="font-medium text-ink">The first fourteen screens</p>
-              <p>
-                {SCREENS.slice(0, 14).map((s, n) => (
-                  <span key={s.name}>
-                    {n > 0 && ", "}
-                    <A href={`/screens/${s.name}`}>{s.title}</A>
-                  </span>
-                ))}
-                .
-              </p>
+              <Built kind="screens" names={V06_SCREENS} />
               <List
                 items={[
                   <>

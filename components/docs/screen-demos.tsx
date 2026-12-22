@@ -7,6 +7,9 @@ import { AskScreen } from "@/components/screens/ask-screen";
 import { BoardScreen } from "@/components/screens/board-screen";
 import { CalendarScreen, type TeamEvent } from "@/components/screens/calendar-screen";
 import { ChatScreen, TURNS, type Turn } from "@/components/screens/chat-screen";
+import { CheckEmailScreen } from "@/components/screens/check-email-screen";
+import { EmailSignInScreen } from "@/components/screens/email-sign-in-screen";
+import { ForgotPasswordScreen } from "@/components/screens/forgot-password-screen";
 import { InboxScreen, ITEMS } from "@/components/screens/inbox-screen";
 import { ISSUE, IssueDetailScreen } from "@/components/screens/issue-detail-screen";
 import { COMMENTS, ISSUES, IssuesScreen } from "@/components/screens/issues-screen";
@@ -16,6 +19,8 @@ import { PlansScreen } from "@/components/screens/plans-screen";
 import { ProjectsScreen, type Project } from "@/components/screens/projects-screen";
 import { SettingsScreen } from "@/components/screens/settings-screen";
 import { SignInScreen } from "@/components/screens/sign-in-screen";
+import { SignUpScreen } from "@/components/screens/sign-up-screen";
+import { SplitSignInScreen } from "@/components/screens/split-sign-in-screen";
 import { StatusScreen, type StatusKind } from "@/components/screens/status-screen";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -40,6 +45,7 @@ const ROUTES: Record<string, string> = {
   "/settings/billing": "/view/settings-screen?page=billing",
   "/plans": "/view/plans-screen",
   "/sign-in": "/view/sign-in-screen",
+  "/welcome": "/view/onboarding-screen",
 };
 
 function useGo() {
@@ -448,6 +454,11 @@ const DEMOS: Record<string, () => React.ReactNode> = {
   "ask-screen": () => <AskDemo />,
   "chat-screen": () => <ChatDemo />,
   "sign-in-screen": () => <SignInDemo />,
+  "email-sign-in-screen": () => <EmailSignInDemo />,
+  "split-sign-in-screen": () => <SplitSignInDemo />,
+  "sign-up-screen": () => <SignUpDemo />,
+  "forgot-password-screen": () => <ForgotPasswordDemo />,
+  "check-email-screen": () => <CheckEmailDemo />,
   "inbox-screen": () => (
     <Fresh>
       <InboxDemo />
@@ -484,24 +495,86 @@ const DEMOS: Record<string, () => React.ReactNode> = {
   "status-screen": () => <StatusDemo />,
 };
 
+/* The links around the sign in pages. They are plain links, so they stay in the frame. */
+const AROUND = { homeHref: "#", helpHref: "#", termsHref: "#", privacyHref: "#" };
+const FORGOT = "/view/forgot-password-screen";
+const SIGN_UP = "/view/sign-up-screen";
+const SIGN_IN = "/view/sign-in-screen";
+
+async function checkCode(code: string) {
+  await later();
+  if (code !== "123456") return "That code is wrong. In this demo it is 123456.";
+}
+
+function EmailSignInDemo() {
+  const go = useGo();
+  return (
+    <EmailSignInScreen
+      onEmail={() => later()}
+      onProvider={() => later(1200)}
+      onVerify={checkCode}
+      onDone={() => go("/overview")}
+      signUpHref={SIGN_UP}
+      {...AROUND}
+    />
+  );
+}
+
+function SplitSignInDemo() {
+  const go = useGo();
+  return (
+    <SplitSignInScreen
+      onSignIn={() => later()}
+      onProvider={() => later(1200)}
+      onDone={() => go("/overview")}
+      forgotHref={FORGOT}
+      signUpHref={SIGN_UP}
+      {...AROUND}
+    />
+  );
+}
+
+function SignUpDemo() {
+  const go = useGo();
+  return (
+    <SignUpScreen
+      onSignUp={async ({ email }) => {
+        await later();
+        if (email === "jo@acme.dev") return { field: "email", message: "That email has an account. Sign in instead." };
+      }}
+      onProvider={() => later(1200)}
+      onVerify={checkCode}
+      onResend={() => later()}
+      onDone={() => go("/welcome")}
+      signInHref={SIGN_IN}
+      {...AROUND}
+    />
+  );
+}
+
+function ForgotPasswordDemo() {
+  return <ForgotPasswordScreen onSend={() => later()} signInHref={SIGN_IN} {...AROUND} />;
+}
+
+function CheckEmailDemo() {
+  const router = useRouter();
+  return (
+    <CheckEmailScreen email="you@gmail.com" onResend={() => later()} onChangeEmail={() => router.push("/view/email-sign-in-screen")} {...AROUND} />
+  );
+}
+
 function SignInDemo() {
   const go = useGo();
   return (
     <SignInScreen
       onSignIn={() => later()}
       onProvider={() => later(1200)}
-      onVerify={async (code) => {
-        await later();
-        if (code !== "123456") return "That code is wrong. In this demo it is 123456.";
-      }}
+      onVerify={checkCode}
       onResend={() => later()}
       onDone={() => go("/overview")}
-      homeHref="#"
-      forgotHref="#"
-      signUpHref="/view/onboarding-screen"
-      helpHref="#"
-      termsHref="#"
-      privacyHref="#"
+      forgotHref={FORGOT}
+      signUpHref={SIGN_UP}
+      {...AROUND}
     />
   );
 }
