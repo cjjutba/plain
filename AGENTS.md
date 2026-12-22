@@ -184,7 +184,7 @@ repo layout and commands.
 ## Before calling work done
 
 ```bash
-pnpm check   # lint, typecheck, check:consistency, build
+pnpm check   # lint, typecheck, check:consistency, test, build
 ```
 
 `pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
@@ -196,7 +196,9 @@ file, so commit `public/r/` after `pnpm registry:build`.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with
-a client (`tools/list` and each tool you touched).
+a client (`tools/list` and each tool you touched). `pnpm test` runs the
+contract tests in `tests/mcp.test.ts`; a change to a tool's arguments or
+output changes its snapshot, so check it is meant and run `pnpm test -u`.
 
 ## Deploy
 

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   check:
-    name: Lint, typecheck, consistency and build
+    name: Lint, typecheck, consistency, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -45,6 +45,9 @@ jobs:
 
       - name: Consistency
         run: pnpm check:consistency
+
+      - name: Test
+        run: pnpm test
 
       - uses: actions/cache@v6
         with:
