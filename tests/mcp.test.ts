@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY, PROTOCOL_VERSION_META_KEY } from "@modelcontextprotocol/server";
 import { describe, expect, test } from "vitest";
 
 import { GET, OPTIONS, POST } from "@/app/mcp/route";
@@ -22,6 +23,7 @@ import { SCREENS } from "@/lib/screens";
 import { KIT_VERSION, SITE_URL } from "@/lib/site";
 
 const PROTOCOL = "2025-06-18";
+const MODERN = "2026-07-28";
 const URL_ = "http://localhost/mcp";
 
 type Json = Record<string, unknown>;
@@ -126,6 +128,79 @@ describe("transport", () => {
     const response = await GET(new Request(URL_, { headers: { accept: "text/html" } }));
     expect(response.status).toBe(302);
     expect(new URL(response.headers.get("location")!).pathname).toBe("/docs/mcp");
+  });
+
+  test("never announces list changes, because the catalog is fixed", async () => {
+    const init = await result<{ capabilities: Record<string, { listChanged?: boolean }> }>("initialize", {
+      protocolVersion: PROTOCOL,
+      capabilities: {},
+      clientInfo: { name: "plain-tests", version: "1.0.0" },
+    });
+    for (const kind of ["tools", "resources", "prompts"]) expect(init.capabilities[kind]?.listChanged, kind).toBe(false);
+  });
+
+  test("subscriptions/listen answers at once instead of holding a stream open", async () => {
+    const started = Date.now();
+    const response = await POST(
+      new Request(URL_, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": MODERN, "mcp-method": "subscriptions/listen" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "subscriptions/listen",
+          params: {
+            notifications: { toolsListChanged: true, resourcesListChanged: true, promptsListChanged: true },
+            _meta: {
+              [PROTOCOL_VERSION_META_KEY]: MODERN,
+              [CLIENT_INFO_META_KEY]: { name: "plain-tests", version: "1.0.0" },
+              [CLIENT_CAPABILITIES_META_KEY]: {},
+            },
+          },
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    const messages = (await response.text())
+      .split("\n")
+      .filter((line) => line.startsWith("data: "))
+      .map((line) => JSON.parse(line.slice(6)) as Json);
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(messages[0]).toMatchObject({ method: "notifications/subscriptions/acknowledged", params: { notifications: {} } });
+    expect(messages.at(-1)).toMatchObject({ id: 1, result: { resultType: "complete" } });
+  });
+
+  test("rejects a batch", async () => {
+    const response = await POST(
+      new Request(URL_, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": PROTOCOL },
+        body: JSON.stringify([
+          { jsonrpc: "2.0", id: 1, method: "ping" },
+          { jsonrpc: "2.0", id: 2, method: "tools/list" },
+        ]),
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await response.json()).toMatchObject({ jsonrpc: "2.0", id: null, error: { code: -32600 } });
+  });
+
+  test("rejects a body over 64 KB, and takes one just under it", async () => {
+    const send = (size: number) => {
+      const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", params: { _meta: { pad: "" } } });
+      return POST(
+        new Request(URL_, {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": PROTOCOL },
+          body: body.replace('"pad":""', `"pad":"${"x".repeat(size - body.length)}"`),
+        }),
+      );
+    };
+    const large = await send(64 * 1024 + 1);
+    expect(large.status).toBe(413);
+    expect(await large.json()).toMatchObject({ jsonrpc: "2.0", error: { code: -32000 } });
+    expect((await send(64 * 1024)).status).toBe(200);
   });
 
   test("rejects an unknown method and an unknown tool", async () => {
