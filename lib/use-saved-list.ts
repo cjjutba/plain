@@ -27,6 +27,8 @@ type Apply<T> = (list: T[], idNow: IdNow) => T[]
 type Change<T> = {
   /** The items it is about. Saves about the same item go out one after the other, in the order they were made. */
   ids: string[]
+  /** Items it only needs the id of. It waits until these are saved too. */
+  after?: string[]
   /** Gives the list with the change in it. It runs again on every new list, so doing it twice has to give the same. */
   apply: Apply<T>
   /** Sends it. Leave it out for a change that is already saved. */
@@ -36,6 +38,9 @@ type Change<T> = {
   /** `ids` are new here. What `save` answers is the saved item, or a list of them in the same order. */
   creates?: boolean
 }
+
+/** Why a change was taken back. `replaced`: a newer change to the same item is on its way, so this one hardly matters. */
+export type Failed = ActionError & { replaced?: boolean }
 
 type Step<T> = { key: number; apply: Apply<T>; done: boolean }
 type State<T> = { source: T[]; base: T[]; steps: Step<T>[]; renamed: Record<string, string> }
@@ -104,17 +109,17 @@ export function useSavedList<T extends Item>({
   }
 
   /** Shows the change, saves it, and takes it back if that fails. Answers why, for the message. */
-  async function change({ ids, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<ActionError | undefined> {
+  async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<Failed | undefined> {
     const key = (count.current += 1)
     write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false }] })
-    const before = ids.flatMap((id) => waiting.current.get(id) ?? [])
+    const before = [...ids, ...after].flatMap((id) => waiting.current.get(id) ?? [])
     if (!save && !before.length) {
       settle(key, true)
       return
     }
 
     const now: IdNow = (id) => idIn(live.current.renamed)(id)
-    async function run(): Promise<ActionError | undefined> {
+    async function run(): Promise<Failed | undefined> {
       if (before.length) await Promise.all(before)
       /* It was never made, and whoever tried has said so. */
       if (ids.some((id) => lost.current.has(id))) {
@@ -139,7 +144,8 @@ export function useSavedList<T extends Item>({
     }
     const running = run()
     for (const id of ids) waiting.current.set(id, running)
-    const failed = await running
+    let failed = await running
+    if (failed && ids.every((id) => waiting.current.get(id) !== running)) failed = { ...failed, replaced: true }
     for (const id of ids) if (waiting.current.get(id) === running) waiting.current.delete(id)
     return failed
   }
