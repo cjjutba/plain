@@ -39,7 +39,7 @@ export function BuiltPage<T extends Item>({
   /** Every block or screen in order, for previous and next. */
   all: T[];
   /** The file it writes and the Plain parts it brings. */
-  info: { file: string; parts: string[]; icons: string[] };
+  info: { file: string; parts: string[]; icons: string[]; helpers: string[] };
   prompt: { full: string; link: string };
 }) {
   const { name } = item;
@@ -95,6 +95,13 @@ export function BuiltPage<T extends Item>({
                   </>
                 )}
                 .
+                {info.helpers.length > 0 && (
+                  <>
+                    {" "}
+                    The {info.helpers.length === 1 ? "helper" : "helpers"} it shares with other blocks {info.helpers.length === 1 ? "lands" : "land"} in{" "}
+                    <Code>lib</Code>.
+                  </>
+                )}
                 {info.icons.length > 0 && (
                   <>
                     {" "}

@@ -44,3 +44,11 @@ test("NEXT_PUBLIC_SITE_URL wins everywhere", async () => {
   const site = await load({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000", NEXT_PUBLIC_VERCEL_ENV: "preview", NEXT_PUBLIC_VERCEL_BRANCH_URL: BRANCH_HOST });
   expect(site.SITE_URL).toBe("http://localhost:3000");
 });
+
+test("the names Plain shares with shadcn are components in the kit", async () => {
+  const { DIFFERENT_API, SHARED_WITH_SHADCN } = await import("@/lib/install");
+  const { COMPONENTS } = await import("@/lib/catalog");
+  const kit = COMPONENTS.map((c) => c.name);
+  for (const name of [...SHARED_WITH_SHADCN, ...DIFFERENT_API.map((c) => c.name)]) expect(kit).toContain(name);
+  expect(new Set(SHARED_WITH_SHADCN).size).toBe(SHARED_WITH_SHADCN.length);
+});

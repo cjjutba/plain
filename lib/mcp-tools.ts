@@ -30,10 +30,10 @@ export const TOOLS = [
   },
   {
     name: "search_components",
-    title: "Search components",
+    title: "Search the kit",
     json: true,
     description:
-      "Find Plain components by what they do. Matches names, descriptions and usage notes, and knows common other names such as modal, dropdown, snackbar and typeahead. Use it when the user describes a need rather than naming a component.",
+      "Find anything in Plain by what it does: components, blocks (finished parts of an app), screens (whole pages) and icons, in one list, best first, with the kind of each. Knows common other names such as modal, snackbar, login, kanban, chart and pricing. Call this first when the user describes a need rather than naming a part.",
     args: [
       ["query", "string", "What you are looking for, in a few words."],
       ["limit", "number", "Optional. How many results, 1 to 25. Default 8."],
@@ -111,10 +111,10 @@ export const TOOLS = [
     title: "Get the install command",
     json: true,
     description:
-      "Get the shadcn CLI command that adds one or more Plain components, blocks, screens or icons to a project, with the files it writes and the packages it installs. Take the names from list_components, search_components, list_blocks, list_screens or search_icons. An icon is icon-<name>, and icons is the whole set.",
+      "Get the shadcn CLI command that adds one or more Plain components, blocks, screens or icons to a project, with the files it writes and the packages it installs. Take the names from list_components, search_components, list_blocks, list_screens or search_icons. An icon is icon-<name>, icons is the whole set, and tokens is the token file.",
     args: [
       ["names", "string[]", "One to forty registry names."],
-      ["package_manager", '"pnpm" | "npm" | "yarn" | "bun"', "Optional. Default pnpm."],
+      ["package_manager", '"pnpm" | "npm" | "yarn" | "bun"', "Optional. Default npm."],
     ],
   },
   {
@@ -135,7 +135,7 @@ export const TOOLS = [
     name: "get_tokens",
     title: "Get the tokens",
     description:
-      "Get the Plain design tokens: every colour with its light and dark value, the sizes for each density, and the Tailwind class for each. Set include_css to get the whole token file as well.",
+      "Get the Plain design tokens: every colour with its light and dark value, the sizes for each density, the motion, the focus classes, and the Tailwind class for each. Set include_css to get the whole token file as well.",
     args: [["include_css", "boolean", "Optional. Also return styles/plain.css in full. Default false."]],
   },
 ] as const satisfies readonly ToolDoc[];

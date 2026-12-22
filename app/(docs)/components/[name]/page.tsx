@@ -87,8 +87,8 @@ async function Content({ params }: Props) {
   const step = (c?: (typeof COMPONENTS)[number]) => c && { href: `/components/${c.name}`, title: c.title, text: c.description };
   const details = componentDetails(name);
 
-  const { file, packages, parts, icons } = componentInfo(item);
-  const source = readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), file), "utf8");
+  const { files, packages, parts, icons } = componentInfo(item);
+  const sources = files.map((file) => ({ file, code: readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), file), "utf8") }));
   const prompt = componentPrompt(item);
 
   const titleOf = (n: string) => findComponent(n)?.title ?? n;
@@ -134,7 +134,14 @@ async function Content({ params }: Props) {
         <>
           <InstallCommand items={`@plain/${name}`} />
           <p>
-            The command writes <Code>{file}</Code> and the token file.
+            The command writes{" "}
+            {files.map((file, n) => (
+              <span key={file}>
+                {n > 0 && ", "}
+                <Code>{file}</Code>
+              </span>
+            ))}{" "}
+            and the token file.
             {packages.length > 0 && (
               <>
                 {" "}
@@ -318,12 +325,15 @@ async function Content({ params }: Props) {
       title: "Source",
       body: (
         <>
-          <p>This is the file the CLI copies into your repo.</p>
-          <Snippet
-            name={file}
-            code={source}
-            className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
-          />
+          <p>{sources.length > 1 ? "These are the files" : "This is the file"} the CLI copies into your repo.</p>
+          {sources.map((s) => (
+            <Snippet
+              key={s.file}
+              name={s.file}
+              code={s.code}
+              className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+            />
+          ))}
         </>
       ),
     },

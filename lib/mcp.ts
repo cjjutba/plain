@@ -9,17 +9,17 @@
  * docs page reads them too. The text each tool returns comes from
  * lib/agent.ts.
  */
-import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
+import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
 import * as z from "zod";
 
 import {
-  RUNNERS,
   blockInfo,
   blockMarkdown,
   blocksMarkdown,
   catalogMarkdown,
   componentInfo,
   componentMarkdown,
+  helperMarkdown,
   iconInfo,
   iconMarkdown,
   iconsMarkdown,
@@ -28,29 +28,30 @@ import {
   screenInfo,
   screenMarkdown,
   screensMarkdown,
-  searchComponents,
   setupMarkdown,
   tokensMarkdown,
   type ComponentInfo,
-  type Runner,
 } from "@/lib/agent";
 import { BLOCKS, findBlock } from "@/lib/blocks";
-import { CATEGORIES, COMPONENTS, findComponent, type Category } from "@/lib/catalog";
-import { ICONS, ICON_CATEGORIES, findIcon, searchIcons, type IconCategory } from "@/lib/icons";
+import { CATEGORIES, COMPONENTS, type Category } from "@/lib/catalog";
+import { ICON_CATEGORIES, findIcon, searchIcons, type IconCategory } from "@/lib/icons";
+import { RUNNERS, type Runner } from "@/lib/install";
+import { searchKit } from "@/lib/kit-search";
 import { COMPONENT_URI, PROMPT, RESOURCES, TOOLS, type ToolName } from "@/lib/mcp-tools";
+import { filesOf, findItem, kindOf, landing, packageName, packagesOf } from "@/lib/registry";
 import { SCREENS, findScreen } from "@/lib/screens";
 import { KIT_VERSION, SITE_URL } from "@/lib/site";
 
 const INSTRUCTIONS = `Plain is a black and white React UI kit, installed with the shadcn CLI. Use this server whenever you build or change interface code in a project that uses Plain, or when the user asks for Plain components.
 
 How to work with it:
-1. Find the component. Call search_components with what the user needs, or list_components to see everything.
+1. Find it. Call search_components with what the user needs. It searches components, blocks, screens and icons at once and says which kind each result is. Prefer a screen or a block over building the same thing from components. list_components, list_blocks and list_screens show everything.
 2. Call get_component before you write code with a component. It returns the props, a usage example and the source. Do not guess props.
-3. If the component is not in the project yet (no file at components/ui/<name>.tsx), run the command from get_install_command. If components.json has no "@plain" registry, follow get_setup_guide first.
+3. If the component is not in the project yet (no file at components/ui/<name>.tsx), run the command from get_install_command. If components.json has no "@plain" registry, follow get_setup_guide first. Then read the CLI's output: a file it lists under Skipped was not installed, and the project still has its own version.
 4. For a larger part of an app, such as the frame, a members list or a table with filters, call list_blocks before you build it. get_block returns the source, and get_install_command installs it like a component.
 5. For a whole page, such as an overview, a list with details, settings, a chat or a sign in, call list_screens first. get_screen returns the source, and installing it brings the blocks it is built from.
 6. For an icon, call search_icons, then install it as @plain/icon-<name>. Plain has its own set with motion built in. Do not add lucide-react or another icon package.
-7. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-pill), never raw colours. One ink button per view. No gradients, glow or emoji.
+7. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-pill), never raw colours. The project's own token values go in its global stylesheet, not in styles/plain.css. One ink button per view. No gradients, glow or emoji.
 
 Components are files the project owns, imported from "@/components/ui/<name>". Blocks are imported from "@/components/blocks/<name>", screens from "@/components/screens/<name>" and icons from "@/components/icons/<name>". There is no npm package named plain.`;
 
@@ -79,34 +80,18 @@ const componentShape = z.object({
 
 const brief = ({ name, title, category, description, url }: ComponentInfo) => ({ name, title, category, description, url });
 
-type Installed = { file?: string; packages: string[]; parts: string[]; icons: string[] };
-
-/** A component, a block, a screen or an icon, by registry name. */
-function itemInfo(name: string): Installed | undefined {
-  if (name === "icon") return { file: "components/icons/icon.tsx", packages: [], parts: [], icons: [] };
-  if (name === "icons") return { packages: [], parts: [], icons: ICONS.map((i) => i.name) };
-  const icon = name.startsWith("icon-") && findIcon(name.slice(5));
-  if (icon) return { file: iconInfo(icon).file, packages: [], parts: ["icon"], icons: [] };
-  const component = findComponent(name);
-  if (component) return componentInfo(component);
-  const block = findBlock(name);
-  if (block) return blockInfo(block);
-  const screen = findScreen(name);
-  return screen && screenInfo(screen);
-}
-
 const toKey = (name: string) => name.toLowerCase().replace(/^@plain\//, "").replaceAll(" ", "-");
 
 /* "bell" on its own means the icon when nothing else has that name. */
 const toItem = (name: string) => {
   const key = toKey(name);
-  return !itemInfo(key) && findIcon(key) ? `icon-${key}` : key;
+  return !findItem(key) && findIcon(key) ? `icon-${key}` : key;
 };
 
 /** Says which names are wrong and what the caller probably meant. */
 function unknown(names: string[]) {
   const lines = names.map((n) => {
-    const near = searchComponents(n.replaceAll("-", " "), 3).map((h) => h.name);
+    const near = searchKit(n.replaceAll("-", " "), 3).map((h) => (h.kind === "component" ? h.name : `${h.name} (${h.kind})`));
     return near.length ? `Nothing in Plain is named "${n}". Did you mean ${near.join(", ")}?` : `Nothing in Plain is named "${n}".`;
   });
   return fail(`${lines.join("\n")}\nCall list_components for every component, list_blocks for every block, list_screens for every screen and search_icons for every icon.`);
@@ -149,18 +134,31 @@ export function createServer() {
         query: z.string().trim().min(1).max(200).describe('What you are looking for, in a few words. For example "date range" or "confirm delete".'),
         limit: z.number().int().min(1).max(25).optional().describe("How many results. Default 8."),
       }),
-      outputSchema: z.object({ query: z.string(), count: z.number(), components: z.array(componentShape) }),
+      outputSchema: z.object({
+        query: z.string(),
+        count: z.number(),
+        items: z.array(
+          z.object({
+            name: z.string().describe("Registry name. Install it as @plain/<name>."),
+            title: z.string(),
+            kind: z.enum(["component", "block", "screen", "icon"]),
+            category: z.string(),
+            description: z.string(),
+            url: z.string(),
+          }),
+        ),
+      }),
     },
     async ({ query, limit }) => {
-      const hits = searchComponents(query, limit ?? 8);
-      const components = hits.map(brief);
+      const hits = searchKit(query, limit ?? 8);
+      const items = hits.map(({ name, title, kind, category, description, url }) => ({ name, title, kind, category, description, url }));
       const body = hits.length
         ? [
-            `${hits.length} ${hits.length === 1 ? "match" : "matches"} for "${query}", best first. Call get_component with a name for its props, usage and source.`,
-            hits.map((h) => `- \`${h.name}\` (${h.title}): ${h.description}`).join("\n"),
+            `${hits.length} ${hits.length === 1 ? "match" : "matches"} for "${query}", best first. Call get_component, get_block, get_screen or get_icon with a name, by its kind, for the props, usage and source. A screen or a block is already built, so use it before you put the same thing together from components.`,
+            hits.map((h) => `- \`${h.name}\` (${h.kind}, ${h.title}): ${h.description}`).join("\n"),
           ].join("\n\n")
-        : `Nothing in Plain matches "${query}". Call list_components to see every component, or build it from the parts that are there.`;
-      return { ...text(body), structuredContent: { query, count: components.length, components } };
+        : `Nothing in Plain matches "${query}". Try another word, or call list_components, list_blocks and list_screens to see everything.`;
+      return { ...text(body), structuredContent: { query, count: items.length, items } };
     },
   );
 
@@ -177,7 +175,10 @@ export function createServer() {
       const key = toKey(name);
       if (findBlock(key)) return fail(`"${key}" is a block. Call get_block for it.`);
       if (findScreen(key)) return fail(`"${key}" is a screen. Call get_screen for it.`);
-      const doc = componentMarkdown(key, { source: include_source ?? true });
+      if (key === "tokens") return fail('"tokens" is the token file. Call get_tokens for it.');
+      if (findItem(key) && kindOf(key) === "icon") return fail(`"${key}" is an icon. Call get_icon for it.`);
+      const options = { source: include_source ?? true };
+      const doc = componentMarkdown(key, options) ?? helperMarkdown(key, options);
       return doc ? text(doc) : unknown([name]);
     },
   );
@@ -305,39 +306,28 @@ export function createServer() {
     {
       ...meta("get_install_command"),
       inputSchema: z.object({
-        names: z.array(z.string().trim().min(1).max(60)).min(1).max(40).describe('Registry names, for example ["dialog", "select", "icon-bell"].'),
-        package_manager: z.enum(RUNNER_IDS).optional().describe("Which package manager runs the CLI. Default pnpm."),
+        names: z.array(z.string().trim().min(1).max(60)).min(1).max(40).describe('Registry names, for example ["dialog", "sign-in", "icon-bell"]. "tokens" is the token file alone.'),
+        package_manager: z.enum(RUNNER_IDS).optional().describe("Which package manager runs the CLI. Default npm, which works in any project."),
       }),
       outputSchema: z.object({
         command: z.string(),
         files: z.array(z.string()).describe("Files the command writes."),
         packages: z.array(z.string()).describe("npm packages it installs."),
-        items: z.array(z.string()).describe("Every Plain component, block, screen and icon that lands, the ones brought as parts included."),
+        items: z.array(z.string()).describe("Every registry item that lands, the parts, icons, helpers and tokens it brings included."),
       }),
     },
     async ({ names, package_manager }) => {
       const keys = [...new Set(names.map(toItem))];
-      const missing = keys.filter((k) => !itemInfo(k));
+      const missing = keys.filter((k) => !findItem(k));
       if (missing.length) return unknown(missing);
 
-      /* Follow the parts each component brings, so the list of files is complete. */
-      const all = new Set<string>();
-      const walk = (key: string) => {
-        if (all.has(key)) return;
-        all.add(key);
-        const info = itemInfo(key)!;
-        info.parts.forEach(walk);
-        info.icons.forEach((i) => walk(`icon-${i}`));
-      };
-      keys.forEach(walk);
-
-      const infos = [...all].map((k) => itemInfo(k)!);
-      const command = installCommand(keys, package_manager ?? "pnpm");
-      const onlyIcons = [...all].every((k) => /^icon(s$|-|$)/.test(k));
-      const files = [...infos.flatMap((i) => i.file ?? []), ...(onlyIcons ? [] : ["styles/plain.css"])];
-      const packages = [...new Set(infos.flatMap((i) => i.packages))].sort();
-      const isIcon = (k: string) => k === "icon" || k.startsWith("icon-");
-      const brought = [...all].filter((k) => !keys.includes(k) && !isIcon(k));
+      /* Everything the CLI would write, read from the registry, so a second file or a helper is never left out. */
+      const items = landing(keys);
+      const command = installCommand(keys, package_manager);
+      const files = items.flatMap(filesOf);
+      const ranges = [...new Set(items.flatMap(packagesOf))].sort();
+      const packages = [...new Set(ranges.map(packageName))];
+      const brought = items.filter((k) => !keys.includes(k) && kindOf(k) !== "icon" && kindOf(k) !== "tokens");
       const listed = files.filter((f) => !f.startsWith("components/icons/"));
       const iconFiles = files.length - listed.length;
 
@@ -346,11 +336,13 @@ export function createServer() {
         "```bash\n" + command + "\n```",
         `It writes:\n${[...listed.map((f) => `- \`${f}\``), ...(iconFiles ? [`- ${iconFiles} ${iconFiles === 1 ? "file" : "files"} in \`components/icons\``] : [])].join("\n")}`,
         ...(brought.length ? [`${brought.map((b) => `\`${b}\``).join(", ")} ${brought.length === 1 ? "comes" : "come"} along as ${brought.length === 1 ? "a part" : "parts"}.`] : []),
-        ...(packages.length ? [`It installs: ${packages.map((p) => `\`${p}\``).join(", ")}.`] : []),
-        'The CLI needs the "@plain" registry in components.json. If it is missing, call get_setup_guide. The CLI asks before it overwrites a file that is already there.',
+        ...(ranges.length ? [`It installs: ${ranges.map((p) => `\`${p}\``).join(", ")}.`] : []),
+        'The CLI needs the "@plain" registry in components.json. If it is missing, call get_setup_guide.',
+        ...(files.includes("styles/plain.css") ? ["The global stylesheet has to import `styles/plain.css`, after its other imports. Without it nothing has a colour or a size."] : []),
+        "Plain replaces files with the same name. The CLI asks before it overwrites a file that differs, and with no terminal to answer in it keeps the old one. So check its output: anything listed under Skipped is still the project's own version, or already the same. Run the command with `--diff` to see which, and ask the user before you add `--overwrite`.",
       ].join("\n\n");
 
-      return { ...text(body), structuredContent: { command, files, packages, items: [...all] } };
+      return { ...text(body), structuredContent: { command, files, packages, items } };
     },
   );
 
@@ -403,7 +395,7 @@ export function createServer() {
     { title: "Plain component", description: "One component: its props, usage, notes and source.", mimeType: "text/markdown" },
     async (uri, { name }) => {
       const doc = componentMarkdown(String(name));
-      if (!doc) throw new Error(`No component named "${String(name)}".`);
+      if (!doc) throw new ResourceNotFoundError(uri.href, `No component named "${String(name)}".`);
       return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: doc }] };
     },
   );

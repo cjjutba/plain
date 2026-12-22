@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     "/components/*": ["./components/ui/**/*", "./components/docs/examples/**/*"],
     "/blocks/*": ["./components/blocks/**/*"],
     "/screens/*": ["./components/screens/**/*"],
-    "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./registry/plain/tokens.css"],
+    "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./lib/*.ts", "./registry/plain/tokens.css"],
     "/api/markdown/*": ["./components/ui/**/*"],
     "/api/markdown/blocks/*": ["./components/blocks/**/*"],
     "/api/markdown/screens/*": ["./components/screens/**/*"],
