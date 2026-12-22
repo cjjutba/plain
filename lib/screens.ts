@@ -309,6 +309,7 @@ export function LinkSentPage({ email }: { email: string }) {
       ["onChangeEmail", "() => void", "", "Shows the Use another email button."],
       ["what", "string", "\"a link to sign in\"", "What was sent, as it reads after \"We sent\"."],
       ["expires", "string", "\"It works for 15 minutes.\"", "How long the link works."],
+      ["wait", "number", "30", "Seconds before another can be sent."],
       ["appName", "string", "\"Acme\"", "The name in the bar."],
       ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
       ["homeHref, helpHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
