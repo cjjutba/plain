@@ -103,11 +103,16 @@ pnpm test            # MCP server contract tests (vitest)
 pnpm build           # rebuilds public/r/, then the site
 pnpm registry:build  # only public/r/
 pnpm check           # all of the above, the same as CI
+pnpm test:install    # installs every item into a fresh Next app and builds it
 ```
 
 GitHub Actions runs `pnpm check`'s steps on every pull request and push to
 `main`, and fails if the build changes a committed file (such as a stale
-`public/r/`).
+`public/r/`). A second job runs `pnpm test:install`: it scaffolds a fresh
+Next app, serves the freshly built `public/r/` on 127.0.0.1, runs `shadcn add`
+for every item, and checks the files, the npm dependencies, the imports, a
+typecheck and a production build with the tokens wired in. Add
+`--keep` or `--dir <path>` to look at the app afterwards.
 
 The site's pages:
 
