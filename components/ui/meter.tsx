@@ -28,7 +28,7 @@ function MeterValue({ className, ...props }: React.ComponentProps<typeof MeterPr
   return (
     <MeterPrimitive.Value
       data-slot="meter-value"
-      className={cn("text-right text-[13px] text-ink-2 tabular-nums", className)}
+      className={cn("text-end text-[13px] text-ink-2 tabular-nums", className)}
       {...props}
     />
   )

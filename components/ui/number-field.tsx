@@ -62,7 +62,7 @@ function NumberFieldDecrement({
   return (
     <NumberFieldPrimitive.Decrement
       data-slot="number-field-decrement"
-      className={cn(stepClasses, "border-r border-line", className)}
+      className={cn(stepClasses, "border-e border-line", className)}
       {...props}
     >
       {children ?? <MinusIcon />}
@@ -78,7 +78,7 @@ function NumberFieldIncrement({
   return (
     <NumberFieldPrimitive.Increment
       data-slot="number-field-increment"
-      className={cn(stepClasses, "border-l border-line", className)}
+      className={cn(stepClasses, "border-s border-line", className)}
       {...props}
     >
       {children ?? <PlusIcon />}

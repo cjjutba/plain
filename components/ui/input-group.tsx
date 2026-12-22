@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
@@ -6,13 +8,22 @@ import { bareInputClasses, fieldWrapClasses } from "@/components/ui/input"
 /*
  * An input with something fixed at either end: an icon, a unit, a prefix
  * like https://, or a small button. The group is the field, so the border
- * and the focus ring wrap all of it.
+ * and the focus ring wrap all of it, and a press on the fixed part goes to
+ * the input.
  */
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({ className, onMouseDown, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       role="group"
       data-slot="input-group"
+      onMouseDown={(event) => {
+        onMouseDown?.(event)
+        if (event.defaultPrevented || (event.target as Element).closest("a, button, input, label, select, textarea, [tabindex]")) return
+        const input = event.currentTarget.querySelector("input")
+        if (!input || input.disabled) return
+        event.preventDefault()
+        input.focus()
+      }}
       className={cn(fieldWrapClasses, "h-(--control) items-center", className)}
       {...props}
     />
@@ -31,7 +42,7 @@ function InputGroupAddon({
       data-slot="input-group-addon"
       data-align={align}
       className={cn(
-        "flex h-full shrink-0 items-center gap-1.5 text-[length:var(--fs-ui)] whitespace-nowrap text-ink-2 select-none data-[align=end]:order-last data-[align=end]:pr-2.5 data-[align=start]:pl-2.5 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=button]]:-mx-1.5",
+        "flex h-full shrink-0 items-center gap-1.5 text-[length:var(--fs-ui)] whitespace-nowrap text-ink-2 select-none data-[align=end]:order-last data-[align=end]:pe-2.5 data-[align=start]:ps-2.5 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=button]]:-mx-1.5",
         className
       )}
       {...props}

@@ -21,7 +21,7 @@ function TimelineItem({ className, ...props }: React.ComponentProps<"li">) {
     <li
       data-slot="timeline-item"
       className={cn(
-        "relative grid grid-cols-[24px_minmax(0,1fr)] gap-x-3 pb-6 before:absolute before:top-7 before:bottom-1 before:left-[11.5px] before:w-px before:bg-line last:pb-0 last:before:hidden",
+        "relative grid grid-cols-[24px_minmax(0,1fr)] gap-x-3 pb-6 before:absolute before:top-7 before:bottom-1 before:start-[11.5px] before:w-px before:bg-line last:pb-0 last:before:hidden",
         className
       )}
       {...props}

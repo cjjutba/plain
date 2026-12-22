@@ -54,6 +54,9 @@ type Box = { x: number; y: number; w: number; h: number }
  * a parent (a dialog that is still zooming in, for one). After a jump from
  * nothing, such as the first paint or a list that was hidden, the indicator
  * is placed without a transition and starts sliding from the next change.
+ *
+ * The active tab is read from aria-selected, never data-state: a Tooltip
+ * around a trigger takes data-state for itself.
  */
 function useIndicator(list: React.RefObject<HTMLDivElement | null>) {
   const [box, setBox] = React.useState<Box | null>(null)
@@ -66,7 +69,7 @@ function useIndicator(list: React.RefObject<HTMLDivElement | null>) {
     let frame = 0
 
     const measure = () => {
-      const on = el.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      const on = el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
       const next = on && on.offsetWidth > 0
         ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight }
         : null
@@ -87,9 +90,14 @@ function useIndicator(list: React.RefObject<HTMLDivElement | null>) {
 
     measure()
     const resize = new ResizeObserver(measure)
-    resize.observe(el)
-    const change = new MutationObserver(measure)
-    change.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] })
+    /* The tabs too: a late font or a new count moves them inside a list that keeps its size. */
+    const watch = () => [el, ...el.querySelectorAll('[role="tab"]')].forEach((node) => resize.observe(node))
+    watch()
+    const change = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "childList")) watch()
+      measure()
+    })
+    change.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected"] })
     return () => {
       cancelAnimationFrame(frame)
       resize.disconnect()
@@ -158,13 +166,13 @@ function TabsTrigger({
       className={cn(
         "relative inline-flex items-center justify-center gap-1.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,border-color] duration-(--motion-base) ease-plain hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         /* pill */
-        "group-data-[variant=pill]/tabs-list:h-(--control) group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:px-3.5 group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-full group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:data-[state=active]:bg-ink group-data-[variant=pill]/tabs-list:data-[state=active]:text-page",
+        "group-data-[variant=pill]/tabs-list:h-(--control) group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:px-3.5 group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-full group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:aria-selected:bg-ink group-data-[variant=pill]/tabs-list:aria-selected:text-page",
         /* segmented */
-        "group-data-[variant=segmented]/tabs-list:h-[calc(var(--control)-6px)] group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:px-3 group-data-[variant=segmented]/tabs-list:data-[state=active]:bg-nav-on group-data-[variant=segmented]/tabs-list:data-[state=active]:text-ink group-data-[variant=segmented]/tabs-list:data-[state=active]:shadow-(--elev-nav)",
+        "group-data-[variant=segmented]/tabs-list:h-[calc(var(--control)-6px)] group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:px-3 group-data-[variant=segmented]/tabs-list:aria-selected:bg-nav-on group-data-[variant=segmented]/tabs-list:aria-selected:text-ink group-data-[variant=segmented]/tabs-list:aria-selected:shadow-(--elev-nav)",
         /* line */
-        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:h-(--control) group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:data-[state=active]:border-ink group-data-[variant=line]/tabs-list:data-[state=active]:text-ink",
+        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:h-(--control) group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:aria-selected:border-ink group-data-[variant=line]/tabs-list:aria-selected:text-ink",
         /* once the list has placed its indicator, the indicator is the active look */
-        "group-data-[measured]/tabs-list:data-[state=active]:bg-transparent! group-data-[measured]/tabs-list:data-[state=active]:shadow-none! group-data-[measured]/tabs-list:data-[state=active]:border-transparent!",
+        "group-data-[measured]/tabs-list:aria-selected:bg-transparent! group-data-[measured]/tabs-list:aria-selected:shadow-none! group-data-[measured]/tabs-list:aria-selected:border-transparent!",
         className
       )}
       {...props}
