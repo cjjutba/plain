@@ -52,6 +52,8 @@ function DangerZone({
   const [typed, setTyped] = React.useState("")
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
+  /* The button that opened the dialog, which gets the focus back. */
+  const opener = React.useRef<HTMLButtonElement>(null)
   const id = React.useId()
 
   const ready = !action?.confirm || typed.trim() === action.confirm
@@ -85,7 +87,8 @@ function DangerZone({
             </div>
             <Button
               variant={a.confirm ? "destructive" : "outline"}
-              onClick={() => {
+              onClick={(event) => {
+                opener.current = event.currentTarget
                 setAction(a)
                 setTyped("")
                 setError("")
@@ -99,7 +102,12 @@ function DangerZone({
       </ul>
 
       <AlertDialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
-        <AlertDialogContent>
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            opener.current?.focus()
+          }}
+        >
           <form onSubmit={submit} className="grid gap-5">
             <AlertDialogHeader>
               <AlertDialogTitle>{action?.question}</AlertDialogTitle>

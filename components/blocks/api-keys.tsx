@@ -195,8 +195,12 @@ function ApiKeys({
           showCloseButton={!secret}
           onEscapeKeyDown={(event) => secret && event.preventDefault()}
           onInteractOutside={(event) => secret && event.preventDefault()}
-          /* Once the dialog is gone the key is nowhere on the page. */
-          onCloseAutoFocus={() => setSecret("")}
+          onCloseAutoFocus={(event) => {
+            /* Once the dialog is gone the key is nowhere on the page. */
+            setSecret("")
+            event.preventDefault()
+            card.current?.querySelector<HTMLElement>("[data-new-key]")?.focus()
+          }}
         >
           {secret ? (
             <div className="grid min-w-0 gap-5">
