@@ -7,6 +7,7 @@ import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckCheckIcon } from "@/components/icons/check-check"
 import { InboxIcon } from "@/components/icons/inbox"
 import { MailIcon } from "@/components/icons/mail"
+import { attempt, followLink, initials, newId, type ActionError } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Comments, type CommentEntry } from "@/components/blocks/comments"
@@ -33,85 +34,6 @@ type InboxItem = {
   archived?: boolean
 }
 
-/* Sample data, newest first. Pass your own through `defaultItems`. */
-const ITEMS: InboxItem[] = [
-  {
-    id: "7",
-    who: "Maya Chen",
-    did: "mentioned you in",
-    what: "Export fails for accounts with no invoices",
-    href: "/issues/PLN-142",
-    time: "12m",
-    text: "The date range comes back null when the workspace has no invoices yet, and the export stops with a 500.",
-    thread: [
-      { id: "1", who: "Maya Chen", text: "I can reproduce it with an empty workspace.", time: "2h ago" },
-      { id: "2", who: "Jo Rivera", text: "An empty file is fine. Can it go out this week?", time: "1h ago" },
-      { id: "3", who: "Maya Chen", text: "@jo can you check the date range here? I think it should be the whole month.", time: "12m ago" },
-    ],
-  },
-  {
-    id: "6",
-    who: "Priya Nair",
-    did: "assigned you",
-    what: "Webhook retries stop after the third try",
-    href: "/issues/PLN-139",
-    time: "2h",
-    text: "The docs promise five tries. Either retry five times or fix the page.",
-    thread: [
-      { id: "1", who: "Priya Nair", text: "Could we make the number of tries a setting?", time: "Yesterday" },
-      { id: "2", who: "Priya Nair", did: "assigned it to Jo Rivera", time: "2h ago" },
-    ],
-  },
-  {
-    id: "5",
-    who: "Tomas Silva",
-    did: "asked for your review of",
-    what: "Audit log shows UTC for every viewer",
-    href: "/issues/PLN-141",
-    time: "3h",
-    text: "Show the time in the reader's own time zone. Keep UTC in the CSV export.",
-    thread: [{ id: "1", who: "Tomas Silva", text: "It reads the time zone from the browser now. Could you try it from yours?", time: "3h ago" }],
-  },
-  {
-    id: "4",
-    who: "Maya Chen",
-    did: "shared",
-    what: "Website redesign",
-    href: "/projects/website-redesign",
-    time: "5h",
-    text: "New pages for the product, pricing and the docs, before the launch in February.",
-    thread: [],
-  },
-  {
-    id: "3",
-    who: "Jonas Weber",
-    did: "closed",
-    what: "Password reset link opens twice",
-    href: "/issues/PLN-124",
-    time: "Yesterday",
-    read: true,
-    text: "Some mail apps open every link to check it, which uses up the reset link before the person clicks.",
-    thread: [
-      { id: "1", who: "Jonas Weber", text: "The link now opens a page with a button, and only the button uses it up.", time: "Yesterday" },
-      { id: "2", who: "Jonas Weber", did: "moved it to Done", time: "Yesterday" },
-    ],
-  },
-  {
-    id: "2",
-    who: "Priya Nair",
-    did: "replied to you in",
-    what: "CSV import drops the last row",
-    href: "/issues/PLN-130",
-    time: "Dec 18",
-    read: true,
-    text: "Only when the file does not end with a line break.",
-    thread: [
-      { id: "1", who: "Jo Rivera", text: "Is there a file I can test with?", time: "Dec 18" },
-      { id: "2", who: "Priya Nair", text: "I put one on the issue. It has three rows, and two of them arrive.", time: "Dec 18" },
-    ],
-  },
-]
-
 const VIEWS = { all: "All", unread: "Unread", archived: "Archived" } as const
 type View = keyof typeof VIEWS
 
@@ -121,89 +43,181 @@ const EMPTY: Record<View, [title: string, text: string]> = {
   archived: ["Nothing is archived", "What you archive moves here, and you can bring it back."],
 }
 
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase()
+/* A change made here. It lies on top of the list until the list from your app has it too. */
+type Change = {
+  key: string
+  ids: string[]
+  part?: Partial<Pick<InboxItem, "read" | "archived">>
+  /** A reply, and how long the thread was before it. */
+  reply?: CommentEntry
+  after?: number
+  /** Saved, on top of this list. A newer list from your app has it, so the change is dropped then. */
+  saved?: { on: InboxItem[] | undefined }
+}
+
+function apply(items: InboxItem[], changes: Change[]) {
+  return changes.reduce(
+    (list, { ids, part, reply, after = 0 }) =>
+      list.map((item) => {
+        if (!ids.includes(item.id)) return item
+        if (!reply) return { ...item, ...part }
+        const thread = item.thread ?? []
+        /* The new list may arrive before the save has answered. */
+        const there = thread.some((entry, n) => entry.id === reply.id || (n >= after && entry.who === reply.who && entry.text === reply.text))
+        return there ? item : { ...item, thread: [...thread, reply] }
+      }),
+    items
+  )
+}
+
+const NONE: InboxItem[] = []
 
 /*
  * What needs an answer, with the conversation beside it. Opening an item
- * marks it as read. Below 1024px the item takes the place of the list. It
- * keeps the items itself and calls back after each change.
+ * marks it as read. Below 1024px the item takes the place of the list. A
+ * change shows at once, and is taken back when it could not be saved.
  */
 function InboxScreen({
-  defaultItems = ITEMS,
+  defaultItems = NONE,
+  items: controlled,
   defaultOpenId = null,
-  me = "Jo Rivera",
+  me = "You",
+  onRead,
+  onArchive,
   onChange,
   onReply,
   onNavigate,
   onSearch,
   shell,
 }: {
+  /** The list to start with. The screen keeps it from then on. */
   defaultItems?: InboxItem[]
+  /** The list, when it can change while the screen is open. Pass a new one after each save, or when something comes in. */
+  items?: InboxItem[]
   /** The item to start with, from the URL. */
   defaultOpenId?: string | null
   /** The name of the person who is signed in. */
   me?: string
-  /** Called with the whole list after an item is read, marked as unread, archived or brought back. */
+  /** Save that these are read, or unread again. If it throws or answers `{ error }`, they go back and a toast says so. */
+  onRead?: (ids: string[], read: boolean) => Promise<void | ActionError> | void | ActionError
+  /** Save that these are archived, or back in the inbox. It fails the same way as onRead. */
+  onArchive?: (ids: string[], archived: boolean) => Promise<void | ActionError> | void | ActionError
+  /** Called with the whole list after a change to read or archived is saved. */
   onChange?: (items: InboxItem[]) => void
-  /** Save a reply. If it throws, the text stays in the box. */
-  onReply?: (item: string, text: string) => Promise<void> | void
+  /** Save a reply. If it throws, the text stays in the box. Answer the saved entry to use its id. Without it there is no box. */
+  onReply?: (item: string, text: string) => Promise<CommentEntry | void | ActionError> | CommentEntry | void | ActionError
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const [items, setItems] = React.useState(() => defaultItems.map((i) => (i.id === defaultOpenId ? { ...i, read: true } : i)))
-  /* The list as it is now, for an Undo pressed after something else changed. */
-  const latest = React.useRef(items)
+  const [first] = React.useState(defaultItems)
+  const [changes, setChanges] = React.useState<Change[]>([])
   const [view, setView] = React.useState<View>("all")
   const [openId, setOpenId] = React.useState(defaultOpenId)
   const list = React.useRef<HTMLDivElement>(null)
   const pane = React.useRef<HTMLHeadingElement>(null)
 
+  const base = controlled ?? first
+  const live = changes.filter((change) => !change.saved || change.saved.on === controlled)
+  const items = apply(base, live)
+  /* The same as it is right now, for a save that ends later and an Undo pressed after something else changed. */
+  const latest = React.useRef({ controlled, base, changes })
+  React.useLayoutEffect(() => {
+    latest.current = { ...latest.current, controlled, base }
+  }, [controlled, base])
+  /* One save at a time, so an Undo never overtakes what it undoes. */
+  const queue = React.useRef<Promise<unknown>>(null)
+
   const open = items.find((i) => i.id === openId)
   const unread = items.filter((i) => !i.read && !i.archived).length
   /* The open one stays in Unread until you leave it. */
   const shown = items.filter((i) => (view === "archived" ? i.archived : !i.archived && (view === "all" || !i.read || i.id === openId)))
+  const canRead = !!(onRead || onChange)
+  const canArchive = !!(onArchive || onChange)
 
-  function save(next: InboxItem[]) {
-    latest.current = next
-    setItems(next)
-    onChange?.(next)
+  function setAll(next: (all: Change[]) => Change[]) {
+    latest.current.changes = next(latest.current.changes)
+    setChanges(latest.current.changes)
   }
 
-  function change(id: string, part: Partial<InboxItem>) {
-    save(latest.current.map((i) => (i.id === id ? { ...i, ...part } : i)))
+  function settle(key: string) {
+    const { controlled: on, base: now } = latest.current
+    setAll((all) => all.filter((c) => !c.saved || c.saved.on === on).map((c) => (c.key === key ? { ...c, saved: { on } } : c)))
+    /* Without the ones that are still on their way, because those may fail. */
+    return apply(now, latest.current.changes.filter((c) => c.saved))
   }
 
-  function show(id: string | null) {
+  async function change(ids: string[], part: NonNullable<Change["part"]>, save: (() => ReturnType<NonNullable<typeof onRead>>) | undefined, problem: string) {
+    const key = newId("change")
+    setAll((all) => [...all, { key, ids, part }])
+    if (save) {
+      const run = () => attempt(save, problem)
+      const answer = queue.current ? queue.current.then(run) : run()
+      queue.current = answer
+      const done = await answer
+      if (queue.current === answer) queue.current = null
+      if (!done.ok) {
+        setAll((all) => all.filter((c) => c.key !== key))
+        /* It takes the place of the toast with Undo, which has nothing left to undo. */
+        toast.error(done.message, { id: "inbox", action: undefined })
+        return
+      }
+    }
+    onChange?.(settle(key))
+  }
+
+  const markRead = (ids: string[], read: boolean) =>
+    change(ids, { read }, onRead && (() => onRead(ids, read)), read ? "It could not be marked as read." : "It could not be marked as unread.")
+  const setArchived = (id: string, archived: boolean) =>
+    change([id], { archived }, onArchive && (() => onArchive([id], archived)), archived ? "It was not archived. Try again." : "It was not moved back. Try again.")
+
+  /* The item in the URL counts as opened too, once it is there. */
+  const startsOpen = React.useRef(defaultOpenId)
+  React.useEffect(() => {
+    if (!open || open.id !== startsOpen.current) return
+    startsOpen.current = null
+    if (!open.read) markRead([open.id], true)
+  })
+
+  /** Opens an item, or none. `near` is where the focus goes when the one you leave is gone from the list. */
+  function show(id: string | null, near?: string) {
     const from = openId
     setOpenId(id)
-    if (id && !latest.current.find((i) => i.id === id)?.read) change(id, { read: true })
+    if (id && !items.find((i) => i.id === id)?.read) markRead([id], true)
     /* On a narrow window the list and the item swap places, so the focus moves along. */
     requestAnimationFrame(() => {
       if (id && !list.current?.offsetParent) pane.current?.focus()
-      if (!id && from) list.current?.querySelector<HTMLElement>(`[data-item="${from}"]`)?.focus()
+      if (id || !from) return
+      const row = (item?: string) => Array.from(list.current?.querySelectorAll<HTMLElement>("[data-item]") ?? []).find((el) => el.dataset.item === item)
+      ;(row(from) ?? row(near) ?? list.current)?.focus()
     })
+  }
+
+  async function reply(item: InboxItem, text: string) {
+    const answer = (await onReply?.(item.id, text)) ?? {}
+    /* The box keeps the text and shows the message. */
+    if ("error" in answer) throw new Error(answer.error)
+    const entry = "id" in answer ? answer : { id: newId("reply"), who: me, text, time: "Just now" }
+    const key = newId("change")
+    setAll((all) => [...all, { key, ids: [item.id], reply: entry, after: item.thread?.length ?? 0 }])
+    settle(key)
   }
 
   function archive(item: InboxItem) {
     const at = shown.findIndex((i) => i.id === item.id)
-    const next = shown[at + 1] ?? shown[at - 1]
+    /* It may be open while the list shows another view. Then it has no neighbour, and nothing opens. */
+    const next = at < 0 ? undefined : (shown[at + 1] ?? shown[at - 1])
     const archived = !item.archived
-    change(item.id, { archived })
-    /* Beside the list, the next one opens. Alone on a phone, you go back to the list. */
-    show(list.current?.offsetParent && next ? next.id : null)
+    /* Before the change, so a save that fails at once has the last word. */
     toast(archived ? "Archived" : "Back in your inbox", {
       id: "inbox",
-      action: { label: "Undo", onClick: () => change(item.id, { archived: !archived }) },
+      action: { label: "Undo", onClick: () => setArchived(item.id, !archived) },
     })
+    setArchived(item.id, archived)
+    /* Beside the list, the next one opens. Alone on a phone, you go back to the list. */
+    show(list.current?.offsetParent && next ? next.id : null, next?.id)
   }
 
   return (
@@ -211,7 +225,10 @@ function InboxScreen({
       <div className="flex h-full">
         <div
           ref={list}
-          className={cn("flex w-full shrink-0 flex-col border-line lg:w-[340px] lg:border-r", open && "max-lg:hidden")}
+          tabIndex={-1}
+          role="region"
+          aria-label="Inbox"
+          className={cn("flex w-full shrink-0 flex-col border-line outline-none lg:w-[340px] lg:border-r", open && "max-lg:hidden")}
         >
           <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
             <ToggleGroup
@@ -228,16 +245,18 @@ function InboxScreen({
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Mark all as read"
-              title="Mark all as read"
-              disabled={unread === 0}
-              onClick={() => save(items.map((i) => (i.archived ? i : { ...i, read: true })))}
-            >
-              <CheckCheckIcon />
-            </Button>
+            {canRead && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Mark all as read"
+                title="Mark all as read"
+                disabled={unread === 0}
+                onClick={() => markRead(items.filter((i) => !i.read && !i.archived).map((i) => i.id), true)}
+              >
+                <CheckCheckIcon />
+              </Button>
+            )}
           </div>
 
           {shown.length === 0 ? (
@@ -293,20 +312,24 @@ function InboxScreen({
                   <ArrowLeftIcon />
                   Inbox
                 </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    change(open.id, { read: false })
-                    show(null)
-                  }}
-                >
-                  <MailIcon />
-                  Mark as unread
-                </Button>
-                <Button variant="ghost" onClick={() => archive(open)}>
-                  {open.archived ? <InboxIcon /> : <ArchiveIcon />}
-                  {open.archived ? "Move to inbox" : "Archive"}
-                </Button>
+                {canRead && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      markRead([open.id], false)
+                      show(null)
+                    }}
+                  >
+                    <MailIcon />
+                    Mark as unread
+                  </Button>
+                )}
+                {canArchive && (
+                  <Button variant="ghost" onClick={() => archive(open)}>
+                    {open.archived ? <InboxIcon /> : <ArchiveIcon />}
+                    {open.archived ? "Move to inbox" : "Archive"}
+                  </Button>
+                )}
               </div>
               {/* Keyed by the item, so a half written reply does not follow you to the next one. */}
               <div key={open.id} className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-6">
@@ -318,12 +341,7 @@ function InboxScreen({
                     <h2 ref={pane} tabIndex={-1} className="text-[20px] leading-snug font-semibold tracking-[-0.015em] text-balance outline-none">
                       <a
                         href={open.href}
-                        onClick={(event) => {
-                          /* Leave new tab and new window clicks to the browser. */
-                          if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-                          event.preventDefault()
-                          onNavigate(open.href)
-                        }}
+                        onClick={(event) => followLink(event, open.href, onNavigate)}
                         className="rounded-sm underline-offset-4 hover:underline focus-ring"
                       >
                         {open.what}
@@ -338,12 +356,7 @@ function InboxScreen({
                       placeholder="Write a reply"
                       button="Reply"
                       items={open.thread ?? []}
-                      onSend={async (text) => {
-                        await onReply?.(open.id, text)
-                        const reply = { id: crypto.randomUUID(), who: me, text, time: "Just now" }
-                        latest.current = latest.current.map((i) => (i.id === open.id ? { ...i, thread: [...(i.thread ?? []), reply] } : i))
-                        setItems(latest.current)
-                      }}
+                      onSend={onReply && ((text) => reply(open, text))}
                     />
                   </div>
                 </div>
@@ -366,4 +379,4 @@ function InboxScreen({
   )
 }
 
-export { InboxScreen, ITEMS, type InboxItem }
+export { InboxScreen, type InboxItem }
