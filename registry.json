@@ -1413,7 +1413,7 @@
       "description": "The top of a page: a title, a status, the main action and a row of views. The other actions move into a menu on phones.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-utils",
         "@plain/button",
@@ -1487,7 +1487,7 @@
       "description": "Sign in with a provider or an email and password, with errors in place and a button to show the password.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
@@ -1517,7 +1517,7 @@
       "description": "The six digit code from an email. The last digit checks it, and a new code can be sent after a countdown.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/button",
@@ -1541,7 +1541,7 @@
       "description": "Google, Apple, Microsoft, GitHub, a passkey or SSO, stacked or side by side, each with its own wait and error.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/button",
@@ -1566,7 +1566,7 @@
       "description": "Sign in without a password: the email first, then the other ways in.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
@@ -1593,7 +1593,7 @@
       "description": "A new account with a provider or a name, an email and one password, with each error under its own field.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
@@ -1623,7 +1623,7 @@
       "description": "Asks for the email and sends a link, with the same answer whether or not there is an account.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
@@ -1650,7 +1650,7 @@
       "description": "Says where the link went, opens that inbox when it can, and sends another after a countdown.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/button",
@@ -1674,7 +1674,7 @@
       "description": "The page around a sign in form: your name, the form in the middle, the small print, and an optional second half.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-utils"
       ],
@@ -1718,7 +1718,7 @@
       "description": "Who is in a workspace, with search, roles, invites and a confirm step before anyone is removed.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
@@ -1755,7 +1755,7 @@
       "description": "The plan, how much of it is used, the card on file and past invoices.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-utils",
         "@plain/badge",
@@ -1781,7 +1781,7 @@
       "description": "The plans side by side, by month or by year, with a summary of what changes before anything does.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
@@ -1810,7 +1810,7 @@
       "description": "Make, copy and revoke API keys. The whole key shows once, right after it is made.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
@@ -1893,7 +1893,7 @@
       "description": "The first things to do in a new workspace. Finishing a step opens the next one.",
       "dependencies": [],
       "registryDependencies": [
-        "@plain/utils",
+        "utils",
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
