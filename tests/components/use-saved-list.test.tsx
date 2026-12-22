@@ -92,3 +92,21 @@ test("new data shows, with what is still being saved on top", async () => {
   rerender({ items: [...LIST, { id: "z", name: "z" }] });
   expect(result.current.items[0].done).toBe(true);
 });
+
+test("a change made under the server's id waits for one made under the first id", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const [made, first] = [hand<{ id: string }>(), hand()];
+  const sent: string[] = [];
+  const put = (id: string, name: string, save?: Promise<void>) =>
+    result.current.change({ ids: [id], apply: patchItems<Item>([id], { name }), save: () => (sent.push(name), save) });
+  await act(async () => {
+    result.current.change({ ids: ["tmp"], apply: addItem<Item>({ id: "tmp", name: "new" }), save: () => made.promise, creates: true });
+    put("tmp", "older", first.promise);
+  });
+  await act(async () => made.yes({ id: "PLN-9" }));
+  await act(async () => void put("PLN-9", "newer"));
+  expect(sent).toEqual(["older"]);
+  await act(async () => first.yes());
+  expect(sent).toEqual(["older", "newer"]);
+  expect(result.current.items[0]).toEqual({ id: "PLN-9", name: "newer" });
+});

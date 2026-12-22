@@ -79,7 +79,10 @@ export function useSavedList<T extends Item>({
     latest.current = { onChange, controlled }
     live.current = state
   })
+  /* Kept under the first id an item had, so a change made under the server's id still finds an older one. */
   const waiting = React.useRef(new Map<string, Promise<unknown>>())
+  const firstIds = React.useRef(new Map<string, string>())
+  const firstId = (id: string) => firstIds.current.get(id) ?? id
   const lost = React.useRef(new Set<string>())
   const count = React.useRef(0)
 
@@ -90,7 +93,11 @@ export function useSavedList<T extends Item>({
 
   function settle(key: number, ok: boolean, made: [from: string, item: Saved<T>][] = []) {
     const renamed = { ...live.current.renamed }
-    for (const [from, item] of made) if (from !== item.id) renamed[from] = item.id
+    for (const [from, item] of made) {
+      if (from === item.id) continue
+      renamed[from] = item.id
+      firstIds.current.set(item.id, firstId(from))
+    }
     const id = idIn(renamed)
     let steps = live.current.steps.flatMap((step) => {
       if (step.key !== key) return step
@@ -113,7 +120,7 @@ export function useSavedList<T extends Item>({
   async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<Failed | undefined> {
     const key = (count.current += 1)
     write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false }] })
-    const before = [...ids, ...after].flatMap((id) => waiting.current.get(id) ?? [])
+    const before = [...ids, ...after].flatMap((id) => waiting.current.get(firstId(id)) ?? [])
     if (!save && !before.length) {
       settle(key, true)
       return
@@ -144,10 +151,11 @@ export function useSavedList<T extends Item>({
       )
     }
     const running = run()
-    for (const id of ids) waiting.current.set(id, running)
+    const keys = ids.map(firstId)
+    for (const id of keys) waiting.current.set(id, running)
     let failed = await running
-    if (failed && ids.every((id) => waiting.current.get(id) !== running)) failed = { ...failed, replaced: true }
-    for (const id of ids) if (waiting.current.get(id) === running) waiting.current.delete(id)
+    if (failed && keys.every((id) => waiting.current.get(id) !== running)) failed = { ...failed, replaced: true }
+    for (const id of keys) if (waiting.current.get(id) === running) waiting.current.delete(id)
     return failed
   }
 
