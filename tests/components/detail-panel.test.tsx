@@ -11,7 +11,8 @@ const ITEM: Detail = { id: "X-1", title: "An item", fields: [{ id: "status", lab
 function wide(matches: boolean) {
   vi.stubGlobal("matchMedia", () => ({ matches, addEventListener() {}, removeEventListener() {} }));
 }
-afterEach(() => vi.unstubAllGlobals());
+const { matchMedia } = window;
+afterEach(() => void vi.stubGlobal("matchMedia", matchMedia));
 
 async function pick(user: ReturnType<typeof userEvent.setup>, name: string) {
   await user.click(screen.getByRole("combobox", { name: "Status" }));

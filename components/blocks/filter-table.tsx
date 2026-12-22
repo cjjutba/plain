@@ -7,7 +7,7 @@ import { FilterIcon } from "@/components/icons/filter"
 import { TrashIcon } from "@/components/icons/trash"
 import { XIcon } from "@/components/icons/x"
 import { formatDate } from "@/lib/block-utils"
-import { dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
+import { dropItems, patchItems, restoreItems, useSavedList, type Answer, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import {
   AlertDialog,
@@ -135,7 +135,7 @@ function FilterTable({
   /** Delete these. If it throws or answers `{ error }`, they come back. */
   onDelete?: (ids: string[]) => Answer
   /** Bring back what was just deleted. Without it Delete asks first, because there is no Undo. */
-  onRestore?: (issues: Issue[]) => Created<Issue> | Promise<Issue[]> | Issue[]
+  onRestore?: (issues: Issue[]) => Restored<Issue>
   /** Called with the whole list once a change is saved. On its own it turns every action on. */
   onChange?: (issues: Issue[]) => void
   /** Makes each title a button. `order` is every id that is left, as sorted, for next and previous. */
@@ -223,7 +223,7 @@ function FilterTable({
       if (failed.length) toast.error("The change was not undone", { description: failed[0]!.error })
     })
     const failed = (await put(old.map(({ id }) => ({ id, values: { status } })))).filter((f) => f && !f.replaced)
-    if (failed.length) sayFailed(at, `${count(failed.length)} not changed`, `Back to the old status. ${failed[0]!.error}`)
+    if (failed.length) sayFailed(at, `${count(failed.length)} not changed`, failed[0]!.error)
   }
 
   async function remove() {
@@ -244,7 +244,7 @@ function FilterTable({
     const failed = await change({ ids, apply: dropItems(ids), save: onDelete && ((now) => onDelete(ids.map(now))) })
     if (!failed) return
     gone = false
-    sayFailed(at, `${count(ids.length)} not deleted`, `Back in the list. ${failed.error}`)
+    sayFailed(at, `${count(ids.length)} not deleted`, failed.error)
   }
 
   function clear() {

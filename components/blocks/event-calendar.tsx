@@ -99,7 +99,7 @@ const LEAST = 22
 const never = () => () => {}
 
 /** The time zone of the calendar: the one you give, or the reader's. The server does not know that one, so it starts from UTC. */
-function useZone(given?: string) {
+function useTimeZone(given?: string) {
   const own = React.useSyncExternalStore(
     never,
     () => Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -187,7 +187,7 @@ function EventCalendar({
   onDateChange?: (date: string) => void
   className?: string
 }) {
-  const { items, change, current, idNow, keyOf } = useSavedList<CalendarEvent>({ items: controlled, defaultItems: defaultEvents, onChange })
+  const { items, change, current, currentId, idNow, keyOf } = useSavedList<CalendarEvent>({ items: controlled, defaultItems: defaultEvents, onChange })
   const [view, setView] = React.useState(defaultView)
   /* The chosen day. The month and the week that show are the ones it is in. */
   const [chosen, setDay] = React.useState(() => dayOf(toMs(defaultDate?.slice(0, 10) ?? "")))
@@ -196,7 +196,7 @@ function EventCalendar({
   const [move, setMove] = React.useState<Move | null>(null)
   const root = React.useRef<HTMLDivElement>(null)
   const startDrag = useDrag()
-  const zone = useZone(timeZone)
+  const zone = useTimeZone(timeZone)
   const now = useNow(zone)
   const today = now === null ? null : dayOf(now)
   const known = !Number.isNaN(chosen)
@@ -238,16 +238,12 @@ function EventCalendar({
   /** `event` and `span` are what the clock says. The app gets the times back in the form it gave them. */
   async function save(event: CalendarEvent, span: Span) {
     if (span.start === event.start && span.end === event.end) return
-    const find = () => current().find((e) => e.id === idNow(event.id))
-    const old = find()
+    const old = current().find((e) => e.id === currentId(event.id))
     if (!old) return
     const next = likeBefore(old, span, zone)
     const failed = await change({ ids: [old.id], apply: patchItems<CalendarEvent>([old.id], next), save: onMove && ((id) => onMove(id(old.id), next)) })
     /* A newer move of the same event says where it is now. */
-    if (!failed || failed.replaced) return
-    const is = find()
-    const back = is?.start === old.start && is?.end === old.end
-    toast.error("The event was not moved", { description: back ? `${event.title} is back where it was. ${failed.error}` : failed.error })
+    if (failed && !failed.replaced) toast.error(`${event.title} was not moved`, { description: failed.error })
   }
 
   /** Hold an event. `aim` turns the pointer into new times, and is asked again on every move. */
@@ -783,4 +779,4 @@ function timeAt(root: HTMLElement | null, x: number, y: number) {
   return day + Math.min(Math.max(at, 0), DAY - MINUTE)
 }
 
-export { EventCalendar, KINDS, type CalendarEvent, type CalendarView, type EventKind }
+export { EventCalendar, KINDS, useTimeZone, type CalendarEvent, type CalendarView, type EventKind }

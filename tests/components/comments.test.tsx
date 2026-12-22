@@ -4,7 +4,8 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { Comments } from "@/components/blocks/comments";
 
-afterEach(() => vi.unstubAllGlobals());
+const { crypto } = globalThis;
+afterEach(() => void vi.stubGlobal("crypto", crypto));
 
 test("with no data there is no conversation, and without onSend no box", () => {
   render(<Comments />);

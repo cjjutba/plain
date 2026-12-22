@@ -190,7 +190,7 @@ function FieldRow({ field, onChange }: { field: DetailField; onChange?: (value: 
     for (let sent: string | null = null; sent !== latest.current; ) {
       sent = latest.current
       const result = await attempt(() => onChange?.(sent!), "Try again.")
-      if (!result.ok && sent === latest.current) toast.error(`${field.label} was not saved`, { description: `It is back to what it was. ${result.message}` })
+      if (!result.ok && sent === latest.current) toast.error(`${field.label} was not saved`, { description: result.message })
     }
     latest.current = null
     setPicked(null)

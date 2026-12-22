@@ -17,7 +17,8 @@ const CARDS: BoardCard[] = [
 const column = (name: string) => within(screen.getByRole("region", { name }));
 const press = (card: string, key: string) => fireEvent.keyDown(screen.getByRole("button", { name: card }), { key, altKey: true });
 
-afterEach(() => vi.unstubAllGlobals());
+const { crypto } = globalThis;
+afterEach(() => void vi.stubGlobal("crypto", crypto));
 
 test("a board with no data shows no cards and no columns", () => {
   render(<Board />);
@@ -45,7 +46,7 @@ test("a move that fails goes back and says so", async () => {
   );
   press("One", "ArrowRight");
   expect(column("Next").getByText("One")).toBeTruthy();
-  await screen.findByText("One is back where it was. Next is closed.");
+  await screen.findByText("Next is closed.");
   expect(column("Now").getByText("One")).toBeTruthy();
 });
 

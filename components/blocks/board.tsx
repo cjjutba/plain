@@ -97,7 +97,7 @@ function Board({
   onChange?: (cards: BoardCard[]) => void
   className?: string
 }) {
-  const { items: cards, change, current, idNow, keyOf } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
+  const { items: cards, change, current, currentId, idNow, keyOf } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
   const [drag, setDrag] = React.useState<Drag | null>(null)
   const [adding, setAdding] = React.useState<string | null>(null)
   const [said, setSaid] = React.useState("")
@@ -122,8 +122,8 @@ function Board({
 
   async function move(card: BoardCard, column: string, before: string | null) {
     const all = current()
-    const from = all.find((c) => c.id === idNow(card.id))
-    const next = moveCard(all, idNow(card.id), column, before)
+    const from = all.find((c) => c.id === currentId(card.id))
+    const next = moveCard(all, currentId(card.id), column, before)
     if (!from || next === all || next.every((c, n) => c.id === all[n].id && c.column === all[n].column)) return
     const list = next.filter((c) => c.column === column)
     const title = columns.find((c) => c.id === column)?.title
@@ -141,10 +141,7 @@ function Board({
         }),
     })
     /* A newer move of the same card says where it is now. */
-    if (!failed || failed.replaced) return
-    const now = current()
-    const back = now.find((c) => c.id === from.id)?.column === from.column && under(now, from.id) === under(all, from.id)
-    toast.error("The card was not moved", { description: back ? `${card.title} is back where it was. ${failed.error}` : failed.error })
+    if (failed && !failed.replaced) toast.error(`${card.title} was not moved`, { description: failed.error })
   }
 
   /** Answers whether it worked. A card you add yourself, with `cards`, shows when it is in there. */
@@ -157,7 +154,7 @@ function Board({
       const card = { id: newId(), column, title }
       error = (await change({ ids: [card.id], creates: true, apply: addItem<BoardCard>(card), save: onAdd && (() => onAdd(column, title)) }))?.error
     }
-    if (error) toast.error("The card was not added", { description: `${title}. ${error}` })
+    if (error) toast.error(`${title} was not added`, { description: error })
     return !error
   }
 

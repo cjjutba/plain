@@ -18,6 +18,8 @@ export type Answer = Promise<ActionError | void> | ActionError | void
 
 /** What a callback that creates may answer too: the saved item, or the part of it your server decides, such as its id. */
 export type Created<T extends Item> = Promise<Saved<T> | ActionError | void> | Saved<T> | ActionError | void
+/** What a callback that brings back deleted items may answer: the saved items, if they got new ids. */
+export type Restored<T extends Item> = Promise<T[] | ActionError | void> | T[] | ActionError | void
 type Saved<T extends Item> = Partial<T> & Item
 
 /** Turns the id an item was made with into the one the server gave it. Any other id stays as it is. */
@@ -157,6 +159,8 @@ export function useSavedList<T extends Item>({
     idNow,
     /** A React key that stays the same when the server gives the item its id. */
     keyOf: (id: string) => Object.keys(state.renamed).find((from) => state.renamed[from] === id) ?? id,
+    /** The same, for code that runs later: after a save, or at the end of a drag. */
+    currentId: (id: string) => idIn(live.current.renamed)(id),
     /** The list as it is now, for code that runs later. */
     current: () => live.current.steps.reduce((list, step) => step.apply(list, idIn(live.current.renamed)), live.current.base),
   }
