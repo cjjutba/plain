@@ -72,7 +72,7 @@ function PlansScreen({
             event.preventDefault()
             onNavigate(back.href)
           }}
-          className="flex items-center gap-1.5 rounded-sm text-ink-2 transition-colors duration-(--motion-fast) outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25"
+          className="flex items-center gap-1.5 rounded-sm text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink focus-ring"
         >
           <ArrowLeftIcon aria-hidden className="size-4" />
           {back.label}

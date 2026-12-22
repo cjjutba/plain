@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { ArchiveIcon } from "@/components/icons/archive"
 import { CircleCheckIcon } from "@/components/icons/circle-check"
 import { FolderIcon } from "@/components/icons/folder"
@@ -109,6 +109,7 @@ function ProjectsScreen({
   onViewChange,
   onNavigate,
   onSearch,
+  shell,
 }: {
   defaultProjects?: Project[]
   /** Cards or a table. */
@@ -122,6 +123,8 @@ function ProjectsScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   const [projects, setProjects] = React.useState(defaultProjects)
   /* The list as it is now, for an Undo pressed after something else changed. */
@@ -188,7 +191,7 @@ function ProjectsScreen({
       cell: (p) => (
         <a
           {...link(p.href)}
-          className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+          className="rounded-sm font-medium underline-offset-4 hover:underline focus-ring"
         >
           {p.name}
         </a>
@@ -222,7 +225,7 @@ function ProjectsScreen({
       title="Projects"
       current="/projects"
       onNavigate={onNavigate}
-      onSearch={onSearch}
+      onSearch={onSearch} {...shell}
       actions={
         <Button onClick={() => setCreating(true)}>
           <PlusIcon />
@@ -258,7 +261,7 @@ function ProjectsScreen({
                 {(["all", ...STATUSES] as const).map((s) => (
                   <ToggleGroupItem key={s} value={s} className="max-sm:flex-1 max-sm:px-1.5">
                     {s === "all" ? "All" : STATUS[s].label}
-                    <span className="font-mono text-[11.5px] font-normal text-ink-3 tabular-nums">
+                    <span className="font-mono text-[11.5px] font-normal text-ink-2 tabular-nums">
                       {s === "all" ? found.length : found.filter((p) => p.status === s).length}
                     </span>
                   </ToggleGroupItem>
@@ -309,7 +312,7 @@ function ProjectsScreen({
                 </EmptyStateActions>
               </EmptyState>
             ) : view === "list" ? (
-              <div className="rounded-card border border-line bg-surface p-2 pb-2.5 shadow-card">
+              <div className="rounded-(--card-radius) border border-line bg-surface p-2 pb-2.5 shadow-(--elev-card)">
                 <DataTable columns={columns} rows={shown} rowId={(p) => p.id} pageSize={12} />
               </div>
             ) : (
@@ -322,7 +325,7 @@ function ProjectsScreen({
                         <h2 className="min-w-0 text-[15px] leading-7 font-semibold tracking-[-0.01em]">
                           <a
                             {...link(project.href)}
-                            className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-3 focus-visible:after:ring-brand/25"
+                            className="outline-none after:absolute after:inset-0 after:rounded-(--card-radius) focus-visible:after:focus-outline"
                           >
                             {project.name}
                           </a>
@@ -336,7 +339,7 @@ function ProjectsScreen({
                       <ProjectProgress project={project} />
                       <div className="flex h-6 items-center justify-between gap-3">
                         <People names={project.people} />
-                        <span className="font-mono text-[12px] text-ink-3">{project.due ? day.format(new Date(project.due)) : "No date"}</span>
+                        <span className="font-mono text-[12px] text-ink-2">{project.due ? day.format(new Date(project.due)) : "No date"}</span>
                       </div>
                     </Card>
                   </li>

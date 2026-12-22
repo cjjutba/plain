@@ -16,14 +16,17 @@ import { SearchIcon } from "@/components/icons/search"
 import { SettingsIcon } from "@/components/icons/settings"
 import { SparklesIcon } from "@/components/icons/sparkles"
 import { UsersIcon } from "@/components/icons/users"
+import { followLink, initials } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -53,14 +56,18 @@ type NavItem = {
   count?: number
 }
 
-/* Sample data. Replace these three with your own. */
-const NAV: { label: string; items: NavItem[] }[] = [
+type NavGroup = { label: string; items: NavItem[] }
+
+type ShellUser = { name: string; email?: string; image?: string }
+
+/* The pages the screens of the kit link to. Pass `nav` to use your own. */
+const APP_NAV: NavGroup[] = [
   {
     label: "Workspace",
     items: [
       { title: "Overview", href: "/overview", icon: HomeIcon },
       { title: "Ask", href: "/ask", icon: SparklesIcon },
-      { title: "Inbox", href: "/inbox", icon: InboxIcon, count: 4 },
+      { title: "Inbox", href: "/inbox", icon: InboxIcon },
       { title: "Issues", href: "/issues", icon: CircleDotIcon },
       { title: "Board", href: "/board", icon: ColumnsIcon },
       { title: "Projects", href: "/projects", icon: FolderIcon },
@@ -70,21 +77,26 @@ const NAV: { label: string; items: NavItem[] }[] = [
   {
     label: "Account",
     items: [
-      { title: "Members", href: "/members", icon: UsersIcon },
+      { title: "Members", href: "/settings/members", icon: UsersIcon },
       { title: "Settings", href: "/settings", icon: SettingsIcon },
     ],
   },
 ]
-const WORKSPACES = ["Acme", "Northwind"]
-const USER = { name: "Jo Rivera", email: "jo@acme.dev" }
 
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase()
+/** The item a path belongs to: /projects/12 is in Projects. The longest match wins, so /settings/members is Members. */
+function activeHref(nav: NavGroup[], current?: string) {
+  if (!current) return undefined
+  const path = current.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1")
+  return nav
+    .flatMap((group) => group.items.map((item) => item.href))
+    .filter((href) => path === href || (href !== "/" && path.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0]
+}
+
+/* The server cannot see the keyboard, so it draws the Mac key and the browser corrects it. */
+const noChange = () => () => {}
+const isApple = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
+const useSearchKey = () => (React.useSyncExternalStore(noChange, isApple, () => true) ? "⌘K" : "Ctrl K")
 
 /* What each layout does to the frame, the sidebar and the page. */
 const LAYOUTS: Record<AppShellLayout, { root: string; side: string; sidebar: string; main: string }> = {
@@ -93,25 +105,47 @@ const LAYOUTS: Record<AppShellLayout, { root: string; side: string; sidebar: str
     root: "bg-canvas",
     side: "",
     sidebar: "border-r-0",
-    main: "md:my-2 md:mr-2 md:rounded-card md:border md:border-line",
+    main: "md:my-2 md:mr-2 md:rounded-(--card-radius) md:border md:border-line",
   },
   floating: {
     root: "bg-page",
     side: "p-2",
     /* The sidebar is white here, so the active item takes the hover grey. */
     sidebar:
-      "rounded-card border bg-surface shadow-float **:data-[active=true]:bg-hover **:data-[active=true]:shadow-none",
+      "rounded-(--card-radius) border bg-surface shadow-(--elev-float) **:data-[active=true]:bg-hover **:data-[active=true]:shadow-none",
     main: "",
   },
-  island: { root: "bg-page", side: "p-2", sidebar: "rounded-card border-r-0", main: "" },
+  island: { root: "bg-page", side: "p-2", sidebar: "rounded-(--card-radius) border-r-0", main: "" },
 }
 
-type NavProps = {
-  current?: string
-  /** Live numbers for the items, by href. They replace the ones in NAV, and 0 hides one. */
+/** Who is signed in, where they can go, and what the sidebar calls back with. */
+type ShellOptions = {
+  /** The groups of links in the sidebar. The pages of the kit's screens to begin with. */
+  nav?: NavGroup[]
+  /** Live numbers for the items, by href. They replace the ones in `nav`, and 0 hides one. */
   counts?: Record<string, number>
+  /** The person who is signed in. Without one the account menu is not there. */
+  user?: ShellUser
+  /** The names to switch between. With one there is no menu, and with none there is no switcher. */
+  workspaces?: string[]
+  /** The open workspace. Leave it out to let the shell keep it, starting at the first. */
+  workspace?: string
+  onWorkspaceChange?: (workspace: string) => void
+  /** Opens the account page. Without it the item is not there. */
+  onAccount?: () => void
+  /** Signs out. Without it the item is not there. */
+  onSignOut?: () => void
+  /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  layout?: AppShellLayout
+  defaultCollapsed?: boolean
+  onCollapsedChange?: (collapsed: boolean) => void
+}
+
+type SidebarProps = Omit<ShellOptions, "layout" | "defaultCollapsed" | "onCollapsedChange"> & {
+  /** The path of the page. The item it belongs to is marked. */
+  current?: string
 }
 
 /*
@@ -128,50 +162,86 @@ function RailTip({ label, collapsed, children }: { label: string; collapsed: boo
   )
 }
 
+function Person({ user }: { user: ShellUser }) {
+  return (
+    <>
+      <Avatar size="sm">
+        {user.image && <AvatarImage src={user.image} alt="" />}
+        <AvatarFallback>{initials(user.name)}</AvatarFallback>
+      </Avatar>
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block truncate font-medium text-ink">{user.name}</span>
+        {user.email && <span className="block truncate text-[12.5px] text-ink-2">{user.email}</span>}
+      </span>
+    </>
+  )
+}
+
 function AppSidebar({
+  nav = APP_NAV,
   current,
   counts = {},
+  user,
+  workspaces = [],
+  workspace,
+  onWorkspaceChange,
+  onAccount,
+  onSignOut,
   onNavigate,
   onSearch,
   collapsed = false,
   onToggle,
   className,
-}: NavProps & {
+}: SidebarProps & {
   collapsed?: boolean
   /** Shows the collapse button. Left out in the phone menu. */
   onToggle?: () => void
   className?: string
 }) {
-  const [workspace, setWorkspace] = React.useState(WORKSPACES[0])
+  const searchKey = useSearchKey()
+  const active = activeHref(nav, current)
+  const name = workspace ?? workspaces[0]
+  const canSwitch = workspaces.some((other) => other !== name)
+
+  const switcher = name && (
+    <>
+      <Avatar size="sm">
+        <AvatarFallback>{initials(name)}</AvatarFallback>
+      </Avatar>
+      <span className="font-medium text-ink">{name}</span>
+    </>
+  )
 
   return (
     <Sidebar collapsed={collapsed} className={className}>
       <SidebarHeader>
-        <div className="relative">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              {/* On the rail the expand button covers this one, so it steps out of the tab order. */}
-              <SidebarMenuButton
-                aria-label={`Workspace: ${workspace}`}
-                inert={collapsed}
-                className={cn("h-10!", onToggle && "w-[calc(100%-var(--control)-4px)]")}
-              >
-                <Avatar size="sm">
-                  <AvatarFallback>{initials(workspace)}</AvatarFallback>
-                </Avatar>
-                <span className="font-medium text-ink">{workspace}</span>
-                <ChevronsUpDownIcon className="ml-auto size-3.5" />
-              </SidebarMenuButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-52">
-              <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
-              {WORKSPACES.map((name) => (
-                <DropdownMenuItem key={name} onSelect={() => setWorkspace(name)}>
-                  {name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className={cn("relative", !name && "h-10")}>
+          {name && canSwitch && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                {/* On the rail the expand button covers this one, so it steps out of the tab order. */}
+                <SidebarMenuButton
+                  aria-label={`Workspace: ${name}`}
+                  inert={collapsed}
+                  className={cn("h-10", onToggle && "w-[calc(100%-var(--control)-4px)]")}
+                >
+                  {switcher}
+                  <ChevronsUpDownIcon className="ml-auto size-3.5" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-52">
+                <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+                <DropdownMenuRadioGroup value={name} onValueChange={onWorkspaceChange}>
+                  {workspaces.map((other) => (
+                    <DropdownMenuRadioItem key={other} value={other}>
+                      {other}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          {name && !canSwitch && <div className="flex h-10 items-center gap-2.5 overflow-hidden pr-9 pl-2 whitespace-nowrap group-data-[collapsed=true]/sidebar:[&>*:not(:first-child)]:opacity-0">{switcher}</div>}
           {onToggle && (
             /*
              * One button in two places. Open, it sits at the end of the row. On
@@ -202,7 +272,7 @@ function AppSidebar({
               <SearchIcon />
               <span>Search</span>
               <Kbd aria-hidden className="ml-auto">
-                ⌘K
+                {searchKey}
               </Kbd>
             </SidebarMenuButton>
           </RailTip>
@@ -211,24 +281,19 @@ function AppSidebar({
 
       <SidebarContent>
         <nav aria-label="Main" className="flex flex-col gap-5">
-          {NAV.map((group) => (
+          {nav.map((group) => (
             <SidebarGroup key={group.label}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarMenu>
                 {group.items.map((item) => ({ ...item, count: counts[item.href] ?? item.count })).map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <RailTip label={item.title} collapsed={collapsed}>
-                      <SidebarMenuButton asChild active={current === item.href}>
+                      <SidebarMenuButton asChild active={active === item.href}>
                         <a
                           href={item.href}
-                          onClick={(event) => {
-                            /* Leave new tab and new window clicks to the browser. */
-                            if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-                            event.preventDefault()
-                            onNavigate(item.href)
-                          }}
+                          onClick={(event) => followLink(event, item.href, onNavigate)}
                         >
-                          <item.icon variant={current === item.href ? "solid" : "outline"} />
+                          <item.icon variant={active === item.href ? "solid" : "outline"} />
                           <span>{item.title}</span>
                         </a>
                       </SidebarMenuButton>
@@ -242,69 +307,67 @@ function AppSidebar({
         </nav>
       </SidebarContent>
 
-      <SidebarFooter>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton aria-label={`Account: ${USER.name}`} className="h-11!">
-              <Avatar size="sm">
-                <AvatarFallback>{initials(USER.name)}</AvatarFallback>
-              </Avatar>
-              <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate font-medium text-ink">{USER.name}</span>
-                <span className="block truncate text-[12.5px] text-ink-2">{USER.email}</span>
-              </span>
-            </SidebarMenuButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="top" className="w-52">
-            <DropdownMenuItem>
-              <SettingsIcon />
-              Account settings
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOutIcon />
-              Sign out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarFooter>
+      {user && (
+        <SidebarFooter>
+          {onAccount || onSignOut ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton aria-label={`Account: ${user.name}`} className="h-11">
+                  <Person user={user} />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" side="top" className="w-52">
+                {onAccount && (
+                  <DropdownMenuItem onSelect={onAccount}>
+                    <SettingsIcon />
+                    Account settings
+                  </DropdownMenuItem>
+                )}
+                {onAccount && onSignOut && <DropdownMenuSeparator />}
+                {onSignOut && (
+                  <DropdownMenuItem onSelect={onSignOut}>
+                    <LogOutIcon />
+                    Sign out
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex h-11 items-center gap-2.5 overflow-hidden px-2 group-data-[collapsed=true]/sidebar:[&>*:not(:first-child)]:opacity-0">
+              <Person user={user} />
+            </div>
+          )}
+        </SidebarFooter>
+      )}
     </Sidebar>
   )
 }
 
+/* Set by AppFrame. An AppShell inside one draws only its page. Its value is the phone menu button. */
+const FrameContext = React.createContext<React.ReactNode>(null)
+
 /*
- * The frame of an app: the sidebar, a bar with the page title, and the page.
- * It fills the window and only the page scrolls. Below 768px the sidebar
- * moves into a sheet behind the menu button.
+ * The part that stays while the pages change: the sidebar, and the phone menu
+ * under 768px. Put it in a layout, with your page inside. The AppShell of the
+ * page then draws only its bar and its content, so the sidebar keeps its
+ * width, its workspace, its scroll and the focus from page to page.
  */
-function AppShell({
+function AppFrame({
   layout = "flat",
-  title,
-  actions,
   defaultCollapsed = false,
   onCollapsedChange,
-  current,
-  counts,
-  onNavigate,
-  onSearch,
-  flush = false,
+  workspace: controlled,
+  onWorkspaceChange,
   className,
   children,
-}: NavProps & {
-  layout?: AppShellLayout
-  /** The name of the page, in the bar. */
-  title: React.ReactNode
-  /** Buttons at the end of the bar. */
-  actions?: React.ReactNode
-  defaultCollapsed?: boolean
-  onCollapsedChange?: (collapsed: boolean) => void
-  /** The page runs to the edges and scrolls its own parts: a chat, or a list with a panel beside it. */
-  flush?: boolean
-  className?: string
-  children: React.ReactNode
-}) {
+  ...sidebar
+}: ShellOptions & Pick<SidebarProps, "current"> & { className?: string; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = React.useState(defaultCollapsed)
   const [menu, setMenu] = React.useState(false)
+  /* Kept here, so the sidebar and the phone menu never disagree. */
+  const [own, setOwn] = React.useState<string>()
+  const workspace = controlled ?? own ?? sidebar.workspaces?.[0]
+  const { onNavigate, onSearch, onAccount, onSignOut } = sidebar
   const look = LAYOUTS[layout]
 
   function toggle() {
@@ -312,63 +375,116 @@ function AppShell({
     onCollapsedChange?.(!collapsed)
   }
 
+  function switchTo(next: string) {
+    setOwn(next)
+    onWorkspaceChange?.(next)
+  }
+
+  /* In the phone menu, going somewhere closes the menu first. */
+  const closing = (go?: () => void) =>
+    go &&
+    (() => {
+      setMenu(false)
+      go()
+    })
+
   return (
     <div
       data-slot="app-shell"
       data-layout={layout}
       className={cn("flex h-dvh w-full overflow-hidden text-[length:var(--fs-ui)] text-ink", look.root, className)}
     >
+      <a
+        href="#app-main"
+        className="fixed top-2 left-2 z-50 -translate-y-16 rounded-full bg-ink px-4 py-2 font-medium text-page focus-ring focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <div className={cn("hidden shrink-0 md:block", look.side)}>
-        <AppSidebar
-          current={current}
-          counts={counts}
-          onNavigate={onNavigate}
-          onSearch={onSearch}
-          collapsed={collapsed}
-          onToggle={toggle}
-          className={look.sidebar}
-        />
+        <AppSidebar {...sidebar} workspace={workspace} onWorkspaceChange={switchTo} collapsed={collapsed} onToggle={toggle} className={look.sidebar} />
       </div>
-
       <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden bg-page", look.main)}>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4 md:px-6">
-          <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open menu" className="-ml-1.5 md:hidden">
-                <MenuIcon />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" showCloseButton={false} className="w-[280px]! gap-0 p-0">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <SheetDescription className="sr-only">The pages of this workspace.</SheetDescription>
-              <AppSidebar
-                current={current}
-                counts={counts}
-                onNavigate={
-                  onNavigate &&
-                  ((href) => {
-                    setMenu(false)
-                    onNavigate(href)
-                  })
-                }
-                onSearch={
-                  onSearch &&
-                  (() => {
-                    setMenu(false)
-                    onSearch()
-                  })
-                }
-                className="w-full border-r-0"
-              />
-            </SheetContent>
-          </Sheet>
-          <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">{title}</h1>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
-        </header>
-        <main className={cn("min-h-0 flex-1", flush ? "overflow-hidden" : "overflow-y-auto p-4 md:p-6")}>{children}</main>
+        <FrameContext.Provider
+          value={
+            <Sheet open={menu} onOpenChange={setMenu}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Open menu" className="-ml-1.5 md:hidden">
+                  <MenuIcon />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" showCloseButton={false} className="w-[280px]! gap-0 p-0">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <SheetDescription className="sr-only">The pages of this workspace.</SheetDescription>
+                <AppSidebar
+                  {...sidebar}
+                  workspace={workspace}
+                  onWorkspaceChange={switchTo}
+                  onAccount={closing(onAccount)}
+                  onSignOut={closing(onSignOut)}
+                  onSearch={closing(onSearch)}
+                  onNavigate={
+                    onNavigate &&
+                    ((href) => {
+                      setMenu(false)
+                      onNavigate(href)
+                    })
+                  }
+                  className="w-full border-r-0"
+                />
+              </SheetContent>
+            </Sheet>
+          }
+        >
+          {children}
+        </FrameContext.Provider>
       </div>
     </div>
   )
 }
 
-export { AppShell, type AppShellLayout }
+type AppShellProps = ShellOptions & {
+  /** The path of the page. The item it belongs to is marked, so /projects/12 marks Projects. */
+  current?: string
+  /** The name of the page, in the bar. */
+  title: React.ReactNode
+  /** Buttons at the end of the bar. */
+  actions?: React.ReactNode
+  /** The page runs to the edges and scrolls its own parts: a chat, or a list with a panel beside it. */
+  flush?: boolean
+  className?: string
+  children: React.ReactNode
+}
+
+/*
+ * A page of an app: the sidebar, a bar with the page title, and the page. It
+ * fills the window and only the page scrolls. Inside an AppFrame it is just
+ * the bar and the page, and what it says about the sidebar is left out.
+ */
+function AppShell({ title, actions, flush = false, children, ...frame }: AppShellProps) {
+  const menu = React.useContext(FrameContext)
+
+  if (!menu)
+    return (
+      <AppFrame {...frame}>
+        <AppShell title={title} actions={actions} flush={flush}>
+          {children}
+        </AppShell>
+      </AppFrame>
+    )
+
+  return (
+    <>
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4 md:px-6">
+        {menu}
+        <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">{title}</h1>
+        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      </header>
+      {/* relative keeps hidden text inside the part that scrolls, or it would stretch the document. */}
+      <main id="app-main" tabIndex={-1} className={cn("relative min-h-0 flex-1 outline-none", flush ? "overflow-hidden" : "overflow-y-auto p-4 md:p-6")}>
+        {children}
+      </main>
+    </>
+  )
+}
+
+export { APP_NAV, AppFrame, AppShell, activeHref, type AppShellLayout, type AppShellProps, type NavGroup, type NavItem, type ShellOptions, type ShellUser }

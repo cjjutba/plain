@@ -32,7 +32,7 @@ const STATUS = {
 } as const
 
 const linkClasses =
-  "rounded-sm text-ink-2 underline-offset-4 transition-colors duration-(--motion-fast) outline-none hover:text-ink hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+  "rounded-sm text-ink-2 underline-offset-4 transition-colors duration-(--motion-fast) hover:text-ink hover:underline focus-ring"
 
 /*
  * The page for when there is no page: a wrong link, something that broke, or
@@ -122,7 +122,7 @@ function StatusScreen({
       <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-5 sm:px-8">
         <a
           {...link(homeHref)}
-          className="flex items-center gap-2.5 rounded-sm font-semibold tracking-[-0.01em] outline-none focus-visible:ring-3 focus-visible:ring-brand/25"
+          className="flex items-center gap-2.5 rounded-sm font-semibold tracking-[-0.01em] focus-ring"
         >
           {logo ?? (
             <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-ink text-[13px] text-page">
@@ -149,7 +149,7 @@ function StatusScreen({
           <div aria-live="polite" className="grid justify-items-center">
             {asked && (
               <p className="mt-5 flex items-center gap-2 font-medium">
-                <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-ok" />
+                <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-ok-ink" />
                 We asked the owners. You get an email when one answers.
               </p>
             )}

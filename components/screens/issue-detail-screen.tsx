@@ -9,7 +9,7 @@ import { PencilIcon } from "@/components/icons/pencil"
 import { PlusIcon } from "@/components/icons/plus"
 import { TrashIcon } from "@/components/icons/trash"
 import { cn } from "@/lib/utils"
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Comments, type CommentEntry } from "@/components/blocks/comments"
 import { DetailFields, type Detail } from "@/components/blocks/detail-panel"
 import {
@@ -102,6 +102,7 @@ function IssueDetailScreen({
   onDelete,
   onNavigate,
   onSearch,
+  shell,
 }: {
   issue?: Detail
   defaultTasks?: SubTask[]
@@ -124,6 +125,8 @@ function IssueDetailScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   const [current, setCurrent] = React.useState(issue)
   const [tasks, setTasks] = React.useState(defaultTasks)
@@ -165,7 +168,7 @@ function IssueDetailScreen({
               event.preventDefault()
               onNavigate(listHref)
             }}
-            className="rounded-sm font-medium text-ink-2 transition-colors duration-(--motion-fast) outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25"
+            className="rounded-sm font-medium text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink focus-ring"
           >
             Issues
           </a>
@@ -175,7 +178,7 @@ function IssueDetailScreen({
       }
       current={listHref}
       onNavigate={onNavigate}
-      onSearch={onSearch}
+      onSearch={onSearch} {...shell}
       actions={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -235,7 +238,7 @@ function IssueDetailScreen({
           </div>
         )}
 
-        <aside aria-label="Details" className="min-w-0 self-start rounded-card border border-line bg-surface px-5 py-4 shadow-card lg:row-span-2">
+        <aside aria-label="Details" className="min-w-0 self-start rounded-(--card-radius) border border-line bg-surface px-5 py-4 shadow-(--elev-card) lg:row-span-2">
           <DetailFields fields={current.fields} onChange={change} />
         </aside>
 
@@ -333,7 +336,7 @@ function Tasks({ tasks, onChange }: { tasks: SubTask[]; onChange: (tasks: SubTas
       <h3 id={id} className="font-medium">
         Tasks
         {tasks.length > 0 && (
-          <span className="ml-1.5 font-mono text-[11.5px] font-normal text-ink-3">
+          <span className="ml-1.5 font-mono text-[11.5px] font-normal text-ink-2">
             {done} of {tasks.length}
           </span>
         )}
@@ -342,7 +345,7 @@ function Tasks({ tasks, onChange }: { tasks: SubTask[]; onChange: (tasks: SubTas
         <ul className="-mx-2">
           {tasks.map((task) => (
             <li key={task.id}>
-              <label className="flex min-h-control cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 leading-snug transition-colors duration-(--motion-fast) hover:bg-hover">
+              <label className="flex min-h-(--control) cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 leading-snug transition-colors duration-(--motion-fast) hover:bg-hover">
                 <Checkbox checked={!!task.done} onCheckedChange={(on) => onChange(tasks.map((t) => (t.id === task.id ? { ...t, done: on === true } : t)))} />
                 <span className={cn("min-w-0 break-words", task.done && "text-ink-3 line-through")}>{task.title}</span>
               </label>

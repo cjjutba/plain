@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
 import { EventCalendar, KINDS, type CalendarEvent, type CalendarView, type EventKind } from "@/components/blocks/event-calendar"
 import { PencilIcon } from "@/components/icons/pencil"
@@ -83,6 +83,7 @@ function CalendarScreen({
   onViewChange,
   onNavigate,
   onSearch,
+  shell,
 }: {
   defaultEvents?: TeamEvent[]
   /** What an event can be, with its colour. The first one is the default in the form. */
@@ -103,6 +104,8 @@ function CalendarScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   const [events, setEvents] = React.useState(defaultEvents)
   /* The list as it is now, for an Undo pressed after something else changed. */
@@ -171,7 +174,7 @@ function CalendarScreen({
       title="Calendar"
       current="/calendar"
       onNavigate={onNavigate}
-      onSearch={onSearch}
+      onSearch={onSearch} {...shell}
       actions={
         <Button onClick={() => write({ start: `${day}T10:00`, end: `${day}T11:00` })}>
           <PlusIcon />

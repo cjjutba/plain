@@ -117,7 +117,7 @@ function WhatsNew({ appName, news }: { appName: string; news: News[] }) {
               <h3 className="text-[15px] font-medium">{item.title}</h3>
               <p className="mt-0.5 leading-relaxed text-ink-2">{item.text}</p>
             </div>
-            <span className="shrink-0 font-mono text-[12px] text-ink-3">{item.date}</span>
+            <span className="shrink-0 font-mono text-[12px] text-ink-2">{item.date}</span>
           </li>
         ))}
       </ul>

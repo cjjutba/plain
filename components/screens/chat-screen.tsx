@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { AgentSteps, type AgentStep } from "@/components/blocks/agent-steps"
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { ApprovalCard, type Decision } from "@/components/blocks/approval-card"
 import { ChatComposer, type Message, type Model } from "@/components/blocks/chat-composer"
 import { ChatThread, type ChatMessage } from "@/components/blocks/chat-thread"
@@ -70,6 +70,7 @@ function ChatScreen({
   renderText,
   onNavigate,
   onSearch,
+  shell,
 }: {
   /** The name of the chat, in the bar. */
   title?: React.ReactNode
@@ -90,6 +91,8 @@ function ChatScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   /* A card comes after the text of its turn, so it gets a place of its own in the thread. */
   const messages = turns.flatMap<ChatMessage>(({ id, role, text, steps, seconds, approval }) => [
@@ -105,7 +108,7 @@ function ChatScreen({
       title={title}
       current="/ask"
       onNavigate={onNavigate}
-      onSearch={onSearch}
+      onSearch={onSearch} {...shell}
       actions={
         <Button asChild variant="outline">
           <a

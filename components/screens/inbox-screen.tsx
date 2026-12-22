@@ -8,7 +8,7 @@ import { CheckCheckIcon } from "@/components/icons/check-check"
 import { InboxIcon } from "@/components/icons/inbox"
 import { MailIcon } from "@/components/icons/mail"
 import { cn } from "@/lib/utils"
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Comments, type CommentEntry } from "@/components/blocks/comments"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -142,6 +142,7 @@ function InboxScreen({
   onReply,
   onNavigate,
   onSearch,
+  shell,
 }: {
   defaultItems?: InboxItem[]
   /** The item to start with, from the URL. */
@@ -155,6 +156,8 @@ function InboxScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   const [items, setItems] = React.useState(() => defaultItems.map((i) => (i.id === defaultOpenId ? { ...i, read: true } : i)))
   /* The list as it is now, for an Undo pressed after something else changed. */
@@ -204,7 +207,7 @@ function InboxScreen({
   }
 
   return (
-    <AppShell flush title="Inbox" current="/inbox" counts={{ "/inbox": unread }} onNavigate={onNavigate} onSearch={onSearch}>
+    <AppShell flush title="Inbox" current="/inbox" onNavigate={onNavigate} onSearch={onSearch} {...shell} counts={{ ...shell?.counts, "/inbox": unread }}>
       <div className="flex h-full">
         <div
           ref={list}
@@ -221,7 +224,7 @@ function InboxScreen({
               {(Object.keys(VIEWS) as View[]).map((key) => (
                 <ToggleGroupItem key={key} value={key}>
                   {VIEWS[key]}
-                  {key === "unread" && unread > 0 && <span className="font-mono text-[11.5px] font-normal text-ink-3 tabular-nums">{unread}</span>}
+                  {key === "unread" && unread > 0 && <span className="font-mono text-[11.5px] font-normal text-ink-2 tabular-nums">{unread}</span>}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -254,7 +257,7 @@ function InboxScreen({
                     data-item={item.id}
                     aria-current={item.id === openId || undefined}
                     onClick={() => show(item.id)}
-                    className="flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors duration-(--motion-fast) outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset aria-[current=true]:bg-fill"
+                    className="flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset aria-[current=true]:bg-fill"
                   >
                     <Avatar>
                       <AvatarFallback>{initials(item.who)}</AvatarFallback>
@@ -264,7 +267,7 @@ function InboxScreen({
                         <span className="truncate">
                           {item.who} {item.did}
                         </span>
-                        <span className="shrink-0 text-[12.5px] text-ink-3">{item.time}</span>
+                        <span className="shrink-0 text-[12.5px] text-ink-2">{item.time}</span>
                       </span>
                       <span className="mt-0.5 flex items-center gap-2">
                         <span className={cn("min-w-0 flex-1 truncate", item.read ? "text-ink-2" : "font-medium")}>{item.what}</span>
@@ -321,7 +324,7 @@ function InboxScreen({
                           event.preventDefault()
                           onNavigate(open.href)
                         }}
-                        className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+                        className="rounded-sm underline-offset-4 hover:underline focus-ring"
                       >
                         {open.what}
                       </a>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { ChatComposer, type Message, type Model } from "@/components/blocks/chat-composer"
 
 type RecentChat = {
@@ -37,6 +37,7 @@ function AskScreen({
   onSend,
   onNavigate,
   onSearch,
+  shell,
 }: {
   title?: React.ReactNode
   /** Say what the assistant can see and do. */
@@ -52,9 +53,11 @@ function AskScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   return (
-    <AppShell title="Ask" current="/ask" onNavigate={onNavigate} onSearch={onSearch}>
+    <AppShell title="Ask" current="/ask" onNavigate={onNavigate} onSearch={onSearch} {...shell}>
       <div className="mx-auto w-full max-w-[680px] pt-[min(14vh,120px)] pb-6">
         <h2 className="text-center text-[26px] leading-tight font-semibold tracking-[-0.025em] text-balance">{title}</h2>
         {description && <p className="mx-auto mt-2.5 max-w-[52ch] text-center leading-relaxed text-pretty text-ink-2">{description}</p>}
@@ -77,10 +80,10 @@ function AskScreen({
                       event.preventDefault()
                       onNavigate(chat.href)
                     }}
-                    className="flex min-h-row items-center gap-4 rounded-lg px-3 transition-colors duration-(--motion-fast) outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25"
+                    className="flex min-h-(--row) items-center gap-4 rounded-lg px-3 transition-colors duration-(--motion-fast) hover:bg-hover focus-ring"
                   >
                     <span className="min-w-0 flex-1 truncate">{chat.title}</span>
-                    <span className="shrink-0 text-[13px] text-ink-3">{chat.time}</span>
+                    <span className="shrink-0 text-[13px] text-ink-2">{chat.time}</span>
                   </a>
                 </li>
               ))}

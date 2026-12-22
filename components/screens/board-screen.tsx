@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Board, moveCard, type BoardColumn } from "@/components/blocks/board"
 import { Comments, type CommentEntry } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
@@ -59,6 +59,7 @@ function BoardScreen({
   onComment,
   onNavigate,
   onSearch,
+  shell,
 }: {
   /** In the order of the board, top to bottom. */
   defaultIssues?: Issue[]
@@ -74,6 +75,8 @@ function BoardScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   const [issues, setIssues] = React.useState(defaultIssues)
   const [comments, setComments] = React.useState(defaultComments)
@@ -127,7 +130,7 @@ function BoardScreen({
     : null
 
   return (
-    <AppShell flush title="Board" current="/board" onNavigate={onNavigate} onSearch={onSearch}>
+    <AppShell flush title="Board" current="/board" onNavigate={onNavigate} onSearch={onSearch} {...shell}>
       <div className="flex h-full">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex shrink-0 items-center gap-2 px-4 pt-4 md:px-6 md:pt-6">
@@ -137,7 +140,7 @@ function BoardScreen({
                 <Button variant="outline">
                   <FilterIcon />
                   Assignee
-                  {who.length > 0 && <span className="font-mono text-[11.5px] text-ink-3">{who.length}</span>}
+                  {who.length > 0 && <span className="font-mono text-[11.5px] text-ink-2">{who.length}</span>}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">

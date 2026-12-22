@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Comments, type CommentEntry } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
 import { FilterTable, STATUS, type Issue, type Status } from "@/components/blocks/filter-table"
@@ -63,6 +63,7 @@ function IssuesScreen({
   onComment,
   onNavigate,
   onSearch,
+  shell,
 }: {
   defaultIssues?: Issue[]
   defaultComments?: Comment[]
@@ -77,6 +78,8 @@ function IssuesScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   const [issues, setIssues] = React.useState(defaultIssues)
   const [comments, setComments] = React.useState(defaultComments)
@@ -130,7 +133,7 @@ function IssuesScreen({
       title="Issues"
       current="/issues"
       onNavigate={onNavigate}
-      onSearch={onSearch}
+      onSearch={onSearch} {...shell}
       actions={
         <Button onClick={() => setCreating(true)}>
           <PlusIcon />

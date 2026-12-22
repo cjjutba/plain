@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { ApiKeys } from "@/components/blocks/api-keys"
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Billing } from "@/components/blocks/billing"
 import { DangerZone } from "@/components/blocks/danger-zone"
 import { SettingsGroup } from "@/components/blocks/settings-group"
@@ -72,6 +72,7 @@ function SettingsScreen({
   danger,
   onNavigate,
   onSearch,
+  shell,
 }: {
   /** The href of the open page, from your router. */
   current?: string
@@ -86,9 +87,11 @@ function SettingsScreen({
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   return (
-    <AppShell title="Settings" current="/settings" onNavigate={onNavigate} onSearch={onSearch}>
+    <AppShell title="Settings" current="/settings" onNavigate={onNavigate} onSearch={onSearch} {...shell}>
       <div className="mx-auto grid max-w-[960px] grid-cols-1 gap-6 lg:grid-cols-[168px_minmax(0,1fr)] lg:gap-10">
         <nav
           aria-label="Settings"
@@ -105,7 +108,7 @@ function SettingsScreen({
                 event.preventDefault()
                 onNavigate(page.href)
               }}
-              className="flex h-nav shrink-0 items-center rounded-lg px-3 font-medium whitespace-nowrap text-ink-2 transition-colors duration-(--motion-fast) outline-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset aria-[current=page]:bg-fill aria-[current=page]:text-ink"
+              className="flex h-(--nav) shrink-0 items-center rounded-lg px-3 font-medium whitespace-nowrap text-ink-2 transition-colors duration-(--motion-fast) hover:bg-hover hover:text-ink focus-ring-inset aria-[current=page]:bg-fill aria-[current=page]:text-ink"
             >
               {page.title}
             </a>
