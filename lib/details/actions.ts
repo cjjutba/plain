@@ -21,12 +21,12 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "It renders a real button element, so it is in the tab order and answers Enter and Space without extra code.",
       "An icon button has no text, so give it an aria-label. The icon itself is hidden from screen readers.",
-      "disabled takes the button out of the tab order. If people need to know why it is off, keep it enabled and explain on press instead.",
+      "disabled takes the button out of the tab order, a link drawn with asChild too. If people need to know why it is off, keep it enabled and explain on press instead.",
       "The focus ring shows only from the keyboard, through focus-visible.",
     ],
     motion: [
       "A press shrinks the button to 97 percent in 120ms and it springs back on release over 180ms.",
-      "Colour changes on hover take 180ms. Nothing lifts or moves.",
+      "Colour changes on hover take 120ms. Nothing lifts or moves.",
       "With ripple, a ring of the text colour spreads from the press point and fades over 800ms.",
       "Under reduced motion the press does not scale and ripple is off.",
     ],
@@ -39,6 +39,7 @@ export const DETAILS: Record<string, Details> = {
       "Use destructive for a delete action. Only the confirm button inside an Alert dialog may be solid red.",
       "Never set a colour or height on a Button with className. Pick a variant and a size.",
       "An icon-only button needs size=\"icon\" and an aria-label.",
+      "Inside a form, add type=\"button\" to every button that does not send it. The default is submit, as in plain HTML.",
       "Use asChild with a Link for navigation, not onClick with router.push.",
     ],
     related: ["button-group", "toggle", "toggle-group", "copy-button", "dropdown-menu", "alert-dialog"],
@@ -47,7 +48,7 @@ export const DETAILS: Record<string, Details> = {
     avoid: [
       { text: "To copy a block of code or a command that people should read first. Code block has a copy button built in.", use: "code-block" },
       { text: "For any action other than copy, such as share, download or export.", use: "button" },
-      { text: "On a page served over plain http. The clipboard needs a secure context, so the button does nothing and shows no error." },
+      { text: "On a page served over plain http. The clipboard needs a secure context, so every copy fails and the button shows its red cross." },
     ],
     examples: [
       { id: "SecretField", title: "Beside a secret", text: "An icon button sits inside a field, next to a value people should not retype." },
@@ -59,15 +60,15 @@ export const DETAILS: Record<string, Details> = {
       ["Tab / Shift Tab", "Moves focus to and from the button."],
     ],
     a11y: [
-      "It is a real button. An icon button has no text, so label sets its name, and the name reads Copied for 1.8 seconds after a click.",
+      "It is a real button. An icon button has no text, so label sets its name, and the name reads Copied for 1.8 seconds after a click, or Not copied when the browser refused. copiedLabel and failedLabel change those words.",
       "A text button takes its name from its text. The rolling letters are hidden from screen readers, and a hidden span holds the current word.",
       "In a list, give each button its own label, such as Copy INV-2041. A bare Copy does not say what it copies.",
       "It does not use a live region, so nothing is announced on its own after the copy.",
     ],
     motion: [
-      "The copy icon shrinks and blurs away in 120ms. The check grows in over 180ms with a spring, and its stroke draws over 260ms.",
-      "A text label rolls letter by letter into the copied word. Shared letters stay put, and the button width follows the word over 260ms.",
-      "Under reduced motion nothing scales or travels. Icons and letters fade, and the check appears without drawing its stroke.",
+      "The copy icon shrinks and blurs away in 120ms. The check, or the cross after a failed copy, grows in over 180ms with a spring, and its stroke draws over 260ms.",
+      "A text label rolls letter by letter into the copied word. Shared letters stay put, and the button width follows the word over 260ms. Scripts whose letters join, like Arabic, roll as one word.",
+      "Under reduced motion nothing scales or travels. Icons and letters fade, the width changes at once, and the check appears without drawing its stroke.",
     ],
     responsive: [
       "The default icon-sm is 28px square. On a phone, pass size icon-md (36px) or use a text label so it is easier to tap.",
@@ -77,8 +78,8 @@ export const DETAILS: Record<string, Details> = {
       "Always pass value. It is the string that lands on the clipboard, whatever the screen shows.",
       "For an icon button, set label to say what is copied, such as Copy API key. Do not leave the default Copy in a list.",
       "Pass a plain string child for a text button. An element child is shown as it is and does not roll into Copied.",
-      "When you pass variant secondary or outline, add className=\"text-ink\" and size default. The base is a grey ghost icon button.",
-      "Use onClick only for side effects such as analytics. The button already writes to the clipboard.",
+      "When you pass variant secondary or outline, add className=\"text-ink\". The base is a grey ghost button, an icon button without children and size sm with them.",
+      "Use onClick only for side effects such as analytics. The button already writes to the clipboard, and it never submits a form. Use onCopyError to show the value some other way when the copy fails.",
     ],
     related: ["button", "code-block", "input-group", "tooltip", "toast"],
   },

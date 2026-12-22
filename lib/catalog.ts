@@ -77,20 +77,23 @@ export function Toolbar() {
     notes: [
       "Use one ink button per view, for the main action.",
       "Use secondary or outline for the rest, and ghost inside toolbars and menus.",
+      "Inside a form a button sends it unless you pass type=\"button\", as with a plain HTML button.",
       "destructive is an outline button with red text. A solid red button belongs only in the dialog that confirms a delete.",
     ],
     props: [
-      ["variant", '"default" | "secondary" | "outline" | "ghost" | "destructive" | "link"', '"default"', "The look."],
+      ["variant", '"default" | "secondary" | "outline" | "ghost" | "destructive" | "danger" | "link"', '"default"', "The look. danger is another name for destructive."],
       ["size", '"xs" | "sm" | "default" | "md" | "lg" | "icon-xs" | "icon-sm" | "icon" | "icon-md" | "icon-lg"', '"default"', "default and icon follow the density. md is 36px, between default and lg."],
       ["ripple", "boolean", "false", "A ring spreads from where the pointer went down. Off under reduced motion."],
       ["asChild", "boolean", "false", "Render the child instead, a Link for example."],
+      ["disabled", "boolean", "false", "Dims it and stops it. With asChild it also takes a link out of the tab order and blocks its clicks."],
+      ["type", '"submit" | "button" | "reset"', '"submit"', "The browser's own default. Inside a form, give every button that does not send it type=\"button\"."],
     ],
   },
   {
     name: "copy-button",
     title: "Copy button",
     category: "actions",
-    description: "Copies a value to the clipboard and shows a green check for a moment.",
+    description: "Copies a value to the clipboard and shows a green check for a moment, or a red cross if it could not.",
     usage: `import { CopyButton } from "@/components/ui/copy-button"
 
 export function ApiKey({ value }: { value: string }) {
@@ -107,8 +110,11 @@ export function ApiKey({ value }: { value: string }) {
     ],
     props: [
       ["value", "string", "", "The text that lands on the clipboard."],
-      ["label", "string", '"Copy"', "The accessible name. Becomes Copied after a click."],
-      ["variant, size", "Button props", '"ghost", "icon-sm"', "Everything Button takes."],
+      ["label", "string", '"Copy"', "The name of an icon button for screen readers. It changes to copiedLabel after a copy."],
+      ["copiedLabel", "string", '"Copied"', "What the name and a text label turn into after a copy."],
+      ["failedLabel", "string", '"Not copied"', "What they turn into when the browser would not copy."],
+      ["onCopyError", "(error: unknown) => void", "", "Called when the browser would not copy."],
+      ["variant, size", "Button props", '"ghost", "icon-sm"', "Everything Button takes. The size is sm when it has children."],
     ],
   },
   {
@@ -588,9 +594,15 @@ export function Assignee() {
       "Use it when the list is too long to scan: people, countries, repositories.",
       "For fewer than about eight options, Select is quicker to use.",
       "If people may type something that is not in the list, use Autocomplete.",
+      "It works inside a Dialog, an Alert dialog, a Sheet and a Drawer. Escape closes the list first, then the dialog.",
       "Items can be objects with a label and a value. Pass the whole object as the item's value.",
     ],
-    props: [["showClear", "boolean", "true", "On ComboboxInput. Shows a clear button while a value is picked."]],
+    props: [
+      ["showClear", "boolean", "true", "On ComboboxInput. Shows a clear button while a value is picked."],
+      ["clearLabel, openLabel", "string", '"Clear", "Open list"', "On ComboboxInput. What a screen reader hears on its two buttons."],
+      ["side, align, sideOffset", "Positioner props", '"bottom", "start", 6', "On ComboboxContent. Where the list opens."],
+      ["container", "HTMLElement", "", "On ComboboxContent. Where the list is drawn. In a Dialog, Sheet or Drawer it goes inside by itself."],
+    ],
     primitive: baseui("Combobox", "combobox"),
     isNew: true,
   },
@@ -630,6 +642,11 @@ export function LabelInput() {
     notes: [
       "Use it for free text with helpful suggestions: a label, a city, a recent search.",
       "If the value must come from the list, use Combobox.",
+      "It works inside a Dialog, an Alert dialog, a Sheet and a Drawer. Escape closes the list first, then the dialog.",
+    ],
+    props: [
+      ["side, align, sideOffset", "Positioner props", '"bottom", "start", 6', "On AutocompleteContent. Where the list opens."],
+      ["container", "HTMLElement", "", "On AutocompleteContent. Where the list is drawn. In a Dialog, Sheet or Drawer it goes inside by itself."],
     ],
     primitive: baseui("Autocomplete", "autocomplete"),
     isNew: true,
@@ -692,11 +709,11 @@ export function Reply({ onSend }: { onSend: (text: string) => void }) {
       ["onStop", "() => void", "", "Called by the stop button while busy."],
       ["busy", "boolean", "false", "A reply is on its way. Sending waits until it is false."],
       ["allowEmpty", "boolean", "false", "Lets a message go without text, for example with a file attached."],
-      ["disabled", "boolean", "false", "Turns the whole box off."],
+      ["disabled", "boolean", "false", "Turns off the text and sending. Disable your own buttons in the bar yourself."],
       ["value", "string", "", "The text, when you control it."],
       ["defaultValue", "string", '""', "The text to start with."],
       ["onValueChange", "(value: string) => void", "", "Called on every change, and with an empty string after sending."],
-      ["label", "string", '"Send"', "On ComposerSend. Its name for screen readers. stopLabel names it while busy."],
+      ["label, stopLabel", "string", '"Send", "Stop"', "On ComposerSend. Its name for screen readers, and its name while it stops a reply."],
     ],
     isNew: true,
   },
@@ -722,12 +739,17 @@ export function DueDay() {
     notes: [
       "Use it on its own when the calendar should stay on screen, as in a booking view.",
       "Inside a form, use DatePicker, which keeps the calendar in a popover.",
-      "It takes every react-day-picker prop: disabled days, a locale, the first day of the week.",
+      "It takes every react-day-picker prop: disabled days, a locale, the first day of the week. Your own classNames and components replace only the parts they name.",
+      "For a day far away, like a birthday, captionLayout=\"dropdown\" turns the month and the year into lists.",
     ],
     props: [
       ["mode", '"single" | "multiple" | "range"', "", "What a click selects."],
       ["numberOfMonths", "number", "1", "Months shown side by side."],
       ["disabled", "Matcher | Matcher[]", "", "Days that cannot be picked, like { before: new Date() }."],
+      ["captionLayout", '"label" | "dropdown" | "dropdown-months" | "dropdown-years"', '"label"', "The month and year as text, or as lists to choose from."],
+      ["startMonth, endMonth", "Date", "", "The first and the last month people can go to. They also set the years in the list."],
+      ["showWeekNumber", "boolean", "false", "Adds a column with the number of each week."],
+      ["locale", "Locale", "enUS", "From react-day-picker/locale. Translates the days, the months and what screen readers hear."],
     ],
     primitive: { label: "React DayPicker", href: "https://daypicker.dev" },
     isNew: true,
@@ -756,15 +778,23 @@ export function DueDate() {
 }`,
     notes: [
       "Use it for one date that is close to today: a due date, a start date.",
-      "For a date far away, like a birthday, three Selects or a typed field are faster than paging through months.",
-      "format changes how the day reads in the field. The default is the medium date for English.",
+      "For a date far away, like a birthday, pass calendar={{ captionLayout: \"dropdown\" }}, so people choose the year from a list.",
+      "Picking the same day again keeps it. Clear, under the calendar, takes it away. It is not there when the date is required.",
+      "format changes how the day reads in the field. The default is the medium date for the locale, or for English.",
     ],
     props: [
-      ["value", "Date", "", "The picked day, when you control it."],
-      ["onValueChange", "(date: Date | undefined) => void", "", "Called when a day is picked."],
+      ["value", "Date | null", "", "The picked day, when you control it. Passing the prop at all means you do, so undefined and null are both no date."],
+      ["defaultValue", "Date", "", "The day to start with, when you don't control it."],
+      ["onValueChange", "(date: Date | undefined) => void", "", "Called when a day is picked, and with undefined when it is cleared."],
       ["placeholder", "string", '"Pick a date"', "Shown while nothing is picked."],
       ["format", "(date: Date) => string", "", "How the picked day reads in the field."],
-      ["calendar", "CalendarProps", "", "Passed to the Calendar: disabled days, a start month, a locale."],
+      ["locale", "Locale", "enUS", "From react-day-picker/locale. Sets the language of the field and the calendar."],
+      ["name", "string", "", "Sends the day with a form as yyyy-mm-dd, or as an empty text when there is none."],
+      ["required", "boolean", "false", "The browser does not send the form without a date, and there is no Clear."],
+      ["clearable", "boolean", "true", "Shows Clear under the calendar while there is a date. False when required."],
+      ["disabled", "boolean", "false", "Turns the field off. For days that can't be picked, use calendar."],
+      ["clearLabel, calendarLabel", "string", '"Clear", "Pick a date"', "The Clear button, and what a screen reader hears when the calendar opens."],
+      ["calendar", "CalendarProps", "", "Passed to the Calendar: disabled days, a start month, month and year lists."],
     ],
     primitive: radix("Popover", "popover"),
     isNew: true,
@@ -846,9 +876,14 @@ export function Invite({ action }: { action: (data: FormData) => void }) {
     title: "Dialog",
     category: "overlays",
     description: "A card on a dimmed page with a title, a description and actions at the bottom right.",
-    usage: `import { Button } from "@/components/ui/button"
+    usage: `"use client"
+
+import { useState } from "react"
+
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -857,34 +892,59 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
-export function DeleteProject() {
+export function RenameProject({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const [open, setOpen] = useState(false)
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="destructive">Delete project</Button>
+        <Button variant="outline">Rename</Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete project?</DialogTitle>
-          <DialogDescription>Its 48 issues go with it. You can't undo this.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="ghost">Cancel</Button>
-          </DialogClose>
-          <Button className="bg-danger text-white hover:bg-danger/90">Delete project</Button>
-        </DialogFooter>
+        <form
+          className="flex min-h-0 flex-col gap-5"
+          onSubmit={(event) => {
+            event.preventDefault()
+            onRename(String(new FormData(event.currentTarget).get("name")))
+            setOpen(false)
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Rename project</DialogTitle>
+            <DialogDescription>Links to it keep working.</DialogDescription>
+          </DialogHeader>
+          <DialogBody className="grid gap-1.5">
+            <Label htmlFor="project-name">Name</Label>
+            <Input id="project-name" name="name" defaultValue={name} required />
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="ghost">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button type="submit">Rename</Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )
 }`,
     notes: [
-      "Use it for a decision that must be made before anything else.",
+      "Use it for a short task or a decision that comes before anything else.",
       "Cancel comes first, the main action last.",
+      "To confirm a delete, use Alert dialog. A click outside closes a Dialog.",
+      "It is never taller than the screen. Put what may be long in DialogBody, which scrolls while the title and the buttons stay.",
       "For longer forms that keep the page in view, use Sheet.",
     ],
-    props: [["showCloseButton", "boolean", "true", "On DialogContent. Hides the close button in the corner."]],
+    props: [
+      ["showCloseButton", "boolean", "true", "On DialogContent. The close button in the corner."],
+      ["closeLabel", "string", '"Close"', "On DialogContent. What a screen reader hears on the close button."],
+      ["showCloseButton, closeLabel", "boolean, string", 'false, "Cancel"', "On DialogFooter. Adds a button that closes the dialog, and its text."],
+    ],
     primitive: radix("Dialog", "dialog"),
   },
   {
@@ -895,6 +955,7 @@ export function DeleteProject() {
     usage: `import { Button } from "@/components/ui/button"
 import {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -915,7 +976,7 @@ export function EditIssue() {
           <SheetTitle>Edit issue</SheetTitle>
           <SheetDescription>Changes save when you press Save.</SheetDescription>
         </SheetHeader>
-        {/* fields */}
+        <SheetBody>{/* fields */}</SheetBody>
         <SheetFooter>
           <SheetClose asChild>
             <Button variant="ghost">Cancel</Button>
@@ -926,10 +987,16 @@ export function EditIssue() {
     </Sheet>
   )
 }`,
-    notes: ["Use it for detail panels, filters and the mobile menu.", "For a short yes or no question, use Dialog."],
+    notes: [
+      "Use it for detail panels, filters and the mobile menu.",
+      "For a short yes or no question, use Dialog.",
+      "Put what may be long in SheetBody. It scrolls, and the header and the footer stay put.",
+      "It is 380px wide on the left and the right. A class such as w-[600px] or sm:w-[480px] on SheetContent changes that.",
+    ],
     props: [
       ["side", '"top" | "right" | "bottom" | "left"', '"right"', "On SheetContent. The edge it slides from."],
-      ["showCloseButton", "boolean", "true", "On SheetContent."],
+      ["showCloseButton", "boolean", "true", "On SheetContent. The close button in the corner."],
+      ["closeLabel", "string", '"Close"', "On SheetContent. What a screen reader hears on the close button."],
     ],
     primitive: radix("Dialog", "dialog"),
   },
@@ -1007,6 +1074,10 @@ export function RowActions() {
       "Use it for the actions on a row, a card or a user.",
       "Shortcuts are in mono. Put destructive items last, after a separator.",
       "The file exports menuPanelClasses and menuItemClasses, which Select reuses.",
+    ],
+    props: [
+      ["variant", '"default" | "destructive" | "danger"', '"default"', "On DropdownMenuItem. destructive is red, and danger is another name for it."],
+      ["inset", "boolean", "false", "On every kind of item, the label and the sub trigger. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Dropdown Menu", "dropdown-menu"),
   },
@@ -1089,6 +1160,11 @@ export function Search() {
       "The search on this site is this component.",
       "Inline and below the fold, pass a value. On load cmdk scrolls its first item into view, and the page with it.",
     ],
+    props: [
+      ["title, description", "string", '"Command menu", "Search for..."', "On CommandDialog. Read by screen readers and never shown."],
+      ["shouldFilter", "boolean", "true", "On Command and CommandDialog. Set it to false when a server did the search, or the results are filtered twice."],
+      ["filter, value, loop, label", "Command props", "", "CommandDialog passes every Command prop on. open and onOpenChange go to the dialog."],
+    ],
     primitive: { label: "cmdk", href: "https://cmdk.paco.me" },
   },
   {
@@ -1161,9 +1237,10 @@ export function DeleteWorkspace({ onDelete }: { onDelete: () => void }) {
       "Use it only to confirm something that cannot be undone. If there is an undo, do the thing and show a toast with Undo.",
       "Say what will be lost in the description, with the number.",
       "Label the action with the verb, Delete workspace, not OK.",
+      "It is never taller than the screen. Put a long list of what goes in AlertDialogBody, which scrolls while the buttons stay.",
       'AlertDialogAction variant="destructive" is the one solid red button in the kit.',
     ],
-    props: [["variant", '"default" | "destructive"', '"default"', "On AlertDialogAction. destructive is solid red."]],
+    props: [["variant", '"default" | "destructive" | "danger"', '"default"', "On AlertDialogAction. destructive is solid red, and danger is another name for it."]],
     primitive: radix("Alert Dialog", "alert-dialog"),
     isNew: true,
   },
@@ -1276,8 +1353,8 @@ export function FileRow({ children }: { children: React.ReactNode }) {
       "Use the same items and order as the row's DropdownMenu.",
     ],
     props: [
-      ["variant", '"default" | "destructive"', '"default"', "On ContextMenuItem. destructive is red."],
-      ["inset", "boolean", "false", "On ContextMenuItem. Lines the text up with items that have an icon."],
+      ["variant", '"default" | "destructive" | "danger"', '"default"', "On ContextMenuItem. destructive is red, and danger is another name for it."],
+      ["inset", "boolean", "false", "On every kind of item, the label and the sub trigger. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Context Menu", "context-menu"),
     isNew: true,
@@ -1590,7 +1667,7 @@ export function Labels() {
       "Status uses the tinted variants: ok for done, warn for in progress, danger for failed.",
     ],
     props: [
-      ["variant", '"default" | "solid" | "outline" | "brand" | "ok" | "warn" | "danger"', '"default"', "The look."],
+      ["variant", '"default" | "solid" | "outline" | "brand" | "ok" | "warn" | "danger" | "destructive"', '"default"', "The look. destructive is another name for danger."],
       ["dot", "string", "", 'Colour of a leading dot. "current" uses the text colour.'],
       ["asChild", "boolean", "false", "Render the child instead, a link for example."],
     ],
@@ -1611,7 +1688,7 @@ export function Owner() {
     </Avatar>
   )
 }`,
-    notes: ["Always give it an AvatarFallback with initials.", "AvatarGroup overlaps avatars. End it with AvatarGroupCount for the rest."],
+    notes: ["Always give it an AvatarFallback with initials.", "AvatarGroup overlaps avatars. End it with AvatarGroupCount for the rest.", "The ring in a group and around the dot is the colour behind it. Card and the overlays set it. On another surface, add [--avatar-ring:var(--fill)] with its colour."],
     props: [["size", '"xs" | "sm" | "default" | "lg"', '"default"', "20, 24, 32 or 40px."]],
     primitive: radix("Avatar", "avatar"),
   },
@@ -1644,6 +1721,7 @@ export function Plan() {
       "Cards are surface with a 1px line border. They are never filled grey.",
       "Actions sit bottom right. There is no grey footer band.",
     ],
+    props: [["level", "1 | 2 | 3 | 4 | 5 | 6", "3", "On CardTitle. The heading level, one below the heading above the card. The look stays the same."]],
   },
   {
     name: "alert",
@@ -1663,7 +1741,10 @@ export function TrialEnding() {
   )
 }`,
     notes: ["Use it for something the person should know before they go on.", "For something that already happened, use Toast."],
-    props: [["variant", '"default" | "ok" | "warn" | "danger"', '"default"', "Colours the icon only."]],
+    props: [
+      ["variant", '"default" | "ok" | "warn" | "danger" | "destructive"', '"default"', "Colours the icon only. destructive is another name for danger."],
+      ["role", "string", '"status" or "alert"', "warn and danger interrupt a screen reader. The others wait their turn. Pass note for a box that is there from the start."],
+    ],
   },
   {
     name: "accordion",
@@ -1687,6 +1768,7 @@ export function Faq() {
   )
 }`,
     notes: ["Use it for FAQs and long settings that people open one at a time.", "For a single section, use Collapsible."],
+    props: [["level", "1 | 2 | 3 | 4 | 5 | 6", "3", "On AccordionTrigger. The level of the heading around the button, one below the heading above the accordion."]],
     primitive: radix("Accordion", "accordion"),
   },
   {
@@ -1725,18 +1807,24 @@ export function Install() {
   return <CodeBlock name="terminal" code="npx shadcn@latest add @plain/button" />
 }
 
-// With highlighting: pass the markup from Shiki as html
-import { codeToHtml } from "shiki"
-
-const html = await codeToHtml(code, { lang: "tsx", theme: "github-dark" })
-
-<CodeBlock name="app/page.tsx" code={code} html={html} />`,
+// With highlighting, in a server component. light-dark() follows the kit's light and dark.
+// import { codeToHtml } from "shiki"
+//
+// export async function Source({ code }: { code: string }) {
+//   const html = await codeToHtml(code, {
+//     lang: "tsx",
+//     themes: { light: "github-light", dark: "github-dark" },
+//     defaultColor: "light-dark()",
+//   })
+//   return <CodeBlock name="app/page.tsx" code={code} html={html} />
+// }`,
     notes: ["Use it for anything a person will copy.", "Without html the code prints as plain mono text. Every code block on this site is this component."],
     props: [
       ["code", "string", "", "The raw code. Also what the copy button copies."],
       ["name", "string", "", "File name or label in the header."],
       ["html", "string", "", "Highlighted markup for the same code."],
       ["head", "ReactNode", "", "Extra controls in the header."],
+      ["copyLabel, copiedLabel", "string", '"Copy" and the name, "Copied"', "What a screen reader hears on the copy button, before and after."],
     ],
   },
   {
@@ -1862,12 +1950,12 @@ const columns: DataTableColumn<Invoice>[] = [
 ]
 
 export function Invoices({ rows, query }: { rows: Invoice[]; query: string }) {
-  return <DataTable columns={columns} rows={rows} rowId={(r) => r.id} filter={query} pageSize={10} selectable />
+  return <DataTable columns={columns} rows={rows} rowId={(r) => r.id} filter={query} selectable aria-label="Invoices" />
 }`,
     notes: [
       "It keeps every row in memory, which is fine up to a few thousand. Past that, sort and page on the server and render a Table.",
       "value is what sorting and the filter read. cell is what the row shows, when that is more than the value. It gets the row, then every row in the order shown.",
-      "A sortable header cycles through ascending, descending and off.",
+      "A sortable header cycles through ascending, descending and off. Numbers inside text count as numbers, so INV-2 comes before INV-10.",
       "It has no table library under it. If you need column resizing or grouping, use TanStack Table with the Table parts.",
     ],
     props: [
@@ -1880,6 +1968,9 @@ export function Invoices({ rows, query }: { rows: Invoice[]; query: string }) {
       ["selected", "string[]", "", "The selected row ids, when you control them."],
       ["onSelectionChange", "(ids: string[]) => void", "", "Called with the selected row ids."],
       ["empty", "ReactNode", '"Nothing matches."', "Shown when no row is left."],
+      ["aria-label", "string", "", "The name of the table. aria-labelledby and aria-describedby go to the table too."],
+      ["rowLabel", "(row: T) => string", "", "What a row is called, for its checkbox: Select INV-2041. The first column's value unless you say otherwise."],
+      ["labels", "Partial<DataTableLabels>", "", "The words it says itself, for another language: selectAll, selectRow, previousPage, nextPage, range, selected."],
     ],
     isNew: true,
   },
@@ -2150,6 +2241,7 @@ export function Screens({ images }: { images: { src: string; alt: string }[] }) 
       "To show more than one slide at a time, set a basis on CarouselItem, like basis-1/2.",
       "If every slide matters, lay them out in a grid instead. Most people only see the first.",
     ],
+    props: [["dotLabel", "(slide: number, count: number) => string", "", "On CarouselDots. What a screen reader hears on each dot. Slide 1 of 5 unless you change it."]],
     isNew: true,
   },
   {
