@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { attempt, type ActionError } from "@/lib/block-utils"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader } from "@/components/ui/card"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -30,26 +31,19 @@ type DangerAction = {
   confirm?: string
 }
 
-/* Sample data. Pass your own through `actions`. */
-const SAMPLE: DangerAction[] = [
-  { id: "transfer", title: "Transfer ownership", text: "Make someone else the owner. You stay on as an admin.", button: "Transfer", question: "Transfer this workspace?" },
-  { id: "leave", title: "Leave the workspace", text: "You lose access until someone invites you again.", button: "Leave", question: "Leave this workspace?" },
-  { id: "delete", title: "Delete the workspace", text: "Deletes every project, file and invoice for all members. This can't be undone.", button: "Delete workspace", question: "Delete Acme?", confirm: "acme" },
-]
-
 /*
  * The actions people should not press by accident, at the end of a settings
  * page. Each one asks first. The ones that can't be undone also ask for the
- * name, so the hand has to slow down.
+ * name, so the hand has to slow down. With no actions there is no card.
  */
 function DangerZone({
-  actions = SAMPLE,
+  actions = [],
   onConfirm,
   className,
 }: {
   actions?: DangerAction[]
-  /** Do it. The dialog waits. If it throws, the dialog stays and says so. */
-  onConfirm: (id: string) => Promise<void> | void
+  /** Do it. The dialog waits. If it throws or answers `{ error }`, the dialog stays and says so. */
+  onConfirm: (id: string) => Promise<ActionError | void> | ActionError | void
   className?: string
 }) {
   const [open, setOpen] = React.useState(false)
@@ -67,19 +61,18 @@ function DangerZone({
     if (!action || !ready || pending) return
     setPending(true)
     setError("")
-    try {
-      await onConfirm(action.id)
-      setOpen(false)
-    } catch {
-      setError("That did not work, and nothing has changed. Try again.")
-    }
+    const result = await attempt(() => onConfirm(action.id), "That did not work. Try again.")
     setPending(false)
+    if (result.ok) setOpen(false)
+    else setError(result.message)
   }
+
+  if (actions.length === 0) return null
 
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>Danger zone</CardTitle>
+        <h2 className="col-start-1 text-[15px] leading-snug font-semibold tracking-[-0.01em]">Danger zone</h2>
         <CardDescription>Each of these asks before it does anything.</CardDescription>
       </CardHeader>
 
@@ -132,7 +125,12 @@ function DangerZone({
               <AlertDialogCancel type="button" disabled={pending}>
                 Cancel
               </AlertDialogCancel>
-              <Button type="submit" variant="destructive" disabled={!ready || pending}>
+              {/* Solid red, as AlertDialogAction is. That one closes the dialog on a press, and this one waits. */}
+              <Button
+                type="submit"
+                disabled={!ready || pending}
+                className="bg-danger-fill text-white hover:bg-[color-mix(in_srgb,var(--danger-fill),black_12%)]"
+              >
                 {pending && <Spinner />}
                 {action?.button}
               </Button>

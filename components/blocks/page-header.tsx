@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { MoreIcon } from "@/components/icons/more"
+import { followLink } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -58,13 +59,6 @@ function PageHeader({
   const inline = actions.filter((a) => !a.destructive)
   const menuOnly = actions.filter((a) => a.destructive)
 
-  function follow(event: React.MouseEvent, href: string) {
-    /* Leave new tab and new window clicks to the browser. */
-    if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-    event.preventDefault()
-    onNavigate(href)
-  }
-
   return (
     <header
       data-slot="page-header"
@@ -73,7 +67,7 @@ function PageHeader({
       {back && (
         <a
           href={back.href}
-          onClick={(event) => follow(event, back.href)}
+          onClick={(event) => followLink(event, back.href, onNavigate)}
           className="mb-3 inline-flex items-center gap-1.5 rounded-sm text-ink-2 transition-colors hover:text-ink focus-ring"
         >
           <ArrowLeftIcon className="size-4" />
@@ -139,7 +133,7 @@ function PageHeader({
             <a
               key={tab.href}
               href={tab.href}
-              onClick={(event) => follow(event, tab.href)}
+              onClick={(event) => followLink(event, tab.href, onNavigate)}
               aria-current={current === tab.href ? "page" : undefined}
               className="flex items-center gap-1.5 rounded-t-sm border-b-2 border-transparent pt-1 pb-2.5 font-medium whitespace-nowrap text-ink-2 transition-colors duration-(--motion-base) ease-plain focus-ring-inset hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink"
             >
