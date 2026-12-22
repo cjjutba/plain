@@ -1,0 +1,47 @@
+name: Component, block or screen request
+description: Ask for a new component, block, screen or icon, or a change to one.
+labels: ["request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Plain grows from patterns real products share. Tell us what you need it for, not only what it looks like.
+        Blocks and screens are free and built from Plain's own components.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind
+      options:
+        - Component
+        - Block
+        - Screen
+        - Icon
+        - A change to an existing one
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: What you would call it, or the name of the existing one.
+      placeholder: "rating, invoice list, a new prop on @plain/select"
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need it for
+      description: The problem it solves in your app, and how you work around it today.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Where you have seen it
+      description: Products that share this pattern. Links are fine; describe the pattern rather than pasting screenshots of one product.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to build it myself (read CONTRIBUTING.md first)

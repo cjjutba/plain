@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "homepage": "https://plain.cjjutba.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cjjutba/plain.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cjjutba/plain/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "shadcn build && next build",
