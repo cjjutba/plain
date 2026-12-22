@@ -19,7 +19,7 @@ const NAMES: Record<string, Set<string>> = {
 export function proxy(request: NextRequest) {
   const [, section, name] = request.nextUrl.pathname.split("/");
   if (name.endsWith(".md") || NAMES[section]?.has(name)) return NextResponse.next();
-  return NextResponse.rewrite(new URL("/404", request.url));
+  return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
 }
 
 /* Page loads only: prefetches and client navigations keep the shared shell. */
