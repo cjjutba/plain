@@ -2,13 +2,15 @@
 
 import * as React from "react"
 
+import { problemIn, useBusy, type Answer } from "@/lib/block-hooks"
+import { followLink } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
 import { EyeIcon } from "@/components/icons/eye"
 import { EyeOffIcon } from "@/components/icons/eye-off"
 import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader } from "@/components/ui/card"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -27,12 +29,13 @@ const linkClasses =
 /*
  * A new account: a provider, or a name, an email and one password. There is
  * no second password box, because the eye shows what was typed. Return a
- * problem with its field and the message shows under that field.
+ * problem with its field and the message shows under that field. After it
+ * worked it stays locked, so nobody sends it twice while the next page loads.
  */
 function SignUp({
-  appName = "Acme",
+  appName,
   logo,
-  description = "Free for up to 10 people. No card needed.",
+  description,
   onSignUp,
   onProvider,
   providers = ["google", "github"],
@@ -41,16 +44,19 @@ function SignUp({
   signInHref = "/sign-in",
   termsHref = "/terms",
   privacyHref = "/privacy",
+  onNavigate,
   bare = false,
   className,
 }: {
+  /** The name in the title. */
   appName?: string
   logo?: React.ReactNode
+  /** One line under the title, such as what is free. */
   description?: string
   /** Return nothing when it worked, a message, or a message with its field. */
-  onSignUp: (account: NewAccount) => Promise<string | SignUpProblem | void>
+  onSignUp: (account: NewAccount) => Promise<Answer | SignUpProblem> | Answer | SignUpProblem
   /** Leave out to hide the provider buttons. */
-  onProvider?: (provider: Provider) => Promise<string | void>
+  onProvider?: (provider: Provider) => Promise<Answer> | Answer
   /** Which buttons, in order. */
   providers?: Provider[]
   providerLayout?: "stack" | "row"
@@ -59,11 +65,13 @@ function SignUp({
   signInHref?: string
   termsHref?: string
   privacyHref?: string
+  /** Go to a page with your router, in place of a full page load. */
+  onNavigate?: (href: string) => void
   /** No card around it, for a page that is only this form. */
   bare?: boolean
   className?: string
 }) {
-  const [pending, setPending] = React.useState<"form" | "provider" | null>(null)
+  const { busy, start, finish, fail, free } = useBusy<"form" | "provider">()
   const [problem, setProblem] = React.useState<{ field: "email" | "password" | "form"; message: string } | null>(null)
   const [visible, setVisible] = React.useState(false)
   const [length, setLength] = React.useState(0)
@@ -77,7 +85,7 @@ function SignUp({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending) return
+    if (busy) return
     const data = new FormData(event.currentTarget)
     const secret = String(data.get("password"))
     if (secret.length < MIN_PASSWORD) {
@@ -85,28 +93,28 @@ function SignUp({
       password.current?.focus()
       return
     }
-    setPending("form")
+    start("form")
     setProblem(null)
-    let answer: string | SignUpProblem | void
+    let answer: Answer | SignUpProblem
     try {
       answer = await onSignUp({ name: String(data.get("name")).trim(), email: String(data.get("email")).trim(), password: secret })
     } catch {
       answer = "Something went wrong. Try again."
     }
-    setPending(null)
-    if (!answer) return
-    const next = typeof answer === "string" ? { field: "form" as const, message: answer } : answer
+    const next = hasField(answer) ? answer : { field: "form" as const, message: problemIn(answer) }
+    if (!next.message) return finish()
     setProblem(next)
+    fail()
     if (next.field === "email") email.current?.focus()
     if (next.field === "password") password.current?.focus()
   }
 
   return (
-    <Card className={cn(bare && "border-0 bg-transparent p-0 shadow-none!", className)}>
+    <Card className={cn(bare && "border-0 bg-transparent p-0 shadow-none", className)}>
       <CardHeader className="grid-cols-1 justify-items-center text-center">
         {logo && <div className="mb-3">{logo}</div>}
-        <CardTitle className={bare ? "text-[24px] tracking-[-0.02em]" : "text-[19px]"}>Create your {appName} account</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <h1 className={cn("col-start-1 leading-snug font-semibold", bare ? "text-[24px] tracking-[-0.02em]" : "text-[19px] tracking-[-0.01em]")}>{appName ? `Create your ${appName} account` : "Create your account"}</h1>
+        {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
 
       {onProvider && (
@@ -115,14 +123,15 @@ function SignUp({
             providers={providers}
             layout={providerLayout}
             onProvider={onProvider}
-            disabled={pending === "form"}
-            onPendingChange={(busy) => setPending(busy ? "provider" : null)}
+            disabled={busy === "form" || busy === "done"}
+            onPendingChange={(pending) => (pending ? start("provider") : fail())}
           />
           <OrDivider />
         </>
       )}
 
-      <form onSubmit={submit} className="grid gap-4">
+      {/* post, so a send before the page is ready never puts the password in the address. */}
+      <form method="post" onSubmit={submit} onChange={free} className="grid gap-4">
         <Field>
           <FieldLabel htmlFor={`${id}-name`}>Full name</FieldLabel>
           <Input
@@ -132,7 +141,7 @@ function SignUp({
             placeholder="Jo Park"
             defaultValue={defaultValues?.name}
             required
-            className="h-10!"
+            className="h-10"
           />
         </Field>
 
@@ -150,14 +159,14 @@ function SignUp({
             aria-invalid={!!emailError}
             aria-describedby={emailError ? `${id}-email-error` : undefined}
             onChange={() => clear("email")}
-            className="h-10!"
+            className="h-10"
           />
           <FieldError id={`${id}-email-error`}>{emailError}</FieldError>
         </Field>
 
         <Field invalid={!!passwordError}>
           <FieldLabel htmlFor={`${id}-password`}>Password</FieldLabel>
-          <InputGroup className="h-10!">
+          <InputGroup className="h-10">
             <InputGroupInput
               ref={password}
               id={`${id}-password`}
@@ -197,17 +206,18 @@ function SignUp({
         </Field>
 
         <FieldError>{problem?.field === "form" ? problem.message : ""}</FieldError>
-        <Button type="submit" size="lg" disabled={pending !== null}>
-          {pending === "form" && <Spinner />}
+        <Button type="submit" size="lg" disabled={busy !== null}>
+          {busy === "form" && <Spinner />}
+          {busy === "done" && <CheckIcon aria-hidden play="mount" />}
           Create account
         </Button>
         <p className="text-center text-[13px] leading-relaxed text-balance text-ink-2">
           By creating an account you agree to the{" "}
-          <a href={termsHref} className={linkClasses}>
+          <a href={termsHref} onClick={(event) => followLink(event, termsHref, onNavigate)} className={linkClasses}>
             terms
           </a>{" "}
           and the{" "}
-          <a href={privacyHref} className={linkClasses}>
+          <a href={privacyHref} onClick={(event) => followLink(event, privacyHref, onNavigate)} className={linkClasses}>
             privacy policy
           </a>
           .
@@ -216,12 +226,17 @@ function SignUp({
 
       <p className="text-center text-ink-2">
         Have an account?{" "}
-        <a href={signInHref} className={linkClasses}>
+        <a href={signInHref} onClick={(event) => followLink(event, signInHref, onNavigate)} className={linkClasses}>
           Sign in
         </a>
       </p>
     </Card>
   )
+}
+
+/** Whether an answer names the field its message belongs to. */
+function hasField(answer: Answer | SignUpProblem): answer is SignUpProblem {
+  return typeof answer === "object" && answer !== null && "field" in answer
 }
 
 export { SignUp, type NewAccount, type SignUpProblem }

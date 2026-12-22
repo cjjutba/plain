@@ -2,62 +2,50 @@
 
 import * as React from "react"
 
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useFollowed } from "@/lib/block-hooks"
+import { attempt, type ActionError } from "@/lib/block-utils"
+import { Card, CardDescription, CardHeader } from "@/components/ui/card"
+import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
-import { toast } from "@/components/ui/toast"
 
 type Setting = { id: string; label: string; hint?: string } & (
   | { type: "switch"; value: boolean }
   | { type: "select"; value: string; options: { value: string; label: string }[] }
   | { type: "text"; value: string; placeholder?: string; required?: boolean }
 )
-
-/* Sample data. Pass your own through `settings`. */
-const SAMPLE: Setting[] = [
-  { id: "name", type: "text", label: "Workspace name", hint: "Shown to everyone you invite.", value: "Acme", required: true },
-  {
-    id: "week",
-    type: "select",
-    label: "Week starts on",
-    value: "monday",
-    options: [
-      { value: "monday", label: "Monday" },
-      { value: "sunday", label: "Sunday" },
-      { value: "saturday", label: "Saturday" },
-    ],
-  },
-  { id: "digest", type: "switch", label: "Weekly digest", hint: "A summary by email every Monday.", value: true },
-  { id: "mentions", type: "switch", label: "Mentions", hint: "Email me when someone mentions me.", value: true },
-  { id: "news", type: "switch", label: "Product news", hint: "New features, about once a month.", value: false },
-]
+type Save = (id: string, value: string | boolean) => Promise<ActionError | void> | ActionError | void
 
 /*
  * One card of settings. Each row saves on its own, so there is no save
  * button to miss. A switch and a select save at once. Text saves on Enter or
- * when you leave the field, and Escape puts the old text back.
+ * when you leave the field, and Escape puts the old text back. With no
+ * settings there is no card, so nothing is said while they load.
  */
 function SettingsGroup({
-  title = "Workspace",
+  title = "Settings",
   description = "Changes save as you make them.",
-  settings = SAMPLE,
+  settings = [],
   onSave,
   className,
 }: {
   title?: React.ReactNode
   description?: React.ReactNode
+  /** The rows. A row follows a new value you pass, as soon as it is not saving. */
   settings?: Setting[]
-  /** Called with the row's id and its new value. If it throws, the row goes back. */
-  onSave?: (id: string, value: string | boolean) => Promise<void> | void
+  /** Called with the row's id and its new value. If it throws or answers `{ error }`, the row goes back and says so. Leave out and the rows can only be read. */
+  onSave?: Save
   className?: string
 }) {
+  if (settings.length === 0) return null
+
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
+        <h2 className="col-start-1 text-[15px] leading-snug font-semibold tracking-[-0.01em]">{title}</h2>
+        {onSave && description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <div className="-my-4 divide-y divide-line">
         {settings.map((setting) => (
@@ -68,31 +56,55 @@ function SettingsGroup({
   )
 }
 
-function SettingRow({
-  setting,
-  onSave,
-}: {
-  setting: Setting
-  onSave?: (id: string, value: string | boolean) => Promise<void> | void
-}) {
-  const [value, setValue] = React.useState<string | boolean>(setting.value)
+function SettingRow({ setting, onSave }: { setting: Setting; onSave?: Save }) {
   const [saving, setSaving] = React.useState(false)
+  const [value, setValue] = useFollowed<string | boolean>(setting.value, saving)
+  /* What is in a text field and not saved yet. */
+  const [draft, setDraft] = React.useState<string | null>(null)
+  const [error, setError] = React.useState("")
+  const running = React.useRef(false)
+  /* The newest change made while another one is saving. */
+  const waiting = React.useRef<{ value: string | boolean } | null>(null)
   const id = React.useId()
-  const described = setting.hint ? `${id}-hint` : undefined
+  const described = [setting.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined
 
+  /* One save at a time, so they arrive in order. The control stays enabled, so the keyboard keeps its place. */
   async function save(next: string | boolean) {
-    const before = value
-    /* One save at a time. The control stays enabled, so the keyboard keeps its place. */
-    if (saving || next === before) return
+    if (!onSave || next === value) return
     setValue(next)
-    setSaving(true)
-    try {
-      await onSave?.(setting.id, next)
-    } catch {
-      setValue(before)
-      toast.error(`${setting.label} was not saved`, { description: "It is back to what it was. Try again." })
+    setError("")
+    if (running.current) {
+      waiting.current = { value: next }
+      return
     }
+    running.current = true
+    setSaving(true)
+    let saved = value
+    let goal = next
+    let problem = ""
+    while (goal !== saved) {
+      const result = await attempt(() => onSave(setting.id, goal), "It was not saved, so it is back to what it was. Try again.")
+      problem = result.ok ? "" : result.message
+      if (result.ok) saved = goal
+      goal = saved
+      if (waiting.current) {
+        goal = waiting.current.value
+        /* The change that failed is not the one they want any more. */
+        problem = ""
+        waiting.current = null
+      }
+    }
+    running.current = false
+    setValue(saved)
+    setError(problem)
     setSaving(false)
+  }
+
+  function saveDraft() {
+    if (draft === null || setting.type !== "text") return
+    setDraft(null)
+    const next = draft.trim()
+    if (next || !setting.required) save(next)
   }
 
   return (
@@ -102,23 +114,21 @@ function SettingRow({
           {setting.label}
         </label>
         {setting.hint && (
-          <p id={described} className="mt-0.5 text-[13px] leading-snug text-ink-2">
+          <p id={`${id}-hint`} className="mt-0.5 text-[13px] leading-snug text-ink-2">
             {setting.hint}
           </p>
         )}
+        <FieldError id={`${id}-error`} className="mt-1">
+          {error}
+        </FieldError>
       </div>
       <div className="flex items-center gap-2.5 max-sm:has-[input,[role=combobox]]:w-full">
         {saving && <Spinner className="size-3.5 text-ink-3" label="Saving" />}
         {setting.type === "switch" && (
-          <Switch
-            id={id}
-            checked={value === true}
-            onCheckedChange={save}
-            aria-describedby={described}
-          />
+          <Switch id={id} checked={value === true} disabled={!onSave} onCheckedChange={save} aria-describedby={described} />
         )}
         {setting.type === "select" && (
-          <Select value={String(value)} onValueChange={save}>
+          <Select value={String(value)} disabled={!onSave} onValueChange={save}>
             <SelectTrigger id={id} aria-describedby={described} className="w-full sm:w-52">
               <SelectValue />
             </SelectTrigger>
@@ -133,24 +143,19 @@ function SettingRow({
         )}
         {setting.type === "text" && (
           <Input
-            /* Starts over from the saved text when a save is turned down. */
-            key={String(value)}
             id={id}
-            defaultValue={String(value)}
+            value={draft ?? String(value)}
             placeholder={setting.placeholder}
-            readOnly={saving}
+            readOnly={!onSave}
             aria-describedby={described}
             className="w-full sm:w-52"
+            onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing) return
-              if (event.key === "Escape") event.currentTarget.value = String(value)
-              if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur()
+              if (event.key === "Enter") saveDraft()
+              if (event.key === "Escape") setDraft(null)
             }}
-            onBlur={(event) => {
-              const next = event.currentTarget.value.trim()
-              if (setting.required && !next) event.currentTarget.value = String(value)
-              else save(next)
-            }}
+            onBlur={saveDraft}
           />
         )}
       </div>

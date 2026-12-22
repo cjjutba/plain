@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import type { Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
 import type { Provider } from "@/components/blocks/provider-buttons"
 import { SignUp, type NewAccount, type SignUpProblem } from "@/components/blocks/sign-up"
@@ -12,7 +13,7 @@ import { VerifyCode } from "@/components/blocks/verify-code"
  * Going back keeps the name and the email. Leave onVerify out to skip the code.
  */
 function SignUpScreen({
-  appName = "Acme",
+  appName,
   logo,
   onSignUp,
   onProvider,
@@ -26,19 +27,22 @@ function SignUpScreen({
   helpHref = "/help",
   termsHref = "/terms",
   privacyHref = "/privacy",
+  onNavigate,
 }: {
+  /** The name at the top and in the title. */
   appName?: string
   /** Your mark, beside the name. */
   logo?: React.ReactNode
   /** Make the account and send the code. Return nothing when it worked, a message, or a message with its field. */
-  onSignUp: (account: NewAccount) => Promise<string | SignUpProblem | void>
+  onSignUp: (account: NewAccount) => Promise<Answer | SignUpProblem> | Answer | SignUpProblem
   /** Leave out to hide the provider buttons. */
-  onProvider?: (provider: Provider) => Promise<string | void>
+  onProvider?: (provider: Provider) => Promise<Answer> | Answer
   /** Which buttons, in order. */
   providers?: Provider[]
   /** Check the code. Return nothing when it worked, or the message to show. Leave out to skip this step. */
-  onVerify?: (code: string, email: string) => Promise<string | void>
-  onResend?: (email: string) => Promise<string | void>
+  onVerify?: (code: string, email: string) => Promise<Answer> | Answer
+  /** Send another code. Leave out to hide the button. */
+  onResend?: (email: string) => Promise<Answer> | Answer
   /** The account is ready. Go to onboarding. */
   onDone?: () => void
   /** Fills in the email, for someone who was invited. */
@@ -48,19 +52,26 @@ function SignUpScreen({
   helpHref?: string
   termsHref?: string
   privacyHref?: string
+  /** Go to a page with your router, in place of a full page load. */
+  onNavigate?: (href: string) => void
 }) {
   const [step, setStep] = React.useState<"form" | "code">("form")
   const [typed, setTyped] = React.useState({ name: "", email: defaultEmail ?? "" })
 
   return (
     <AuthLayout
-      title={step === "code" ? "Enter the code" : `Create your ${appName} account`}
+      title={step === "code" ? "Check your email" : appName ? `Create your ${appName} account` : "Create your account"}
       appName={appName}
       logo={logo}
-      action={<AuthLink href={helpHref}>Help</AuthLink>}
+      action={
+        <AuthLink href={helpHref} onNavigate={onNavigate}>
+          Help
+        </AuthLink>
+      }
       homeHref={homeHref}
       termsHref={termsHref}
       privacyHref={privacyHref}
+      onNavigate={onNavigate}
     >
       {step === "code" && onVerify ? (
         <VerifyCode
@@ -71,7 +82,7 @@ function SignUpScreen({
             if (message) return message
             onDone?.()
           }}
-          onResend={async () => onResend?.(typed.email)}
+          onResend={onResend && (() => onResend(typed.email))}
           onChangeEmail={() => setStep("form")}
         />
       ) : (
@@ -82,6 +93,7 @@ function SignUpScreen({
           signInHref={signInHref}
           termsHref={termsHref}
           privacyHref={privacyHref}
+          onNavigate={onNavigate}
           onSignUp={async (account) => {
             const problem = await onSignUp(account)
             if (problem) return problem
