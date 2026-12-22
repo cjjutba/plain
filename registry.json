@@ -1395,6 +1395,19 @@
       ]
     },
     {
+      "name": "event-time",
+      "type": "registry:lib",
+      "title": "Event time",
+      "description": "Days, times and time zones for the event calendar: reading a time, moving an event, and placing events side by side.",
+      "files": [
+        {
+          "path": "lib/event-time.ts",
+          "type": "registry:lib",
+          "target": "@lib/event-time.ts"
+        }
+      ]
+    },
+    {
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
@@ -1466,6 +1479,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/select",
         "@plain/sheet",
@@ -1951,6 +1966,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
         "@plain/badge",
         "@plain/button",
         "@plain/data-table",
@@ -2006,6 +2024,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/field",
@@ -2029,6 +2049,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/avatar",
         "@plain/badge",
         "@plain/button",
@@ -2058,6 +2081,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/event-time",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/empty-state",
@@ -2066,7 +2092,8 @@
         "@plain/toggle-group",
         "@plain/icon-chevron-left",
         "@plain/icon-chevron-right",
-        "@plain/icon-filter"
+        "@plain/icon-filter",
+        "@plain/icon-plus"
       ],
       "files": [
         {
@@ -2227,6 +2254,9 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/detail-panel",
@@ -2236,6 +2266,7 @@
         "@plain/field",
         "@plain/input",
         "@plain/select",
+        "@plain/spinner",
         "@plain/textarea",
         "@plain/icon-plus"
       ],
@@ -2478,6 +2509,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/detail-panel",
@@ -2513,6 +2547,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/avatar",
         "@plain/badge",
@@ -2528,6 +2564,7 @@
         "@plain/progress",
         "@plain/search-field",
         "@plain/select",
+        "@plain/spinner",
         "@plain/textarea",
         "@plain/toast",
         "@plain/toggle-group",
@@ -2636,6 +2673,9 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/board",
         "@plain/comments",
@@ -2662,15 +2702,20 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/event-time",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/detail-panel",
         "@plain/event-calendar",
+        "@plain/alert-dialog",
         "@plain/button",
         "@plain/date-picker",
         "@plain/dialog",
         "@plain/field",
         "@plain/input",
         "@plain/select",
+        "@plain/spinner",
         "@plain/switch",
         "@plain/textarea",
         "@plain/toast",

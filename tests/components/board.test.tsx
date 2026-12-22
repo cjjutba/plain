@@ -1,0 +1,113 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, test, vi } from "vitest";
+
+import { Board, type BoardCard } from "@/components/blocks/board";
+import { Toaster } from "@/components/ui/toast";
+
+const COLUMNS = [
+  { id: "a", title: "Now" },
+  { id: "b", title: "Next" },
+  { id: "c", title: "Later" },
+];
+const CARDS: BoardCard[] = [
+  { id: "1", column: "a", title: "One" },
+  { id: "2", column: "b", title: "Two" },
+];
+const column = (name: string) => within(screen.getByRole("region", { name }));
+const press = (card: string, key: string) => fireEvent.keyDown(screen.getByRole("button", { name: card }), { key, altKey: true });
+
+const { crypto } = globalThis;
+afterEach(() => void vi.stubGlobal("crypto", crypto));
+
+test("a board with no data shows no cards and no columns", () => {
+  render(<Board />);
+  expect(document.body.textContent).toContain("No columns yet");
+  render(<Board columns={COLUMNS} />);
+  expect(screen.getAllByText("Nothing here")).toHaveLength(3);
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("the plus and the move menu show only when the app can save", () => {
+  const { rerender } = render(<Board columns={COLUMNS} defaultCards={CARDS} onMove={() => {}} />);
+  expect(screen.queryByRole("button", { name: "Add to Now" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Move One" })).toBeTruthy();
+  rerender(<Board columns={COLUMNS} defaultCards={CARDS} onAdd={() => {}} />);
+  expect(screen.getByRole("button", { name: "Add to Now" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Move One" })).toBeNull();
+});
+
+test("a move that fails goes back and says so", async () => {
+  render(
+    <>
+      <Board columns={COLUMNS} defaultCards={CARDS} onMove={async () => ({ error: "Next is closed." })} />
+      <Toaster />
+    </>,
+  );
+  press("One", "ArrowRight");
+  expect(column("Next").getByText("One")).toBeTruthy();
+  await screen.findByText("Next is closed.");
+  expect(column("Now").getByText("One")).toBeTruthy();
+});
+
+test("an older move that fails leaves the newer one alone", async () => {
+  let fail!: (why: Error) => void;
+  const onMove = vi.fn().mockReturnValueOnce(new Promise((_, no) => (fail = no))).mockResolvedValue(undefined);
+  render(<Board columns={COLUMNS} defaultCards={CARDS} onMove={onMove} />);
+  press("One", "ArrowRight");
+  press("One", "ArrowRight");
+  await act(async () => fail(new Error("500")));
+  await waitFor(() => expect(onMove).toHaveBeenCalledTimes(2));
+  expect(column("Later").getByText("One")).toBeTruthy();
+  expect(screen.queryByText(/not moved/)).toBeNull();
+});
+
+test("a new card gets the server's id, also on plain http", async () => {
+  vi.stubGlobal("crypto", {});
+  const user = userEvent.setup();
+  const onMove = vi.fn();
+  render(<Board columns={COLUMNS} defaultCards={CARDS} onMove={onMove} onAdd={async () => ({ id: "srv-3" })} />);
+  await user.click(screen.getByRole("button", { name: "Add to Now" }));
+  await user.keyboard("Three{Enter}");
+  await waitFor(() => expect(screen.getByText("Three").closest("[data-card]")?.getAttribute("data-card")).toBe("srv-3"));
+  press("Three", "ArrowRight");
+  await waitFor(() => expect(onMove).toHaveBeenCalledWith("srv-3", "b", "2"));
+});
+
+test("a card that was not saved leaves the board and its title comes back", async () => {
+  const user = userEvent.setup();
+  render(
+    <Board
+      columns={COLUMNS}
+      onAdd={async () => {
+        throw new Error("500");
+      }}
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "Add to Now" }));
+  await user.keyboard("Three{Enter}");
+  await waitFor(() => expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("Three"));
+  expect(document.querySelector("[data-card]")).toBeNull();
+});
+
+test("with only onChange it hands over the whole list, and new data shows", async () => {
+  const onChange = vi.fn();
+  const { rerender } = render(<Board columns={COLUMNS} defaultCards={CARDS} onChange={onChange} />);
+  press("One", "ArrowRight");
+  await waitFor(() => expect(onChange).toHaveBeenCalledWith([{ ...CARDS[0], column: "b" }, CARDS[1]]));
+  rerender(<Board columns={COLUMNS} defaultCards={[...CARDS, { id: "9", column: "c", title: "Fresh" }]} onChange={onChange} />);
+  expect(column("Later").getByText("Fresh")).toBeTruthy();
+});
+
+test("Escape drops a dragged card where it was", async () => {
+  document.elementFromPoint ??= () => null;
+  const onMove = vi.fn();
+  render(<Board columns={COLUMNS} defaultCards={CARDS} onMove={onMove} />);
+  const card = screen.getByText("One");
+  fireEvent.pointerDown(card, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(window, { pointerId: 1, clientX: 30, clientY: 0 });
+  await waitFor(() => expect(document.querySelector("[data-dragging]")).toBeTruthy());
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(document.querySelector("[data-dragging]")).toBeNull();
+  expect(onMove).not.toHaveBeenCalled();
+});

@@ -168,7 +168,11 @@ export function Issues({ issues }: { issues: Detail[] }) {
         onClose={() => setOpenId(null)}
         onPrevious={at > 0 ? () => setOpenId(issues[at - 1].id) : undefined}
         onNext={at < issues.length - 1 ? () => setOpenId(issues[at + 1].id) : undefined}
-        onChange={(itemId, fieldId, value) => console.log(itemId, fieldId, value)}
+        onChange={async (itemId, fieldId, value) => {
+          const response = await fetch(\`/api/issues/\${itemId}\`, { method: "PATCH", body: JSON.stringify({ [fieldId]: value }) })
+          if (!response.ok) throw new Error("Not saved")
+          /* Update your own list here, so the item has the new value. */
+        }}
       />
     </div>
   )
@@ -176,15 +180,16 @@ export function Issues({ issues }: { issues: Detail[] }) {
     notes: [
       "Put it last in a flex row, after the list. Below 1024px it turns into a sheet on its own.",
       "On a wide screen the list stays live, so people can click from row to row with the panel open.",
-      "A field with options is a select. Without options it is plain text.",
-      "You own the items. Save the change in onChange and pass the new item back. If onChange throws, the field goes back and a toast says so, which needs a Toaster at the root.",
-      "Escape closes it while the focus is inside. Files or history go in children, and so does the Comments block.",
+      "A field with options is a select. Without options, or without onChange, it is plain text.",
+      "You own the items. Save the change in onChange and pass the new item back. If onChange throws or answers { error }, the field goes back and a toast says so, which needs a Toaster at the root.",
+      "A value picked while another is being saved is sent after it.",
+      "Escape closes it while the focus is inside, unless it is in a box with text. Files or history go in children, and so does the Comments block.",
       "DetailFields, from the same file, is the fields without the panel. Use it on the page of one item.",
     ],
     props: [
       ["item", "Detail | null", "", "The open item: id, title, text, fields and an optional href, which adds a button to its own page. Null closes the panel."],
       ["onClose", "() => void", "", "Called by the close button and Escape."],
-      ["onChange", "(itemId: string, fieldId: string, value: string) => Promise<void> | void", "", "Called when a select changes. Throw if it was not saved."],
+      ["onChange", "(itemId: string, fieldId: string, value: string) => Promise<{ error: string } | void> | void", "", "Save what was picked. Throw or answer { error } if it was not saved. Without it no field is a select."],
       ["onPrevious", "() => void", "", "Open the item before. Leave it out on the first one."],
       ["onNext", "() => void", "", "Open the item after. Leave it out on the last one."],
       ["onNavigate", "(href: string) => void", "", "Called when the item's page is opened, in place of the browser's own navigation."],
@@ -992,22 +997,39 @@ export function GettingStarted({ steps }: { steps?: SetupStep[] }) {
 
 import { FilterTable, type Issue } from "@/components/blocks/filter-table"
 
+async function save(url: string, method: string, body: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+}
+
 export function Issues({ issues }: { issues: Issue[] }) {
-  return <FilterTable defaultIssues={issues} onChange={(next) => console.log("save", next)} />
+  return (
+    <FilterTable
+      defaultIssues={issues}
+      onUpdate={(id, values) => save(\`/api/issues/\${id}\`, "PATCH", values)}
+      onDelete={(ids) => save("/api/issues", "DELETE", { ids })}
+      onRestore={(deleted) => save("/api/issues/restore", "POST", { ids: deleted.map((issue) => issue.id) })}
+    />
+  )
 }`,
     notes: [
       "To list something other than issues, change the Issue type, STATUS and COLUMNS at the top of the file.",
       "Each status shows how many rows match the other filters.",
       "Ticked rows stay ticked when the filters change. The bar says how many are out of view, because the actions still reach them.",
-      "Mark as done and Delete happen at once and offer Undo in a toast, so the app needs a Toaster at the root.",
+      "Mark as done and Delete show at once and offer Undo in a toast, so the app needs a Toaster at the root. What was not saved goes back, and only that.",
+      "Without onRestore a delete can't be undone, so Delete asks first. Without onUpdate and onDelete there is nothing to tick.",
+      "To save the whole list yourself, pass only onChange. It turns every action on.",
       "It keeps every row in memory, like Data table. Past a few thousand rows, filter and page on the server.",
     ],
     props: [
-      ["defaultIssues", "Issue[]", "sample data", "id, title, status, assignee and updated, an ISO date, and optionally text."],
-      ["issues", "Issue[]", "", "The list, when your state holds it. Set it again from onChange."],
+      ["defaultIssues", "Issue[]", "[]", "New data in it shows. id, title, status, assignee and updated, an ISO date, and optionally text."],
+      ["issues", "Issue[]", "", "The list, when your state holds it. Update it in the callbacks."],
+      ["onUpdate", "(id: string, values: Partial<Issue>) => Promise<{ error: string } | void> | void", "", "Save new values. Called once for each ticked issue, and again by Undo. Throw or answer { error } if it was not saved."],
+      ["onDelete", "(ids: string[]) => Promise<{ error: string } | void> | void", "", "Delete these. If it fails they come back."],
+      ["onRestore", "(issues: Issue[]) => Promise<Issue[] | void> | void", "", "Bring back what was just deleted, for Undo. Answer the saved issues if they get new ids."],
       ["onOpen", "(id: string, order: string[]) => void", "", "Makes each title a button. order is every matching id as sorted, for a next and a previous."],
       ["openId", "string", "", "The issue that is open. Its row stays highlighted."],
-      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list after an action on the ticked rows, or an undo."],
+      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list once an action or an undo is saved."],
       ["pageSize", "number", "8", "Rows per page."],
     ],
     height: 680,
@@ -1056,23 +1078,26 @@ export function IssueComments({ issue, items, me }: { issue: string; items: Comm
       onSend={async (text) => {
         const response = await fetch(\`/api/issues/\${issue}/comments\`, { method: "POST", body: JSON.stringify({ text }) })
         if (!response.ok) throw new Error("Not sent")
+        /* The saved comment, so the list has your id. */
+        return response.json()
       }}
     />
   )
 }`,
     notes: [
       "An entry with text is a comment. An entry with did is one line of history, such as \"moved it to In progress\".",
-      "If onSend throws, the text stays in the box and a message says so.",
+      "If onSend throws, the text stays in the box and a message says so. If it answers { error }, the message is yours.",
+      "Leave onSend out for people who may only read. The box is then not drawn.",
       "Enter starts a new line. Command Enter or Control Enter sends.",
       "Use items to keep the list yourself, for example when others can write at the same time. Then add the new one in onSend.",
       "Give it the id of the thing it is about as key, so a half written comment does not follow people to the next one.",
       "Text is shown as it was written, not as markdown or HTML.",
     ],
     props: [
-      ["defaultItems", "CommentEntry[]", "sample data", "Oldest first: id, who, time, and text or did. avatar is optional."],
+      ["defaultItems", "CommentEntry[]", "[]", "New data in it shows. Oldest first: id, who, time, and text or did. avatar is optional."],
       ["items", "CommentEntry[]", "", "The list, when you keep it yourself."],
-      ["onSend", "(text: string) => Promise<void> | void", "", "Save the comment. Throw if it was not saved."],
-      ["me", "string", "\"Jo Rivera\"", "The name of the person who is signed in."],
+      ["onSend", "(text: string) => Promise<Partial<CommentEntry> | { error: string } | void> | void", "", "Save the comment, and answer the saved one or a part of it. Without it there is no box."],
+      ["me", "string", "\"You\"", "The name of the person who is signed in."],
       ["title", "string", "\"Comments\"", "The heading. The number of comments is beside it."],
       ["placeholder", "string", "\"Write a comment\"", "In the box, and its label for screen readers."],
       ["button", "string", "\"Comment\"", "What the button says."],
@@ -1098,6 +1123,12 @@ export function SprintBoard({ columns, cards }: { columns: BoardColumn[]; cards:
         const response = await fetch(\`/api/cards/\${id}\`, { method: "PATCH", body: JSON.stringify({ column, before }) })
         if (!response.ok) throw new Error("Not saved")
       }}
+      onAdd={async (column, title) => {
+        const response = await fetch("/api/cards", { method: "POST", body: JSON.stringify({ column, title }) })
+        if (!response.ok) throw new Error("Not saved")
+        /* The saved card, with the id your server gave it. */
+        return response.json()
+      }}
       onOpen={(id) => console.log("open", id)}
       className="h-dvh p-4"
     />
@@ -1105,20 +1136,23 @@ export function SprintBoard({ columns, cards }: { columns: BoardColumn[]; cards:
 }`,
     notes: [
       "The cards are one list, and its order is the order on the board. onMove tells you the column and the card below, so you can save one position and not the whole list.",
-      "If onMove throws, the card goes back and a message says so.",
+      "If onMove throws or answers { error }, that card goes back and a message says so. Other moves stay, and an old failure never undoes a newer move.",
+      "A new card shows right away. The card onAdd answers takes its place, so later moves use your id. Without onAdd there is no plus.",
+      "Without onMove the cards stay where they are. To save the whole list yourself, pass only onChange. It turns moving and adding on.",
       "On a touch screen, hold a card for a moment to pick it up. A swipe still scrolls. Escape drops it where it was.",
       "From the keyboard, Alt and an arrow key moves the card that has the focus. The menu on each card has the same moves, and a screen reader hears where it went.",
       "A limit only changes the colour of the count. The board still takes the card.",
       "To keep the cards yourself, pass cards and update them in onMove. moveCard, from the same file, does the reordering. If the save fails, put your list back before you throw.",
-      "Give it a height and the columns scroll on their own. Without one, it grows with the cards.",
+      "Give it a height and the columns scroll on their own. Without one, it grows with the cards, and the page scrolls while you drag.",
       "Every card is in the page. For hundreds of cards in a column, load the older ones on demand.",
     ],
     props: [
-      ["columns", "BoardColumn[]", "sample data", "id, title and optionally limit, left to right."],
-      ["defaultCards", "BoardCard[]", "sample data", "id, column and title, and optionally code, who, due and tag."],
+      ["columns", "BoardColumn[]", "[]", "id, title and optionally limit, left to right."],
+      ["defaultCards", "BoardCard[]", "[]", "New data in it shows. id, column and title, and optionally code, who, due and tag."],
       ["cards", "BoardCard[]", "", "The cards, when you keep them yourself."],
-      ["onMove", "(id: string, column: string, before: string | null) => Promise<void> | void", "", "Save a move. before is the card it now sits above, or null at the end. Throw if it was not saved."],
-      ["onAdd", "(column: string, title: string) => void", "", "Called with the title of a new card. With cards, leave it out to hide the button."],
+      ["onMove", "(id: string, column: string, before: string | null) => Promise<{ error: string } | void> | void", "", "Save a move. before is the card it now sits above, or null at the end. Throw or answer { error } if it was not saved."],
+      ["onAdd", "(column: string, title: string) => Promise<Partial<BoardCard> | { error: string } | void> | void", "", "Save a new card, and answer the saved one or its id. With cards, add it to your list too."],
+      ["onChange", "(cards: BoardCard[]) => void", "", "Called with every card once a move or a new card is saved."],
       ["onOpen", "(id: string) => void", "", "Called when a card is clicked."],
       ["openId", "string | null", "", "The card that is open somewhere else, to mark it."],
     ],
@@ -1151,26 +1185,35 @@ export function TeamCalendar({ events, today }: { events: CalendarEvent[]; today
 }`,
     notes: [
       "To pick a date in a form, use the Calendar or Date picker component. This block shows what happens on the days.",
-      "Times have no time zone: 2026-12-22T09:30 is half past nine on the wall. Turn your stored times into the reader's zone before you pass them.",
+      "A time with a Z or an offset, such as 2026-12-22T09:30:00Z, is a moment. It shows in timeZone, or where the reader is, and onMove gives the new times back in UTC.",
+      "A time without one, 2026-12-22T09:30, is half past nine on the wall everywhere, and comes back the same way. onPick gives times like this too.",
+      "Pass timeZone if you know it. The server does not know where the reader is, so without it the times with a Z change once the page loads.",
+      "An event with a time it can't read is left out, and the console says which one while you develop.",
       "A day on its own, 2026-12-24, is an all day event. Its end is the last day, not the day after.",
       "Drag an event to another day, or in the week to another time, in steps of 15 minutes. Pull its lower edge to change when it ends. On a touch screen, hold it first.",
       "Dragging needs a pointer. Put the times in the form you open from onOpen, so people can change them from a keyboard too.",
+      "With onPick there is a button that adds an event on the chosen day, for the keyboard and for phones. Set addButton to false when your page has one.",
+      "Save the new event in the form you open from onPick, and pass it in with the others. New data in defaultEvents shows.",
+      "If onMove throws or answers { error }, the event goes back and a toast says so, which needs a Toaster at the root. Without onMove and onChange nothing can be dragged.",
       "The arrow keys move between days, Page Up and Page Down between months.",
       "Under 576px of its own width, the month shows dots with the chosen day under it, and the week shows one day at a time.",
       "Repeating events are left to you. Pass one event for each time it happens.",
       "The red line and the mark on today appear after the page loads, because the server does not know the reader's clock.",
     ],
     props: [
-      ["defaultEvents", "CalendarEvent[]", "sample data", "id, title, start and end, and optionally kind and where."],
+      ["defaultEvents", "CalendarEvent[]", "[]", "New data in it shows. id, title, start and end, and optionally kind and where."],
       ["events", "CalendarEvent[]", "", "The events, when you keep them yourself. Update them in onMove."],
-      ["kinds", "EventKind[]", "sample data", "id, label and tone: ink, warn, ok or outline. They colour the events and fill the filter."],
-      ["defaultDate", "string", '"2026-12-22"', "The day to start on, an ISO date. Pass today."],
+      ["kinds", "EventKind[]", "KINDS", "Meetings, due dates, releases and time off, until you pass your own: id, label and tone: ink, warn, ok or outline. They colour the events and fill the filter."],
+      ["timeZone", "string", "", "Where the clock is, such as Asia/Manila. Without it, where the reader is."],
+      ["defaultDate", "string", "", "The day to start on, an ISO date. Without it, today, once the page has loaded."],
       ["defaultView", '"month" | "week" | "list"', '"month"', "The view to start with."],
       ["weekStart", "0 | 1", "1", "0 for Sunday, 1 for Monday."],
       ["onOpen", "(id: string) => void", "", "Called when an event is clicked."],
       ["openId", "string | null", "", "The event that is open somewhere else, to mark it."],
       ["onPick", "(span: { start: string; end: string }) => void", "", "An empty day or hour was clicked. Open your form with these times."],
-      ["onMove", "(id: string, span: { start: string; end: string }) => Promise<void> | void", "", "Save new times. Throw if they were not saved, and the event goes back."],
+      ["addButton", "boolean", "true", "With onPick, a button that adds an event on the chosen day."],
+      ["onMove", "(id: string, span: { start: string; end: string }) => Promise<{ error: string } | void> | void", "", "Save new times. Throw or answer { error } if they were not saved, and the event goes back."],
+      ["onChange", "(events: CalendarEvent[]) => void", "", "Called with every event once a move is saved. On its own it is enough to move them."],
       ["onViewChange", "(view: CalendarView) => void", "", "Called when someone switches the view."],
       ["onDateChange", "(date: string) => void", "", "Called when the chosen day changes."],
     ],

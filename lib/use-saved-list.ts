@@ -18,6 +18,8 @@ export type Answer = Promise<ActionError | void> | ActionError | void
 
 /** What a callback that creates may answer too: the saved item, or the part of it your server decides, such as its id. */
 export type Created<T extends Item> = Promise<Saved<T> | ActionError | void> | Saved<T> | ActionError | void
+/** What a callback that brings back deleted items may answer: the saved items, if they got new ids. */
+export type Restored<T extends Item> = Promise<T[] | ActionError | void> | T[] | ActionError | void
 type Saved<T extends Item> = Partial<T> & Item
 
 /** Turns the id an item was made with into the one the server gave it. Any other id stays as it is. */
@@ -27,6 +29,8 @@ type Apply<T> = (list: T[], idNow: IdNow) => T[]
 type Change<T> = {
   /** The items it is about. Saves about the same item go out one after the other, in the order they were made. */
   ids: string[]
+  /** Items it only needs the id of. It waits until these are saved too. */
+  after?: string[]
   /** Gives the list with the change in it. It runs again on every new list, so doing it twice has to give the same. */
   apply: Apply<T>
   /** Sends it. Leave it out for a change that is already saved. */
@@ -36,6 +40,9 @@ type Change<T> = {
   /** `ids` are new here. What `save` answers is the saved item, or a list of them in the same order. */
   creates?: boolean
 }
+
+/** Why a change was taken back. `replaced`: a newer change to the same item is on its way, so this one hardly matters. */
+export type Failed = ActionError & { replaced?: boolean }
 
 type Step<T> = { key: number; apply: Apply<T>; done: boolean }
 type State<T> = { source: T[]; base: T[]; steps: Step<T>[]; renamed: Record<string, string> }
@@ -104,17 +111,17 @@ export function useSavedList<T extends Item>({
   }
 
   /** Shows the change, saves it, and takes it back if that fails. Answers why, for the message. */
-  async function change({ ids, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<ActionError | undefined> {
+  async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<Failed | undefined> {
     const key = (count.current += 1)
     write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false }] })
-    const before = ids.flatMap((id) => waiting.current.get(id) ?? [])
+    const before = [...ids, ...after].flatMap((id) => waiting.current.get(id) ?? [])
     if (!save && !before.length) {
       settle(key, true)
       return
     }
 
     const now: IdNow = (id) => idIn(live.current.renamed)(id)
-    async function run(): Promise<ActionError | undefined> {
+    async function run(): Promise<Failed | undefined> {
       if (before.length) await Promise.all(before)
       /* It was never made, and whoever tried has said so. */
       if (ids.some((id) => lost.current.has(id))) {
@@ -139,7 +146,8 @@ export function useSavedList<T extends Item>({
     }
     const running = run()
     for (const id of ids) waiting.current.set(id, running)
-    const failed = await running
+    let failed = await running
+    if (failed && ids.every((id) => waiting.current.get(id) !== running)) failed = { ...failed, replaced: true }
     for (const id of ids) if (waiting.current.get(id) === running) waiting.current.delete(id)
     return failed
   }
@@ -151,6 +159,8 @@ export function useSavedList<T extends Item>({
     idNow,
     /** A React key that stays the same when the server gives the item its id. */
     keyOf: (id: string) => Object.keys(state.renamed).find((from) => state.renamed[from] === id) ?? id,
+    /** The same, for code that runs later: after a save, or at the end of a drag. */
+    currentId: (id: string) => idIn(live.current.renamed)(id),
     /** The list as it is now, for code that runs later. */
     current: () => live.current.steps.reduce((list, step) => step.apply(list, idIn(live.current.renamed)), live.current.base),
   }

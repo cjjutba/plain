@@ -3,23 +3,25 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-import { ISSUE, IssueDetailScreen } from "@/components/screens/issue-detail-screen";
-import { COMMENTS, ISSUES } from "@/components/screens/issues-screen";
+import type { Issue } from "@/components/blocks/filter-table";
+import { IssueDetailScreen } from "@/components/screens/issue-detail-screen";
 import { StatusScreen } from "@/components/screens/status-screen";
 import { toast } from "@/components/ui/toast";
 
+import { SHELL } from "../samples/shell";
+import { COMMENTS, HISTORY, ISSUE, ME, TASKS } from "../samples/work";
 import { Fresh, later, search, useGo } from "./shared";
-import { store } from "./store";
+import { saveComment, store } from "./store";
 
 function IssueDetailDemo() {
   const id = useSearchParams().get("id") ?? "PLN-142";
   const go = useGo();
   /* Read once, so a save here does not hand the screen a new issue. */
   const [issue] = useState(() => store.issues.find((i) => i.id === id));
-  const [history] = useState(() => (id === "PLN-142" && store.comments === COMMENTS ? undefined : store.comments.filter((c) => c.issue === id)));
+  const [history] = useState(() => (id === "PLN-142" && store.comments === COMMENTS ? HISTORY : store.comments.filter((c) => c.issue === id)));
   if (!issue) return <StatusScreen title="This issue does not exist" homeHref="/issues" homeLabel="Go to the issues" onNavigate={go} />;
 
-  const save = (part: Partial<(typeof ISSUES)[number]>) => {
+  const save = (part: Partial<Issue>) => {
     store.issues = store.issues.map((i) => (i.id === id ? { ...i, ...part } : i));
   };
   return (
@@ -33,8 +35,9 @@ function IssueDetailDemo() {
           .filter((f) => id === "PLN-142" || !["due", "created"].includes(f.id))
           .map((f) => (f.id === "status" ? { ...f, value: issue.status } : f.id === "assignee" ? { ...f, value: issue.assignee } : f)),
       }}
-      defaultTasks={id === "PLN-142" ? undefined : []}
+      defaultTasks={id === "PLN-142" ? TASKS : []}
       defaultHistory={history}
+      me={ME}
       onField={async (field, value) => {
         await later(400);
         if (field === "status" || field === "assignee") save({ [field]: value });
@@ -43,10 +46,12 @@ function IssueDetailDemo() {
         await later(600);
         save(next);
       }}
-      onComment={async (text) => {
-        await later(400);
-        store.comments = [...store.comments, { id: `c${Date.now()}`, issue: id, who: "Jo Rivera", text, time: "Just now" }];
+      onTaskAdd={async (title) => {
+        await later(300);
+        return { id: `t${Date.now()}`, title };
       }}
+      onTaskChange={() => later(300)}
+      onComment={(text) => saveComment(id, text)}
       onDelete={async () => {
         await later(600);
         store.issues = store.issues.filter((i) => i.id !== id);
@@ -55,6 +60,7 @@ function IssueDetailDemo() {
       }}
       onNavigate={go}
       onSearch={search}
+      shell={SHELL}
     />
   );
 }

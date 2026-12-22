@@ -2,8 +2,10 @@
 
 import { IssuesScreen } from "@/components/screens/issues-screen";
 
+import { SHELL } from "../samples/shell";
+import { ME } from "../samples/work";
 import { Fresh, later, search, useGo, useWide } from "./shared";
-import { store } from "./store";
+import { createIssue, saveComment, store } from "./store";
 
 function IssuesDemo() {
   const wide = useWide();
@@ -13,16 +15,19 @@ function IssuesDemo() {
       key={String(wide)}
       defaultIssues={store.issues}
       defaultComments={store.comments}
+      me={ME}
       defaultOpenId={wide ? "PLN-142" : null}
+      onCreate={createIssue}
+      onUpdate={() => later(300)}
+      onDelete={() => later(300)}
+      onRestore={() => later(300)}
       onChange={(next) => {
         store.issues = next;
       }}
-      onComment={async (issue, text) => {
-        await later(400);
-        store.comments = [...store.comments, { id: `c${Date.now()}`, issue, who: "Jo Rivera", text, time: "Just now" }];
-      }}
+      onComment={saveComment}
       onNavigate={go}
       onSearch={search}
+      shell={SHELL}
     />
   );
 }

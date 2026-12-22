@@ -1,21 +1,33 @@
 "use client";
 
-import { CalendarScreen, type TeamEvent } from "@/components/screens/calendar-screen";
+import { CalendarScreen } from "@/components/screens/calendar-screen";
 
-import { Fresh, search, useGo } from "./shared";
+import { SHELL } from "../samples/shell";
+import { EVENTS, ME, TODAY } from "../samples/work";
+import { Fresh, later, search, useGo } from "./shared";
 
-let events: TeamEvent[] | undefined;
+let events = EVENTS;
 
 function CalendarDemo() {
   const go = useGo();
   return (
     <CalendarScreen
       defaultEvents={events}
+      defaultDate={TODAY}
+      me={ME}
+      onCreate={async () => {
+        await later(400);
+        return { id: `e${Date.now()}` };
+      }}
+      onUpdate={() => later(300)}
+      onDelete={() => later(300)}
+      onRestore={() => later(300)}
       onChange={(next) => {
         events = next;
       }}
       onNavigate={go}
       onSearch={search}
+      shell={SHELL}
     />
   );
 }

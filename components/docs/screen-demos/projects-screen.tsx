@@ -1,21 +1,30 @@
 "use client";
 
-import { type Project, ProjectsScreen } from "@/components/screens/projects-screen";
+import { ProjectsScreen } from "@/components/screens/projects-screen";
 
-import { Fresh, search, useGo } from "./shared";
+import { SHELL } from "../samples/shell";
+import { ME, PROJECTS } from "../samples/work";
+import { Fresh, later, search, useGo } from "./shared";
 
-let projects: Project[] | undefined;
+let projects = PROJECTS;
 
 function ProjectsDemo() {
   const go = useGo();
   return (
     <ProjectsScreen
       defaultProjects={projects}
+      me={ME}
+      onCreate={async () => {
+        await later(400);
+        return { id: `project-${Date.now()}` };
+      }}
+      onUpdate={() => later(300)}
       onChange={(next) => {
         projects = next;
       }}
       onNavigate={go}
       onSearch={search}
+      shell={SHELL}
     />
   );
 }
