@@ -9,6 +9,7 @@ export default function CreateWorkspacePreview() {
   return (
     <InMiddle className="max-w-[448px]">
       <CreateWorkspace
+        domain="acme.app/"
         onCheck={async (slug) => {
           await later(400);
           return slug !== "acme";

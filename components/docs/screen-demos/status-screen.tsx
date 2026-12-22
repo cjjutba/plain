@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { APP_NAME } from "@/components/docs/samples/account";
 import { type StatusKind, StatusScreen } from "@/components/screens/status-screen";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -23,6 +24,7 @@ export default function StatusDemo() {
       <StatusScreen
         key={kind}
         kind={kind}
+        appName={APP_NAME}
         reference="9f2c-41ab"
         email="jo@acme.dev"
         helpHref="#"
