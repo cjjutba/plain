@@ -1,7 +1,7 @@
 /*
  * Checks the hand-kept lists that have to agree with each other: registry.json,
  * the files it ships, public/r, the catalog, blocks, screens, icons, demos,
- * details, examples and the design tokens. AGENTS.md says what goes where.
+ * details, examples, the design tokens and the version. AGENTS.md says what goes where.
  *
  * pnpm check:consistency
  */
@@ -15,6 +15,7 @@ import { COLOUR_GROUPS, DENSITY, DURATIONS, EASINGS, SHADOWS } from "@/lib/desig
 import { exampleSource } from "@/lib/examples";
 import { ICONS } from "@/lib/icons";
 import { SCREENS } from "@/lib/screens";
+import { KIT_RELEASE, KIT_VERSION } from "@/lib/site";
 import { EXAMPLES } from "@/components/docs/examples";
 
 type RegistryItem = {
@@ -179,6 +180,19 @@ for (const token of [
 for (const { href } of [...DOC_PAGES, ...DESIGN_PAGES])
   if (!existsSync(join(root, "app/(docs)", href, "page.tsx"))) fail("pages", `${href} is listed but app/(docs)${href}/page.tsx does not exist`);
 
+/* Version: package.json, KIT_VERSION and the newest changelog entry name the same release. */
+const pkgVersion: string = JSON.parse(read("package.json")).version;
+if (pkgVersion !== KIT_VERSION) fail("version", `package.json has ${pkgVersion} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
+const latest = read("app/(docs)/docs/changelog/page.tsx").match(/title: "(\d+\.\d+(?:\.\d+)?),/)?.[1];
+if (!latest) fail("version", "app/(docs)/docs/changelog/page.tsx has no release entry");
+else if (latest !== KIT_RELEASE && latest !== KIT_VERSION)
+  fail("version", `the newest changelog entry is ${latest} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
+
+/* README: the component count it states by hand. */
+const readmeCount = read("README.md").match(/\*\*(\d+) components\.\*\*/)?.[1];
+if (readmeCount && Number(readmeCount) !== componentNames.length)
+  fail("readme", `README.md says ${readmeCount} components but lib/catalog.ts has ${componentNames.length}`);
+
 if (problems.length) {
   console.error(`Consistency check failed with ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n`);
   for (const problem of problems) console.error(`  - ${problem}`);
@@ -186,5 +200,5 @@ if (problems.length) {
 }
 
 console.log(
-  `Consistency check passed: ${registry.items.length} registry items, ${componentNames.length} components, ${blockNames.length} blocks, ${screenNames.length} screens, ${iconNames.length} icons.`,
+  `Consistency check passed: version ${KIT_VERSION}, ${registry.items.length} registry items, ${componentNames.length} components, ${blockNames.length} blocks, ${screenNames.length} screens, ${iconNames.length} icons.`,
 );

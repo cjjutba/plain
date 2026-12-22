@@ -15,6 +15,7 @@ function CheckEmailScreen({
   email,
   what,
   expires,
+  wait,
   onResend,
   onChangeEmail,
   homeHref = "/",
@@ -41,7 +42,7 @@ function CheckEmailScreen({
       privacyHref={privacyHref}
       className="bg-page"
     >
-      <CheckEmail bare email={email} what={what} expires={expires} onResend={onResend} onChangeEmail={onChangeEmail} />
+      <CheckEmail bare email={email} what={what} expires={expires} wait={wait} onResend={onResend} onChangeEmail={onChangeEmail} />
     </AuthLayout>
   )
 }

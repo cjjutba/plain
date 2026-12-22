@@ -15,8 +15,11 @@ import { Tiles } from "@/components/site/tiles";
 import { TokenPlayground } from "@/components/site/tokens-live";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { COUNT, NEW_COUNT, navIndex } from "@/lib/catalog";
+import { BLOCK_COUNT } from "@/lib/blocks";
+import { COUNT, navIndex } from "@/lib/catalog";
 import { TOOL_COUNT } from "@/lib/mcp-tools";
+import { SCREEN_COUNT } from "@/lib/screens";
+import { KIT_RELEASE } from "@/lib/site";
 
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
@@ -31,8 +34,8 @@ function Hero() {
           href="/docs/changelog"
           className={`${enter} inline-flex h-8 items-center gap-2 rounded-pill border border-line bg-surface pr-3 pl-1 text-[13px] text-ink-2 shadow-card transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand`}
         >
-          <span className="inline-flex h-6 items-center rounded-pill bg-fill px-2.5 font-medium text-ink">v0.3</span>
-          {COUNT} components, {NEW_COUNT} of them new
+          <span className="inline-flex h-6 items-center rounded-pill bg-fill px-2.5 font-medium text-ink">v{KIT_RELEASE}</span>
+          {COUNT} components · {BLOCK_COUNT} blocks · {SCREEN_COUNT} screens
           <ArrowRightIcon className="size-3.5" />
         </Link>
         <h1
