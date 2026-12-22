@@ -253,6 +253,10 @@
         {
           "path": "components/ui/dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -479,6 +483,10 @@
       "files": [
         {
           "path": "components/ui/sheet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -758,6 +766,10 @@
         {
           "path": "components/ui/combobox.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -777,6 +789,10 @@
       "files": [
         {
           "path": "components/ui/autocomplete.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -831,6 +847,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/button",
         "@plain/calendar",
         "@plain/input",
         "@plain/popover",
@@ -936,6 +953,10 @@
         {
           "path": "components/ui/alert-dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -973,6 +994,10 @@
       "files": [
         {
           "path": "components/ui/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
