@@ -284,7 +284,9 @@ async function main() {
 
     step("Import the tokens");
     const css = template === "vite" ? join(app, "src", "index.css") : join(app, "app", "globals.css");
-    writeFileSync(css, lf(readFileSync(css, "utf8")).trimEnd() + '\n@import "../styles/plain.css";\n');
+    const lines = lf(readFileSync(css, "utf8")).split("\n");
+    lines.splice(lines.findLastIndex((line) => line.startsWith("@import ")) + 1, 0, '@import "../styles/plain.css";');
+    writeFileSync(css, lines.join("\n"));
     writeSmokePage(items, base);
 
     if (problems.length) throw new Error("install checks failed");
@@ -313,8 +315,9 @@ async function main() {
 async function checkFiles(items: RegistryItem[], base: string, registry: string) {
   step("Check files");
   const moves = importMoves(items);
+  const rsc = readJson(join(app, "components.json")).rsc !== false;
   const moved = (source: string) =>
-    source.replace(/(["'])(@\/[^"']+)\1/g, (whole, quote: string, path: string) =>
+    (rsc ? source : source.replace(/^["']use client["'];?\n+/, "")).replace(/(["'])(@\/[^"']+)\1/g, (whole, quote: string, path: string) =>
       moves.has(path) ? quote + moves.get(path) + quote : whole,
     );
   let count = 0;
