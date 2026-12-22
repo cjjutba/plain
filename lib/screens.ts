@@ -36,7 +36,8 @@ export type Screen = {
 
 const NAVIGATE: Prop = ["onNavigate", "(href: string) => void", "", "Called on a link click, in place of the browser's own navigation."];
 const SEARCH: Prop = ["onSearch", "() => void", "", "Shows the Search item in the sidebar and runs when it is pressed."];
-const ONE_SHELL = "The sidebar comes from App shell. Change its items once, at the top of components/blocks/app-shell.tsx, and every screen follows.";
+const SHELL: Prop = ["shell", "ShellOptions", "", "The user, the workspaces, the nav, the counts and the rest of App shell, for a screen on its own. Not needed inside an AppFrame."];
+const ONE_SHELL = "The sidebar comes from App shell. Put its AppFrame in your layout, with the user, the workspaces and your nav, and the screen draws only its page inside it. The App shell page shows how. On its own, the screen draws the sidebar too, and takes the same options as shell.";
 
 export const SCREENS: Screen[] = [
   {
@@ -382,17 +383,31 @@ import { useRouter } from "next/navigation"
 
 import { OverviewScreen, type Task } from "@/components/screens/overview-screen"
 import type { Activity } from "@/components/blocks/activity-feed"
-import type { Day } from "@/components/blocks/analytics"
+import type { Day, Metric } from "@/components/blocks/analytics"
+import type { Notice } from "@/components/blocks/notification-panel"
 
-export function OverviewPage({ tasks, days, activity }: { tasks: Task[]; days: Day[]; activity: Activity[] }) {
+const metrics: Metric[] = [
+  { id: "visitors", label: "Visitors" },
+  { id: "revenue", label: "Revenue", format: "money" },
+]
+
+type OverviewData = { tasks: Task[]; days: Day[]; activity: Activity[]; notices: Notice[] }
+
+export function OverviewPage({ tasks, days, activity, notices }: OverviewData) {
   const router = useRouter()
 
   return (
     <OverviewScreen
       tasks={tasks}
-      analytics={{ days }}
+      analytics={{ metrics, days }}
       activity={{ items: activity }}
-      checklist={null}
+      notifications={{
+        items: notices,
+        onRead: async (ids) => {
+          const response = await fetch("/api/notifications/read", { method: "POST", body: JSON.stringify({ ids }) })
+          if (!response.ok) throw new Error("Not saved")
+        },
+      }}
       onNavigate={(href) => router.push(href)}
     />
   )
@@ -400,19 +415,20 @@ export function OverviewPage({ tasks, days, activity }: { tasks: Task[]; days: D
     notes: [
       ONE_SHELL,
       "analytics, activity, notifications and checklist each take the props of that block, so their pages list what you can pass.",
-      "Pass checklist={null} once a workspace is set up. Save its onDismiss too, or the card comes back.",
+      "The bell and the setup checklist are there once you pass theirs. Leave the checklist out once a workspace is set up, and save its onDismiss, or the card comes back.",
       "The breakdowns under the chart are off here. Pass analytics={{ breakdowns }} to show them.",
       "Below 1280px the cards move under the chart, above the activity.",
       "The app needs a TooltipProvider at the root.",
     ],
     props: [
-      ["tasks", "Task[]", "sample data", "What is assigned to the reader: id, title, href and an optional due, already worded."],
-      ["analytics", "ComponentProps<typeof Analytics>", "", "Props for the Analytics block."],
+      ["tasks", "Task[]", "[]", "What is assigned to the reader: id, title, href and an optional due, already worded."],
+      ["analytics", "ComponentProps<typeof Analytics>", "", "Props for the Analytics block. Without metrics and days it says there are no numbers yet."],
       ["activity", "ComponentProps<typeof ActivityFeed>", "", "Props for the Activity feed block."],
-      ["notifications", "ComponentProps<typeof NotificationPanel>", "", "Props for the bell in the bar."],
-      ["checklist", "ComponentProps<typeof SetupChecklist> | null", "", "Props for the Setup checklist block, or null to leave it out."],
+      ["notifications", "ComponentProps<typeof NotificationPanel>", "", "Props for the bell in the bar. Without them there is no bell."],
+      ["checklist", "ComponentProps<typeof SetupChecklist> | null", "", "Props for the Setup checklist block. Without them it is not there."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 860,
   },
@@ -427,6 +443,12 @@ import { useRouter } from "next/navigation"
 
 import { InboxScreen, type InboxItem } from "@/components/screens/inbox-screen"
 
+async function post(path: string, body: object) {
+  const response = await fetch(path, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) throw new Error("Not saved")
+  return response.status === 204 ? undefined : response.json()
+}
+
 export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
   const router = useRouter()
 
@@ -434,31 +456,36 @@ export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
     <InboxScreen
       defaultItems={items}
       me={me}
-      onChange={(next) => console.log("save", next)}
-      onReply={async (item, text) => {
-        const response = await fetch(\`/api/inbox/\${item}/replies\`, { method: "POST", body: JSON.stringify({ text }) })
-        if (!response.ok) throw new Error("Not sent")
-      }}
+      onRead={(ids, read) => post("/api/inbox/read", { ids, read })}
+      onArchive={(ids, archived) => post("/api/inbox/archive", { ids, archived })}
+      onReply={(item, text) => post(\`/api/inbox/\${item}/replies\`, { text })}
       onNavigate={(href) => router.push(href)}
     />
   )
 }`,
     notes: [
       ONE_SHELL,
+      "A change shows at once and is saved behind it. If onRead or onArchive throws or answers { error }, only that change goes back, and a toast says so.",
+      "onReply may answer the saved entry, and the thread then uses its id. If it fails, the text stays in the box.",
+      "To follow new items, pass a new list: as items when your app keeps the list, or as defaultItems when the screen does. A new list never drops a change that is still being saved.",
       "Opening an item marks it as read. In Unread, the open one stays in the list until you leave it.",
       "Archive opens the next item and shows an Undo in a toast. The Archived view brings items back too.",
       "Below 1024px the item takes the place of the list, with a way back. The focus moves along with it.",
-      "The number in the sidebar follows the list on this screen. On your other pages, pass the same count to App shell as counts.",
+      "The number in the sidebar follows the list when the screen draws the sidebar. Inside an AppFrame, pass the count to the frame as counts.",
       "The app needs a Toaster and a TooltipProvider at the root.",
     ],
     props: [
-      ["defaultItems", "InboxItem[]", "sample data", "Newest first: id, who, did, what, href and time, and optionally text, thread, read and archived."],
+      ["defaultItems", "InboxItem[]", "[]", "Newest first: id, who, did, what, href and time, and optionally text, thread, read and archived. The screen keeps the list, until you pass one with other content."],
+      ["items", "InboxItem[]", "", "The same list, when your app keeps it. Pass a new one after each save."],
       ["defaultOpenId", "string | null", "null", "The item that is open at the start, for example from the URL."],
-      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
-      ["onChange", "(items: InboxItem[]) => void", "", "Called with the whole list after an item is read, marked as unread, archived or brought back."],
-      ["onReply", "(item: string, text: string) => Promise<void> | void", "", "Save a reply. If it throws, the text stays in the box."],
+      ["me", "string", '"You"', "The name of the person who is signed in, for the replies they write."],
+      ["onRead", "(ids: string[], read: boolean) => Promise<void | ActionError> | void | ActionError", "", "Save that these are read, or unread again."],
+      ["onArchive", "(ids: string[], archived: boolean) => Promise<void | ActionError> | void | ActionError", "", "Save that these are archived, or back in the inbox. Without it, and without onChange, there is no Archive button."],
+      ["onReply", "(item: string, text: string) => Promise<CommentEntry | void | ActionError> | CommentEntry | void | ActionError", "", "Save a reply. Without it there is no box."],
+      ["onChange", "(items: InboxItem[]) => void", "", "Called with the whole list after a change is saved."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 800,
   },
@@ -505,6 +532,7 @@ export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments
       ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 800,
   },
@@ -570,6 +598,7 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
       ["onDelete", "() => Promise<void> | void", "", "Delete it and leave the page. Without it the action is hidden."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 860,
   },
@@ -617,6 +646,7 @@ export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments:
       ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 800,
   },
@@ -663,6 +693,7 @@ export function ProjectsPage({ projects, view, me }: { projects: Project[]; view
       ["onViewChange", "(view: ProjectView) => void", "", "Called when someone switches between cards and the table."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 800,
   },
@@ -712,6 +743,7 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
       ["onViewChange", "(view: CalendarView) => void", "", "Called when someone switches the view."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 840,
   },
@@ -733,13 +765,25 @@ export function AskPage({ recent }: { recent: RecentChat[] }) {
 
   return (
     <AskScreen
+      description="It reads your issues and files, and asks before it changes anything."
+      prompts={["Summarise this week", "Draft a release note"]}
       recent={recent}
       busy={busy}
-      onSend={async ({ text }) => {
+      onSend={async ({ text, files, model }) => {
+        const form = new FormData()
+        form.append("text", text)
+        form.append("model", model)
+        for (const file of files) form.append("files", file)
+
         setBusy(true)
-        const response = await fetch("/api/chats", { method: "POST", body: JSON.stringify({ text }) })
-        const { id } = await response.json()
-        router.push(\`/ask/\${id}\`)
+        try {
+          const response = await fetch("/api/chats", { method: "POST", body: form })
+          if (!response.ok) throw new Error("Not sent")
+          const { id } = await response.json()
+          router.push(\`/ask/\${id}\`)
+        } finally {
+          setBusy(false)
+        }
       }}
       onNavigate={(href) => router.push(href)}
     />
@@ -748,20 +792,23 @@ export function AskPage({ recent }: { recent: RecentChat[] }) {
     notes: [
       ONE_SHELL,
       "Sending makes a chat on your server and goes to its page. AI chat is the screen for that page.",
+      "If onSend throws or answers { error }, the message and its files go back in the box, with a line that says so.",
       "Say in the description what the assistant can read and what it asks about first. People trust the box more when they know.",
       "A prompt fills the box and does not send, so people can change it.",
       "The recent chats hide when the list is empty.",
+      "The app needs a TooltipProvider at the root.",
     ],
     props: [
-      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
+      ["onSend", "(message: Message) => Promise<void | ActionError> | void | ActionError", "", "Make the chat and go to its page. It gets text, files and the model id."],
       ["title", "ReactNode", '"Ask about your workspace"', "The heading above the box."],
-      ["description", "ReactNode", "sample text", "What the assistant can see and do."],
-      ["prompts", "string[]", "sample data", "Shown while the box is empty."],
-      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
-      ["recent", "RecentChat[]", "sample data", "Newest first: id, title, href and time, already worded."],
+      ["description", "ReactNode", "", "What the assistant can see and do."],
+      ["prompts", "string[]", "[]", "Shown while the box is empty."],
+      ["models", "Model[]", "[]", "id, name and hint. Without any there is no menu."],
+      ["recent", "RecentChat[]", "[]", "Newest first: id, title, href and time, already worded."],
       ["busy", "boolean", "false", "The chat is being made."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 760,
   },
@@ -777,26 +824,51 @@ import { useRouter } from "next/navigation"
 
 import { ChatScreen, type Turn } from "@/components/screens/chat-screen"
 
-export function ChatPage({ title, initial }: { title: string; initial: Turn[] }) {
+export function ChatPage({ id, title, initial }: { id: string; title: string; initial: Turn[] }) {
   const router = useRouter()
   const [turns, setTurns] = useState(initial)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  async function reply() {
+    /* On a second try, the new reply takes the place of the last one. */
+    setTurns((all) => (all.at(-1)?.role === "assistant" ? all.slice(0, -1) : all))
+    setBusy(true)
+    setError("")
+    try {
+      const response = await fetch(\`/api/chats/\${id}/reply\`, { method: "POST" })
+      if (!response.ok) throw new Error("No reply")
+      const turn: Turn = await response.json()
+      setTurns((all) => [...all, turn])
+    } catch {
+      setError("The reply did not come through.")
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <ChatScreen
       title={title}
       turns={turns}
       busy={busy}
-      onSend={async ({ text }) => {
-        setTurns((all) => [...all, { id: crypto.randomUUID(), role: "user", text }])
-        setBusy(true)
-        const response = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ text }) })
-        const reply: Turn = await response.json()
-        setTurns((all) => [...all, reply])
-        setBusy(false)
+      error={error}
+      onRetry={reply}
+      onSend={async ({ text, files, model }) => {
+        const form = new FormData()
+        form.append("text", text)
+        form.append("model", model)
+        for (const file of files) form.append("files", file)
+
+        const response = await fetch(\`/api/chats/\${id}/messages\`, { method: "POST", body: form })
+        if (!response.ok) throw new Error("Not sent")
+        const turn: Turn = await response.json()
+        setTurns((all) => [...all, turn])
+        reply()
       }}
-      onDecide={async (turn, decision) => {
-        await fetch("/api/approvals", { method: "POST", body: JSON.stringify({ turn, decision }) })
+      onDecide={async (turn, decision, always) => {
+        const response = await fetch("/api/approvals", { method: "POST", body: JSON.stringify({ turn, decision, always }) })
+        if (!response.ok) throw new Error("Not saved")
       }}
       onNavigate={(href) => router.push(href)}
     />
@@ -805,23 +877,27 @@ export function ChatPage({ title, initial }: { title: string; initial: Turn[] })
     notes: [
       ONE_SHELL,
       "You keep the turns. Add one when someone sends, and replace the last one with a longer text as the reply streams in.",
-      "A turn is plain data: text, and optionally steps, seconds and approval. You can store it as JSON.",
+      "A message that does not reach your server goes back in the box, so let onSend throw. When the message is there and the reply fails, set error, and the thread shows it with Try again.",
+      "A turn is plain data: text, and optionally files, steps, seconds and approval. You can store it as JSON.",
       "Save the answer to an approval as its decision, so the card is still answered after a reload.",
       "The card is only the question. Check on your server that the action was allowed before you run it.",
       "Replies are plain text until you pass renderText with your markdown renderer.",
+      "The app needs a TooltipProvider at the root.",
     ],
     props: [
-      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
-      ["title", "ReactNode", "sample text", "The name of the chat, in the bar."],
-      ["turns", "Turn[]", "sample data", "Oldest first: id, role, text, and optionally steps, seconds and approval."],
+      ["onSend", "(message: Message) => Promise<void | ActionError> | void | ActionError", "", "Send it: text, files and the model id. If it fails, the message goes back in the box."],
+      ["title", "ReactNode", '"Chat"', "The name of the chat, in the bar."],
+      ["turns", "Turn[]", "[]", "Oldest first: id, role, text, and optionally files, steps, seconds and approval."],
       ["busy", "boolean", "false", "A reply is on its way."],
+      ["error", "ReactNode", "", "Why the last reply did not come, for the reader."],
       ["onStop", "() => void", "", "Called by the stop button."],
       ["onRetry", "() => void", "", "Ask for the last reply again. Without it the button is hidden."],
-      ["onDecide", "(turn: string, decision: Decision, always: boolean) => Promise<void> | void", "", "Called with the answer on a card. If it throws, the card stays open."],
-      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
+      ["onDecide", "(turn: string, decision: Decision, always: boolean) => Promise<void | ActionError> | void | ActionError", "", "Save the answer on a card. If it fails, the card stays open and says so. Without it the cards have no buttons."],
+      ["models", "Model[]", "[]", "id, name and hint. Without any there is no menu."],
       ["renderText", "(text: string) => ReactNode", "", "Turns a reply into markup."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 800,
   },
@@ -876,6 +952,7 @@ export function SettingsPage() {
       ["billing", "ComponentProps<typeof Billing>", "", "Props for the Billing and usage block."],
       NAVIGATE,
       SEARCH,
+      SHELL,
     ],
     height: 860,
   },

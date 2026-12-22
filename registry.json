@@ -1370,7 +1370,7 @@
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
-      "description": "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, and a sheet on phones.",
+      "description": "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, a sheet on phones, and a part for your layout file that stays while the pages change.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -1463,10 +1463,12 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/popover",
         "@plain/toggle-group",
+        "@plain/field",
         "@plain/icon-bell",
         "@plain/icon-check-check",
         "@plain/icon-settings"
@@ -1915,10 +1917,12 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/spinner",
         "@plain/timeline",
         "@plain/toggle-group",
+        "@plain/field",
         "@plain/icon-circle-check",
         "@plain/icon-file-up",
         "@plain/icon-message",
@@ -2020,11 +2024,14 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/stat",
         "@plain/table",
-        "@plain/toggle-group"
+        "@plain/toggle-group",
+        "@plain/empty-state",
+        "@plain/icon-bar-chart"
       ],
       "files": [
         {
@@ -2043,6 +2050,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/composer",
         "@plain/dropdown-menu",
@@ -2072,8 +2080,10 @@
         "@plain/button",
         "@plain/copy-button",
         "@plain/spinner",
+        "@plain/field",
         "@plain/icon-arrow-down",
-        "@plain/icon-rotate-ccw"
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-file"
       ],
       "files": [
         {
@@ -2115,6 +2125,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/checkbox",
@@ -2139,6 +2150,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/activity-feed",
         "@plain/analytics",
         "@plain/app-shell",
@@ -2213,6 +2225,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/app-shell",
         "@plain/chat-composer"
       ],
@@ -2232,6 +2245,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/agent-steps",
         "@plain/app-shell",
         "@plain/approval-card",
@@ -2377,6 +2391,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/avatar",
