@@ -288,10 +288,10 @@ function withdraw(branch: string, into: string, base: string) {
     throw new Error(`${version} took over ${older}, which never went out either. Taking it back would start ${older} again.`);
   const wrong = [
     ...lines(git("diff", "--name-only", "--no-renames", from, "HEAD", "--", RELEASES_DIR)),
-    ...lines(git("diff", "--name-only", "--no-renames", "--diff-filter=D", from, "HEAD", "--", NOTES_DIR)),
+    ...[from, base].flatMap((ref) => lines(git("diff", "--name-only", "--no-renames", "--diff-filter=D", ref, "HEAD", "--", NOTES_DIR))),
     ...(versionAt("HEAD") === older ? [] : ["package.json"]),
   ];
-  if (wrong.length) throw new Error(`These are not as they were before ${version}: ${wrong.join(", ")}. Revert the commit of the release.`);
+  if (wrong.length) throw new Error(`Withdrawing ${version} has to keep every note and bring back what it changed. Not right yet: ${wrong.join(", ")}. Revert only the commit of the release.`);
   return `${version} is withdrawn. The version is ${older} again, and its notes wait for the next release.`;
 }
 

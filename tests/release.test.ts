@@ -342,9 +342,12 @@ describe("a pull request", () => {
     expect(check("release/1.0.1-withdraw").error).toContain("is out already");
     git("update-ref", "-d", "refs/remotes/origin/production");
 
-    rmSync(join(root, ".changes/unreleased/a.md"));
-    commit("Lose a note");
-    expect(check("release/1.0.1-withdraw").error).toContain("a.md");
+    for (const lost of ["a", "later"]) {
+      rmSync(join(root, `.changes/unreleased/${lost}.md`));
+      commit("Lose a note");
+      expect(check("release/1.0.1-withdraw").error).toContain(`${lost}.md`);
+      git("reset", "-q", "--hard", "HEAD~1");
+    }
   });
 
   test("a release can't be smaller than its changes", () => {
