@@ -25,7 +25,7 @@ function Sidebar({
       data-slot="sidebar"
       data-collapsed={collapsed}
       className={cn(
-        "group/sidebar flex h-full w-[264px] shrink-0 flex-col border-r border-line bg-canvas text-[length:var(--fs-ui)] text-ink transition-[width] duration-(--motion-slow) ease-plain data-[collapsed=true]:w-16 motion-reduce:transition-none",
+        "group/sidebar flex h-full w-[264px] shrink-0 flex-col border-e border-line bg-canvas text-[length:var(--fs-ui)] text-ink transition-[width] duration-(--motion-slow) ease-plain data-[collapsed=true]:w-16 motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function SidebarGroupLabel({ className, children, ...props }: React.ComponentPro
     <div
       data-slot="sidebar-group-label"
       className={cn(
-        "relative flex h-7 items-center px-3 text-[12.5px] whitespace-nowrap text-ink-2 after:absolute after:top-1/2 after:left-2.5 after:h-px after:w-5 after:bg-line after:opacity-0 after:transition-opacity after:duration-(--motion-base) after:ease-plain group-data-[collapsed=true]/sidebar:after:opacity-100 group-data-[collapsed=true]/sidebar:after:delay-(--motion-fast) motion-reduce:after:transition-none",
+        "relative flex h-7 items-center px-3 text-[12.5px] whitespace-nowrap text-ink-2 after:absolute after:top-1/2 after:start-2.5 after:h-px after:w-5 after:bg-line after:opacity-0 after:transition-opacity after:duration-(--motion-base) after:ease-plain group-data-[collapsed=true]/sidebar:after:opacity-100 group-data-[collapsed=true]/sidebar:after:delay-(--motion-fast) motion-reduce:after:transition-none",
         className
       )}
       {...props}
@@ -83,8 +83,19 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   return <ul data-slot="sidebar-menu" className={cn("flex flex-col gap-0.5", className)} {...props} />
 }
 
+/* The count lies over the end of the button, so a button beside one keeps that room free and
+   its label is cut before it. The rail shows a dot instead and needs no room. */
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="sidebar-menu-item" className={cn("relative", className)} {...props} />
+  return (
+    <li
+      data-slot="sidebar-menu-item"
+      className={cn(
+        "relative group-data-[collapsed=false]/sidebar:has-[>[data-slot=sidebar-menu-badge]]:[&>:first-child]:pe-11",
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
 /**
@@ -109,7 +120,7 @@ function SidebarMenuButton({
       data-active={active}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-nav w-full min-w-10 items-center gap-2.5 overflow-hidden rounded-lg px-3 text-left text-ink/70 transition-[background-color,color,box-shadow] duration-(--motion-fast) ease-plain outline-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 data-[active=true]:bg-nav-on data-[active=true]:font-medium data-[active=true]:text-ink data-[active=true]:shadow-nav [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4 [&>span]:truncate has-[>[data-slot=avatar][data-size=sm]]:px-2",
+        "flex h-(--nav) w-full min-w-10 items-center gap-2.5 overflow-hidden rounded-lg px-3 text-start text-ink/70 transition-[background-color,color,box-shadow] duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring data-[active=true]:bg-nav-on data-[active=true]:font-medium data-[active=true]:text-ink data-[active=true]:shadow-(--elev-nav) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4 [&>span]:truncate has-[>[data-slot=avatar][data-size=sm]]:px-2",
         "[&>*]:transition-[opacity,rotate] [&>*]:duration-(--motion-base) [&>*]:ease-plain motion-reduce:[&>*]:transition-none group-data-[collapsed=true]/sidebar:[&>*:not(:first-child)]:opacity-0 group-data-[collapsed=true]/sidebar:[&>span:not([data-slot=avatar])]:opacity-0",
         className
       )}
@@ -118,12 +129,12 @@ function SidebarMenuButton({
   )
 }
 
-/** The items under a parent item, indented to its label. Hidden on the rail. */
+/** The items under a parent item, indented to its label. Hidden on the rail. Their focus outline is drawn inside, because a Collapsible around them cuts at their edge. */
 function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
       data-slot="sidebar-menu-sub"
-      className={cn("flex flex-col gap-0.5 pt-0.5 pl-[26px] group-data-[collapsed=true]/sidebar:hidden", className)}
+      className={cn("flex flex-col gap-0.5 pt-0.5 ps-[26px] [&_[data-slot=sidebar-menu-button]]:focus-ring-inset group-data-[collapsed=true]/sidebar:hidden", className)}
       {...props}
     />
   )
@@ -135,7 +146,7 @@ function SidebarMenuBadge({ className, children, ...props }: React.ComponentProp
     <span
       data-slot="sidebar-menu-badge"
       className={cn(
-        "pointer-events-none absolute inset-x-0 top-0 flex h-nav items-center justify-end px-3 font-mono text-[11.5px] text-ink-3 tabular-nums after:absolute after:top-1.5 after:left-[25px] after:size-1.5 after:rounded-full after:bg-brand after:opacity-0 after:transition-opacity after:duration-(--motion-base) after:ease-plain group-data-[collapsed=true]/sidebar:after:opacity-100 motion-reduce:after:transition-none",
+        "pointer-events-none absolute inset-x-0 top-0 flex h-(--nav) items-center justify-end px-3 font-mono text-[11.5px] text-ink-2 tabular-nums after:absolute after:top-1.5 after:start-[25px] after:size-1.5 after:rounded-full after:bg-brand after:opacity-0 after:transition-opacity after:duration-(--motion-base) after:ease-plain group-data-[collapsed=true]/sidebar:after:opacity-100 motion-reduce:after:transition-none",
         className
       )}
       {...props}

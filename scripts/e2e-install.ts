@@ -7,16 +7,22 @@
  * 2. Runs shadcn init with the repo's own shadcn CLI (or --shadcn latest).
  * 3. Builds public/r and serves it on 127.0.0.1, unless --registry points at
  *    a live registry.
- * 4. Adds every item in registry.json in one shadcn add.
- * 5. Checks the files and npm dependencies landed, no @plain/ import is left,
+ * 4. Adds a few items one at a time, each into its own copy of the app, and
+ *    checks that what the files import came with them. Adding everything at once
+ *    hides a missing dependency, because another item brings it.
+ * 5. Adds every item in registry.json in one shadcn add.
+ * 6. Checks the files and npm dependencies landed, no @plain/ import is left,
  *    the app type-checks, and a production build has Plain's token classes in
  *    its CSS.
  *
  * pnpm test:install [--template next|vite] [--registry <url with {name}>]
- *                   [--shadcn local|latest] [--dir <path>] [--keep]
+ *                   [--shadcn local|latest] [--dir <path>] [--keep] [--quick]
+ *
+ * --quick stops after the file, dependency and import checks: no typecheck and
+ * no build. CI uses it on Windows, where only the paths can differ.
  */
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -38,6 +44,7 @@ const { values: flags } = parseArgs({
     shadcn: { type: "string", default: "local" },
     dir: { type: "string" },
     keep: { type: "boolean", default: false },
+    quick: { type: "boolean", default: false },
   },
 });
 
@@ -118,9 +125,9 @@ const lf = (text: string) => text.replace(/\r\n/g, "\n");
 const bin = (dir: string, name: string) => join(dir, "node_modules", ".bin", isWindows ? name + ".cmd" : name);
 const packageName = (spec: string) => spec.replace(/^(@?[^@]+)@.*$/, "$1");
 
-function shadcn(args: string[], log: string) {
-  if (flags.shadcn === "local") return run(bin(root, "shadcn"), args, { cwd: app, log });
-  return run("pnpm", ["dlx", "shadcn@" + flags.shadcn, ...args], { cwd: app, log });
+function shadcn(args: string[], log: string, cwd = app) {
+  if (flags.shadcn === "local") return run(bin(root, "shadcn"), args, { cwd, log });
+  return run("pnpm", ["dlx", "shadcn@" + flags.shadcn, ...args], { cwd, log });
 }
 
 /* Serves public/r at /r/ on a free port. */
@@ -147,13 +154,12 @@ function serveRegistry() {
 
 /*
  * Where shadcn writes a file, relative to the app root (~/) or the source root,
- * for the aliases init sets up. Without a target a file keeps its path. On
- * Windows, shadcn 4.24 writes every file without a target that is not ui flat
- * into components (components/screens/sign-in-screen.tsx lands as
- * components/sign-in-screen.tsx) and rewrites the imports to match.
+ * for the aliases init sets up. A target on an alias, @components/icons/bell.tsx,
+ * goes under the folder that alias points at, on every system. Only ui files
+ * have no target, and they go to the ui folder.
  */
 function targetOf(file: RegistryFile) {
-  if (file.target) return file.target.replace(/^~\//, "");
+  if (file.target) return file.target.replace(/^~\//, "").replace(/^@(components|lib|hooks|ui)\//, (_, alias: string) => (alias === "ui" ? "components/ui/" : alias + "/"));
   if (file.type === "registry:ui") return "components/ui/" + basename(file.path);
   if (isWindows) return "components/" + basename(file.path);
   return file.path;
@@ -281,22 +287,30 @@ async function main() {
     config.registries = { ...config.registries, "@plain": registry };
     writeJson(join(app, "components.json"), config);
 
+    const base = template === "vite" ? join(app, "src") : app;
+    await addAlone(items, relative(app, base));
+
     step("shadcn add every item (" + items.length + ")");
     await retry("shadcn add", () => shadcn(["add", "-y", "-o", ...items.map((item) => "@plain/" + item.name)], "add"));
 
-    const base = template === "vite" ? join(app, "src") : app;
     await checkFiles(items, base, registry);
     checkDependencies(items);
     checkImports(base);
 
     step("Import the tokens");
     const css = template === "vite" ? join(app, "src", "index.css") : join(app, "app", "globals.css");
+    /* Where the docs put it: after the last import, above the variables init wrote. */
     const lines = lf(readFileSync(css, "utf8")).split("\n");
     lines.splice(lines.findLastIndex((line) => line.startsWith("@import ")) + 1, 0, '@import "../styles/plain.css";');
     writeFileSync(css, lines.join("\n"));
     writeSmokePage(items, base);
 
     if (problems.length) throw new Error("install checks failed");
+    if (flags.quick) {
+      console.log("\nPlain quick install test passed in " + ((Date.now() - started) / 1000).toFixed(0) + "s.");
+      if (!flags.keep && !flags.dir && !process.env.PLAIN_E2E_DIR) rmSync(work, { recursive: true, force: true });
+      return;
+    }
 
     step("Typecheck");
     if (template === "next") {
@@ -308,13 +322,44 @@ async function main() {
     step("Production build");
     if (template === "next") await run(bin(app, "next"), ["build"], { cwd: app, log: "build" });
     else await run(bin(app, "vite"), ["build"], { cwd: app, log: "build" });
-    checkBuiltCss(template === "next" ? join(app, ".next", "static") : join(app, "dist"));
+    checkBuiltCss(template === "next" ? join(app, ".next", "static") : join(app, "dist"), !server);
 
     if (problems.length) throw new Error("build checks failed");
     console.log("\nPlain install test passed in " + ((Date.now() - started) / 1000).toFixed(0) + "s.");
     if (!flags.keep && !flags.dir && !process.env.PLAIN_E2E_DIR) rmSync(work, { recursive: true, force: true });
   } finally {
     server?.close();
+  }
+}
+
+/*
+ * One of each kind: a component with a second file, one with an npm package, a
+ * block with shared helpers, a screen and an icon.
+ */
+const ALONE = ["button", "calendar", "filter-table", "sign-in-screen", "icon-bell"];
+
+async function addAlone(items: RegistryItem[], source: string) {
+  for (const name of ALONE) {
+    step("shadcn add @plain/" + name + " alone");
+    const copy = join(work, "alone-" + name);
+    /* The packages are installed again, from pnpm's store, so nothing is left over from another item. */
+    cpSync(app, copy, { recursive: true, filter: (path) => !/[\\/](node_modules|\.next)$/.test(path) });
+    await retry("shadcn add " + name, () => shadcn(["add", "-y", "-o", "@plain/" + name], "add-" + name, copy));
+
+    const base = join(copy, source);
+    const pkg = readJson(join(copy, "package.json"));
+    const listed = { ...pkg.dependencies, ...pkg.devDependencies };
+    const first = items.find((item) => item.name === name)?.files?.[0];
+    if (!first || !existsSync(join(base, targetOf(first)))) fail("alone", name + " did not land");
+    if (name !== "icon-bell" && !existsSync(join(copy, "styles", "plain.css"))) fail("alone", name + " came without styles/plain.css");
+    checkImports(base, copy, name);
+    for (const file of walk(join(base, "components")))
+      for (const [, from] of readFileSync(file, "utf8").matchAll(/from\s+["']([^"'.@][^"']*|@[^"'/]+\/[^"']+)["']/g)) {
+        if (from.startsWith("@/")) continue;
+        const wanted = from.split("/").slice(0, from.startsWith("@") ? 2 : 1).join("/");
+        if (!listed[wanted]) fail("alone", name + ": " + relative(copy, file) + " imports " + wanted + ", which was not installed");
+      }
+    rmSync(copy, { recursive: true, force: true });
   }
 }
 
@@ -366,16 +411,16 @@ function checkDependencies(items: RegistryItem[]) {
 }
 
 /* No file the install wrote still points at the registry namespace, and every @/ import resolves. */
-function checkImports(base: string) {
-  step("Check imports");
+function checkImports(base: string, home = app, label?: string) {
+  if (!label) step("Check imports");
   const files = walk(base).filter((file) => [".ts", ".tsx", ".css"].includes(extname(file)));
   const resolvable = (path: string) =>
     ["", ".ts", ".tsx", ".css", "/index.ts", "/index.tsx"].some((ext) => existsSync(join(base, path + ext)));
   for (const file of files) {
     const source = readFileSync(file, "utf8");
-    if (source.includes("@plain/")) fail("imports", relative(app, file) + " still has an @plain/ reference");
+    if (source.includes("@plain/")) fail("imports", (label ? label + ": " : "") + relative(home, file) + " still has an @plain/ reference");
     for (const match of source.matchAll(/from\s+["']@\/([^"']+)["']/g)) {
-      if (!resolvable(match[1])) fail("imports", relative(app, file) + " imports @/" + match[1] + ", which is not there");
+      if (!resolvable(match[1])) fail("imports", (label ? label + ": " : "") + relative(home, file) + " imports @/" + match[1] + ", which is not there");
     }
   }
   console.log("   " + files.length + " files scanned");
@@ -409,13 +454,18 @@ export default function Page() {
 }
 
 /* The token wiring is real: the built CSS has utilities only Plain's tokens define. */
-function checkBuiltCss(dir: string) {
+function checkBuiltCss(dir: string, live: boolean) {
   step("Check the built CSS");
   const css = walk(dir)
     .filter((file) => file.endsWith(".css"))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
   if (!css) fail("css", "the build wrote no CSS under " + relative(app, dir));
+  /* Plain's radius has to come out after the one init writes, or it never shows. */
+  const radius = /:root:root\s*\{[^}]*--radius:\s*10px/;
+  /* The live site can be a release behind, from before the tokens did this. */
+  const expected = !live || radius.test(readFileSync(join(app, "styles", "plain.css"), "utf8"));
+  if (expected && !radius.test(css)) fail("css", "the built CSS has no :root:root radius, so the one from shadcn init wins");
   for (const selector of [".bg-fill", ".rounded-pill", ".text-ink", "--fs-ui"]) {
     const escaped = selector.replace(/[.-]/g, "\\$&");
     if (!new RegExp(escaped + "(?![\\w-])").test(css)) fail("css", "the built CSS has no " + selector);

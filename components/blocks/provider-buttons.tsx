@@ -2,7 +2,9 @@
 
 import * as React from "react"
 
+import { ask, useBusy, type Answer } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
+import { CheckIcon } from "@/components/icons/check"
 import { KeyIcon } from "@/components/icons/key"
 import { ShieldIcon } from "@/components/icons/shield"
 import { Button } from "@/components/ui/button"
@@ -23,7 +25,8 @@ const PROVIDERS: Record<Provider, { name: string; label: string; icon: React.Rea
 /*
  * The other ways in, one button each. "stack" writes the whole sentence and
  * "row" puts two short ones side by side. The button that was pressed spins,
- * the rest wait, and a message shows under them when it fails.
+ * the rest wait, and a message shows under them when it fails. After it worked
+ * they stay locked while the next page loads.
  */
 function ProviderButtons({
   providers = ["google", "github"],
@@ -36,30 +39,41 @@ function ProviderButtons({
   /** Which ones, in order. */
   providers?: Provider[]
   /** Return nothing when it worked, or the message to show. */
-  onProvider: (provider: Provider) => Promise<string | void>
+  onProvider: (provider: Provider) => Promise<Answer> | Answer
   layout?: "stack" | "row"
   /** Set it while the form beside them is busy. */
   disabled?: boolean
-  /** Called when one starts and ends, so the form beside them can wait. */
+  /** Called with true when one starts, and with false when they can be pressed again, so the form beside them can wait. */
   onPendingChange?: (pending: boolean) => void
   className?: string
 }) {
-  const [pending, setPending] = React.useState<Provider | null>(null)
+  const { busy, start, finish, fail } = useBusy()
+  /* The one that was pressed last. */
+  const [chosen, setChosen] = React.useState<Provider | null>(null)
   const [error, setError] = React.useState("")
 
+  /* Said from here, so the form beside them unlocks too when the lock after a success runs out. */
+  const locked = busy !== null
+  const told = React.useRef(false)
+  const tell = React.useRef(onPendingChange)
+  React.useEffect(() => {
+    tell.current = onPendingChange
+  })
+  React.useEffect(() => {
+    if (told.current === locked) return
+    told.current = locked
+    tell.current?.(locked)
+  }, [locked])
+
   async function choose(provider: Provider) {
-    setPending(provider)
-    onPendingChange?.(true)
+    if (busy) return
+    setChosen(provider)
+    start("send")
     setError("")
-    let message: string | void
-    try {
-      message = await onProvider(provider)
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(null)
-    onPendingChange?.(false)
-    if (message) setError(message)
+    const message = await ask(() => onProvider(provider), "Something went wrong. Try again.")
+    if (!message) return finish()
+    setError(message)
+    fail()
   }
 
   return (
@@ -75,10 +89,10 @@ function ProviderButtons({
               variant="outline"
               size="lg"
               aria-label={provider.label}
-              disabled={disabled || pending !== null}
+              disabled={disabled || busy !== null}
               onClick={() => choose(id)}
             >
-              {pending === id ? <Spinner /> : provider.icon}
+              {busy && chosen === id ? busy === "done" ? <CheckIcon aria-hidden play="mount" /> : <Spinner /> : provider.icon}
               {layout === "row" ? provider.name : provider.label}
             </Button>
           )
@@ -94,7 +108,7 @@ function OrDivider({ children = "or", className }: { children?: React.ReactNode;
   return (
     <div
       className={cn(
-        "flex items-center gap-3 text-[13px] text-ink-3 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line",
+        "flex items-center gap-3 text-[13px] text-ink-2 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line",
         className
       )}
     >

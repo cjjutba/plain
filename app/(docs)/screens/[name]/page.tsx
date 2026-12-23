@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const screen = findScreen((await params).name);
-  return screen ? { title: `${screen.title} screen`, description: screen.description } : {};
+  return screen ? { title: `${screen.title} screen for React`, description: screen.description } : {};
 }
 
 export default function ScreenPage({ params }: Props) {

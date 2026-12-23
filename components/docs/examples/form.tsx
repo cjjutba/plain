@@ -33,7 +33,7 @@ export function TakenEmail() {
       <FormSubmit asChild>
         <Button className="justify-self-start">Send invite</Button>
       </FormSubmit>
-      {state === "sent" && <p className="text-[13px] text-ok">Invite sent.</p>}
+      {state === "sent" && <p className="text-[13px] text-ok-ink">Invite sent.</p>}
     </Form>
   )
 }
@@ -43,6 +43,8 @@ export function PasswordRules() {
 
   return (
     <Form
+      /* Sent before the page has its script, a form without it puts the password in the address bar. */
+      method="post"
       className="w-full max-w-xs gap-4"
       onSubmit={(event) => {
         event.preventDefault()
@@ -71,7 +73,7 @@ export function PasswordRules() {
       <FormSubmit asChild>
         <Button className="justify-self-start">Update password</Button>
       </FormSubmit>
-      {done && <p className="text-[13px] text-ok">Password updated.</p>}
+      {done && <p className="text-[13px] text-ok-ink">Password updated.</p>}
     </Form>
   )
 }
@@ -107,7 +109,7 @@ export function PatternAndLimits() {
       <FormSubmit asChild>
         <Button className="justify-self-start">Create project</Button>
       </FormSubmit>
-      {created && <p className="text-[13px] text-ok">Project {created} created.</p>}
+      {created && <p className="text-[13px] text-ok-ink">Project {created} created.</p>}
     </Form>
   )
 }

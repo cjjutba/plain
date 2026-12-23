@@ -11,6 +11,17 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox"
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 
 export function MoveToProject() {
@@ -69,7 +80,7 @@ export function SearchByEmail() {
               <ComboboxItem key={person.value} value={person}>
                 <span className="flex flex-col">
                   <span>{person.label}</span>
-                  <span className="text-[12.5px] text-ink-3">{person.email}</span>
+                  <span className="text-[12.5px] text-ink-2">{person.email}</span>
                 </span>
               </ComboboxItem>
             )}
@@ -78,6 +89,48 @@ export function SearchByEmail() {
       </Combobox>
       <FieldDescription>Type part of a name or an email domain, like northwind.</FieldDescription>
     </Field>
+  )
+}
+
+export function InADialog() {
+  const people = ["Ana Costa", "Jo Rivera", "Sam Okafor", "Mia Andersson", "Kai Dvorak", "Lena Fischer"]
+  const [owner, setOwner] = useState<string | null>(null)
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">{owner ? `Owner: ${owner}` : "Assign an owner"}</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Assign an owner</DialogTitle>
+          <DialogDescription>They get a message about the issue.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <Field>
+            <FieldLabel htmlFor="dialog-owner">Owner</FieldLabel>
+            <Combobox items={people} value={owner} onValueChange={setOwner}>
+              <ComboboxInput id="dialog-owner" placeholder="Pick a person" />
+              <ComboboxContent>
+                <ComboboxEmpty>No one by that name.</ComboboxEmpty>
+                <ComboboxList>
+                  {(name: string) => (
+                    <ComboboxItem key={name} value={name}>
+                      {name}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

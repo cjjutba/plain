@@ -5,6 +5,7 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import { PortalHost, usePortalHost } from "@/components/ui/portal-container"
 
 /*
  * A dialog that has to be answered. It does not close on an outside click,
@@ -19,10 +20,15 @@ function AlertDialogTrigger(props: React.ComponentProps<typeof AlertDialogPrimit
   return <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
 }
 
+/* Centred with margins, not a transform, for the same reason as DialogContent. */
 function AlertDialogContent({
   className,
+  children,
+  ref,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  const { host, ...content } = usePortalHost(ref, props)
+
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay
@@ -32,17 +38,31 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-card border border-line bg-surface p-6 text-[length:var(--fs-ui)] text-ink shadow-pop outline-none sm:max-w-[420px] transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]! motion-reduce:[--tw-enter-translate-y:0]!",
+          "fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-(--card-radius) border border-line bg-surface p-6 text-[length:var(--fs-ui)] text-ink shadow-(--elev-pop) [--avatar-ring:var(--surface)] outline-none sm:max-w-[420px] transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]! motion-reduce:[--tw-enter-translate-y:0]!",
           className
         )}
         {...props}
-      />
+        {...content}
+      >
+        <PortalHost value={host}>{children}</PortalHost>
+      </AlertDialogPrimitive.Content>
     </AlertDialogPrimitive.Portal>
   )
 }
 
 function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="alert-dialog-header" className={cn("flex flex-col gap-1.5", className)} {...props} />
+}
+
+/** The scrolling middle, between the header and the footer. Cancel and the action stay in reach. */
+function AlertDialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="alert-dialog-body"
+      className={cn("relative -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
+      {...props}
+    />
+  )
 }
 
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -87,14 +107,15 @@ function AlertDialogAction({
   variant = "default",
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> & {
-  variant?: "default" | "destructive"
+  /** "danger" is another name for destructive. */
+  variant?: "default" | "destructive" | "danger"
 }) {
   return (
     <AlertDialogPrimitive.Action
       data-slot="alert-dialog-action"
       className={cn(
         buttonVariants(),
-        variant === "destructive" && "bg-danger text-white hover:bg-danger/85 focus-visible:ring-danger/25",
+        (variant === "destructive" || variant === "danger") && "bg-danger-fill text-white hover:bg-[color-mix(in_srgb,var(--danger-fill),black_12%)]",
         className
       )}
       {...props}
@@ -118,6 +139,7 @@ function AlertDialogCancel({
 export {
   AlertDialog,
   AlertDialogAction,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,

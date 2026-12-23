@@ -29,7 +29,7 @@ export function DisabledReason() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button aria-disabled="true" className="cursor-not-allowed opacity-45 hover:bg-primary active:scale-100">
+        <Button aria-disabled="true" className="cursor-not-allowed hover:bg-primary active:scale-100">
           Publish release
         </Button>
       </TooltipTrigger>

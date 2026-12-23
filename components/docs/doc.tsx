@@ -26,5 +26,6 @@ export function DocPage({ href, top, sections }: { href: string; top?: React.Rea
 
 export function docMeta(href: string) {
   const page = ORDER.find((p) => p.href === href)!;
-  return { title: href === "/design-system" ? "Design system" : page.title, description: page.text };
+  const title = href === "/design-system" ? "Design system" : href === "/docs" ? "Docs" : href.startsWith("/design-system") ? `${page.title}, design system` : page.title;
+  return { title, description: page.text };
 }

@@ -6,10 +6,10 @@ import { Card } from "@/components/ui/card"
 
 export function Presence() {
   const people = [
-    { name: "Ana Costa", initials: "AC", photo: "/people/ac.jpg", status: "Online", dot: "bg-ok" },
-    { name: "Jo Rivera", initials: "JR", photo: "/people/jr.jpg", status: "In a meeting", dot: "bg-warn" },
-    { name: "Sam Okafor", initials: "SO", photo: "/people/so.jpg", status: "Do not disturb", dot: "bg-danger" },
-    { name: "Mia Andersson", initials: "MA", photo: "/people/ma.jpg", status: "Offline", dot: "bg-ink-3" },
+    { name: "Ana Costa", initials: "AC", photo: "/people/ac.svg", status: "Online", dot: "bg-ok" },
+    { name: "Jo Rivera", initials: "JR", photo: "/people/jr.svg", status: "In a meeting", dot: "bg-warn" },
+    { name: "Sam Okafor", initials: "SO", photo: "/people/so.svg", status: "Do not disturb", dot: "bg-danger" },
+    { name: "Mia Andersson", initials: "MA", photo: "/people/ma.svg", status: "Offline", dot: "bg-ink-3" },
   ]
 
   return (
@@ -33,15 +33,15 @@ export function Presence() {
 
 export function Assignees() {
   const assignees = [
-    { name: "Ana Costa", initials: "AC", photo: "/people/ac.jpg" },
-    { name: "Jo Rivera", initials: "JR", photo: "/people/jr.jpg" },
-    { name: "Sam Okafor", initials: "SO", photo: "/people/so.jpg" },
+    { name: "Ana Costa", initials: "AC", photo: "/people/ac.svg" },
+    { name: "Jo Rivera", initials: "JR", photo: "/people/jr.svg" },
+    { name: "Sam Okafor", initials: "SO", photo: "/people/so.svg" },
   ]
 
   return (
     <div className="flex w-full max-w-sm items-center gap-3 text-[length:var(--fs-ui)]">
       <div className="mr-auto grid min-w-0 leading-snug">
-        <span className="font-mono text-[12px] text-ink-3">PLN-214</span>
+        <span className="font-mono text-[12px] text-ink-2">PLN-214</span>
         <span className="truncate font-medium">Fix rounding on invoice totals</span>
       </div>
       <AvatarGroup role="group" aria-label="Assigned to Ana Costa, Jo Rivera, Sam Okafor and 2 more">
@@ -61,9 +61,9 @@ export function ProfileRow() {
   return (
     <Card className="w-full max-w-sm flex-row items-center gap-3 p-4">
       <Avatar size="lg">
-        <AvatarImage src="/people/jr.jpg" alt="" />
+        <AvatarImage src="/people/jr.svg" alt="" />
         <AvatarFallback>JR</AvatarFallback>
-        <AvatarBadge className="ring-surface" />
+        <AvatarBadge />
       </Avatar>
       <div className="mr-auto grid min-w-0 leading-snug">
         <span className="truncate font-medium">Jo Rivera</span>

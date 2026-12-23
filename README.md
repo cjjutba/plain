@@ -1,7 +1,7 @@
 # Plain
 
 A black and white UI kit for web apps. Tokens and components built on Radix,
-installed with the shadcn CLI, restyled from one CSS file.
+installed with the shadcn CLI, restyled with a few CSS variables.
 
 Live at https://plain.cjjutba.dev. Open source under the MIT license, and
 contributions are welcome: see [Contributing](#contributing).
@@ -51,28 +51,63 @@ the free kit. It has no price or licence yet.
 
 ## Use it in a project
 
-The project needs React, Tailwind v4 and shadcn set up. Add the registry to
-`components.json` once:
+The project needs React 19, Tailwind v4 and shadcn set up.
 
-```json
-"registries": {
-  "@plain": "https://plain.cjjutba.dev/r/{name}.json"
+**Already using shadcn components? Commit first.** Plain replaces files with the
+same name: 49 of its components, Button, Dialog and Select among them, share one
+with shadcn. Sidebar, Form and Carousel have a different API, and eleven others,
+Field, Popover and Combobox among them, leave out parts that shadcn's files
+export. The CLI asks about each file. `--dry-run` lists what a command would write, and `--diff` shows
+the changes. [The names and the differences](https://plain.cjjutba.dev/docs/installation#existing).
+
+1. Add the registry, once per project:
+
+   ```bash
+   npx shadcn@latest registry add "@plain=https://plain.cjjutba.dev/r/{name}.json"
+   ```
+
+2. Add pieces by name. Each one brings what it depends on, the tokens included:
+
+   ```bash
+   npx shadcn@latest add @plain/select @plain/dialog
+   ```
+
+3. Import the tokens in your global stylesheet, after the other imports. The CLI
+   writes them to `styles/plain.css`, beside `package.json`:
+
+   ```css
+   @import "tailwindcss";
+   @import "tw-animate-css";
+   @import "shadcn/tailwind.css";
+   @import "../styles/plain.css"; /* "../../styles/plain.css" from src/app */
+   ```
+
+4. Set the fonts. The registry installs none. The site uses Instrument Sans and
+   Geist Mono, and [the docs](https://plain.cjjutba.dev/docs/installation#install) have the lines for Next.js.
+
+To change a colour, the radius or the accent, write your own value below that
+import and leave `styles/plain.css` alone, so you can take a newer one later:
+
+```css
+:root,
+.light {
+  --brand: #2563eb;
+}
+.dark {
+  --brand: #5b8cff;
+}
+:root:root {
+  --radius: 6px; /* twice, to win over the one shadcn init writes */
 }
 ```
 
-Then add pieces by name. Each one brings what it depends on, the tokens
-included:
+`npx shadcn@latest add @plain/button --diff` shows what an update would change.
+Take the new `styles/plain.css` first (`add @plain/tokens`): every component
+needs the tokens in it.
 
-```bash
-npx shadcn@latest add @plain/select @plain/dialog
-```
-
-The tokens land in `styles/plain.css`. Import them after shadcn's CSS:
-
-```css
-@import "shadcn/tailwind.css";
-@import "../styles/plain.css";
-```
+Each release from 1.0.0 on has a git tag. To stay on one, use
+`https://raw.githubusercontent.com/cjjutba/plain/v<version>/public/r/{name}.json`
+as the registry URL.
 
 Put `class="dark"` on `<html>` for dark mode. The full guide is at
 https://plain.cjjutba.dev/docs.
@@ -84,8 +119,8 @@ For Claude Code:
 claude mcp add --transport http plain https://plain.cjjutba.dev/mcp
 ```
 
-https://plain.cjjutba.dev/docs/mcp has the setup for Cursor, VS Code, Codex,
-Gemini CLI, Claude and ChatGPT.
+https://plain.cjjutba.dev/docs/mcp has the setup for Grok Build (formerly
+Cursor), VS Code, Codex, Devin Desktop, Gemini CLI, Claude and ChatGPT.
 
 ## Work on the kit
 
@@ -99,20 +134,22 @@ pnpm dev             # http://localhost:3000
 pnpm lint
 pnpm typecheck       # route types, then tsc
 pnpm check:consistency  # registry, catalog, demos, details, icons and tokens agree
-pnpm test            # MCP server contract tests (vitest)
+pnpm test            # the MCP server, the tokens, the site and the components (vitest)
 pnpm build           # rebuilds public/r/, then the site
 pnpm registry:build  # only public/r/
 pnpm check           # all of the above, the same as CI
-pnpm test:install    # installs every item into a fresh Next app and builds it
+pnpm test:install    # installs Plain into a fresh Next app and builds it
 ```
 
 GitHub Actions runs `pnpm check`'s steps on every pull request and push to
 `main` or `production`, and fails if the build changes a committed file
 (such as a stale `public/r/`). A second job runs `pnpm test:install`: it scaffolds a fresh
-Next app, serves the freshly built `public/r/` on 127.0.0.1, runs `shadcn add`
-for every item, and checks the files, the npm dependencies, the imports, a
-typecheck and a production build with the tokens wired in. Add
-`--keep` or `--dir <path>` to look at the app afterwards.
+Next app, serves the freshly built `public/r/` on 127.0.0.1, adds a few items on
+their own to see that each brings what it imports, then adds every item and
+checks the files, the npm dependencies, the imports, a typecheck and a production
+build with the tokens wired in. `--quick` stops before the typecheck, which is
+what a third job does on Windows. Add `--keep` or `--dir <path>` to look at the
+app afterwards.
 
 The site's pages:
 
@@ -129,6 +166,7 @@ The site's pages:
 | `/icons` | Every icon by category, with search and style, size and trigger switches. Pick one for its install command, its import and its SVG |
 | `/view/<name>` | One block or screen alone, for the preview frames |
 | `/mcp` | The MCP server (Streamable HTTP, stateless, read only) |
+| any other address | A 404 page with the main sections |
 | `/llms.txt` | The index for language models |
 | `/docs` | Introduction, then installation, theming, dark mode, accessibility, AI agents, the MCP server, FAQ and changelog |
 | `/design-system` | The rules and the tokens: colour, typography, spacing and density, radius, shadows, motion, icons, focus and layers |
@@ -141,7 +179,8 @@ The site's pages:
 old `/docs/colour`, `/docs/typography` and `/docs/density-and-accents`
 redirect to their pages under `/design-system`.
 
-React Grab loads in development only (the script tag is in `app/layout.tsx`).
+React Grab loads in development only, from the installed package
+(`components/site/grab.tsx`).
 Hold ⌘C over an element to copy its component and file for a coding agent.
 
 The site starts in dark mode. The mode and density you pick are saved
@@ -164,7 +203,7 @@ registry.json               registry items; pnpm registry:build writes public/r/
 app/(site)/                 home, pricing and the placeholder pages
 app/(docs)/                 the docs, the design system and the component pages
 components/site/            parts the pages share (nav, footer, search, look)
-components/docs/            the docs shell, the sidebar and the live demos (demos.tsx, demos-more.tsx)
+components/docs/            the docs shell, the sidebar and the live demos, one file each
 lib/catalog.ts              every component, the docs pages, the design system pages
 lib/blocks.ts               every block
 lib/screens.ts              every screen
@@ -174,6 +213,10 @@ components/docs/examples/   the live examples on each component page
 lib/examples.ts             cuts one example's code out of its file
 lib/highlight.ts            syntax highlighting for code blocks
 lib/look.ts                 the saved mode and density
+lib/install.ts              the install steps, and the names Plain shares with shadcn
+lib/registry.ts             what each registry item writes and brings
+lib/kit-search.ts           the search the MCP server uses, over the whole kit
+lib/og.tsx                  the picture a shared link shows
 lib/site.ts                 the site URL, registry URL and MCP URL
 lib/agent.ts                the kit as markdown, for the MCP server, llms.txt and the .md pages
 lib/mcp.ts                  the MCP server: tools, resources and the prompt

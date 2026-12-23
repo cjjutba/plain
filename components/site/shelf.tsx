@@ -32,12 +32,12 @@ export function Shelf({ groups, featured }: { groups: NavIndex["groups"]; featur
               aria-pressed={on}
               onClick={() => setTab(c.id)}
               className={cn(
-                "inline-flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page",
+                "inline-flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring",
                 on && "bg-ink text-page hover:text-page",
               )}
             >
               {c.label}
-              <span className={cn("font-mono text-[11.5px] tabular-nums", on ? "text-page/60" : "text-ink-3")}>{c.count}</span>
+              <span className={cn("font-mono text-[11.5px] tabular-nums", on ? "text-page/60" : "text-ink-2")}>{c.count}</span>
             </button>
           );
         })}

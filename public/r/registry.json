@@ -7,7 +7,8 @@
       "name": "tokens",
       "type": "registry:file",
       "title": "Plain tokens",
-      "description": "Colours, sizes, radii and density for the Plain kit, with Tailwind names (bg-fill, text-ink-2, rounded-pill, h-control). Import the file from your global CSS after shadcn's variables.",
+      "description": "Colours, sizes, radii and density for the Plain kit, with Tailwind names (bg-fill, text-ink-2, rounded-pill, h-control). Import the file from your global CSS, after the other imports.",
+      "docs": "Plain needs its tokens. The first time, import styles/plain.css in your global stylesheet, after the other imports: @import \"../styles/plain.css\"; (from src/app/globals.css it is \"../../styles/plain.css\"). Without it the components have no colours and no sizes. To change a value, write it in your own CSS below that line, not in plain.css. Setup: https://plain.cjjutba.dev/docs/installation",
       "files": [
         {
           "path": "registry/plain/tokens.css",
@@ -22,8 +23,8 @@
       "title": "Button",
       "description": "Pill button: default, secondary, outline, ghost, destructive and link, in five sizes plus icon sizes, with a spring press and an optional ripple.",
       "dependencies": [
-        "radix-ui",
-        "class-variance-authority"
+        "radix-ui@^1",
+        "class-variance-authority@^0.7"
       ],
       "registryDependencies": [
         "utils",
@@ -81,7 +82,7 @@
       "title": "Label",
       "description": "Form label.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -100,7 +101,7 @@
       "title": "Checkbox",
       "description": "Checkbox with an indeterminate state.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -119,7 +120,7 @@
       "title": "Switch",
       "description": "Switch in two sizes.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -138,8 +139,8 @@
       "title": "Badge",
       "description": "Pill badge: grey labels with an optional colour dot, tinted status badges, solid and outline.",
       "dependencies": [
-        "radix-ui",
-        "class-variance-authority"
+        "radix-ui@^1",
+        "class-variance-authority@^0.7"
       ],
       "registryDependencies": [
         "utils",
@@ -158,7 +159,7 @@
       "title": "Avatar",
       "description": "Avatar with initials fallback, presence dot, group and overflow count.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -177,7 +178,7 @@
       "title": "Tooltip",
       "description": "Ink tooltip with an optional keyboard shortcut. Wrap the app in TooltipProvider.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -196,7 +197,7 @@
       "title": "Dropdown menu",
       "description": "Menu with icons, shortcuts, checkbox and radio items and submenus. Exports the panel and item classes Select reuses.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -217,7 +218,7 @@
       "title": "Select",
       "description": "Select that looks like Input and opens the dropdown menu panel.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -241,7 +242,7 @@
       "title": "Dialog",
       "description": "Modal on a dimmed page with a title, description and right-aligned actions.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -253,6 +254,10 @@
         {
           "path": "components/ui/dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -262,8 +267,8 @@
       "title": "Tabs",
       "description": "Tabs in three looks: pill (default), segmented and line.",
       "dependencies": [
-        "radix-ui",
-        "class-variance-authority"
+        "radix-ui@^1",
+        "class-variance-authority@^0.7"
       ],
       "registryDependencies": [
         "utils",
@@ -282,7 +287,7 @@
       "title": "Separator",
       "description": "A hairline between groups, horizontal or vertical.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -352,7 +357,7 @@
       "title": "Alert",
       "description": "A note inside the page. The card stays surface and the icon takes the state colour.",
       "dependencies": [
-        "class-variance-authority"
+        "class-variance-authority@^0.7"
       ],
       "registryDependencies": [
         "utils",
@@ -371,7 +376,7 @@
       "title": "Breadcrumb",
       "description": "The path to the current page, with chevrons between the links.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -391,7 +396,7 @@
       "title": "Accordion",
       "description": "Stacked questions that open one at a time or all at once. The plus turns into a cross.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -411,7 +416,7 @@
       "title": "Collapsible",
       "description": "One section that opens and closes with a height animation.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -430,7 +435,7 @@
       "title": "Popover",
       "description": "A small panel anchored to its trigger, for filters and short forms.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -439,6 +444,10 @@
       "files": [
         {
           "path": "components/ui/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -449,7 +458,7 @@
       "title": "Scroll area",
       "description": "A scrolling box with a thin thumb that looks the same in every browser.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -468,7 +477,7 @@
       "title": "Sheet",
       "description": "A panel that slides in from any edge over the dialog overlay.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -480,6 +489,10 @@
         {
           "path": "components/ui/sheet.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -489,7 +502,7 @@
       "title": "Toggle group",
       "description": "One grey track with raised segments, for a single choice or several.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -545,7 +558,7 @@
       "title": "Command menu",
       "description": "Search with keyboard navigation, inline or in a dialog behind ⌘K.",
       "dependencies": [
-        "cmdk"
+        "cmdk@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -566,7 +579,7 @@
       "title": "Toast",
       "description": "Stacked notices in the corner. Call toast() from anywhere.",
       "dependencies": [
-        "sonner"
+        "sonner@^2"
       ],
       "registryDependencies": [
         "utils",
@@ -590,7 +603,7 @@
       "title": "Sidebar",
       "description": "The app sidebar: groups, nested items, a raised pill for the active item, counts, and a 64px icon rail.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -627,7 +640,7 @@
       "title": "Radio group",
       "description": "One choice from a short list that is all on screen.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -646,7 +659,7 @@
       "title": "Slider",
       "description": "Pick a number, or a range, by dragging. One thumb for each value you pass.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -665,7 +678,7 @@
       "title": "Number field",
       "description": "A number input with minus and plus buttons. It formats currency and percent, and holds the value inside min and max.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -687,7 +700,7 @@
       "title": "Input OTP",
       "description": "One box per digit for a code sent by email or text. It is a single input, so paste and autofill work.",
       "dependencies": [
-        "input-otp"
+        "input-otp@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -744,7 +757,7 @@
       "title": "Combobox",
       "description": "A select you can type into. It filters a list as you type and only accepts a value from it.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -758,6 +771,10 @@
         {
           "path": "components/ui/combobox.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -767,7 +784,7 @@
       "title": "Autocomplete",
       "description": "A text input that suggests as you type. The value is whatever was typed, so a suggestion is only a shortcut.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -777,6 +794,10 @@
       "files": [
         {
           "path": "components/ui/autocomplete.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -806,7 +827,7 @@
       "title": "Calendar",
       "description": "A month grid for picking a day, several days or a range.",
       "dependencies": [
-        "react-day-picker"
+        "react-day-picker@^10"
       ],
       "registryDependencies": [
         "utils",
@@ -831,6 +852,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/button",
         "@plain/calendar",
         "@plain/input",
         "@plain/popover",
@@ -869,7 +891,7 @@
       "title": "Form",
       "description": "A form that checks itself with the browser's own rules and shows a message under the field that failed.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -905,8 +927,8 @@
       "title": "Toggle",
       "description": "One button that stays pressed. On is the grey fill.",
       "dependencies": [
-        "class-variance-authority",
-        "radix-ui"
+        "class-variance-authority@^0.7",
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -925,7 +947,7 @@
       "title": "Alert dialog",
       "description": "A dialog that has to be answered. It does not close on an outside click, and focus starts on Cancel.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -936,6 +958,10 @@
         {
           "path": "components/ui/alert-dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -945,7 +971,7 @@
       "title": "Hover card",
       "description": "A preview that opens when the pointer rests on a link: a person, a repository, a page.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -964,7 +990,7 @@
       "title": "Drawer",
       "description": "A panel that slides up from the bottom of the screen and can be dragged down to close.",
       "dependencies": [
-        "vaul"
+        "vaul@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -973,6 +999,10 @@
       "files": [
         {
           "path": "components/ui/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
       ]
@@ -983,7 +1013,7 @@
       "title": "Context menu",
       "description": "The dropdown menu, opened by a right click or a long press on whatever the trigger wraps.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -1005,7 +1035,7 @@
       "title": "Pagination",
       "description": "Page links for a list that is split across pages, with previous, next and a gap for the pages in between.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -1027,7 +1057,7 @@
       "title": "Navigation menu",
       "description": "Site navigation with panels of links that open under the bar. One panel resizes as you move between items.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -1047,7 +1077,7 @@
       "title": "Menubar",
       "description": "A row of menus, as at the top of a desktop app: File, Edit, View.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -1145,7 +1175,7 @@
       "title": "Progress",
       "description": "How far a task has got, as a bar. Without a value, the bar slides from side to side.",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -1164,7 +1194,7 @@
       "title": "Meter",
       "description": "A measurement inside a known range, with a label and the value: storage used, seats taken.",
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react@^1"
       ],
       "registryDependencies": [
         "utils",
@@ -1182,7 +1212,9 @@
       "type": "registry:ui",
       "title": "Empty state",
       "description": "What a list shows before it has anything in it: an icon, a title, one line and the first action.",
-      "dependencies": [],
+      "dependencies": [
+        "radix-ui@^1"
+      ],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -1275,7 +1307,7 @@
       "title": "Resizable",
       "description": "Panels that share a box and can be dragged wider or narrower, side by side or stacked.",
       "dependencies": [
-        "react-resizable-panels"
+        "react-resizable-panels@^4"
       ],
       "registryDependencies": [
         "utils",
@@ -1309,14 +1341,86 @@
       ]
     },
     {
+      "name": "block-utils",
+      "type": "registry:lib",
+      "title": "Block helpers",
+      "description": "The small helpers the blocks and screens share: links that use your router, initials, money, dates and one way to read a failed callback.",
+      "files": [
+        {
+          "path": "lib/block-utils.ts",
+          "type": "registry:lib",
+          "target": "@lib/block-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "block-hooks",
+      "type": "registry:lib",
+      "title": "Block hooks",
+      "description": "The small hooks the forms and lists of the blocks share: a form that stays locked after a send, state that follows fresh data, and a countdown.",
+      "registryDependencies": [
+        "@plain/block-utils"
+      ],
+      "files": [
+        {
+          "path": "lib/block-hooks.ts",
+          "type": "registry:lib",
+          "target": "@lib/block-hooks.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-saved-list",
+      "type": "registry:lib",
+      "title": "Saved list hook",
+      "description": "A list that changes right away, saves behind it, and takes back only the change whose save failed.",
+      "registryDependencies": [
+        "@plain/block-utils"
+      ],
+      "files": [
+        {
+          "path": "lib/use-saved-list.ts",
+          "type": "registry:lib",
+          "target": "@lib/use-saved-list.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-drag",
+      "type": "registry:lib",
+      "title": "Drag hook",
+      "description": "Dragging with a mouse, a pen or a finger, with Escape to let go. The board and the event calendar use it.",
+      "files": [
+        {
+          "path": "lib/use-drag.ts",
+          "type": "registry:lib",
+          "target": "@lib/use-drag.ts"
+        }
+      ]
+    },
+    {
+      "name": "event-time",
+      "type": "registry:lib",
+      "title": "Event time",
+      "description": "Days, times and time zones for the event calendar: reading a time, moving an event, and placing events side by side.",
+      "files": [
+        {
+          "path": "lib/event-time.ts",
+          "type": "registry:lib",
+          "target": "@lib/event-time.ts"
+        }
+      ]
+    },
+    {
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
-      "description": "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, and a sheet on phones.",
+      "description": "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, a sheet on phones, and a part for your layout file that stays while the pages change.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/dropdown-menu",
@@ -1342,7 +1446,8 @@
       "files": [
         {
           "path": "components/blocks/app-shell.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/app-shell.tsx"
         }
       ]
     },
@@ -1355,6 +1460,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/icon-arrow-left",
@@ -1363,7 +1469,8 @@
       "files": [
         {
           "path": "components/blocks/page-header.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/page-header.tsx"
         }
       ]
     },
@@ -1376,6 +1483,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/select",
         "@plain/sheet",
@@ -1388,7 +1497,8 @@
       "files": [
         {
           "path": "components/blocks/detail-panel.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/detail-panel.tsx"
         }
       ]
     },
@@ -1401,10 +1511,12 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/popover",
         "@plain/toggle-group",
+        "@plain/field",
         "@plain/icon-bell",
         "@plain/icon-check-check",
         "@plain/icon-settings"
@@ -1412,7 +1524,8 @@
       "files": [
         {
           "path": "components/blocks/notification-panel.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/notification-panel.tsx"
         }
       ]
     },
@@ -1425,6 +1538,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
@@ -1432,13 +1547,15 @@
         "@plain/input",
         "@plain/input-group",
         "@plain/spinner",
+        "@plain/icon-check",
         "@plain/icon-eye",
         "@plain/icon-eye-off"
       ],
       "files": [
         {
           "path": "components/blocks/sign-in.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/sign-in.tsx"
         }
       ]
     },
@@ -1451,6 +1568,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1460,7 +1578,8 @@
       "files": [
         {
           "path": "components/blocks/verify-code.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/verify-code.tsx"
         }
       ]
     },
@@ -1473,16 +1592,19 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/field",
         "@plain/spinner",
+        "@plain/icon-check",
         "@plain/icon-key",
         "@plain/icon-shield"
       ],
       "files": [
         {
           "path": "components/blocks/provider-buttons.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/provider-buttons.tsx"
         }
       ]
     },
@@ -1495,17 +1617,21 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
         "@plain/field",
         "@plain/input",
-        "@plain/spinner"
+        "@plain/spinner",
+        "@plain/icon-check"
       ],
       "files": [
         {
           "path": "components/blocks/email-sign-in.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/email-sign-in.tsx"
         }
       ]
     },
@@ -1518,6 +1644,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/card",
@@ -1532,7 +1660,8 @@
       "files": [
         {
           "path": "components/blocks/sign-up.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/sign-up.tsx"
         }
       ]
     },
@@ -1545,17 +1674,21 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/field",
         "@plain/input",
         "@plain/spinner",
-        "@plain/icon-arrow-left"
+        "@plain/icon-arrow-left",
+        "@plain/icon-check"
       ],
       "files": [
         {
           "path": "components/blocks/forgot-password.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/forgot-password.tsx"
         }
       ]
     },
@@ -1568,6 +1701,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1577,7 +1711,8 @@
       "files": [
         {
           "path": "components/blocks/check-email.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/check-email.tsx"
         }
       ]
     },
@@ -1589,12 +1724,14 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "@plain/tokens"
+        "@plain/tokens",
+        "@plain/block-utils"
       ],
       "files": [
         {
           "path": "components/blocks/auth-layout.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/auth-layout.tsx"
         }
       ]
     },
@@ -1606,17 +1743,20 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/card",
         "@plain/input",
         "@plain/select",
         "@plain/spinner",
         "@plain/switch",
-        "@plain/toast"
+        "@plain/field"
       ],
       "files": [
         {
           "path": "components/blocks/settings-group.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/settings-group.tsx"
         }
       ]
     },
@@ -1627,7 +1767,11 @@
       "description": "Who is in a workspace, with search, roles, invites and a confirm step before anyone is removed.",
       "dependencies": [],
       "registryDependencies": [
+        "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/alert-dialog",
         "@plain/avatar",
         "@plain/badge",
@@ -1639,6 +1783,7 @@
         "@plain/input",
         "@plain/search-field",
         "@plain/select",
+        "@plain/spinner",
         "@plain/icon-mail",
         "@plain/icon-more",
         "@plain/icon-user-minus",
@@ -1647,7 +1792,8 @@
       "files": [
         {
           "path": "components/blocks/team-members.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/team-members.tsx"
         }
       ]
     },
@@ -1660,6 +1806,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/badge",
         "@plain/button",
         "@plain/card",
@@ -1671,7 +1818,8 @@
       "files": [
         {
           "path": "components/blocks/billing.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/billing.tsx"
         }
       ]
     },
@@ -1684,6 +1832,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/badge",
         "@plain/button",
         "@plain/card",
@@ -1697,7 +1847,8 @@
       "files": [
         {
           "path": "components/blocks/plan-picker.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/plan-picker.tsx"
         }
       ]
     },
@@ -1708,7 +1859,10 @@
       "description": "Make, copy and revoke API keys. The whole key shows once, right after it is made.",
       "dependencies": [],
       "registryDependencies": [
+        "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/alert-dialog",
         "@plain/button",
         "@plain/card",
@@ -1725,7 +1879,8 @@
       "files": [
         {
           "path": "components/blocks/api-keys.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/api-keys.tsx"
         }
       ]
     },
@@ -1737,6 +1892,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/alert-dialog",
         "@plain/button",
         "@plain/card",
@@ -1747,7 +1903,8 @@
       "files": [
         {
           "path": "components/blocks/danger-zone.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/danger-zone.tsx"
         }
       ]
     },
@@ -1759,6 +1916,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/field",
@@ -1771,7 +1930,8 @@
       "files": [
         {
           "path": "components/blocks/create-workspace.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/create-workspace.tsx"
         }
       ]
     },
@@ -1784,17 +1944,22 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/accordion",
         "@plain/button",
         "@plain/card",
         "@plain/progress",
+        "@plain/field",
+        "@plain/spinner",
         "@plain/icon-check",
         "@plain/icon-x"
       ],
       "files": [
         {
           "path": "components/blocks/setup-checklist.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/setup-checklist.tsx"
         }
       ]
     },
@@ -1807,6 +1972,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
         "@plain/badge",
         "@plain/button",
         "@plain/data-table",
@@ -1822,7 +1990,8 @@
       "files": [
         {
           "path": "components/blocks/filter-table.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/filter-table.tsx"
         }
       ]
     },
@@ -1835,10 +2004,12 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/spinner",
         "@plain/timeline",
         "@plain/toggle-group",
+        "@plain/field",
         "@plain/icon-circle-check",
         "@plain/icon-file-up",
         "@plain/icon-message",
@@ -1847,7 +2018,8 @@
       "files": [
         {
           "path": "components/blocks/activity-feed.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/activity-feed.tsx"
         }
       ]
     },
@@ -1860,6 +2032,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/avatar",
         "@plain/button",
         "@plain/field",
@@ -1869,7 +2043,8 @@
       "files": [
         {
           "path": "components/blocks/comments.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/comments.tsx"
         }
       ]
     },
@@ -1882,6 +2057,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/avatar",
         "@plain/badge",
         "@plain/button",
@@ -1897,7 +2075,8 @@
       "files": [
         {
           "path": "components/blocks/board.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/board.tsx"
         }
       ]
     },
@@ -1910,6 +2089,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/event-time",
+        "@plain/use-drag",
+        "@plain/use-saved-list",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/empty-state",
@@ -1918,12 +2100,14 @@
         "@plain/toggle-group",
         "@plain/icon-chevron-left",
         "@plain/icon-chevron-right",
-        "@plain/icon-filter"
+        "@plain/icon-filter",
+        "@plain/icon-plus"
       ],
       "files": [
         {
           "path": "components/blocks/event-calendar.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/event-calendar.tsx"
         }
       ]
     },
@@ -1936,16 +2120,20 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/stat",
         "@plain/table",
-        "@plain/toggle-group"
+        "@plain/toggle-group",
+        "@plain/empty-state",
+        "@plain/icon-bar-chart"
       ],
       "files": [
         {
           "path": "components/blocks/analytics.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/analytics.tsx"
         }
       ]
     },
@@ -1958,6 +2146,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/composer",
         "@plain/dropdown-menu",
@@ -1970,7 +2159,8 @@
       "files": [
         {
           "path": "components/blocks/chat-composer.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/chat-composer.tsx"
         }
       ]
     },
@@ -1986,13 +2176,16 @@
         "@plain/button",
         "@plain/copy-button",
         "@plain/spinner",
+        "@plain/field",
         "@plain/icon-arrow-down",
-        "@plain/icon-rotate-ccw"
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-file"
       ],
       "files": [
         {
           "path": "components/blocks/chat-thread.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/chat-thread.tsx"
         }
       ]
     },
@@ -2014,7 +2207,8 @@
       "files": [
         {
           "path": "components/blocks/agent-steps.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/agent-steps.tsx"
         }
       ]
     },
@@ -2027,6 +2221,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/card",
         "@plain/checkbox",
@@ -2038,7 +2233,8 @@
       "files": [
         {
           "path": "components/blocks/approval-card.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/approval-card.tsx"
         }
       ]
     },
@@ -2050,6 +2246,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/activity-feed",
         "@plain/analytics",
         "@plain/app-shell",
@@ -2060,7 +2257,8 @@
       "files": [
         {
           "path": "components/screens/overview-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/overview-screen.tsx"
         }
       ]
     },
@@ -2072,6 +2270,9 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/detail-panel",
@@ -2081,13 +2282,15 @@
         "@plain/field",
         "@plain/input",
         "@plain/select",
+        "@plain/spinner",
         "@plain/textarea",
         "@plain/icon-plus"
       ],
       "files": [
         {
           "path": "components/screens/issues-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/issues-screen.tsx"
         }
       ]
     },
@@ -2099,6 +2302,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/api-keys",
         "@plain/app-shell",
         "@plain/billing",
@@ -2109,7 +2313,8 @@
       "files": [
         {
           "path": "components/screens/settings-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/settings-screen.tsx"
         }
       ]
     },
@@ -2121,13 +2326,15 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/app-shell",
         "@plain/chat-composer"
       ],
       "files": [
         {
           "path": "components/screens/ask-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/ask-screen.tsx"
         }
       ]
     },
@@ -2139,6 +2346,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/agent-steps",
         "@plain/app-shell",
         "@plain/approval-card",
@@ -2150,7 +2358,8 @@
       "files": [
         {
           "path": "components/screens/chat-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/chat-screen.tsx"
         }
       ]
     },
@@ -2162,6 +2371,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/sign-in",
         "@plain/verify-code"
@@ -2169,7 +2379,8 @@
       "files": [
         {
           "path": "components/screens/sign-in-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/sign-in-screen.tsx"
         }
       ]
     },
@@ -2181,6 +2392,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/email-sign-in",
         "@plain/provider-buttons",
@@ -2189,7 +2401,8 @@
       "files": [
         {
           "path": "components/screens/email-sign-in-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/email-sign-in-screen.tsx"
         }
       ]
     },
@@ -2201,13 +2414,15 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/sign-in"
       ],
       "files": [
         {
           "path": "components/screens/split-sign-in-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/split-sign-in-screen.tsx"
         }
       ]
     },
@@ -2219,6 +2434,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/provider-buttons",
         "@plain/sign-up",
@@ -2227,7 +2443,8 @@
       "files": [
         {
           "path": "components/screens/sign-up-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/sign-up-screen.tsx"
         }
       ]
     },
@@ -2239,6 +2456,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/auth-layout",
         "@plain/check-email",
         "@plain/forgot-password"
@@ -2246,7 +2464,8 @@
       "files": [
         {
           "path": "components/screens/forgot-password-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/forgot-password-screen.tsx"
         }
       ]
     },
@@ -2264,7 +2483,8 @@
       "files": [
         {
           "path": "components/screens/check-email-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/check-email-screen.tsx"
         }
       ]
     },
@@ -2277,6 +2497,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/avatar",
@@ -2293,7 +2515,8 @@
       "files": [
         {
           "path": "components/screens/inbox-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/inbox-screen.tsx"
         }
       ]
     },
@@ -2306,6 +2529,9 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/comments",
         "@plain/detail-panel",
@@ -2328,7 +2554,8 @@
       "files": [
         {
           "path": "components/screens/issue-detail-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/issue-detail-screen.tsx"
         }
       ]
     },
@@ -2340,6 +2567,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/avatar",
         "@plain/badge",
@@ -2355,6 +2584,7 @@
         "@plain/progress",
         "@plain/search-field",
         "@plain/select",
+        "@plain/spinner",
         "@plain/textarea",
         "@plain/toast",
         "@plain/toggle-group",
@@ -2371,7 +2601,8 @@
       "files": [
         {
           "path": "components/screens/projects-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/projects-screen.tsx"
         }
       ]
     },
@@ -2383,6 +2614,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/create-workspace",
         "@plain/button",
         "@plain/card",
@@ -2391,15 +2624,13 @@
         "@plain/radio-group",
         "@plain/spinner",
         "@plain/stepper",
-        "@plain/icon-bug",
-        "@plain/icon-headphones",
-        "@plain/icon-list-checks",
-        "@plain/icon-rocket"
+        "@plain/icon-check"
       ],
       "files": [
         {
           "path": "components/screens/onboarding-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/onboarding-screen.tsx"
         }
       ]
     },
@@ -2411,6 +2642,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
         "@plain/plan-picker",
         "@plain/accordion",
         "@plain/table",
@@ -2421,7 +2653,8 @@
       "files": [
         {
           "path": "components/screens/plans-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/plans-screen.tsx"
         }
       ]
     },
@@ -2433,6 +2666,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
         "@plain/button",
         "@plain/copy-button",
         "@plain/field",
@@ -2445,7 +2680,8 @@
       "files": [
         {
           "path": "components/screens/status-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/status-screen.tsx"
         }
       ]
     },
@@ -2457,6 +2693,9 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/board",
         "@plain/comments",
@@ -2470,7 +2709,8 @@
       "files": [
         {
           "path": "components/screens/board-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/board-screen.tsx"
         }
       ]
     },
@@ -2482,15 +2722,20 @@
       "dependencies": [],
       "registryDependencies": [
         "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/event-time",
+        "@plain/use-saved-list",
         "@plain/app-shell",
         "@plain/detail-panel",
         "@plain/event-calendar",
+        "@plain/alert-dialog",
         "@plain/button",
         "@plain/date-picker",
         "@plain/dialog",
         "@plain/field",
         "@plain/input",
         "@plain/select",
+        "@plain/spinner",
         "@plain/switch",
         "@plain/textarea",
         "@plain/toast",
@@ -2501,7 +2746,8 @@
       "files": [
         {
           "path": "components/screens/calendar-screen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/screens/calendar-screen.tsx"
         }
       ]
     },
@@ -2513,7 +2759,8 @@
       "files": [
         {
           "path": "components/icons/icon.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/icon.tsx"
         }
       ]
     },
@@ -2528,7 +2775,8 @@
       "files": [
         {
           "path": "components/icons/align-center.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/align-center.tsx"
         }
       ]
     },
@@ -2543,7 +2791,8 @@
       "files": [
         {
           "path": "components/icons/align-left.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/align-left.tsx"
         }
       ]
     },
@@ -2558,7 +2807,8 @@
       "files": [
         {
           "path": "components/icons/align-right.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/align-right.tsx"
         }
       ]
     },
@@ -2573,7 +2823,8 @@
       "files": [
         {
           "path": "components/icons/app-window.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/app-window.tsx"
         }
       ]
     },
@@ -2588,7 +2839,8 @@
       "files": [
         {
           "path": "components/icons/archive.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/archive.tsx"
         }
       ]
     },
@@ -2603,7 +2855,8 @@
       "files": [
         {
           "path": "components/icons/arrow-down.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/arrow-down.tsx"
         }
       ]
     },
@@ -2618,7 +2871,8 @@
       "files": [
         {
           "path": "components/icons/arrow-down-right.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/arrow-down-right.tsx"
         }
       ]
     },
@@ -2633,7 +2887,8 @@
       "files": [
         {
           "path": "components/icons/arrow-left.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/arrow-left.tsx"
         }
       ]
     },
@@ -2648,7 +2903,8 @@
       "files": [
         {
           "path": "components/icons/arrow-right.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/arrow-right.tsx"
         }
       ]
     },
@@ -2663,7 +2919,8 @@
       "files": [
         {
           "path": "components/icons/arrow-up.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up.tsx"
         }
       ]
     },
@@ -2678,7 +2935,8 @@
       "files": [
         {
           "path": "components/icons/arrow-up-down.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up-down.tsx"
         }
       ]
     },
@@ -2693,7 +2951,8 @@
       "files": [
         {
           "path": "components/icons/arrow-up-right.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up-right.tsx"
         }
       ]
     },
@@ -2708,7 +2967,8 @@
       "files": [
         {
           "path": "components/icons/at-sign.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/at-sign.tsx"
         }
       ]
     },
@@ -2723,7 +2983,8 @@
       "files": [
         {
           "path": "components/icons/bar-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/bar-chart.tsx"
         }
       ]
     },
@@ -2738,7 +2999,8 @@
       "files": [
         {
           "path": "components/icons/bell.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/bell.tsx"
         }
       ]
     },
@@ -2753,7 +3015,8 @@
       "files": [
         {
           "path": "components/icons/bell-ring.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/bell-ring.tsx"
         }
       ]
     },
@@ -2768,7 +3031,8 @@
       "files": [
         {
           "path": "components/icons/blocks.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/blocks.tsx"
         }
       ]
     },
@@ -2783,7 +3047,8 @@
       "files": [
         {
           "path": "components/icons/bold.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/bold.tsx"
         }
       ]
     },
@@ -2798,7 +3063,8 @@
       "files": [
         {
           "path": "components/icons/book-open.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/book-open.tsx"
         }
       ]
     },
@@ -2813,7 +3079,8 @@
       "files": [
         {
           "path": "components/icons/bookmark.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/bookmark.tsx"
         }
       ]
     },
@@ -2828,7 +3095,8 @@
       "files": [
         {
           "path": "components/icons/bot.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/bot.tsx"
         }
       ]
     },
@@ -2843,7 +3111,8 @@
       "files": [
         {
           "path": "components/icons/box.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/box.tsx"
         }
       ]
     },
@@ -2858,7 +3127,8 @@
       "files": [
         {
           "path": "components/icons/braces.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/braces.tsx"
         }
       ]
     },
@@ -2873,7 +3143,8 @@
       "files": [
         {
           "path": "components/icons/bug.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/bug.tsx"
         }
       ]
     },
@@ -2888,7 +3159,8 @@
       "files": [
         {
           "path": "components/icons/calendar.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/calendar.tsx"
         }
       ]
     },
@@ -2903,7 +3175,8 @@
       "files": [
         {
           "path": "components/icons/check.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/check.tsx"
         }
       ]
     },
@@ -2918,7 +3191,8 @@
       "files": [
         {
           "path": "components/icons/check-check.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/check-check.tsx"
         }
       ]
     },
@@ -2933,7 +3207,8 @@
       "files": [
         {
           "path": "components/icons/chevron-down.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/chevron-down.tsx"
         }
       ]
     },
@@ -2948,7 +3223,8 @@
       "files": [
         {
           "path": "components/icons/chevron-left.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/chevron-left.tsx"
         }
       ]
     },
@@ -2963,7 +3239,8 @@
       "files": [
         {
           "path": "components/icons/chevron-right.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/chevron-right.tsx"
         }
       ]
     },
@@ -2978,7 +3255,8 @@
       "files": [
         {
           "path": "components/icons/chevron-up.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/chevron-up.tsx"
         }
       ]
     },
@@ -2993,7 +3271,8 @@
       "files": [
         {
           "path": "components/icons/chevrons-up-down.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-up-down.tsx"
         }
       ]
     },
@@ -3008,7 +3287,8 @@
       "files": [
         {
           "path": "components/icons/circle-alert.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/circle-alert.tsx"
         }
       ]
     },
@@ -3023,7 +3303,8 @@
       "files": [
         {
           "path": "components/icons/circle-check.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/circle-check.tsx"
         }
       ]
     },
@@ -3038,7 +3319,8 @@
       "files": [
         {
           "path": "components/icons/circle-dashed.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/circle-dashed.tsx"
         }
       ]
     },
@@ -3053,7 +3335,8 @@
       "files": [
         {
           "path": "components/icons/circle-dot.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/circle-dot.tsx"
         }
       ]
     },
@@ -3068,7 +3351,8 @@
       "files": [
         {
           "path": "components/icons/clipboard.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/clipboard.tsx"
         }
       ]
     },
@@ -3083,7 +3367,8 @@
       "files": [
         {
           "path": "components/icons/clock.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/clock.tsx"
         }
       ]
     },
@@ -3098,7 +3383,8 @@
       "files": [
         {
           "path": "components/icons/cloud-alert.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/cloud-alert.tsx"
         }
       ]
     },
@@ -3113,7 +3399,8 @@
       "files": [
         {
           "path": "components/icons/columns.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/columns.tsx"
         }
       ]
     },
@@ -3128,7 +3415,8 @@
       "files": [
         {
           "path": "components/icons/copy.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/copy.tsx"
         }
       ]
     },
@@ -3143,7 +3431,8 @@
       "files": [
         {
           "path": "components/icons/corner-down-left.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/corner-down-left.tsx"
         }
       ]
     },
@@ -3158,7 +3447,8 @@
       "files": [
         {
           "path": "components/icons/credit-card.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/credit-card.tsx"
         }
       ]
     },
@@ -3173,7 +3463,8 @@
       "files": [
         {
           "path": "components/icons/download.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/download.tsx"
         }
       ]
     },
@@ -3188,7 +3479,8 @@
       "files": [
         {
           "path": "components/icons/expand.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/expand.tsx"
         }
       ]
     },
@@ -3203,7 +3495,8 @@
       "files": [
         {
           "path": "components/icons/eye.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/eye.tsx"
         }
       ]
     },
@@ -3218,7 +3511,8 @@
       "files": [
         {
           "path": "components/icons/eye-off.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/eye-off.tsx"
         }
       ]
     },
@@ -3233,7 +3527,8 @@
       "files": [
         {
           "path": "components/icons/file.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/file.tsx"
         }
       ]
     },
@@ -3248,7 +3543,8 @@
       "files": [
         {
           "path": "components/icons/file-code.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/file-code.tsx"
         }
       ]
     },
@@ -3263,7 +3559,8 @@
       "files": [
         {
           "path": "components/icons/file-question.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/file-question.tsx"
         }
       ]
     },
@@ -3278,7 +3575,8 @@
       "files": [
         {
           "path": "components/icons/file-text.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/file-text.tsx"
         }
       ]
     },
@@ -3293,7 +3591,8 @@
       "files": [
         {
           "path": "components/icons/file-up.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/file-up.tsx"
         }
       ]
     },
@@ -3308,7 +3607,8 @@
       "files": [
         {
           "path": "components/icons/filter.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/filter.tsx"
         }
       ]
     },
@@ -3323,7 +3623,8 @@
       "files": [
         {
           "path": "components/icons/folder.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/folder.tsx"
         }
       ]
     },
@@ -3338,7 +3639,8 @@
       "files": [
         {
           "path": "components/icons/folder-open.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/folder-open.tsx"
         }
       ]
     },
@@ -3353,7 +3655,8 @@
       "files": [
         {
           "path": "components/icons/forward.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/forward.tsx"
         }
       ]
     },
@@ -3368,7 +3671,8 @@
       "files": [
         {
           "path": "components/icons/git-branch.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/git-branch.tsx"
         }
       ]
     },
@@ -3383,7 +3687,8 @@
       "files": [
         {
           "path": "components/icons/git-commit.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/git-commit.tsx"
         }
       ]
     },
@@ -3398,7 +3703,8 @@
       "files": [
         {
           "path": "components/icons/git-pull-request.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/git-pull-request.tsx"
         }
       ]
     },
@@ -3413,7 +3719,8 @@
       "files": [
         {
           "path": "components/icons/grid.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/grid.tsx"
         }
       ]
     },
@@ -3428,7 +3735,8 @@
       "files": [
         {
           "path": "components/icons/grip-vertical.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/grip-vertical.tsx"
         }
       ]
     },
@@ -3443,7 +3751,8 @@
       "files": [
         {
           "path": "components/icons/headphones.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/headphones.tsx"
         }
       ]
     },
@@ -3458,7 +3767,8 @@
       "files": [
         {
           "path": "components/icons/home.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/home.tsx"
         }
       ]
     },
@@ -3473,7 +3783,8 @@
       "files": [
         {
           "path": "components/icons/inbox.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/inbox.tsx"
         }
       ]
     },
@@ -3488,7 +3799,8 @@
       "files": [
         {
           "path": "components/icons/info.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/info.tsx"
         }
       ]
     },
@@ -3503,7 +3815,8 @@
       "files": [
         {
           "path": "components/icons/italic.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/italic.tsx"
         }
       ]
     },
@@ -3518,7 +3831,8 @@
       "files": [
         {
           "path": "components/icons/kanban.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/kanban.tsx"
         }
       ]
     },
@@ -3533,7 +3847,8 @@
       "files": [
         {
           "path": "components/icons/key.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/key.tsx"
         }
       ]
     },
@@ -3548,7 +3863,8 @@
       "files": [
         {
           "path": "components/icons/layout.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/layout.tsx"
         }
       ]
     },
@@ -3563,7 +3879,8 @@
       "files": [
         {
           "path": "components/icons/link.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/link.tsx"
         }
       ]
     },
@@ -3578,7 +3895,8 @@
       "files": [
         {
           "path": "components/icons/list.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/list.tsx"
         }
       ]
     },
@@ -3593,7 +3911,8 @@
       "files": [
         {
           "path": "components/icons/list-checks.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/list-checks.tsx"
         }
       ]
     },
@@ -3608,7 +3927,8 @@
       "files": [
         {
           "path": "components/icons/list-ordered.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/list-ordered.tsx"
         }
       ]
     },
@@ -3623,7 +3943,8 @@
       "files": [
         {
           "path": "components/icons/loader.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/loader.tsx"
         }
       ]
     },
@@ -3638,7 +3959,8 @@
       "files": [
         {
           "path": "components/icons/locate.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/locate.tsx"
         }
       ]
     },
@@ -3653,7 +3975,8 @@
       "files": [
         {
           "path": "components/icons/lock.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/lock.tsx"
         }
       ]
     },
@@ -3668,7 +3991,8 @@
       "files": [
         {
           "path": "components/icons/log-out.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/log-out.tsx"
         }
       ]
     },
@@ -3683,7 +4007,8 @@
       "files": [
         {
           "path": "components/icons/mail.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/mail.tsx"
         }
       ]
     },
@@ -3698,7 +4023,8 @@
       "files": [
         {
           "path": "components/icons/menu.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/menu.tsx"
         }
       ]
     },
@@ -3713,7 +4039,8 @@
       "files": [
         {
           "path": "components/icons/message.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/message.tsx"
         }
       ]
     },
@@ -3728,7 +4055,8 @@
       "files": [
         {
           "path": "components/icons/message-text.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/message-text.tsx"
         }
       ]
     },
@@ -3743,7 +4071,8 @@
       "files": [
         {
           "path": "components/icons/minus.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/minus.tsx"
         }
       ]
     },
@@ -3758,7 +4087,8 @@
       "files": [
         {
           "path": "components/icons/monitor.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/monitor.tsx"
         }
       ]
     },
@@ -3773,7 +4103,8 @@
       "files": [
         {
           "path": "components/icons/moon.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/moon.tsx"
         }
       ]
     },
@@ -3788,7 +4119,8 @@
       "files": [
         {
           "path": "components/icons/more.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/more.tsx"
         }
       ]
     },
@@ -3803,7 +4135,8 @@
       "files": [
         {
           "path": "components/icons/package-check.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/package-check.tsx"
         }
       ]
     },
@@ -3818,7 +4151,8 @@
       "files": [
         {
           "path": "components/icons/panel-left.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/panel-left.tsx"
         }
       ]
     },
@@ -3833,7 +4167,8 @@
       "files": [
         {
           "path": "components/icons/paperclip.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/paperclip.tsx"
         }
       ]
     },
@@ -3848,7 +4183,8 @@
       "files": [
         {
           "path": "components/icons/pause.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/pause.tsx"
         }
       ]
     },
@@ -3863,7 +4199,8 @@
       "files": [
         {
           "path": "components/icons/pencil.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/pencil.tsx"
         }
       ]
     },
@@ -3878,7 +4215,8 @@
       "files": [
         {
           "path": "components/icons/pin.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/pin.tsx"
         }
       ]
     },
@@ -3893,7 +4231,8 @@
       "files": [
         {
           "path": "components/icons/play.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/play.tsx"
         }
       ]
     },
@@ -3908,7 +4247,8 @@
       "files": [
         {
           "path": "components/icons/plus.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/plus.tsx"
         }
       ]
     },
@@ -3923,7 +4263,8 @@
       "files": [
         {
           "path": "components/icons/receipt.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/receipt.tsx"
         }
       ]
     },
@@ -3938,7 +4279,8 @@
       "files": [
         {
           "path": "components/icons/redo.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/redo.tsx"
         }
       ]
     },
@@ -3953,7 +4295,8 @@
       "files": [
         {
           "path": "components/icons/reply.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/reply.tsx"
         }
       ]
     },
@@ -3968,7 +4311,8 @@
       "files": [
         {
           "path": "components/icons/reply-all.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/reply-all.tsx"
         }
       ]
     },
@@ -3983,7 +4327,8 @@
       "files": [
         {
           "path": "components/icons/rocket.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/rocket.tsx"
         }
       ]
     },
@@ -3998,7 +4343,8 @@
       "files": [
         {
           "path": "components/icons/rotate-ccw.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/rotate-ccw.tsx"
         }
       ]
     },
@@ -4013,7 +4359,8 @@
       "files": [
         {
           "path": "components/icons/rows.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/rows.tsx"
         }
       ]
     },
@@ -4028,7 +4375,8 @@
       "files": [
         {
           "path": "components/icons/search.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/search.tsx"
         }
       ]
     },
@@ -4043,7 +4391,8 @@
       "files": [
         {
           "path": "components/icons/send.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/send.tsx"
         }
       ]
     },
@@ -4058,7 +4407,8 @@
       "files": [
         {
           "path": "components/icons/settings.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/settings.tsx"
         }
       ]
     },
@@ -4073,7 +4423,8 @@
       "files": [
         {
           "path": "components/icons/shapes.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/shapes.tsx"
         }
       ]
     },
@@ -4088,7 +4439,8 @@
       "files": [
         {
           "path": "components/icons/share.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/share.tsx"
         }
       ]
     },
@@ -4103,7 +4455,8 @@
       "files": [
         {
           "path": "components/icons/shield.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/shield.tsx"
         }
       ]
     },
@@ -4118,7 +4471,8 @@
       "files": [
         {
           "path": "components/icons/sliders.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/sliders.tsx"
         }
       ]
     },
@@ -4133,7 +4487,8 @@
       "files": [
         {
           "path": "components/icons/smartphone.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/smartphone.tsx"
         }
       ]
     },
@@ -4148,7 +4503,8 @@
       "files": [
         {
           "path": "components/icons/sparkles.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/sparkles.tsx"
         }
       ]
     },
@@ -4163,7 +4519,8 @@
       "files": [
         {
           "path": "components/icons/square.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/square.tsx"
         }
       ]
     },
@@ -4178,7 +4535,8 @@
       "files": [
         {
           "path": "components/icons/square-pen.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/square-pen.tsx"
         }
       ]
     },
@@ -4193,7 +4551,8 @@
       "files": [
         {
           "path": "components/icons/star.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/star.tsx"
         }
       ]
     },
@@ -4208,7 +4567,8 @@
       "files": [
         {
           "path": "components/icons/sun.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/sun.tsx"
         }
       ]
     },
@@ -4223,7 +4583,8 @@
       "files": [
         {
           "path": "components/icons/swatch-book.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/swatch-book.tsx"
         }
       ]
     },
@@ -4238,7 +4599,8 @@
       "files": [
         {
           "path": "components/icons/tablet.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/tablet.tsx"
         }
       ]
     },
@@ -4253,7 +4615,8 @@
       "files": [
         {
           "path": "components/icons/tag.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/tag.tsx"
         }
       ]
     },
@@ -4268,7 +4631,8 @@
       "files": [
         {
           "path": "components/icons/terminal.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/terminal.tsx"
         }
       ]
     },
@@ -4283,7 +4647,8 @@
       "files": [
         {
           "path": "components/icons/trash.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/trash.tsx"
         }
       ]
     },
@@ -4298,7 +4663,8 @@
       "files": [
         {
           "path": "components/icons/triangle-alert.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/triangle-alert.tsx"
         }
       ]
     },
@@ -4313,7 +4679,8 @@
       "files": [
         {
           "path": "components/icons/truck.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/truck.tsx"
         }
       ]
     },
@@ -4328,7 +4695,8 @@
       "files": [
         {
           "path": "components/icons/underline.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/underline.tsx"
         }
       ]
     },
@@ -4343,7 +4711,8 @@
       "files": [
         {
           "path": "components/icons/undo.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/undo.tsx"
         }
       ]
     },
@@ -4358,7 +4727,8 @@
       "files": [
         {
           "path": "components/icons/upload.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/upload.tsx"
         }
       ]
     },
@@ -4373,7 +4743,8 @@
       "files": [
         {
           "path": "components/icons/user.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/user.tsx"
         }
       ]
     },
@@ -4388,7 +4759,8 @@
       "files": [
         {
           "path": "components/icons/user-minus.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/user-minus.tsx"
         }
       ]
     },
@@ -4403,7 +4775,8 @@
       "files": [
         {
           "path": "components/icons/user-plus.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/user-plus.tsx"
         }
       ]
     },
@@ -4418,7 +4791,8 @@
       "files": [
         {
           "path": "components/icons/users.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/users.tsx"
         }
       ]
     },
@@ -4433,7 +4807,8 @@
       "files": [
         {
           "path": "components/icons/x.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/icons/x.tsx"
         }
       ]
     },

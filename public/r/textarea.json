@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "components/ui/textarea.tsx",
-      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { fieldClasses } from \"@/components/ui/input\"\n\nfunction Textarea({ className, ...props }: React.ComponentProps<\"textarea\">) {\n  return (\n    <textarea\n      data-slot=\"textarea\"\n      className={cn(\n        fieldClasses,\n        \"flex field-sizing-content min-h-20 resize-none px-3 py-2 leading-relaxed\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Textarea }\n",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { fieldClasses } from \"@/components/ui/input\"\n\n/* It grows with the text. A browser that cannot do that gets the resize handle. */\nfunction Textarea({ className, ...props }: React.ComponentProps<\"textarea\">) {\n  return (\n    <textarea\n      data-slot=\"textarea\"\n      className={cn(\n        fieldClasses,\n        \"flex field-sizing-content min-h-20 resize-y px-3 py-2 leading-relaxed supports-[field-sizing:content]:resize-none\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Textarea }\n",
       "type": "registry:ui"
     }
   ],

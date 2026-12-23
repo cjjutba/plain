@@ -13,6 +13,7 @@ function CollapsibleTrigger(props: React.ComponentProps<typeof CollapsiblePrimit
   return <CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" {...props} />
 }
 
+/** Cut off while it moves, but 4px outside its edge, so the focus outline of what is in it shows. */
 function CollapsibleContent({
   className,
   ...props
@@ -21,7 +22,7 @@ function CollapsibleContent({
     <CollapsiblePrimitive.Content
       data-slot="collapsible-content"
       className={cn(
-        "overflow-hidden ease-plain data-[state=open]:animate-collapsible-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-collapsible-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none",
+        "flow-root overflow-clip ease-plain data-[state=open]:[overflow-clip-margin:4px] data-[state=open]:animate-collapsible-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-collapsible-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none!",
         className
       )}
       {...props}

@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -76,7 +77,7 @@ export function Filters() {
           <SheetTitle>Filter issues</SheetTitle>
           <SheetDescription>Narrow the list by status and owner.</SheetDescription>
         </SheetHeader>
-        <div className="grid gap-6 overflow-y-auto">
+        <SheetBody className="grid content-start gap-6">
           <div role="group" aria-labelledby="filter-status" className="grid gap-3">
             <p id="filter-status" className="text-[13px] font-medium">
               Status
@@ -105,7 +106,7 @@ export function Filters() {
             <Label htmlFor="filter-archived">Show archived</Label>
             <Switch id="filter-archived" checked={archived} onCheckedChange={setArchived} />
           </div>
-        </div>
+        </SheetBody>
         <SheetFooter>
           <SheetClose asChild>
             <Button variant="ghost">Cancel</Button>

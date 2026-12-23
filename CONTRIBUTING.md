@@ -38,10 +38,11 @@ pnpm dev   # http://localhost:3000
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `next typegen`, then `tsc` |
 | `pnpm check:consistency` | Checks that registry.json, `public/r/`, the catalog, blocks, screens, demos, details, examples, icons and design tokens agree |
-| `pnpm test` | The MCP server contract tests (vitest) |
+| `pnpm test` | Tests for the MCP server, the tokens, the site and the components (vitest) |
 | `pnpm registry:build` | Rebuilds `public/r/` from `registry.json` |
 | `pnpm build` | Runs `registry:build`, then builds the site |
-| `pnpm check` | All of the above in order: lint, typecheck, check:consistency, test, build |
+| `pnpm test:install` | Installs Plain into a fresh Next app, the way a user would, and builds it |
+| `pnpm check` | All of the above in order: lint, typecheck, check:consistency, test, build. Not `test:install`, which takes minutes and runs in CI |
 
 Run `pnpm check` before you open a pull request. CI runs the same steps on
 every pull request and fails if the build changes a committed file. The usual
@@ -71,16 +72,17 @@ fails if you miss a place.
   `@/lib/utils`. Add it to `registry.json` with the Plain parts it needs
   under `registryDependencies` as `@plain/<name>`, then run
   `pnpm registry:build`. Add an entry in `lib/catalog.ts`, a demo in
-  `components/docs/demos-more.tsx`, a guide in `lib/details/` and two to
+  `components/docs/demos/`, a guide in `lib/details/` and two to
   four examples in `components/docs/examples/`.
 - **A block** is one file in `components/blocks/`, built only from
   `components/ui/`. It needs a `registry:block` item in `registry.json`
   listing every Plain part it imports, an entry in `lib/blocks.ts` and a
-  demo in `components/docs/block-demos.tsx`. Keep its sample data at the top
-  of the file, and call back on every change so an app can save it.
+  demo in `components/docs/block-demos/`. Its sample data goes in
+  `components/docs/samples/`, and it calls back on every change so an app
+  can save it.
 - **A screen** is one file in `components/screens/`, named `<name>-screen`
   and built from blocks. It needs an item in `registry.json`, an entry in
-  `lib/screens.ts` and a demo in `components/docs/screen-demos.tsx`.
+  `lib/screens.ts` and a demo in `components/docs/screen-demos/`.
   Screens follow patterns real products share, never one product's page.
   Read or write the file for its category in `docs/research/` first.
 - **An icon** is Plain's own drawing, never from an icon package. Draw it on a

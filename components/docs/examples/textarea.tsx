@@ -21,7 +21,7 @@ export function WithCounter() {
         aria-describedby="counter-count"
         className="min-h-24"
       />
-      <p id="counter-count" className="text-right font-mono text-[12.5px] text-ink-3 tabular-nums">
+      <p id="counter-count" className="text-right font-mono text-[12.5px] text-ink-2 tabular-nums">
         {summary.length} / {limit}
       </p>
     </div>

@@ -10,7 +10,8 @@
     {
       "path": "components/icons/check.tsx",
       "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The tick is drawn again. */\nconst motion: IconMotion = {\n  tick: {\n    easing: EASE_OUT,\n    frames: [\n      { strokeDasharray: \"0 16\" },\n      { strokeDasharray: \"16 16\" },\n    ],\n  },\n}\n\nfunction CheckIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"tick\" d=\"M3 8.5l3.25 3.25L13 4.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"tick\" d=\"M3 8.5l3.25 3.25L13 4.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CheckIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/check.tsx"
     }
   ],
   "type": "registry:component"

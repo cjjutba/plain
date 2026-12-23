@@ -18,7 +18,7 @@ export function OrDivider() {
         <KeyIcon />
         Continue with SSO
       </Button>
-      <div className="flex items-center gap-3 text-[12px] text-ink-3">
+      <div className="flex items-center gap-3 text-[12px] text-ink-2">
         <Separator className="flex-1" />
         or
         <Separator className="flex-1" />

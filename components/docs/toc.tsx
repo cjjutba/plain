@@ -60,15 +60,22 @@ export function Toc({ items, markdown }: { items: TocItem[]; markdown?: string }
       const atEnd = range > 240 && window.scrollY >= range - 4;
       setActive(atEnd ? items.at(-1)?.id : current);
     };
+    /* Once at the start too: a link to a section opens the page there without a scroll to hear about. */
+    const first = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("hashchange", onScroll);
+    return () => {
+      cancelAnimationFrame(first);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onScroll);
+    };
   }, [items]);
 
   if (items.length < 2) return null;
 
   return (
     <nav aria-label="On this page" className="sticky top-24 hidden w-[200px] shrink-0 self-start xl:block">
-      <p className="mb-3 text-[12.5px] text-ink-3">On this page</p>
+      <p className="mb-3 text-[12.5px] text-ink-2">On this page</p>
       <ul ref={list} className="relative grid gap-0.5 border-l border-line">
         {mark && (
           <li
@@ -93,7 +100,7 @@ export function Toc({ items, markdown }: { items: TocItem[]; markdown?: string }
           </li>
         ))}
       </ul>
-      <div className="mt-5 grid gap-1 border-t border-line pt-4 text-[13px] text-ink-3">
+      <div className="mt-5 grid gap-1 border-t border-line pt-4 text-[13px] text-ink-2">
         {markdown && (
           <a href={markdown} className="flex items-center gap-2 py-1 transition-colors hover:text-ink">
             <FileTextIcon className="size-3.5" />

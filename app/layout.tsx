@@ -1,27 +1,24 @@
 import type { Metadata } from "next";
-import Script from "next/script";
-import { Geist_Mono, Instrument_Sans } from "next/font/google";
+import { Grab } from "@/components/site/grab";
 import { MotionProvider } from "@/components/site/motion";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LOOK_SCRIPT } from "@/lib/look";
 import { SITE_URL } from "@/lib/site";
+import { FONTS } from "./fonts";
 import "./globals.css";
 
-const instrument = Instrument_Sans({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
+/*
+ * Every page inherits these. The title and the text of a shared link are the
+ * page's own, and "./" is the page's own address, without its query.
+ */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Plain: black and white UI for web apps", template: "%s · Plain" },
   description: "Black and white React components on Radix, with one token file for colour, size and shape. Installed with the shadcn CLI.",
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "Plain", locale: "en", url: "./" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,18 +26,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-density="comfortable"
-      className={`${instrument.variable} ${geistMono.variable} dark h-full`}
+      className={`${FONTS} dark h-full`}
       style={{ colorScheme: "dark" }}
       suppressHydrationWarning
     >
       <head>
-        {process.env.NODE_ENV === "development" && (
-          <Script
-            src="//unpkg.com/react-grab/dist/index.global.js"
-            crossOrigin="anonymous"
-            strategy="beforeInteractive"
-          />
-        )}
         {/* Puts the saved look on <html> before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
         {/* Sections fade in with script. Without it they are simply there. */}
@@ -53,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TooltipProvider>{children}</TooltipProvider>
         </MotionProvider>
         <Toaster />
+        {process.env.NODE_ENV === "development" && <Grab />}
       </body>
     </html>
   );

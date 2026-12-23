@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { SITE_URL } from "./lib/site";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -12,11 +14,34 @@ const nextConfig: NextConfig = {
     "/components/*": ["./components/ui/**/*", "./components/docs/examples/**/*"],
     "/blocks/*": ["./components/blocks/**/*"],
     "/screens/*": ["./components/screens/**/*"],
-    "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./registry/plain/tokens.css"],
+    "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./lib/*.ts", "./registry/plain/tokens.css"],
     "/api/markdown/*": ["./components/ui/**/*"],
     "/api/markdown/blocks/*": ["./components/blocks/**/*"],
     "/api/markdown/screens/*": ["./components/screens/**/*"],
     "/llms.txt": ["./registry/plain/tokens.css"],
+  },
+  /*
+   * Nothing here is private, so these are the plain defaults: no guessing at
+   * file types, no full address sent to other sites, no framing by them, and
+   * no device access. /view and /apps/owed are framed by the site itself.
+   */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+        ],
+      },
+      /* The page is the one to index, not its markdown copy. */
+      ...["components", "blocks", "screens"].map((section) => ({
+        source: `/${section}/:name([a-z0-9-]+).md`,
+        headers: [{ key: "Link", value: `<${SITE_URL}/${section}/:name>; rel="canonical"` }],
+      })),
+    ];
   },
   /* /components/button.md is the button page as markdown, for agents. */
   async rewrites() {

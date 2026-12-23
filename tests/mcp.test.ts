@@ -264,12 +264,52 @@ describe("components", () => {
     expect(listed.every((c) => c.category === "forms")).toBe(true);
   });
 
+  const search = async (query: string, limit?: number) => (await ok("search_components", { query, ...(limit && { limit }) })).structuredContent! as { query: string; count: number; items: { name: string; kind: string }[] };
+
   test("search_components knows other names", async () => {
-    const r = await ok("search_components", { query: "modal", limit: 3 });
-    const names = (r.structuredContent!.components as Json[]).map((c) => c.name);
-    expect(names).toContain("dialog");
-    expect(names.length).toBeLessThanOrEqual(3);
-    expect(r.structuredContent).toMatchObject({ query: "modal", count: names.length });
+    const r = await search("modal", 3);
+    expect(r.items[0]).toMatchObject({ name: "dialog", kind: "component" });
+    expect(r.items.length).toBeLessThanOrEqual(3);
+    expect(r).toMatchObject({ query: "modal", count: r.items.length });
+  });
+
+  test.each([
+    ["sign in", "sign-in", "block"],
+    ["login page", "sign-in", "block"],
+    ["kanban board", "board", "block"],
+    ["chart", "analytics", "block"],
+    ["pricing", "plan-picker", "block"],
+    ["typing indicator", "chat-thread", "block"],
+    ["dashboard", "overview-screen", "screen"],
+    ["404", "status-screen", "screen"],
+    ["trash icon", "icon-trash", "icon"],
+    ["toast message", "toast", "component"],
+    ["status badge", "badge", "component"],
+    ["uploading", "file-upload", "component"],
+    ["expandable", "accordion", "component"],
+    ["pop up", "popover", "component"],
+    ["sign out", "app-shell", "block"],
+    ["gear", "icon-settings", "icon"],
+    ["bin", "icon-trash", "icon"],
+  ])("search_components finds what the kit already ships for %s", async (query, name, kind) => {
+    expect((await search(query)).items[0]).toMatchObject({ name, kind });
+  });
+
+  test("search_components adds what an everyday word also means", async () => {
+    const names = async (query: string) => (await search(query)).items.map((i) => i.name);
+    expect((await names("status")).slice(0, 3)).toContain("badge");
+    expect(await names("logout")).toEqual(expect.arrayContaining(["app-shell", "icon-log-out"]));
+  });
+
+  test("search_components matches whole words", async () => {
+    for (const [query, wrong] of [
+      ["shipping", "input-otp"],
+      ["update profile", "date-picker"],
+      ["orange color", "slider"],
+      ["stage", "badge"],
+      ["feedback form", "timeline"],
+    ])
+      expect((await call("search_components", { query })).structuredContent!.items, query).not.toContainEqual(expect.objectContaining({ name: wrong }));
   });
 
   test("search_components validates its input", async () => {
@@ -295,6 +335,17 @@ describe("components", () => {
     expect(await failed("get_component", { name: "overview-screen" })).toContain("get_screen");
     expect(await failed("get_component", { name: "nope" })).toContain('Nothing in Plain is named "nope"');
     expect(await failed("get_component", { name: "modal" })).toMatch(/Did you mean .*dialog/);
+    expect(await failed("get_component", { name: "kanban" })).toMatch(/Did you mean board \(block\)/);
+    expect(await failed("get_component", { name: "tokens" })).toContain("get_tokens");
+  });
+
+  test("get_component gives every file a component ships, and the helpers the blocks share", async () => {
+    const button = textOf(await ok("get_component", { name: "button" }));
+    for (const file of ["button", "ripple"]) {
+      expect(button).toContain(`components/ui/${file}.tsx`);
+      expect(button).toContain(readFileSync(join(process.cwd(), `components/ui/${file}.tsx`), "utf8").trim());
+    }
+    expect(textOf(await ok("get_component", { name: "block-utils" }))).toContain(readFileSync(join(process.cwd(), "lib/block-utils.ts"), "utf8").trim());
   });
 
   test("every component in the catalog has a page", async () => {
@@ -352,10 +403,27 @@ describe("icons", () => {
 describe("get_install_command", () => {
   test("follows the parts a component brings", async () => {
     const r = await ok("get_install_command", { names: ["dialog"] });
-    expect(r.structuredContent!.command).toBe("pnpm dlx shadcn@latest add @plain/dialog");
-    expect(r.structuredContent!.files).toEqual(expect.arrayContaining(["components/ui/dialog.tsx", "components/ui/button.tsx", "styles/plain.css"]));
+    expect(r.structuredContent!.command).toBe("npx shadcn@latest add @plain/dialog");
+    expect(r.structuredContent!.files).toEqual(expect.arrayContaining(["components/ui/dialog.tsx", "components/ui/button.tsx", "components/ui/ripple.tsx", "components/icons/x.tsx", "styles/plain.css"]));
     expect(r.structuredContent!.packages).toContain("radix-ui");
     expect(r.structuredContent!.items).toEqual(expect.arrayContaining(["dialog", "button"]));
+    /* Names in the data, the range the CLI asks for in the text. */
+    expect(textOf(r)).toContain("`radix-ui@^1`");
+    expect(textOf(r)).toContain("Skipped");
+  });
+
+  test("lists every file each item in the registry writes", async () => {
+    const { items } = JSON.parse(readFileSync(join(process.cwd(), "registry.json"), "utf8")) as { items: { name: string; files?: { path: string }[] }[] };
+    for (const item of items.filter((i) => !i.name.startsWith("icon-"))) {
+      const files = (await ok("get_install_command", { names: [item.name] })).structuredContent!.files as string[];
+      for (const { path } of item.files ?? []) expect(files, item.name).toContain(path === "registry/plain/tokens.css" ? "styles/plain.css" : path);
+      expect(files.every((f) => !/^[@~]/.test(f)), item.name).toBe(true);
+    }
+  });
+
+  test("takes the tokens on their own", async () => {
+    const r = await ok("get_install_command", { names: ["tokens"], package_manager: "pnpm" });
+    expect(r.structuredContent).toEqual({ command: "pnpm dlx shadcn@latest add @plain/tokens", files: ["styles/plain.css"], packages: [], items: ["tokens"] });
   });
 
   test("takes an icon by its bare name and another package manager", async () => {
@@ -389,6 +457,32 @@ describe("guides", () => {
     expect(textOf(await ok("get_tokens"))).not.toContain(tokens.trim());
     expect(textOf(await ok("get_tokens", { include_css: true }))).toContain(tokens.trim());
   });
+
+  test("get_tokens lists every variable a person can set, each with its own note", async () => {
+    const text = textOf(await ok("get_tokens"));
+    const css = readFileSync(join(process.cwd(), "registry/plain/tokens.css"), "utf8");
+    /* The derived block at the end is shadcn's names, which the text mentions as a group. */
+    const own = css.slice(0, css.indexOf("/* derived tokens"));
+    for (const [, name] of own.matchAll(/^\s*(--[\w-]+):/gm)) expect(text, name).toContain(`| \`${name}\` |`);
+    const row = (name: string) => text.split("\n").find((l) => l.startsWith(`| \`${name}\` |`))!;
+    expect(row("--elev-nav")).toMatch(/sidebar item/);
+    expect(row("--card-radius")).toContain("rounded-(--card-radius)");
+    expect(row("--radius")).toContain("10px");
+    expect(row("--control")).toContain("28px");
+  });
+
+  test("the setup guide has every step, and the rules match the token file", async () => {
+    const setup = textOf(await ok("get_setup_guide"));
+    expect(setup).toContain(`registry add "@plain=${SITE_URL}/r/{name}.json"`);
+    expect(setup).toContain("../../styles/plain.css");
+    expect(setup).toContain("--font-sans");
+    expect(setup).toContain("--dry-run");
+
+    const rules = textOf(await ok("get_design_rules"));
+    const css = readFileSync(join(process.cwd(), "registry/plain/tokens.css"), "utf8");
+    for (const [, name] of rules.matchAll(/`(focus-[a-z-]+)`/g)) expect(css, name).toContain(`@utility ${name} {`);
+    expect(rules).toContain("shadow-pop");
+  });
 });
 
 describe("resources and prompt", () => {
@@ -408,7 +502,9 @@ describe("resources and prompt", () => {
       expect(contents[0]).toMatchObject({ uri, mimeType: "text/markdown" });
       expect(contents[0].text.length).toBeGreaterThan(0);
     }
-    expect((await rpc("resources/read", { uri: "plain://components/nope" })).error).toBeDefined();
+    /* The protocol's "not found", not an internal error. */
+    expect((await rpc("resources/read", { uri: "plain://components/nope" })).error).toMatchObject({ message: expect.stringContaining("nope") });
+    expect((await rpc("resources/read", { uri: "plain://components/nope" })).error!.code).not.toBe(-32603);
   });
 
   test("the prompt takes a task", async () => {

@@ -17,7 +17,9 @@ export function generateStaticParams() {
 /* The page of the block or the screen is the one to index, not its bare preview. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name } = await params;
-  return { title: (findBlock(name) ?? findScreen(name))?.title, robots: { index: false } };
+  const block = findBlock(name);
+  const item = block ?? findScreen(name);
+  return { title: item?.title, robots: { index: false }, alternates: { canonical: `/${block ? "blocks" : "screens"}/${name}` } };
 }
 
 /*

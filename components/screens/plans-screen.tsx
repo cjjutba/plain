@@ -2,7 +2,8 @@
 
 import * as React from "react"
 
-import { PLANS, PlanPicker } from "@/components/blocks/plan-picker"
+import { followLink } from "@/lib/block-utils"
+import { PlanPicker } from "@/components/blocks/plan-picker"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckIcon } from "@/components/icons/check"
 import { MinusIcon } from "@/components/icons/minus"
@@ -15,50 +16,34 @@ type CompareRow = {
   values: Record<string, string | boolean>
 }
 
-/* Sample data. The ids are the ones in PLANS, in the Plan picker block. */
-const COMPARE: CompareRow[] = [
-  { label: "People", values: { free: "3", team: "10", business: "No limit" } },
-  { label: "Issues", values: { free: "250", team: "No limit", business: "No limit" } },
-  { label: "Files", values: { free: "1 GB", team: "50 GB", business: "500 GB" } },
-  { label: "API keys", values: { free: false, team: true, business: true } },
-  { label: "Webhooks", values: { free: false, team: true, business: true } },
-  { label: "Audit log", values: { free: false, team: false, business: true } },
-  { label: "Single sign on", values: { free: false, team: false, business: true } },
-  { label: "Support", values: { free: "Docs", team: "Email", business: "In 4 hours" } },
-]
-const QUESTIONS = [
-  { q: "What happens when we add a person?", a: "They can start at once. You pay for the days they were in the workspace, on your next invoice." },
-  { q: "What if we move to a smaller plan?", a: "You keep the plan you have until the next invoice. After that nothing is deleted, but you can't add more until you are under the limits." },
-  { q: "Can we pay by invoice?", a: "Yes, on Business, when you pay by year. Write to us and we send one." },
-]
-
 /*
  * The plans on a page of their own, with what each one has and the questions
- * people ask before they pay. There is no sidebar, only the way back.
+ * people ask before they pay, when you pass them. There is no sidebar, only the
+ * way back.
  */
 function PlansScreen({
   title = "Choose a plan",
   description = "Every plan is for the whole workspace. You can change it at any time.",
   picker,
-  compare = COMPARE,
-  questions = QUESTIONS,
+  compare = [],
+  questions = [],
   back = { label: "Billing", href: "/settings/billing" },
   onNavigate,
 }: {
   title?: React.ReactNode
   description?: React.ReactNode
   /** Props for the Plan picker block: the plans, the one you have and onChange. */
-  picker?: React.ComponentProps<typeof PlanPicker>
-  /** The table under the plans. Pass [] to leave it out. */
+  picker: React.ComponentProps<typeof PlanPicker>
+  /** The table under the plans. Leave it out and there is none. */
   compare?: CompareRow[]
-  /** Pass [] to leave them out. */
+  /** What people ask before they pay. Leave them out and there are none. */
   questions?: { q: string; a: React.ReactNode }[]
   /** The page it was opened from. */
   back?: { label: string; href: string }
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
 }) {
-  const plans = picker?.plans ?? PLANS
+  const plans = picker.plans
   const id = React.useId()
 
   return (
@@ -66,13 +51,8 @@ function PlansScreen({
       <header className="flex h-16 items-center px-5 sm:px-8">
         <a
           href={back.href}
-          onClick={(event) => {
-            /* Leave new tab and new window clicks to the browser. */
-            if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-            event.preventDefault()
-            onNavigate(back.href)
-          }}
-          className="flex items-center gap-1.5 rounded-sm text-ink-2 transition-colors duration-(--motion-fast) outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25"
+          onClick={(event) => followLink(event, back.href, onNavigate)}
+          className="flex items-center gap-1.5 rounded-sm text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink focus-ring"
         >
           <ArrowLeftIcon aria-hidden className="size-4" />
           {back.label}
@@ -94,7 +74,7 @@ function PlansScreen({
             <Table className="table-fixed">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[31%] pl-0">
+                  <TableHead className="w-[31%] ps-0">
                     <span className="sr-only">What</span>
                   </TableHead>
                   {plans.map((plan) => (
@@ -105,7 +85,7 @@ function PlansScreen({
               <TableBody>
                 {compare.map((row) => (
                   <TableRow key={row.label}>
-                    <th scope="row" className="py-3 pr-2 text-left font-normal text-ink-2">
+                    <th scope="row" className="py-3 pe-2 text-start font-normal text-ink-2">
                       {row.label}
                     </th>
                     {plans.map((plan) => (
@@ -140,7 +120,9 @@ function PlansScreen({
   )
 }
 
-function Value({ value = false }: { value?: string | boolean }) {
+/* A plan the row says nothing about is not a "No". */
+function Value({ value }: { value?: string | boolean }) {
+  if (value === undefined) return <span className="sr-only">Not listed</span>
   if (typeof value === "string") return value
   const Icon = value ? CheckIcon : MinusIcon
   return (

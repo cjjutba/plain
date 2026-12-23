@@ -28,13 +28,13 @@ export function CheckOnComplete() {
       >
         <InputOTPGroup>
           {[0, 1, 2, 3, 4, 5].map((index) => (
-            <InputOTPSlot key={index} index={index} aria-invalid={wrong} />
+            <InputOTPSlot key={index} index={index} />
           ))}
         </InputOTPGroup>
       </InputOTP>
       <FieldDescription>We sent a code to sam@acme.co. Try 482913.</FieldDescription>
       <FieldError>{wrong && "That code is not right. Check the message and try again."}</FieldError>
-      {state === "right" && <p className="text-[13px] text-ok">Code accepted.</p>}
+      {state === "right" && <p className="text-[13px] text-ok-ink">Code accepted.</p>}
     </Field>
   )
 }

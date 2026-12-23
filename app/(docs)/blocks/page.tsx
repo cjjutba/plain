@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { FrameCard } from "@/components/docs/frame-card";
-import { Command } from "@/components/site/copy";
+import { Command, RegistryFirst } from "@/components/site/copy";
 import { BLOCK_CATEGORIES, blocksIn } from "@/lib/blocks";
 
 export const metadata: Metadata = {
@@ -19,7 +19,10 @@ export default function BlocksPage() {
             Parts of an app, built from the components and free like them. The CLI copies the block and every component it uses into your repo.
           </p>
         </div>
-        <Command value="npx shadcn@latest add @plain/app-shell" />
+        <div className="flex min-w-0 max-w-full flex-col items-start gap-2 sm:items-end">
+          <Command value="npx shadcn@latest add @plain/app-shell" />
+          <RegistryFirst />
+        </div>
       </header>
 
       {/* One grid in category order. The sidebar lists them A to Z. */}

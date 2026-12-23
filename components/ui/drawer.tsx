@@ -4,6 +4,7 @@ import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
 import { cn } from "@/lib/utils"
+import { PortalHost, usePortalHost } from "@/components/ui/portal-container"
 
 /*
  * A panel that slides up from the bottom and can be dragged down to close.
@@ -28,8 +29,11 @@ function DrawerClose(props: React.ComponentProps<typeof DrawerPrimitive.Close>) 
 function DrawerContent({
   className,
   children,
+  ref,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
+  const { host, ...content } = usePortalHost(ref, props)
+
   return (
     <DrawerPrimitive.Portal>
       <DrawerPrimitive.Overlay data-slot="drawer-overlay" className="fixed inset-0 z-50 bg-overlay" />
@@ -37,13 +41,14 @@ function DrawerContent({
         data-slot="drawer-content"
         className={cn(
           /* Vaul owns the slide and the drag. Under reduced motion it appears in place. */
-          "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-[22px] border border-b-0 border-line bg-surface text-[length:var(--fs-ui)] text-ink shadow-pop outline-none motion-reduce:animate-none! motion-reduce:transition-none!",
+          "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-[22px] border border-b-0 border-line bg-surface text-[length:var(--fs-ui)] text-ink shadow-(--elev-pop) [--avatar-ring:var(--surface)] outline-none motion-reduce:animate-none! motion-reduce:transition-none!",
           className
         )}
         {...props}
+        {...content}
       >
-        <div aria-hidden className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-pill bg-[color-mix(in_srgb,var(--ink)_18%,transparent)]" />
-        {children}
+        <div aria-hidden className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--ink)_18%,transparent)]" />
+        <PortalHost value={host}>{children}</PortalHost>
       </DrawerPrimitive.Content>
     </DrawerPrimitive.Portal>
   )
@@ -55,7 +60,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 /** The scrolling middle, between the header and the footer. */
 function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-body" className={cn("min-h-0 flex-1 overflow-y-auto px-6 py-4", className)} {...props} />
+  return <div data-slot="drawer-body" className={cn("relative min-h-0 flex-1 overflow-y-auto px-6 py-4", className)} {...props} />
 }
 
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {

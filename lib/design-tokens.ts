@@ -14,10 +14,10 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
       { name: "Canvas", token: "--canvas", light: "#f5f5f5", dark: "#0d0d0d", use: "Sidebar and app background" },
       { name: "Page", token: "--page", light: "#ffffff", dark: "#000000", use: "Main content" },
       { name: "Surface", token: "--surface", light: "#ffffff", dark: "#141414", use: "Cards, menus, dialogs" },
-      { name: "Fill", token: "--fill", light: "#f2f2f2", dark: "#161616", use: "Pills, tabs, chips, tool buttons" },
+      { name: "Fill", token: "--fill", light: "#f0f0f0", dark: "#222222", use: "Pills, tabs, chips, tool buttons" },
       { name: "Field", token: "--field", light: "#ffffff", dark: "#0a0a0a", use: "Inputs" },
-      { name: "Hover", token: "--hover", light: "#f0f0f0", dark: "#1a1a1a", use: "Row and item hover" },
-      { name: "Nav on", token: "--nav-on", light: "#ffffff", dark: "#262626", use: "Active nav item and segment" },
+      { name: "Hover", token: "--hover", light: "#e9e9e9", dark: "#2a2a2a", use: "Row hover, and the highlighted row of a menu or list" },
+      { name: "Nav on", token: "--nav-on", light: "#ffffff", dark: "#303030", use: "Active nav item and segment" },
     ],
   },
   {
@@ -25,9 +25,11 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
     title: "Lines",
     text: "In dark mode line-soft is the same grey as surface, so dividers inside a card use line.",
     tokens: [
-      { name: "Line", token: "--line", light: "#e8e8e8", dark: "#222222", use: "Card and field borders" },
+      { name: "Line", token: "--line", light: "#e8e8e8", dark: "#262626", use: "Card borders and dividers" },
       { name: "Line soft", token: "--line-soft", light: "#f0f0f0", dark: "#141414", use: "Between data rows" },
-      { name: "Line strong", token: "--line-strong", light: "#e2e2e2", dark: "#2a2a2a", use: "Composer edge" },
+      { name: "Line strong", token: "--line-strong", light: "#dedede", dark: "#333333", use: "Composer edge" },
+      { name: "Line field", token: "--line-field", light: "#d0d0d0", dark: "#3d3d3d", use: "The edge of an input" },
+      { name: "Edge", token: "--edge", light: "#8c8c8c", dark: "#6b6b6b", use: "The edge of an empty checkbox, a radio or a switch. 3 to 1 on a card" },
     ],
   },
   {
@@ -36,8 +38,8 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
     text: "Three steps of ink. The main button is ink on page, and flips in dark mode.",
     tokens: [
       { name: "Ink", token: "--ink", light: "#0a0a0a", dark: "#ffffff", use: "Text and the main button", text: true },
-      { name: "Ink 2", token: "--ink-2", light: "#6e6e6e", dark: "#9a9a9a", use: "Secondary text", text: true },
-      { name: "Ink 3", token: "--ink-3", light: "#8a8a8a", dark: "#6b6b6b", use: "Placeholders and meta", text: true },
+      { name: "Ink 2", token: "--ink-2", light: "#616161", dark: "#a3a3a3", use: "Secondary text, and everything small that people read", text: true },
+      { name: "Ink 3", token: "--ink-3", light: "#737373", dark: "#858585", use: "Placeholders, decoration and icons", text: true },
     ],
   },
   {
@@ -45,19 +47,24 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
     title: "Accent",
     text: "The one slot for a colour of your own. It is ink until you set it, so the kit stays black and white.",
     tokens: [
-      { name: "Brand", token: "--brand", light: "#0a0a0a", dark: "#ffffff", use: "Focus rings, the selected day, links" },
+      { name: "Brand", token: "--brand", light: "#0a0a0a", dark: "#ffffff", use: "The selected day, links, progress" },
       { name: "Brand ink", token: "--brand-ink", light: "#ffffff", dark: "#000000", use: "Text on the accent" },
+      { name: "Focus", token: "--focus", light: "#0a0a0a", dark: "#ffffff", use: "The 2px focus outline. It follows the accent" },
     ],
   },
   {
     id: "state",
     title: "State",
-    text: "The only colours in the interface, and each one means something.",
+    text: "The only colours in the interface, and each one means something. Each has a second value for text, darker in light mode, so the words pass 4.5 to 1.",
     tokens: [
-      { name: "Ok", token: "--ok", light: "#1f9d55", dark: "#3ccf7d", use: "Done, paid, success", text: true },
-      { name: "Warn", token: "--warn", light: "#d99a1e", dark: "#e5ad3a", use: "In progress, pending", text: true },
-      { name: "Danger", token: "--danger", light: "#e5484d", dark: "#ff6166", use: "Destructive and errors", text: true },
-      { name: "Switch off", token: "--switch-off", light: "#dcdcdc", dark: "#333333", use: "Switch track when off" },
+      { name: "Ok", token: "--ok", light: "#1f9d55", dark: "#3ccf7d", use: "Done, paid, success: dots, tints and bars" },
+      { name: "Warn", token: "--warn", light: "#b87d0e", dark: "#e5ad3a", use: "Needs attention: dots, tints and bars" },
+      { name: "Danger", token: "--danger", light: "#e5484d", dark: "#ff6166", use: "Destructive and errors: dots, tints and borders" },
+      { name: "Ok ink", token: "--ok-ink", light: "#167542", dark: "#3ccf7d", use: "The same, as text or an icon", text: true },
+      { name: "Warn ink", token: "--warn-ink", light: "#855700", dark: "#e5ad3a", use: "The same, as text or an icon", text: true },
+      { name: "Danger ink", token: "--danger-ink", light: "#c4262c", dark: "#ff6166", use: "Error text, and the label of a destructive button", text: true },
+      { name: "Danger fill", token: "--danger-fill", light: "#c9343a", dark: "#c9343a", use: "The solid red button that confirms a delete, with white text" },
+      { name: "Switch off", token: "--switch-off", light: "#8c8c8c", dark: "#6b6b6b", use: "Switch track when off" },
     ],
   },
 ];
@@ -94,15 +101,15 @@ export const DENSITY = [
 export const RADII = [
   { name: "Small", cls: "rounded-lg", value: "10px", use: "Inputs, menu items, sidebar items" },
   { name: "Panel", cls: "rounded-xl", value: "14px", use: "Menus, popovers, small panels" },
-  { name: "Card", cls: "rounded-card", value: "18px", use: "Cards, dialogs, alerts" },
-  { name: "Composer", cls: "rounded-composer", value: "26px", use: "The chat composer" },
-  { name: "Pill", cls: "rounded-pill", value: "9999px", use: "Buttons, tabs, chips, badges" },
+  { name: "Card", cls: "rounded-(--card-radius)", value: "18px", use: "Cards, dialogs, alerts" },
+  { name: "Composer", cls: "rounded-(--composer-radius)", value: "26px", use: "The chat composer" },
+  { name: "Pill", cls: "rounded-full", value: "9999px", use: "Buttons, tabs, chips, badges" },
 ];
 
 export const SHADOWS = [
-  { name: "Card", cls: "shadow-card", token: "--elev-card", dark: "none", use: "Cards, outline buttons, anything resting on the page" },
-  { name: "Nav", cls: "shadow-nav", token: "--elev-nav", dark: "none", use: "The active item in a sidebar or a segmented control" },
-  { name: "Float", cls: "shadow-float", token: "--elev-float", dark: "none", use: "The composer and other parts a little above the page" },
+  { name: "Card", cls: "shadow-card", token: "--elev-card", dark: "nothing", use: "Cards, outline buttons, anything resting on the page" },
+  { name: "Nav", cls: "shadow-nav", token: "--elev-nav", dark: "nothing", use: "The active item in a sidebar or a segmented control" },
+  { name: "Float", cls: "shadow-float", token: "--elev-float", dark: "nothing", use: "The composer and other parts a little above the page" },
   { name: "Pop", cls: "shadow-pop", token: "--elev-pop", dark: "a deep black", use: "Menus, popovers, dialogs, toasts" },
 ];
 
@@ -137,11 +144,10 @@ export const ICON_SIZES = [
 ];
 
 export const FOCUS_KINDS = [
-  { on: "Buttons, toggles, checkboxes", look: "A 3px ring in the accent at 25 percent", cls: "focus-visible:ring-3 focus-visible:ring-brand/25", sample: "rounded-pill ring-3 ring-brand/25" },
-  { on: "Fields", look: "The border leans to the accent, with a 3px ring at 16 percent", cls: "focus-visible:ring-3 focus-visible:ring-brand/16", sample: "rounded-md border-ink-3 ring-3 ring-brand/16" },
-  { on: "Items in a menu or a list", look: "The hover background, with no ring", cls: "focus:bg-hover", sample: "rounded-md bg-hover" },
-  { on: "Small targets inside a control", look: "A 2px solid ring in the accent", cls: "focus-visible:ring-2 focus-visible:ring-brand", sample: "rounded-sm ring-2 ring-brand" },
-  { on: "Destructive buttons", look: "The same ring in red", cls: "focus-visible:ring-danger/25", sample: "rounded-pill ring-3 ring-danger/25" },
+  { on: "Buttons, links, toggles, checkboxes", look: "A solid 2px outline in the accent, 2px away", cls: "focus-ring", sample: "rounded-pill focus-outline" },
+  { on: "Fields, and parts whose box is clipped", look: "The same outline, inside the edge", cls: "focus-ring-inset", sample: "rounded-md focus-outline-inset" },
+  { on: "A box that holds the thing in focus", look: "The same outline, drawn by the box", cls: "has-[input:focus-visible]:focus-outline-inset", sample: "rounded-pill focus-outline-inset" },
+  { on: "Items in a menu or a list", look: "The hover grey, with no outline", cls: "focus:bg-hover", sample: "rounded-md bg-hover" },
 ];
 
 export const SURFACES = [

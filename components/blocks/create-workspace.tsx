@@ -2,9 +2,11 @@
 
 import * as React from "react"
 
+import { ask, useBusy, type Answer } from "@/lib/block-hooks"
+import { attempt, type ActionError } from "@/lib/block-utils"
 import { CheckIcon } from "@/components/icons/check"
 import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader } from "@/components/ui/card"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -17,82 +19,86 @@ const MAX_INVITES = 10
 
 /*
  * The first thing after sign up. The address follows the name until someone
- * edits it, and says whether it is free as they type. Invites can wait.
+ * edits it, and says whether it is free as they type. Invites can wait. After
+ * it worked the form stays locked while the next page loads.
  */
 function CreateWorkspace({
-  domain = "acme.app/",
+  domain,
   onCheck,
   onCreate,
   className,
 }: {
-  /** Shown before the address. */
+  /** Shown before the address, such as "acme.app/". */
   domain?: string
   /** Return true if the address is free. Leave out to skip the check. */
-  onCheck?: (slug: string) => Promise<boolean>
+  onCheck?: (slug: string) => Promise<boolean | ActionError>
   /** Return nothing when it worked, or the message to show. */
-  onCreate: (workspace: NewWorkspace) => Promise<string | void>
+  onCreate: (workspace: NewWorkspace) => Promise<Answer> | Answer
   className?: string
 }) {
   const [name, setName] = React.useState("")
   const [typed, setTyped] = React.useState<string | null>(null)
   const [invites, setInvites] = React.useState<string[]>([])
   /* The last answer, with the address it was for. */
-  const [checked, setChecked] = React.useState<{ slug: string; free: boolean } | null>(null)
-  const [pending, setPending] = React.useState(false)
+  const [checked, setChecked] = React.useState<{ slug: string; answer: "free" | "taken" | "failed" } | null>(null)
+  /* One more each time someone asks to check again. */
+  const [tries, setTries] = React.useState(0)
+  const { busy, start, finish, fail, free: unlock } = useBusy()
   const [error, setError] = React.useState("")
   const slugInput = React.useRef<HTMLInputElement>(null)
+  const invitesInput = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
 
   const shown = typed ?? toSlug(name)
   /* A dash at the end is fine while typing, not in the address. */
   const slug = toSlug(shown)
-  const answer = checked?.slug === slug ? checked.free : null
-  const taken = answer === false
+  const answer = checked?.slug === slug ? checked.answer : null
+  const taken = answer === "taken"
+  const checks = !!onCheck
   const wrong = invites.filter((email) => !/^\S+@\S+\.\S+$/.test(email))
 
-  const check = React.useEffectEvent(async (value: string, stale: () => boolean) => {
-    try {
-      const free = await onCheck?.(value)
-      if (!stale() && free !== undefined) setChecked({ slug: value, free })
-    } catch {
-      /* Can't tell. Your server has the last word when it is created. */
-    }
+  /* The newest onCheck, so a new function on each render does not start the check over. */
+  const check = React.useRef(onCheck)
+  React.useEffect(() => {
+    check.current = onCheck
   })
 
   React.useEffect(() => {
-    if (!slug) return
+    if (!slug || !checks) return
     let gone = false
-    const timer = setTimeout(() => check(slug, () => gone), 350)
+    const timer = setTimeout(async () => {
+      const result = await attempt(() => check.current?.(slug), "")
+      if (gone) return
+      /* A failed check stops nobody. Your server has the last word when it is created. */
+      setChecked({ slug, answer: result.ok && result.value === true ? "free" : result.ok && result.value === false ? "taken" : "failed" })
+    }, 350)
     return () => {
       gone = true
       clearTimeout(timer)
     }
-  }, [slug])
+  }, [slug, checks, tries])
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (pending) return
+    if (busy) return
     if (!slug || taken) return slugInput.current?.focus()
-    if (wrong.length > 0) return
-    setPending(true)
+    if (wrong.length > 0) return invitesInput.current?.focus()
+    start("send")
     setError("")
-    try {
-      const message = await onCreate({ name: name.trim(), slug, invites })
-      if (message) setError(message)
-    } catch {
-      setError("The workspace was not made. Try again.")
-    }
-    setPending(false)
+    const message = await ask(() => onCreate({ name: name.trim(), slug, invites }), "The workspace was not made. Try again.")
+    if (!message) return finish()
+    setError(message)
+    fail()
   }
 
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle className="text-[19px]">Create a workspace</CardTitle>
+        <h2 className="col-start-1 text-[19px] leading-snug font-semibold tracking-[-0.01em]">Create a workspace</h2>
         <CardDescription>Where your team keeps its projects. You can change all of this later.</CardDescription>
       </CardHeader>
 
-      <form onSubmit={submit} className="grid gap-5">
+      <form onSubmit={submit} onChange={unlock} className="grid gap-5">
         <Field>
           <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
           <Input
@@ -109,7 +115,7 @@ function CreateWorkspace({
         <Field invalid={taken}>
           <FieldLabel htmlFor={`${id}-slug`}>Address</FieldLabel>
           <InputGroup>
-            <InputGroupAddon>{domain}</InputGroupAddon>
+            {domain && <InputGroupAddon>{domain}</InputGroupAddon>}
             <InputGroupInput
               ref={slugInput}
               id={`${id}-slug`}
@@ -123,36 +129,52 @@ function CreateWorkspace({
               required
               aria-invalid={taken}
               aria-describedby={`${id}-state`}
-              className="pl-0.5"
+              className={domain ? "ps-0.5" : undefined}
             />
             <InputGroupAddon align="end">
-              {onCheck && slug && answer === null && <Spinner className="size-3.5" label="Checking" />}
-              {answer && <CheckIcon aria-hidden play="mount" className="text-ok" />}
+              {checks && slug && answer === null && <Spinner className="size-3.5" label="Checking" />}
+              {answer === "free" && <CheckIcon aria-hidden play="mount" className="text-ok-ink" />}
             </InputGroupAddon>
           </InputGroup>
-          <div id={`${id}-state`} aria-live="polite">
-            {taken ? (
-              <FieldError>That address is taken. Try another.</FieldError>
-            ) : (
-              <FieldDescription>{answer ? "It is free." : "Lowercase letters, numbers and dashes."}</FieldDescription>
-            )}
+          {/* The error is an alert already, so only the other lines are live. */}
+          <div id={`${id}-state`}>
+            <FieldDescription aria-live="polite">
+              {answer === "free" && "It is free."}
+              {answer === "failed" && "We could not check this address."}
+              {answer === null && "Lowercase letters, numbers and dashes."}
+            </FieldDescription>
+            {taken && <FieldError>That address is taken. Try another.</FieldError>}
           </div>
+          {answer === "failed" && (
+            <button
+              type="button"
+              onClick={() => {
+                setChecked(null)
+                setTries(tries + 1)
+                slugInput.current?.focus()
+              }}
+              className="w-fit cursor-pointer rounded-sm text-[13px] font-medium text-ink underline underline-offset-4 focus-ring"
+            >
+              Check again
+            </button>
+          )}
         </Field>
 
         <Field invalid={wrong.length > 0}>
           <FieldLabel htmlFor={`${id}-invites`}>
-            Invite people <span className="font-normal text-ink-3">(optional)</span>
+            Invite people <span className="font-normal text-ink-2">(optional)</span>
           </FieldLabel>
           <TagInput
+            ref={invitesInput}
             id={`${id}-invites`}
             value={invites}
             onValueChange={setInvites}
             max={MAX_INVITES}
             inputMode="email"
-            placeholder="sam@acme.dev"
+            placeholder="name@company.com"
             aria-describedby={`${id}-invites-hint`}
           />
-          <div id={`${id}-invites-hint`} aria-live="polite">
+          <div id={`${id}-invites-hint`}>
             {wrong.length > 0 ? (
               <FieldError>{`${wrong[0]} is not an email address.`}</FieldError>
             ) : (
@@ -162,8 +184,9 @@ function CreateWorkspace({
         </Field>
 
         <FieldError>{error}</FieldError>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending && <Spinner />}
+        <Button type="submit" size="lg" disabled={busy !== null}>
+          {busy === "send" && <Spinner />}
+          {busy === "done" && <CheckIcon aria-hidden play="mount" />}
           Create workspace
         </Button>
       </form>

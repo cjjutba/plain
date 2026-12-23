@@ -44,7 +44,7 @@ function BreadcrumbLink({
     <Comp
       data-slot="breadcrumb-link"
       className={cn(
-        "rounded-sm transition-colors duration-(--motion-fast) ease-plain outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25",
+        "rounded-sm transition-colors duration-(--motion-fast) ease-plain hover:text-ink focus-ring",
         className
       )}
       {...props}
@@ -73,7 +73,7 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
       className={cn("text-ink-3 [&>svg]:size-3.5", className)}
       {...props}
     >
-      {children ?? <ChevronRightIcon play="none" />}
+      {children ?? <ChevronRightIcon play="none" className="rtl:-scale-x-100" />}
     </li>
   )
 }

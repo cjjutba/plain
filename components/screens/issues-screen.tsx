@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
-import { AppShell } from "@/components/blocks/app-shell"
-import { Comments, type CommentEntry } from "@/components/blocks/comments"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
+import { Comments, type CommentEntry, type SentComment } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
 import { FilterTable, STATUS, type Issue, type Status } from "@/components/blocks/filter-table"
 import { PlusIcon } from "@/components/icons/plus"
@@ -20,97 +20,123 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { useFollowed } from "@/lib/block-hooks"
+import { addSent, attempt, localDay, newId } from "@/lib/block-utils"
+import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 
 type Comment = CommentEntry & {
   /** The id of the issue it is on. */
   issue: string
 }
 
-/* Sample data. Pass your own through the props. */
-const ME = "Jo Rivera"
-const ISSUES: Issue[] = [
-  { id: "PLN-142", title: "Export fails for accounts with no invoices", status: "open", assignee: "Jo Rivera", updated: "2026-12-21", text: "The date range comes back null when the workspace has no invoices yet, and the export stops with a 500.\n\nIt should give an empty file with the column names in it." },
-  { id: "PLN-141", title: "Audit log shows UTC for every viewer", status: "progress", assignee: "Tomas Silva", updated: "2026-12-21", text: "Show the time in the reader's own time zone. Keep UTC in the CSV export." },
-  { id: "PLN-139", title: "Webhook retries stop after the third try", status: "open", assignee: "Jo Rivera", updated: "2026-12-20", text: "The docs promise five tries. Either retry five times or fix the page." },
-  { id: "PLN-137", title: "Seat count lags behind invites", status: "progress", assignee: "Jonas Weber", updated: "2026-12-19", text: "Accepting an invite does not change the seat count until the next day." },
-  { id: "PLN-133", title: "Dark mode flashes on first load", status: "done", assignee: "Maya Chen", updated: "2026-12-18", text: "The page paints light for a moment before the saved mode is read." },
-  { id: "PLN-130", title: "CSV import drops the last row", status: "done", assignee: "Priya Nair", updated: "2026-12-16", text: "Only when the file does not end with a line break." },
-  { id: "PLN-128", title: "Search ignores archived projects", status: "open", assignee: "Jo Rivera", updated: "2026-12-15", text: "Include them at the end of the results, with a mark that says archived." },
-  { id: "PLN-124", title: "Password reset link opens twice", status: "done", assignee: "Jonas Weber", updated: "2026-12-12", text: "Some mail apps open every link to check it, which uses up the reset link before the person clicks." },
-  { id: "PLN-121", title: "Sort order resets after an edit", status: "open", assignee: "Maya Chen", updated: "2026-12-11", text: "Sort by assignee, change a status, and the list goes back to the default order." },
-  { id: "PLN-118", title: "Avatar upload rejects PNG files", status: "progress", assignee: "Priya Nair", updated: "2026-12-09", text: "Files saved from a phone have the extension in capitals, and the check is case sensitive." },
-]
-const COMMENTS: Comment[] = [
-  { id: "1", issue: "PLN-142", who: "Maya Chen", text: "I can reproduce it with an empty workspace.", time: "2h ago" },
-  { id: "2", issue: "PLN-142", who: "Jo Rivera", text: "An empty file is fine. Can it go out this week?", time: "1h ago" },
-  { id: "3", issue: "PLN-139", who: "Priya Nair", text: "Could we make the number of tries a setting?", time: "Yesterday" },
-]
+type Draft = Omit<Issue, "id" | "updated">
 
-const today = () => new Date().toISOString().slice(0, 10)
+const NONE: never[] = []
+const isNew = (issue: Issue) => issue.id.startsWith("new-")
 
 /*
  * A list with filters, and the open issue beside it. Previous and next follow
- * the list the way it was sorted and filtered when the issue was opened. It
- * keeps the issues and comments itself and calls back after each change.
+ * the list the way it was sorted and filtered when the issue was opened. A
+ * change shows right away and goes back when it was not saved.
  */
 function IssuesScreen({
-  defaultIssues = ISSUES,
-  defaultComments = COMMENTS,
+  defaultIssues,
+  defaultComments = NONE,
   defaultOpenId = null,
-  me = ME,
+  me = "You",
+  onCreate,
+  onUpdate,
+  onDelete,
+  onRestore,
   onChange,
   onComment,
   onNavigate,
   onSearch,
+  shell,
 }: {
+  /** New data in it shows. */
   defaultIssues?: Issue[]
   defaultComments?: Comment[]
   /** The issue to start with, from the URL. */
   defaultOpenId?: string | null
   /** The name of the person who is signed in. */
   me?: string
-  /** Called with the whole list after a new issue, an edit, a delete or an undo. */
+  /** Save a new issue. Answer the saved one, so it gets the id of your server. If it throws or answers `{ error }`, the form stays open. */
+  onCreate?: (issue: Draft) => Created<Issue>
+  /** Save new values of one issue. If it throws or answers `{ error }`, they go back. */
+  onUpdate?: (id: string, values: Partial<Issue>) => Answer
+  /** Delete these. If it fails they come back. */
+  onDelete?: (ids: string[]) => Answer
+  /** Bring back what was just deleted. Without it Delete asks first, because there is no Undo. */
+  onRestore?: (issues: Issue[]) => Restored<Issue>
+  /** Called with the whole list once a change is saved. On its own it turns every change on. */
   onChange?: (issues: Issue[]) => void
-  /** Save the comment. If it throws, the text stays in the box. */
-  onComment?: (issue: string, text: string) => Promise<void> | void
+  /** Save the comment, and answer the saved one. If it throws, the text stays in the box. Without it there is no box. */
+  onComment?: (issue: string, text: string) => Promise<SentComment> | SentComment
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
-  const [issues, setIssues] = React.useState(defaultIssues)
-  const [comments, setComments] = React.useState(defaultComments)
+  const { items: issues, change, current, currentId, idNow, keyOf } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
+  const [comments, setComments] = useFollowed(defaultComments)
   const [openId, setOpenId] = React.useState(defaultOpenId)
-  const [order, setOrder] = React.useState(() => defaultIssues.map((i) => i.id))
+  /* How the table showed them when one was opened. */
+  const [order, setOrder] = React.useState<string[] | null>(null)
+  /* The list before a delete, to put each one back in its place. */
+  const before = React.useRef<Issue[]>([])
   const [creating, setCreating] = React.useState(false)
 
   const people = [...new Set([...issues.map((i) => i.assignee), me])].sort()
-  const open = issues.find((i) => i.id === openId)
+  const open = issues.find((i) => i.id === idNow(openId ?? ""))
   /* Deleted ones are skipped. */
-  const walk = order.filter((id) => issues.some((i) => i.id === id))
-  const at = walk.indexOf(openId ?? "")
+  const walk = order ? order.map(idNow).filter((id) => issues.some((i) => i.id === id)) : issues.map((i) => i.id)
+  const at = walk.indexOf(open?.id ?? "")
+  const [canUpdate, canDelete] = [!!(onUpdate || onChange), !!(onDelete || onChange)]
 
-  function save(next: Issue[]) {
-    setIssues(next)
-    onChange?.(next)
+  const update = (id: string, values: Partial<Issue>) =>
+    change({ ids: [id], apply: patchItems<Issue>([id], { ...values, updated: localDay() }), save: onUpdate && ((now) => onUpdate(now(id), values)) })
+
+  function remove(ids: string[]) {
+    before.current = current()
+    return change({ ids, apply: dropItems<Issue>(ids), save: onDelete && ((now) => onDelete(ids.map(now))) })
   }
 
-  function create(draft: Pick<Issue, "title" | "text" | "assignee">) {
-    /* Stands in for the id your server gives it. */
-    const highest = Math.max(0, ...issues.map((i) => Number(i.id.split("-").at(-1)) || 0))
-    const id = `PLN-${highest + 1}`
-    save([{ ...draft, id, status: "open", updated: today() }, ...issues])
-    setOrder([id, ...walk])
-    setOpenId(id)
+  async function restore(gone: Issue[]) {
+    const ids = gone.map((i) => i.id)
+    const failed = await change({ ids, creates: true, apply: restoreItems(ids, before.current), save: onRestore && (() => onRestore(gone)) })
+    /* The table has to know their new ids too. */
+    return failed ?? gone.map((i) => ({ ...i, id: currentId(i.id) }))
+  }
+
+  /** Answers what went wrong, for the form. */
+  async function create(draft: Draft) {
+    const saved = await attempt(() => onCreate?.(draft), "It was not created. Try again.")
+    if (!saved.ok) return saved.message
+    const issue: Issue = { ...draft, id: newId(), updated: localDay(), ...(saved.value ?? {}) }
+    change({ ids: [issue.id], apply: addItem(issue) })
+    setOrder([issue.id, ...walk])
+    setOpenId(issue.id)
     setCreating(false)
+  }
+
+  async function comment(issue: string, text: string) {
+    const sent = await attempt<SentComment>(() => onComment?.(issue, text), "It was not sent. Your text is still here, so try again.")
+    if (!sent.ok) return { error: sent.message }
+    const entry: Comment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
+    setComments((all) => addSent(all, entry, comments))
   }
 
   const detail: Detail | null = open
     ? {
         id: open.id,
+        label: isNew(open) ? "New issue" : undefined,
         title: open.title,
         text: open.text,
-        href: `/issues/${open.id}`,
+        href: isNew(open) ? undefined : `/issues/${open.id}`,
         fields: [
           {
             id: "status",
@@ -131,19 +157,24 @@ function IssuesScreen({
       current="/issues"
       onNavigate={onNavigate}
       onSearch={onSearch}
+      {...shell}
       actions={
-        <Button onClick={() => setCreating(true)}>
-          <PlusIcon />
-          New issue
-        </Button>
+        (onCreate || onChange) && (
+          <Button onClick={() => setCreating(true)}>
+            <PlusIcon />
+            New issue
+          </Button>
+        )
       }
     >
       <div className="flex h-full">
         <div className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
           <FilterTable
             issues={issues}
-            onChange={save}
-            openId={openId}
+            onUpdate={canUpdate ? update : undefined}
+            onDelete={canDelete ? remove : undefined}
+            onRestore={onRestore || !onDelete ? restore : undefined}
+            openId={open?.id}
             onOpen={(id, shown) => {
               setOrder(shown)
               setOpenId(id)
@@ -158,18 +189,15 @@ function IssuesScreen({
           onNavigate={onNavigate}
           onPrevious={at > 0 ? () => setOpenId(walk[at - 1]) : undefined}
           onNext={at >= 0 && at < walk.length - 1 ? () => setOpenId(walk[at + 1]) : undefined}
-          onChange={(id, field, value) => save(issues.map((i) => (i.id === id ? { ...i, [field]: value, updated: today() } : i)))}
+          onChange={canUpdate ? (id, field, value) => update(id, { [field]: value }) : undefined}
         >
-          {open && (
+          {open && !isNew(open) && (
             <Comments
               /* A half written comment does not follow you to the next issue. */
-              key={open.id}
+              key={keyOf(open.id)}
               me={me}
               items={comments.filter((c) => c.issue === open.id)}
-              onSend={async (text) => {
-                await onComment?.(open.id, text)
-                setComments((all) => [...all, { id: crypto.randomUUID(), issue: open.id, who: me, text, time: "Just now" }])
-              }}
+              onSend={onComment && ((text) => comment(open.id, text))}
             />
           )}
         </DetailPanel>
@@ -191,24 +219,33 @@ function NewIssue({
   onOpenChange: (open: boolean) => void
   people: string[]
   me: string
-  onCreate: (draft: Pick<Issue, "title" | "text" | "assignee">) => void
+  onCreate: (draft: Draft) => Promise<string | undefined>
 }) {
   const [error, setError] = React.useState("")
+  /* What the server said, which is not about one field. */
+  const [failed, setFailed] = React.useState("")
+  const [pending, setPending] = React.useState(false)
   const id = React.useId()
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
     const data = new FormData(event.currentTarget)
     const title = String(data.get("title")).trim()
     if (!title) return setError("Give the issue a title.")
-    onCreate({ title, text: String(data.get("text")).trim(), assignee: String(data.get("assignee")) })
+    setPending(true)
+    setFailed("")
+    setFailed((await onCreate({ title, text: String(data.get("text")).trim(), assignee: String(data.get("assignee")), status: "open" })) ?? "")
+    setPending(false)
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (pending) return
         setError("")
+        setFailed("")
         onOpenChange(next)
       }}
     >
@@ -250,13 +287,17 @@ function NewIssue({
               </SelectContent>
             </Select>
           </Field>
+          <FieldError>{failed}</FieldError>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline">
+              <Button type="button" variant="outline" disabled={pending}>
                 Cancel
               </Button>
             </DialogClose>
-            <Button type="submit">Create issue</Button>
+            <Button type="submit" disabled={pending}>
+              {pending && <Spinner />}
+              Create issue
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -264,4 +305,4 @@ function NewIssue({
   )
 }
 
-export { COMMENTS, ISSUES, IssuesScreen, type Comment }
+export { IssuesScreen, type Comment }

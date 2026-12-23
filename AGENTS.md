@@ -34,14 +34,14 @@ repo layout and commands.
   `components/ui/`. Each is a `registry:block` item in `registry.json`.
 - `lib/blocks.ts`: every block (category, description, usage, notes, props,
   preview height). The sidebar, search, block pages, markdown and MCP server
-  read it. The live demo is in `components/docs/block-demos.tsx`, and
+  read it. The live demo is in `components/docs/block-demos/`, and
   `app/view/[name]/` shows it alone for the preview frames.
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
 - `lib/screens.ts`: every screen, the same shape as a block, with its own
   categories in `SCREEN_CATEGORIES`. The screens page, the sidebar, the search
-  and the MCP server group them by it. The live demos are in `components/docs/screen-demos.tsx` and link
+  and the MCP server group them by it. The live demos are in `components/docs/screen-demos/` and link
   to each other through `/view/<name>`.
 - `components/icons/`: the animated icons that ship, one file each, on the
   frame in `icon.tsx`. `lib/icons.ts` lists them with the words people search
@@ -71,8 +71,10 @@ repo layout and commands.
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site
   read it.
-- `components/docs/demos.tsx` and `demos-more.tsx`: one live demo per
-  component, keyed by name. New demos go in `demos-more.tsx`.
+- `components/docs/demos/`: one live demo per component, a file each, with a
+  default export. `index.tsx` lists them by name and loads each one on its own,
+  so a page never downloads the others. `block-demos/` and `screen-demos/` work
+  the same way.
 - `lib/details/`: the longer guide on each component page (when not to use
   it, examples, keyboard, accessibility, motion, small screens, notes for
   AI, related), keyed by name, split by category. The `.md` pages and the
@@ -95,6 +97,13 @@ repo layout and commands.
   `lib/mcp-clients.ts`, and the markdown every tool returns in
   `lib/agent.ts`. `/llms.txt` and `/components/<name>.md` use the same
   module.
+- `lib/install.ts`: the install steps, and the file names Plain shares with
+  shadcn. `lib/registry.ts`: what each registry item writes and brings.
+  `lib/kit-search.ts`: the search behind the MCP server, with its aliases.
+  `lib/og.tsx`: the picture a shared link shows.
+- `components/docs/example.tsx`: loads the examples of one component. Add a line
+  for each new component. It and the three demo `index.tsx` files stay client
+  components, or a page would download every demo.
 - `docs/research/`: what real products share, one file per category of screen.
   Read it before you add a screen there, and write one before you start a new
   category. Study the live products. No screenshots in the repo.
@@ -102,7 +111,7 @@ repo layout and commands.
 
 ## Rules
 
-- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-pill`,
+- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-full`,
   `border-line`, `h-control`, `shadow-pop`), never raw hex values. The two
   exceptions are the deliberately bad "generated" card in
   `components/site/compare.tsx` and the provider logos.
@@ -120,29 +129,53 @@ repo layout and commands.
   four places above.
 - A component, block or screen that uses an icon lists `@plain/icon-<name>`
   under `registryDependencies`.
-- Provider logos (Claude, ChatGPT, Cursor and so on) live in
+- Provider logos (Claude, ChatGPT, Grok Build and so on) live in
   `components/site/brand-icons.tsx` in their own colours. A logo whose real
   colour is black uses `currentColor`, so it turns white in dark mode.
 - The prompt the "open in" buttons hand over is `componentPrompt` in
   `lib/agent.ts`. Keep it in Plain's words and pointing at Plain's URLs.
+- In `components/ui`, `components/blocks` and `components/screens` write the
+  sizes, corners and shadows in the form a class merger knows:
+  `h-(--control)`, `min-h-(--row)`, `rounded-full`, `rounded-(--card-radius)`,
+  `shadow-(--elev-card)`. `cn("h-control", "h-9")` keeps both and the wrong one
+  wins, so a `className` on the component would do nothing.
+  `pnpm check:consistency` fails on the short names there. They are fine in an
+  app and on the site.
+- Focus is `focus-ring` or `focus-ring-inset`, never a ring utility.
+- A component that takes `ref`, `onClick`, `onKeyDown` or another handler it
+  also needs itself merges the two: the caller's runs first, and the
+  component's own only if the event was not prevented. A button inside a
+  component has `type="button"`.
+- Built-in words (Close, Clear, Remove) are props with English defaults.
 - Write the interface font size as `text-[length:var(--fs-ui)]`. A named size
   like `text-ui` looks like a colour to `cn()`, which then drops the real text
   colour.
 - Components import `cn` from `@/lib/utils`. Add every new one to
-  `registry.json`, with the Plain parts it needs under `registryDependencies`
+  `registry.json`, npm packages with a range such as `cmdk@^1`, with the Plain parts it needs under `registryDependencies`
   as `@plain/<name>`, then run `pnpm registry:build`.
 - A new component also needs an entry in `lib/catalog.ts` and a demo in
-  `components/docs/demos.tsx`. Its page, its sidebar link, its search result
+  `components/docs/demos/`. Its page, its sidebar link, its search result
   and the counts come from those two. Then give it a guide in `lib/details/`
   and two to four examples in `components/docs/examples/`.
 - A new block is a file in `components/blocks/`, an item in `registry.json`
   listing every Plain part it imports, an entry in `lib/blocks.ts` and a demo
-  in `block-demos.tsx`. Keep its sample data at the top of the file, and call
-  back on every change so an app can save it.
+  in `block-demos/`. A block never ships sample people, bills or messages:
+  data props start empty and the samples live in
+  `components/docs/samples/` for the demos. Call back on every change so an
+  app can save it.
+- Every callback that saves something may be async and is awaited. It fails by
+  throwing or by answering `{ error: "Say why" }`, which `attempt` in
+  `lib/block-utils.ts` reads. Any other answer means it worked, so its type is
+  `SaveAnswer`. On failure the block puts back what it showed and says so. A
+  create may answer the saved item, so the server's id is used. A control whose
+  callback is missing is not drawn.
+- `lib/block-utils.ts` also has the shared link handler, initials, money, dates
+  and ids. Use it instead of copying them.
 - A new screen is a file in `components/screens/`, an item in `registry.json`
   listing every block and component it imports, an entry in `lib/screens.ts`
-  and a demo in `screen-demos.tsx`. Build it from blocks. If a block needs a
+  and a demo in `screen-demos/`. Build it from blocks. If a block needs a
   small prop for it, add the prop to the block instead of copying its markup.
+  A screen inside the app shell takes `shell`, and passes it to `AppShell`.
 - Screens follow patterns real products share, never one product's page. No
   company's name, copy or layout as a whole.
 - Blocks and screens are free. Don't put one behind Pro. Pro will be complete

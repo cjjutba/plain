@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { XIcon } from "@/components/icons/x"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { PortalHost, usePortalHost } from "@/components/ui/portal-container"
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -40,32 +41,41 @@ function DialogOverlay({
 }
 
 /* The card rises 8px and grows from 95% as the tint fades in. Closing is a
-   quick fade with almost no scale, so it gets out of the way. */
+   quick fade with almost no scale, so it gets out of the way.
+   It is centred with margins, not a transform: a list opened inside it is
+   placed against the screen, and a transform would cut it off at the card. */
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = "Close",
+  ref,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /** What a screen reader hears on the close button. */
+  closeLabel?: string
 }) {
+  const { host, ...content } = usePortalHost(ref, props)
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-card border border-line bg-surface p-6 text-[length:var(--fs-ui)] text-ink shadow-pop outline-none sm:max-w-[440px] transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]! motion-reduce:[--tw-enter-translate-y:0]!",
+          "fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-(--card-radius) border border-line bg-surface p-6 text-[length:var(--fs-ui)] text-ink shadow-(--elev-pop) [--avatar-ring:var(--surface)] outline-none sm:max-w-[440px] transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]! motion-reduce:[--tw-enter-translate-y:0]!",
           className
         )}
         {...props}
+        {...content}
       >
-        {children}
+        <PortalHost value={host}>{children}</PortalHost>
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button variant="ghost" size="icon-sm" className="absolute top-4 right-4">
+            <Button variant="ghost" size="icon-sm" className="absolute end-4 top-4">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{closeLabel}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -76,17 +86,33 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="dialog-header" className={cn("flex flex-col gap-1.5 pr-8", className)} {...props} />
+    <div data-slot="dialog-header" className={cn("flex flex-col gap-1.5 pe-8", className)} {...props} />
+  )
+}
+
+/** The scrolling middle, between the header and the footer, for a form that may be taller than the screen. */
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      /* relative keeps the hidden inputs of a form inside the part that scrolls.
+         Out to the edge of the card, so the scrollbar sits there and a focus outline is not cut off. */
+      className={cn("relative -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
+      {...props}
+    />
   )
 }
 
 function DialogFooter({
   className,
   showCloseButton = false,
+  closeLabel = "Cancel",
   children,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Adds a Cancel button that closes the dialog. */
   showCloseButton?: boolean
+  closeLabel?: string
 }) {
   return (
     <div
@@ -96,7 +122,7 @@ function DialogFooter({
     >
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Cancel</Button>
+          <Button variant="outline">{closeLabel}</Button>
         </DialogPrimitive.Close>
       )}
       {children}
@@ -132,6 +158,7 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,

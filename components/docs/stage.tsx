@@ -33,7 +33,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { BlockFrame } from "./block-frame";
-import { Demo } from "./demos";
 import { McpSetup } from "./mcp-setup";
 
 /** What the toolbar copies and opens. Built on the server in the component page. */
@@ -61,7 +60,7 @@ export type StageAgent = {
 const PROVIDERS = [
   { id: "claude", label: "Claude", icon: ClaudeIcon, href: (q: string) => `https://claude.ai/new?q=${q}` },
   { id: "chatgpt", label: "ChatGPT", icon: ChatGPTIcon, href: (q: string) => `https://chatgpt.com/?q=${q}` },
-  { id: "cursor", label: "Cursor", icon: CursorIcon, href: (q: string) => `https://cursor.com/link/prompt?text=${q}` },
+  { id: "grok-build", label: "Grok Build", icon: CursorIcon, href: (q: string) => `https://cursor.com/link/prompt?text=${q}` },
   { id: "gemini", label: "Gemini", icon: GeminiIcon, href: () => "https://gemini.google.com/app" },
   { id: "v0", label: "v0", icon: V0Icon, href: (q: string) => `https://v0.app/chat?q=${q}` },
 ] as const;
@@ -93,7 +92,8 @@ async function copy(text: string | Promise<string>, done: string) {
  * or an editor with a prompt, connect the MCP server, or copy the code, the
  * install command, the prompt or the whole page as markdown.
  *
- * A block or a screen passes `frame`. Its preview is then a window of its own, at the
+ * The page renders the preview and passes it in, so this file holds no demo. A
+ * block or a screen passes `frame` instead. Its preview is then a window of its own, at the
  * width of a desktop, a tablet or a phone.
  *
  * The mode switch changes the whole site, because menus and dialogs open
@@ -101,11 +101,14 @@ async function copy(text: string | Promise<string>, done: string) {
  */
 export function Stage({
   name,
+  preview,
   code,
   agent,
   frame,
 }: {
   name: string;
+  /** The live component. Leave it out with `frame`. */
+  preview?: React.ReactNode;
   code: React.ReactNode;
   agent: StageAgent;
   /** Set for a block or a screen: which of the two it is, and the height of its window in pixels. */
@@ -125,7 +128,7 @@ export function Stage({
   };
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="gap-0 overflow-hidden rounded-card border border-line bg-surface shadow-card">
+    <Tabs value={tab} onValueChange={setTab} className="gap-0 overflow-hidden rounded-(--card-radius) border border-line bg-surface shadow-card">
       <div className="flex h-[52px] items-center gap-2 border-b border-line px-3">
         <TabsList variant="segmented">
           <TabsTrigger value="preview">Preview</TabsTrigger>
@@ -259,23 +262,23 @@ export function Stage({
       </div>
 
       {frame ? (
-        <TabsContent value="preview" className="bg-page">
+        <TabsContent value="preview" className="bg-page focus-ring-inset">
           <BlockFrame name={name} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
         </TabsContent>
       ) : (
-        <TabsContent value="preview" className="grid min-h-[380px] place-items-center bg-page p-6 sm:p-10">
-          <Demo name={name} />
+        <TabsContent value="preview" className="grid min-h-[380px] place-items-center bg-page focus-ring-inset p-6 sm:p-10">
+          {preview}
         </TabsContent>
       )}
       <TabsContent
         value="code"
-        className="[&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:shadow-none [&_[data-slot=code-block-code]]:max-h-[480px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+        className="focus-ring-inset [&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:shadow-none [&_[data-slot=code-block-code]]:max-h-[480px] [&_[data-slot=code-block-code]]:overflow-y-auto"
       >
         {code}
       </TabsContent>
 
       <Dialog open={mcp} onOpenChange={setMcp}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>Connect the MCP server</DialogTitle>
             <DialogDescription>

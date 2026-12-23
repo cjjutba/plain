@@ -32,7 +32,7 @@ function Hero() {
       <div className="px-5 sm:px-10 lg:px-14">
         <Link
           href="/docs/changelog"
-          className={`${enter} inline-flex h-8 items-center gap-2 rounded-pill border border-line bg-surface pr-3 pl-1 text-[13px] text-ink-2 shadow-card transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand`}
+          className={`${enter} inline-flex h-8 items-center gap-2 rounded-pill border border-line bg-surface pr-3 pl-1 text-[13px] text-ink-2 shadow-card transition-colors hover:text-ink focus-ring`}
         >
           <span className="inline-flex h-6 items-center rounded-pill bg-fill px-2.5 font-medium text-ink">v{KIT_RELEASE}</span>
           {COUNT} components · {BLOCK_COUNT} blocks · {SCREEN_COUNT} screens
@@ -64,7 +64,7 @@ function Hero() {
         </div>
         <ul
           aria-label="Built with"
-          className={`${enter} mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-ink-3`}
+          className={`${enter} mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-ink-2`}
           style={{ animationDelay: "320ms" }}
         >
           <li aria-hidden>Built with</li>
@@ -88,7 +88,7 @@ const STATS = [
   [String(TOOL_COUNT), "MCP tools for agents"],
   ["2", "Densities"],
   ["2", "Modes, dark first"],
-  ["1", "Token file to edit"],
+  ["1", "Token file behind it all"],
 ];
 
 function Stats() {
@@ -97,7 +97,7 @@ function Stats() {
       {STATS.map(([n, label], i) => (
         <div key={label} className={i === 4 ? "col-span-2 sm:col-span-1" : undefined}>
           <p className="text-[32px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{n}</p>
-          <p className="mt-2 text-[13px] text-ink-3">{label}</p>
+          <p className="mt-2 text-[13px] text-ink-2">{label}</p>
         </div>
       ))}
     </section>
@@ -127,33 +127,32 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
 /* Six that show the range, one or two from each category. */
 const FEATURED = ["button", "command", "date-picker", "data-table", "tabs", "combobox"];
 
-const COMING = [
-  { href: "/blocks", title: "Blocks", text: "Parts of an app: the app shell, sign in, settings, billing, analytics, a chat with an agent. Free." },
-  { href: "/screens", title: "Screens", text: "Whole pages built from the blocks: an overview, an inbox, issues, a board, a calendar, settings, a chat with an agent, onboarding. Free." },
-  { href: "/pro", title: "Pro", text: "Complete starter apps on top of the free kit, with routing, sign in and a database. Later." },
+const BUILT = [
+  { href: "/blocks", title: "Blocks", count: BLOCK_COUNT, text: "Parts of an app: the app shell, sign in, settings, billing, analytics, a chat with an agent. Free." },
+  { href: "/screens", title: "Screens", count: SCREEN_COUNT, text: "Whole pages built from the blocks: an overview, an inbox, issues, a board, a calendar, settings, a chat with an agent, onboarding. Free." },
 ];
 
 const FAQ: QA[] = [
   {
     q: "How is this different from shadcn/ui?",
-    a: "shadcn gives you neutral parts to style yourself. Plain is one finished look: black and white, with fixed rules for colour, shape and type. It installs the same way and sits next to any shadcn components you already have.",
+    a: "shadcn gives you neutral parts to style yourself. Plain is one finished look: black and white, with fixed rules for colour, shape and type. It installs the same way, into the same folder, so it replaces shadcn files with the same name. In an existing project, commit first.",
   },
   { q: "Is it free?", a: "Yes. Every component, block and screen on this site installs at no cost. Pro, with complete starter apps, comes later and has no price yet." },
   {
     q: "Can I change the code?",
-    a: "Yes. The CLI copies the source into your repo, so each component is a file you own. Running add again asks before it overwrites anything.",
+    a: "Yes. The CLI copies the source into your repo, so each component is a file you own. Running add again asks before it overwrites a file.",
   },
   {
     q: "What do I need to use it?",
     a: (
       <>
-        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. The docs walk through it in three steps.
+        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. The docs walk through it in four steps.
       </>
     ),
   },
   {
     q: "Does it work with AI coding agents?",
-    a: "Yes. Plain has its own MCP server. Connect it and an agent can search the components, read their props and source, and install them by name. Each component page also has a button that opens it in Claude, ChatGPT, Cursor, Gemini or v0.",
+    a: "Yes. Plain has its own MCP server. Connect it and an agent can search the components, read their props and source, and install them by name. Each component page also has a button that opens it in Claude, ChatGPT, Grok Build (formerly Cursor), Gemini or v0.",
   },
 ];
 
@@ -171,9 +170,43 @@ export default function Home() {
         <Shelf groups={groups} featured={FEATURED} />
       </Section>
 
+      <Section id="blocks">
+        <SectionTop title={`${BLOCK_COUNT} blocks and ${SCREEN_COUNT} screens.`} detail="Built from the same components, free, and installed the same way.">
+          <More href="/screens">All screens</More>
+        </SectionTop>
+        <div className="grid gap-4 md:grid-cols-2">
+          {BUILT.map((c) => (
+            <Link
+              key={c.href}
+              href={c.href}
+              className="group flex flex-col rounded-card border border-line bg-surface p-6 shadow-card transition-colors hover:bg-hover focus-ring"
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="text-[17px] font-semibold tracking-[-0.01em]">{c.title}</span>
+                <span className="font-mono text-[12.5px] text-ink-2 tabular-nums">{c.count}</span>
+                <ArrowRightIcon className="ml-auto size-4 text-ink-3 transition-colors group-hover:text-ink" />
+              </span>
+              <span className="mt-3 text-[14.5px] leading-relaxed text-ink-2">{c.text}</span>
+            </Link>
+          ))}
+        </div>
+        <Link
+          href="/pro"
+          className="group mt-4 flex flex-col rounded-card border border-dashed border-line p-6 transition-colors hover:border-solid hover:bg-surface focus-ring"
+        >
+          <span className="flex items-center justify-between">
+            <span className="text-[17px] font-semibold tracking-[-0.01em]">Pro</span>
+            <Badge dot="var(--warn)">In the works</Badge>
+          </span>
+          <span className="mt-3 text-[14.5px] leading-relaxed text-ink-2">
+            Complete starter apps on top of the free kit, with routing, sign in and a database. Later.
+          </span>
+        </Link>
+      </Section>
+
       <Section id="modes">
         <SectionTop title="Light and dark from the same tokens." detail="Drag the line. Both sides are the same components.">
-          <div className="flex items-center gap-3 text-[13px] text-ink-3">
+          <div className="flex items-center gap-3 text-[13px] text-ink-2">
             Switch this site
             <ModeSeg />
           </div>
@@ -186,20 +219,20 @@ export default function Home() {
       <Compare />
 
       <Section id="theming">
-        <SectionTop title="One file sets the look." detail="Flip the switches and watch the file change.">
+        <SectionTop title="One file sets the look." detail="Flip the switches and watch the values change.">
           <More href="/docs/theming">Theming docs</More>
         </SectionTop>
         <TokenPlayground />
       </Section>
 
       <Section id="install">
-        <SectionTop title="Three steps to install." detail="The code lands in your repo, so you can edit any of it.">
+        <SectionTop title="Four steps to install." detail="The code lands in your repo, so you can edit any of it.">
           <More href="/docs/installation">Installation docs</More>
         </SectionTop>
         <Steps />
         <Link
           href="/docs/mcp"
-          className="group mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface p-5 shadow-card transition-colors outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+          className="group mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface p-5 shadow-card transition-colors hover:bg-hover focus-ring"
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-page text-ink-2">
             <BotIcon className="size-4" />
@@ -212,26 +245,6 @@ export default function Home() {
         </Link>
       </Section>
 
-      <Section id="next">
-        <SectionTop title="More is on the way." detail="Components come first. These three build on them.">
-          <More href="/pricing#roadmap">Roadmap</More>
-        </SectionTop>
-        <div className="grid gap-4 md:grid-cols-3">
-          {COMING.map((c) => (
-            <Link
-              key={c.href}
-              href={c.href}
-              className="group flex flex-col rounded-card border border-dashed border-line p-6 transition-colors outline-none hover:border-solid hover:bg-surface focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              <span className="flex items-center justify-between">
-                <span className="text-[17px] font-semibold tracking-[-0.01em]">{c.title}</span>
-                <Badge dot="var(--warn)">In the works</Badge>
-              </span>
-              <span className="mt-3 text-[14.5px] leading-relaxed text-ink-2">{c.text}</span>
-            </Link>
-          ))}
-        </div>
-      </Section>
 
       <Section id="faq" inner="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
         <Heading title="Questions." detail="Before you install." className="lg:sticky lg:top-24 lg:self-start" />

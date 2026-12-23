@@ -33,26 +33,34 @@ function AccordionItem({
 function AccordionTrigger({
   className,
   children,
+  level = 3,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+}: React.ComponentProps<typeof AccordionPrimitive.Trigger> & {
+  /** The heading level around the button, one below the heading above the accordion. */
+  level?: 1 | 2 | 3 | 4 | 5 | 6
+}) {
+  const Heading = `h${level}` as const
+
   return (
-    <AccordionPrimitive.Header className="flex">
-      <AccordionPrimitive.Trigger
-        data-slot="accordion-trigger"
-        className={cn(
-          "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-left font-medium text-ink outline-none focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        <span
-          aria-hidden
-          className="grid size-6 shrink-0 place-items-center rounded-pill bg-fill text-ink-2 transition-transform duration-(--motion-base) ease-spring group-data-[state=open]/accordion-trigger:rotate-45 motion-reduce:transition-none"
+    <AccordionPrimitive.Header asChild>
+      <Heading className="flex">
+        <AccordionPrimitive.Trigger
+          data-slot="accordion-trigger"
+          className={cn(
+            "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-start font-medium text-ink focus-ring disabled:pointer-events-none disabled:opacity-45",
+            className
+          )}
+          {...props}
         >
-          <PlusIcon play="none" className="size-3.5" />
-        </span>
-      </AccordionPrimitive.Trigger>
+          {children}
+          <span
+            aria-hidden
+            className="grid size-6 shrink-0 place-items-center rounded-full bg-fill text-ink-2 transition-transform duration-(--motion-base) ease-spring group-data-[state=open]/accordion-trigger:rotate-45 motion-reduce:transition-none"
+          >
+            <PlusIcon play="none" className="size-3.5" />
+          </span>
+        </AccordionPrimitive.Trigger>
+      </Heading>
     </AccordionPrimitive.Header>
   )
 }
@@ -65,10 +73,11 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden ease-plain data-[state=open]:animate-accordion-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-accordion-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none"
+      /* 4px wider than the text on each side, or the box cuts the focus outline of what is in it. */
+      className="-mx-1 overflow-hidden ease-plain data-[state=open]:animate-accordion-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-accordion-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none!"
       {...props}
     >
-      <div className={cn("pb-5 leading-relaxed text-ink-2", className)}>{children}</div>
+      <div className={cn("px-1 pt-1 pb-5 leading-relaxed text-ink-2", className)}>{children}</div>
     </AccordionPrimitive.Content>
   )
 }

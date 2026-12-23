@@ -18,7 +18,7 @@ export function InvoiceList() {
     <ul className="w-full max-w-md divide-y divide-line rounded-card border border-line bg-surface text-[length:var(--fs-ui)] shadow-card">
       {invoices.map((invoice) => (
         <li key={invoice.id} className="flex h-row items-center gap-3 px-4">
-          <span className="font-mono text-[12px] text-ink-3">{invoice.id}</span>
+          <span className="font-mono text-[12px] text-ink-2">{invoice.id}</span>
           <span className="mr-auto truncate">{invoice.customer}</span>
           <Badge variant={invoice.status}>{invoice.label}</Badge>
         </li>

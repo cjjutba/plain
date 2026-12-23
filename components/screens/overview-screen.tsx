@@ -4,9 +4,10 @@ import * as React from "react"
 
 import { ActivityFeed } from "@/components/blocks/activity-feed"
 import { Analytics } from "@/components/blocks/analytics"
-import { AppShell } from "@/components/blocks/app-shell"
+import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { NotificationPanel } from "@/components/blocks/notification-panel"
 import { SetupChecklist } from "@/components/blocks/setup-checklist"
+import { followLink } from "@/lib/block-utils"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 type Task = {
@@ -17,37 +18,35 @@ type Task = {
   due?: string
 }
 
-/* Sample data. Pass your own through `tasks`. The blocks have their own samples. */
-const TASKS: Task[] = [
-  { id: "PLN-139", title: "Webhook retries stop after the third try", href: "/issues/PLN-139", due: "Today" },
-  { id: "PLN-142", title: "Export fails for accounts with no invoices", href: "/issues/PLN-142", due: "Tomorrow" },
-  { id: "PLN-128", title: "Search ignores archived projects", href: "/issues/PLN-128", due: "Jan 8" },
-]
-
 /*
  * The first page of a workspace: how things are going, what is waiting for
  * you, and what the others did. On a phone what waits for you comes right
- * after the numbers. Each part takes the props of the block it is.
+ * after the numbers. Each part takes the props of the block it is. The bell
+ * and the checklist are there once you pass theirs.
  */
 function OverviewScreen({
-  tasks = TASKS,
+  tasks = [],
   analytics,
   activity,
   notifications,
   checklist,
   onNavigate,
   onSearch,
+  shell,
 }: {
   /** What is assigned to the person who is signed in. */
   tasks?: Task[]
   analytics?: React.ComponentProps<typeof Analytics>
   activity?: React.ComponentProps<typeof ActivityFeed>
+  /** The bell in the bar. Without it there is no bell. */
   notifications?: React.ComponentProps<typeof NotificationPanel>
-  /** Pass null once the workspace is set up. */
+  /** The first steps in a new workspace. Leave it out once they are done. */
   checklist?: React.ComponentProps<typeof SetupChecklist> | null
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void
+  /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
+  shell?: ShellOptions
 }) {
   return (
     <AppShell
@@ -55,7 +54,8 @@ function OverviewScreen({
       current="/overview"
       onNavigate={onNavigate}
       onSearch={onSearch}
-      actions={<NotificationPanel onOpenItem={onNavigate && ((item) => onNavigate(item.href))} {...notifications} />}
+      {...shell}
+      actions={notifications && <NotificationPanel onOpenItem={onNavigate && ((item) => onNavigate(item.href))} {...notifications} />}
     >
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:grid-rows-[auto_1fr]">
         {/* The breakdowns are left out here. Give them a page of their own. */}
@@ -73,16 +73,11 @@ function OverviewScreen({
                   <li key={task.id}>
                     <a
                       href={task.href}
-                      onClick={(event) => {
-                        /* Leave new tab and new window clicks to the browser. */
-                        if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-                        event.preventDefault()
-                        onNavigate(task.href)
-                      }}
-                      className="grid gap-0.5 rounded-lg p-2 transition-colors duration-(--motion-fast) outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25"
+                      onClick={(event) => followLink(event, task.href, onNavigate)}
+                      className="grid gap-0.5 rounded-lg p-2 transition-colors duration-(--motion-fast) hover:bg-hover focus-ring"
                     >
                       <span className="leading-snug font-medium">{task.title}</span>
-                      <span className="flex justify-between gap-3 font-mono text-[12px] text-ink-3">
+                      <span className="flex justify-between gap-3 font-mono text-[12px] text-ink-2">
                         <span>{task.id}</span>
                         {task.due && <span>{task.due}</span>}
                       </span>
@@ -92,10 +87,10 @@ function OverviewScreen({
               </ul>
             )}
           </Card>
-          {checklist !== null && <SetupChecklist className="self-start" {...checklist} />}
+          {checklist && <SetupChecklist className="self-start" {...checklist} />}
         </div>
 
-        <ActivityFeed {...activity} />
+        <ActivityFeed onNavigate={onNavigate} {...activity} />
       </div>
     </AppShell>
   )

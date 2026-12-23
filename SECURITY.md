@@ -16,7 +16,7 @@ in one of these ways:
 - GitHub private vulnerability reporting: open the
   [Security tab](https://github.com/cjjutba/plain/security) and choose
   "Report a vulnerability".
-- Email hello@cjjutba.com.
+- Email dev.cjjutba@gmail.com.
 
 Say what is affected, how to reproduce it and what an attacker could do with
 it. We will reply as soon as we can, keep you posted while we fix it and

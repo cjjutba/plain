@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { addSent, attempt, initials, newId, type ActionError } from "@/lib/block-utils"
+import { useFollowed } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -21,36 +23,27 @@ type CommentEntry = {
   time: string
 }
 
-/* Sample data. Pass your own through `items` or `defaultItems`, oldest first. */
-const SAMPLE: CommentEntry[] = [
-  { id: "1", who: "Maya Chen", text: "I can reproduce it with an empty workspace. The date range comes back null.", time: "Yesterday" },
-  { id: "2", who: "Jonas Weber", did: "moved it to In progress", time: "3h ago" },
-  { id: "3", who: "Jo Rivera", text: "An empty file is fine. Can it go out this week?", time: "1h ago" },
-]
+/** What sending may answer: nothing, the comment your server saved or a part of it such as its id, or why it was not sent. */
+type SentComment = Partial<CommentEntry> | ActionError | void
 
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase()
+const NONE: CommentEntry[] = []
 
 /*
  * What people said about something, with the changes in between, and a box to
  * add to it. The text stays in the box until it is sent, so nothing is lost
- * when sending fails.
+ * when sending fails. Without onSend there is no box, for people who may only read.
  */
 function Comments({
-  defaultItems = SAMPLE,
+  defaultItems = NONE,
   items: controlled,
-  me = "Jo Rivera",
+  me = "You",
   title = "Comments",
   placeholder = "Write a comment",
   button = "Comment",
   onSend,
   className,
 }: {
+  /** Oldest first. The block adds what is sent. New data in it shows. */
   defaultItems?: CommentEntry[]
   /** The list, when you keep it yourself. Add to it in onSend. */
   items?: CommentEntry[]
@@ -60,13 +53,13 @@ function Comments({
   placeholder?: string
   /** What the button says. */
   button?: string
-  /** Save the comment. If it throws, the text stays in the box and a message says so. */
-  onSend?: (text: string) => Promise<void> | void
+  /** Save the comment. If it throws or answers `{ error }`, the text stays in the box and a message says so. Leave it out to hide the box. */
+  onSend?: (text: string) => Promise<SentComment> | SentComment
   className?: string
 }) {
-  const [own, setOwn] = React.useState(defaultItems)
   const [text, setText] = React.useState("")
   const [pending, setPending] = React.useState(false)
+  const [own, setOwn] = useFollowed(defaultItems)
   const [error, setError] = React.useState("")
   const id = React.useId()
 
@@ -74,28 +67,33 @@ function Comments({
   const count = items.filter((item) => item.text).length
   const ready = text.trim() !== ""
 
+  const box = React.useRef<HTMLTextAreaElement>(null)
+
   async function send() {
     if (!ready || pending) return
     const sent = text.trim()
+    const from = document.activeElement
     setPending(true)
     setError("")
-    try {
-      await onSend?.(sent)
-      setOwn((all) => [...all, { id: crypto.randomUUID(), who: me, text: sent, time: "Just now" }])
+    const result = await attempt<SentComment>(() => onSend?.(sent), "It was not sent. Your text is still here, so try again.")
+    if (result.ok) {
+      const entry = { id: newId(), who: me, text: sent, time: "Just now", ...(result.value ?? {}) }
+      setOwn((all) => addSent(all, entry, own))
       setText("")
-    } catch {
-      setError("It was not sent. Your text is still here, so try again.")
-    }
+    } else setError(result.message)
     setPending(false)
+    /* The button is off now, and the focus went with it. */
+    if (document.activeElement === document.body || document.activeElement === from) box.current?.focus()
   }
 
   return (
     <section aria-labelledby={id} className={cn("grid min-w-0 gap-4 text-[length:var(--fs-ui)] text-ink", className)}>
       <h3 id={id} className="font-medium">
         {title}
-        {count > 0 && <span className="ml-1.5 font-mono text-[11.5px] font-normal text-ink-3">{count}</span>}
+        {count > 0 && <span className="ms-1.5 font-mono text-[11.5px] font-normal text-ink-2">{count}</span>}
       </h3>
 
+      {items.length === 0 && <p className="text-ink-2">Nothing here yet.</p>}
       {items.length > 0 && (
         <ol className="grid gap-4">
           {items.map((item) => (
@@ -109,7 +107,7 @@ function Comments({
                   <div className="min-w-0">
                     <p className="flex items-baseline gap-2 leading-6">
                       <span className="truncate font-medium">{item.who}</span>
-                      <span className="shrink-0 text-[12.5px] text-ink-3">{item.time}</span>
+                      <span className="shrink-0 text-[12.5px] text-ink-2">{item.time}</span>
                     </p>
                     <p className="leading-relaxed break-words whitespace-pre-wrap text-ink-2">{item.text}</p>
                   </div>
@@ -119,7 +117,7 @@ function Comments({
                   <span aria-hidden className="mt-2 size-1.5 justify-self-center rounded-full bg-ink-3" />
                   <p className="text-[13px] leading-relaxed text-ink-2">
                     <span className="font-medium text-ink">{item.who}</span> {item.did}
-                    <span className="ml-2 text-[12.5px] whitespace-nowrap text-ink-3">{item.time}</span>
+                    <span className="ms-2 text-[12.5px] whitespace-nowrap text-ink-2">{item.time}</span>
                   </p>
                 </>
               )}
@@ -128,34 +126,37 @@ function Comments({
         </ol>
       )}
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          send()
-        }}
-        className="grid gap-2"
-      >
-        <Textarea
-          aria-label={placeholder}
-          placeholder={placeholder}
-          value={text}
-          readOnly={pending}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            /* Enter starts a new line. ⌘ Enter or Ctrl Enter sends. */
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) send()
-            /* Escape may close the panel this sits in, so not while there is text to lose. */
-            if (event.key === "Escape" && ready) event.preventDefault()
+      {onSend && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            send()
           }}
-        />
-        <FieldError>{error}</FieldError>
-        <Button type="submit" variant="secondary" disabled={!ready || pending} className="justify-self-end">
-          {pending && <Spinner />}
-          {button}
-        </Button>
-      </form>
+          className="grid gap-2"
+        >
+          <Textarea
+            ref={box}
+            aria-label={placeholder}
+            placeholder={placeholder}
+            value={text}
+            readOnly={pending}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              /* Enter starts a new line. ⌘ Enter or Ctrl Enter sends. */
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) send()
+              /* Escape may close the panel this sits in, so not while there is text to lose. */
+              if (event.key === "Escape" && ready) event.preventDefault()
+            }}
+          />
+          <FieldError>{error}</FieldError>
+          <Button type="submit" variant="secondary" disabled={!ready || pending} className="justify-self-end">
+            {pending && <Spinner />}
+            {button}
+          </Button>
+        </form>
+      )}
     </section>
   )
 }
 
-export { Comments, type CommentEntry }
+export { Comments, type CommentEntry, type SentComment }

@@ -18,8 +18,9 @@ export default function Page() {
           body: (
             <>
               <p>
-                Add <Code>dark</Code> to html. Every token has a dark value, so nothing else changes and no component needs a{" "}
-                <Code>dark:</Code> class.
+                Add <Code>dark</Code> to html. Every token has a dark value, so nothing else changes and your own screens need no{" "}
+                <Code>dark:</Code> classes. The class also sets <Code>color-scheme</Code>, so scrollbars, time pickers and other parts the browser
+                draws turn dark too.
               </p>
               <ModeSeg />
               <Snippet name="app/layout.tsx" code={`<html lang="en" className="dark">`} />
@@ -67,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="grid gap-3 sm:grid-cols-2">
                 {(["light", "dark"] as const).map((m) => (
                   <div key={m} className={`${m} rounded-xl border border-line bg-page p-5 text-ink`}>
-                    <p className="font-mono text-[12.5px] text-ink-3">class=&quot;{m}&quot;</p>
+                    <p className="font-mono text-[12.5px] text-ink-2">class=&quot;{m}&quot;</p>
                     <p className="mt-2 font-medium">Always {m}</p>
                     <p className="mt-1 text-[14px] text-ink-2">This box ignores the switch above.</p>
                   </div>

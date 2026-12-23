@@ -40,7 +40,7 @@ export function Split({ children }: { children: React.ReactNode }) {
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--x)] w-px -translate-x-1/2 bg-ink-3" />
       <span
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-[var(--x)] grid h-9 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-pill border border-line bg-surface text-ink-2 shadow-pop peer-focus-visible:ring-3 peer-focus-visible:ring-brand/40"
+        className="pointer-events-none absolute top-1/2 left-[var(--x)] grid h-9 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-pill border border-line bg-surface text-ink-2 shadow-pop peer-focus-visible:focus-outline"
       >
         <GripVerticalIcon className="size-3.5" />
       </span>

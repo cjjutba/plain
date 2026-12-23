@@ -28,7 +28,7 @@ function MeterValue({ className, ...props }: React.ComponentProps<typeof MeterPr
   return (
     <MeterPrimitive.Value
       data-slot="meter-value"
-      className={cn("text-right text-[13px] text-ink-2 tabular-nums", className)}
+      className={cn("text-end text-[13px] text-ink-2 tabular-nums", className)}
       {...props}
     />
   )
@@ -47,14 +47,14 @@ function MeterTrack({
       data-slot="meter-track"
       data-tone={tone}
       className={cn(
-        "group/meter col-span-2 h-1.5 overflow-hidden rounded-pill bg-[color-mix(in_srgb,var(--ink)_12%,transparent)]",
+        "group/meter col-span-2 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_12%,transparent)]",
         className
       )}
       {...props}
     >
       <MeterPrimitive.Indicator
         data-slot="meter-indicator"
-        className="rounded-pill bg-ink transition-[width,background-color] duration-(--motion-slow) ease-plain group-data-[tone=danger]/meter:bg-danger group-data-[tone=ok]/meter:bg-ok group-data-[tone=warn]/meter:bg-warn motion-reduce:transition-none"
+        className="rounded-full bg-ink transition-[width,background-color] duration-(--motion-slow) ease-plain group-data-[tone=danger]/meter:bg-danger group-data-[tone=ok]/meter:bg-ok group-data-[tone=warn]/meter:bg-warn motion-reduce:transition-none"
       />
     </MeterPrimitive.Track>
   )

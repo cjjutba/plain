@@ -3,35 +3,23 @@
 import * as React from "react"
 
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
+import { FileIcon } from "@/components/icons/file"
 import { RotateCcwIcon } from "@/components/icons/rotate-ccw"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
+import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 
 type ChatMessage = {
   id: string
   role: "user" | "assistant"
   text: string
+  /** What came with the message. The files of the Chat composer fit as they are. */
+  files?: { name: string }[]
   /** Shown above the text: steps, a card to approve, a file. */
   before?: React.ReactNode
 }
-
-/* Sample data. Pass your own through `messages`. */
-const SAMPLE: ChatMessage[] = [
-  { id: "1", role: "user", text: "Which invoices are overdue?" },
-  {
-    id: "2",
-    role: "assistant",
-    text: "Two are overdue.\n\nINV-0040 for Northwind is 12 days late, at $36. INV-0037 for Fabrikam is 3 days late, at $48.\n\nNorthwind's card was declined, so a reminder alone may not help.",
-  },
-  { id: "3", role: "user", text: "Draft a reminder to Northwind that asks for a new card." },
-  {
-    id: "4",
-    role: "assistant",
-    text: "Hi Sam,\n\nYour payment for INV-0040 did not go through, because the card on file was declined. Could you add a new one from your billing page? The invoice is $36 and was due on December 10.\n\nThanks,\nJo",
-  },
-]
 
 /*
  * A conversation with an assistant, with room for a composer under it. It
@@ -39,8 +27,9 @@ const SAMPLE: ChatMessage[] = [
  * you scroll up. Give it a height, or a flex parent that has one.
  */
 function ChatThread({
-  messages = SAMPLE,
+  messages = [],
   busy = false,
+  error,
   onRetry,
   renderText,
   empty = "Ask something to start.",
@@ -51,7 +40,9 @@ function ChatThread({
   messages?: ChatMessage[]
   /** A reply is on its way. */
   busy?: boolean
-  /** Ask for the last reply again. Leave out to hide the button. */
+  /** Why the last reply did not come, for the reader. Shown at the end, with the button to try again. */
+  error?: React.ReactNode
+  /** Ask for the last reply again, also when there is none under the last message. Leave out to hide the button. */
   onRetry?: () => void
   /** Turn a reply into markup, for example with your markdown renderer. */
   renderText?: (text: string) => React.ReactNode
@@ -66,6 +57,9 @@ function ChatThread({
   const follow = React.useRef(true)
   const [atEnd, setAtEnd] = React.useState(true)
   const last = messages.at(-1)
+  const failed = !busy && !!error
+  /* Your message with nothing after it: the reply was stopped or never came. */
+  const unanswered = !busy && last?.role === "user"
   const lastSent = messages.findLast((m) => m.role === "user")?.id
 
   /* Sending a message always goes to the bottom. */
@@ -87,6 +81,12 @@ function ChatThread({
     return () => watch.disconnect()
   }, [])
 
+  function retry() {
+    /* The button goes away while the reply is written, so the focus moves to the conversation. */
+    scroller.current?.focus({ preventScroll: true })
+    onRetry?.()
+  }
+
   return (
     <div className={cn("relative flex h-full min-h-0 min-w-0 flex-col text-[length:var(--fs-ui)] text-ink", className)}>
       <div className="relative min-h-0 flex-1">
@@ -102,7 +102,8 @@ function ChatThread({
             follow.current = end
             setAtEnd(end)
           }}
-          className="h-full overflow-y-auto outline-none focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset"
+          /* relative keeps the hidden "You said" inside, or a long chat would stretch the page. */
+          className="relative h-full overflow-y-auto focus-ring-inset"
         >
           <div
             ref={content}
@@ -116,12 +117,15 @@ function ChatThread({
               const writing = busy && message === last
               if (message.role === "user") {
                 return (
-                  <div key={message.id} className="ml-auto max-w-[85%]">
+                  <div key={message.id} className="ms-auto grid max-w-[85%] justify-items-end gap-1.5">
                     <span className="sr-only">You said</span>
                     {message.before}
-                    <p className="rounded-[20px] bg-fill px-4 py-2.5 leading-relaxed break-words whitespace-pre-wrap">
-                      {message.text}
-                    </p>
+                    <Files files={message.files} className="justify-end" />
+                    {message.text && (
+                      <p className="max-w-full rounded-[20px] bg-fill px-4 py-2.5 leading-relaxed break-words whitespace-pre-wrap">
+                        {message.text}
+                      </p>
+                    )}
                   </div>
                 )
               }
@@ -134,18 +138,19 @@ function ChatThread({
                       {renderText ? renderText(message.text) : <p className="whitespace-pre-wrap">{message.text}</p>}
                     </div>
                   )}
+                  <Files files={message.files} />
                   {!writing && message.text && (
                     <div
                       className={cn(
-                        "-ml-1.5 flex items-center gap-0.5 transition-opacity duration-(--motion-fast) ease-plain",
+                        "-ms-1.5 flex items-center gap-0.5 transition-opacity duration-(--motion-fast) ease-plain",
                         /* Older replies show theirs on hover, in the space before the next message. */
                         message !== last &&
                           "-mb-7 [@media(hover:hover)]:opacity-0 group-focus-within/message:opacity-100! group-hover/message:opacity-100!"
                       )}
                     >
                       <CopyButton value={message.text} label="Copy the reply" />
-                      {onRetry && message === last && (
-                        <Button variant="ghost" size="icon-sm" aria-label="Try again" className="text-ink-2" onClick={onRetry}>
+                      {onRetry && message === last && !failed && (
+                        <Button variant="ghost" size="icon-sm" aria-label="Try again" className="text-ink-2" onClick={retry}>
                           <RotateCcwIcon />
                         </Button>
                       )}
@@ -162,6 +167,18 @@ function ChatThread({
                 Thinking
               </p>
             )}
+
+            {(failed || (unanswered && onRetry)) && (
+              <div className={cn("-mt-3 flex flex-wrap items-center gap-x-3 gap-y-2", unanswered && "justify-end")}>
+                {failed && <FieldError className="text-[length:var(--fs-ui)]">{error}</FieldError>}
+                {onRetry && (
+                  <Button variant={failed ? "outline" : "ghost"} size="sm" onClick={retry}>
+                    <RotateCcwIcon />
+                    Try again
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -177,7 +194,7 @@ function ChatThread({
                 behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
               })
             }}
-            className="absolute bottom-3 left-1/2 -ml-4 animate-in bg-surface shadow-pop fade-in-0 duration-(--motion-base) ease-plain"
+            className="absolute bottom-3 left-1/2 -ml-4 animate-in bg-surface shadow-(--elev-pop) fade-in-0 duration-(--motion-base) ease-plain"
           >
             <ArrowDownIcon />
           </Button>
@@ -186,6 +203,20 @@ function ChatThread({
 
       {children && <div className="mx-auto w-full max-w-[720px] px-4 pb-4">{children}</div>}
     </div>
+  )
+}
+
+function Files({ files = [], className }: { files?: { name: string }[]; className?: string }) {
+  if (files.length === 0) return null
+  return (
+    <ul aria-label="Attached files" className={cn("flex max-w-full flex-wrap gap-1.5", className)}>
+      {files.map((file, n) => (
+        <li key={n} className="flex max-w-full items-center gap-2 rounded-full bg-fill px-3 py-1.5">
+          <FileIcon aria-hidden className="size-3.5 shrink-0 text-ink-2" />
+          <span className="max-w-44 truncate font-mono text-[12px]">{file.name}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

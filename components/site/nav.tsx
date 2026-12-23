@@ -11,6 +11,7 @@ import type { NavIndex } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { FRAME } from "./frame";
+import { Logo } from "./logo";
 import { ModePair } from "./look";
 import { Search } from "./search";
 
@@ -26,17 +27,6 @@ export const PAGES: Page[] = [
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs", also: "/design-system" },
 ];
-
-export function Logo() {
-  return (
-    <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-[16px] font-semibold tracking-[-0.015em] outline-none focus-visible:ring-2 focus-visible:ring-brand">
-      <span aria-hidden className="grid size-5 place-items-center rounded-[6px] bg-ink">
-        <span className="size-2 rounded-[2px] bg-page" />
-      </span>
-      Plain
-    </Link>
-  );
-}
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 const isOn = (path: string, page: Page) => under(path, page.href) || (page.also !== undefined && under(path, page.also));
@@ -106,7 +96,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                 href={p.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "relative rounded-pill px-2 py-1.5 text-[13.5px] xl:px-2.5 2xl:px-3 text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand",
+                  "relative rounded-pill px-2 py-1.5 text-[13.5px] xl:px-2.5 2xl:px-3 text-ink-2 transition-colors hover:text-ink focus-ring",
                   on && "text-ink",
                   on && !pill && "bg-nav-on shadow-nav",
                 )}
@@ -155,7 +145,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                           href={p.href}
                           aria-current={on ? "page" : undefined}
                           className={cn(
-                            "flex h-10 items-center rounded-lg px-3 text-[15px] text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand",
+                            "flex h-10 items-center rounded-lg px-3 text-[15px] text-ink-2 hover:bg-hover hover:text-ink focus-ring",
                             on && "bg-nav-on text-ink shadow-nav",
                           )}
                         >

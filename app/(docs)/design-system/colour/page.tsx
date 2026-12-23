@@ -53,6 +53,10 @@ export default function Page() {
             <List
               items={[
                 "The interface is black and white. Colour means state.",
+                <>
+                  A state has one value for marks and one for words. Write <Code>bg-ok</Code> for a dot and <Code>text-ok-ink</Code> for text. The{" "}
+                  <A href="/docs/accessibility#contrast">contrast</A> of each is listed under Accessibility.
+                </>,
                 "Label dots on badges are the only decorative colour.",
                 <>
                   The accent is the one colour you choose. It is ink until you set it, as <A href="/docs/theming#accent">Theming</A> shows.

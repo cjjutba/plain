@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { useBusy } from "@/lib/block-hooks"
+import { attempt, followLink, type SaveAnswer } from "@/lib/block-utils"
 import { CircleCheckIcon } from "@/components/icons/circle-check"
 import { CloudAlertIcon } from "@/components/icons/cloud-alert"
 import { FileQuestionIcon } from "@/components/icons/file-question"
@@ -11,6 +13,8 @@ import { CopyButton } from "@/components/ui/copy-button"
 import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 
+/** What an action may answer: nothing when it worked, or `{ error }`. */
+type Run = SaveAnswer
 type StatusKind = "not-found" | "error" | "no-access"
 
 const STATUS = {
@@ -32,7 +36,7 @@ const STATUS = {
 } as const
 
 const linkClasses =
-  "rounded-sm text-ink-2 underline-offset-4 transition-colors duration-(--motion-fast) outline-none hover:text-ink hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+  "rounded-sm text-ink-2 underline-offset-4 transition-colors duration-(--motion-fast) hover:text-ink hover:underline focus-ring"
 
 /*
  * The page for when there is no page: a wrong link, something that broke, or
@@ -42,7 +46,7 @@ function StatusScreen({
   kind = "not-found",
   title,
   text,
-  appName = "Acme",
+  appName,
   logo,
   reference,
   email,
@@ -60,6 +64,7 @@ function StatusScreen({
   title?: React.ReactNode
   /** In place of the text for this kind. */
   text?: React.ReactNode
+  /** The name at the top. Without a name and a logo there is only the link to help. */
   appName?: string
   /** Your mark, beside the name. */
   logo?: React.ReactNode
@@ -73,42 +78,37 @@ function StatusScreen({
   /** Go back one page. Shown for not-found. */
   onBack?: () => void
   /** Load the page again. Shown for error. */
-  onRetry?: () => Promise<void> | void
+  onRetry?: () => Run
   /** Ask an owner for access. Shown for no-access. */
-  onAsk?: () => Promise<void> | void
+  onAsk?: () => Run
   /** Sign in with another account. Shown for no-access. */
   onSwitch?: () => void
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
 }) {
-  const [pending, setPending] = React.useState(false)
+  const { busy, start, fail: stop } = useBusy()
   const [asked, setAsked] = React.useState(false)
   const [error, setError] = React.useState("")
+  const answer = React.useRef<HTMLParagraphElement>(null)
   const status = STATUS[kind]
   const Icon = status.icon
 
-  async function run(action: () => Promise<void> | void, done?: () => void) {
-    if (pending) return
-    setPending(true)
+  /* The button that asked is gone, so the focus moves to what came of it, which also reads it out. */
+  React.useEffect(() => {
+    if (asked) answer.current?.focus()
+  }, [asked])
+
+  async function run(action: () => Run, done?: () => void) {
+    if (busy) return
+    start("send")
     setError("")
-    try {
-      await action()
-      done?.()
-    } catch {
-      setError(kind === "error" ? "It still does not load." : "It was not sent. Try again.")
-    }
-    setPending(false)
+    const result = await attempt(action, kind === "error" ? "It still does not load." : "It was not sent. Try again.")
+    if (result.ok) done?.()
+    else setError(result.message)
+    stop()
   }
 
-  /* Leave new tab and new window clicks to the browser. */
-  const link = (href: string) => ({
-    href,
-    onClick: (event: React.MouseEvent) => {
-      if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
-      event.preventDefault()
-      onNavigate(href)
-    },
-  })
+  const link = (href: string) => ({ href, onClick: (event: React.MouseEvent<HTMLElement>) => followLink(event, href, onNavigate) })
 
   const main =
     kind === "error" && onRetry
@@ -120,17 +120,22 @@ function StatusScreen({
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-[length:var(--fs-ui)] text-ink">
       <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-5 sm:px-8">
-        <a
-          {...link(homeHref)}
-          className="flex items-center gap-2.5 rounded-sm font-semibold tracking-[-0.01em] outline-none focus-visible:ring-3 focus-visible:ring-brand/25"
-        >
-          {logo ?? (
-            <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-ink text-[13px] text-page">
-              {appName.slice(0, 1)}
-            </span>
-          )}
-          {appName}
-        </a>
+        {appName || logo ? (
+          <a
+            {...link(homeHref)}
+            aria-label={appName ? undefined : "Home"}
+            className="flex items-center gap-2.5 rounded-sm font-semibold tracking-[-0.01em] focus-ring"
+          >
+            {logo ?? (
+              <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-ink text-[13px] text-page">
+                {appName?.slice(0, 1)}
+              </span>
+            )}
+            {appName}
+          </a>
+        ) : (
+          <span />
+        )}
         <a {...link(helpHref)} className={linkClasses}>
           Help
         </a>
@@ -146,19 +151,17 @@ function StatusScreen({
             {text ?? (kind === "error" && !reference ? "Something broke on our side. Try again in a moment." : status.text)}
           </p>
 
-          <div aria-live="polite" className="grid justify-items-center">
-            {asked && (
-              <p className="mt-5 flex items-center gap-2 font-medium">
-                <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-ok" />
-                We asked the owners. You get an email when one answers.
-              </p>
-            )}
-          </div>
+          {asked && (
+            <p ref={answer} tabIndex={-1} className="mt-5 flex items-center gap-2 font-medium outline-none">
+              <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-ok-ink" />
+              We asked the owners. You get an email when one answers.
+            </p>
+          )}
 
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {main && (
-              <Button size="lg" disabled={pending} onClick={main.onClick}>
-                {pending && <Spinner />}
+              <Button size="lg" disabled={busy !== null} onClick={main.onClick}>
+                {busy && <Spinner />}
                 {main.label}
               </Button>
             )}

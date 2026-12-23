@@ -10,7 +10,8 @@
     {
       "path": "components/icons/arrow-up-down.tsx",
       "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* One arrow goes up while the other goes down. */\nconst motion: IconMotion = {\n  up: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, -1.25px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  down: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, 1.25px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ArrowUpDownIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"up\" d=\"M4.75 13V3M2.25 5.5 4.75 3l2.5 2.5\" strokeWidth={2} />\n          <path data-part=\"down\" d=\"M11.25 3v10M8.75 10.5l2.5 2.5 2.5-2.5\" strokeWidth={2} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"up\" d=\"M4.75 13V3M2.25 5.5 4.75 3l2.5 2.5\" />\n          <path data-part=\"down\" d=\"M11.25 3v10M8.75 10.5l2.5 2.5 2.5-2.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ArrowUpDownIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/arrow-up-down.tsx"
     }
   ],
   "type": "registry:component"

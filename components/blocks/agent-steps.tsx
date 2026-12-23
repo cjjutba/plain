@@ -19,34 +19,27 @@ type AgentStep = {
   output?: string
 }
 
-/* Sample data. Pass your own through `steps`. */
-const SAMPLE: AgentStep[] = [
-  { id: "1", title: "Searched invoices", note: "status:overdue", state: "done", output: "INV-0040  Northwind  $36  due Dec 10\nINV-0037  Fabrikam   $48  due Dec 19" },
-  { id: "2", title: "Read the payment log", note: "INV-0040", state: "done", output: "Dec 10 09:02  charge failed: card_declined\nDec 13 09:02  charge failed: card_declined" },
-  { id: "3", title: "Looked up the contact", note: "Northwind", state: "failed", output: "No billing contact on file. Used the account owner." },
-  { id: "4", title: "Wrote a reminder", state: "done" },
-]
-
 const STATE = { waiting: "Waiting", running: "Running", done: "Done", failed: "Failed" }
 
 const rowClasses =
-  "flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-brand/25"
+  "flex w-full min-w-0 items-center gap-2.5 rounded-lg text-start focus-ring"
 const chevronClasses =
   "size-3.5 shrink-0 text-ink-3 transition-transform duration-(--motion-base) ease-plain group-data-[state=open]/steps:rotate-90 motion-reduce:transition-none"
 
 /*
  * What an agent did on the way to its answer. While it works the list is
  * open and the header names the step it is on. When it is done the list
- * folds to one line, unless you opened or closed it yourself.
+ * folds to one line, unless you opened or closed it yourself. With no steps
+ * it draws nothing.
  */
 function AgentSteps({
-  steps = SAMPLE,
+  steps = [],
   seconds,
   className,
 }: {
   steps?: AgentStep[]
   /** How long it took, once it is done. */
-  seconds?: number
+  seconds?: number | null
   className?: string
 }) {
   const current = steps.findLast((s) => s.state === "running")
@@ -66,23 +59,24 @@ function AgentSteps({
       <CollapsibleTrigger className={cn(rowClasses, "group/steps w-fit max-w-full py-1 text-ink-2 transition-colors hover:text-ink")}>
         {working && <Spinner className="size-3.5" label="Working" />}
         <span className="truncate font-medium">
-          {working ? (current?.title ?? "Working") : seconds === undefined ? count : `Worked for ${duration(seconds)}, ${count}`}
+          {working ? (current?.title ?? "Working") : seconds == null ? count : `Worked for ${duration(seconds)}, ${count}`}
         </span>
         <ChevronRightIcon aria-hidden play="none" className={chevronClasses} />
       </CollapsibleTrigger>
 
       <CollapsibleContent>
-        <ol className="pt-2">
+        {/* The space at the end is for the focus outline of a row, which would be cut off. */}
+        <ol className="pt-2 pe-1">
           {steps.map((step) => (
             <li
               key={step.id}
               /* The line runs from this mark to the next one. */
-              className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 pb-3 before:absolute before:top-6 before:bottom-0.5 before:left-[9.5px] before:w-px before:bg-line last:pb-1 last:before:hidden"
+              className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 pb-3 before:absolute before:top-6 before:bottom-0.5 before:start-[9.5px] before:w-px before:bg-line last:pb-1 last:before:hidden"
             >
               <span
                 className={cn(
                   "grid size-5 place-items-center",
-                  step.state === "failed" ? "text-danger" : step.state === "done" ? "text-ok" : "text-ink-3"
+                  step.state === "failed" ? "text-danger-ink" : step.state === "done" ? "text-ok-ink" : "text-ink-2"
                 )}
               >
                 {step.state === "running" ? (
@@ -124,8 +118,8 @@ function AgentSteps({
 function StepLine({ step }: { step: AgentStep }) {
   return (
     <>
-      <span className={cn("max-w-full shrink-0 truncate leading-5", step.state === "waiting" && "text-ink-3")}>{step.title}</span>
-      {step.note && <span className="min-w-0 truncate font-mono text-[12px] text-ink-3">{step.note}</span>}
+      <span className={cn("max-w-full shrink-0 truncate leading-5", step.state === "waiting" && "text-ink-2")}>{step.title}</span>
+      {step.note && <span className="min-w-0 truncate font-mono text-[12px] text-ink-2">{step.note}</span>}
     </>
   )
 }

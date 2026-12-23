@@ -57,7 +57,7 @@ export function CodexIcon(props: Props) {
   return <Mark {...props} d={PATHS.openai} />;
 }
 
-/** Cursor. Black, or white on dark. */
+/** Cursor, which is now called Grok Build. Black, or white on dark. */
 export function CursorIcon(props: Props) {
   return <Mark {...props} d={PATHS.cursor} />;
 }

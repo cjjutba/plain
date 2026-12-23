@@ -4,16 +4,18 @@ import { DocPage, docMeta } from "@/components/docs/doc";
 import { A, List } from "@/components/docs/page";
 import { Code } from "@/components/site/frame";
 import { findBlock } from "@/lib/blocks";
-import { COMPONENTS, COUNT, NEW_COUNT } from "@/lib/catalog";
-import { ICONS } from "@/lib/icons";
+import { findComponent } from "@/lib/catalog";
 import { findScreen } from "@/lib/screens";
 import { MCP_URL } from "@/lib/site";
 
 export const metadata: Metadata = docMeta("/docs/changelog");
 
-/* The components each release added. 0.3 is whatever carries the "New" mark in the catalog, less the ones added since. */
-const V05_COMPONENTS = ["composer"];
-const V01 = ["button", "input", "textarea", "label", "select", "checkbox", "switch", "dialog", "dropdown-menu", "tooltip", "tabs", "badge", "avatar"];
+/* The components each release added, written out, so a later change to the catalog never changes what an old release says. */
+const ADDED = {
+  "0.1": ["button", "input", "textarea", "label", "select", "checkbox", "switch", "dialog", "dropdown-menu", "tooltip", "tabs", "badge", "avatar"],
+  "0.2": ["copy-button", "toggle-group", "kbd", "sheet", "popover", "command", "toast", "breadcrumb", "sidebar", "card", "alert", "accordion", "collapsible", "code-block", "skeleton", "separator", "scroll-area"],
+  "0.3": ["button-group", "toggle", "field", "radio-group", "slider", "number-field", "input-otp", "input-group", "search-field", "combobox", "autocomplete", "tag-input", "calendar", "date-picker", "file-upload", "form", "alert-dialog", "hover-card", "drawer", "context-menu", "pagination", "navigation-menu", "menubar", "stepper", "table", "data-table", "spinner", "progress", "meter", "empty-state", "stat", "timeline", "tree-view", "carousel", "resizable"],
+};
 
 /* The blocks 0.5 added. */
 const V05 = ["app-shell", "page-header", "detail-panel", "notification-panel", "sign-in", "verify-code", "settings-group", "team-members", "billing", "api-keys", "danger-zone", "create-workspace", "setup-checklist", "filter-table", "activity-feed", "analytics", "chat-composer", "chat-thread", "agent-steps", "approval-card"];
@@ -38,14 +40,13 @@ function Built({ kind, names }: { kind: "blocks" | "screens"; names: string[] })
   );
 }
 
-function Names({ of }: { of: "0.1" | "0.2" | "0.3" }) {
-  const items = COMPONENTS.filter((c) => (of === "0.3" ? c.isNew && !V05_COMPONENTS.includes(c.name) : of === "0.1" ? V01.includes(c.name) : !c.isNew && !V01.includes(c.name)));
+function Names({ of }: { of: keyof typeof ADDED }) {
   return (
     <p>
-      {items.map((c, n) => (
-        <span key={c.name}>
+      {ADDED[of].map((name, n) => (
+        <span key={name}>
           {n > 0 && ", "}
-          <A href={`/components/${c.name}`}>{c.title}</A>
+          <A href={`/components/${name}`}>{findComponent(name)?.title ?? name}</A>
         </span>
       ))}
       .
@@ -111,7 +112,7 @@ export default function Page() {
               <List
                 items={[
                   <>
-                    <A href="/icons">{ICONS.length} icons</A> of our own, in outline and solid, each with its own motion. They install one at a time or all
+                    <A href="/icons">128 icons</A> of our own, in outline and solid, each with its own motion. They install one at a time or all
                     together with <Code>@plain/icons</Code>.
                   </>,
                   <>
@@ -275,7 +276,7 @@ export default function Page() {
           body: (
             <>
               <p className="font-medium text-ink">
-                {NEW_COUNT - V05_COMPONENTS.length} new components, {COUNT - V05_COMPONENTS.length} in all
+                {ADDED["0.3"].length} new components, {ADDED["0.1"].length + ADDED["0.2"].length + ADDED["0.3"].length} in all
               </p>
               <Names of="0.3" />
               <p className="font-medium text-ink">Kit</p>
@@ -308,7 +309,7 @@ export default function Page() {
           title: "0.2, December 2026",
           body: (
             <>
-              <p className="font-medium text-ink">17 new components</p>
+              <p className="font-medium text-ink">{ADDED["0.2"].length} new components</p>
               <Names of="0.2" />
               <p className="font-medium text-ink">Site</p>
               <List

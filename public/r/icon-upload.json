@@ -10,7 +10,8 @@
     {
       "path": "components/icons/upload.tsx",
       "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The arrow winds down, then lifts out of the tray. */\nconst motion: IconMotion = {\n  arrow: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(1px)\" },\n      { transform: \"translateY(-1.1px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  tray: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(0.6px)\" },\n      { transform: \"none\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction UploadIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M8 9V2.25M5 5.25l3-3 3 3\" />\n          <path data-part=\"tray\" d=\"M2.25 7.5h4v1.5c0 0.97 0.78 1.75 1.75 1.75c0.97 0 1.75-0.78 1.75-1.75v-1.5h4c0.55 0 1 0.45 1 1v2.75c0 1.52-1.23 2.75-2.75 2.75h-8c-1.52 0-2.75-1.23-2.75-2.75v-2.75c0-0.55 0.45-1 1-1Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M8 9.5V2.25M4.75 5.5 8 2.25l3.25 3.25\" />\n          <path data-part=\"tray\" d=\"M2.25 11.25a2 2 0 0 0 2 2h7.5a2 2 0 0 0 2-2\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { UploadIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/upload.tsx"
     }
   ],
   "type": "registry:component"

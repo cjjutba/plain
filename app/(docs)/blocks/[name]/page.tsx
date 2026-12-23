@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const block = findBlock((await params).name);
-  return block ? { title: block.title, description: block.description } : {};
+  return block ? { title: `${block.title} block for React`, description: block.description } : {};
 }
 
 export default function BlockPage({ params }: Props) {

@@ -25,7 +25,7 @@ export function Onboarding() {
         {tips.map((tip, i) => (
           <CarouselItem key={tip.title} aria-label={`${i + 1} of ${tips.length}`}>
             <div className="flex h-[168px] flex-col rounded-card border border-line bg-surface p-5">
-              <p className="font-mono text-[12px] text-ink-3">Step {i + 1}</p>
+              <p className="font-mono text-[12px] text-ink-2">Step {i + 1}</p>
               <p className="mt-1.5 text-[17px] font-semibold tracking-[-0.01em]">{tip.title}</p>
               <p className="mt-1 text-[13.5px] text-ink-2">{tip.text}</p>
               <Button size="sm" variant="secondary" className="mt-auto self-start">
@@ -63,7 +63,7 @@ export function ReleaseNotes() {
         {notes.map((note, i) => (
           <CarouselItem key={note.version} aria-label={`${i + 1} of ${notes.length}`}>
             <div className="rounded-card border border-line bg-surface p-5">
-              <p className="font-mono text-[12px] text-ink-3">
+              <p className="font-mono text-[12px] text-ink-2">
                 v{note.version} · {note.date}
               </p>
               <p className="mt-2 text-[14px] leading-relaxed">{note.text}</p>
@@ -80,7 +80,7 @@ export function StatsSwipe() {
     <Carousel aria-label="This week" className="max-w-[240px]">
       <CarouselContent>
         <CarouselItem aria-label="1 of 3">
-          <Stat className="rounded-card border border-line bg-surface p-5">
+          <Stat className="rounded-(--card-radius) border border-line bg-surface p-5">
             <StatLabel>Revenue</StatLabel>
             <StatValue>$48,200</StatValue>
             <StatHint>
@@ -90,7 +90,7 @@ export function StatsSwipe() {
           </Stat>
         </CarouselItem>
         <CarouselItem aria-label="2 of 3">
-          <Stat className="rounded-card border border-line bg-surface p-5">
+          <Stat className="rounded-(--card-radius) border border-line bg-surface p-5">
             <StatLabel>Churn</StatLabel>
             <StatValue>2.1%</StatValue>
             <StatHint>
@@ -102,7 +102,7 @@ export function StatsSwipe() {
           </Stat>
         </CarouselItem>
         <CarouselItem aria-label="3 of 3">
-          <Stat className="rounded-card border border-line bg-surface p-5">
+          <Stat className="rounded-(--card-radius) border border-line bg-surface p-5">
             <StatLabel>Open issues</StatLabel>
             <StatValue>128</StatValue>
             <StatHint>

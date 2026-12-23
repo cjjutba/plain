@@ -11,10 +11,12 @@ export const metadata: Metadata = docMeta("/docs/theming");
 const UTILITIES: [string, string][] = [
   ["bg-page, bg-surface, bg-fill, bg-canvas, bg-field, bg-hover", "Surfaces"],
   ["text-ink, text-ink-2, text-ink-3", "Text"],
-  ["border-line, border-line-soft, border-line-strong", "Lines"],
-  ["text-brand, bg-brand, ring-brand", "The accent"],
-  ["text-ok, text-warn, text-danger", "State"],
-  ["rounded-lg, rounded-card, rounded-composer, rounded-pill", "Shape"],
+  ["border-line, border-line-soft, border-line-strong, border-line-field, border-edge", "Lines"],
+  ["text-brand, bg-brand, text-brand-ink", "The accent"],
+  ["text-ok-ink, text-warn-ink, text-danger-ink", "State, as words and icons"],
+  ["bg-ok, bg-warn, bg-danger, border-danger", "State, as dots, tints and borders"],
+  ["focus-ring, focus-ring-inset, focus-outline, focus-outline-inset", "The focus outline"],
+  ["rounded-lg, rounded-(--card-radius), rounded-(--composer-radius), rounded-full", "Shape"],
   ["h-control, h-row, h-nav", "Sizes that follow the density"],
   ["shadow-card, shadow-float, shadow-pop, shadow-nav", "Depth"],
   ["text-[length:var(--fs-ui)]", "Interface text size"],
@@ -32,25 +34,57 @@ export default function Page() {
           body: (
             <>
               <p>
-                The CLI writes <Code>styles/plain.css</Code> the first time you add a component. Every colour, size and radius in Plain is a CSS
-                variable in that file, and components read nothing else. Change a value there and every component follows.
+                The CLI writes <Code>styles/plain.css</Code> the first time you add a component. Every colour, radius and control size in Plain is a CSS
+                variable in that file, with a light and a dark value where it needs one.
               </p>
+              <p>
+                Leave that file as it is. Every component depends on it, so each <Code>add</Code> brings the newest copy, and your edits would stand in the
+                way of it. Set your values in your own stylesheet instead, below the imports.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "change",
+          title: "Change a value",
+          body: (
+            <>
               <Snippet
-                name="styles/plain.css"
+                name="app/globals.css"
                 lang="css"
-                code={`:root {
-  --radius: 6px;        /* inputs, menus and nav items, 10px by default */
+                code={`@import "../styles/plain.css";
+
+/* yours, below every import */
+:root,
+.light {
   --ink: #111827;       /* text and the main button */
 }
 
 .dark {
+  --ink: #f9fafb;
   --surface: #17171a;   /* cards, menus and dialogs */
+}
+
+:root:root {
+  --radius: 6px;        /* inputs, menu items and nav items, 10px by default */
 }`}
               />
-              <p>
-                The file ends with a block that maps Plain tokens onto the variable names shadcn uses, so shadcn components you already have pick up
-                the same look.
-              </p>
+              <List
+                items={[
+                  "Your lines win because they come later. No !important and no edit to a component.",
+                  <>
+                    For the same reason a colour set only under <Code>:root</Code> holds in dark mode too. Give <Code>.dark</Code> a value of its own.
+                  </>,
+                  <>
+                    <Code>--radius</Code> needs the doubled <Code>:root:root</Code>. <Code>shadcn init</Code> writes a radius in the same file, and Plain
+                    uses the doubled selector to win over it.
+                  </>,
+                  <>
+                    The names shadcn uses, such as <Code>--primary</Code> and <Code>--border</Code>, follow Plain&apos;s tokens, so shadcn components you
+                    already have pick up the look. Change the Plain token, not those.
+                  </>,
+                ]}
+              />
             </>
           ),
         },
@@ -60,7 +94,7 @@ export default function Page() {
           body: (
             <>
               <p>
-                A class and an attribute change the look without touching the file. Put them on html to cover the whole app, menus and dialogs
+                A class and an attribute change the look without any CSS. Put them on html to cover the whole app, menus and dialogs
                 included.
               </p>
               <Snippet name="app/layout.tsx" code={`<html lang="en" className="dark" data-density="compact">`} />
@@ -80,9 +114,10 @@ export default function Page() {
                 value, so the kit works without one.
               </p>
               <Snippet
-                name="styles/plain.css"
+                name="app/globals.css"
                 lang="css"
-                code={`:root {
+                code={`:root,
+.light {
   --brand: #2563eb;      /* light mode */
   --brand-ink: #ffffff;  /* text that sits on the accent */
 }
@@ -93,7 +128,7 @@ export default function Page() {
               />
               <List
                 items={[
-                  "It shows on focus rings, links, switches, checkboxes, radios, sliders, progress and the selected row.",
+                  "It shows on the focus outline, links, switches, checkboxes, radios, sliders, progress and the selected row.",
                   "It never fills a button. The main action is always ink.",
                   "The light value is used for link text, so check it against white. It needs a contrast of at least 4.5 to 1.",
                 ]}
@@ -106,7 +141,7 @@ export default function Page() {
           title: "Token utilities",
           body: (
             <>
-              <p>Build your own screens with the same tokens through Tailwind, and never write a raw hex value.</p>
+              <p>Build your own screens with the same tokens through Tailwind, and keep raw hex values out of them.</p>
               <Table head={["Classes", "Used for"]} cols={["64%", "36%"]}>
                 {UTILITIES.map(([classes, use]) => (
                   <tr key={use}>
@@ -118,6 +153,11 @@ export default function Page() {
               <p>
                 Write the interface size as <Code>text-[length:var(--fs-ui)]</Code>. A named size like <Code>text-ui</Code> looks like a colour to{" "}
                 <Code>cn()</Code>, which then drops your text colour.
+              </p>
+              <p>
+                For corners on a Plain component, use the four in the table. The short names <Code>rounded-card</Code>, <Code>rounded-composer</Code>{" "}
+                and <Code>rounded-pill</Code> work on elements of your own, but <Code>cn()</Code> does not know them, so the component&apos;s corner stays.
+                To change every card at once, set <Code>--card-radius</Code>.
               </p>
             </>
           ),

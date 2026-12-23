@@ -104,7 +104,7 @@ export default function Page() {
                           </span>
                         ))
                       ) : (
-                        <span className="font-sans text-[14px] text-ink-3">none</span>
+                        <span className="font-sans text-[14px] text-ink-2">none</span>
                       )}
                     </td>
                     <td>{t.description}</td>

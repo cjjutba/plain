@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
-import { Command } from "./copy";
+import { Command, RegistryFirst } from "./copy";
 import { Section } from "./frame";
 
 export function Cta() {
@@ -18,6 +18,7 @@ export function Cta() {
           <Link href="/docs">Read the docs</Link>
         </Button>
       </div>
+      <RegistryFirst className="mt-4" />
     </Section>
   );
 }

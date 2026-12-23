@@ -91,17 +91,22 @@ exports[`tools/list > schemas match the snapshot 1`] = `
     "outputSchema": {
       "additionalProperties": false,
       "properties": {
-        "components": {
+        "count": {
+          "type": "number",
+        },
+        "items": {
           "items": {
             "additionalProperties": false,
             "properties": {
               "category": {
+                "type": "string",
+              },
+              "kind": {
                 "enum": [
-                  "actions",
-                  "forms",
-                  "overlays",
-                  "navigation",
-                  "display",
+                  "component",
+                  "block",
+                  "screen",
+                  "icon",
                 ],
                 "type": "string",
               },
@@ -118,6 +123,7 @@ exports[`tools/list > schemas match the snapshot 1`] = `
             "required": [
               "name",
               "title",
+              "kind",
               "category",
               "description",
               "url",
@@ -126,9 +132,6 @@ exports[`tools/list > schemas match the snapshot 1`] = `
           },
           "type": "array",
         },
-        "count": {
-          "type": "number",
-        },
         "query": {
           "type": "string",
         },
@@ -136,7 +139,7 @@ exports[`tools/list > schemas match the snapshot 1`] = `
       "required": [
         "query",
         "count",
-        "components",
+        "items",
       ],
       "type": "object",
     },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { FrameCard } from "@/components/docs/frame-card";
-import { Command } from "@/components/site/copy";
+import { Command, RegistryFirst } from "@/components/site/copy";
 import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
 export const metadata: Metadata = {
@@ -19,7 +19,10 @@ export default function ScreensPage() {
             Whole pages, built from the blocks and free like them. Together they are one small app, and the links in each preview go to the next.
           </p>
         </div>
-        <Command value="npx shadcn@latest add @plain/overview-screen" />
+        <div className="flex min-w-0 max-w-full flex-col items-start gap-2 sm:items-end">
+          <Command value="npx shadcn@latest add @plain/overview-screen" />
+          <RegistryFirst />
+        </div>
       </header>
 
       <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-1.5">
@@ -27,10 +30,10 @@ export default function ScreensPage() {
           <a
             key={c.id}
             href={`#${c.id}`}
-            className="inline-flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring"
           >
             {c.label}
-            <span className="font-mono text-[11.5px] text-ink-3 tabular-nums">{screensIn(c.id).length}</span>
+            <span className="font-mono text-[11.5px] text-ink-2 tabular-nums">{screensIn(c.id).length}</span>
           </a>
         ))}
       </nav>
@@ -41,7 +44,7 @@ export default function ScreensPage() {
             <h2 id={c.id} className="scroll-mt-24 text-[19px] font-semibold tracking-[-0.015em]">
               {c.label}
             </h2>
-            <p className="text-[14px] text-ink-3">{c.text}</p>
+            <p className="text-[14px] text-ink-2">{c.text}</p>
           </div>
           <div className="mt-5 grid gap-4 xl:grid-cols-2">
             {screensIn(c.id).map((s) => (

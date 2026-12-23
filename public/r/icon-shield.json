@@ -10,7 +10,8 @@
     {
       "path": "components/icons/shield.tsx",
       "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It takes a knock and stands firm. */\nconst motion: IconMotion = {\n  shield: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(0.6px) scale(0.92)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ShieldIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"shield\" d=\"M7.19 1.25c0.48-0.15 1.13-0.15 1.62 0l3.65 1.35c0.42 0.17 0.87 0.51 1.12 0.86c0.25 0.35 0.41 0.89 0.42 1.35v2.7c-0.02 1.63-0.58 3.16-1.45 4.3c-0.87 1.15-2.14 2.09-3.48 2.72c-0.64 0.26-1.51 0.26-2.14 0c-1.34-0.64-2.61-1.58-3.48-2.72c-0.87-1.15-1.42-2.67-1.45-4.3l0-2.7c0.02-0.45 0.18-0.99 0.42-1.34c0.25-0.35 0.7-0.69 1.12-0.86Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"shield\" d=\"M7.45 1.95a1.6 1.6 0 0 1 1.1 0l3.65 1.35a1.6 1.6 0 0 1 1.05 1.5v2.7c0 3-1.95 5.15-4.5 6.35a1.75 1.75 0 0 1-1.5 0C4.7 12.65 2.75 10.5 2.75 7.5V4.8a1.6 1.6 0 0 1 1.05-1.5Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ShieldIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/shield.tsx"
     }
   ],
   "type": "registry:component"

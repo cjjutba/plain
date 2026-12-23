@@ -47,7 +47,7 @@ export function SavesOnChange() {
         </p>
       </div>
       <div className="flex items-center gap-2.5">
-        <span role="status" className="text-[12.5px] text-ink-3">
+        <span role="status" className="text-[12.5px] text-ink-2">
           {saving ? "Saving" : ""}
         </span>
         <Switch

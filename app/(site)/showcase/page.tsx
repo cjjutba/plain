@@ -72,7 +72,7 @@ export default function Page() {
         <div className="mt-7 overflow-hidden rounded-card border border-line shadow-card">
           <BlockFrame name="owed" src={`${OWED}/overview?demo`} title="Owed, running" height={800} />
         </div>
-        <p className="mt-3 text-[13px] text-ink-3">This is the app, not a picture. The clients are made up, and what you change stays in your browser.</p>
+        <p className="mt-3 text-[13px] text-ink-2">This is the app, not a picture. The clients are made up, and what you change stays in your browser.</p>
 
         <div className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-2">
           <dl className="grid content-start gap-5">

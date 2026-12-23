@@ -58,7 +58,7 @@ export function DocShell({
           {sections.map((s) => (
             <section key={s.id} aria-labelledby={s.id}>
               <h2 id={s.id} className="scroll-mt-24 text-[21px] font-semibold tracking-[-0.02em]">
-                <a href={`#${s.id}`} className="rounded-sm outline-none hover:text-ink-2 focus-visible:ring-2 focus-visible:ring-brand">
+                <a href={`#${s.id}`} className="rounded-sm hover:text-ink-2 focus-ring">
                   {s.title}
                 </a>
               </h2>
@@ -91,7 +91,7 @@ function PagerLink({ step, dir }: { step: Step; dir: "prev" | "next" }) {
       href={step.href}
       rel={dir}
       className={cn(
-        "group flex min-w-0 items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-card transition-colors outline-none hover:border-line-strong hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand",
+        "group flex min-w-0 items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring",
         dir === "next" && "flex-row-reverse text-right sm:col-start-2",
       )}
     >
@@ -99,7 +99,7 @@ function PagerLink({ step, dir }: { step: Step; dir: "prev" | "next" }) {
         <Arrow className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[12px] text-ink-3">{dir === "prev" ? "Previous" : "Next"}</span>
+        <span className="block text-[12px] text-ink-2">{dir === "prev" ? "Previous" : "Next"}</span>
         <span className="mt-0.5 block truncate text-[15px] font-medium text-ink">{step.title}</span>
         {step.text && <span className="mt-0.5 block truncate text-[13px] text-ink-2">{step.text}</span>}
       </span>
@@ -154,7 +154,7 @@ export function Table({ head, cols, children }: { head: string[]; cols: string[]
           ))}
         </colgroup>
         <thead>
-          <tr className="border-b border-line text-[12.5px] text-ink-3">
+          <tr className="border-b border-line text-[12.5px] text-ink-2">
             {head.map((h) => (
               <th key={h} className="h-10 px-4 font-normal">
                 {h}

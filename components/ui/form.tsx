@@ -28,15 +28,25 @@ function FormLabel({ className, ...props }: React.ComponentProps<typeof FormPrim
   return (
     <FormPrimitive.Label
       data-slot="form-label"
-      className={cn("text-[13px] leading-none font-medium text-ink select-none data-[invalid]:text-danger", className)}
+      className={cn("text-[13px] leading-none font-medium text-ink select-none data-[invalid]:text-danger-ink", className)}
       {...props}
     />
   )
 }
 
-/** Wraps the control. Use asChild with Input, Textarea or a native select. */
+/**
+ * Wraps the control. Use asChild with Input, Textarea or a native select. Radix
+ * marks a control as invalid only for a server error, so a failed browser rule
+ * adds aria-invalid here, and the field turns red as it does everywhere else.
+ */
 function FormControl(props: React.ComponentProps<typeof FormPrimitive.Control>) {
-  return <FormPrimitive.Control data-slot="form-control" {...props} />
+  return (
+    <FormPrimitive.ValidityState name={props.name}>
+      {(validity) => (
+        <FormPrimitive.Control data-slot="form-control" {...(validity?.valid === false && { "aria-invalid": true })} {...props} />
+      )}
+    </FormPrimitive.ValidityState>
+  )
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
@@ -50,7 +60,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<typeof FormPr
   return (
     <FormPrimitive.Message
       data-slot="form-message"
-      className={cn("text-[13px] leading-snug text-danger animate-in fade-in-0 slide-in-from-top-1 duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!", className)}
+      className={cn("text-[13px] leading-snug text-danger-ink animate-in fade-in-0 slide-in-from-top-1 duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!", className)}
       {...props}
     />
   )

@@ -10,7 +10,7 @@ export function Soon({ label, title, text }: { label: string; title: string; tex
     <section className="grid flex-1 place-items-center px-5 py-16 text-center sm:px-10 sm:py-24">
       <div>
         <Badge dot="var(--warn)">In the works</Badge>
-        <p className="mt-7 text-[13px] font-medium text-ink-3">{label}</p>
+        <p className="mt-7 text-[13px] font-medium text-ink-2">{label}</p>
         <h1 className="mx-auto mt-3 max-w-[16ch] text-[clamp(34px,5vw,56px)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">{title}</h1>
         <p className="mx-auto mt-5 max-w-[48ch] text-[16.5px] leading-relaxed text-ink-2">{text}</p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
