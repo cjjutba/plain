@@ -9,7 +9,7 @@ import { NOTE_TYPES, readNotes, readReleases, type Note, type Release } from "@/
 
 export const metadata: Metadata = docMeta("/docs/changelog");
 
-/** A note's text, with its `code` and [links](/docs). */
+/** A note's text, with its `code` and [links](/docs). Long code wraps, so it fits a phone. */
 function Text({ children }: { children: string }) {
   return children.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/).map((part, n) => {
     if (part.startsWith("`")) return <Code key={n}>{part.slice(1, -1)}</Code>;
@@ -29,7 +29,7 @@ function Notes({ notes }: { notes: Note[] }) {
     const group = notes.filter((note) => note.type === type);
     return (
       group.length > 0 && (
-        <div key={type} className="grid gap-5">
+        <div key={type} className="grid gap-5 [&_code]:wrap-anywhere [&_code]:whitespace-normal">
           <p className="font-medium text-ink">{heading}</p>
           <List
             items={group.map(({ text, pr }) => (
