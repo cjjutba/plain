@@ -61,11 +61,14 @@ const ALIASES: Record<string, string[]> = {
   "2fa": ["verify-code", "input-otp"],
   textbox: ["input", "textarea"],
   "text field": ["input", "textarea"],
+  "email input": ["input", "field"],
+  "password input": ["input", "field"],
   "number input": ["number-field"],
   range: ["slider"],
   radio: ["radio-group"],
   upload: ["file-upload"],
   dropzone: ["file-upload"],
+  "file picker": ["file-upload"],
   validation: ["form", "field"],
   error: ["field", "form", "alert", "status-screen"],
   search: ["search-field", "command", "combobox"],
@@ -99,6 +102,7 @@ const ALIASES: Record<string, string[]> = {
   profile: ["avatar", "settings-group"],
   "page numbers": ["pagination"],
   "next page": ["pagination"],
+  "load more": ["pagination", "spinner"],
   nav: ["sidebar", "app-shell", "navigation-menu", "breadcrumb"],
   navbar: ["navigation-menu", "menubar"],
   /* parts of an app and whole pages */
@@ -138,6 +142,8 @@ const ALIASES: Record<string, string[]> = {
   chat: ["chat-thread", "chat-composer", "chat-screen", "composer"],
   chatbot: ["chat-screen", "chat-thread", "chat-composer"],
   message: ["chat-thread", "comments", "inbox-screen"],
+  "message input": ["chat-composer", "composer", "chat-screen"],
+  "message box": ["chat-composer", "composer", "chat-screen"],
   "typing indicator": ["chat-thread"],
   prompt: ["chat-composer", "composer", "ask-screen"],
   assistant: ["ask-screen", "chat-screen", "agent-steps"],
@@ -152,6 +158,7 @@ const ALIASES: Record<string, string[]> = {
   "api key": ["api-keys"],
   token: ["api-keys"],
   schedule: ["event-calendar", "calendar-screen"],
+  scheduling: ["event-calendar", "calendar-screen", "date-picker"],
   event: ["event-calendar", "calendar-screen"],
   agenda: ["event-calendar", "calendar-screen"],
   layout: ["app-shell", "auth-layout"],
@@ -217,7 +224,7 @@ export function searchKit(query: string, limit = 8): Hit[] {
 
   const boosted = new Map<string, number>();
   for (const { phrase, loose, names } of ALIAS_LIST)
-    if (contains(asked, phrase)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, (loose && words.length > 1 ? 20 : 60) + phrase.length * 10 - at * 8)));
+    if (contains(asked, phrase)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, (loose && asked.length > 1 ? 20 : 60) + phrase.length * 10 - at * 8)));
 
   const score = (e: Entry) => {
     if (e.kind === "icon") {
