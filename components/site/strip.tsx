@@ -31,7 +31,7 @@ export function Strip({ heading, steps, colour }: { heading: React.ReactNode; st
         ref={row}
         tabIndex={0}
         aria-label="Steps, scroll sideways"
-        className="relative left-1/2 mt-10 flex w-screen -translate-x-1/2 snap-x gap-4 overflow-x-auto scroll-smooth scroll-px-5 px-5 pb-2 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset motion-reduce:scroll-auto sm:scroll-px-10 sm:px-10 lg:scroll-px-[max(56px,calc(50vw-544px))] lg:px-[max(56px,calc(50vw-544px))] [&::-webkit-scrollbar]:hidden"
+        className="relative left-1/2 mt-10 flex w-screen -translate-x-1/2 snap-x gap-4 overflow-x-auto scroll-smooth scroll-px-5 px-5 pb-2 [scrollbar-width:none] focus-ring-inset motion-reduce:scroll-auto sm:scroll-px-10 sm:px-10 lg:scroll-px-[max(56px,calc(50vw-544px))] lg:px-[max(56px,calc(50vw-544px))] [&::-webkit-scrollbar]:hidden"
       >
         {steps.map((s) => (
           <li key={s.src} className="w-[252px] shrink-0 snap-start sm:w-[268px]">

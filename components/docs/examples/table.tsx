@@ -29,27 +29,27 @@ export function Totals() {
       <Table>
         <TableCaption>Line items on INV-2041, December 2026</TableCaption>
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead>Item</TableHead>
-            <TableHead className="text-right">Qty</TableHead>
-            <TableHead className="text-right">Price</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
+            <TableHead className="text-end">Qty</TableHead>
+            <TableHead className="text-end">Price</TableHead>
+            <TableHead className="text-end">Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {lines.map((line) => (
             <TableRow key={line.item}>
               <TableCell>{line.item}</TableCell>
-              <TableCell className="text-right tabular-nums">{line.qty}</TableCell>
-              <TableCell className="text-right tabular-nums">{usd.format(line.price)}</TableCell>
-              <TableCell className="text-right tabular-nums">{usd.format(line.qty * line.price)}</TableCell>
+              <TableCell className="text-end tabular-nums">{line.qty}</TableCell>
+              <TableCell className="text-end tabular-nums">{usd.format(line.price)}</TableCell>
+              <TableCell className="text-end tabular-nums">{usd.format(line.qty * line.price)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
         <TableFooter>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableCell colSpan={3}>Total</TableCell>
-            <TableCell className="text-right tabular-nums">{usd.format(total)}</TableCell>
+            <TableCell className="text-end tabular-nums">{usd.format(total)}</TableCell>
           </TableRow>
         </TableFooter>
       </Table>
@@ -71,7 +71,7 @@ export function Selectable() {
     <div className="w-full max-w-lg rounded-card border border-line bg-surface px-2 pb-3 shadow-card">
       <Table aria-label="Open pull requests">
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead>
               <Checkbox
                 aria-label="Select all pull requests"
@@ -97,14 +97,14 @@ export function Selectable() {
               </TableCell>
               <TableCell>
                 <span className="font-mono text-[12.5px] text-ink-2">{row.id}</span>
-                <span className="ml-2.5 font-medium">{row.title}</span>
+                <span className="ms-2.5 font-medium">{row.title}</span>
               </TableCell>
               <TableCell className="text-ink-2">{row.author}</TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <p aria-live="polite" className="px-3 pt-3 text-[13px] text-ink-3 tabular-nums">
+      <p aria-live="polite" className="px-3 pt-3 text-[13px] text-ink-2 tabular-nums">
         {picked.length} of {rows.length} selected
       </p>
     </div>
@@ -124,12 +124,12 @@ export function Wide() {
     <div className="w-full max-w-sm rounded-card border border-line bg-surface px-2 pb-1 shadow-card">
       <Table aria-label="Recent deploys" className="[&_td]:whitespace-nowrap">
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead>Deploy</TableHead>
             <TableHead>Branch</TableHead>
             <TableHead>Commit</TableHead>
             <TableHead>Author</TableHead>
-            <TableHead className="text-right">Time</TableHead>
+            <TableHead className="text-end">Time</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Finished</TableHead>
           </TableRow>
@@ -141,11 +141,42 @@ export function Wide() {
               <TableCell>{deploy.branch}</TableCell>
               <TableCell className="font-mono text-[12.5px] text-ink-2">{deploy.commit}</TableCell>
               <TableCell>{deploy.author}</TableCell>
-              <TableCell className="text-right tabular-nums">{deploy.took}</TableCell>
+              <TableCell className="text-end tabular-nums">{deploy.took}</TableCell>
               <TableCell>
                 <Badge variant={tone[deploy.status as keyof typeof tone]}>{deploy.status}</Badge>
               </TableCell>
               <TableCell className="font-mono text-[12.5px] text-ink-2">{deploy.at}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+export function StickyHeader() {
+  const requests = Array.from({ length: 14 }, (_, index) => ({
+    id: `req_${4120 - index}`,
+    path: ["/api/issues", "/api/projects", "/api/members", "/api/search"][index % 4],
+    took: `${38 + ((index * 17) % 90)} ms`,
+  }))
+
+  return (
+    <div className="w-full max-w-md overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <Table containerProps={{ className: "max-h-60", tabIndex: 0, role: "region", "aria-label": "Recent requests" }}>
+        <TableHeader sticky>
+          <TableRow>
+            <TableHead>Request</TableHead>
+            <TableHead>Path</TableHead>
+            <TableHead className="text-end">Time</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {requests.map((request) => (
+            <TableRow key={request.id}>
+              <TableCell className="font-mono text-[12.5px] text-ink-2">{request.id}</TableCell>
+              <TableCell>{request.path}</TableCell>
+              <TableCell className="text-end tabular-nums">{request.took}</TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -23,7 +23,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "Focus and the value live in one real input, with autocomplete=\"one-time-code\" and inputmode=\"numeric\" by default. A screen reader sees one text field, and the boxes are drawn from its value.",
       "The boxes have no name. Name the field with aria-label, or with a Label and an id on InputOTP.",
-      "aria-invalid on InputOTP is for screen readers. The red border reads aria-invalid from each InputOTPSlot, so set it on both.",
+      "aria-invalid on InputOTP tells screen readers and turns every box red.",
       "InputOTPSeparator has role=\"separator\".",
     ],
     motion: [
@@ -40,7 +40,7 @@ export const DETAILS: Record<string, Details> = {
       "Set pattern. Use REGEXP_ONLY_DIGITS from input-otp for numeric codes. For letters also set inputMode=\"text\", so the phone shows a full keyboard.",
       "Submit from onComplete. Do not add a button for the last step.",
       "Name it with aria-label, or a Label plus an id on InputOTP.",
-      "On a wrong code, set aria-invalid on InputOTP and on every InputOTPSlot, and show the message with FieldError.",
+      "On a wrong code, set aria-invalid on InputOTP and show the message with FieldError.",
     ],
     related: ["input", "field", "number-field", "form", "label", "button"],
   },
@@ -74,10 +74,11 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "The group fills its container. Its height follows the density, 32px or 28px in compact.",
       "Text is 16px below the md breakpoint, so iOS Safari does not zoom in on focus. From md it uses the interface size.",
+      "A press on a prefix, a unit or an icon focuses the input, so the whole box is the target.",
       "Addons never shrink or wrap, so a long prefix like https:// takes room from the input on a narrow screen.",
     ],
     ai: [
-      "Put every part inside InputGroup: one InputGroupInput and any InputGroupAddon. Use align=\"end\" for the right side.",
+      "Put every part inside InputGroup: one InputGroupInput and any InputGroupAddon. Use align=\"inline-end\" for the far side.",
       "Pass type, value, disabled and aria-invalid to InputGroupInput, not to InputGroup. The group reads them from the input.",
       "Do not give InputGroupInput its own border or ring. The group draws both.",
       "For an action inside an addon, use a ghost Button with size=\"icon-sm\" and an aria-label, as a direct child of the addon.",
@@ -99,7 +100,7 @@ export const DETAILS: Record<string, Details> = {
       { id: "InToolbar", title: "In a toolbar", text: "A starting value shows the clear button. The field shrinks while the buttons keep their size." },
     ],
     keyboard: [
-      ["Escape", "Clears the text and keeps focus in the field. With no text, it does nothing."],
+      ["Escape", "Clears the text and keeps focus in the field. With no text, or while a Japanese, Chinese or Korean word is being composed, it does nothing."],
       ["Enter", "Submits the form around it, if there is one. The field does nothing else."],
       ["Tab", "Moves on to the clear button when there is text."],
       ["Enter / Space", "On the clear button, clears the text and returns focus to the input."],
@@ -107,7 +108,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "It renders input type=\"search\", which screen readers announce as a search field. The magnifier icon is hidden from them.",
       "Give it a name with aria-label or a Label. A placeholder is not a label.",
-      "The clear button is named \"Clear search\" and sends focus back to the input.",
+      "The clear button is named \"Clear search\" and sends focus back to the input. Pass clearLabel for another language. A disabled or read only field has none.",
       "The key hint is plain text. If you bind the key, also pass aria-keyshortcuts to the field. Put the result count in an element with aria-live=\"polite\".",
     ],
     motion: [
@@ -118,11 +119,13 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "It fills its container, and its height follows the density. Text is 16px below md, so iOS does not zoom in.",
       "The key hint shows at every width, even on a phone with no keyboard. Leave shortcut off in layouts for touch.",
+      "The clear button is 20px with a tap area of 32px.",
     ],
     ai: [
       "Use it to filter what is already on the page. For search across the app, open a Command menu.",
       "Always pass aria-label, since the field has no visible label.",
-      "Control it with value and onValueChange when something else depends on the text. Otherwise use defaultValue.",
+      "Control it with value and onValueChange when something else depends on the text. value with onChange works too, and clearing calls both. Otherwise use defaultValue.",
+      "Pass a ref to focus it from your code. Your onKeyDown runs first, and event.preventDefault() in it keeps Escape from clearing.",
       "Pass shortcut only when you also bind the key. Bind it with a window keydown listener that ignores events from inputs. The prop draws a hint and nothing else.",
       "onValueChange fires on every keystroke and on clear. Debounce it before you call a server.",
     ],
@@ -137,22 +140,23 @@ export const DETAILS: Record<string, Details> = {
       { text: "For a list of actions to run, like Go to settings or Create issue.", use: "command" },
     ],
     examples: [
-      { id: "MoveToProject", title: "Controlled value", text: "Keep the pick in state, and turn on a button once something is chosen." },
+      { id: "MoveToProject", title: "Controlled, in a popover", text: "Keep the pick in state, and turn on a button once something is chosen. A pick closes the list and leaves the popover open." },
       { id: "SearchByEmail", title: "Custom filter", text: "A filter function matches the name or the email, and each row shows both." },
+      { id: "InADialog", title: "In a dialog", text: "The list opens over the dialog. Escape closes the list first, and the dialog on the next press. A popover works the same way, in a dialog too." },
       { id: "RequiredReviewer", title: "Required with an error", text: "Submitting with nothing picked shows a message, and aria-invalid turns the field red." },
     ],
     keyboard: [
       ["Arrow Down / Arrow Up", "Opens the list, then moves the highlight through the options."],
       ["Enter", "Picks the highlighted option and closes the list. With nothing highlighted, it closes the list and lets a form submit."],
       ["Space", "Picks the highlighted option while the list is open and the input is empty. Otherwise it types a space."],
-      ["Escape", "Closes the list. Press it again with the list closed to clear the text and the picked value."],
+      ["Escape", "Closes the list, and leaves a dialog around it open. Press it again with the list closed to clear the text and the picked value."],
       ["Home / End", "Move the caret to the start or the end of the text. They do not jump in the list."],
       ["Backspace", "Deleting all the text also clears the picked value."],
     ],
     a11y: [
       "The input has role=\"combobox\" with aria-expanded, aria-controls and aria-autocomplete=\"list\". The list is a listbox of options, and the picked option is marked selected.",
       "Focus stays in the input while you arrow through the options, so people can keep typing. The highlighted option is reported with aria-activedescendant.",
-      "Name it with a Label (htmlFor and an id on ComboboxInput) or an aria-label. The two buttons are named \"Clear\" and \"Open list\".",
+      "Name it with a Label (htmlFor and an id on ComboboxInput) or an aria-label. The two buttons are named \"Clear\" and \"Open list\". clearLabel and openLabel change the words.",
       "ComboboxEmpty is a polite live region with role=\"status\", so \"No one by that name\" is announced when the list runs out.",
     ],
     motion: [
@@ -161,6 +165,7 @@ export const DETAILS: Record<string, Details> = {
       "Under reduced motion the popup only fades. It does not scale.",
     ],
     responsive: [
+      "Inside a Dialog, an Alert dialog, a Sheet or a Drawer the popup is drawn in that panel but placed against the screen, so it is not cut off when the panel scrolls.",
       "The popup is as wide as the field and never wider than the space left on screen. It stops at 20rem tall, or the available height if that is less, and scrolls inside.",
       "Text is 16px below md, so iOS does not zoom in. Options are 32px tall.",
       "The clear and open buttons are 24px, which is small for a finger. Clicking the field also opens the list.",
@@ -206,6 +211,7 @@ export const DETAILS: Record<string, Details> = {
       "Under reduced motion the popup only fades. It does not scale.",
     ],
     responsive: [
+      "Inside a Dialog, an Alert dialog, a Sheet or a Drawer the popup is drawn in that panel but placed against the screen, so it is not cut off when the panel scrolls.",
       "The popup is as wide as the field and stops at the screen edge. It scrolls past 20rem or the available height.",
       "Text is 16px below md, so iOS does not zoom in.",
       "There is no clear or open button, only a plain input, so nothing extra to tap.",
@@ -231,18 +237,19 @@ export const DETAILS: Record<string, Details> = {
     examples: [
       { id: "InviteByEmail", title: "Validate in onValueChange", text: "Drop what is not an email address, say why under the field and turn the field red." },
       { id: "States", title: "Limit reached and disabled", text: "At max the input stops taking text. Disabled dims the field and its remove buttons." },
-      { id: "InAForm", title: "Send it with a form", text: "A hidden input carries the tags in a native form post." },
+      { id: "InAForm", title: "Send it with a form", text: "With a name each tag posts as its own value, and required asks for at least one." },
     ],
     keyboard: [
       ["Enter", "Adds the typed text as a tag. It does not submit the form while there is text."],
       ["Comma", "Adds the text before the comma. A pasted list with commas adds every part."],
-      ["Backspace", "On an empty input, removes the last tag."],
+      ["Backspace", "On an empty input, removes the last tag. Holding it down stops at the tags."],
       ["Shift Tab", "From the input, goes back through the remove buttons."],
       ["Enter / Space", "On a remove button, removes that tag."],
     ],
     a11y: [
       "The text input is the labelled control. A Label with htmlFor works because TagInput passes id to the input.",
-      "Each remove button is named \"Remove\" plus the tag, like \"Remove billing\".",
+      "Each remove button is named \"Remove\" plus the tag, like \"Remove billing\". Pass removeLabel for another language.",
+      "After a tag is removed with its button, focus goes to the next remove button, or to the input after the last one.",
       "Tags are plain spans, not list items, and adding or removing one is not announced. If it matters, show the count in an element with aria-live.",
       "At max the input becomes read only and nothing says why. Say it in a FieldDescription and link it with aria-describedby.",
     ],
@@ -254,12 +261,12 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "Tags wrap onto new lines and the field grows taller. The input keeps a minimum width of 8 characters, so it drops to its own line before it gets too narrow to type in.",
       "A tag longer than the field is cut with an ellipsis, and its remove button stays visible.",
-      "Remove buttons are 16px. That is small for a finger, and Backspace on an empty input is the other way to remove the last tag.",
+      "Remove buttons are 16px with a tap area of 28px. Backspace on an empty input is the other way to remove the last tag.",
     ],
     ai: [
       "Keep the tags in state as string[], with value and onValueChange, when anything else depends on them.",
-      "TagInput does not post in a native form. A name goes to the text input, which holds only the unfinished text. Add a hidden input with the tags joined, or send the state yourself.",
-      "Do not pass onKeyDown, onBlur or onChange. They replace the built-in handlers that add tags.",
+      "Give it a name to post it with a form. It sends one value per tag, so read them with formData.getAll(name). Do not add a hidden input of your own.",
+      "Your ref, onKeyDown and onBlur run beside the built-in ones. Call event.preventDefault() in yours to stop a key from adding or removing a tag.",
       "Validate in onValueChange and drop what is not valid. Show the message under the field with FieldError.",
       "Set max when the count is limited, and say the limit in the description.",
       "Duplicates are skipped, and case counts: Design and design are two tags.",
@@ -270,12 +277,13 @@ export const DETAILS: Record<string, Details> = {
   calendar: {
     avoid: [
       { text: "As a field inside a form. DatePicker keeps the calendar in a popover until it is needed.", use: "date-picker" },
-      { text: "For a date far away, like a birthday. Paging month by month takes too long. Use Selects for day, month and year, or a typed field.", use: "select" },
+      { text: "For a date far away, like a birthday. Paging month by month takes too long. Pass captionLayout=\"dropdown\", or use a typed field." },
       { text: "To pick a time of day. It picks days only." },
     ],
     examples: [
       { id: "StayRange", title: "Range across two months", text: "A start and an end day, with the nights counted below." },
       { id: "BookingDays", title: "Disabled days", text: "Past days, weekends and two booked days cannot be picked, and the week starts on Monday." },
+      { id: "Birthday", title: "Month and year lists", text: "captionLayout=\"dropdown\" with a first and a last month, for a day that is years away." },
       { id: "PickSeveral", title: "Several days with a limit", text: "Multiple mode with max, and a footer that counts the days chosen." },
     ],
     keyboard: [
@@ -292,6 +300,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "The month is a role=\"grid\" labelled with its month and year. Each day is a button named with its full date, like \"Thursday, December 24th, 2026\". Today adds \"Today\" and the picked day adds \"selected\".",
       "The month caption is a polite live region, so changing month is announced. In multiple and range modes the grid is marked aria-multiselectable.",
+      "The arrow at startMonth or endMonth is aria-disabled and dimmed.",
       "Only the focused day is in the tab order. People reach the others with the arrow keys.",
       "Today is a bold, underlined number, so it does not rely on colour. A footer passed to Calendar is also a polite live region.",
     ],
@@ -309,7 +318,8 @@ export const DETAILS: Record<string, Details> = {
       "Always set mode. The type of selected and onSelect follows it: Date | undefined for single, Date[] for multiple and DateRange for range.",
       "Disable days with the disabled prop and matchers, like { before: today } or { dayOfWeek: [0, 6] }. Do not reject picks inside onSelect.",
       "Calendar marks today from the clock. On a page rendered on the server, pass today, or render the calendar after mount, so the server and the browser agree.",
-      "Set weekStartsOn and locale for the reader's region. The default week starts on Sunday.",
+      "Set locale, from react-day-picker/locale, and weekStartsOn for the reader's region. The default week starts on Sunday.",
+      "Keep classNames and components outside your component, or in useMemo. New objects on every render make the calendar work everything out again.",
       "Do not resize days with className. The weekday row, the days and the month buttons are all sized for 32px.",
       "In a form, use DatePicker.",
     ],
@@ -318,7 +328,7 @@ export const DETAILS: Record<string, Details> = {
 
   "date-picker": {
     avoid: [
-      { text: "For a date far from today, like a birthday. Paging months takes too long. Use Selects, or a typed field.", use: "select" },
+      { text: "For a date far from today, like a birthday. Paging months takes too long. Pass calendar={{ captionLayout: \"dropdown\" }}, or use a typed field.", use: "input" },
       { text: "For a range. It picks one day. Use two pickers, or Calendar in range mode.", use: "calendar" },
       { text: "When people know the date and want to type it. The field is a button with no text entry.", use: "input" },
       { text: "For a calendar that should stay on screen, as in a booking view.", use: "calendar" },
@@ -329,16 +339,17 @@ export const DETAILS: Record<string, Details> = {
       { id: "SprintDates", title: "Start and end", text: "The end picker waits for a start and disables days before it." },
     ],
     keyboard: [
-      ["Enter / Space", "On the field, opens the calendar. On a day, picks it and closes the calendar."],
+      ["Enter / Space", "On the field, opens the calendar. On a day, picks it and closes the calendar. On the picked day, keeps it."],
       ["Escape", "Closes the calendar and returns focus to the field."],
+      ["Tab", "In the open calendar, moves between the month arrows, the days and Clear."],
       ["Arrow Left / Arrow Right", "Moves focus by a day in the open calendar."],
       ["Arrow Up / Arrow Down", "Moves focus by a week."],
       ["Page Up / Page Down", "Moves focus to the same day in the previous or next month."],
     ],
     a11y: [
       "The field is a button with aria-haspopup=\"dialog\" and aria-expanded. The calendar opens in a popover with role=\"dialog\", and Escape closes it and returns focus to the button.",
-      "The calendar takes focus when it opens, so people can pick with the arrow keys at once.",
-      "Give it a Label with htmlFor and pass the same id to DatePicker. The id lands on the button.",
+      "The picked day, or today, takes focus when the calendar opens, so people can use the arrow keys at once.",
+      "Give it a Label with htmlFor and pass the same id to DatePicker. The button is then named after both, like \"Due date Dec 24, 2026\". With aria-label the date is added in the same way.",
       "People cannot type a date. If that matters, offer an Input as well.",
     ],
     motion: [
@@ -349,13 +360,16 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "The field is 220px wide by default. Pass className=\"w-full\" in a stacked or narrow layout.",
       "The popover is as wide as the calendar, about 250px. Radix keeps it on screen near an edge.",
+      "Clear sits under the calendar as a button of its own, so it cannot be hit by mistake while opening the field.",
       "A long date text is cut with an ellipsis. Days are 32px.",
     ],
     ai: [
       "Pair it with a Label. Pass htmlFor to the Label and the same id to DatePicker.",
-      "Keep the value as a Date or undefined, with value and onValueChange.",
-      "Disable days with calendar={{ disabled: ... }}. The calendar renders only while open, so new Date() is safe there.",
-      "Send the day from local parts: getFullYear, getMonth and getDate. toISOString converts to UTC and can give the day before in time zones ahead of UTC.",
+      "Keep the value as a Date or undefined, with value and onValueChange. Once you pass value, the field shows only what you pass, so setting undefined clears it. To let it keep its own date, leave value out and use defaultValue.",
+      "Disable days with calendar={{ disabled: ... }}. For days before today, pass a function and call new Date() inside it, because it only runs while the calendar is open. Written straight into the page, new Date() makes the server and the browser disagree near midnight, and in Next.js with cacheComponents it leaves the page out of the HTML.",
+      "In a plain form, pass name. It sends yyyy-mm-dd in the reader's own calendar, or in the zone you pass as calendar={{ timeZone }}. A form reset goes back to defaultValue.",
+      "To send the day yourself, use local parts: getFullYear, getMonth and getDate. toISOString converts to UTC and can give the day before in time zones ahead of UTC.",
+      "Pass required when a date must stay. Without it there is a Clear button, and onValueChange can give undefined.",
       "Set className=\"w-full\" in forms. The default width is 220px.",
       "For a range or a calendar that stays visible, use Calendar.",
     ],
@@ -370,7 +384,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     examples: [
       { id: "LogoUpload", title: "One file", text: "Without multiple a new file replaces the old one, and the button waits for a file." },
-      { id: "AttachToTicket", title: "Send the files", text: "Collect the files, build a FormData on press and show a loading button while it runs." },
+      { id: "AttachToTicket", title: "Send the files", text: "Collect the files, build a FormData on press, show a loading button while it runs, then empty the list through value." },
       { id: "LockedUpload", title: "Disabled", text: "The area dims and takes no files, with a line that says why." },
     ],
     keyboard: [
@@ -379,8 +393,9 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "A real file input, visually hidden, sits inside the label. The title and the hint become its name, so a screen reader reads them on focus. Drag and drop is only for pointer users, and the chooser is the keyboard way.",
-      "A file that is too large is named in a message with role=\"alert\", announced as soon as it appears.",
-      "Each remove button is named \"Remove\" plus the file name, and the files are a real list.",
+      "A file that was left out is named with the reason in a message with role=\"alert\", announced as soon as it appears.",
+      "After a file is removed, focus goes to the next remove button, or to the drop area after the last one.",
+      "Each remove button is named \"Remove\" plus the file name, or by removeLabel, and the files are a real list.",
       "Adding a file is not announced. If people need a confirmation, show one in an element with aria-live.",
     ],
     motion: [
@@ -395,10 +410,10 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Set accept and maxSize, and say both in hint. Do not leave people to find out by trying.",
-      "accept only filters the file chooser. A dropped file skips it, so check file.type and file.size again before you upload, and on the server.",
-      "It does not upload. Read the files in onValueChange and send them yourself, for example in a FormData.",
-      "It is not controlled. There is defaultValue and onValueChange but no value. To reset it from outside, remount it with a key.",
-      "Without multiple a new file replaces the old one. With multiple, new files are added, and the same file can be added twice.",
+      "accept and maxSize are checked on a drop as well as in the chooser. A name and a type can be faked, so check both again on the server.",
+      "It does not upload on its own. Give it a name and the files post with the form around it, or read them in onValueChange and send them yourself.",
+      "Control it with value and onValueChange when the app has to empty or fill the list. Otherwise use defaultValue. A form reset goes back to defaultValue, and leaves files you control as they are.",
+      "Without multiple a new file replaces the old one, and the rest of a drop is named as left out. With multiple, new files are added, and the same file can be added twice.",
       "Do not draw your own file list under it. The component lists the files with their sizes.",
     ],
     related: ["input", "progress", "button", "field", "alert", "empty-state"],
@@ -423,7 +438,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "FormLabel is tied to its control. The field gives the control an id, so you do not set htmlFor.",
       "Each FormMessage is linked to the control through aria-describedby. A failed submit moves focus to the first invalid field, so a screen reader reads its message.",
-      "A field with serverInvalid gets aria-invalid, which also turns the border of the kit Input red. Browser rules alone turn the label red and leave the border.",
+      "A control that fails a rule, or has serverInvalid on its field, gets aria-invalid, so its border turns red along with the label.",
       "Messages are plain spans, not live regions. Keep them short and say what to do.",
     ],
     motion: [
@@ -464,7 +479,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "It renders a form with a native textarea. There is no visible label, so give ComposerInput an aria-label.",
       "The send button is named Send, and Stop while it can stop a reply. Change the words with label and stopLabel.",
-      "The send button is disabled while there is nothing to send, so it is skipped by Tab until then.",
+      "The send button is disabled while there is nothing to send, so it is skipped by Tab until then. After a send or a stop, focus goes back to the text.",
       "Enter is ignored while someone picks a word in a Japanese, Chinese or Korean keyboard.",
     ],
     motion: [
@@ -481,7 +496,7 @@ export const DETAILS: Record<string, Details> = {
       "Put ComposerInput and ComposerSend inside Composer. They throw outside it.",
       "Give ComposerInput an aria-label.",
       "Handle the message in onSend, which gets the trimmed text. Don't add your own Enter handler.",
-      "Pass busy and onStop together, so people can stop a reply.",
+      "Pass busy and onStop together, so people can stop a reply. An onClick of your own on ComposerSend runs first, and preventDefault in it stops the stop.",
       "Set type=\"button\" on every other button in the bar, or it sends the message.",
       "For attachments and a model menu, install the chat-composer block and change it.",
     ],

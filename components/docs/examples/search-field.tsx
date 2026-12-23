@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { PlusIcon } from "@/components/icons/plus"
 import { SlidersIcon } from "@/components/icons/sliders"
@@ -9,6 +9,7 @@ import { SearchField } from "@/components/ui/search-field"
 
 export function FocusShortcut() {
   const projects = ["Website redesign", "Public API", "Mobile app", "Billing", "Docs", "Infrastructure"]
+  const field = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState("")
   const found = projects.filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()))
 
@@ -17,7 +18,7 @@ export function FocusShortcut() {
       const target = event.target as HTMLElement
       if (event.key !== "/" || target.closest("input, textarea, select, [contenteditable]")) return
       event.preventDefault()
-      document.getElementById("project-search")?.focus()
+      field.current?.focus()
     }
 
     window.addEventListener("keydown", onKeyDown)
@@ -27,7 +28,7 @@ export function FocusShortcut() {
   return (
     <div className="w-full max-w-xs">
       <SearchField
-        id="project-search"
+        ref={field}
         value={query}
         onValueChange={setQuery}
         placeholder="Search projects"
@@ -35,7 +36,7 @@ export function FocusShortcut() {
         aria-label="Search projects"
         aria-keyshortcuts="/"
       />
-      <p aria-live="polite" className="mt-2 px-1 text-[13px] text-ink-3">
+      <p aria-live="polite" className="mt-2 px-1 text-[13px] text-ink-2">
         {found.length} of {projects.length} projects
       </p>
       <ul className="mt-1 grid text-[length:var(--fs-ui)]">
@@ -72,7 +73,7 @@ export function SubmitToSearch() {
         enterKeyHint="search"
         aria-label="Search customers"
       />
-      <p aria-live="polite" className="px-1 text-[13px] text-ink-3">
+      <p aria-live="polite" className="px-1 text-[13px] text-ink-2">
         {searched ? `Showing customers that match "${searched}".` : "Press Enter to search. Nothing runs while you type."}
       </p>
     </form>

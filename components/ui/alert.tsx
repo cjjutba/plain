@@ -8,14 +8,16 @@ import { cn } from "@/lib/utils"
  * icon takes the state colour, because colour means state.
  */
 const alertVariants = cva(
-  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-xl border border-line bg-surface px-4 py-3.5 text-[length:var(--fs-ui)] text-ink shadow-card has-[>svg]:grid-cols-[16px_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5",
+  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-xl border border-line bg-surface px-4 py-3.5 text-[length:var(--fs-ui)] text-ink shadow-(--elev-card) has-[>svg]:grid-cols-[16px_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5",
   {
     variants: {
       variant: {
         default: "[&>svg]:text-ink-2",
-        ok: "[&>svg]:text-ok",
-        warn: "[&>svg]:text-warn",
-        danger: "[&>svg]:text-danger",
+        ok: "[&>svg]:text-ok-ink",
+        warn: "[&>svg]:text-warn-ink",
+        danger: "[&>svg]:text-danger-ink",
+        /* Another name for danger, the one buttons use. */
+        destructive: "[&>svg]:text-danger-ink",
       },
     },
     defaultVariants: {
@@ -24,6 +26,10 @@ const alertVariants = cva(
   }
 )
 
+/*
+ * warn and danger interrupt a screen reader. The calm ones wait their turn.
+ * Pass `role` to choose yourself: "note" for a box that is there from the start.
+ */
 function Alert({
   className,
   variant = "default",
@@ -33,7 +39,7 @@ function Alert({
     <div
       data-slot="alert"
       data-variant={variant}
-      role="alert"
+      role={variant === "warn" || variant === "danger" || variant === "destructive" ? "alert" : "status"}
       className={cn(alertVariants({ variant }), className)}
       {...props}
     />

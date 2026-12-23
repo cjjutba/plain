@@ -24,7 +24,7 @@ export function Section({
   first?: boolean;
 }) {
   return (
-    <section id={id} className={cn("relative scroll-mt-20 px-5 py-14 sm:px-10 sm:py-20 lg:px-14", className)}>
+    <section id={id} className={cn("relative scroll-mt-4 px-5 py-14 sm:px-10 sm:py-20 lg:px-14", className)}>
       {backdrop}
       {first ? <div className={inner}>{children}</div> : <Reveal className={inner}>{children}</Reveal>}
     </section>
@@ -35,7 +35,7 @@ export function Section({
 export function Heading({ title, detail, className }: { title: string; detail?: string; className?: string }) {
   return (
     <h2 className={cn("max-w-[820px] text-[clamp(24px,2.8vw,34px)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance", className)}>
-      {title} {detail && <span className="text-ink-3">{detail}</span>}
+      {title} {detail && <span className="text-ink-2">{detail}</span>}
     </h2>
   );
 }
@@ -44,7 +44,7 @@ export function Heading({ title, detail, className }: { title: string; detail?: 
 export function PageHeader({ label, title, text, children }: { label: string; title: string; text: string; children?: React.ReactNode }) {
   return (
     <section className="px-5 pt-16 pb-6 sm:px-10 sm:pt-24 sm:pb-8 lg:px-14">
-      <p className="text-[13px] font-medium text-ink-3">{label}</p>
+      <p className="text-[13px] font-medium text-ink-2">{label}</p>
       <h1 className="mt-3 max-w-[18ch] text-[clamp(34px,5vw,56px)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">{title}</h1>
       <p className="mt-5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-2">{text}</p>
       {children && <div className="mt-8">{children}</div>}
@@ -54,5 +54,5 @@ export function PageHeader({ label, title, text, children }: { label: string; ti
 
 /** Inline code in prose. */
 export function Code({ children }: { children: React.ReactNode }) {
-  return <code className="rounded-md bg-fill px-1.5 py-px font-mono text-[0.86em] whitespace-nowrap text-ink">{children}</code>;
+  return <code className="rounded-md bg-fill px-1.5 py-px font-mono text-[0.86em] wrap-break-word text-ink sm:whitespace-nowrap">{children}</code>;
 }

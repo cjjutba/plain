@@ -17,6 +17,7 @@ import { SparklesIcon } from "@/components/icons/sparkles";
 import { TrashIcon } from "@/components/icons/trash";
 import { InstallCommand } from "@/components/site/install";
 import { Seg } from "@/components/site/look";
+import { ICON_PICKED } from "@/components/site/search";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -50,21 +51,34 @@ export function IconLibrary() {
   const [picked, setPicked] = useState<IconItem>(findIcon("bell")!);
   const [open, setOpen] = useState(false);
 
-  /* /icons#lock opens on the lock. */
+  /* On a narrow screen the panel is a drawer. */
+  const show = (icon: IconItem) => {
+    setPicked(icon);
+    if (!window.matchMedia("(min-width: 1024px)").matches) setOpen(true);
+  };
+
+  /* /icons#lock opens on the lock. The router changes the hash without a hashchange, so the site search says it picked one. */
   useEffect(() => {
     const read = () => {
       const icon = findIcon(window.location.hash.slice(1));
-      if (icon) setPicked(icon);
+      if (icon) show(icon);
+    };
+    const picked = (event: Event) => {
+      const icon = findIcon((event as CustomEvent<string>).detail);
+      if (icon) show(icon);
     };
     read();
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    window.addEventListener(ICON_PICKED, picked);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener(ICON_PICKED, picked);
+    };
   }, []);
 
   const pick = (icon: IconItem) => {
-    setPicked(icon);
+    show(icon);
     window.history.replaceState(window.history.state, "", `#${icon.name}`);
-    if (!window.matchMedia("(min-width: 1024px)").matches) setOpen(true);
   };
 
   const found = searchIcons(query);
@@ -98,7 +112,7 @@ export function IconLibrary() {
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
         <div className="grid min-w-0 gap-9">
           {query.trim() && !found.length ? (
-            <EmptyState className="rounded-card border border-line">
+            <EmptyState className="rounded-(--card-radius) border border-line">
               <EmptyStateIcon>
                 <SearchIcon />
               </EmptyStateIcon>
@@ -127,14 +141,14 @@ export function IconLibrary() {
                           aria-pressed={on}
                           onClick={() => pick(icon)}
                           className={cn(
-                            "flex h-26 w-full cursor-pointer flex-col items-center rounded-xl border border-transparent px-1.5 pb-3 text-ink outline-none transition-colors duration-(--motion-fast) hover:bg-hover focus-visible:ring-3 focus-visible:ring-brand/25",
+                            "flex h-26 w-full cursor-pointer flex-col items-center rounded-xl border border-transparent px-1.5 pb-1.5 text-ink transition-colors duration-(--motion-fast) hover:bg-hover focus-ring",
                             on && "border-line bg-surface shadow-card hover:bg-surface",
                           )}
                         >
                           <span className="grid flex-1 place-items-center">
                             <Drawing variant={variant} size={Number(size)} play={play} />
                           </span>
-                          <span className={cn("w-full truncate text-center text-[12.5px]", on ? "text-ink" : "text-ink-2")}>{icon.title}</span>
+                          <span className={cn("line-clamp-2 min-h-8 w-full text-center text-[12.5px] leading-4 text-balance", on ? "text-ink" : "text-ink-2")}>{icon.title}</span>
                         </button>
                       </li>
                     );
@@ -198,14 +212,14 @@ function Detail({ icon, variant, play }: { icon: IconItem; variant: Variant; pla
           type="button"
           aria-label={`Play ${icon.title}`}
           onClick={() => handle.current?.play()}
-          className="grid h-44 w-full cursor-pointer place-items-center bg-page text-ink outline-none focus-visible:ring-3 focus-visible:ring-brand/25 focus-visible:ring-inset"
+          className="grid h-44 w-full cursor-pointer place-items-center bg-page text-ink focus-ring-inset"
         >
           <Drawing ref={handle} variant={variant} size={88} play={play === "none" ? "none" : "hover"} />
         </button>
         <div className="flex items-center gap-4 border-t border-line px-4 py-3">
           <span className="mr-auto min-w-0">
             <span className="block truncate text-[14.5px] font-medium">{icon.title}</span>
-            <span className="block truncate font-mono text-[12px] text-ink-3">{Name}</span>
+            <span className="block truncate font-mono text-[12px] text-ink-2">{Name}</span>
           </span>
           <span aria-hidden className="flex items-center gap-3 text-ink-2">
             <Drawing size={16} play="none" />
@@ -245,7 +259,7 @@ function InUse({ play }: { play: IconPlay }) {
         <SidebarMenu>
           {NAV.map(({ title, Drawing }) => (
             <SidebarMenuItem key={title}>
-              <SidebarMenuButton active={active === title} onClick={() => setActive(title)}>
+              <SidebarMenuButton isActive={active === title} onClick={() => setActive(title)}>
                 <Drawing play={play} variant={active === title ? "solid" : "outline"} />
                 <span>{title}</span>
               </SidebarMenuButton>

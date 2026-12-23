@@ -10,7 +10,8 @@
     {
       "path": "components/icons/expand.tsx",
       "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The corners pull away from each other. */\nconst motion: IconMotion = {\n  out: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0.9px, -0.9px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  in: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-0.9px, 0.9px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ExpandIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"out\" d=\"M9.5 2.75h3.75V6.5M13.25 2.75 9.25 6.75\" strokeWidth={2.1} />\n          <path data-part=\"in\" d=\"M6.5 13.25H2.75V9.5M2.75 13.25l4-4\" strokeWidth={2.1} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"out\" d=\"M9.5 2.75h3.75V6.5M13.25 2.75 9.25 6.75\" />\n          <path data-part=\"in\" d=\"M6.5 13.25H2.75V9.5M2.75 13.25l4-4\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ExpandIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/expand.tsx"
     }
   ],
   "type": "registry:component"

@@ -11,6 +11,7 @@ import type { NavIndex } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { FRAME } from "./frame";
+import { Logo } from "./logo";
 import { ModePair } from "./look";
 import { Search } from "./search";
 
@@ -26,17 +27,6 @@ export const PAGES: Page[] = [
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs", also: "/design-system" },
 ];
-
-export function Logo() {
-  return (
-    <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-[16px] font-semibold tracking-[-0.015em] outline-none focus-visible:ring-2 focus-visible:ring-brand">
-      <span aria-hidden className="grid size-5 place-items-center rounded-[6px] bg-ink">
-        <span className="size-2 rounded-[2px] bg-page" />
-      </span>
-      Plain
-    </Link>
-  );
-}
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 const isOn = (path: string, page: Page) => under(path, page.href) || (page.also !== undefined && under(path, page.also));
@@ -81,12 +71,12 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
   const [open, setOpen] = useState(false);
   const [links, pill] = usePill(path);
   return (
-    <header className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
+    <header data-site-bar className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
       {/* Three columns from lg up, so the links sit in the middle whatever is on either side. */}
       <div
         className={cn(
           "flex h-16 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-          wide ? "px-4 sm:px-6" : cn(FRAME, "px-5 sm:px-10 lg:px-14"),
+          wide ? "px-5 sm:px-8 lg:px-6" : cn(FRAME, "px-5 sm:px-10 lg:px-14"),
         )}
       >
         <Logo />
@@ -94,7 +84,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
           {pill && (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-1 left-0 rounded-pill bg-nav-on shadow-nav transition-[translate,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              className="pointer-events-none absolute inset-y-1 left-0 rounded-pill bg-raised shadow-raised transition-[translate,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
               style={{ translate: `${pill.left}px 0`, width: pill.width }}
             />
           )}
@@ -106,9 +96,9 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                 href={p.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "relative rounded-pill px-2 py-1.5 text-[13.5px] xl:px-2.5 2xl:px-3 text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand",
+                  "relative rounded-pill px-2 py-1.5 text-[13.5px] xl:px-2.5 2xl:px-3 text-ink-2 transition-colors hover:text-ink focus-ring",
                   on && "text-ink",
-                  on && !pill && "bg-nav-on shadow-nav",
+                  on && !pill && "bg-raised shadow-raised",
                 )}
               >
                 {p.label}
@@ -155,8 +145,8 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                           href={p.href}
                           aria-current={on ? "page" : undefined}
                           className={cn(
-                            "flex h-10 items-center rounded-lg px-3 text-[15px] text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand",
-                            on && "bg-nav-on text-ink shadow-nav",
+                            "flex h-10 items-center rounded-lg px-3 text-[15px] text-ink-2 hover:bg-hover hover:text-ink focus-ring",
+                            on && "bg-raised text-ink shadow-raised",
                           )}
                         >
                           {p.label}

@@ -1,13 +1,31 @@
 {
   "name": "plain",
-  "version": "0.1.0",
+  "version": "0.7.0",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://plain.cjjutba.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cjjutba/plain.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cjjutba/plain/issues"
+  },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "shadcn build && next build",
     "start": "next start",
     "lint": "eslint",
-    "registry:build": "shadcn build"
+    "typecheck": "next typegen && tsc --noEmit -p .",
+    "check:consistency": "tsx scripts/check-consistency.ts",
+    "test": "vitest run",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:consistency && pnpm test && pnpm build",
+    "registry:build": "shadcn build",
+    "release": "node --no-warnings scripts/release.ts",
+    "test:install": "tsx scripts/e2e-install.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -33,22 +51,28 @@
     "react-dom": "19.3.1",
     "react-resizable-panels": "^4.27.6",
     "shadcn": "^4.24.1",
-    "shiki": "^4.6.1",
+    "shiki": "^4.7.0",
     "sonner": "^2.0.8",
     "tw-animate-css": "^1.5.0",
     "vaul": "^1.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "jsdom": "^31.3.0",
     "react-grab": "^0.2.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tailwindcss": "4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.3.4"
 }

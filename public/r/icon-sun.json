@@ -10,7 +10,8 @@
     {
       "path": "components/icons/sun.tsx",
       "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The rays turn by one. */\nconst motion: IconMotion = {\n  rays: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(45deg)\" },\n    ],\n  },\n}\n\nfunction SunIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"core\" d=\"M8 4.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0 -6.8Z\" {...SOLID} />\n          <path data-part=\"rays\" d=\"M13.75 8L14.4 8M12.07 12.07L12.53 12.53M8 13.75L8 14.4M3.93 12.07L3.47 12.53M2.25 8L1.6 8M3.93 3.93L3.47 3.47M8 2.25L8 1.6M12.07 3.93L12.53 3.47\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"core\" d=\"M8 5.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0 -5.2Z\" />\n          <path data-part=\"rays\" d=\"M13.75 8L14.4 8M12.07 12.07L12.53 12.53M8 13.75L8 14.4M3.93 12.07L3.47 12.53M2.25 8L1.6 8M3.93 3.93L3.47 3.47M8 2.25L8 1.6M12.07 3.93L12.53 3.47\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { SunIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/sun.tsx"
     }
   ],
   "type": "registry:component"

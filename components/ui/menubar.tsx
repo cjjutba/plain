@@ -18,7 +18,7 @@ function Menubar({ className, ...props }: React.ComponentProps<typeof MenubarPri
     <MenubarPrimitive.Root
       data-slot="menubar"
       className={cn(
-        "flex w-fit items-center gap-0.5 rounded-xl border border-line bg-surface p-1 text-[length:var(--fs-ui)] shadow-card",
+        "flex w-fit items-center gap-0.5 rounded-xl border border-line bg-surface p-1 text-[length:var(--fs-ui)] shadow-(--elev-card)",
         className
       )}
       {...props}
@@ -38,7 +38,7 @@ function MenubarTrigger({
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
-        "flex h-[calc(var(--control)-4px)] items-center rounded-lg px-2.5 font-medium text-ink-2 outline-none select-none hover:text-ink focus-visible:bg-hover focus-visible:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink",
+        "flex h-[calc(var(--control)-4px)] items-center rounded-lg px-2.5 font-medium text-ink-2 transition-colors duration-(--motion-fast) ease-plain focus-ring select-none hover:text-ink focus-visible:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[state=open]:bg-hover data-[state=open]:text-ink",
         className
       )}
       {...props}
@@ -51,6 +51,7 @@ function MenubarContent({
   align = "start",
   alignOffset = -4,
   sideOffset = 8,
+  onFocusOutside,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Content>) {
   return (
@@ -60,7 +61,12 @@ function MenubarContent({
         align={align}
         alignOffset={alignOffset}
         sideOffset={sideOffset}
-        className={cn(menuPanelClasses, "min-w-48 origin-(--radix-menubar-content-transform-origin)", className)}
+        /* A menu that is fading out sees the focus go to the next one, and would close that too. */
+        onFocusOutside={(event) => {
+          onFocusOutside?.(event)
+          if ((event.target as Element).closest("[data-slot=menubar-content]")) event.preventDefault()
+        }}
+        className={cn(menuPanelClasses, "max-h-(--radix-menubar-content-available-height) max-w-(--radix-menubar-content-available-width) min-w-48 origin-(--radix-menubar-content-transform-origin)", className)}
         {...props}
       />
     </MenubarPrimitive.Portal>
@@ -74,16 +80,17 @@ function MenubarItem({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Item> & {
   inset?: boolean
-  variant?: "default" | "destructive"
+  /** danger and destructive are the same red. */
+  variant?: "default" | "danger" | "destructive"
 }) {
   return (
     <MenubarPrimitive.Item
       data-slot="menubar-item"
       data-inset={inset || undefined}
-      data-variant={variant}
+      data-variant={variant === "danger" ? "destructive" : variant}
       className={cn(
         menuItemClasses,
-        "data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger",
+        "data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/16 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}
@@ -99,10 +106,10 @@ function MenubarCheckboxItem({
   return (
     <MenubarPrimitive.CheckboxItem
       data-slot="menubar-checkbox-item"
-      className={cn(menuItemClasses, "pr-8", className)}
+      className={cn(menuItemClasses, "pe-8", className)}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+      <span className="pointer-events-none absolute end-2 flex items-center justify-center">
         <MenubarPrimitive.ItemIndicator>
           <CheckIcon play="mount" className="text-ink!" />
         </MenubarPrimitive.ItemIndicator>
@@ -124,10 +131,10 @@ function MenubarRadioItem({
   return (
     <MenubarPrimitive.RadioItem
       data-slot="menubar-radio-item"
-      className={cn(menuItemClasses, "pr-8", className)}
+      className={cn(menuItemClasses, "pe-8", className)}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+      <span className="pointer-events-none absolute end-2 flex items-center justify-center">
         <MenubarPrimitive.ItemIndicator>
           <CheckIcon play="mount" className="text-ink!" />
         </MenubarPrimitive.ItemIndicator>
@@ -141,7 +148,7 @@ function MenubarLabel({ className, ...props }: React.ComponentProps<typeof Menub
   return (
     <MenubarPrimitive.Label
       data-slot="menubar-label"
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-3", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2", className)}
       {...props}
     />
   )
@@ -164,7 +171,7 @@ function MenubarShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-slot="menubar-shortcut"
-      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-3", className)}
+      className={cn("ms-auto ps-4 font-mono text-[11.5px] text-ink-2", className)}
       {...props}
     />
   )
@@ -186,7 +193,7 @@ function MenubarSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto size-3.5!" />
+      <ChevronRightIcon className="ms-auto size-3.5! rtl:-scale-x-100" />
     </MenubarPrimitive.SubTrigger>
   )
 }
@@ -199,7 +206,7 @@ function MenubarSubContent({
     <MenubarPrimitive.Portal>
       <MenubarPrimitive.SubContent
         data-slot="menubar-sub-content"
-        className={cn(menuPanelClasses, "min-w-40 origin-(--radix-menubar-content-transform-origin)", className)}
+        className={cn(menuPanelClasses, "max-h-(--radix-menubar-content-available-height) max-w-(--radix-menubar-content-available-width) min-w-40 origin-(--radix-menubar-content-transform-origin)", className)}
         {...props}
       />
     </MenubarPrimitive.Portal>

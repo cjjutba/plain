@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const LOGOS: Record<string, React.ComponentType<React.ComponentProps<"svg">>> = {
   "claude-code": ClaudeCodeIcon,
-  cursor: CursorIcon,
+  "grok-build": CursorIcon,
   vscode: VSCodeIcon,
   codex: CodexIcon,
   gemini: GeminiIcon,
@@ -40,7 +40,7 @@ export function McpSetup({ className }: { className?: string }) {
           <p className="text-[14px] leading-relaxed text-ink-2">{c.text}</p>
           {c.link && (
             <Button asChild variant="outline" size="sm" className="w-fit">
-              <a href={c.link.href}>
+              <a href={c.link.href} {...(c.link.href.startsWith("https:") && { target: "_blank", rel: "noreferrer" })}>
                 {c.link.label}
                 <ArrowUpRightIcon />
               </a>

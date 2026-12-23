@@ -47,14 +47,14 @@ export function WithDescription() {
   return (
     <FieldGroup className="w-full max-w-sm">
       <Field orientation="horizontal">
-        <Checkbox id="notify-mentions" defaultChecked className="mt-0.5" />
+        <Checkbox id="notify-mentions" defaultChecked className="-mt-px" />
         <FieldContent>
           <FieldLabel htmlFor="notify-mentions">Mentions</FieldLabel>
           <FieldDescription>Email me when someone tags me in a comment.</FieldDescription>
         </FieldContent>
       </Field>
       <Field orientation="horizontal">
-        <Checkbox id="notify-deploys" className="mt-0.5" />
+        <Checkbox id="notify-deploys" className="-mt-px" />
         <FieldContent>
           <FieldLabel htmlFor="notify-deploys">Deploys</FieldLabel>
           <FieldDescription>Email me when a deploy to production fails.</FieldDescription>
@@ -78,7 +78,7 @@ export function MustAccept() {
           onCheckedChange={(next) => setAccepted(next === true)}
           aria-invalid={Boolean(error)}
           aria-describedby="terms-accept-error"
-          className="mt-0.5"
+          className="-mt-px"
         />
         <FieldContent>
           <FieldLabel htmlFor="terms-accept">I agree to the terms of service</FieldLabel>

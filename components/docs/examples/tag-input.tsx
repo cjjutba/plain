@@ -45,11 +45,12 @@ export function States() {
         <FieldLabel htmlFor="tags-full">Keywords</FieldLabel>
         <TagInput
           id="tags-full"
+          aria-describedby="tags-full-hint"
           defaultValue={["billing", "invoices", "export"]}
           max={3}
           placeholder="Add a keyword"
         />
-        <FieldDescription>3 of 3 used. Remove one to add another.</FieldDescription>
+        <FieldDescription id="tags-full-hint">3 of 3 used. Remove one to add another.</FieldDescription>
       </Field>
       <Field disabled>
         <FieldLabel htmlFor="tags-off">Reviewers</FieldLabel>
@@ -61,26 +62,26 @@ export function States() {
 }
 
 export function InAForm() {
-  const [tags, setTags] = useState(["design"])
-  const [sent, setSent] = useState("")
+  const [sent, setSent] = useState<string[]>([])
 
   return (
     <form
       className="grid w-full max-w-sm gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        setSent(String(new FormData(event.currentTarget).get("keywords")))
+        setSent(new FormData(event.currentTarget).getAll("keywords").map(String))
       }}
     >
       <Field>
         <FieldLabel htmlFor="form-keywords">Keywords</FieldLabel>
-        <TagInput id="form-keywords" value={tags} onValueChange={setTags} placeholder="Add a keyword" />
+        <TagInput id="form-keywords" name="keywords" required defaultValue={["design"]} placeholder="Add a keyword" />
       </Field>
-      <input type="hidden" name="keywords" value={tags.join(",")} />
       <Button type="submit" className="justify-self-start">
         Save keywords
       </Button>
-      {sent && <p className="font-mono text-[12.5px] text-ink-2">keywords={sent}</p>}
+      {sent.length > 0 && (
+        <p className="font-mono text-[12.5px] text-ink-2">{sent.map((tag) => `keywords=${tag}`).join("&")}</p>
+      )}
     </form>
   )
 }

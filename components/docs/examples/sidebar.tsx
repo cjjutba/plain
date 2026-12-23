@@ -40,7 +40,7 @@ export function NestedItems() {
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton active={active === "Inbox"} onClick={() => setActive("Inbox")}>
+                <SidebarMenuButton isActive={active === "Inbox"} onClick={() => setActive("Inbox")}>
                   <InboxIcon />
                   <span>Inbox</span>
                 </SidebarMenuButton>
@@ -65,7 +65,7 @@ export function NestedItems() {
                     <SidebarMenuSub>
                       {projects.map((name) => (
                         <SidebarMenuItem key={name}>
-                          <SidebarMenuButton active={active === name} onClick={() => setActive(name)}>
+                          <SidebarMenuButton isActive={active === name} onClick={() => setActive(name)}>
                             <span>{name}</span>
                           </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -117,7 +117,7 @@ export function WorkspaceSidebar() {
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.label}>
-                  <SidebarMenuButton active={active === item.label} onClick={() => setActive(item.label)}>
+                  <SidebarMenuButton isActive={active === item.label} onClick={() => setActive(item.label)}>
                     {item.icon}
                     <span>{item.label}</span>
                   </SidebarMenuButton>
@@ -162,7 +162,7 @@ export function IconRail() {
                 <SidebarMenuItem key={item.label}>
                   <Tooltip delayDuration={0}>
                     <TooltipTrigger asChild>
-                      <SidebarMenuButton active={active === item.label} onClick={() => setActive(item.label)}>
+                      <SidebarMenuButton isActive={active === item.label} onClick={() => setActive(item.label)}>
                         {item.icon}
                         <span>{item.label}</span>
                       </SidebarMenuButton>

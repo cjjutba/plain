@@ -24,15 +24,15 @@ export function ProjectSections() {
       <TabsContent value="issues">
         <ul className="divide-y divide-line-soft">
           <li className="flex h-row items-center gap-3">
-            <span className="font-mono text-[13px] text-ink-3">ENG-482</span>
+            <span className="font-mono text-[13px] text-ink-2">ENG-482</span>
             Fix webhook retries
           </li>
           <li className="flex h-row items-center gap-3">
-            <span className="font-mono text-[13px] text-ink-3">ENG-479</span>
+            <span className="font-mono text-[13px] text-ink-2">ENG-479</span>
             Export invoices as CSV
           </li>
           <li className="flex h-row items-center gap-3">
-            <span className="font-mono text-[13px] text-ink-3">ENG-475</span>
+            <span className="font-mono text-[13px] text-ink-2">ENG-475</span>
             Slow dashboard on large teams
           </li>
         </ul>

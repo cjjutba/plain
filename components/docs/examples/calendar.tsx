@@ -60,6 +60,28 @@ export function BookingDays() {
   )
 }
 
+export function Birthday() {
+  const [day, setDay] = useState<Date | undefined>(new Date(1994, 4, 17))
+  const long = new Intl.DateTimeFormat("en", { dateStyle: "long" })
+
+  return (
+    <div className="grid justify-items-center gap-3">
+      <Calendar
+        mode="single"
+        captionLayout="dropdown"
+        startMonth={new Date(1920, 0)}
+        endMonth={new Date(2026, 11)}
+        today={new Date(2026, 11, 22)}
+        defaultMonth={day}
+        selected={day}
+        onSelect={setDay}
+        className="rounded-xl border border-line bg-surface shadow-card"
+      />
+      <p className="text-[13px] text-ink-2">{day ? `Born on ${long.format(day)}.` : "Pick your birthday."}</p>
+    </div>
+  )
+}
+
 export function PickSeveral() {
   const today = new Date(2026, 11, 22)
   const [days, setDays] = useState<Date[] | undefined>([new Date(2026, 11, 28)])
@@ -76,7 +98,6 @@ export function PickSeveral() {
         selected={days}
         onSelect={setDays}
         footer={`${days?.length ?? 0} of ${max} days chosen.`}
-        classNames={{ footer: "pt-3 text-[13px] text-ink-2" }}
         className="rounded-xl border border-line bg-surface shadow-card"
       />
     </div>

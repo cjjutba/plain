@@ -17,15 +17,8 @@ import { componentDetails } from "@/lib/details";
 import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
 import { NOT_THEIRS, SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
-import registry from "@/registry.json";
-
-export const RUNNERS = {
-  pnpm: "pnpm dlx",
-  npm: "npx",
-  yarn: "yarn dlx",
-  bun: "bunx --bun",
-} as const;
-export type Runner = keyof typeof RUNNERS;
+import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, MISSING_PARTS, MISSING_PROPS, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
+import { filesOf, findItem, kindOf, packageName, packagesOf, partsOf, sourcesOf } from "@/lib/registry";
 
 const TOKEN_FILE = "registry/plain/tokens.css";
 
@@ -47,29 +40,53 @@ export type ComponentInfo = {
   title: string;
   category: Category;
   description: string;
-  /** The file the CLI writes. */
+  /** The file to import from. */
   file: string;
-  /** npm packages the CLI installs. */
+  /** Every file of this item the CLI writes. Button is two. */
+  files: string[];
+  /** npm packages the CLI installs, by name. */
   packages: string[];
+  /** The same with the range it asks for, such as radix-ui@^1. */
+  ranges: string[];
   /** Other Plain components it brings, by registry name. */
   parts: string[];
   /** The Plain icons it brings, by icon name. */
   icons: string[];
+  /** The shared helpers it brings, by registry name. They land in lib. */
+  helpers: string[];
   url: string;
   markdown: string;
   registry: string;
 };
 
-/** What a registry item brings: npm packages, Plain components and Plain icons, by name. */
+/** What a registry item writes and brings. */
 function brought(name: string) {
-  const entry = registry.items.find((i) => i.name === name);
-  const plain = (entry?.registryDependencies ?? []).filter((d) => d.startsWith("@plain/") && d !== "@plain/tokens").map((d) => d.slice(7));
+  const plain = partsOf(name);
+  const of = (kind: string) => plain.filter((d) => kindOf(d) === kind);
   return {
-    packages: entry?.dependencies ?? [],
-    parts: plain.filter((d) => d !== "icon" && !d.startsWith("icon-")),
-    icons: plain.filter((d) => d.startsWith("icon-")).map((d) => d.slice(5)),
+    files: filesOf(name),
+    packages: packagesOf(name).map(packageName),
+    ranges: packagesOf(name),
+    parts: plain.filter((d) => ["component", "block", "screen"].includes(kindOf(d)!)),
+    icons: of("icon").filter((d) => d !== "icon").map((d) => d.slice("icon-".length)),
+    helpers: of("helper"),
   };
 }
+
+const code = (names: string[]) => names.map((n) => `\`${n}\``).join(", ");
+
+/* What an agent has to know before the command, on every page that prints one. */
+const beforeInstall = () =>
+  [
+    `The project needs the \`@plain\` registry in \`components.json\`. Add it once with \`${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}\`, then import \`styles/plain.css\` last in the global stylesheet. All the steps: ${SITE_URL}/docs/installation`,
+    OVERWRITE_FOR_AGENTS,
+  ].join("\n\n");
+
+/** The source of every file an item writes. */
+const sources = (name: string, note: string) => {
+  const files = filesOf(name);
+  return sourcesOf(name).flatMap((path, n) => [`${n ? "It comes with" : "This is"} \`${files[n]}\`${n ? "." : `, ${note}`}`, fence(path.endsWith(".css") ? "css" : "tsx", read(path))]);
+};
 
 /** The icons a piece of code imports. The CLI does not see an example, so its icons are added by hand. */
 export function iconsIn(code: string) {
@@ -92,7 +109,8 @@ export function componentInfo(item: Item): ComponentInfo {
   };
 }
 
-export function installCommand(names: string[], runner: Runner = "pnpm") {
+/* npx unless told otherwise, the same in every answer. The CLI installs packages with whatever the project uses. */
+export function installCommand(names: string[], runner: Runner = "npm") {
   return `${RUNNERS[runner]} shadcn@latest add ${names.map((n) => `@plain/${n}`).join(" ")}`;
 }
 
@@ -105,17 +123,16 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
   const facts = [
     `Registry name: \`@plain/${item.name}\``,
     `Category: ${categoryLabel(item.category)}`,
-    `File: \`${info.file}\``,
+    `${info.files.length > 1 ? "Files" : "File"}: ${code(info.files)}`,
     ...(item.primitive ? [`Built on: [${item.primitive.label}](${item.primitive.href})`] : []),
     `Page: ${info.url}`,
   ];
 
   const brings = [
-    `The command writes \`${info.file}\` and the token file, \`styles/plain.css\`.`,
-    ...(info.packages.length ? [`It installs ${info.packages.map((p) => `\`${p}\``).join(", ")}.`] : []),
+    `The command writes ${code(info.files)} and the token file, \`styles/plain.css\`.`,
+    ...(info.ranges.length ? [`It installs ${code(info.ranges)}.`] : []),
     ...(info.parts.length ? [`It also brings ${info.parts.map((p) => `\`@plain/${p}\``).join(", ")}.`] : []),
     ...(info.icons.length ? [`The Plain icons it uses come along, in \`components/icons\`.`] : []),
-    "The project needs the `@plain` registry in `components.json` first. The setup guide has the three steps.",
   ];
 
   const out = [
@@ -125,6 +142,7 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
     "## Install",
     fence("bash", installCommand([item.name])),
     brings.join(" "),
+    beforeInstall(),
     "## Usage",
     fence("tsx", item.usage),
     ...(iconsIn(item.usage).length ? [`This example uses Plain icons of its own. Add them with \`${installCommand(iconItems(iconsIn(item.usage)))}\`.`] : []),
@@ -158,7 +176,7 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
     if (d.related.length) out.push("## Related", list(d.related.map((n) => `${title(n)}: \`@plain/${n}\`, ${SITE_URL}/components/${n}.md`)));
   }
 
-  if (source) out.push("## Source", `This is the file the CLI copies into the repo, \`${info.file}\`.`, fence("tsx", read(info.file)));
+  if (source) out.push("## Source", ...sources(item.name, "the file the CLI copies into the repo."));
 
   return out.join("\n\n") + "\n";
 }
@@ -167,6 +185,13 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
 const COMMON = new Set(["radix-ui", "class-variance-authority"]);
 
 const and = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+/* The parts of the install a prompt can't leave out. */
+const promptSetup = () => [
+  `   If components.json has no "@plain" registry yet, run this first: ${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}`,
+  `   Then import styles/plain.css in the global stylesheet, after every other import. Setup: ${SITE_URL}/docs/installation`,
+  "   Plain replaces files with the same name in components/ui. Run the command with --dry-run first. If it would overwrite any, show me the change (--diff) and ask before you add --overwrite. With no terminal the CLI stops at its first question and leaves files out, so check that they all landed.",
+];
 
 /* Above this, a prompt in a URL gets cut off by some tools, so the link version leaves the example out. */
 const LINK_LIMIT = 3500;
@@ -192,14 +217,14 @@ export function componentPrompt(item: Item) {
     `What it is: ${item.description}`,
     "",
     "1. Install it with the shadcn CLI, from the project root:",
-    `   ${installCommand([item.name], "npm")}`,
-    `   This writes ${info.file} and Plain's tokens to styles/plain.css.${brings ? ` ${brings}.` : ""}`,
-    `   If components.json has no "@plain" registry yet, add "@plain": "${REGISTRY_URL}" under "registries" first, and import styles/plain.css in the global stylesheet after shadcn's CSS. Setup: ${SITE_URL}/docs/installation`,
+    `   ${installCommand([item.name])}`,
+    `   This writes ${and(info.files)}, and Plain's tokens to styles/plain.css.${brings ? ` ${brings}.` : ""}`,
+    ...promptSetup(),
     "",
   ];
   const rules = [
     "",
-    "3. Keep it in Plain's style. Use its token classes (bg-surface, text-ink-2, border-line, rounded-pill) instead of raw colours, keep one ink button per view, and add no gradients or emoji. It follows dark mode through the dark class on <html>.",
+    "3. Keep it in Plain's style. Use its token classes (bg-surface, text-ink-2, border-line, rounded-full) instead of raw colours, keep one ink button per view, and add no gradients or emoji. It follows dark mode through the dark class on <html>.",
     "",
     `Docs: ${info.url}`,
     `Props and source as markdown: ${info.markdown}`,
@@ -207,7 +232,7 @@ export function componentPrompt(item: Item) {
   ];
   const icons = iconsIn(item.usage);
   const example = [
-    `2. Use it like this, then change the content to fit my app.${icons.length ? ` The example's icons are Plain's own. Add them with: ${installCommand(iconItems(icons), "npm")}` : ""}`,
+    `2. Use it like this, then change the content to fit my app.${icons.length ? ` The example's icons are Plain's own. Add them with: ${installCommand(iconItems(icons))}` : ""}`,
     "",
     item.usage.replace(/^(?=.)/gm, "   "),
   ];
@@ -245,11 +270,12 @@ export const screenInfo = (screen: Screen) => builtInfo("screen", screen);
 function builtMarkdown(kind: Kind, item: Built, label: string, source: boolean) {
   const info = builtInfo(kind, item);
   const names = (parts: string[]) => parts.map((p) => `\`@plain/${p}\``).join(", ");
-  const blocks = info.parts.filter((p) => findBlock(p));
-  const components = info.parts.filter((p) => !findBlock(p));
+  const blocks = info.parts.filter((p) => kindOf(p) === "block");
+  const components = info.parts.filter((p) => kindOf(p) === "component");
   const brings = [
     ...(blocks.length ? [`the ${blocks.length === 1 ? "block" : "blocks"} ${names(blocks)}`] : []),
     ...(components.length ? [`the ${components.length === 1 ? "component" : "components"} ${names(components)}`] : []),
+    ...(info.helpers.length ? [`the shared ${info.helpers.length === 1 ? "helper" : "helpers"} ${names(info.helpers)} in \`lib\``] : []),
   ].join(", and ");
   const out = [
     `# ${item.title}`,
@@ -257,7 +283,8 @@ function builtMarkdown(kind: Kind, item: Built, label: string, source: boolean) 
     list([`Registry name: \`@plain/${item.name}\``, `Kind: ${label}`, `File: \`${info.file}\``, `Page: ${info.url}`]),
     "## Install",
     fence("bash", installCommand([item.name])),
-    `The command writes \`${info.file}\`, the token file \`styles/plain.css\`, and what it is built from: ${brings}.${info.icons.length ? " The Plain icons it uses come along, in `components/icons`." : ""} The project needs the \`@plain\` registry in \`components.json\` first.`,
+    `The command writes \`${info.file}\`, the token file \`styles/plain.css\`, and what it is built from: ${brings}.${info.icons.length ? " The Plain icons it uses come along, in `components/icons`." : ""}`,
+    beforeInstall(),
     "## Usage",
     fence("tsx", item.usage),
     "## Props",
@@ -266,7 +293,7 @@ function builtMarkdown(kind: Kind, item: Built, label: string, source: boolean) 
     list(item.notes),
     ...(item.source ? ["## Studied from", `[${item.source.name}](${item.source.href}). ${item.source.text} ${NOT_THEIRS}`] : []),
   ];
-  if (source) out.push("## Source", `This is the file the CLI copies into the repo, \`${info.file}\`. Change it to fit the app.`, fence("tsx", read(info.file)));
+  if (source) out.push("## Source", ...sources(item.name, "the file the CLI copies into the repo. Change it to fit the app."));
   return out.join("\n\n") + "\n";
 }
 
@@ -290,13 +317,13 @@ function builtPrompt(kind: Kind, item: Built) {
       `What it is: ${item.description}`,
       "",
       "1. Install it with the shadcn CLI, from the project root:",
-      `   ${installCommand([item.name], "npm")}`,
+      `   ${installCommand([item.name])}`,
       `   This writes ${info.file}, the Plain ${kind === "screen" ? "blocks and components" : "components"} it uses, and Plain's tokens to styles/plain.css.`,
-      `   If components.json has no "@plain" registry yet, add "@plain": "${REGISTRY_URL}" under "registries" first, and import styles/plain.css in the global stylesheet after shadcn's CSS. Setup: ${SITE_URL}/docs/installation`,
+      ...promptSetup(),
       "",
       ...example,
       "",
-      `3. Replace the sample data in the ${kind}'s file with mine and connect its callbacks. Keep Plain's token classes (bg-surface, text-ink-2, border-line) instead of raw colours.`,
+      `3. Pass my own data in as props and connect its callbacks. It ships with no sample data, and a control whose callback is missing is not drawn. Keep Plain's token classes (bg-surface, text-ink-2, border-line) instead of raw colours.`,
       "",
       `Docs: ${info.url}`,
       `Props and source as markdown: ${info.markdown}`,
@@ -327,6 +354,21 @@ export function blocksMarkdown() {
       ...BLOCK_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(blocksIn(c.id).map((b) => `\`${b.name}\`: ${b.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );
+}
+
+/** A shared helper from lib: the hooks and functions the blocks import. */
+export function helperMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
+  const item = findItem(name);
+  if (!item || kindOf(name) !== "helper") return null;
+  const out = [
+    `# ${item.title}`,
+    item.description,
+    list([`Registry name: \`@plain/${name}\``, `File: ${code(filesOf(name))}`]),
+    "The blocks and screens that use it bring it along. To add it on its own:",
+    fence("bash", installCommand([name])),
+  ];
+  if (source) out.push("## Source", ...sources(name, "the file the CLI copies into the repo."));
+  return out.join("\n\n") + "\n";
 }
 
 /* ------------------------------------------------------------------ */
@@ -384,7 +426,7 @@ export function iconMarkdown(name: string, { source = true }: { source?: boolean
 }
 
 /* ------------------------------------------------------------------ */
-/* Finding components                                                   */
+/* The list of components                                               */
 /* ------------------------------------------------------------------ */
 
 export function catalogMarkdown(category?: Category) {
@@ -393,128 +435,29 @@ export function catalogMarkdown(category?: Category) {
   return (
     [
       category ? `# Plain components: ${categoryLabel(category)}` : "# Plain components",
-      `${total} components. Install any of them with \`${installCommand(["<name>"], "npm")}\`. Call get_component with a name for its props, usage and source.`,
+      `${total} components. Install any of them with \`${installCommand(["<name>"])}\`. Call get_component with a name for its props, usage and source.`,
       ...groups.map((c) => [`## ${c.label}`, c.text, list(byCategory(c.id).map((i) => `\`${i.name}\`: ${i.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );
-}
-
-/* Names people use for things the kit calls something else. */
-const ALIASES: Record<string, string[]> = {
-  chat: ["composer"],
-  prompt: ["composer", "textarea"],
-  modal: ["dialog", "alert-dialog", "sheet"],
-  popup: ["popover", "dialog", "hover-card"],
-  confirm: ["alert-dialog"],
-  dropdown: ["dropdown-menu", "select", "combobox"],
-  menu: ["dropdown-menu", "context-menu", "menubar", "navigation-menu"],
-  "right click": ["context-menu"],
-  snackbar: ["toast"],
-  notification: ["toast", "alert"],
-  banner: ["alert"],
-  typeahead: ["autocomplete", "combobox"],
-  autosuggest: ["autocomplete", "combobox"],
-  picker: ["select", "combobox", "date-picker"],
-  datepicker: ["date-picker", "calendar"],
-  date: ["date-picker", "calendar"],
-  chip: ["badge", "tag-input"],
-  tag: ["badge", "tag-input"],
-  pill: ["badge", "tabs"],
-  loader: ["spinner", "skeleton", "progress"],
-  loading: ["spinner", "skeleton", "progress"],
-  placeholder: ["skeleton", "empty-state"],
-  otp: ["input-otp"],
-  pin: ["input-otp"],
-  "verification code": ["input-otp"],
-  "segmented control": ["tabs", "toggle-group"],
-  drawer: ["drawer", "sheet"],
-  "side panel": ["sheet", "drawer"],
-  "bottom sheet": ["drawer"],
-  nav: ["sidebar", "navigation-menu", "breadcrumb", "tabs"],
-  navbar: ["navigation-menu", "menubar"],
-  grid: ["data-table", "table"],
-  datagrid: ["data-table"],
-  wizard: ["stepper"],
-  steps: ["stepper"],
-  upload: ["file-upload"],
-  dropzone: ["file-upload"],
-  "command palette": ["command"],
-  cmdk: ["command"],
-  splitter: ["resizable"],
-  panes: ["resizable"],
-  slideshow: ["carousel"],
-  slider: ["slider", "carousel"],
-  gauge: ["meter", "progress"],
-  kpi: ["stat"],
-  metric: ["stat"],
-  activity: ["timeline"],
-  feed: ["timeline"],
-  "file tree": ["tree-view"],
-  divider: ["separator"],
-  shortcut: ["kbd"],
-  hotkey: ["kbd"],
-  "no results": ["empty-state"],
-  textbox: ["input", "textarea"],
-  "text field": ["input", "textarea"],
-  "number input": ["number-field"],
-  range: ["slider"],
-  radio: ["radio-group"],
-  snippet: ["code-block"],
-  clipboard: ["copy-button"],
-  hint: ["tooltip"],
-  validation: ["form", "field"],
-  error: ["field", "form", "alert"],
-  expand: ["accordion", "collapsible"],
-  faq: ["accordion"],
-  profile: ["avatar"],
-  search: ["search-field", "command", "combobox"],
-  page: ["pagination"],
-};
-
-export type Hit = ComponentInfo & { score: number };
-
-/** Ranks components against a few words. Names beat titles, titles beat descriptions. */
-export function searchComponents(query: string, limit = 8): Hit[] {
-  const q = query.toLowerCase().trim();
-  const words = q.split(/[^a-z0-9]+/).filter((w) => w.length > 1);
-  if (!q) return [];
-
-  const boosted = new Map<string, number>();
-  for (const [alias, names] of Object.entries(ALIASES)) {
-    if (q.includes(alias)) names.forEach((n, at) => boosted.set(n, Math.max(boosted.get(n) ?? 0, 60 - at * 8)));
-  }
-
-  return COMPONENTS.map((item) => {
-    const name = item.name.replaceAll("-", " ");
-    const title = item.title.toLowerCase();
-    const text = item.description.toLowerCase();
-    const notes = item.notes.join(" ").toLowerCase();
-    let score = boosted.get(item.name) ?? 0;
-    if (q === item.name || q === name || q === title) score += 200;
-    else if (name.includes(q) || title.includes(q)) score += 80;
-    for (const w of words) {
-      if (name.split(" ").includes(w) || title.split(" ").includes(w)) score += 40;
-      else if (name.includes(w) || title.includes(w)) score += 20;
-      if (text.includes(w)) score += 10;
-      if (notes.includes(w)) score += 4;
-      if (categoryLabel(item.category).toLowerCase().includes(w)) score += 3;
-    }
-    return { ...componentInfo(item), score };
-  })
-    .filter((h) => h.score > 0)
-    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
-    .slice(0, limit);
 }
 
 /* ------------------------------------------------------------------ */
 /* Guides                                                               */
 /* ------------------------------------------------------------------ */
 
-/** The registry entry a project adds once. */
-export const REGISTRY_JSON = `{
-  "registries": {
-    "@plain": "${REGISTRY_URL}"
-  }
+/** Your own values, with selectors that win over the token file. */
+const OVERRIDES = `:root,
+.light {
+  --brand: #2563eb;
+}
+
+.dark {
+  --brand: #5b8cff; /* a value set only under :root holds in dark mode too */
+}
+
+/* twice, because shadcn init writes a --radius of its own */
+:root:root {
+  --radius: 6px;
 }`;
 
 export function setupMarkdown() {
@@ -529,14 +472,38 @@ export function setupMarkdown() {
         "shadcn, which means a `components.json` at the root. Run `npx shadcn@latest init` if there is none.",
       ]),
       "## 1. Add the registry",
-      "Once per project, merge this into `components.json`. Keep every key that is already there.",
-      fence("json", REGISTRY_JSON),
+      "Once per project, from the folder that holds `components.json`.",
+      fence("bash", `${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}`),
+      "Or by hand: put this entry in `components.json`, inside the outer braces, and keep every key that is already there.",
+      fence("json", REGISTRY_ENTRY),
       "## 2. Add components",
-      fence("bash", installCommand(["button", "dialog"], "npm")),
-      "Each component brings the parts it depends on, the tokens included. Files land in `components/ui`, and the tokens in `styles/plain.css`. Use `pnpm dlx`, `yarn dlx` or `bunx --bun` in place of `npx` to match the project.",
+      "In a project that already has shadcn components, make sure the work is committed, then look before you write:",
+      fence("bash", `${installCommand(["button", "dialog"])} --dry-run`),
+      `Plain replaces files with the same name. These ${SHARED_WITH_SHADCN.length} share one with shadcn: ${SHARED_WITH_SHADCN.join(", ")}. These work another way:`,
+      list(DIFFERENT_API.map((c) => `\`${c.name}\`: ${c.text}`)),
+      "Most of the others take the same props. Some of shadcn's props and values are missing:",
+      list(MISSING_PROPS.map((p) => `\`${p.part}\`: no ${p.props}`)),
+      "Some files also leave out parts that shadcn's file exports. Code that imports one of these stops compiling after an overwrite, shadcn's own blocks included, so search the project for them first and typecheck afterwards:",
+      list(Object.entries(MISSING_PARTS).map(([name, parts]) => `\`${name}\`: ${code(parts)}`)),
+      "Then add them:",
+      fence("bash", installCommand(["button", "dialog"])),
+      list([
+        "Each component brings the parts it depends on, the tokens included. Files land in `components/ui`, and the tokens in `styles/plain.css`. Use `pnpm dlx`, `yarn dlx` or `bunx --bun` in place of `npx` to match the project.",
+        OVERWRITE_FOR_AGENTS,
+        "In a monorepo from shadcn, run this inside the ui package, so the components and their icons land together.",
+      ]),
       "## 3. Import the tokens",
-      "In the global stylesheet, after shadcn's own CSS. Adjust the path if the stylesheet is not in `app/`.",
-      fence("css", '@import "shadcn/tailwind.css";\n@import "../styles/plain.css";'),
+      "In the global stylesheet, after every other import. The first three lines are what `shadcn init` writes. Add any that is missing, with the packages `tw-animate-css` and `shadcn`.",
+      fence("css", TOKEN_IMPORT),
+      `The path depends on where the stylesheet is: ${TOKEN_PATHS.map(([from, path]) => `\`${path}\` from \`${from}\``).join(", ")}. Without this import the components have no colours and no sizes.`,
+      "## 4. Set the fonts",
+      "Plain is drawn with Instrument Sans for the interface and Geist Mono for data. The registry installs neither. Any pair works: the kit reads `--font-sans` and `--font-mono`. In Next.js, in the root layout:",
+      fence("tsx", FONTS_TSX),
+      "And in the global stylesheet:",
+      fence("css", FONTS_CSS),
+      "## Change the look",
+      "Write your own values in the global stylesheet, below the import. Leave `styles/plain.css` as it is, because every `add` brings the newest copy.",
+      fence("css", OVERRIDES),
       "## Providers",
       "Tooltips need a provider and toasts need a place to appear. Add both to the root layout when you install `tooltip` or `toast`.",
       fence(
@@ -562,10 +529,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         "A `light` or `dark` class on any wrapper sets the mode for what is inside it.",
       ]),
       fence("tsx", '<html lang="en" className="dark" data-density="compact">'),
-      "## Fonts",
-      "Plain is drawn with Instrument Sans for the interface and Geist Mono for data. Set them as `--font-sans` and `--font-mono`. Any pair works, the kit only reads those two variables.",
       "## Updating",
-      "The CLI copies each file once. Run the same `add` command again for a newer version. It asks before it overwrites a file.",
+      "The CLI copies each file once. Run the same `add` command with `--diff` to see what a newer version changes. It writes nothing. Then run it without `--diff`. Take the new `styles/plain.css` first (`add @plain/tokens`), because every component needs the tokens in it. On an older copy, a solid red button has no background and cards have no corners. If the project has its own values in that file, move them to the global stylesheet before you overwrite it.",
       "## Links",
       list([`Docs: ${SITE_URL}/docs/installation`, `Every component: ${SITE_URL}/components`, `MCP server: ${MCP_URL}`]),
     ].join("\n\n") + "\n"
@@ -576,12 +541,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 export const RULES_SNIPPET = `## UI rules (Plain)
 
 - Use the components in components/ui before writing a new one. Look them up with the Plain MCP server (${MCP_URL}).
-- Use token classes (bg-surface, text-ink-2, border-line, rounded-pill). Never a raw hex value.
+- Use token classes (bg-surface, text-ink-2, border-line, rounded-full). Never a raw hex value.
 - No gradients, glow or emoji in the interface.
 - Icons are Plain's own (@plain/icon-<name>, in components/icons). No other icon package.
-- Colour means state: ok is done, warn is in progress, danger is destructive.
+- Colour means state: ok is done, warn needs attention, danger is destructive. As text use text-ok-ink, text-warn-ink and text-danger-ink.
+- Text people read is text-ink or text-ink-2. text-ink-3 is for placeholders and decoration.
+- Focus is focus-ring, or focus-ring-inset where the box is clipped. Never a ring utility, never outline-none alone.
+- Set your own token values in the global stylesheet, below the import of styles/plain.css. Do not edit that file.
 - One ink button per view. The rest are secondary, outline or ghost.
-- Buttons, tabs, chips and badges are pills. Cards have 18px corners.
+- Buttons, tabs, chips and badges are pills (rounded-full). Cards have 18px corners (rounded-(--card-radius)).
 - Mono (font-mono) only for IDs, dates, times, file names and keys.
 - Interface text size is text-[length:var(--fs-ui)].`;
 
@@ -602,29 +570,33 @@ export function rulesMarkdown() {
       "## Colour",
       list([
         "The interface is black and white. The main button is `bg-ink text-page`, which flips in dark mode.",
-        "Colour means state. `text-ok` is done, `text-warn` is in progress, `text-danger` is destructive.",
+        "Colour means state. `ok` is done, `warn` needs attention, `danger` is destructive or wrong. A normal state is grey.",
+        "Each state has two values. `bg-ok`, `bg-warn`, `bg-danger` and `border-danger` are for dots, tints, bars and borders. `text-ok-ink`, `text-warn-ink` and `text-danger-ink` are for words and icons, and pass 4.5 to 1.",
+        "`bg-danger-fill` with white text is the solid red button.",
         "Label dots on badges are the only decorative colour.",
-        "`brand` is one optional accent, ink by default. It marks focus rings, links, switches, checkboxes, progress and the selected row. It never fills a button.",
+        "`brand` is one optional accent, ink by default. It marks the focus outline, links, switches, checkboxes, progress and the selected row. It never fills a button.",
       ]),
       "## Surfaces",
       list([
         "App background and sidebar: `bg-canvas`. Main content: `bg-page`.",
-        "Cards, settings groups, menus and dialogs: `bg-surface border border-line shadow-card`. Never a grey fill.",
+        "Cards and settings groups: `bg-surface border border-line shadow-card`. Never a grey fill.",
+        "Menus, popovers and dialogs: `bg-surface border border-line shadow-pop`.",
         "Pills, tabs, chips and tool buttons: `bg-fill`, no border.",
-        "Inputs: `bg-field border border-line`.",
+        "Inputs: `bg-field border border-line-field`. An empty checkbox, radio or switch: `border-edge`.",
+        "A field with an error turns its border `danger`.",
         "Rows on the page are split by `border-line-soft`. Inside a card, use `border-line`.",
         "Borders come before shadows. Dark mode has almost no shadow.",
       ]),
       "## Shape",
       list([
-        "Things you press are pills: buttons, tabs, chips, badges (`rounded-pill`).",
-        "Inputs, menus and nav items: `rounded-lg` (10px).",
-        "Cards and dialogs: `rounded-card` (18px).",
+        "Things you press are pills: buttons, tabs, chips, badges (`rounded-full`).",
+        "Inputs, menu items and nav items: `rounded-lg` (10px). The panel of a menu or a popover: `rounded-xl` (14px).",
+        "Cards and dialogs: `rounded-(--card-radius)` (18px). The chat composer: `rounded-(--composer-radius)`.",
       ]),
       "## Type",
       list([
         "One interface size: `text-[length:var(--fs-ui)]`, 14px or 13px when compact. Weight and grey carry the hierarchy, not size.",
-        "Text is `text-ink`, secondary text `text-ink-2`, placeholders and meta `text-ink-3`.",
+        "Text is `text-ink`. Anything else people read is `text-ink-2`: times, counts, hints, table headers. `text-ink-3` is for placeholders, decoration and icons.",
         "Weights: 400 for text, 500 for labels and active items, 600 for headings.",
         "`font-mono` only for data: IDs, dates, times, file names and keyboard keys. Large numbers use the sans font with `tabular-nums`.",
         "Sentence case everywhere. No title case, no exclamation marks.",
@@ -639,6 +611,7 @@ export function rulesMarkdown() {
       "## Sizes and density",
       list([
         "Use `h-control` for buttons and inputs, `h-row` for list and table rows, `h-nav` for sidebar items. They follow the density.",
+        "To change the size, corners or shadow of a Plain component, pass a class: `className=\"h-9 rounded-lg\"` wins. No `!important`. For the token corners, write `rounded-(--card-radius)`, `rounded-(--composer-radius)` or `rounded-full`. The short names `rounded-card`, `rounded-composer` and `rounded-pill` are fine on your own elements, but the class merger does not know them, so on a Plain component they may lose.",
         "Comfortable is the default: 32px controls, 42px rows. Use it for settings, chat and start pages.",
         'Compact (`data-density="compact"`) is 28px controls and 34px rows. Use it for long lists and tables.',
         "Spacing is a 4px grid.",
@@ -647,6 +620,7 @@ export function rulesMarkdown() {
       list([
         "Every token has a light and a dark value, so a screen built from tokens works in both.",
         "Dark mode is the `dark` class on `<html>`. Menus and dialogs render into `<body>` and follow it.",
+        "The class sets `color-scheme` too, so scrollbars and time pickers follow. Do not set it again.",
       ]),
       "## Motion",
       list([
@@ -663,7 +637,8 @@ export function rulesMarkdown() {
       ]),
       "## Accessibility",
       list([
-        "Every control you can reach with Tab shows a focus ring. Never remove an outline without a `focus-visible:` ring in its place.",
+        "Focus is one mark, a solid 2px outline in `focus`. Put `focus-ring` on anything of your own that takes focus, `focus-ring-inset` where the box is clipped, and `focus-outline` or `focus-outline-inset` on a box that marks what it holds, as in `has-[input:focus-visible]:focus-outline-inset`.",
+        "Never use a ring utility for focus, and never write `outline-none` on its own.",
         "An icon-only button needs an `aria-label`.",
         "Radix and Base UI handle focus traps and keyboard behaviour in overlays, menus and tabs. Do not rebuild them.",
       ]),
@@ -681,11 +656,13 @@ export function rulesMarkdown() {
 
 type Decl = { name: string; value: string; note: string };
 
+/* Every variable set under one selector, in all the places the file uses it. */
 function block(css: string, selector: string): Decl[] {
-  const at = css.indexOf(`${selector} {`);
-  if (at < 0) return [];
-  const body = css.slice(css.indexOf("{", at) + 1, css.indexOf("\n}", at));
-  return [...body.matchAll(/^\s*(--[\w-]+):\s*([^;]+);(?:\s*\/\*\s*(.*?)\s*\*\/)?/gm)].map((m) => ({ name: m[1], value: m[2].trim(), note: m[3] ?? "" }));
+  const bodies = [...css.matchAll(/^([^\s@/*}][^{}]*?)\s*\{\n([\s\S]*?)\n\}/gm)].filter((m) => m[1] === selector).map((m) => m[2]);
+  return bodies.flatMap((body) =>
+    /* The comment has to be on the same line. The next line's belongs to the next group. */
+    [...body.matchAll(/^\s*(--[\w-]+):\s*([^;]+);(?:[ \t]*\/\*\s*(.*?)\s*\*\/)?/gm)].map((m) => ({ name: m[1], value: m[2].trim(), note: m[3] ?? "" })),
+  );
 }
 
 /* What each colour token is used through. */
@@ -696,60 +673,116 @@ const CLASSES: Record<string, string> = {
   "--fill": "bg-fill",
   "--field": "bg-field",
   "--hover": "bg-hover",
-  "--nav-on": "bg-nav-on",
-  "--elev-nav": "shadow-nav",
+  "--raised": "bg-raised",
+  "--elev-raised": "shadow-raised",
   "--line": "border-line",
   "--line-soft": "border-line-soft",
   "--line-strong": "border-line-strong",
+  "--line-field": "border-line-field",
+  "--edge": "border-edge",
   "--ink": "text-ink, bg-ink",
   "--ink-2": "text-ink-2",
   "--ink-3": "text-ink-3",
-  "--ok": "text-ok, bg-ok",
-  "--warn": "text-warn, bg-warn",
-  "--danger": "text-danger, bg-danger",
+  "--ok": "bg-ok, border-ok",
+  "--warn": "bg-warn, border-warn",
+  "--danger": "bg-danger, border-danger",
+  "--ok-ink": "text-ok-ink",
+  "--warn-ink": "text-warn-ink",
+  "--danger-ink": "text-danger-ink",
+  "--danger-fill": "bg-danger-fill",
   "--switch-off": "bg-switch-off",
-  "--brand": "text-brand, bg-brand, ring-brand",
+  "--brand": "text-brand, bg-brand",
+  "--focus": "focus-ring, focus-ring-inset",
   "--brand-ink": "text-brand-ink",
   "--elev-card": "shadow-card",
   "--elev-float": "shadow-float",
   "--elev-pop": "shadow-pop",
   "--overlay": "bg-overlay",
   "--radius": "rounded-lg",
+  "--card-radius": "rounded-(--card-radius)",
+  "--composer-radius": "rounded-(--composer-radius)",
   "--control": "h-control",
   "--row": "h-row",
   "--nav": "h-nav",
   "--fs-ui": "text-[length:var(--fs-ui)]",
+  "--motion-fast": "duration-(--motion-fast)",
+  "--motion-base": "duration-(--motion-base)",
+  "--motion-slow": "duration-(--motion-slow)",
+  "--motion-out": "ease-plain",
+  "--motion-in-out": "ease-(--motion-in-out)",
+  "--motion-spring": "ease-spring",
+  "--motion-press": "active:scale-(--motion-press)",
+};
+
+/* What the token file has no comment for, or says too shortly to stand alone. */
+const NOTES: Record<string, string> = {
+  "--elev-raised": "active sidebar item and segment, a hairline and a soft shadow",
+  "--line": "card borders and dividers",
+  "--ink": "text and the main button",
+  "--ok": "done: dots, tints and bars",
+  "--warn": "needs attention: dots, tints and bars",
+  "--danger": "destructive and errors: dots, tints and borders",
+  "--ok-ink": "done, as words and icons",
+  "--warn-ink": "needs attention, as words and icons",
+  "--danger-ink": "errors and destructive actions, as words and icons",
+  "--fs-ui": "interface text",
+  "--switch-off": "switch track when off",
+  "--brand": "the accent, ink until you set it",
+  "--elev-card": "cards and outline buttons",
+  "--elev-float": "the composer",
+  "--overlay": "the dim behind a dialog",
+  "--radius": "inputs, menu items and nav items",
+  "--card-radius": "cards and dialogs",
+  "--composer-radius": "the chat composer",
+  "--motion-in-out": "something that moves from one place to another",
+  "--motion-spring": "only what you push or flick: a switch thumb, a press",
 };
 
 export function tokensMarkdown({ css = false }: { css?: boolean } = {}) {
   const file = read(TOKEN_FILE);
   const light = block(file, ":root,\n.light");
   const dark = new Map(block(file, ".dark").map((d) => [d.name, d.value]));
-  const sizes = block(file, ":root");
+  const rest = [...block(file, ":root:root"), ...block(file, ":root")];
+  const motion = rest.filter((d) => d.name.startsWith("--motion-"));
+  const sizes = rest.filter((d) => !d.name.startsWith("--motion-"));
   const compact = new Map(block(file, '[data-density="compact"]').map((d) => [d.name, d.value]));
+
+  const cls = (d: Decl) => (CLASSES[d.name] ? `\`${CLASSES[d.name]}\`` : "");
+  const note = (d: Decl) => cell(NOTES[d.name] ?? d.note);
 
   const out = [
     "# Plain tokens",
-    "Every colour, size and radius in Plain is a CSS variable in one file, `styles/plain.css`. Components read them through the Tailwind classes below and hold no raw value. Change a variable and every component follows.",
+    "Every colour, radius and control size in Plain is a CSS variable in one file, `styles/plain.css`. Components read them through the Tailwind classes below and hold no raw colour.",
+    "To change one, write it in the project's own stylesheet, below the import. Do not edit `styles/plain.css`: every `add` brings the newest copy.",
+    fence("css", OVERRIDES),
     "## Colour and depth",
     [
       "| Variable | Light | Dark | Tailwind | Used for |",
       "| --- | --- | --- | --- | --- |",
-      ...light.map((d) => `| \`${d.name}\` | \`${cell(d.value)}\` | \`${cell(dark.get(d.name) ?? d.value)}\` | ${CLASSES[d.name] ? `\`${CLASSES[d.name]}\`` : ""} | ${cell(d.note)} |`),
+      ...light.map((d) => `| \`${d.name}\` | \`${cell(d.value)}\` | \`${cell(dark.get(d.name) ?? d.value)}\` | ${cls(d)} | ${note(d)} |`),
     ].join("\n"),
-    "## Size",
+    "`ok-ink`, `warn-ink` and `danger-ink` are for text, at 4.5 to 1. `ok`, `warn` and `danger` are for marks, at 3 to 1. `line-field` is below 3 to 1 on purpose. Set it to `var(--edge)` if the border of a field has to meet it.",
+    "## Size and radius",
     [
       "| Variable | Comfortable | Compact | Tailwind | Used for |",
       "| --- | --- | --- | --- | --- |",
-      ...sizes.map((d) => `| \`${d.name}\` | \`${d.value}\` | \`${compact.get(d.name) ?? d.value}\` | ${CLASSES[d.name] ? `\`${CLASSES[d.name]}\`` : ""} | ${cell(d.note)} |`),
+      ...sizes.map((d) => `| \`${d.name}\` | \`${d.value}\` | \`${compact.get(d.name) ?? d.value}\` | ${cls(d)} | ${note(d)} |`),
     ].join("\n"),
-    "## Fixed shapes",
-    list(["`rounded-pill`: buttons, tabs, chips and badges.", "`rounded-card`: 18px, cards and dialogs.", "`rounded-composer`: 26px, the chat composer."]),
+    "`rounded-xl` is 1.4 times `--radius`, 14px: the panel of a menu or a popover. `rounded-full` is always round: buttons, tabs, chips and badges.",
+    "## Motion",
+    ["| Variable | Value | Tailwind | Used for |", "| --- | --- | --- | --- |", ...motion.map((d) => `| \`${d.name}\` | \`${cell(d.value)}\` | ${cls(d)} | ${note(d)} |`)].join("\n"),
+    "Under `prefers-reduced-motion` the spring lands without overshoot and nothing scales.",
+    "## Focus",
+    list([
+      "`focus-ring`: a solid 2px outline in `--focus`, 2px away, for the keyboard. On anything that takes focus.",
+      "`focus-ring-inset`: the same inside the edge, for fields and parts whose box is clipped.",
+      "`focus-outline`, `focus-outline-inset`: the bare outline, for a box that draws it for what it holds.",
+    ]),
     "## Switches",
     list([
-      "`dark` class: dark values. `light` class: light values inside a dark page.",
+      "`dark` class: dark values, and `color-scheme`. `light` class: light values inside a dark page.",
       '`data-density="compact"`: the compact sizes, on `<html>` or any container.',
-      "`--brand`: the accent. Ink by default. Set it under `:root` and give `.dark` a brighter value.",
+      "`--brand`: the accent. Ink by default. Give `.dark` a brighter value.",
     ]),
     "## shadcn names",
     "The file also maps Plain tokens onto the variables shadcn uses (`--background`, `--primary`, `--border`, `--ring` and the rest), so shadcn components already in the project pick up the same look.",
@@ -771,7 +804,7 @@ export function llmsText() {
       "# Plain",
       "> Plain is a black and white React UI kit: one token file and a set of components built on Radix, with Base UI for the four parts Radix does not have. It ships as a shadcn registry, so the CLI copies each component into your repo as a file you own.",
       [
-        `- Install: add \`"@plain": "${REGISTRY_URL}"\` under \`registries\` in components.json, then run \`${installCommand(["button"], "npm")}\`.`,
+        `- Install: run \`${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}\` once, then \`${installCommand(["button"])}\`, then import styles/plain.css last in the global stylesheet. The steps, and the shadcn files it replaces: ${SITE_URL}/docs/installation`,
         `- MCP server: ${MCP_URL} (Streamable HTTP, no key). It can search the components, list the blocks and the screens, return the props, usage and source of any of them, find an icon, and give the install command.`,
         `- Every component page is also plain markdown at ${SITE_URL}/components/<name>.md, every block page at ${SITE_URL}/blocks/<name>.md, and every screen page at ${SITE_URL}/screens/<name>.md.`,
         `- Each registry item is JSON at ${REGISTRY_URL.replace("{name}", "<name>")}.`,

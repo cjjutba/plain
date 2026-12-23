@@ -43,13 +43,13 @@ export function ShippingCards() {
           key={option.value}
           className={cn(
             "items-start gap-3 rounded-lg border border-line p-3 leading-snug has-[[data-state=checked]]:border-brand",
-            option.disabled && "cursor-not-allowed bg-fill text-ink-3"
+            option.disabled && "cursor-not-allowed bg-fill text-ink-2"
           )}
         >
           <RadioGroupItem value={option.value} disabled={option.disabled} className="mt-px" />
           <span className="grid gap-1">
             {option.title}
-            <span className={cn("font-normal", option.disabled ? "text-ink-3" : "text-ink-2")}>{option.text}</span>
+            <span className={cn("font-normal", option.disabled ? "text-ink-2" : "text-ink-2")}>{option.text}</span>
           </span>
         </Label>
       ))}

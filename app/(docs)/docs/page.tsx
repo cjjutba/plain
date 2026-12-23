@@ -8,6 +8,7 @@ import { Code } from "@/components/site/frame";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { SCREEN_COUNT } from "@/lib/screens";
+import { FOUR_RULES } from "@/lib/site";
 
 export const metadata: Metadata = docMeta("/docs");
 
@@ -17,13 +18,6 @@ const START = [
   { href: "/blocks", title: "Blocks", text: "Parts of an app, built from the components." },
   { href: "/screens", title: "Screens", text: "Whole pages, built from the blocks." },
   { href: "/design-system", title: "Design system", text: "The rules, and every token behind them." },
-];
-
-const RULES = [
-  ["No gradients, no glow.", "Surfaces are white, grey or black. Depth comes from a 1px border and a soft shadow."],
-  ["Colour means state.", "Green is done, amber is in progress, red is destructive. Label dots are the only decoration."],
-  ["One main action.", "A view has one ink button. Every other button is grey or outlined."],
-  ["Mono only for data.", "IDs, dates, times, file names and keys. Everything else is Instrument Sans."],
 ];
 
 export default function Page() {
@@ -36,7 +30,7 @@ export default function Page() {
             <Link
               key={s.href}
               href={s.href}
-              className="group rounded-xl border border-line bg-surface p-4 shadow-card transition-colors outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+              className="group rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:bg-hover focus-ring"
             >
               <span className="flex items-center justify-between text-[14.5px] font-medium">
                 {s.title}
@@ -75,8 +69,8 @@ export default function Page() {
                   <Code>styles/plain.css</Code>, with a light and a dark value.
                 </>,
                 <>
-                  <strong className="font-medium text-ink">{COUNT} components.</strong> Each one is a single file in <Code>components/ui</Code>. They
-                  are all live on the <A href="/components">components page</A>.
+                  <strong className="font-medium text-ink">{COUNT} components.</strong> They land in <Code>components/ui</Code>, a file each. They are
+                  all live on the <A href="/components">components page</A>.
                 </>,
                 <>
                   <strong className="font-medium text-ink">{BLOCK_COUNT} blocks and {SCREEN_COUNT} screens.</strong> <A href="/blocks">Blocks</A> are parts of an app, and{" "}
@@ -109,7 +103,7 @@ export default function Page() {
                   </>,
                   <>
                     The token file sets the look. Components read tokens through Tailwind names such as <Code>bg-fill</Code> and{" "}
-                    <Code>text-ink-2</Code>, and never a raw colour.
+                    <Code>text-ink-2</Code>, and hold no raw colour. Your own values go in your CSS, as <A href="/docs/theming">Theming</A> shows.
                   </>,
                   <>The component files are yours. Edit a variant, rename a prop or delete what you don&apos;t use.</>,
                 ]}
@@ -122,9 +116,9 @@ export default function Page() {
           title: "The four rules",
           body: (
             <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-              {RULES.map(([title, text], n) => (
+              {FOUR_RULES.map(([title, text], n) => (
                 <li key={title} className="border-t border-line pt-4">
-                  <span className="font-mono text-[12px] text-ink-3">0{n + 1}</span>
+                  <span className="font-mono text-[12px] text-ink-2">0{n + 1}</span>
                   <h3 className="mt-1.5 text-[15px] font-medium text-ink">{title}</h3>
                   <p className="mt-1 text-[14px]">{text}</p>
                 </li>

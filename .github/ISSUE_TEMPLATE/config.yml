@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Docs
+    url: https://plain.cjjutba.dev/docs
+    about: Installation, theming, dark mode, the MCP server and the FAQ.
+  - name: Report a security problem
+    url: https://github.com/cjjutba/plain/security/advisories/new
+    about: Report it privately. Don't open a public issue. See SECURITY.md.

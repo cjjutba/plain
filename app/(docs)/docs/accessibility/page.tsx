@@ -4,16 +4,62 @@ import { DocPage, docMeta } from "@/components/docs/doc";
 import { A, List, Table } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
+import { COLOUR_GROUPS } from "@/lib/design-tokens";
 
 export const metadata: Metadata = docMeta("/docs/accessibility");
 
-/* Measured with the WCAG 2 formula on the values in the token file. */
-const CONTRAST: [string, string, string, string][] = [
-  ["text-ink on page", "19.8 : 1", "21 : 1", "Any text"],
-  ["text-ink-2 on page", "5.1 : 1", "7.5 : 1", "Any text"],
-  ["text-ink-2 on canvas", "4.7 : 1", "6.9 : 1", "Any text"],
-  ["text-ink-3 on page", "3.5 : 1", "3.9 : 1", "Placeholders and meta only"],
+/* Worked out here with the WCAG 2 formula, from the same values the colour page lists. */
+const TOKENS = new Map(COLOUR_GROUPS.flatMap((g) => g.tokens).map((t) => [t.token, t]));
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(mode: "light" | "dark", a: string, b: string) {
+  const [high, low] = [a, b].map((t) => luminance(TOKENS.get(`--${t}`)![mode])).sort((x, y) => y - x);
+  /* Cut, not rounded, so nothing reads as passing when it falls just short. */
+  return `${(Math.floor(((high + 0.05) / (low + 0.05)) * 10) / 10).toFixed(1)} : 1`;
+}
+
+type Pair = [on: string, under: string, use: string];
+
+const TEXT: Pair[] = [
+  ["ink", "page", "Any text"],
+  ["ink-2", "page", "Any text"],
+  ["ink-2", "canvas", "Any text"],
+  ["ink-2", "fill", "Any text"],
+  ["ink-3", "page", "Placeholders and decoration"],
+  ["ok-ink", "surface", "Words and icons that say done"],
+  ["warn-ink", "surface", "Words and icons that need attention"],
+  ["danger-ink", "surface", "Error text"],
 ];
+
+const MARKS: Pair[] = [
+  ["focus", "page", "The focus outline"],
+  ["edge", "surface", "An empty checkbox, radio or switch"],
+  ["ok", "surface", "Dots, bars and tints"],
+  ["warn", "surface", "Dots, bars and tints"],
+  ["danger", "surface", "Dots, bars and the border of a field with an error"],
+  ["line-field", "page", "The edge of an input, below 3 to 1"],
+];
+
+function Ratios({ pairs }: { pairs: Pair[] }) {
+  return (
+    <Table head={["Pair", "Light", "Dark", "Used for"]} cols={["32%", "17%", "17%", "34%"]}>
+      {pairs.map(([on, under, use]) => (
+        <tr key={on + under}>
+          <td className="font-mono text-[12.5px] text-ink">
+            {on} on {under}
+          </td>
+          <td className="font-mono text-[12.5px] text-ink">{contrast("light", on, under)}</td>
+          <td className="font-mono text-[12.5px] text-ink">{contrast("dark", on, under)}</td>
+          <td>{use}</td>
+        </tr>
+      ))}
+    </Table>
+  );
+}
 
 const KEYS: [string, string][] = [
   ["Tab", "Moves to the next control. A menu, a tab list, a radio group or a tree is one stop."],
@@ -45,7 +91,8 @@ export default function Page() {
                   "Dialogs, sheets and drawers hold focus while open and give it back when they close.",
                   "Controls announce their role and state: a switch says on or off, a branch says open or closed.",
                   <>
-                    Focus is always visible. The <A href="/design-system/focus">Focus</A> page shows the ring on each kind of control.
+                    Focus is one solid 2px outline, well above 3 to 1 in both modes. The <A href="/design-system/focus">Focus</A> page shows it on
+                    each kind of control.
                   </>,
                   <>
                     Slides and resizes stop for people who ask for less motion. See <A href="/design-system/motion">Motion</A>.
@@ -74,38 +121,32 @@ export default function Page() {
           title: "Contrast",
           body: (
             <>
+              <p>Text needs a contrast of 4.5 to 1 against what is behind it. Everything below passes, in both modes.</p>
+              <Ratios pairs={TEXT} />
               <p>
-                Text needs a contrast of 4.5 to 1 against its background, and large text 3 to 1. Two of the three ink steps pass for any text,
-                in both modes.
-              </p>
-              <Table head={["Pair", "Light", "Dark", "Safe for"]} cols={["32%", "18%", "18%", "32%"]}>
-                {CONTRAST.map(([pair, light, dark, use]) => (
-                  <tr key={pair}>
-                    <td className="font-mono text-[12.5px] text-ink">{pair}</td>
-                    <td className="font-mono text-[12.5px] text-ink">{light}</td>
-                    <td className="font-mono text-[12.5px] text-ink">{dark}</td>
-                    <td>{use}</td>
-                  </tr>
-                ))}
-              </Table>
-              <p>
-                <Code>text-ink-3</Code> is below 4.5 to 1 on purpose. It is for placeholders, timestamps and counts, where the text beside it
-                carries the meaning. Do not set a sentence in it.
+                <Code>text-ink-3</Code> passes on page and on a card, and falls just short on canvas in light mode. Keep it for placeholders and
+                decoration, and set what people read, small text included, in <Code>text-ink-2</Code>.
               </p>
               <p>
-                The state colours are tuned for dots, icons and borders, where 3 to 1 is enough. As small text on white they fall short: red is
-                3.9 to 1. An error message always comes with a red border on its field, so it does not rely on the text alone. To pass 4.5 to 1
-                for the text too, darken the light value.
+                Each state colour has two values. <Code>ok</Code>, <Code>warn</Code> and <Code>danger</Code> are for marks, which need 3 to 1.{" "}
+                <Code>text-ok-ink</Code>, <Code>text-warn-ink</Code> and <Code>text-danger-ink</Code> are for words. White text on the solid red
+                button is 5.2 to 1.
+              </p>
+              <Ratios pairs={MARKS} />
+              <p>
+                One edge is quieter than 3 to 1 on purpose: the border of an input. The label above it and the text inside it say what it is, and a
+                heavier line on every field makes a long form hard to read. If your app has to meet WCAG 1.4.11 on the border itself, raise it in
+                your own CSS, below the import of <Code>plain.css</Code>:
               </p>
               <Snippet
-                name="styles/plain.css"
+                name="app/globals.css"
                 lang="css"
                 code={`:root,
-.light {
-  --danger: #d6353b; /* 4.7 : 1 on white */
+.light,
+.dark {
+  --line-field: var(--edge); /* 3 to 1, like a checkbox */
 }`}
               />
-              <p>In dark mode every state colour is above 7 to 1 on black.</p>
             </>
           ),
         },

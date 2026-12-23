@@ -24,6 +24,7 @@ export const DETAILS: Record<string, Details> = {
       "The list has role tablist, each trigger role tab with aria-selected, and each panel role tabpanel. Triggers and panels point at each other with aria-controls and aria-labelledby.",
       "aria-orientation follows the orientation prop. Arrow keys skip disabled tabs.",
       "Name the list with aria-label when a page has more than one set of tabs.",
+      "An open panel takes focus and shows the focus ring, so the way from the tabs to the panel is never lost.",
       "A panel that is not open is not in the page, so a screen reader finds only the open one.",
     ],
     motion: [
@@ -38,7 +39,7 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Match every TabsTrigger value to a TabsContent value. Set defaultValue on Tabs, or value with onValueChange.",
       "Choose the look on TabsList: pill for views above a list, segmented for small settings such as 7 days or 30 days, line for page sections.",
-      "Never style the active tab yourself. The sliding indicator draws it.",
+      "Never style the active tab yourself. The sliding indicator draws it. A trigger can sit in TooltipTrigger asChild and keeps its look.",
       "A panel is unmounted when it closes, so its state resets. To keep a half-filled form, pass forceMount to TabsContent and add className=\"data-[state=inactive]:hidden\".",
       "Use Tabs for panels on one page. Do not use a trigger as a link to another route.",
     ],
@@ -99,7 +100,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "It renders an aside, a complementary landmark. Name it with aria-label. If it holds site navigation, wrap the menu in a nav element.",
-      "An item with active set gets aria-current=\"page\" along with the raised pill. Set it only on the item for the current page.",
+      "An item with isActive set gets aria-current=\"page\" along with the raised pill. Set it only on the item for the current page.",
       "On the icon rail, labels stay in the page as hidden text, so each item is still read by name. Sighted people lose the label, so add a Tooltip to each item, with delayDuration={0}.",
       "A count is plain text after its button. On the rail it shrinks to a dot, and the number stays in the page.",
     ],
@@ -111,14 +112,14 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "It is 264px wide, or 64px collapsed, with no breakpoint of its own. On a phone, hide it and render the same Sidebar inside a Sheet.",
-      "Item labels truncate instead of wrapping. SidebarContent scrolls on its own, so the Sidebar needs a parent with a set height.",
+      "Item labels truncate instead of wrapping, before the count when there is one. SidebarContent scrolls on its own, so the Sidebar needs a parent with a set height.",
     ],
     ai: [
       "Put the Sidebar in a parent with a set height. It fills it with h-full and scrolls inside SidebarContent.",
       "Wrap every item label in a span. The icon rail hides labels through that span.",
       "Put the icon first inside SidebarMenuButton and leave its size alone.",
       "Put SidebarMenuBadge after the SidebarMenuButton, inside the same SidebarMenuItem.",
-      "Use SidebarMenuButton asChild with a Link for navigation, and set active from the current route.",
+      "Use SidebarMenuButton asChild with a Link for navigation, and set isActive from the current route.",
       "Switch to the rail with the collapsed prop and keep that state yourself. Do not set the width.",
     ],
     related: ["navigation-menu", "tabs", "collapsible", "sheet", "tooltip", "breadcrumb"],
@@ -133,17 +134,17 @@ export const DETAILS: Record<string, Details> = {
     examples: [
       { id: "UnderAList", title: "Under a list", text: "Numbered pages that change the rows above, with labels like Page 2." },
       { id: "OlderAndNewer", title: "Older and newer", text: "Custom text in Previous and Next, for a list with no page numbers." },
-      { id: "WithSummary", title: "With a summary", text: "A range on the left and icon-only arrows on the right." },
+      { id: "WithSummary", title: "With a summary", text: "A range on one side and icon-only arrows on the other." },
     ],
     keyboard: [
       ["Tab / Shift Tab", "Moves between the links."],
-      ["Enter", "Follows the focused link."],
+      ["Enter", "Follows the focused link. On a disabled one it does nothing."],
     ],
     a11y: [
       "It is a nav named Pagination. Set aria-label when a page has two, such as Release notes.",
       "A link with isActive gets aria-current=\"page\". The ellipsis is hidden from screen readers.",
       "A number link reads only as 1 or 2. Add aria-label=\"Page 2\" to each.",
-      "aria-disabled stops pointer clicks and nothing else. Enter still follows the link, so ignore the click in your handler.",
+      "A disabled link has aria-disabled and no address, so nothing follows it. It keeps its place in the tab order, so focus is not lost on the last page.",
     ],
     motion: [
       "A link changes colour on hover over 120ms. Nothing moves, so reduced motion changes nothing.",
@@ -157,8 +158,8 @@ export const DETAILS: Record<string, Details> = {
       "Use real hrefs such as ?page=3, so each page can be opened and shared. Keep the page in the URL.",
       "Mark the current page with isActive. Do not style it yourself.",
       "Show the first and last page, the current page and its neighbours. Put PaginationEllipsis where pages are skipped.",
-      "Wrap each link in a PaginationItem inside PaginationContent. With a router, use PaginationLink asChild with its Link.",
-      "On the first page, set aria-disabled on Previous and ignore its click. Do the same for Next on the last page.",
+      "Wrap each link in a PaginationItem inside PaginationContent. With a router, use asChild with its Link, on Previous and Next too. They keep their arrow.",
+      "On the first page, pass disabled to Previous. Do the same for Next on the last page. Your onClick is not called.",
     ],
     related: ["button", "button-group", "data-table", "table", "tabs"],
   },
@@ -238,6 +239,7 @@ export const DETAILS: Record<string, Details> = {
       "Under reduced motion the menu does not scale. It only fades.",
     ],
     responsive: [
+      "A menu is never taller than the space left on the screen. Past that it scrolls.",
       "The bar is a w-fit row that does not wrap. Three or four short names fit a phone, and more run off the edge.",
       "It is a desktop pattern. On a phone, a DropdownMenu or a Sheet is easier to use.",
     ],
@@ -245,7 +247,7 @@ export const DETAILS: Record<string, Details> = {
       "Put one MenubarMenu for each name inside the Menubar. Each holds a MenubarTrigger and a MenubarContent.",
       "Run the action in onSelect on MenubarItem, not onClick.",
       "Control a MenubarCheckboxItem with checked and onCheckedChange. Put MenubarRadioItem inside a MenubarRadioGroup with value and onValueChange.",
-      "Use variant=\"destructive\" on an item that deletes, and confirm in an Alert dialog.",
+      "Use variant=\"danger\" on an item that deletes, and confirm in an Alert dialog.",
       "Build submenus with MenubarSub, MenubarSubTrigger and MenubarSubContent. Use MenubarLabel for group titles and MenubarSeparator between groups.",
       "Add a menubar only for a tool with many commands. For anything smaller, use a DropdownMenu.",
     ],
@@ -266,7 +268,7 @@ export const DETAILS: Record<string, Details> = {
     keyboard: [],
     a11y: [
       "It is an ordered list. The current step has aria-current=\"step\".",
-      "A finished step adds hidden text, (done), after its title. An upcoming step has no extra label.",
+      "A finished step adds hidden text, (done), after its title. Pass doneLabel for another language. An upcoming step has no extra label.",
       "The numbers, the checks and the connecting lines are hidden from screen readers.",
       "Stepper has no name of its own. Pass aria-label, such as Checkout.",
     ],
@@ -275,7 +277,7 @@ export const DETAILS: Record<string, Details> = {
       "Under reduced motion the line fills at once and the check does not scale.",
     ],
     responsive: [
-      "Horizontal steps share the width equally and titles wrap. Three steps fit a phone. Four or five get tight.",
+      "Horizontal steps share the width equally and titles wrap. The last one is as wide as its text, up to the same share. Three steps fit a phone. Four or five get tight.",
       "Below sm, show a vertical Stepper and hide the horizontal one, with className=\"hidden sm:flex\" on the first and className=\"sm:hidden\" on the second.",
     ],
     ai: [

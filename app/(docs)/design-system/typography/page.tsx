@@ -42,8 +42,8 @@ export default function Page() {
           body: (
             <>
               <p>
-                Interface text is <Code>--fs-ui</Code>: 14px, or 13px in compact density. Every component uses it, so switching density resizes
-                text and controls together.
+                Interface text is <Code>--fs-ui</Code>: 14px, or 13px in compact density. Labels, inputs, menus and rows use it, so switching density
+                resizes text and controls together. Hints, counts and other small text keep a fixed size.
               </p>
               <TokenList>
                 <TokenRow

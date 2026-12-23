@@ -1,0 +1,160 @@
+/*
+ * The site's own controls: the D key, the sun and moon pair, the pause button
+ * over the moving rows, the skip link and the one-demo-at-a-time loader.
+ */
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, test, vi } from "vitest";
+
+import { Example } from "@/components/docs/example";
+import { IconLibrary } from "@/components/docs/icon-library";
+import { PreviewCard } from "@/components/docs/preview-card";
+import { ModeHotkey, ModePair } from "@/components/site/look";
+import { MarqueeBox } from "@/components/site/marquee";
+import { Search } from "@/components/site/search";
+import { SkipLink } from "@/components/site/skip-link";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { navIndex } from "@/lib/catalog";
+import { getLook, setLook } from "@/lib/look";
+import { CONTENT_ID } from "@/lib/site";
+
+/* Next changes the address with pushState, which fires no hashchange. */
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (href: string) => window.history.pushState(null, "", href) }) }));
+
+beforeEach(() => act(() => setLook({ mode: "dark" })));
+
+test("D switches the mode, once per press", () => {
+  render(<ModeHotkey />);
+  fireEvent.keyDown(document.body, { key: "d" });
+  expect(getLook().mode).toBe("light");
+  fireEvent.keyDown(document.body, { key: "d", repeat: true });
+  expect(getLook().mode).toBe("light");
+});
+
+test.each(["menu", "listbox", "combobox", "tree", "menubar"])("D is left alone inside a %s", (role) => {
+  render(
+    <>
+      <ModeHotkey />
+      <div role={role}>
+        <button type="button">Item</button>
+      </div>
+    </>,
+  );
+  fireEvent.keyDown(screen.getByText("Item"), { key: "d" });
+  expect(getLook().mode).toBe("dark");
+});
+
+test("D is left alone in a field, with a modifier, and once something else has used it", () => {
+  render(
+    <>
+      <ModeHotkey />
+      <input aria-label="Name" />
+      <button type="button" onKeyDown={(e) => e.preventDefault()}>
+        Mine
+      </button>
+    </>,
+  );
+  fireEvent.keyDown(screen.getByLabelText("Name"), { key: "d" });
+  fireEvent.keyDown(document.body, { key: "d", metaKey: true });
+  fireEvent.keyDown(screen.getByText("Mine"), { key: "d" });
+  expect(getLook().mode).toBe("dark");
+});
+
+test("the sun and moon pair is one Tab stop and takes the arrow keys", async () => {
+  const user = userEvent.setup();
+  render(
+    <TooltipProvider>
+      <ModePair />
+    </TooltipProvider>,
+  );
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Dark mode" }));
+  await user.keyboard("{ArrowLeft}");
+  expect(getLook().mode).toBe("light");
+  expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Light mode" }));
+  await user.tab();
+  expect(document.activeElement).toBe(document.body);
+});
+
+test("the button stops the moving rows and starts them again", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<MarqueeBox>rows</MarqueeBox>);
+  const box = container.firstElementChild as HTMLElement;
+  expect(box.dataset.motion).toBe("auto");
+  await user.click(screen.getByRole("button", { name: "Pause the preview" }));
+  expect(box.dataset.motion).toBe("paused");
+  await user.click(screen.getByRole("button", { name: "Play the preview" }));
+  expect(box.dataset.motion).toBe("playing");
+});
+
+test("the skip link goes to the main part of the page, which takes focus for it alone", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <SkipLink />
+      <a href="#first">In the bar</a>
+      <main id={CONTENT_ID}>
+        <p>Plain text</p>
+        <a href="#next">In the page</a>
+      </main>
+    </>,
+  );
+  const main = screen.getByRole("main");
+  const link = screen.getByRole("link", { name: "Skip to content" });
+  expect(link.getAttribute("href")).toBe(`#${CONTENT_ID}`);
+
+  await user.click(screen.getByText("Plain text"));
+  expect(document.activeElement).toBe(document.body);
+
+  link.focus();
+  await user.keyboard("{Enter}");
+  expect(document.activeElement).toBe(main);
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("link", { name: "In the page" }));
+  expect(main.hasAttribute("tabindex")).toBe(false);
+});
+
+test("an example loads by component and name, and an unknown one shows nothing", async () => {
+  const { container } = render(<Example component="nope" id="Nope" />);
+  expect(container.textContent).toBe("");
+  render(<Example component="button" id="Variants" />);
+  expect(await screen.findByRole("button", { name: "Save changes" })).toBeTruthy();
+});
+
+test("picking an icon in the site search shows it on a page that is already on /icons", async () => {
+  const user = userEvent.setup();
+  window.history.replaceState(null, "", "/icons#lock");
+  render(
+    <TooltipProvider>
+      <Search index={navIndex()} />
+      <IconLibrary />
+    </TooltipProvider>,
+  );
+  expect(document.body.textContent).toContain("@plain/icon-lock");
+  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  await user.type(screen.getByPlaceholderText(/^Search docs/), "icon star");
+  await user.click(await screen.findByRole("option", { name: "Star" }));
+  expect(window.location.hash).toBe("#star");
+  expect(document.body.textContent).toContain("@plain/icon-star");
+});
+
+test("a card on the components page keeps its link and loads its demo when it comes near", async () => {
+  /* next/link watches its links too, so take only the card's own. */
+  const seen: ((entries: object[], observer: object) => void)[] = [];
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(call: (typeof seen)[number], options?: { rootMargin?: string }) {
+        if (options?.rootMargin === "600px 0px") seen.push(call);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  render(<PreviewCard name="button" title="Button" description="A button." />);
+  expect(screen.getByRole("link", { name: /^Button/ })).toHaveProperty("pathname", "/components/button");
+  expect(document.querySelector("[data-slot=button]")).toBeNull();
+  await act(async () => seen[0]([{ isIntersecting: true }], {}));
+  await waitFor(() => expect(document.querySelector("[data-slot=button]")).not.toBeNull());
+});

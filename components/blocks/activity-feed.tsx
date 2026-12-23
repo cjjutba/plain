@@ -6,8 +6,10 @@ import { CircleCheckIcon } from "@/components/icons/circle-check"
 import { FileUpIcon } from "@/components/icons/file-up"
 import { MessageIcon } from "@/components/icons/message"
 import { UserPlusIcon } from "@/components/icons/user-plus"
+import { attempt, followLink, formatDate, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Timeline,
@@ -23,7 +25,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 type Kind = "comment" | "done" | "file" | "member"
 type Activity = {
   id: string
-  kind: Kind
+  /** One of the kinds below. Any other word from your server shows with a plain dot, under All. */
+  kind: Kind | (string & {})
   who: string
   /** What they did, in the past tense: "closed". */
   did: string
@@ -31,7 +34,7 @@ type Activity = {
   what?: string
   href?: string
   /** A comment or a note, shown under the line. */
-  body?: string
+  text?: string
   /** An ISO time. */
   at: string
 }
@@ -43,35 +46,35 @@ const KINDS: Record<Kind, { label: string; icon: React.ReactNode; tone?: "ok" }>
   member: { label: "People", icon: <UserPlusIcon /> },
 }
 
-/* Sample data. Pass your own through `items`, newest first. */
-const SAMPLE: Activity[] = [
-  { id: "8", kind: "comment", who: "Maya Chen", did: "commented on", what: "Export fails for accounts with no invoices", href: "#", body: "I can reproduce it with an empty workspace. The date range comes back null.", at: "2026-12-21T15:42:00Z" },
-  { id: "7", kind: "done", who: "Jonas Weber", did: "closed", what: "Seat count lags behind invites", href: "#", at: "2026-12-21T13:05:00Z" },
-  { id: "6", kind: "file", who: "Priya Nair", did: "uploaded", what: "invoice-template.pdf", href: "#", at: "2026-12-21T09:18:00Z" },
-  { id: "5", kind: "member", who: "Jo Rivera", did: "invited", what: "tomas@acme.dev", at: "2026-12-20T16:30:00Z" },
-  { id: "4", kind: "comment", who: "Priya Nair", did: "commented on", what: "Webhook retries stop after the third try", href: "#", body: "Could we make the number of tries a setting?", at: "2026-12-20T11:12:00Z" },
-  { id: "3", kind: "done", who: "Maya Chen", did: "closed", what: "Dark mode flashes on first load", href: "#", at: "2026-12-18T17:51:00Z" },
-]
+const KIND_NAMES = Object.keys(KINDS) as Kind[]
+
+/** Undefined for a kind this file does not know, so one new kind does not take the page down. */
+const lookOf = (kind: string) => (Object.hasOwn(KINDS, kind) ? KINDS[kind as Kind] : undefined)
 
 /*
  * What happened, newest first, under a heading for each day. A switch narrows
  * it to one kind. Pass `onLoadMore` while there is more to fetch.
  */
 function ActivityFeed({
-  items = SAMPLE,
+  items = [],
   onLoadMore,
+  onNavigate,
   timeZone = "UTC",
   className,
 }: {
+  /** Newest first. */
   items?: Activity[]
-  /** Fetch the next page and add it to `items`. Leave out when there is no more. */
-  onLoadMore?: () => Promise<void>
+  /** Fetch the next page and add it to `items`. Leave out when there is no more. If it throws or answers `{ error }`, the feed says so. */
+  onLoadMore?: () => SaveAnswer
+  /** Go to a page with your router, in place of a full page load. */
+  onNavigate?: (href: string) => void
   /** The reader's time zone. It decides which day an event falls on. */
   timeZone?: string
   className?: string
 }) {
   const [kind, setKind] = React.useState<Kind | "all">("all")
   const [loading, setLoading] = React.useState(false)
+  const [error, setError] = React.useState("")
   const id = React.useId()
 
   const day = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone })
@@ -80,49 +83,51 @@ function ActivityFeed({
   const days: { label: string; items: Activity[] }[] = []
   for (const item of items) {
     if (kind !== "all" && item.kind !== kind) continue
-    const label = day.format(new Date(item.at))
+    const label = formatDate(item.at, day, "No date")
     if (days.at(-1)?.label === label) days.at(-1)!.items.push(item)
     else days.push({ label, items: [item] })
   }
 
   async function more() {
+    if (loading || !onLoadMore) return
     setLoading(true)
-    try {
-      await onLoadMore?.()
-    } finally {
-      setLoading(false)
-    }
+    setError("")
+    const done = await attempt(onLoadMore, "The older activity did not load. Try again.")
+    if (!done.ok) setError(done.message)
+    setLoading(false)
   }
 
   return (
     <div className={cn("min-w-0 text-[length:var(--fs-ui)] text-ink", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[17px] font-semibold tracking-[-0.015em]">Activity</h2>
-        <ToggleGroup
-          type="single"
-          aria-label="Show"
-          value={kind}
-          /* Pressing the active one again sends an empty value. Keep it on. */
-          onValueChange={(next) => next && setKind(next as Kind | "all")}
-          className="max-sm:w-full"
-        >
-          {(["all", "comment", "done", "file", "member"] as const).map((k) => (
-            <ToggleGroupItem key={k} value={k} className="max-sm:flex-auto max-sm:px-1.5">
-              {k === "all" ? "All" : KINDS[k].label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        {items.length > 0 && (
+          <ToggleGroup
+            type="single"
+            aria-label="Show"
+            value={kind}
+            /* Pressing the active one again sends an empty value. Keep it on. */
+            onValueChange={(next) => next && setKind(next as Kind | "all")}
+            className="max-sm:w-full"
+          >
+            {(["all", ...KIND_NAMES] as const).map((k) => (
+              <ToggleGroupItem key={k} value={k} className="max-sm:flex-auto max-sm:px-1.5">
+                {k === "all" ? "All" : KINDS[k].label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        )}
       </div>
 
       {days.map((group, n) => (
-        <section key={group.label} aria-labelledby={`${id}-${n}`} className="mt-7">
+        <section key={n} aria-labelledby={`${id}-${n}`} className="mt-7">
           <h3 id={`${id}-${n}`} className="mb-4 text-[13px] font-medium text-ink-2">
             {group.label}
           </h3>
           <Timeline>
             {group.items.map((item) => (
               <TimelineItem key={item.id}>
-                <TimelineDot tone={KINDS[item.kind].tone}>{KINDS[item.kind].icon}</TimelineDot>
+                <TimelineDot tone={lookOf(item.kind)?.tone}>{lookOf(item.kind)?.icon}</TimelineDot>
                 <TimelineContent>
                   <div className="flex items-baseline justify-between gap-4">
                     <TimelineTitle className="min-w-0 font-normal text-ink-2">
@@ -131,7 +136,8 @@ function ActivityFeed({
                         (item.href ? (
                           <a
                             href={item.href}
-                            className="rounded-sm font-medium break-words text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25"
+                            onClick={(event) => followLink(event, item.href!, onNavigate)}
+                            className="rounded-sm font-medium break-words text-ink underline-offset-4 hover:underline focus-ring"
                           >
                             {item.what}
                           </a>
@@ -139,11 +145,11 @@ function ActivityFeed({
                           <span className="font-medium break-words text-ink">{item.what}</span>
                         ))}
                     </TimelineTitle>
-                    <TimelineTime dateTime={item.at}>{time.format(new Date(item.at))}</TimelineTime>
+                    {formatDate(item.at, time) && <TimelineTime dateTime={item.at}>{formatDate(item.at, time)}</TimelineTime>}
                   </div>
-                  {item.body && (
+                  {item.text && (
                     <TimelineDescription className="mt-1 rounded-xl bg-fill px-3.5 py-2.5 text-ink">
-                      {item.body}
+                      {item.text}
                     </TimelineDescription>
                   )}
                 </TimelineContent>
@@ -155,15 +161,25 @@ function ActivityFeed({
 
       {days.length === 0 && (
         <p className="py-14 text-center text-ink-2">
-          {items.length === 0 ? "Nothing has happened yet." : "Nothing of this kind yet."}
+          {items.length === 0 ? "Nothing has happened yet." : onLoadMore ? "Nothing of this kind so far. There may be some further back." : "Nothing of this kind yet."}
         </p>
       )}
 
       {onLoadMore && (
-        <Button variant="outline" onClick={more} disabled={loading} className="mt-7">
-          {loading && <Spinner />}
-          Show older
-        </Button>
+        <div className="mt-7 grid justify-items-start gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {/* Not disabled while it loads, or the keyboard would lose its place. */}
+            <Button variant="outline" onClick={more} aria-disabled={loading} className="aria-disabled:opacity-45">
+              {loading && <Spinner />}
+              Show older
+            </Button>
+            {/* With one kind picked, a page with none of it would look as if nothing had loaded. */}
+            <p role="status" className="text-[13px] text-ink-2">
+              {kind !== "all" && `From the ${items.length} loaded so far`}
+            </p>
+          </div>
+          <FieldError>{error}</FieldError>
+        </div>
       )}
     </div>
   )

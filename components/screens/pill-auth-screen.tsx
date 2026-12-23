@@ -361,7 +361,7 @@ function EmailStep({
             {...provider}
             onPendingChange={setAway}
             className="[&>div]:gap-3"
-            buttonClassName={cn(pill, "justify-start gap-4 has-[>svg:first-child]:pl-6 [&_svg:not([class*='size-'])]:size-[18px]")}
+            buttonClassName={cn(pill, "justify-start gap-4 has-[>svg:first-child]:ps-6 [&_svg:not([class*='size-'])]:size-[18px]")}
           />
         </>
       )}
@@ -409,7 +409,7 @@ function PasswordStep({
           <SentTo email={email} onEdit={onEdit} />
           <PasswordField ref={input} label="Password" autoComplete="current-password" autoFocus={focus} error={error} onChange={() => setError("")} />
         </div>
-        <button type="button" className={cn(link, "mt-3.5 ml-3 text-[14px]")} disabled={busy} onClick={onForgot}>
+        <button type="button" className={cn(link, "mt-3.5 ms-3 text-[14px]")} disabled={busy} onClick={onForgot}>
           Forgot password?
         </button>
         <Submit pending={pending} disabled={code.pending} className="mt-4" />
@@ -778,12 +778,12 @@ function PillField({
           aria-invalid={error ? true : undefined}
           aria-describedby={cn(describedBy, error && `${field}-error`) || undefined}
           className={cn(
-            "peer block h-13 w-full min-w-0 appearance-none rounded-pill border border-line bg-field px-[21px] text-base text-ink transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain outline-none",
+            "peer block h-13 w-full min-w-0 appearance-none rounded-full border border-line bg-field px-[21px] text-base text-ink transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain outline-none",
             "focus:border-brand focus:ring-1 focus:ring-brand/40 read-only:focus:border-line read-only:focus:ring-0",
             "aria-invalid:border-danger aria-invalid:focus:ring-danger/40",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_60px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
-            end && "pr-16",
+            end && "pe-16",
             className
           )}
           {...props}
@@ -791,7 +791,7 @@ function PillField({
         <label
           htmlFor={field}
           className={cn(
-            "pointer-events-none absolute top-0 left-[15px] -translate-y-1/2 bg-page px-1.5 text-[14px] leading-none text-ink-3 transition-[top,font-size,color] duration-(--motion-base) ease-plain motion-reduce:transition-none",
+            "pointer-events-none absolute top-0 start-[15px] -translate-y-1/2 bg-page px-1.5 text-[14px] leading-none text-ink-3 transition-[top,font-size,color] duration-(--motion-base) ease-plain motion-reduce:transition-none",
             "peer-focus:text-brand peer-read-only:text-ink-3 peer-aria-invalid:text-danger",
             !up &&
               "peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-base peer-autofill:top-0 peer-autofill:text-[14px] peer-focus:top-0 peer-focus:text-[14px]"
@@ -799,7 +799,7 @@ function PillField({
         >
           {label}
         </label>
-        {end && <div className="absolute inset-y-0 right-3 flex items-center">{end}</div>}
+        {end && <div className="absolute inset-y-0 end-3 flex items-center">{end}</div>}
       </div>
       <Problem id={`${field}-error`} className="mt-2">
         {error}
@@ -845,7 +845,7 @@ function SentTo({ email, onEdit }: { email: string; onEdit: () => void }) {
       value={email}
       readOnly
       end={
-        <button type="button" className={cn(link, "mr-2")} onClick={onEdit}>
+        <button type="button" className={cn(link, "me-2")} onClick={onEdit}>
           Edit<span className="sr-only"> email address</span>
         </button>
       }
@@ -860,7 +860,7 @@ function Rules({ password }: { password: string }) {
   return (
     <div id="password-rules" className={cn("rounded-[4px] border border-line px-3 py-3.5 text-[14px]", !password && "sr-only")}>
       <p>Your password must have:</p>
-      <p className={cn("mt-2.5 flex items-center gap-2.5 pl-1", long && "text-brand")}>
+      <p className={cn("mt-2.5 flex items-center gap-2.5 ps-1", long && "text-brand")}>
         <span aria-hidden className="grid size-4 place-items-center">
           {long ? <CheckIcon play="mount" className="size-4" /> : "·"}
         </span>

@@ -15,7 +15,13 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
   flip in dark mode.
 - Colour means state. `ok` marks done, `warn` marks in progress, `danger`
   marks destructive actions. Label dots on pills are the only decorative
-  colour.
+  colour. A normal state is grey: amber is for what needs attention.
+- Each state colour has two values. `ok`, `warn` and `danger` are for dots,
+  tints, bars and borders, at 3 to 1. `ok-ink`, `warn-ink` and `danger-ink`
+  are for words and icons, at 4.5 to 1. White text sits on `danger-fill`.
+- `ink-2` is for anything people read: times, counts, codes, hints, table
+  headers. `ink-3` is for placeholders, decoration and icons.
+- `tests/tokens.test.ts` holds these numbers in both modes.
 - There are no preset accents. `brand` is one slot, `ink` by default. An app
   that sets it sees it on focus rings, links, progress bars, switches, the
   selected row and charts. It never fills a button.
@@ -29,16 +35,22 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
   `line` border and `shadow-card`. The composer's border is
   `line-strong`. They are never filled grey.
 - Pills, tabs, chips, label badges and tool buttons use `fill` with no border.
-- Inputs use `field` with a 1px `line` border. Focus adds a 3px ring of the
-  accent at 16% and tints the border toward the accent.
+- Inputs use `field` with a 1px `line-field` border. An empty checkbox, radio or
+  switch uses `edge`, which is 3 to 1.
+- An error turns the border `danger` with a soft ring. Focus is an outline, so
+  a field with an error shows both.
 - Data rows on the page are split by `line-soft`. Table uses `line`, because
   it often sits inside a card. Group headers carry no fill.
 
 ## Shape
 
-- Buttons, tabs, chips and badges are pills (`rounded-pill`).
-- Inputs, menus, nav items and small controls use `--radius` (10px).
-- Cards use `rounded-card` (18px). The composer uses `rounded-composer` (26px).
+- Buttons, tabs, chips and badges are pills (`rounded-full`).
+- Inputs, menu items, nav items and small controls use `--radius` (10px). Menu
+  panels use 14px.
+- Cards use `rounded-(--card-radius)` (18px). The composer uses
+  `rounded-(--composer-radius)` (26px). The short names `rounded-card`,
+  `rounded-composer` and `rounded-pill` exist too, but `cn()` does not know
+  them, so in `className` on a kit component they may lose.
 
 ## Type
 
@@ -48,9 +60,22 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
   Large numbers use Instrument Sans with tabular figures, not mono.
 - Weights: 400 for text, 500 for labels and active items, 600 for headings.
 
+## Focus
+
+One mark for everything: a solid 2px outline in `focus`, which follows the
+accent. An outline keeps to the corners, is never covered by a border or a
+shadow, and stays in Windows high contrast.
+
+- `focus-ring` on anything that takes focus. It sits 2px away.
+- `focus-ring-inset` on fields, and on parts whose box is clipped.
+- `focus-outline` and `focus-outline-inset` are the bare outline, for a box that
+  draws it for what it holds: `has-[input:focus-visible]:focus-outline-inset`.
+- A menu or list item shows `hover` instead, because the focus moves with the
+  arrow keys and one row is always marked.
+
 ## Sidebar
 
-- The active item is a `nav-on` pill with `shadow-nav`. On a white sidebar
+- The active item is a `raised` pill with `shadow-raised`. On a white sidebar
   (Floating shell) it falls back to `hover`.
 - Inactive items use `ink` at 70%. Section labels use `ink-2`.
 - The collapse button sits top right, beside the workspace switcher. Collapsed,
@@ -83,7 +108,7 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
   Actions sit bottom right, Cancel first. No grey footer band.
 - Tabs come in three looks. `pill` (default) switches views above a list,
   `segmented` picks small settings and ranges, `line` splits a page into
-  sections. The selected segment is `nav-on` with `shadow-nav`, so it reads
+  sections. The selected segment is `raised` with `shadow-raised`, so it reads
   as raised in both modes. Never `page`, which looks pressed in dark.
 - Checkboxes and switches fill with the accent when on.
 - Badges: grey with a colour dot for labels, tinted for status.
@@ -189,7 +214,7 @@ tokens in `tokens.css`.
 - The calendar slides the weeks 24px toward the month you moved to and pops
   the selected day. The data table's sort arrow turns rather than swapping.
   Stat values roll digit by digit when they change. Avatar images fade in
-  over the fallback.
+  over the grey circle once loaded.
 - Panels that use `animate-in` carry `transition-none`. Otherwise the
   duration also animates `transform-origin` and the panel drifts as it opens.
 - Drawer keeps Vaul's own slide and drag physics.
@@ -242,12 +267,12 @@ the same rules, plus a few of its own:
   768 or 390px and scaled down to fit, so its breakpoints are real. A block
   page is wider than a component page and has no "On this page".
 - The bar above a component preview: Preview and Code, then the Claude,
-  ChatGPT, Cursor, Gemini and v0 logos in their own colours as ghost icon
+  ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
   buttons, MCP, Copy, a menu with the rest, and the sun and moon pair.
   Below 768px the marks, MCP and Copy fold into the menu.
 - The nav holds the eight pages in one pill group in the middle of the bar,
   with the logo on the left and search, the sun and moon pair and Get started
-  on the right. The active page is a `nav-on` pill, placed from the link's
+  on the right. The active page is a `raised` pill, placed from the link's
   own place in the bar, so it only moves when the page changes.
 - The footer rests at the bottom of the window when a page is short.
 - Section headings are two-tone: the claim in `ink`, the detail after it in

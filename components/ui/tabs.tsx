@@ -54,6 +54,9 @@ type Box = { x: number; y: number; w: number; h: number }
  * a parent (a dialog that is still zooming in, for one). After a jump from
  * nothing, such as the first paint or a list that was hidden, the indicator
  * is placed without a transition and starts sliding from the next change.
+ *
+ * The active tab is read from aria-selected, never data-state: a Tooltip
+ * around a trigger takes data-state for itself.
  */
 function useIndicator(list: React.RefObject<HTMLDivElement | null>) {
   const [box, setBox] = React.useState<Box | null>(null)
@@ -66,7 +69,7 @@ function useIndicator(list: React.RefObject<HTMLDivElement | null>) {
     let frame = 0
 
     const measure = () => {
-      const on = el.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      const on = el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
       const next = on && on.offsetWidth > 0
         ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight }
         : null
@@ -87,9 +90,14 @@ function useIndicator(list: React.RefObject<HTMLDivElement | null>) {
 
     measure()
     const resize = new ResizeObserver(measure)
-    resize.observe(el)
-    const change = new MutationObserver(measure)
-    change.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] })
+    /* The tabs too: a late font or a new count moves them inside a list that keeps its size. */
+    const watch = () => [el, ...el.querySelectorAll('[role="tab"]')].forEach((node) => resize.observe(node))
+    watch()
+    const change = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "childList")) watch()
+      measure()
+    })
+    change.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected"] })
     return () => {
       cancelAnimationFrame(frame)
       resize.disconnect()
@@ -108,16 +116,14 @@ function TabsList({
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>) {
   const list = React.useRef<HTMLDivElement>(null)
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => list.current!, [])
   const [box, animate] = useIndicator(list)
   const line = variant === "line"
 
   return (
     <TabsPrimitive.List
-      ref={(node) => {
-        list.current = node
-        if (typeof ref === "function") ref(node)
-        else if (ref) ref.current = node
-      }}
+      ref={list}
       data-slot="tabs-list"
       data-variant={variant}
       data-measured={box ? "" : undefined}
@@ -132,8 +138,8 @@ function TabsList({
             "pointer-events-none absolute top-0 left-0 -z-1",
             animate &&
               "transition-[translate,width,height] duration-(--motion-base) ease-plain motion-reduce:transition-none",
-            "group-data-[variant=pill]/tabs-list:rounded-pill group-data-[variant=pill]/tabs-list:bg-ink",
-            "group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:bg-nav-on group-data-[variant=segmented]/tabs-list:shadow-nav",
+            "group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:bg-ink",
+            "group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:bg-raised group-data-[variant=segmented]/tabs-list:shadow-(--elev-raised)",
             "group-data-[variant=line]/tabs-list:bg-ink"
           )}
           style={{
@@ -143,28 +149,40 @@ function TabsList({
           }}
         />
       )}
-      {children}
+      <TabsVariantContext.Provider value={variant ?? "pill"}>{children}</TabsVariantContext.Provider>
     </TabsPrimitive.List>
   )
 }
+
+/* Picked here and not with group-data-[variant=…], so a height, padding or corner of your own in className wins. */
+const triggerSizes = {
+  pill: "h-(--control) rounded-full px-3.5",
+  segmented: "h-[calc(var(--control)-6px)] rounded-[9px] px-3",
+  line: "h-(--control) rounded-none",
+}
+
+const TabsVariantContext = React.createContext<keyof typeof triggerSizes>("pill")
 
 function TabsTrigger({
   className,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+  const variant = React.useContext(TabsVariantContext)
+
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex items-center justify-center gap-1.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,border-color] duration-(--motion-base) ease-plain outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex items-center justify-center gap-1.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,border-color] duration-(--motion-base) ease-plain hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         /* pill */
-        "group-data-[variant=pill]/tabs-list:h-control group-data-[variant=pill]/tabs-list:rounded-pill group-data-[variant=pill]/tabs-list:px-3.5 group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-pill group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:data-[state=active]:bg-ink group-data-[variant=pill]/tabs-list:data-[state=active]:text-page",
+        "group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-full group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:aria-selected:bg-ink group-data-[variant=pill]/tabs-list:aria-selected:text-page",
         /* segmented */
-        "group-data-[variant=segmented]/tabs-list:h-[calc(var(--control)-6px)] group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:px-3 group-data-[variant=segmented]/tabs-list:data-[state=active]:bg-nav-on group-data-[variant=segmented]/tabs-list:data-[state=active]:text-ink group-data-[variant=segmented]/tabs-list:data-[state=active]:shadow-nav",
+        "group-data-[variant=segmented]/tabs-list:aria-selected:bg-raised group-data-[variant=segmented]/tabs-list:aria-selected:text-ink group-data-[variant=segmented]/tabs-list:aria-selected:shadow-(--elev-raised)",
         /* line */
-        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:h-control group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:data-[state=active]:border-ink group-data-[variant=line]/tabs-list:data-[state=active]:text-ink",
+        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:aria-selected:border-ink group-data-[variant=line]/tabs-list:aria-selected:text-ink",
         /* once the list has placed its indicator, the indicator is the active look */
-        "group-data-[measured]/tabs-list:data-[state=active]:bg-transparent! group-data-[measured]/tabs-list:data-[state=active]:shadow-none! group-data-[measured]/tabs-list:data-[state=active]:border-transparent!",
+        "group-data-[measured]/tabs-list:aria-selected:bg-transparent! group-data-[measured]/tabs-list:aria-selected:shadow-none! group-data-[measured]/tabs-list:aria-selected:border-transparent!",
+        triggerSizes[variant],
         className
       )}
       {...props}
@@ -176,7 +194,7 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("flex-1 outline-none", className)}
+      className={cn("flex-1 rounded-sm focus-ring", className)}
       {...props}
     />
   )

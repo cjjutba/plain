@@ -36,7 +36,6 @@ export function OpenFile() {
       <TreeView
         aria-label="Project files"
         items={files}
-        defaultExpanded={["src"]}
         selected={open}
         onSelectedChange={setOpen}
         className="w-52 shrink-0 rounded-xl border border-line bg-surface p-1.5 shadow-card"
@@ -84,26 +83,24 @@ export function ExpandAll() {
     },
   ]
   const branches = ["start", "billing", "team", "team/roles"]
-  const [mode, setMode] = useState<"some" | "all" | "none">("some")
+  const [expanded, setExpanded] = useState(["billing"])
   const [topic, setTopic] = useState("billing/invoices")
-  const expanded = mode === "all" ? branches : mode === "none" ? [] : ["billing"]
 
   return (
     <div className="grid w-full max-w-xs gap-3">
       <div className="flex gap-2">
-        <Button size="sm" variant="secondary" onClick={() => setMode("all")}>
+        <Button size="sm" variant="secondary" onClick={() => setExpanded(branches)}>
           Expand all
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => setMode("none")}>
+        <Button size="sm" variant="ghost" onClick={() => setExpanded([])}>
           Collapse all
         </Button>
       </div>
-      {/* defaultExpanded is read once, so a new key starts the tree again. */}
       <TreeView
-        key={mode}
         aria-label="Help topics"
         items={topics}
-        defaultExpanded={expanded}
+        expanded={expanded}
+        onExpandedChange={setExpanded}
         selected={topic}
         onSelectedChange={setTopic}
         className="rounded-xl border border-line bg-surface p-1.5 shadow-card"

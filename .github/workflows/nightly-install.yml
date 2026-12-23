@@ -1,0 +1,113 @@
+name: Nightly install
+
+# Installs Plain the way a user would, from the live site and with the newest
+# shadcn, so upstream drift shows up before a user reports it. A failure opens
+# one issue labelled nightly-install, or comments on the open one; a pass
+# closes it. The live site follows the production branch, so those jobs install
+# the items it serves. A pull request that changes this file or the test runs the same
+# jobs without touching the issue.
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # 03:00 in Manila
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/nightly-install.yml
+      - scripts/e2e-install.ts
+
+concurrency:
+  group: nightly-install-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Next app from the live site
+            template: next
+            registry: https://plain.cjjutba.dev/r/{name}.json
+            shadcn: local
+          - name: Vite app from the live site
+            template: vite
+            registry: https://plain.cjjutba.dev/r/{name}.json
+            shadcn: local
+          - name: Vite app from this commit
+            template: vite
+            registry: ""
+            shadcn: local
+          - name: Next app with shadcn@latest
+            template: next
+            registry: ""
+            shadcn: latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install test
+        run: pnpm test:install --template "${{ matrix.template }}" --shadcn "${{ matrix.shadcn }}"
+        env:
+          PLAIN_E2E_DIR: ${{ runner.temp }}/plain-e2e
+          PLAIN_REGISTRY: ${{ matrix.registry }}
+
+      - name: Upload the fixture and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plain-e2e-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/plain-e2e
+            !${{ runner.temp }}/plain-e2e/**/node_modules
+            !${{ runner.temp }}/plain-e2e/**/.next
+            !${{ runner.temp }}/plain-e2e/**/dist
+          include-hidden-files: true
+          retention-days: 14
+
+  report:
+    name: Open or close the issue
+    needs: install
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      RESULT: ${{ needs.install.result }}
+    steps:
+      - name: Open, update or close the nightly-install issue
+        run: |
+          open=$(gh issue list --label nightly-install --state open --json number --jq '.[0].number // empty')
+          if [ "$RESULT" = "cancelled" ]; then exit 0; fi
+          if [ "$RESULT" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "The nightly install passed again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          body="The nightly install test failed ($RESULT): $RUN_URL
+
+          It installs every Plain item into a fresh app four ways: a Next app and a Vite app from the live site, a Vite app from this commit's registry, and a Next app with shadcn@latest against this commit's registry. The run's job names say which one broke, and each failed job uploads its fixture and logs as an artifact."
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "Still failing ($RESULT): $RUN_URL"
+          else
+            gh label create nightly-install --color 000000 --description "The nightly install test is failing" --force
+            gh issue create --title "Nightly install test is failing" --label nightly-install --body "$body"
+          fi

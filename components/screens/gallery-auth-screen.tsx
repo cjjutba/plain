@@ -461,7 +461,7 @@ function GalleryAuthScreen({
             type="button"
             aria-label="Back"
             className={cn(
-              "absolute top-[47px] left-4 z-10 grid size-8 cursor-pointer place-items-center rounded-full text-ink-3 transition-[color,opacity] duration-150 hover:text-ink sm:left-9",
+              "absolute top-[47px] start-4 z-10 grid size-8 cursor-pointer place-items-center rounded-full text-ink-3 transition-[color,opacity] duration-150 hover:text-ink sm:start-9",
               leaving && "opacity-0",
               ring
             )}
@@ -491,7 +491,7 @@ function GalleryAuthScreen({
         {!tall && (
           <a
             href={homeHref}
-            className={cn("absolute bottom-[45px] left-1/2 -translate-x-1/2 rounded-[4px] text-[20px] leading-5 font-semibold tracking-[-0.01em] whitespace-nowrap uppercase", ring)}
+            className={cn("absolute bottom-[45px] start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-[4px] text-[20px] leading-5 font-semibold tracking-[-0.01em] whitespace-nowrap uppercase", ring)}
           >
             {appName}
           </a>
@@ -595,7 +595,7 @@ function Pictures({ set, images, captions }: { set: number; images: GalleryImage
       {caption && (
         <p
           className={cn(
-            "absolute bottom-4 left-4 max-w-[calc(100%-32px)] rounded-[2px] bg-(--stage) p-1 text-[10px] leading-[11px] whitespace-pre-line transition-opacity duration-[300ms] motion-reduce:transition-none",
+            "absolute bottom-4 start-4 max-w-[calc(100%-32px)] rounded-[2px] bg-(--stage) p-1 text-[10px] leading-[11px] whitespace-pre-line transition-opacity duration-[300ms] motion-reduce:transition-none",
             folded && "opacity-0"
           )}
         >
@@ -922,7 +922,7 @@ function Interests({
                     aria-pressed={on}
                     data-icon-trigger
                     className={cn(
-                      "flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-full border py-2 pr-3 pl-4 text-left text-[13px] leading-4 font-medium transition-colors duration-150 motion-reduce:transition-none",
+                      "flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-full border py-2 pe-3 ps-4 text-start text-[13px] leading-4 font-medium transition-colors duration-150 motion-reduce:transition-none",
                       on ? "border-ink bg-ink text-page" : "border-line bg-surface shadow-[0_2px_12px_rgb(0_0_0/0.06)] hover:bg-hover",
                       ring
                     )}
@@ -1006,13 +1006,13 @@ function Field({ label, error, type = "text", ...props }: React.ComponentProps<"
             "peer block size-full min-w-0 appearance-none rounded-[15px] bg-transparent px-4 text-[16px] tracking-[-0.019em] text-ink outline-none not-placeholder-shown:pt-3.5 sm:text-[15px]",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_52px_var(--page)] autofill:[-webkit-text-fill-color:var(--ink)]",
-            secret && "pr-12"
+            secret && "pe-12"
           )}
           {...props}
         />
         <label
           htmlFor={id}
-          className="pointer-events-none absolute top-[15px] left-4 text-[15px] leading-5 tracking-[-0.019em] text-ink-3 transition-[top,font-size,line-height] duration-150 ease-plain peer-not-placeholder-shown:top-[7px] peer-not-placeholder-shown:text-[11px] peer-not-placeholder-shown:leading-[14px] motion-reduce:transition-none"
+          className="pointer-events-none absolute top-[15px] start-4 text-[15px] leading-5 tracking-[-0.019em] text-ink-3 transition-[top,font-size,line-height] duration-150 ease-plain peer-not-placeholder-shown:top-[7px] peer-not-placeholder-shown:text-[11px] peer-not-placeholder-shown:leading-[14px] motion-reduce:transition-none"
         >
           {label}
         </label>
@@ -1020,7 +1020,7 @@ function Field({ label, error, type = "text", ...props }: React.ComponentProps<"
           <button
             type="button"
             data-icon-trigger
-            className={cn("absolute top-[9px] right-[9px] grid size-8 cursor-pointer place-items-center rounded-full text-ink", ring)}
+            className={cn("absolute top-[9px] end-[9px] grid size-8 cursor-pointer place-items-center rounded-full text-ink", ring)}
             aria-label={shown ? "Hide password" : "Show password"}
             onClick={() => setShown(!shown)}
           >

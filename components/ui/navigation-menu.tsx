@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 
 /* Also the look of a plain link in the bar: pass it to NavigationMenuLink as className. */
 const triggerClasses =
-  "group/trigger inline-flex h-control flex-row items-center gap-1 rounded-pill px-3 py-0 text-[length:var(--fs-ui)] font-medium text-ink-2 transition-colors duration-(--motion-fast) ease-plain outline-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 data-[active]:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink"
+  "group/trigger inline-flex h-(--control) flex-row items-center gap-1 rounded-full px-3 py-0 text-[length:var(--fs-ui)] font-medium text-ink-2 transition-colors duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring data-[active]:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink"
 
 /*
  * Site navigation with panels of links that open under the bar. One panel
@@ -26,10 +26,10 @@ function NavigationMenu({
       {...props}
     >
       {children}
-      <div className="absolute top-full left-0 flex justify-center">
+      <div className="absolute start-0 top-full flex justify-center">
         <NavigationMenuPrimitive.Viewport
           data-slot="navigation-menu-viewport"
-          className="relative mt-2 h-(--radix-navigation-menu-viewport-height) w-full origin-top overflow-hidden rounded-xl border border-line bg-popover text-popover-foreground shadow-pop transition-[width,height] duration-(--motion-base) ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:transition-none motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]! sm:w-(--radix-navigation-menu-viewport-width)"
+          className="relative mt-2 h-(--radix-navigation-menu-viewport-height) w-full origin-top overflow-hidden rounded-xl border border-line bg-popover text-popover-foreground shadow-(--elev-pop) transition-[width,height] duration-(--motion-base) ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:transition-none motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]! sm:w-(--radix-navigation-menu-viewport-width)"
         />
       </div>
     </NavigationMenuPrimitive.Root>
@@ -99,7 +99,7 @@ function NavigationMenuLink({
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "flex flex-col gap-0.5 rounded-lg px-3 py-2 text-ink outline-none transition-colors duration-(--motion-fast) ease-plain hover:bg-hover focus-visible:bg-hover data-[active]:bg-hover [&_svg]:size-4 [&_svg]:text-ink-2",
+        "flex flex-col gap-0.5 rounded-lg px-3 py-2 text-ink focus-ring-inset transition-colors duration-(--motion-fast) ease-plain hover:bg-hover focus-visible:bg-hover data-[active]:bg-hover [&_svg]:size-4 [&_svg]:text-ink-2",
         className
       )}
       {...props}

@@ -94,67 +94,72 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
   }, [path]);
 
   return (
-    <Sidebar className={cn("w-full", className)}>
+    <Sidebar role="none" className={cn("w-full", className)}>
       <SidebarContent ref={scroller} className="py-4">
-        <SidebarMenu className="gap-1">
-          {tree.map((s) => {
-            const isOpen = opened.includes(s.id);
-            /* The title is the current page only when no link under it is. */
-            const active = path === s.href && !s.links.some((l) => l.href === path);
-            return (
-              <Collapsible key={s.id} asChild open={isOpen} onOpenChange={(next) => (next ? open(s.id) : setOpened((o) => o.filter((x) => x !== s.id)))}>
-                <SidebarMenuItem className="group/section">
-                  {/* One highlight for the whole row. The title inside opens the page, the arrow opens and closes the list. */}
-                  <div
-                    data-active={active}
-                    className="group/row flex items-center rounded-lg transition-colors hover:bg-hover data-[active=true]:bg-nav-on data-[active=true]:shadow-nav"
-                  >
-                    <SidebarMenuButton
-                      asChild
-                      active={active}
-                      className="min-w-0 flex-1 rounded-r-none font-medium text-ink hover:bg-transparent data-[active=true]:bg-transparent data-[active=true]:shadow-none"
+        <nav aria-label="Docs and components">
+          <SidebarMenu className="gap-1">
+            {tree.map((s) => {
+              const isOpen = opened.includes(s.id);
+              /* The title is the current page only when no link under it is. */
+              const active = path === s.href && !s.links.some((l) => l.href === path);
+              return (
+                <Collapsible key={s.id} asChild open={isOpen} onOpenChange={(next) => (next ? open(s.id) : setOpened((o) => o.filter((x) => x !== s.id)))}>
+                  <SidebarMenuItem className="group/section">
+                    {/* One highlight for the whole row. The title inside opens the page, the arrow opens and closes the list. */}
+                    <div
+                      data-active={active}
+                      className="group/row flex items-center rounded-lg transition-colors hover:bg-hover data-[active=true]:bg-raised data-[active=true]:shadow-raised"
                     >
-                      <Link href={s.href} onClick={() => open(s.id)}>
-                        <s.icon variant={active ? "solid" : "outline"} />
-                        <span className="flex-1">{s.title}</span>
-                        {s.count !== undefined && <span className="font-mono text-[11.5px] font-normal text-ink-3 tabular-nums">{s.count}</span>}
-                      </Link>
-                    </SidebarMenuButton>
-                    {s.links.length > 0 ? (
-                      <CollapsibleTrigger
-                        aria-label={`${isOpen ? "Collapse" : "Expand"} ${s.title}`}
-                        className="grid h-nav w-8 shrink-0 place-items-center rounded-l-none rounded-r-lg text-ink-3 transition-colors outline-none group-hover/row:text-ink-2 hover:text-ink! focus-visible:ring-3 focus-visible:ring-brand/25"
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        className={cn(
+                          "min-w-0 flex-1 font-medium text-ink hover:bg-transparent data-[active=true]:bg-transparent data-[active=true]:shadow-none",
+                          s.links.length > 0 && "rounded-r-none",
+                        )}
                       >
-                        <ChevronRightIcon play="none" className="size-3.5 transition-transform duration-200 group-data-[state=open]/section:rotate-90 motion-reduce:transition-none" />
-                      </CollapsibleTrigger>
-                    ) : (
-                      /* Holds the arrow's place, so the counts line up. */
-                      <span aria-hidden className="w-8 shrink-0" />
+                        <Link href={s.href} onClick={() => open(s.id)}>
+                          <s.icon variant={active ? "solid" : "outline"} />
+                          <span className="flex-1">{s.title}</span>
+                          {s.count !== undefined && (
+                            /* With no arrow beside the link, the margin keeps the counts in one line. */
+                            <span className={cn("font-mono text-[11.5px] font-normal text-ink-2 tabular-nums", !s.links.length && "mr-8")}>{s.count}</span>
+                          )}
+                        </Link>
+                      </SidebarMenuButton>
+                      {s.links.length > 0 && (
+                        <CollapsibleTrigger
+                          aria-label={`${isOpen ? "Collapse" : "Expand"} ${s.title}`}
+                          className="grid h-nav w-8 shrink-0 place-items-center rounded-l-none rounded-r-lg text-ink-3 transition-colors group-hover/row:text-ink-2 hover:text-ink! focus-ring"
+                        >
+                          <ChevronRightIcon play="none" className="size-3.5 transition-transform duration-200 group-data-[state=open]/section:rotate-90 motion-reduce:transition-none" />
+                        </CollapsibleTrigger>
+                      )}
+                    </div>
+                    {s.links.length > 0 && (
+                      <CollapsibleContent className="-mr-1">
+                        <SidebarMenuSub className="pr-1 pb-2">
+                          {s.links.map((l, n) => (
+                            <SidebarMenuItem key={l.href}>
+                              {l.group && l.group !== s.links[n - 1]?.group && (
+                                <span className="block px-3 pt-3 pb-1 text-[12px] text-ink-2">{l.group}</span>
+                              )}
+                              <SidebarMenuButton asChild isActive={path === l.href}>
+                                <Link href={l.href}>
+                                  <span>{l.title}</span>
+                                </Link>
+                              </SidebarMenuButton>
+                            </SidebarMenuItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
                     )}
-                  </div>
-                  {s.links.length > 0 && (
-                    <CollapsibleContent>
-                      <SidebarMenuSub className="pb-2">
-                        {s.links.map((l, n) => (
-                          <SidebarMenuItem key={l.href}>
-                            {l.group && l.group !== s.links[n - 1]?.group && (
-                              <span className="block px-3 pt-3 pb-1 text-[12px] text-ink-3">{l.group}</span>
-                            )}
-                            <SidebarMenuButton asChild active={path === l.href}>
-                              <Link href={l.href}>
-                                <span>{l.title}</span>
-                              </Link>
-                            </SidebarMenuButton>
-                          </SidebarMenuItem>
-                        ))}
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  )}
-                </SidebarMenuItem>
-              </Collapsible>
-            );
-          })}
-        </SidebarMenu>
+                  </SidebarMenuItem>
+                </Collapsible>
+              );
+            })}
+          </SidebarMenu>
+        </nav>
       </SidebarContent>
     </Sidebar>
   );

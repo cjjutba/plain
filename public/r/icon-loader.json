@@ -10,7 +10,8 @@
     {
       "path": "components/icons/loader.tsx",
       "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* One turn. Add animate-spin to keep it going. */\nconst motion: IconMotion = {\n  ring: {\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(360deg)\" },\n    ],\n  },\n}\n\nfunction LoaderIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"ring\" d=\"M13.9 8A5.9 5.9 0 1 1 8 2.1\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"ring\" d=\"M14.25 8A6.25 6.25 0 1 1 8 1.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { LoaderIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/loader.tsx"
     }
   ],
   "type": "registry:component"

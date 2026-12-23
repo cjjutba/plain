@@ -48,7 +48,7 @@ export function PasswordToggle() {
           defaultValue="correct horse battery"
           autoComplete="new-password"
         />
-        <InputGroupAddon align="end">
+        <InputGroupAddon align="inline-end">
           <Button
             type="button"
             variant="ghost"
@@ -79,7 +79,7 @@ export function TitleCounter() {
           maxLength={max}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <InputGroupAddon align="end" className="tabular-nums">
+        <InputGroupAddon align="inline-end" className="tabular-nums">
           {title.length}/{max}
         </InputGroupAddon>
       </InputGroup>

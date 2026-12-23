@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { DocPage, docMeta } from "@/components/docs/doc";
 import { List } from "@/components/docs/page";
 import { TokenList, TokenRow } from "@/components/docs/tokens";
-import { Code } from "@/components/site/frame";
 import { SHADOWS } from "@/lib/design-tokens";
 
 export const metadata: Metadata = docMeta("/design-system/shadows");
@@ -49,7 +48,7 @@ export default function Page() {
                     name={sh.name}
                     token={sh.cls}
                     note={sh.use}
-                    value={sh.dark === "none" ? "none in dark" : "deeper in dark"}
+                    value={sh.dark === "nothing" ? "nothing in dark" : "deeper in dark"}
                   />
                 ))}
               </TokenList>
@@ -65,7 +64,7 @@ export default function Page() {
                 "A border does most of the work. Every raised surface has a 1px line, and the shadow only softens it.",
                 "The larger the shadow, the shorter the thing stays on screen. A card rests, a menu comes and goes.",
                 <>
-                  In dark mode a shadow on black cannot be seen, so three of the four are <Code>none</Code>. Depth comes from the surface being
+                  In dark mode a shadow on black cannot be seen, so three of the four draw nothing. Depth comes from the surface being
                   a lighter grey than the page.
                 </>,
                 "Shadows are black at 4 to 12 percent. No coloured shadows and no glow.",

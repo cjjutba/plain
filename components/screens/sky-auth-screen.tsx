@@ -50,18 +50,18 @@ const raised =
   "border transition-none hover:-translate-y-[0.5px] active:translate-y-[0.5px] active:scale-100 shadow-[inset_0_-2px_0_var(--under)] hover:shadow-[inset_0_-2.5px_0_var(--under)] active:shadow-[inset_0_-1.5px_0_var(--under)] disabled:translate-y-0"
 const mainButton = cn(
   raised,
-  "h-[49px] w-full gap-3 rounded-[6px]! border-(--frame) bg-brand px-3 pb-[3px] text-[16px] tracking-[-0.36px] text-brand-ink [--under:var(--frame)] hover:border-(--frame-hover) hover:bg-brand has-[>svg:first-child]:pl-3",
+  "h-[49px] w-full gap-3 rounded-[6px]! border-(--frame) bg-brand px-3 pb-[3px] text-[16px] tracking-[-0.36px] text-brand-ink [--under:var(--frame)] hover:border-(--frame-hover) hover:bg-brand has-[>svg:first-child]:ps-3",
   ring
 )
 const quietButton = cn(
   raised,
-  "h-[49px] w-full rounded-[6px]! border-(--edge) bg-transparent px-3 pb-[3px] text-[16px] tracking-[-0.36px] text-ink [--under:var(--shelf)] hover:border-ink-3 hover:bg-transparent has-[>svg:first-child]:pl-3",
+  "h-[49px] w-full rounded-[6px]! border-(--edge) bg-transparent px-3 pb-[3px] text-[16px] tracking-[-0.36px] text-ink [--under:var(--shelf)] hover:border-ink-3 hover:bg-transparent has-[>svg:first-child]:ps-3",
   ring
 )
 /* Logos in a row, each named under the pointer. */
 const providerButton = cn(
-  "relative h-[49px] w-[52px] gap-0 rounded-[6px]! border-0 bg-transparent p-0 text-[0px] text-ink shadow-none transition-none hover:bg-(--tint) active:scale-100 has-[>svg:first-child]:pl-0 [&_svg]:size-7!",
-  "after:pointer-events-none after:absolute after:bottom-full after:left-1/2 after:z-10 after:mb-1.5 after:hidden after:-translate-x-1/2 after:rounded-[6px] after:bg-[#1d1f27] after:px-2.5 after:py-1.5 after:text-[13px] after:leading-4 after:tracking-normal after:whitespace-nowrap after:text-white after:content-[attr(aria-label)] hover:after:block focus-visible:after:block",
+  "relative h-[49px] w-[52px] gap-0 rounded-[6px]! border-0 bg-transparent p-0 text-[0px] text-ink shadow-none transition-none hover:bg-(--tint) active:scale-100 has-[>svg:first-child]:ps-0 [&_svg]:size-7!",
+  "after:pointer-events-none after:absolute after:bottom-full after:start-1/2 after:z-10 after:mb-1.5 after:hidden after:-translate-x-1/2 rtl:after:translate-x-1/2 after:rounded-[6px] after:bg-[#1d1f27] after:px-2.5 after:py-1.5 after:text-[13px] after:leading-4 after:tracking-normal after:whitespace-nowrap after:text-white after:content-[attr(aria-label)] hover:after:block focus-visible:after:block",
   ring
 )
 const link = cn("cursor-pointer rounded-[4px] outline-(--focus) focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-45")
@@ -632,7 +632,7 @@ function EntryForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-4 text-left"
+      className="flex flex-col gap-4 text-start"
       onSubmit={async (event) => {
         event.preventDefault()
         const field = emailField.current
@@ -709,7 +709,7 @@ function EntryForm({
                   variant="ghost"
                   disabled={passkey.pending}
                   className={cn(
-                    "mt-2 h-[33px]! gap-2 rounded-[6px]! px-2 text-[14px] tracking-[-0.29px] text-ink transition-none hover:bg-(--tint) has-[>svg:first-child]:pl-2 [&_svg]:size-5!",
+                    "mt-2 h-[33px]! gap-2 rounded-[6px]! px-2 text-[14px] tracking-[-0.29px] text-ink transition-none hover:bg-(--tint) has-[>svg:first-child]:ps-2 [&_svg]:size-5!",
                     ring
                   )}
                   onClick={() => passkey.call(onPasskey)}
@@ -752,7 +752,7 @@ function OneField({
   return (
     <form
       noValidate
-      className="flex flex-col gap-4 text-left"
+      className="flex flex-col gap-4 text-start"
       onSubmit={async (event) => {
         event.preventDefault()
         const field = input.current
@@ -781,7 +781,7 @@ function NewPassword({ moved, email, onPassword }: { moved: boolean; email: stri
   return (
     <form
       noValidate
-      className="flex flex-col gap-4 text-left"
+      className="flex flex-col gap-4 text-start"
       onSubmit={async (event) => {
         event.preventDefault()
         if (pending) return
@@ -896,7 +896,7 @@ function Field({
             "aria-invalid:border-danger",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_37px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
-            end && "pr-10"
+            end && "pe-10"
           )}
           {...props}
         />
@@ -919,7 +919,7 @@ function PasswordField(props: Omit<React.ComponentProps<typeof Field>, "end" | "
       end={
         <button
           type="button"
-          className={cn(link, "absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center text-ink-3 hover:bg-(--tint) hover:text-ink")}
+          className={cn(link, "absolute top-1/2 end-2 grid size-6 -translate-y-1/2 place-items-center text-ink-3 hover:bg-(--tint) hover:text-ink")}
           aria-label={shown ? "Hide password" : "Show password"}
           onClick={() => setShown(!shown)}
         >
@@ -963,7 +963,7 @@ function Problem({ children, id }: { children?: React.ReactNode; id?: string }) 
   if (!children) return null
 
   return (
-    <p id={id} role="alert" className="mt-2 flex items-start gap-1 text-left text-[14px] leading-5 text-danger">
+    <p id={id} role="alert" className="mt-2 flex items-start gap-1 text-start text-[14px] leading-5 text-danger">
       <CircleAlertIcon play="none" className="size-5 shrink-0" />
       {children}
     </p>
@@ -989,7 +989,7 @@ function RegionField({ regions, value, onChange, onAbout }: { regions: Region[];
           id={id}
           className={cn(
             raised,
-            "mt-2 w-full rounded-[6px] border-(--edge) bg-transparent pr-2 pb-0.5 pl-2 font-medium text-ink [--under:var(--shelf)] hover:border-ink-3 data-[size=default]:h-[37px]! data-[state=open]:border-ink-3 data-[state=open]:bg-field [&>svg]:size-4! [&>svg]:text-ink-2",
+            "mt-2 w-full rounded-[6px] border-(--edge) bg-transparent pe-2 pb-0.5 ps-2 font-medium text-ink [--under:var(--shelf)] hover:border-ink-3 data-[size=default]:h-[37px]! data-[state=open]:border-ink-3 data-[state=open]:bg-field [&>svg]:size-4! [&>svg]:text-ink-2",
             ring
           )}
         >
@@ -1041,7 +1041,7 @@ function About({
           "top-4 max-h-[calc(100dvh-2rem)] translate-y-0 gap-0 overflow-y-auto rounded-[6px]! border-(--card-line) bg-field p-4 text-[14px] text-ink duration-200! sm:max-w-[448px]"
         )}
       >
-        <DialogTitle className="pr-10 text-[18px] leading-6 font-bold tracking-[-0.6px]">
+        <DialogTitle className="pe-10 text-[18px] leading-6 font-bold tracking-[-0.6px]">
           {about === "team" ? "Joining a team" : "Which region should you pick?"}
         </DialogTitle>
         <DialogDescription className="mt-3 border-b border-line-soft pb-4 text-ink">
@@ -1112,14 +1112,14 @@ function Comments({ lines }: { lines: Comment }) {
   }, [typed, still, all, first.length])
 
   const caret = (
-    <span className="ml-0.5 inline-block h-[1.05em] w-2 rounded-[1px] bg-brand [vertical-align:-2px] motion-safe:animate-[sky-auth-blink_1.05s_steps(1)_infinite]" />
+    <span className="ms-0.5 inline-block h-[1.05em] w-2 rounded-[1px] bg-brand [vertical-align:-2px] motion-safe:animate-[sky-auth-blink_1.05s_steps(1)_infinite]" />
   )
   const inSecond = at - first.length
 
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute top-[clamp(20px,4vh,40px)] left-[clamp(20px,4vw,44px)] hidden font-mono text-[12px] leading-[19.5px] tracking-normal whitespace-pre text-(--note) min-[576px]:block"
+      className="pointer-events-none absolute top-[clamp(20px,4vh,40px)] start-[clamp(20px,4vw,44px)] hidden font-mono text-[12px] leading-[19.5px] tracking-normal whitespace-pre text-(--note) min-[576px]:block"
     >
       <div className="font-semibold">
         {first.slice(0, at)}

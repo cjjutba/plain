@@ -4,7 +4,7 @@
   "title": "Separator",
   "description": "A hairline between groups, horizontal or vertical.",
   "dependencies": [
-    "radix-ui"
+    "radix-ui@^1"
   ],
   "registryDependencies": [
     "utils",

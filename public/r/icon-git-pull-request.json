@@ -10,7 +10,8 @@
     {
       "path": "components/icons/git-pull-request.tsx",
       "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The change is pulled across. */\nconst motion: IconMotion = {\n  pull: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1.2px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction GitPullRequestIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"base\" d=\"M1.35 3.75c0-1.46 1.19-2.65 2.65-2.65c1.46 0 2.65 1.19 2.65 2.65c0 1.2-0.8 2.22-1.9 2.54v3.42c1.1 0.32 1.9 1.34 1.9 2.54c0 1.46-1.19 2.65-2.65 2.65c-1.46 0-2.65-1.19-2.65-2.65c0-1.2 0.8-2.22 1.9-2.54l0-3.42c-1.1-0.32-1.9-1.34-1.9-2.54Z\" {...SOLID} />\n          <path data-part=\"head\" d=\"M12 9.6a2.65 2.65 0 1 0 0 5.3 2.65 2.65 0 0 0 0 -5.3Z\" {...SOLID} />\n          <path data-part=\"pull\" d=\"M12 7.9V5.75a2 2 0 0 0-2-2H8.6M10.6 1.6 8.45 3.75l2.15 2.15\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"base\" d=\"M4 1.85a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0 -3.8Z\" />\n          <path data-part=\"base\" d=\"M4 10.35a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0 -3.8Z\" />\n          <path data-part=\"base\" d=\"M4 6v4\" />\n          <path data-part=\"head\" d=\"M12 10.35a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0 -3.8Z\" />\n          <path data-part=\"pull\" d=\"M12 7.9V5.75a2 2 0 0 0-2-2H8.4M10.4 1.6 8.25 3.75 10.4 5.9\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { GitPullRequestIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/git-pull-request.tsx"
     }
   ],
   "type": "registry:component"

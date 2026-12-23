@@ -1,0 +1,252 @@
+import { useEffect, useLayoutEffect } from "react";
+import { createRoot } from "react-dom/client";
+import { act, renderHook } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+
+import { addItem, dropItems, patchItems, restoreItems, useSavedList } from "@/lib/use-saved-list";
+
+type Item = { id: string; name: string; done?: boolean };
+const LIST: Item[] = ["a", "b", "c"].map((id) => ({ id, name: id }));
+const ids = (list: Item[]) => list.map((i) => i.id).join("");
+
+/** A save you finish by hand. */
+function hand<T = void>() {
+  let yes!: (value: T) => void;
+  let no!: (why: Error) => void;
+  const promise = new Promise<T>((resolve, reject) => {
+    yes = resolve;
+    no = reject;
+  });
+  return { promise, yes, no };
+}
+
+test("a save that fails takes back that change and no other", async () => {
+  const onChange = vi.fn();
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST, onChange }));
+  const slow = hand();
+  let failed: unknown;
+  await act(async () => {
+    result.current.change({ ids: ["a"], apply: patchItems<Item>(["a"], { done: true }), save: () => slow.promise }).then((f) => (failed = f));
+    await result.current.change({ ids: ["b"], apply: patchItems<Item>(["b"], { name: "B" }), save: async () => {} });
+  });
+  expect(result.current.items).toMatchObject([{ done: true }, { name: "B" }, {}]);
+  await act(async () => slow.no(new Error("500")));
+  expect(failed).toEqual({ error: "Try again." });
+  expect(result.current.items).toEqual([LIST[0], { id: "b", name: "B" }, LIST[2]]);
+  expect(onChange).toHaveBeenCalledTimes(1);
+});
+
+test("saves of one item go out in order, and an older failure says it was replaced", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const [first, second] = [hand(), hand()];
+  const sent: string[] = [];
+  const put = (name: string, save: Promise<void>) => result.current.change({ ids: ["a"], apply: patchItems<Item>(["a"], { name }), save: () => (sent.push(name), save) });
+  let answer: unknown;
+  await act(async () => {
+    put("one", first.promise).then((f) => (answer = f));
+    put("two", second.promise);
+  });
+  expect(sent).toEqual(["one"]);
+  await act(async () => first.no(new Error("500")));
+  expect(answer).toMatchObject({ replaced: true });
+  expect(sent).toEqual(["one", "two"]);
+  expect(result.current.items[0].name).toBe("two");
+  await act(async () => second.yes());
+  expect(result.current.items[0].name).toBe("two");
+});
+
+test("the server's id takes the place of the first one, also for a change made in between", async () => {
+  const onChange = vi.fn();
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST, onChange }));
+  const made = hand<{ id: string }>();
+  const renamed = vi.fn();
+  await act(async () => {
+    result.current.change({ ids: ["tmp"], creates: true, apply: addItem<Item>({ id: "tmp", name: "new" }), save: () => made.promise });
+    result.current.change({ ids: ["tmp"], apply: patchItems<Item>(["tmp"], { name: "newer" }), save: (now) => renamed(now("tmp")) });
+  });
+  expect(renamed).not.toHaveBeenCalled();
+  await act(async () => made.yes({ id: "PLN-9" }));
+  expect(renamed).toHaveBeenCalledWith("PLN-9");
+  expect(result.current.items[0]).toEqual({ id: "PLN-9", name: "newer" });
+  expect(result.current.idNow("tmp")).toBe("PLN-9");
+  expect(result.current.keyOf("PLN-9")).toBe("tmp");
+  expect(onChange).toHaveBeenLastCalledWith([{ id: "PLN-9", name: "newer" }, ...LIST]);
+});
+
+test("what was deleted comes back where it was", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  await act(async () => void (await result.current.change({ ids: ["b"], apply: dropItems<Item>(["b"]) })));
+  expect(ids(result.current.items)).toBe("ac");
+  await act(async () => void (await result.current.change({ ids: ["d"], apply: addItem<Item>({ id: "d", name: "d" }) })));
+  await act(async () => void (await result.current.change({ ids: ["b"], apply: restoreItems(["b"], LIST) })));
+  expect(ids(result.current.items)).toBe("dabc");
+});
+
+test("new data shows, with what is still being saved on top", async () => {
+  const { result, rerender } = renderHook(({ items }) => useSavedList<Item>({ defaultItems: items }), { initialProps: { items: LIST } });
+  const slow = hand();
+  await act(async () => void result.current.change({ ids: ["a"], apply: patchItems<Item>(["a"], { done: true }), save: () => slow.promise }));
+  rerender({ items: [...LIST, { id: "z", name: "z" }] });
+  expect(ids(result.current.items)).toBe("abcz");
+  expect(result.current.items[0].done).toBe(true);
+  await act(async () => slow.yes());
+  /* The same data again, made inline, does not wipe the change. */
+  rerender({ items: [...LIST, { id: "z", name: "z" }] });
+  expect(result.current.items[0].done).toBe(true);
+});
+
+test("a change made under the server's id waits for one made under the first id", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const [made, first] = [hand<{ id: string }>(), hand()];
+  const sent: string[] = [];
+  const put = (id: string, name: string, save?: Promise<void>) =>
+    result.current.change({ ids: [id], apply: patchItems<Item>([id], { name }), save: () => (sent.push(name), save) });
+  await act(async () => {
+    result.current.change({ ids: ["tmp"], apply: addItem<Item>({ id: "tmp", name: "new" }), save: () => made.promise, creates: true });
+    put("tmp", "older", first.promise);
+  });
+  await act(async () => made.yes({ id: "PLN-9" }));
+  await act(async () => void put("PLN-9", "newer"));
+  expect(sent).toEqual(["older"]);
+  await act(async () => first.yes());
+  expect(sent).toEqual(["older", "newer"]);
+  expect(result.current.items[0]).toEqual({ id: "PLN-9", name: "newer" });
+});
+
+test("restored items keep their own values and ids when they come back in another order", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  await act(async () => void (await result.current.change({ ids: ["a", "b", "c"], apply: dropItems<Item>(["a", "b", "c"]) })));
+  const saved = [LIST[2], { id: "a2", name: "a" }, LIST[1]];
+  await act(async () => void (await result.current.change({ ids: ["a", "b", "c"], creates: true, apply: restoreItems(["a", "b", "c"], LIST), save: async () => saved })));
+  expect(result.current.items).toEqual([{ id: "a2", name: "a" }, LIST[1], LIST[2]]);
+  expect(["a", "b", "c"].map(result.current.idNow)).toEqual(["a2", "b", "c"]);
+});
+
+test("an id is followed through every new one, and back to one it had before", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const again = async (id: string, next: string) => {
+    const before = result.current.items;
+    await act(async () => void (await result.current.change({ ids: [id], apply: dropItems<Item>([id]) })));
+    await act(async () => void (await result.current.change({ ids: [id], creates: true, apply: restoreItems([id], before), save: async () => [{ id: next }] })));
+  };
+  await again("a", "a2");
+  await again("a2", "a3");
+  expect(result.current.idNow("a")).toBe("a3");
+  expect(result.current.currentId("a")).toBe("a3");
+  expect(ids(result.current.items)).toBe("a3bc");
+  await again("a3", "a");
+  expect(ids(result.current.items)).toBe("abc");
+  expect(["a", "a2", "a3"].map(result.current.idNow)).toEqual(["a", "a", "a"]);
+});
+
+test("an item that comes back with a new id shows once while an older save still waits", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const slow = hand();
+  await act(async () => void result.current.change({ ids: ["c"], apply: patchItems<Item>(["c"], { done: true }), save: () => slow.promise }));
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
+  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: async () => [{ id: "z" }] })));
+  expect(ids(result.current.items)).toBe("zbc");
+  await act(async () => slow.yes());
+  expect(ids(result.current.items)).toBe("zbc");
+});
+
+test("an item that could not be brought back can change again once new data has it", async () => {
+  const { result, rerender } = renderHook(({ items }) => useSavedList<Item>({ defaultItems: items }), { initialProps: { items: LIST } });
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
+  const fail = async () => {
+    throw new Error("timeout");
+  };
+  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: fail })));
+  expect(ids(result.current.items)).toBe("bc");
+  rerender({ items: LIST.map((item) => ({ ...item, name: item.name + "!" })) });
+  const save = vi.fn(async () => {});
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: patchItems<Item>(["a"], { done: true }), save })));
+  expect(save).toHaveBeenCalledOnce();
+  expect(result.current.items[0].done).toBe(true);
+});
+
+/*
+ * React runs a passive effect some time after it has drawn. An answer that
+ * comes in between is newer than what that effect knows. This runs without
+ * act, because act leaves no time in between.
+ */
+test("answers that come in while React is still drawing an older one are all kept", async () => {
+  const flags = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  const before = flags.IS_REACT_ACT_ENVIRONMENT;
+  flags.IS_REACT_ACT_ENVIRONMENT = false;
+  const saves = LIST.map(() => hand());
+  const onChange = vi.fn();
+  let list!: ReturnType<typeof useSavedList<Item>>;
+  let armed = false;
+  function App() {
+    list = useSavedList<Item>({ defaultItems: LIST, onChange });
+    /* The second answer comes before the effects of this drawing, the third with them. */
+    useLayoutEffect(() => {
+      if (armed) saves[1].yes();
+    });
+    useEffect(() => {
+      if (armed) saves[2].yes();
+    });
+    return null;
+  }
+  const root = createRoot(document.createElement("div"));
+  try {
+    root.render(<App />);
+    await vi.waitFor(() => expect(list).toBeTruthy());
+    const all = LIST.map((item, n) => list.change({ ids: [item.id], apply: patchItems<Item>([item.id], { done: true }), save: () => saves[n].promise }));
+    await new Promise((done) => setTimeout(done, 20));
+    armed = true;
+    saves[0].yes();
+    await Promise.all(all);
+    expect(onChange.mock.lastCall![0].map((item: Item) => !!item.done)).toEqual([true, true, true]);
+  } finally {
+    root.unmount();
+    flags.IS_REACT_ACT_ENVIRONMENT = before;
+  }
+});
+
+test("a delete is sent for an item that new data brought back after a failed undo", async () => {
+  const { result, rerender } = renderHook(({ items }) => useSavedList<Item>({ defaultItems: items }), { initialProps: { items: LIST } });
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
+  const fail = async () => {
+    throw new Error("timeout");
+  };
+  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: fail })));
+  rerender({ items: LIST.map((item) => ({ ...item, name: item.name + "!" })) });
+  expect(ids(result.current.items)).toBe("abc");
+  const save = vi.fn(async () => {});
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save })));
+  expect(save).toHaveBeenCalledOnce();
+  expect(ids(result.current.items)).toBe("bc");
+});
+
+test("an undo that failed can be tried again", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save: async () => {} })));
+  const save = vi.fn<() => Promise<Item[]>>().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue([LIST[0]]);
+  const undo = () => act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save })));
+  await undo();
+  expect(ids(result.current.items)).toBe("bc");
+  await undo();
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(ids(result.current.items)).toBe("abc");
+});
+
+test("an item that comes back twice, with a new id each time, shows once while an older save waits", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const [first, second, slow] = [hand<Item[]>(), hand<Item[]>(), hand()];
+  const drop = () => result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save: async () => {} });
+  const undo = (save: Promise<Item[]>) => result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: () => save });
+  await act(async () => {
+    drop();
+    undo(first.promise);
+    result.current.change({ ids: ["c"], apply: patchItems<Item>(["c"], { done: true }), save: () => slow.promise });
+    drop();
+    undo(second.promise);
+  });
+  await act(async () => first.yes([{ id: "x", name: "a" }]));
+  await act(async () => second.yes([{ id: "y", name: "a" }]));
+  expect(ids(result.current.items)).toBe("ybc");
+  await act(async () => slow.yes());
+  expect(ids(result.current.items)).toBe("ybc");
+});

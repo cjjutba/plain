@@ -8,23 +8,50 @@ import { CircleCheckIcon } from "@/components/icons/circle-check"
 import { InfoIcon } from "@/components/icons/info"
 import { LoaderIcon } from "@/components/icons/loader"
 import { TriangleAlertIcon } from "@/components/icons/triangle-alert"
+import { cn } from "@/lib/utils"
+
+/* Dark mode is the dark class on the page, so follow that class. */
+function watchMode(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+  return () => observer.disconnect()
+}
+
+type ClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>
+
+const classNames: ClassNames = {
+  toast: "shadow-(--elev-pop)! text-[length:var(--fs-ui)]!",
+  description: "text-ink-2!",
+  actionButton: "rounded-full! bg-ink! px-3! font-medium! text-page!",
+  cancelButton: "rounded-full! bg-fill! px-3! font-medium! text-ink!",
+}
 
 /*
  * Render <Toaster /> once, near the root. Call toast() from anywhere.
  * Every toast is a surface card. Only the icon takes the state colour.
+ * Sonner draws its close button and rich colours for light or dark, so it is
+ * told which one the page is in. Pass `theme` to set it yourself.
  */
 function Toaster({ style, toastOptions, ...props }: ToasterProps) {
+  const dark = React.useSyncExternalStore(
+    watchMode,
+    () => document.documentElement.classList.contains("dark"),
+    () => false
+  )
+  const given = Object.entries(toastOptions?.classNames ?? {}) as [keyof ClassNames, string | undefined][]
+
   return (
     <Sonner
+      theme={dark ? "dark" : "light"}
       data-slot="toaster"
       position="bottom-right"
       gap={10}
       icons={{
-        success: <CircleCheckIcon className="size-4 text-ok" />,
+        success: <CircleCheckIcon className="size-4 text-ok-ink" />,
         info: <InfoIcon className="size-4 text-ink-2" />,
-        warning: <TriangleAlertIcon className="size-4 text-warn" />,
-        error: <CircleAlertIcon className="size-4 text-danger" />,
-        loading: <LoaderIcon play="none" className="size-4 animate-spin text-ink-2" />,
+        warning: <TriangleAlertIcon className="size-4 text-warn-ink" />,
+        error: <CircleAlertIcon className="size-4 text-danger-ink" />,
+        loading: <LoaderIcon play="none" className="size-4 animate-spin text-ink-2 motion-reduce:animate-pulse" />,
       }}
       style={
         {
@@ -38,13 +65,7 @@ function Toaster({ style, toastOptions, ...props }: ToasterProps) {
       }
       toastOptions={{
         ...toastOptions,
-        classNames: {
-          toast: "shadow-pop! text-[length:var(--fs-ui)]!",
-          description: "text-ink-2!",
-          actionButton: "rounded-pill! bg-ink! px-3! font-medium! text-page!",
-          cancelButton: "rounded-pill! bg-fill! px-3! font-medium! text-ink!",
-          ...toastOptions?.classNames,
-        },
+        classNames: { ...classNames, ...Object.fromEntries(given.map(([part, name]) => [part, cn(classNames[part], name)])) },
       }}
       {...props}
     />

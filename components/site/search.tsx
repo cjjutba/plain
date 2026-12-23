@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { AppWindowIcon } from "@/components/icons/app-window";
@@ -20,12 +20,30 @@ import type { NavIndex } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { useLook } from "./look";
+import { ModKey } from "./mod-key";
+
+/** Sent to the window with the name of an icon picked here. A page that is already open on /icons shows it. */
+export const ICON_PICKED = "plain:icon-picked";
 
 /** The site search. ⌘K or Ctrl K opens it from any page. */
 export function Search({ index, field = false }: { index: NavIndex; field?: boolean }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { mode, setMode } = useLook();
+  const [query, setQuery] = useState("");
+  const [icons, setIcons] = useState<readonly { name: string; title: string; words: string }[]>([]);
+  const asked = useRef(false);
+
+  /* The icon names load with the first search, not with every page. */
+  const load = (next: string) => {
+    setQuery(next);
+    if (!next.trim() || asked.current) return;
+    asked.current = true;
+    import("@/lib/icons").then(
+      (m) => setIcons(m.ICONS),
+      () => (asked.current = false),
+    );
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -40,6 +58,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
 
   const go = (href: string) => {
     setOpen(false);
+    setQuery("");
     router.push(href);
   };
 
@@ -49,12 +68,14 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="hidden h-control w-60 min-w-36 shrink items-center gap-2 rounded-pill border border-line bg-field pr-1.5 pl-3 text-left text-ink-3 transition-colors outline-none hover:border-line-strong hover:text-ink-2 focus-visible:ring-3 focus-visible:ring-brand/25 xl:flex"
+          className="hidden h-control w-60 min-w-36 shrink items-center gap-2 rounded-pill border border-line bg-field pr-1.5 pl-3 text-left text-ink-2 transition-colors hover:border-line-strong hover:text-ink-2 focus-ring xl:flex"
         >
           <SearchIcon className="size-4 shrink-0" />
           <span className="flex-1 truncate">Search</span>
           <KbdGroup>
-            <Kbd>⌘</Kbd>
+            <Kbd>
+              <ModKey />
+            </Kbd>
             <Kbd>K</Kbd>
           </KbdGroup>
         </button>
@@ -64,7 +85,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
       </Button>
 
       <CommandDialog open={open} onOpenChange={setOpen} title="Search" description="Search the docs, the design system, the components, the blocks, the screens and the icons.">
-        <CommandInput placeholder="Search docs, components, blocks and screens" />
+        <CommandInput value={query} onValueChange={load} placeholder="Search docs, components, blocks, screens and icons" />
         <CommandList>
           <CommandEmpty>Nothing found.</CommandEmpty>
           <CommandGroup heading="Docs">
@@ -118,6 +139,17 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
               <ShapesIcon />
               All icons
             </CommandItem>
+            {query.trim() !== "" &&
+              icons.map((i) => (
+                <CommandItem key={i.name} value={`Icon ${i.title} ${i.name}`} keywords={i.words.split(" ")} onSelect={() => {
+                    go(`/icons#${i.name}`);
+                    window.dispatchEvent(new CustomEvent(ICON_PICKED, { detail: i.name }));
+                  }}
+                >
+                  <ShapesIcon />
+                  {i.title}
+                </CommandItem>
+              ))}
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Look">
@@ -133,7 +165,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
             </CommandItem>
           </CommandGroup>
         </CommandList>
-        <div className="flex h-10 items-center justify-end gap-2 border-t border-line px-4 text-[12.5px] text-ink-3">
+        <div className="flex h-10 items-center justify-end gap-2 border-t border-line px-4 text-[12.5px] text-ink-2">
           Open
           <Kbd>
             <CornerDownLeftIcon className="size-3" />

@@ -10,7 +10,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     examples: [
       { id: "InviteForm", title: "Form in a dialog", text: "A form inside the card. Open state is controlled, so a submit closes the dialog and shows a toast." },
-      { id: "ReleaseNotes", title: "Long content", text: "Cap the card height and let the middle scroll while the title and the footer stay in view." },
+      { id: "ReleaseNotes", title: "Long content", text: "DialogBody scrolls while the title and the footer stay in view." },
       { id: "PublishConfirm", title: "Cancel in the footer", text: "showCloseButton on DialogFooter adds a Cancel button, so the corner button can go." },
     ],
     keyboard: [
@@ -23,7 +23,8 @@ export const DETAILS: Record<string, Details> = {
       "It has role dialog. DialogTitle gives it a name and DialogDescription gives it a description. Without a title it has no name, so always render one.",
       "Focus moves into the dialog on open, stays inside while it is open and returns to the trigger on close. The page behind is hidden from screen readers.",
       "To hide the title or the description on screen, put sr-only on it or on DialogHeader. CommandDialog does this.",
-      "The corner button reads as Close through a label for screen readers only.",
+      "The corner button reads as Close through a label for screen readers only. closeLabel changes the word.",
+      "Escape closes one thing at a time. A Combobox list open in the dialog closes first.",
     ],
     motion: [
       "The overlay fades in over 260ms and out over 180ms.",
@@ -33,14 +34,16 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "On a phone the card is the screen width minus 2rem. From the sm breakpoint it is capped at 440px.",
       "The footer stacks on a phone with the main action on top, and sits in a row at the bottom right from sm.",
-      "The card is centred and has no maximum height. Content taller than the screen needs its own scroll area, like the Long content example.",
+      "The card is never taller than the screen minus 2rem. Past that it scrolls as a whole, or only DialogBody does when you use it.",
     ],
     ai: [
       "Always render DialogTitle and DialogDescription. If the design shows no text, hide them with sr-only. Never leave them out.",
       "Open with DialogTrigger asChild around a Button. To open from code, pass open and onOpenChange to Dialog.",
       "In DialogFooter put Cancel first, inside DialogClose asChild, and the main action last.",
-      "For a form, put a form element inside DialogContent that wraps the header, the fields and the footer. Make the main button type=\"submit\".",
+      "For a form, put a form element inside DialogContent that wraps the header, the fields and the footer. Make the main button type=\"submit\". With a DialogBody inside, give the form className=\"flex min-h-0 flex-col gap-5\", or the body cannot scroll.",
       "Do not use Dialog to confirm a delete. Use AlertDialog.",
+      "DialogContent is a flex column. Set a width with a class such as sm:max-w-[600px].",
+      "It is centred with margins, not a transform. To place it near the top, use top-[10%] mt-0, not top-[10%] translate-y-0.",
     ],
     related: ["alert-dialog", "sheet", "drawer", "popover", "command", "toast"],
   },
@@ -64,7 +67,7 @@ export const DETAILS: Record<string, Details> = {
       ["Enter / Space", "Presses the focused button, including the corner Close button."],
     ],
     a11y: [
-      "It is a Radix Dialog, so it has role dialog. SheetTitle gives it a name and SheetDescription gives it a description.",
+      "It is a Radix Dialog, so it has role dialog. SheetTitle gives it a name and SheetDescription gives it a description. closeLabel changes the word on the corner button.",
       "Focus moves into the sheet on open, stays inside while it is open and returns to the trigger on close. The page behind is hidden from screen readers.",
       "If a sheet needs no visible description, keep SheetDescription and add sr-only, as the Mobile menu example does.",
     ],
@@ -73,16 +76,17 @@ export const DETAILS: Record<string, Details> = {
       "Under reduced motion the panel fades in place instead of sliding.",
     ],
     responsive: [
-      "Left and right sheets are at most 380px wide and never wider than the screen minus 3rem, so a strip of the page stays visible to tap.",
-      "Top and bottom sheets span the full width. Their height follows the content and has no cap.",
+      "Left and right sheets are at most 380px wide and never wider than the screen minus 3rem, so a strip of the page stays visible to tap. A width class on SheetContent replaces that.",
+      "Top and bottom sheets span the full width. Their height follows the content and stops 3rem short of the screen.",
+      "The padding grows on the edges with a notch or a home bar.",
       "The footer stacks on a phone with the main action on top, and sits in a row from sm.",
     ],
     ai: [
       "The default side is right. Use left for navigation. Use top or bottom only for short content.",
       "Always render SheetTitle and SheetDescription. If the design shows no text, hide them with sr-only.",
-      "The panel itself does not scroll. Wrap long content in a div with overflow-y-auto between SheetHeader and SheetFooter.",
+      "Put long content in SheetBody between SheetHeader and SheetFooter. It scrolls while they stay. Without it the whole panel scrolls.",
       "Close from code with a controlled open prop, or wrap a button in SheetClose asChild.",
-      "Do not set the width of SheetContent in className. The component sets it for each side.",
+      "Change the width with a plain class on SheetContent, like w-[600px] max-w-full. It needs no important mark.",
     ],
     related: ["dialog", "drawer", "popover", "sidebar", "scroll-area"],
   },
@@ -101,7 +105,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     keyboard: [
       ["Enter / Space", "On the trigger, opens or closes the popover."],
-      ["Escape", "Closes the popover and returns focus to the trigger."],
+      ["Escape", "Closes the popover and returns focus to the trigger. An open Combobox list inside it closes first."],
       ["Tab", "Moves through the controls in the panel. From the last one it wraps to the first."],
       ["Shift Tab", "Moves to the previous control, wrapping the other way."],
     ],
@@ -116,7 +120,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "The panel is 288px wide (w-72) unless you pass another width in className.",
-      "Radix flips the panel to the other side and shifts it so it stays inside the screen.",
+      "Radix flips the panel to the other side and shifts it so it stays inside the screen. A long one is as tall as the space left and scrolls.",
     ],
     ai: [
       "Open with PopoverTrigger asChild around a Button.",
@@ -163,7 +167,7 @@ export const DETAILS: Record<string, Details> = {
       "Under reduced motion the panel only fades. It does not scale.",
     ],
     responsive: [
-      "The panel is at least 192px wide. Its height is capped at the space Radix finds on screen, and it scrolls past that.",
+      "The panel is at least 192px wide. Its height is capped at the space Radix finds on screen, and it scrolls past that. So do submenus.",
       "Radix flips and shifts the panel to keep it inside the screen.",
       "Rows are 32px tall at every width. For a long list of actions on a phone, a Drawer is easier to hit.",
     ],
@@ -212,7 +216,7 @@ export const DETAILS: Record<string, Details> = {
       "TooltipProvider is mounted once in the root layout. Do not add another unless you want a different delay for a group.",
       "Every icon-only button gets an aria-label and a Tooltip with the same words. Pass the key through shortcut.",
       "Use TooltipTrigger asChild around the control. Keep the text to a few words.",
-      "To explain a disabled button, use aria-disabled and an opacity class, not the disabled attribute.",
+      "To explain a disabled button, use aria-disabled, not the disabled attribute. It dims the button and leaves the pointer on. onClick still runs, so return early in it.",
       "shortcut only displays keys. Bind them yourself.",
     ],
     related: ["popover", "hover-card", "button", "kbd", "toggle-group", "dropdown-menu"],
@@ -258,6 +262,7 @@ export const DETAILS: Record<string, Details> = {
       "Mount one CommandDialog for the app and open it from state. Bind the shortcut in an effect, as the usage snippet does.",
       "Set title and description on CommandDialog. They are read aloud and never shown.",
       "Give each CommandItem a value, or keywords, that holds the words people search for. Search matches the value and the keywords.",
+      "When a server does the search, pass shouldFilter={false} to CommandDialog, or cmdk filters the results a second time.",
       "Close the dialog inside onSelect, and always render CommandEmpty.",
       "Inline, outside a dialog, pass value and onValueChange to Command so it does not scroll its first item into view on mount.",
     ],
@@ -289,7 +294,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     motion: [
       "Toasts slide up and fade over 400ms. Older ones shrink behind the newest, and a swipe sends one off in 200ms.",
-      "Under reduced motion Sonner removes its transitions, so toasts appear and leave at once. The loading spinner is Plain's own icon and keeps turning.",
+      "Under reduced motion Sonner removes its transitions, so toasts appear and leave at once. The loading spinner stops turning and pulses instead.",
     ],
     responsive: [
       "On a wide screen the stack sits at the bottom right, 24px from the edges, and each toast is 356px wide.",
@@ -298,6 +303,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Toaster is mounted once in the root layout. Never add a second one.",
+      "It follows the dark class on the html element. Do not pass theme unless a page is always in one mode.",
       "Import toast from \"@/components/ui/toast\", not from sonner. Call it from event handlers, not during render.",
       "Use toast for things that already happened. Keep the title to a few words and put detail in description.",
       "For reversible actions, do the action and show a toast with an Undo action. Do not ask first.",
@@ -336,6 +342,7 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "On a phone the card is the screen width minus 2rem. From sm it is capped at 420px.",
       "The footer stacks on a phone with the action on top and Cancel below, and sits in a row from sm.",
+      "The card is never taller than the screen minus 2rem. Past that it scrolls, or only AlertDialogBody does when you use it, so Cancel stays in reach.",
     ],
     ai: [
       "Always include AlertDialogCancel, first in the footer. Do not remove it.",
@@ -404,7 +411,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "Vaul builds on Radix Dialog, so the drawer has role dialog. DrawerTitle gives it a name and DrawerDescription gives it a description.",
-      "Focus moves into the drawer on open, stays inside while it is open and returns to the trigger on close.",
+      "Focus moves into the drawer on open, stays inside while it is open and returns to the trigger on close. On a phone a text field that comes first opens the keyboard: autoFocus={false} on Drawer leaves the focus where it was.",
       "The grab bar is decoration and hidden from screen readers. Dragging has no key, so Escape and a Cancel button are how keyboard users close it.",
     ],
     motion: [
@@ -420,7 +427,7 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Pair it with Dialog. Show Drawer below 640px and Dialog above, with one shared body.",
       "Always render DrawerTitle and DrawerDescription.",
-      "Put long content in DrawerBody, never straight in DrawerContent. Put actions in DrawerFooter with size=\"lg\" buttons.",
+      "Put long content in DrawerBody. Like the body of a Dialog or Sheet it takes focus itself while it scrolls and holds nothing else that does. Never put it straight in DrawerContent. Put actions in DrawerFooter with size=\"lg\" buttons.",
       "Close with DrawerClose asChild, or control open and set it from code.",
       "Add data-vaul-no-drag to a part that must not start a drag, like a slider.",
     ],
@@ -457,7 +464,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "On touch and pen, a long press of 700ms opens the menu. A mouse opens it with a right click.",
-      "The panel is at least 192px wide, its height is capped at the space on screen, and Radix moves it to stay inside the screen.",
+      "The panel is at least 192px wide, its height is capped at the space on screen, the same for submenus, and Radix moves it to stay inside the screen.",
     ],
     ai: [
       "Never make it the only way to reach an action. Repeat the same items, in the same order, in a visible DropdownMenu or in buttons.",

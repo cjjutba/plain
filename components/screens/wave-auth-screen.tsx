@@ -57,7 +57,7 @@ const primary = cn(
   focusRing
 )
 const secondary = cn(
-  "h-[42px] w-full rounded-[6px]! border-transparent px-3 text-[16px] font-medium text-(--strong) has-[>svg:first-child]:pl-3",
+  "h-[42px] w-full rounded-[6px]! border-transparent px-3 text-[16px] font-medium text-(--strong) has-[>svg:first-child]:ps-3",
   focusRing
 )
 /* A button whose edge lights up near the pointer. The light is placed by `useGlow`. */
@@ -436,15 +436,15 @@ function WaveAuthScreen({
       <Ribbon />
       {sheet && <Backdrop />}
 
-      <div aria-hidden className="pointer-events-none absolute top-[66px] bottom-0 left-[max(16px,calc(50%-633px))] hidden w-px bg-(--guide) min-[500px]:block md:top-[77px]" />
-      <div aria-hidden className="pointer-events-none absolute top-[66px] right-[max(16px,calc(50%-633px))] bottom-0 hidden w-px bg-(--guide) min-[500px]:block md:top-[77px]" />
+      <div aria-hidden className="pointer-events-none absolute top-[66px] bottom-0 start-[max(16px,calc(50%-633px))] hidden w-px bg-(--guide) min-[500px]:block md:top-[77px]" />
+      <div aria-hidden className="pointer-events-none absolute top-[66px] end-[max(16px,calc(50%-633px))] bottom-0 hidden w-px bg-(--guide) min-[500px]:block md:top-[77px]" />
 
       <header className={cn("relative flex h-[67px] shrink-0 items-center border-b border-(--guide) md:h-[77px]", sheet && "min-[1025px]:invisible")}>
         <a
           href={homeHref}
           aria-label={appName}
           className={cn(
-            "ml-8 flex items-center gap-2 rounded-[4px] text-[24px] leading-7 font-bold tracking-[-0.03em] text-(--strong) min-[500px]:ml-[calc(max(16px,50%-633px)+18px)]",
+            "ms-8 flex items-center gap-2 rounded-[4px] text-[24px] leading-7 font-bold tracking-[-0.03em] text-(--strong) min-[500px]:ms-[calc(max(16px,50%-633px)+18px)]",
             focusRing
           )}
         >
@@ -457,7 +457,7 @@ function WaveAuthScreen({
         className={cn(
           "relative mx-auto flex w-full flex-col min-[500px]:max-md:mt-[calc(8vh-7px)] min-[500px]:max-md:w-[382px] md:max-lg:mt-[max(12px,calc(11vh-58px))] lg:max-[1025px]:mt-[max(8px,calc(11vh-62px))] md:max-[1025px]:w-[max(368px,min(496px,calc(50vw-16px)))]",
           sheet
-            ? "min-[1025px]:absolute min-[1025px]:top-[max(24px,calc(50%-371px))] min-[1025px]:left-1/2 min-[1025px]:mt-0 min-[1025px]:w-[960px] min-[1025px]:-translate-x-1/2"
+            ? "min-[1025px]:absolute min-[1025px]:top-[max(24px,calc(50%-371px))] min-[1025px]:start-1/2 min-[1025px]:mt-0 min-[1025px]:w-[960px] min-[1025px]:-translate-x-1/2 rtl:min-[1025px]:translate-x-1/2"
             : "min-[1025px]:mt-[max(16px,calc(18vh-101px))] min-[1025px]:w-[min(540px,calc(50vw-16px))]"
         )}
       >
@@ -470,7 +470,7 @@ function WaveAuthScreen({
           <div
             className={cn(
               "px-8 pt-[21px] pb-4 min-[500px]:rounded-t-[12px] min-[500px]:bg-card min-[500px]:px-4 min-[500px]:pt-4 max-lg:min-[500px]:pt-3 lg:max-[1025px]:pb-6 min-[1025px]:pt-12 min-[1025px]:pb-11",
-              sheet ? "min-[1025px]:w-[480px] min-[1025px]:rounded-l-[8px] min-[1025px]:rounded-tr-none min-[1025px]:px-12 min-[1025px]:pt-[47px] min-[1025px]:pb-7" : "min-[1025px]:px-16",
+              sheet ? "min-[1025px]:w-[480px] min-[1025px]:rounded-s-[8px] min-[1025px]:rounded-se-none min-[1025px]:px-12 min-[1025px]:pt-[47px] min-[1025px]:pb-7" : "min-[1025px]:px-16",
               !foot && "min-[500px]:pb-3 min-[1025px]:pb-9"
             )}
           >
@@ -486,7 +486,7 @@ function WaveAuthScreen({
 
           {sheet && (
             <aside className="hidden flex-1 py-8 min-[1025px]:block">
-              <div className="h-full border-l border-line px-12 pt-8">
+              <div className="h-full border-s border-line px-12 pt-8">
                 {benefits.map((benefit) => (
                   <div key={benefit.title} className="mb-[34px]">
                     <h2 className="leading-[22px] font-semibold text-(--strong)">{benefit.title}</h2>
@@ -702,7 +702,9 @@ function LogIn({
         <>
           <OrDivider className="mt-[18px] mb-[19px] gap-[9px] text-[12px] leading-3 tracking-[-0.15px] text-(--label)">Or sign in with</OrDivider>
           <Glow>
+            {/* SSO and email are steps of this form, so the buttons start fresh after one. */}
             <ProviderButtons
+              key={sso ? "sso" : "password"}
               layout="row"
               columns={3}
               providers={others}
@@ -1062,13 +1064,13 @@ function SignUp({
                 name="country"
                 autoComplete="country-name"
                 defaultValue="United States"
-                className="h-[46px] w-full cursor-pointer appearance-none rounded-[6px] border border-(--edge) bg-field pr-10 pl-3 text-base text-ink outline-none focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_3px_var(--halo)] md:text-[14px]"
+                className="h-[46px] w-full cursor-pointer appearance-none rounded-[6px] border border-(--edge) bg-field pe-10 ps-3 text-base text-ink outline-none focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_3px_var(--halo)] md:text-[14px]"
               >
                 {countries.map((name) => (
                   <option key={name}>{name}</option>
                 ))}
               </select>
-              <ChevronsUpDownIcon play="none" className="pointer-events-none absolute top-1/2 right-4 size-3.5 -translate-y-1/2" />
+              <ChevronsUpDownIcon play="none" className="pointer-events-none absolute top-1/2 end-4 size-3.5 -translate-y-1/2" />
             </div>
           </div>
         </div>
@@ -1341,7 +1343,7 @@ function Field({
         <input
           id={id}
           aria-invalid={error || invalid ? true : undefined}
-          className={cn(fieldClass, tight ? "h-[46px]" : "max-lg:h-[46px]", end && "pr-12", className)}
+          className={cn(fieldClass, tight ? "h-[46px]" : "max-lg:h-[46px]", end && "pe-12", className)}
           {...props}
           aria-describedby={error ? `${id}-error` : (describedBy ?? props["aria-describedby"])}
         />
@@ -1373,7 +1375,7 @@ function PasswordField({ onChange, ...props }: Omit<React.ComponentProps<typeof 
         some && (
           <button
             type="button"
-            className={cn("absolute top-1.5 right-3 grid size-8 cursor-pointer place-items-center rounded-[4px] text-ink animate-in fade-in-0 duration-150 ease-out", focusRing)}
+            className={cn("absolute top-1.5 end-3 grid size-8 cursor-pointer place-items-center rounded-[4px] text-ink animate-in fade-in-0 duration-150 ease-out", focusRing)}
             aria-label={shown ? "Hide password" : "Show password"}
             onClick={() => setShown(!shown)}
           >
@@ -1418,23 +1420,23 @@ function Backdrop() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden bg-page min-[1025px]:block">
       <div className="absolute inset-0 blur-[5px]">
-        <div className="absolute inset-y-0 left-0 w-60 border-r border-line" />
-        <div className={cn(bar, "top-5 left-6 h-6 w-36")} />
+        <div className="absolute inset-y-0 start-0 w-60 border-e border-line" />
+        <div className={cn(bar, "top-5 start-6 h-6 w-36")} />
         {[90, 120, 150, 180, 210, 300, 330, 360, 390].map((top, n) => (
-          <div key={top} className={cn(bar, "left-6 h-3")} style={{ top, width: 70 + ((n * 37) % 60) }} />
+          <div key={top} className={cn(bar, "start-6 h-3")} style={{ top, width: 70 + ((n * 37) % 60) }} />
         ))}
-        <div className={cn(bar, "top-4 left-72 h-8 w-[560px] opacity-50")} />
-        <div className={cn(bar, "top-24 left-72 h-7 w-32")} />
-        <div className={cn(bar, "top-[198px] left-72 h-6 w-24")} />
-        <div className={cn(bar, "top-[198px] left-[410px] h-6 w-20")} />
-        <svg className="absolute top-[280px] left-72 h-24 w-[720px] text-brand opacity-60" viewBox="0 0 720 96" fill="none" preserveAspectRatio="none">
+        <div className={cn(bar, "top-4 start-72 h-8 w-[560px] opacity-50")} />
+        <div className={cn(bar, "top-24 start-72 h-7 w-32")} />
+        <div className={cn(bar, "top-[198px] start-72 h-6 w-24")} />
+        <div className={cn(bar, "top-[198px] start-[410px] h-6 w-20")} />
+        <svg className="absolute top-[280px] start-72 h-24 w-[720px] text-brand opacity-60" viewBox="0 0 720 96" fill="none" preserveAspectRatio="none">
           <path d="M0 80 120 78 180 52 300 54 360 76 440 40 520 44 620 12 720 8" stroke="currentColor" strokeWidth="3" />
         </svg>
-        <div className={cn(bar, "top-[440px] left-72 h-7 w-44")} />
+        <div className={cn(bar, "top-[440px] start-72 h-7 w-44")} />
         {[0, 1, 2].map((n) => (
-          <div key={n} className="absolute top-[510px] h-80 w-[330px] rounded-[8px] border border-line" style={{ left: 280 + n * 394 }}>
-            <div className={cn(bar, "top-4 left-4 h-4 w-28")} />
-            <div className="absolute top-12 right-4 left-4 h-4 rounded-[4px] bg-brand opacity-40" />
+          <div key={n} className="absolute top-[510px] h-80 w-[330px] rounded-[8px] border border-line" style={{ insetInlineStart: 280 + n * 394 }}>
+            <div className={cn(bar, "top-4 start-4 h-4 w-28")} />
+            <div className="absolute top-12 end-4 start-4 h-4 rounded-[4px] bg-brand opacity-40" />
           </div>
         ))}
       </div>

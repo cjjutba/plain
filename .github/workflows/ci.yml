@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main, production]
+  pull_request:
+
+# A new push to a pull request cancels its older run. Every push to main or
+# production has a group of its own, so each commit there gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, consistency, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Consistency
+        run: pnpm check:consistency
+
+      - name: Test
+        run: pnpm test
+
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - name: Build
+        run: pnpm build
+
+      - name: Committed files match the build
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::The build changed committed files. Run pnpm build (or pnpm registry:build for public/r) and commit the result."
+            git status --short
+            git diff --stat
+            exit 1
+          fi
+
+  install:
+    name: Install every item into a fresh Next app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install test
+        run: pnpm test:install
+        env:
+          PLAIN_E2E_DIR: ${{ runner.temp }}/plain-e2e
+
+      - name: Upload the fixture and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plain-e2e-next
+          path: |
+            ${{ runner.temp }}/plain-e2e
+            !${{ runner.temp }}/plain-e2e/**/node_modules
+            !${{ runner.temp }}/plain-e2e/**/.next
+          include-hidden-files: true
+          retention-days: 7
+
+  install-windows:
+    name: Install on Windows, files and imports only
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install test
+        run: pnpm test:install --quick
+        env:
+          PLAIN_E2E_DIR: ${{ runner.temp }}/plain-e2e
+
+      - name: Upload the logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plain-e2e-windows
+          path: ${{ runner.temp }}/plain-e2e/logs
+          retention-days: 7

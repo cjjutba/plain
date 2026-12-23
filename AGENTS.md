@@ -34,14 +34,14 @@ repo layout and commands.
   `components/ui/`. Each is a `registry:block` item in `registry.json`.
 - `lib/blocks.ts`: every block (category, description, usage, notes, props,
   preview height). The sidebar, search, block pages, markdown and MCP server
-  read it. The live demo is in `components/docs/block-demos.tsx`, and
+  read it. The live demo is in `components/docs/block-demos/`, and
   `app/view/[name]/` shows it alone for the preview frames.
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
 - `lib/screens.ts`: every screen, the same shape as a block, with its own
   categories in `SCREEN_CATEGORIES`. The screens page, the sidebar, the search
-  and the MCP server group them by it. The live demos are in `components/docs/screen-demos.tsx` and link
+  and the MCP server group them by it. The live demos are in `components/docs/screen-demos/` and link
   to each other through `/view/<name>`.
 - `components/icons/`: the animated icons that ship, one file each, on the
   frame in `icon.tsx`. `lib/icons.ts` lists them with the words people search
@@ -71,8 +71,10 @@ repo layout and commands.
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site
   read it.
-- `components/docs/demos.tsx` and `demos-more.tsx`: one live demo per
-  component, keyed by name. New demos go in `demos-more.tsx`.
+- `components/docs/demos/`: one live demo per component, a file each, with a
+  default export. `index.tsx` lists them by name and loads each one on its own,
+  so a page never downloads the others. `block-demos/` and `screen-demos/` work
+  the same way.
 - `lib/details/`: the longer guide on each component page (when not to use
   it, examples, keyboard, accessibility, motion, small screens, notes for
   AI, related), keyed by name, split by category. The `.md` pages and the
@@ -88,12 +90,24 @@ repo layout and commands.
 - `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
 - `lib/site.ts`: the site URL, used for the registry URL, the MCP URL and
-  metadata.
+  metadata. On a Vercel preview it is the preview's own branch URL, so never
+  write plain.cjjutba.dev by hand in a page, a tool or a markdown answer.
 - `lib/mcp.ts` and `app/mcp/route.ts`: the MCP server at `/mcp`. Tool names
   and descriptions are in `lib/mcp-tools.ts`, client setup in
   `lib/mcp-clients.ts`, and the markdown every tool returns in
   `lib/agent.ts`. `/llms.txt` and `/components/<name>.md` use the same
   module.
+- `lib/install.ts`: the install steps, and the file names Plain shares with
+  shadcn. `lib/registry.ts`: what each registry item writes and brings.
+  `lib/kit-search.ts`: the search behind the MCP server, with its aliases.
+  `lib/og.tsx`: the picture a shared link shows.
+- `components/docs/example.tsx`: loads the examples of one component. Add a line
+  for each new component. It and the three demo `index.tsx` files stay client
+  components, or a page would download every demo.
+- `.changes/unreleased/`: a note for each change since the last release, and
+  `content/releases/`: a file for each release. `lib/releases.ts` reads both for
+  the changelog page. The versions before 1.0 are fixed text in
+  `components/docs/changelog-history.tsx`.
 - `docs/research/`: what real products do, one file per category of screen, with
   the measurements of each product a screen was studied from.
   Read it before you add a screen there, and write one before you start a new
@@ -102,7 +116,7 @@ repo layout and commands.
 
 ## Rules
 
-- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-pill`,
+- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-full`,
   `border-line`, `h-control`, `shadow-pop`), never raw hex values. The three
   exceptions are the deliberately bad "generated" card in
   `components/site/compare.tsx`, the provider logos, and the `look` at the top
@@ -121,29 +135,53 @@ repo layout and commands.
   four places above.
 - A component, block or screen that uses an icon lists `@plain/icon-<name>`
   under `registryDependencies`.
-- Provider logos (Claude, ChatGPT, Cursor and so on) live in
+- Provider logos (Claude, ChatGPT, Grok Build and so on) live in
   `components/site/brand-icons.tsx` in their own colours. A logo whose real
   colour is black uses `currentColor`, so it turns white in dark mode.
 - The prompt the "open in" buttons hand over is `componentPrompt` in
   `lib/agent.ts`. Keep it in Plain's words and pointing at Plain's URLs.
+- In `components/ui`, `components/blocks` and `components/screens` write the
+  sizes, corners and shadows in the form a class merger knows:
+  `h-(--control)`, `min-h-(--row)`, `rounded-full`, `rounded-(--card-radius)`,
+  `shadow-(--elev-card)`. `cn("h-control", "h-9")` keeps both and the wrong one
+  wins, so a `className` on the component would do nothing.
+  `pnpm check:consistency` fails on the short names there. They are fine in an
+  app and on the site.
+- Focus is `focus-ring` or `focus-ring-inset`, never a ring utility.
+- A component that takes `ref`, `onClick`, `onKeyDown` or another handler it
+  also needs itself merges the two: the caller's runs first, and the
+  component's own only if the event was not prevented. A button inside a
+  component has `type="button"`.
+- Built-in words (Close, Clear, Remove) are props with English defaults.
 - Write the interface font size as `text-[length:var(--fs-ui)]`. A named size
   like `text-ui` looks like a colour to `cn()`, which then drops the real text
   colour.
 - Components import `cn` from `@/lib/utils`. Add every new one to
-  `registry.json`, with the Plain parts it needs under `registryDependencies`
+  `registry.json`, npm packages with a range such as `cmdk@^1`, with the Plain parts it needs under `registryDependencies`
   as `@plain/<name>`, then run `pnpm registry:build`.
 - A new component also needs an entry in `lib/catalog.ts` and a demo in
-  `components/docs/demos.tsx`. Its page, its sidebar link, its search result
+  `components/docs/demos/`. Its page, its sidebar link, its search result
   and the counts come from those two. Then give it a guide in `lib/details/`
   and two to four examples in `components/docs/examples/`.
 - A new block is a file in `components/blocks/`, an item in `registry.json`
   listing every Plain part it imports, an entry in `lib/blocks.ts` and a demo
-  in `block-demos.tsx`. Keep its sample data at the top of the file, and call
-  back on every change so an app can save it.
+  in `block-demos/`. A block never ships sample people, bills or messages:
+  data props start empty and the samples live in
+  `components/docs/samples/` for the demos. Call back on every change so an
+  app can save it.
+- Every callback that saves something may be async and is awaited. It fails by
+  throwing or by answering `{ error: "Say why" }`, which `attempt` in
+  `lib/block-utils.ts` reads. Any other answer means it worked, so its type is
+  `SaveAnswer`. On failure the block puts back what it showed and says so. A
+  create may answer the saved item, so the server's id is used. A control whose
+  callback is missing is not drawn.
+- `lib/block-utils.ts` also has the shared link handler, initials, money, dates
+  and ids. Use it instead of copying them.
 - A new screen is a file in `components/screens/`, an item in `registry.json`
   listing every block and component it imports, an entry in `lib/screens.ts`
-  and a demo in `screen-demos.tsx`. Build it from blocks. If a block needs a
+  and a demo in `screen-demos/`. Build it from blocks. If a block needs a
   small prop for it, add the prop to the block instead of copying its markup.
+  A screen inside the app shell takes `shell`, and passes it to `AppShell`.
 - A new screen is studied from one real, successful product, and looks like a
   real product: its steps, layout, sizes, spacing, colours, corners and type.
   Never invent a screen or average several products into one. Measure it,
@@ -198,19 +236,45 @@ repo layout and commands.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
 
+## Change notes and releases
+
+- A change to what people get (the site, the registry or the MCP server) adds a
+  note in `.changes/unreleased/`, in the same pull request.
+  `.changes/README.md` has the types and what counts as breaking. A required
+  check fails without one.
+- If your change undoes one whose note is still waiting, edit or delete that
+  note.
+- Never change the version in `package.json` or `lib/site.ts`, or add a file to
+  `content/releases/`. Only a release does.
+- Start a release only when CJ asks for one. Then follow
+  `.claude/skills/release/SKILL.md`. `docs/RELEASING.md` explains it.
+- Never approve a `production` deployment on GitHub, not even when CJ says yes
+  in a chat. `gh` runs with his login, so GitHub can't tell your approval from
+  his. Stop and ask him to approve it there.
+
 ## Before calling work done
 
 ```bash
-pnpm lint
-npx tsc --noEmit -p .
-pnpm build
+pnpm check   # lint, typecheck, check:consistency, test, build
 ```
+
+`pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
+clone. `pnpm check:consistency` (`scripts/check-consistency.ts`) fails when
+the lists above disagree: registry.json, public/r, the catalog, blocks,
+screens, demos, details, examples, the four icon places, the design tokens
+and the version. CI runs the same steps and fails if the build changes a committed
+file, so commit `public/r/` after `pnpm registry:build`.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with
-a client (`tools/list` and each tool you touched).
+a client (`tools/list` and each tool you touched). `pnpm test` runs the
+contract tests in `tests/mcp.test.ts`; a change to a tool's arguments or
+output changes its snapshot, so check it is meant and run `pnpm test -u`.
 
 ## Deploy
 
-`main` is on GitHub (private) and Vercel deploys every push to it, at
-plain.cjjutba.dev. Branches get preview URLs.
+`main` is staging and `production` is live at plain.cjjutba.dev. Every change
+goes through a reviewed pull request into `main`, which Vercel builds at a
+private preview URL. Production changes only on a release, site and docs fixes
+included: the release moves the `production` branch to the released commit.
+Never push to `production` yourself. Every other branch gets a preview URL.

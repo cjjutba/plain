@@ -29,7 +29,8 @@ type IconMotion = Record<
   }
 >
 
-type IconHandle = { play: () => void }
+/** The svg element, with one method more: play() runs the motion. */
+type IconHandle = SVGSVGElement & { play: () => void }
 
 type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
   /** Outline for most places. Solid for the selected item. */
@@ -38,7 +39,7 @@ type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
   play?: IconPlay
   /** Any CSS length. A size class wins over it. */
   size?: number | string
-  ref?: React.Ref<IconHandle>
+  ref?: React.Ref<IconHandle> | React.Ref<SVGSVGElement>
 }
 
 /* The control the icon belongs to. The whole control sets it off. */
@@ -77,19 +78,22 @@ function Icon({
     })
   }, [motion])
 
-  React.useImperativeHandle(ref, () => ({ play: start }), [start])
+  /* The element itself, so a Tooltip or a Popover can sit straight on an icon and measure it. */
+  React.useImperativeHandle(ref as React.Ref<IconHandle>, () => Object.assign(svg.current!, { play: start }), [start])
 
   React.useEffect(() => {
     if (play === "none" || !svg.current) return
     if (play === "mount") return start()
 
-    const trigger = svg.current.closest(TRIGGER) ?? svg.current
+    const control = svg.current.closest(TRIGGER)
+    const trigger = control ?? svg.current
     const onFocus = () => trigger.matches(":focus-visible") && start()
     if (play === "click") {
       trigger.addEventListener("click", start)
     } else {
       trigger.addEventListener("pointerenter", start)
-      trigger.addEventListener("focus", onFocus)
+      /* A browser makes an svg that listens for the focus a Tab stop, so only a control does. */
+      control?.addEventListener("focus", onFocus)
     }
     return () => {
       trigger.removeEventListener("click", start)

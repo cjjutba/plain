@@ -35,14 +35,14 @@ export function FrameCard({
       <BlockFrame still name={name} src={mode && `/view/${name}?mode=${mode}`} title={`${title} preview`} width={width} height={Math.round(width * 0.62)} className="aspect-[1/0.62]" />
       <Link
         href={href}
-        className="flex items-center gap-3 border-t border-line px-4 py-3.5 outline-none transition-colors after:absolute after:inset-0 after:rounded-card group-hover/card:bg-hover focus-visible:bg-hover focus-visible:after:ring-2 focus-visible:after:ring-brand focus-visible:after:ring-inset"
+        className="flex items-center gap-3 border-t border-line px-4 py-3.5 outline-none transition-colors after:absolute after:inset-0 after:rounded-card group-hover/card:bg-hover focus-visible:after:focus-outline-inset"
       >
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2 text-[14.5px] font-medium">
             {title}
-            {label && <span className="text-[12.5px] font-normal text-ink-3">{label}</span>}
+            {label && <span className="text-[12.5px] font-normal text-ink-2">{label}</span>}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-ink-3">{description}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-ink-2">{description}</span>
         </span>
         <ArrowUpRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover/card:text-ink" />
       </Link>

@@ -27,7 +27,7 @@ export function Seats() {
         </NumberFieldGroup>
       </NumberField>
       <p className="text-[13px] text-ink-2">{members} people are in this workspace, so you cannot go lower.</p>
-      <p className="font-mono text-[12.5px] text-ink-3">
+      <p className="font-mono text-[12.5px] text-ink-2">
         {total.toLocaleString("en-US", { style: "currency", currency: "USD" })} a month
       </p>
     </div>

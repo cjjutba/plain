@@ -12,10 +12,11 @@ import { cn } from "@/lib/utils"
    origin from Radix) and closes faster than it opens. transition-none keeps
    the duration on the animation only, or the origin itself would animate. */
 const menuPanelClasses =
-  "z-50 overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-pop transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!"
+  "z-50 overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-(--elev-pop) transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!"
 
+/* focus:outline-hidden: in forced colours, where the grey is gone, the row pointed at gets an outline. */
 const menuItemClasses =
-  "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink outline-hidden select-none focus:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4"
+  "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink outline-none select-none focus:bg-hover focus:outline-hidden data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4"
 
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
@@ -63,16 +64,17 @@ function DropdownMenuItem({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   inset?: boolean
-  variant?: "default" | "destructive"
+  /** "danger" is another name for destructive. */
+  variant?: "default" | "destructive" | "danger"
 }) {
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       data-inset={inset || undefined}
-      data-variant={variant}
+      data-variant={variant === "danger" ? "destructive" : variant}
       className={cn(
         menuItemClasses,
-        "group/menu-item data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger",
+        "group/menu-item data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/16 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}
@@ -91,11 +93,11 @@ function DropdownMenuCheckboxItem({
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset || undefined}
-      className={cn(menuItemClasses, "pr-8", className)}
+      className={cn(menuItemClasses, "pe-8", className)}
       checked={checked}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+      <span className="pointer-events-none absolute end-2 flex items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <CheckIcon play="mount" className="text-ink!" />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -119,10 +121,10 @@ function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset || undefined}
-      className={cn(menuItemClasses, "pr-8", className)}
+      className={cn(menuItemClasses, "pe-8", className)}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+      <span className="pointer-events-none absolute end-2 flex items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <CheckIcon play="mount" className="text-ink!" />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -141,7 +143,7 @@ function DropdownMenuLabel({
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
       data-inset={inset || undefined}
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-3 data-[inset]:pl-8", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2 data-[inset]:ps-8", className)}
       {...props}
     />
   )
@@ -164,7 +166,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn("ml-auto pl-4 font-mono text-[11.5px] text-ink-3", className)}
+      className={cn("ms-auto ps-4 font-mono text-[11.5px] text-ink-2", className)}
       {...props}
     />
   )
@@ -188,7 +190,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto size-3.5!" />
+      <ChevronRightIcon className="ms-auto size-3.5! rtl:-scale-x-100" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }
@@ -205,7 +207,7 @@ function DropdownMenuSubContent({
         sideOffset={sideOffset}
         className={cn(
           menuPanelClasses,
-          "min-w-40 origin-(--radix-dropdown-menu-content-transform-origin)",
+          "max-h-(--radix-dropdown-menu-content-available-height) min-w-40 origin-(--radix-dropdown-menu-content-transform-origin)",
           className
         )}
         {...props}

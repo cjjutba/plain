@@ -25,11 +25,11 @@ export default function Page() {
               <div className="grid gap-3 sm:grid-cols-2">
                 {(["light", "dark"] as const).map((mode) => (
                   <div key={mode} className={`${mode} rounded-xl border border-line bg-canvas p-4 text-ink`}>
-                    <p className="font-mono text-[12px] text-ink-3">canvas</p>
+                    <p className="font-mono text-[12px] text-ink-2">canvas</p>
                     <div className="mt-3 rounded-lg border border-line bg-page p-4">
-                      <p className="font-mono text-[12px] text-ink-3">page</p>
+                      <p className="font-mono text-[12px] text-ink-2">page</p>
                       <div className="mt-3 rounded-lg border border-line bg-surface p-4 shadow-card">
-                        <p className="font-mono text-[12px] text-ink-3">surface</p>
+                        <p className="font-mono text-[12px] text-ink-2">surface</p>
                       </div>
                     </div>
                   </div>

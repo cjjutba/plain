@@ -135,6 +135,7 @@ function GridAuthScreen({
       })
     return (
       <Others
+        key={at}
         providers={fit(providers)}
         more={fit(moreProviders)}
         onProvider={async (id) => {
@@ -563,6 +564,8 @@ function Title({ children, text, focus = false }: { children: string; text?: Rea
         ref={heading}
         tabIndex={-1}
         aria-label={children}
+        /* Each letter is a box of its own, so the text says which way they run. */
+        dir="auto"
         className="-mx-3 text-[28px] leading-9 font-medium tracking-[-0.01em] outline-none sm:text-[32px]"
       >
         {/* Whole words, so a long title only breaks between them. */}
@@ -618,7 +621,7 @@ function SquareField({
             "outline-(--focus) focus:outline-2 aria-invalid:border-danger aria-invalid:outline-danger",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_40px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
-            end && "pr-12",
+            end && "pe-12",
             className
           )}
           {...props}
@@ -644,7 +647,7 @@ function PasswordField(props: Omit<React.ComponentProps<typeof SquareField>, "en
       end={
         <button
           type="button"
-          className="absolute inset-y-px right-px grid w-10 cursor-pointer place-items-center text-ink outline-(--focus) hover:bg-hover focus-visible:outline-2"
+          className="absolute inset-y-px end-px grid w-10 cursor-pointer place-items-center text-ink outline-(--focus) hover:bg-hover focus-visible:outline-2"
           aria-label={shown ? "Hide password" : "Show password"}
           onClick={() => setShown(!shown)}
         >
@@ -687,7 +690,7 @@ function Others({ providers, more, onProvider }: { providers: Provider[]; more: 
         columns={providers.length < 3 ? 2 : 3}
         providers={all ? [...providers, ...more] : providers}
         onProvider={onProvider}
-        buttonClassName={cn(square, "px-2 text-[14px] has-[>svg:first-child]:pl-2 outline-(--focus) focus-visible:ring-0 focus-visible:outline-2")}
+        buttonClassName={cn(square, "px-2 text-[14px] has-[>svg:first-child]:ps-2 outline-(--focus) focus-visible:ring-0 focus-visible:outline-2")}
       />
       {more.length > 0 && !all && (
         <button
@@ -765,23 +768,23 @@ const EDGES = [squares(60, edge, 5), squares(60, edge, 23)]
 
 const PLACES = {
   left: [
-    { art: CORNERS[0], className: "top-0 left-0" },
-    { art: CORNERS[1], className: "right-0 bottom-0 -scale-100" },
+    { art: CORNERS[0], className: "top-0 start-0" },
+    { art: CORNERS[1], className: "end-0 bottom-0 -scale-100" },
   ],
   right: [
-    { art: CORNERS[0], className: "top-0 right-0 -scale-x-100" },
-    { art: CORNERS[1], className: "bottom-0 left-0 -scale-y-100" },
+    { art: CORNERS[0], className: "top-0 end-0 -scale-x-100" },
+    { art: CORNERS[1], className: "bottom-0 start-0 -scale-y-100" },
   ],
   sides: [
-    { art: EDGES[0], className: "top-0 left-0" },
-    { art: EDGES[1], className: "top-0 right-0 -scale-x-100" },
+    { art: EDGES[0], className: "top-0 start-0" },
+    { art: EDGES[1], className: "top-0 end-0 -scale-x-100" },
   ],
 }
 
 /** The squares around the form, on a window wide enough for both. */
 function Grid({ at }: { at: keyof typeof PLACES }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden lg:block">
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden lg:block" dir="ltr">
       {PLACES[at].map(({ art, className }) => (
         <svg key={className} width={art.width} height={art.height} fill="none" className={cn("absolute stroke-line-soft", className)}>
           {art.waves.map((d, n) => (

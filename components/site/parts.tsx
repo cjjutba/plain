@@ -85,7 +85,7 @@ export function Parts() {
         <li key={r.href} className="grid items-center gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
           <div>
             <h3 className="text-[clamp(22px,2.4vw,28px)] leading-tight font-semibold tracking-[-0.025em]">
-              <Link href={r.href} className="rounded-md decoration-1 underline-offset-[6px] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand">
+              <Link href={r.href} className="rounded-md decoration-1 underline-offset-[6px] hover:underline focus-ring">
                 {r.title}
               </Link>
             </h3>

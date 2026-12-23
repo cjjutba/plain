@@ -51,7 +51,7 @@ const main = cn(
 const other = cn(
   box,
   ring,
-  "h-10 w-full gap-4 border-line bg-fill px-6 text-[14px] font-normal text-ink shadow-none hover:border-ink-3 hover:bg-[color-mix(in_srgb,var(--fill),var(--ink)_6%)] focus-visible:ring-0 disabled:opacity-30 has-[>svg:first-child]:pl-6"
+  "h-10 w-full gap-4 border-line bg-fill px-6 text-[14px] font-normal text-ink shadow-none hover:border-ink-3 hover:bg-[color-mix(in_srgb,var(--fill),var(--ink)_6%)] focus-visible:ring-0 disabled:opacity-30 has-[>svg:first-child]:ps-6"
 )
 
 /** The shortest password that is accepted. Your server has to check it too. */
@@ -150,6 +150,7 @@ function LatticeAuthScreen({
     if (!shown.length) return null
     return (
       <ProviderButtons
+        key={step}
         providers={shown}
         verb={verb}
         disabled={busy}
@@ -854,7 +855,7 @@ function Field({
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_40px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
             attached && "rounded-b-none",
-            inside && "pr-11",
+            inside && "pe-11",
             className
           )}
           {...props}
@@ -881,7 +882,7 @@ function PasswordField(props: Omit<React.ComponentProps<typeof Field>, "inside" 
         <button
           type="button"
           className={cn(
-            "absolute inset-y-px right-px grid w-10 cursor-pointer place-items-center rounded-[3px] text-ink-2 hover:text-ink focus-visible:-outline-offset-2",
+            "absolute inset-y-px end-px grid w-10 cursor-pointer place-items-center rounded-[3px] text-ink-2 hover:text-ink focus-visible:-outline-offset-2",
             "outline-(--focus) focus-visible:outline-2"
           )}
           aria-label={shown ? "Hide password" : "Show password"}
@@ -1282,7 +1283,7 @@ function Lattice({ caption }: { caption: string | null }) {
     <div className="absolute inset-x-0 top-1/2 h-[min(100%,100dvh)] -translate-y-1/2">
       <canvas ref={canvas} className="block size-full" />
       {caption && (
-        <p className="absolute bottom-6 left-[calc(50%+min(18dvh,162px))] max-w-[calc(50%-min(18dvh,162px)-8px)] text-[14px] leading-5 font-bold tracking-[-0.025em] whitespace-pre-line text-(--mark)">
+        <p className="absolute bottom-6 start-[calc(50%+min(18dvh,162px))] max-w-[calc(50%-min(18dvh,162px)-8px)] text-[14px] leading-5 font-bold tracking-[-0.025em] whitespace-pre-line text-(--mark)">
           {caption}
         </p>
       )}

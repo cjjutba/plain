@@ -46,7 +46,7 @@ export function TokenRow({
       <span className="min-w-0">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span className="text-[14px] font-medium text-ink">{name}</span>
-          {token && <span className="font-mono text-[12px] break-all text-ink-3">{token}</span>}
+          {token && <span className="font-mono text-[12px] break-all text-ink-2">{token}</span>}
         </span>
         {note && <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{note}</span>}
       </span>
@@ -62,7 +62,7 @@ export function Hex({ value, label }: { value: string; label?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span aria-hidden className="size-3 shrink-0 rounded-[4px] ring-1 ring-line ring-inset" style={{ background: value }} />
-      {label && <span className="text-ink-3">{label}</span>}
+      {label && <span className="text-ink-2">{label}</span>}
       {value}
     </span>
   );
@@ -70,5 +70,5 @@ export function Hex({ value, label }: { value: string; label?: string }) {
 
 /** A small label above a token list, when a section holds more than one. */
 export function GroupLabel({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-[13px] font-medium text-ink-3">{children}</h3>;
+  return <h3 className="text-[13px] font-medium text-ink-2">{children}</h3>;
 }

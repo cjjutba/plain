@@ -12,159 +12,257 @@ type TreeNode = {
   children?: TreeNode[]
 }
 
-type Row = { node: TreeNode; level: number; parent?: string }
+type Row = {
+  node: TreeNode
+  level: number
+  parent?: string
+  /** Its place among the rows beside it, counted from 1, and how many there are. */
+  place: number
+  of: number
+  /** Somewhere under the branch that was opened last. */
+  fresh: boolean
+}
 
 /* The rows on screen, top to bottom: a branch's children only while it is open. */
-function flatten(nodes: TreeNode[], open: Set<string>, level = 1, parent?: string): Row[] {
-  return nodes.flatMap((node) => [
-    { node, level, parent },
-    ...(node.children && open.has(node.id) ? flatten(node.children, open, level + 1, node.id) : []),
+function flatten(nodes: TreeNode[], open: Set<string>, opened?: string, level = 1, parent?: string, fresh = false): Row[] {
+  return nodes.flatMap((node, at) => [
+    { node, level, parent, place: at + 1, of: nodes.length, fresh },
+    ...(node.children && open.has(node.id)
+      ? flatten(node.children, open, opened, level + 1, node.id, fresh || node.id === opened)
+      : []),
   ])
 }
 
-/* True when `row` sits somewhere under the branch `id`. */
-function within(row: Row, id: string, rows: Row[]): boolean {
-  let parent = row.parent
-  while (parent) {
-    if (parent === id) return true
-    parent = rows.find((r) => r.node.id === parent)?.parent
+/* The branches around a node, outermost first. Nothing when it is not in the tree. */
+function above(nodes: TreeNode[], id: string): string[] | undefined {
+  for (const node of nodes) {
+    if (node.id === id) return []
+    const rest = node.children && above(node.children, id)
+    if (rest) return [node.id, ...rest]
   }
-  return false
 }
 
 /*
  * A nested list with branches that open and close: files, a page outline,
  * categories. One tab stop. Up and Down move, Right opens a branch or
- * steps into it, Left closes it or steps out, Enter selects.
+ * steps into it, Left closes it or steps out, Enter selects, and a letter
+ * goes to the next row that starts with it. The branches around the selected
+ * item open on their own, unless you control `expanded`.
  */
 function TreeView({
   className,
   items,
+  expanded,
   defaultExpanded = [],
+  onExpandedChange,
   selected,
   defaultSelected,
   onSelectedChange,
+  ref,
+  onClick,
+  onFocus,
+  onKeyDown,
   ...props
 }: Omit<React.ComponentProps<"ul">, "children"> & {
   items: TreeNode[]
+  /** Ids of the open branches, when you control them. */
+  expanded?: string[]
   /** Ids of the branches that start open. */
   defaultExpanded?: string[]
+  onExpandedChange?: (ids: string[]) => void
   selected?: string
   defaultSelected?: string
   onSelectedChange?: (id: string) => void
 }) {
-  const [open, setOpen] = React.useState(() => new Set(defaultExpanded))
+  const [innerOpen, setInnerOpen] = React.useState(defaultExpanded)
   /* The branch opened last. Its rows drop in; nothing moves on first paint. */
   const [opened, setOpened] = React.useState<string>()
   const [inner, setInner] = React.useState(defaultSelected)
-  const rows = flatten(items, open)
   const current = selected ?? inner
-  const [focused, setFocused] = React.useState<string | undefined>(current ?? rows[0]?.node.id)
+  const [focused, setFocused] = React.useState(current)
   const root = React.useRef<HTMLUListElement>(null)
-  /* The row that takes Tab: the focused one, or the first if it scrolled away. */
-  const stop = rows.some((r) => r.node.id === focused) ? focused : rows[0]?.node.id
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => root.current!, [])
+
+  /* Tab goes to the selected row, also after it was changed from outside. */
+  const [seen, setSeen] = React.useState(current)
+  if (seen !== current) {
+    setSeen(current)
+    setFocused(current)
+  }
+
+  /* A selected row inside a closed branch would not show. Its branches open once, when it is
+     selected, moved or loaded, and can be closed again after that. */
+  const path = React.useMemo(() => (current === undefined ? [] : (above(items, current) ?? [])), [items, current])
+  const place = [...path, current].join("\n")
+  const [shown, setShown] = React.useState("")
+  let list = expanded ?? innerOpen
+  if (place !== shown) {
+    setShown(place)
+    if (expanded === undefined && path.some((id) => !innerOpen.includes(id))) {
+      list = [...new Set([...innerOpen, ...path])]
+      setInnerOpen(list)
+    }
+  }
+
+  const open = new Set(list)
+  const rows = flatten(items, open, opened)
+  /* The row that takes Tab: the focused one, or the selected or first if that one is not shown. */
+  const stop = [focused, current].find((id) => rows.some((row) => row.node.id === id)) ?? rows[0]?.node.id
 
   function focus(id: string) {
     setFocused(id)
     root.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus()
   }
 
-  function toggle(id: string, to?: boolean) {
-    if (to ?? !open.has(id)) setOpened(id)
-    setOpen((prev) => {
-      const next = new Set(prev)
-      if (to ?? !next.has(id)) next.add(id)
-      else next.delete(id)
-      return next
-    })
+  function toggle(id: string) {
+    const opening = !open.has(id)
+    if (opening) setOpened(id)
+    const next = opening ? [...list, id] : list.filter((other) => other !== id)
+    if (expanded === undefined) setInnerOpen(next)
+    onExpandedChange?.(next)
   }
 
-  function select(id: string) {
-    if (selected === undefined) setInner(id)
-    onSelectedChange?.(id)
+  /* What Enter and a click do. */
+  function press({ node }: Row) {
+    if (node.children?.length) return toggle(node.id)
+    if (selected === undefined) setInner(node.id)
+    onSelectedChange?.(node.id)
   }
 
-  function onKeyDown(e: React.KeyboardEvent, row: Row, at: number) {
+  function rowOf(event: React.SyntheticEvent) {
+    const id = (event.target as Element).closest<HTMLElement>('[role="treeitem"]')?.dataset.id
+    return rows.findIndex((row) => row.node.id === id)
+  }
+
+  function handleKey(event: React.KeyboardEvent<HTMLUListElement>) {
+    onKeyDown?.(event)
+    /* With a modifier it is a shortcut of the browser: Alt and Left goes back a page. */
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+    const at = rowOf(event)
+    const row = rows[at]
+    if (!row) return
     const { node } = row
     const branch = Boolean(node.children?.length)
     const isOpen = open.has(node.id)
     const go = (to?: Row) => to && focus(to.node.id)
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
 
-    if (e.key === "ArrowDown") go(rows[at + 1])
-    else if (e.key === "ArrowUp") go(rows[at - 1])
-    else if (e.key === "Home") go(rows[0])
-    else if (e.key === "End") go(rows[rows.length - 1])
-    else if (e.key === "ArrowRight") {
-      if (branch && !isOpen) toggle(node.id, true)
+    if (event.key === "ArrowDown") go(rows[at + 1])
+    else if (event.key === "ArrowUp") go(rows[at - 1])
+    else if (event.key === "Home") go(rows[0])
+    else if (event.key === "End") go(rows[rows.length - 1])
+    else if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) {
+      if (branch && !isOpen) toggle(node.id)
       else if (branch) go(rows[at + 1])
-    } else if (e.key === "ArrowLeft") {
-      if (branch && isOpen) toggle(node.id, false)
+    } else if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
+      if (branch && isOpen) toggle(node.id)
       else if (row.parent) focus(row.parent)
-    } else if (e.key === "Enter" || e.key === " ") {
-      if (branch) toggle(node.id)
-      else select(node.id)
+    } else if (event.key === "Enter" || event.key === " ") press(row)
+    else if (event.key.length === 1) {
+      const letter = event.key.toLowerCase()
+      go([...rows.slice(at + 1), ...rows.slice(0, at)].find((other) => other.node.label.toLowerCase().startsWith(letter)))
     } else return
-    e.preventDefault()
+    event.preventDefault()
   }
 
   let dropped = 0
 
   return (
     <ul
+      {...props}
       ref={root}
       role="tree"
       data-slot="tree-view"
+      onKeyDown={handleKey}
+      onFocus={(event) => {
+        onFocus?.(event)
+        const row = rows[rowOf(event)]
+        if (row) setFocused(row.node.id)
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        const row = rows[rowOf(event)]
+        if (event.defaultPrevented || !row) return
+        setFocused(row.node.id)
+        press(row)
+      }}
       className={cn("flex w-full min-w-0 flex-col gap-px text-[length:var(--fs-ui)]", className)}
-      {...props}
     >
-      {rows.map((row, at) => {
-        const { node, level } = row
-        const fresh = opened !== undefined && within(row, opened, rows)
-        if (fresh) dropped++
-        const branch = Boolean(node.children?.length)
-        const on = current === node.id
-        return (
-          <li
-            key={node.id}
-            role="treeitem"
-            data-id={node.id}
-            data-slot="tree-view-item"
-            aria-level={level}
-            aria-expanded={branch ? open.has(node.id) : undefined}
-            aria-selected={on}
-            tabIndex={stop === node.id ? 0 : -1}
-            onFocus={() => setFocused(node.id)}
-            onKeyDown={(e) => onKeyDown(e, row, at)}
-            onClick={() => {
-              setFocused(node.id)
-              if (branch) toggle(node.id)
-              else select(node.id)
-            }}
-            style={{
-              paddingLeft: (level - 1) * 16 + 6,
-              animationDelay: fresh ? `${Math.min(dropped - 1, 8) * 18}ms` : undefined,
-            }}
-            className={cn(
-              fresh &&
-                "animate-in fade-in-0 slide-in-from-top-1 fill-mode-[both] duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!",
-              "group/item flex h-nav cursor-default items-center gap-1.5 rounded-lg pr-2 text-ink/75 outline-none select-none hover:bg-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25 aria-selected:bg-fill aria-selected:font-medium aria-selected:text-ink [&_svg]:shrink-0"
-            )}
-          >
-            <ChevronRightIcon
-              aria-hidden
-              play="none"
-              className={cn(
-                "size-3.5 text-ink-3 transition-transform duration-(--motion-base) ease-plain group-aria-expanded/item:rotate-90 motion-reduce:transition-none",
-                !branch && "invisible"
-              )}
-            />
-            {node.icon && <span aria-hidden className="grid place-items-center text-ink-2 [&_svg]:size-4">{node.icon}</span>}
-            <span className="truncate">{node.label}</span>
-          </li>
-        )
-      })}
+      {rows.map(({ node, level, place, of, fresh }) => (
+        <TreeRow
+          key={node.id}
+          node={node}
+          level={level}
+          place={place}
+          of={of}
+          open={open.has(node.id)}
+          selected={current === node.id}
+          stop={stop === node.id}
+          delay={fresh ? Math.min(dropped++, 8) * 18 : undefined}
+        />
+      ))}
     </ul>
   )
 }
+
+/* Kept as it is while its own props stay the same, so an arrow key draws two rows and not a thousand. */
+const TreeRow = React.memo(function TreeRow({
+  node,
+  level,
+  place,
+  of,
+  open,
+  selected,
+  stop,
+  delay,
+}: {
+  node: TreeNode
+  level: number
+  place: number
+  of: number
+  open: boolean
+  selected: boolean
+  stop: boolean
+  /** Set on a row that drops in with the branch just opened. */
+  delay?: number
+}) {
+  const branch = Boolean(node.children?.length)
+  const fresh = delay !== undefined
+
+  return (
+    <li
+      role="treeitem"
+      data-id={node.id}
+      data-slot="tree-view-item"
+      aria-level={level}
+      aria-posinset={place}
+      aria-setsize={of}
+      aria-expanded={branch ? open : undefined}
+      aria-selected={selected}
+      tabIndex={stop ? 0 : -1}
+      style={{
+        paddingInlineStart: (level - 1) * 16 + 6,
+        animationDelay: fresh ? `${delay}ms` : undefined,
+      }}
+      className={cn(
+        fresh &&
+          "animate-in fade-in-0 slide-in-from-top-1 fill-mode-[both] duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!",
+        "group/item flex h-(--nav) cursor-default items-center gap-1.5 rounded-lg pe-2 text-ink/75 select-none hover:bg-hover hover:text-ink focus-ring aria-selected:bg-fill aria-selected:font-medium aria-selected:text-ink [&_svg]:shrink-0"
+      )}
+    >
+      <ChevronRightIcon
+        aria-hidden
+        play="none"
+        className={cn(
+          "size-3.5 text-ink-3 transition-transform duration-(--motion-base) ease-plain group-aria-expanded/item:rotate-90 motion-reduce:transition-none rtl:rotate-180 rtl:group-aria-expanded/item:rotate-90",
+          !branch && "invisible"
+        )}
+      />
+      {node.icon && <span aria-hidden className="grid place-items-center text-ink-2 [&_svg]:size-4">{node.icon}</span>}
+      <span className="truncate">{node.label}</span>
+    </li>
+  )
+})
 
 export { TreeView, type TreeNode }

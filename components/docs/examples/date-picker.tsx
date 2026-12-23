@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { DatePicker } from "@/components/ui/date-picker"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 
+const isPast = (day: Date) => day < new Date(new Date().setHours(0, 0, 0, 0))
+
 export function RequiredDate() {
   const [date, setDate] = useState<Date | undefined>()
   const [error, setError] = useState("")
@@ -28,7 +30,7 @@ export function RequiredDate() {
             setDate(next)
             setError("")
           }}
-          calendar={{ disabled: { before: new Date() } }}
+          calendar={{ disabled: isPast }}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "task-due-error" : undefined}
         />
@@ -82,7 +84,7 @@ export function SprintDates() {
           }}
         />
       </Field>
-      <Field>
+      <Field disabled={!start}>
         <FieldLabel htmlFor="sprint-end">Sprint ends</FieldLabel>
         <DatePicker
           id="sprint-end"

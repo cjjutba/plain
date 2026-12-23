@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CopyButton } from "@/components/ui/copy-button";
 import { cn } from "@/lib/utils";
 
@@ -16,5 +18,18 @@ export function Command({ value, className }: { value: string; className?: strin
       <code className="min-w-0 truncate text-ink">{value}</code>
       <CopyButton value={value} label="Copy command" />
     </div>
+  );
+}
+
+/** Goes under a bare add command, which fails in a project that has no @plain registry yet. */
+export function RegistryFirst({ className }: { className?: string }) {
+  return (
+    <p className={cn("text-[13px] text-ink-2", className)}>
+      New to Plain?{" "}
+      <Link href="/docs/installation" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring">
+        Add the registry first
+      </Link>
+      .
+    </p>
   );
 }

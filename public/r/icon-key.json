@@ -10,7 +10,8 @@
     {
       "path": "components/icons/key.tsx",
       "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It turns in the lock. */\nconst motion: IconMotion = {\n  key: {\n    origin: \"5.4px 10.6px\",\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(-16deg)\" },\n      { transform: \"rotate(6deg)\" },\n      { transform: \"rotate(0deg)\" },\n    ],\n  },\n}\n\nfunction KeyIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"key\" d=\"M1.5 10.6c0-2.15 1.75-3.9 3.9-3.9c0.76 0 1.47 0.22 2.07 0.59l5.41-5.41c0.34-0.34 0.9-0.34 1.24 0c0.34 0.34 0.34 0.9 0 1.24l-1.88 1.88l1.28 1.28c0.34 0.34 0.34 0.9 0 1.24c-0.34 0.34-0.9 0.34-1.24 0l-1.28-1.28l-2.29 2.29c0.38 0.6 0.59 1.31 0.59 2.07c0 2.15-1.75 3.9-3.9 3.9c-2.15 0-3.9-1.75-3.9-3.9ZM5.1 9.65a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0 -2.5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"key\" d=\"M5.4 7.45a3.15 3.15 0 1 0 0 6.3 3.15 3.15 0 0 0 0 -6.3ZM7.65 8.35 13.5 2.5M11 5l1.9 1.9\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { KeyIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/key.tsx"
     }
   ],
   "type": "registry:component"

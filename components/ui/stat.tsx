@@ -102,7 +102,7 @@ function StatDelta({
       data-slot="stat-delta"
       data-tone={tone}
       className={cn(
-        "inline-flex items-center gap-0.5 text-[13px] font-medium tabular-nums data-[tone=danger]:text-danger data-[tone=flat]:text-ink-2 data-[tone=ok]:text-ok",
+        "inline-flex items-center gap-0.5 text-[13px] font-medium tabular-nums data-[tone=danger]:text-danger-ink data-[tone=flat]:text-ink-2 data-[tone=ok]:text-ok-ink",
         className
       )}
       {...props}
@@ -118,7 +118,7 @@ function StatHint({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="stat-hint"
-      className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-3", className)}
+      className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-2", className)}
       {...props}
     />
   )

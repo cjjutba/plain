@@ -52,7 +52,7 @@ export function RecentInvoices() {
         <ul className="divide-y divide-line border-t border-line text-[length:var(--fs-ui)]">
           {rows.map((row) => (
             <li key={row.id} className="flex h-row items-center gap-3 px-5">
-              <span className="font-mono text-[12px] text-ink-3">{row.id}</span>
+              <span className="font-mono text-[12px] text-ink-2">{row.id}</span>
               <span className="mr-auto truncate">{row.customer}</span>
               <span className="tabular-nums">{row.amount}</span>
             </li>
@@ -65,7 +65,7 @@ export function RecentInvoices() {
 
 export function LinkCard() {
   return (
-    <Card className="relative w-full max-w-xs transition-colors duration-(--motion-fast) hover:border-ink-3 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-brand/25">
+    <Card className="relative w-full max-w-xs transition-colors duration-(--motion-fast) hover:border-ink-3 has-[a:focus-visible]:focus-outline">
       <CardHeader>
         <CardTitle>
           <Link href="/docs" className="outline-none after:absolute after:inset-0 after:rounded-card">

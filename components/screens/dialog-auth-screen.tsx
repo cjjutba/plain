@@ -1182,7 +1182,7 @@ function SheetField({
             "block h-12 w-full min-w-0 appearance-none rounded-[8px] border border-(--edge) bg-field px-4 text-[16px] text-ink transition-[border-color,box-shadow] duration-150 outline-none hover:border-ink-2",
             "focus-visible:border-(--link) focus-visible:ring-1 focus-visible:ring-(--link) aria-invalid:border-danger aria-invalid:ring-danger",
             "autofill:shadow-[inset_0_0_0_48px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
-            end && "pr-14"
+            end && "pe-14"
           )}
           {...props}
         />
@@ -1207,7 +1207,7 @@ function PasswordField(props: Omit<React.ComponentProps<typeof SheetField>, "end
       end={
         <button
           type="button"
-          className={cn("absolute inset-y-1 right-2 grid w-10 cursor-pointer place-items-center rounded-[6px] text-ink-2 hover:bg-(--quiet) hover:text-ink", ring)}
+          className={cn("absolute inset-y-1 end-2 grid w-10 cursor-pointer place-items-center rounded-[6px] text-ink-2 hover:bg-(--quiet) hover:text-ink", ring)}
           aria-label={shown ? "Hide password" : "Show password"}
           onClick={() => setShown(!shown)}
         >
@@ -1338,7 +1338,7 @@ function AppDrawing() {
             <Line width={110} className="bg-brand/60" />
             <Line width={90} className="bg-brand/30" />
           </span>
-          <Line width={52} className="ml-auto bg-brand/30" />
+          <Line width={52} className="ms-auto bg-brand/30" />
         </div>
         <Line width={48} className="mt-8" />
         {PEOPLE.map((colour, n) => (
@@ -1348,7 +1348,7 @@ function AppDrawing() {
               <Line width={70 + ((n * 37) % 50)} />
               <Line width={100 + ((n * 53) % 60)} className="bg-ink/15" />
             </span>
-            <Line width={46} className="ml-auto bg-ink/15" />
+            <Line width={46} className="ms-auto bg-ink/15" />
           </div>
         ))}
       </div>
@@ -1358,9 +1358,9 @@ function AppDrawing() {
           <Line width={70} />
           <Line width={74} />
           <span className="h-8 w-20 rounded-[10px] bg-brand" />
-          <Line width={90} className="ml-auto" />
+          <Line width={90} className="ms-auto" />
         </div>
-        <span className="absolute top-[72px] right-6 h-7 w-20 rounded-[8px] bg-(--sand)" />
+        <span className="absolute top-[72px] end-6 h-7 w-20 rounded-[8px] bg-(--sand)" />
         <div className="mx-auto max-w-[600px] px-4 pt-14">
           {NOTE.map((lines, n) => (
             <div key={n} className="mb-11 grid gap-3">
@@ -1373,7 +1373,7 @@ function AppDrawing() {
         </div>
         <span className="absolute inset-x-0 bottom-8 mx-auto flex h-24 w-[min(600px,90%)] items-end rounded-[16px] border border-line-soft bg-surface p-4 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
           <Line width={200} />
-          <span className="ml-auto size-7 rounded-full bg-brand" />
+          <span className="ms-auto size-7 rounded-full bg-brand" />
         </span>
       </div>
     </div>

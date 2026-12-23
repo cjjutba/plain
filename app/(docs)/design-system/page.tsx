@@ -34,7 +34,7 @@ const PREVIEWS: Record<string, React.ReactNode> = {
   "/design-system/typography": (
     <span className="flex items-baseline gap-2.5">
       <span className="text-[34px] leading-none font-semibold tracking-[-0.03em] text-ink">Aa</span>
-      <span className="font-mono text-[22px] leading-none text-ink-3">01</span>
+      <span className="font-mono text-[22px] leading-none text-ink-2">01</span>
     </span>
   ),
   "/design-system/spacing": (
@@ -70,7 +70,7 @@ const PREVIEWS: Record<string, React.ReactNode> = {
       <PlusIcon />
     </span>
   ),
-  "/design-system/focus": <span className="h-8 w-20 rounded-pill border border-line bg-surface ring-3 ring-brand/25" />,
+  "/design-system/focus": <span className="h-8 w-20 rounded-pill border border-line bg-surface focus-outline" />,
   "/design-system/layers": (
     <span className="relative block h-12 w-20">
       <span className="absolute inset-x-0 top-0 h-7 rounded-md border border-line bg-canvas" />
@@ -101,14 +101,14 @@ export default function Page() {
               <li key={p.href}>
                 <Link
                   href={p.href}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-colors outline-none hover:border-line-strong focus-visible:ring-2 focus-visible:ring-brand"
+                  className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-colors hover:border-line-strong focus-ring"
                 >
                   <span aria-hidden className="grid h-[104px] place-items-center bg-canvas">
                     {PREVIEWS[p.href]}
                   </span>
                   <span className="flex h-11 items-center justify-between gap-2 border-t border-line px-3.5 transition-colors group-hover:bg-hover">
                     <span className="truncate text-[14px] font-medium text-ink">{p.title}</span>
-                    <span className="font-mono text-[12px] text-ink-3 tabular-nums">
+                    <span className="font-mono text-[12px] text-ink-2 tabular-nums">
                       {TOKEN_COUNTS[p.href]}
                       <span className="sr-only"> values</span>
                     </span>
@@ -120,7 +120,7 @@ export default function Page() {
 
           <Link
             href="/docs/theming"
-            className="group flex items-center gap-3.5 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors outline-none hover:border-line-strong hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+            className="group flex items-center gap-3.5 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
           >
             <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-fill text-ink-2">
               <SlidersIcon className="size-4" />
@@ -128,7 +128,7 @@ export default function Page() {
             <span className="min-w-0 flex-1">
               <span className="block text-[14.5px] font-medium text-ink">Make it yours</span>
               <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-2">
-                Set your own accent, radius and fonts in one file, and every component follows.
+                Set your own accent, radius and fonts in your CSS, and every component follows.
               </span>
             </span>
             <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
@@ -163,7 +163,8 @@ export default function Page() {
             <>
               <p>
                 Every value on these pages is a CSS variable in one file, <Code>styles/plain.css</Code>. Components read them through Tailwind
-                names and never hold a raw colour or size, so a change in that file reaches all of them.
+                names and hold no raw colour, so one changed variable reaches all of them. Small text, such as a hint or a count, has a fixed size
+                and does not follow the density.
               </p>
               <List
                 items={[
@@ -174,7 +175,7 @@ export default function Page() {
                     Sizes change with <Code>data-density</Code>.
                   </>,
                   <>
-                    To change them, start with <A href="/docs/theming">Theming</A>.
+                    To change them, write your values in your own CSS. <A href="/docs/theming#change">Theming</A> shows where.
                   </>,
                 ]}
               />
@@ -201,7 +202,7 @@ export default function Page() {
                         <li key={item.name}>
                           <Link
                             href={`/components/${item.name}`}
-                            className="group flex h-9 items-center justify-between gap-2 rounded-lg px-3 text-[14px] text-ink transition-colors outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+                            className="group flex h-9 items-center justify-between gap-2 rounded-lg px-3 text-[14px] text-ink transition-colors hover:bg-hover focus-ring"
                           >
                             <span className="truncate">{item.title}</span>
                             <ChevronRightIcon aria-hidden className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />

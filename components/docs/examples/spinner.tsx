@@ -19,12 +19,12 @@ export function BuildSteps() {
       {steps.map((step) => (
         <li key={step.name} className="flex items-center gap-2.5">
           <span className="grid size-4 place-items-center">
-            {step.state === "done" && <CheckIcon aria-hidden className="size-4 text-ok" />}
+            {step.state === "done" && <CheckIcon aria-hidden className="size-4 text-ok-ink" />}
             {step.state === "running" && <Spinner label="Running" />}
             {step.state === "waiting" && <span className="size-1.5 rounded-full bg-ink-3" />}
           </span>
           <span className={step.state === "waiting" ? "text-ink-3" : "text-ink"}>{step.name}</span>
-          {step.took && <span className="ml-auto font-mono text-[12px] text-ink-3">{step.took}</span>}
+          {step.took && <span className="ml-auto font-mono text-[12px] text-ink-2">{step.took}</span>}
         </li>
       ))}
     </ul>
@@ -83,7 +83,7 @@ export function SizeAndColour() {
           <p className="text-[13px] text-ink-2">1,204 of 3,880 imported</p>
         </div>
       </div>
-      <p className="flex items-center gap-2 text-[13px] text-ink-3">
+      <p className="flex items-center gap-2 text-[13px] text-ink-2">
         <Spinner label="Checking domain" className="size-3.5" />
         <span className="font-mono">dns.acme.dev</span>
       </p>

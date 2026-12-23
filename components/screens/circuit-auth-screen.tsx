@@ -50,7 +50,7 @@ const look = [
 const ring = "outline-(--link) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2"
 const link = cn("cursor-pointer rounded-[4px] font-medium text-(--link) hover:underline disabled:pointer-events-none disabled:opacity-50", ring)
 const quiet = cn("rounded-[4px] hover:text-ink hover:underline", ring)
-const control = "h-[33.4px] w-full gap-3 rounded-[6px]! border-0 px-3 text-[14px] leading-[19.4px] duration-100 has-[>svg:first-child]:pl-3"
+const control = "h-[33.4px] w-full gap-3 rounded-[6px]! border-0 px-3 text-[14px] leading-[19.4px] duration-100 has-[>svg:first-child]:ps-3"
 const primary = cn(
   control,
   "relative gap-2 bg-brand text-brand-ink hover:bg-(--press)",
@@ -475,8 +475,8 @@ function CircuitAuthScreen({
 
       {split ? (
         <footer className="pb-6 text-center leading-5 text-ink-2 lg:pb-0">
-          <div className="px-4 text-balance lg:absolute lg:bottom-6 lg:left-0 lg:w-[608px]">{terms}</div>
-          <p className="mt-2 lg:absolute lg:bottom-6 lg:left-1/2 lg:mt-0 lg:w-[616px]">
+          <div className="px-4 text-balance lg:absolute lg:bottom-6 lg:start-0 lg:w-[608px]">{terms}</div>
+          <p className="mt-2 lg:absolute lg:bottom-6 lg:start-1/2 lg:mt-0 lg:w-[616px]">
             <a href={supportHref} className={quiet}>
               Support
             </a>
@@ -571,7 +571,7 @@ function Entry({
           {/* Icons alone, side by side. The name is still what a screen reader hears. */}
           <ProviderButtons
             className="mt-8 [&>div:first-child]:flex [&>div:first-child]:gap-2 [&>div:first-child>*]:flex-1"
-            buttonClassName={cn(other, "min-w-0 gap-0 px-0 text-[0px] has-[>svg:first-child]:pl-0")}
+            buttonClassName={cn(other, "min-w-0 gap-0 px-0 text-[0px] has-[>svg:first-child]:ps-0")}
             providers={providers}
             onProvider={onProvider}
             onPendingChange={setProviding}
@@ -934,7 +934,7 @@ function Methods({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {providers.length > 0 && (
         /* Two to a row, and a last one on its own takes the whole row. */
-        <ProviderButtons layout="row" columns={2} providers={providers} onProvider={onProvider} disabled={pending} buttonClassName={cn(other, "min-w-0 gap-2 overflow-hidden px-2 has-[>svg:first-child]:pl-2 sm:gap-3")} />
+        <ProviderButtons layout="row" columns={2} providers={providers} onProvider={onProvider} disabled={pending} buttonClassName={cn(other, "min-w-0 gap-2 overflow-hidden px-2 has-[>svg:first-child]:ps-2 sm:gap-3")} />
       )}
       {onCode && (
         <Button variant="outline" className={cn(row, "whitespace-normal", pending && "pointer-events-none opacity-50")} aria-disabled={pending} onClick={() => call(onCode)}>
@@ -1049,7 +1049,7 @@ function TextField({ label, beside, dim, error, hint, ok, end, className, ...pro
             "aria-invalid:shadow-[0_0_0_1px_var(--danger)] aria-invalid:focus:shadow-[0_0_0_1px_var(--danger),0_0_0_4px_rgb(247_61_61/0.2)]",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:[-webkit-text-fill-color:var(--ink)] autofill:transition-[background-color] autofill:delay-[9999s]",
-            end && "pr-10",
+            end && "pe-10",
             className
           )}
           {...props}
@@ -1073,7 +1073,7 @@ function PasswordField(props: Omit<FieldProps, "end" | "type" | "name">) {
       end={
         <button
           type="button"
-          className={cn("absolute top-[3px] right-px grid h-[27.4px] w-8 cursor-pointer place-items-center rounded-[3px] text-ink-2 hover:text-ink", ring, "focus-visible:outline-offset-0")}
+          className={cn("absolute top-[3px] end-px grid h-[27.4px] w-8 cursor-pointer place-items-center rounded-[3px] text-ink-2 hover:text-ink", ring, "focus-visible:outline-offset-0")}
           aria-label={shown ? "Hide password" : "Show password"}
           onClick={() => setShown(!shown)}
         >
@@ -1188,7 +1188,7 @@ function Highlights({ highlights, logo }: { highlights: Highlight[]; logo?: Reac
   return (
     <aside
       aria-label="What you get"
-      className="absolute top-[calc(50%-131.5px)] left-[calc(50%+136px)] hidden w-[344px] lg:block"
+      className="absolute top-[calc(50%-131.5px)] start-[calc(50%+136px)] hidden w-[344px] lg:block"
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={(event) => event.target.matches(":focus-visible") && setHeld(true)}
@@ -1209,7 +1209,7 @@ function Highlights({ highlights, logo }: { highlights: Highlight[]; logo?: Reac
               {one.icon}
             </span>
             <p className="min-h-[132px] text-[22px] leading-[26.4px] font-medium">{one.title}</p>
-            <div className="mt-6 flex items-center gap-3 pr-10">
+            <div className="mt-6 flex items-center gap-3 pe-10">
               <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[8px] bg-hover shadow-[inset_0_0_0_1px_var(--line)]">
                 {logo ?? one.icon}
               </span>
@@ -1225,7 +1225,7 @@ function Highlights({ highlights, logo }: { highlights: Highlight[]; logo?: Reac
         <button
           type="button"
           aria-label={playing ? "Stop the highlights" : "Play the highlights"}
-          className={cn("absolute right-0 bottom-2.5 grid size-6 cursor-pointer place-items-center rounded-[6px] text-ink-3 hover:bg-hover hover:text-ink", ring)}
+          className={cn("absolute end-0 bottom-2.5 grid size-6 cursor-pointer place-items-center rounded-[6px] text-ink-3 hover:bg-hover hover:text-ink", ring)}
           onClick={() => setAsked(!playing)}
         >
           {playing ? <PauseIcon variant="solid" className="size-3!" /> : <PlayIcon variant="solid" className="size-3!" />}
@@ -1253,24 +1253,24 @@ const STEP: Point[] = [[0, 0.5], [262, 0.5], [362, 100.5], [498, 100.5]]
 
 function Backdrop({ split }: { split: boolean }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 overflow-hidden rtl:-scale-x-100" dir="ltr">
       {/* Two soft bands of colour, on boxes twice the page so their edges never show. */}
       <div className={cn("dark:hidden", split && "lg:hidden")}>
         <div className="absolute -inset-1/2 bg-[radial-gradient(17%_44%_at_50%_50%,rgb(224_251_255/0.9),transparent_100%)] [rotate:-45deg] [translate:-16%_-19%]" />
         <div className="absolute -inset-1/2 bg-[radial-gradient(35%_13%_at_50%_50%,rgb(214_214_255/0.75),transparent_100%)] [rotate:40deg] [translate:16%_19%]" />
       </div>
       {split && (
-        <div className="absolute inset-y-0 left-0 hidden w-1/2 bg-(--half) [clip-path:polygon(0_0,calc(100%-32px)_0,100%_34px,100%_calc(100%-34px),calc(100%-32px)_100%,0_100%)] lg:block" />
+        <div className="absolute inset-y-0 start-0 hidden w-1/2 bg-(--half) [clip-path:polygon(0_0,calc(100%-32px)_0,100%_34px,100%_calc(100%-34px),calc(100%-32px)_100%,0_100%)] lg:block" />
       )}
       {split ? (
         <>
-          <Trace key="top" points={TOP} period={6500} className="top-[calc(50%-306.5px)] left-[calc(50%-300px)] max-lg:hidden" />
-          <Trace points={STEP} period={7000} className="top-[calc(50%+135.5px)] left-[calc(50%+136px)] max-lg:hidden" />
-          <Trace points={FALL} period={5000} className="top-[calc(50%+227px)] left-[calc(50%-88px)] max-lg:hidden" />
+          <Trace key="top" points={TOP} period={6500} className="top-[calc(50%-306.5px)] start-[calc(50%-300px)] max-lg:hidden" />
+          <Trace points={STEP} period={7000} className="top-[calc(50%+135.5px)] start-[calc(50%+136px)] max-lg:hidden" />
+          <Trace points={FALL} period={5000} className="top-[calc(50%+227px)] start-[calc(50%-88px)] max-lg:hidden" />
         </>
       ) : null}
       <div className={cn(split && "lg:hidden")}>
-        {["left-[calc(50%+208px)]", "right-[calc(50%+208px)] -scale-x-100"].map((side) => (
+        {["start-[calc(50%+208px)]", "end-[calc(50%+208px)] -scale-x-100"].map((side) => (
           <svg
             key={side}
             width="288"
@@ -1281,7 +1281,7 @@ function Backdrop({ split }: { split: boolean }) {
             <path d={WING} />
           </svg>
         ))}
-        <Trace points={TOP} period={6000} className="top-[calc(50%-261.8px)] left-[calc(50%-608px)]" />
+        <Trace points={TOP} period={6000} className="top-[calc(50%-261.8px)] start-[calc(50%-608px)]" />
       </div>
     </div>
   )

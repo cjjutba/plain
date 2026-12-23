@@ -55,7 +55,7 @@ const look = [
    waits, and fades. */
 const MOTION = `
 @keyframes lilac-wave{0%,100%{opacity:0;transform:translateY(0)}25%,75%{opacity:1;transform:translateY(-6px)}}
-@keyframes lilac-in{from{opacity:0;translate:-50% 48px}to{opacity:1;translate:-50% 0}}
+@keyframes lilac-in{from{opacity:0;translate:0 48px}to{opacity:1;translate:0 0}}
 @keyframes lilac-fade-in{from{opacity:0}to{opacity:1}}
 @keyframes lilac-out{to{opacity:0}}
 `
@@ -593,7 +593,7 @@ function LilacAuthScreen({
       {toast && (
         <p
           role="status"
-          className="fixed bottom-12 left-1/2 z-20 flex w-max max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-3 rounded-[8px] bg-(--toast) px-4 py-3 text-[14px] leading-6 text-(--toast-ink) shadow-[0_1px_4px_rgb(183_187_219/0.14),0_8px_12px_rgb(14_14_45/0.08),0_14px_20px_rgb(4_4_52/0.02)] [animation:lilac-in_500ms_both,lilac-out_500ms_3500ms_forwards] motion-reduce:[animation:lilac-fade-in_500ms_both,lilac-out_500ms_3500ms_forwards]"
+          className="fixed inset-x-0 bottom-12 z-20 mx-auto flex w-max max-w-[calc(100%-32px)] items-center gap-3 rounded-[8px] bg-(--toast) px-4 py-3 text-[14px] leading-6 text-(--toast-ink) shadow-[0_1px_4px_rgb(183_187_219/0.14),0_8px_12px_rgb(14_14_45/0.08),0_14px_20px_rgb(4_4_52/0.02)] [animation:lilac-in_500ms_both,lilac-out_500ms_3500ms_forwards] motion-reduce:[animation:lilac-fade-in_500ms_both,lilac-out_500ms_3500ms_forwards]"
           onAnimationEnd={(event) => event.animationName === "lilac-out" && setToast("")}
         >
           <span aria-hidden className="grid size-4 shrink-0 place-items-center rounded-full bg-(--tick) text-(--tick-ink)">
@@ -695,7 +695,7 @@ function LogIn({
             <button
               type="button"
               aria-busy={passkey.pending}
-              className={cn(secondary, "pl-7")}
+              className={cn(secondary, "ps-7")}
               onClick={() => !passkey.pending && passkey.call(onPasskey)}
             >
               <Busy pending={passkey.pending}>
@@ -708,7 +708,7 @@ function LogIn({
               Log in safely with one click, your face or your fingerprint.{" "}
               <a href={passkeyHelpHref} data-icon-trigger className={cn(link, "whitespace-nowrap underline hover:text-ink")}>
                 Learn how to set it up
-                <ArrowUpRightIcon size={12} className="ml-1 inline align-[-1px]" />
+                <ArrowUpRightIcon size={12} className="ms-1 inline align-[-1px]" />
               </a>
             </p>
           </>
@@ -1077,7 +1077,7 @@ function CodeInput({
         maxLength={7}
         aria-invalid={error ? true : undefined}
         className={cn(
-          "size-full rounded-[8px] border-b border-line bg-field pb-0.5 pl-[15px] text-ink outline-none",
+          "size-full rounded-[8px] border-b border-line bg-field pb-0.5 ps-[15px] text-ink outline-none",
           "focus:outline-solid focus:outline-2 focus:-outline-offset-1 focus:outline-(--focus) aria-invalid:outline-solid aria-invalid:outline-2 aria-invalid:-outline-offset-1 aria-invalid:outline-(--alert) read-only:text-ink-3",
           type
         )}
@@ -1085,7 +1085,7 @@ function CodeInput({
         onChange={(event) => onValue(event.target.value.replace(/\D/g, "").slice(0, 6))}
         {...props}
       />
-      <span aria-hidden className={cn("pointer-events-none absolute top-0 left-[15px] h-[62px] whitespace-pre", type)}>
+      <span aria-hidden className={cn("pointer-events-none absolute top-0 start-[15px] h-[62px] whitespace-pre", type)}>
         <span className="invisible">{shown}</span>
         <span className="text-(--ghost)">{"000-000".slice(shown.length)}</span>
       </span>
@@ -1251,7 +1251,7 @@ function SetUpCode({
         <li>{number(1, "Open your authentication app and add an account")}</li>
         <li>
           {number(2, qr ? "Scan this QR code with the app" : "Type this key into the app")}
-          <div className="mt-3 flex flex-wrap items-center gap-4 pl-9">
+          <div className="mt-3 flex flex-wrap items-center gap-4 ps-9">
             {qr && (
               <div role="img" aria-label="QR code for your authentication app" className="size-[104px] shrink-0 rounded-[8px] border border-line-soft bg-(--paper) p-2 *:size-full">
                 {qr}
@@ -1263,7 +1263,7 @@ function SetUpCode({
                 <button
                   type="button"
                   data-icon-trigger
-                  className={cn("mt-1 flex max-w-full cursor-pointer items-center gap-2 rounded-[8px] bg-(--well) px-3 py-2 text-left font-mono text-[13px] leading-5 break-all text-ink-2 hover:text-ink", ring)}
+                  className={cn("mt-1 flex max-w-full cursor-pointer items-center gap-2 rounded-[8px] bg-(--well) px-3 py-2 text-start font-mono text-[13px] leading-5 break-all text-ink-2 hover:text-ink", ring)}
                   onClick={async () => {
                     await navigator.clipboard?.writeText(setupKey.replace(/\s/g, ""))
                     setCopied(true)
@@ -1283,7 +1283,7 @@ function SetUpCode({
           {number(3, "Enter the code the app shows")}
           <form
             noValidate
-            className="mt-3 pl-9 max-[400px]:pl-0"
+            className="mt-3 ps-9 max-[400px]:ps-0"
             onSubmit={(event) => {
               event.preventDefault()
               if (pending) return
@@ -1618,7 +1618,7 @@ function Password({
           spellCheck={false}
           aria-invalid={bad ? true : undefined}
           aria-describedby={cn(error && `${id}-error`, rule && `${id}-rule`) || undefined}
-          className={cn(box, "relative flex-1 rounded-r-none border-r-0 focus:z-10 focus:border-r-0")}
+          className={cn(box, "relative flex-1 rounded-e-none border-e-0 focus:z-10 focus:border-e-0")}
           {...props}
         />
         <button
@@ -1626,7 +1626,7 @@ function Password({
           data-icon-trigger
           aria-label={shown ? "Hide password" : "Show password"}
           className={cn(
-            "grid h-10 w-11 shrink-0 cursor-pointer place-items-center rounded-r-[8px] border border-line bg-field text-ink-3 hover:bg-(--field-on) focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-(--focus)",
+            "grid h-10 w-11 shrink-0 cursor-pointer place-items-center rounded-e-[8px] border border-line bg-field text-ink-3 hover:bg-(--field-on) focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-(--focus)",
             bad && "border-(--alert)"
           )}
           onClick={() => setShown(!shown)}
@@ -1752,7 +1752,7 @@ function Problem({ children, id, plain = false }: { children?: React.ReactNode; 
 
   return (
     <p id={id} role="alert" className={cn("mt-1 flex items-start gap-1.5 text-(--danger)", plain ? small : tiny)}>
-      {!plain && <TriangleAlertIcon play="none" variant="solid" size={13} className="mt-[3px] ml-px shrink-0 text-(--alert)" />}
+      {!plain && <TriangleAlertIcon play="none" variant="solid" size={13} className="mt-[3px] ms-px shrink-0 text-(--alert)" />}
       {children}
     </p>
   )

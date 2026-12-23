@@ -69,7 +69,7 @@ export function Collage() {
               <div key={label as string} className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0 last:pb-0">
                 <div>
                   <Label>{label}</Label>
-                  <p className="mt-1 text-[12.5px] text-ink-3">{hint}</p>
+                  <p className="mt-1 text-[12.5px] text-ink-2">{hint}</p>
                 </div>
                 <Switch defaultChecked={on as boolean} />
               </div>
@@ -105,7 +105,7 @@ export function Collage() {
           <p className="text-[30px] leading-none font-semibold tracking-[-0.03em] tabular-nums">1,284</p>
           <div className="flex items-center gap-2">
             <Badge variant="ok">+12%</Badge>
-            <span className="text-[12.5px] text-ink-3">since last month</span>
+            <span className="text-[12.5px] text-ink-2">since last month</span>
           </div>
         </Card>
       </div>

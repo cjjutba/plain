@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 
 import { DocPage, docMeta } from "@/components/docs/doc";
 import { McpSetup } from "@/components/docs/mcp-setup";
@@ -9,7 +10,7 @@ import { Code } from "@/components/site/frame";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { SCREEN_COUNT } from "@/lib/screens";
-import { COMPONENT_URI, PROMPT, RESOURCES, TOOLS, TOOL_COUNT } from "@/lib/mcp-tools";
+import { COMPONENT_URI, JSON_TOOLS, PROMPT, RESOURCES, TOOLS, TOOL_COUNT } from "@/lib/mcp-tools";
 import { MCP_URL, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = docMeta("/docs/mcp");
@@ -81,7 +82,16 @@ export default function Page() {
           title: `The ${TOOL_COUNT} tools`,
           body: (
             <>
-              <p>Every tool only reads. Each call returns markdown, and the three that list things also return the same data as JSON.</p>
+              <p>
+                Every tool only reads. Each call returns markdown, and these {JSON_TOOLS.length} also return the same data as JSON:{" "}
+                {JSON_TOOLS.map((name, i) => (
+                  <Fragment key={name}>
+                    {i > 0 && (i === JSON_TOOLS.length - 1 ? " and " : ", ")}
+                    <Code>{name}</Code>
+                  </Fragment>
+                ))}
+                .
+              </p>
               <Table head={["Tool", "Arguments", "What comes back"]} cols={["25%", "27%", "48%"]}>
                 {TOOLS.map((t) => (
                   <tr key={t.name}>
@@ -94,7 +104,7 @@ export default function Page() {
                           </span>
                         ))
                       ) : (
-                        <span className="font-sans text-[14px] text-ink-3">none</span>
+                        <span className="font-sans text-[14px] text-ink-2">none</span>
                       )}
                     </td>
                     <td>{t.description}</td>

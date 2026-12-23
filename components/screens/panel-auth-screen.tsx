@@ -42,7 +42,7 @@ const look = [
 ]
 
 const ring = "outline-(--focus) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-1"
-const button = cn("h-11 w-full rounded-[12px]! px-3 text-base has-[>svg:first-child]:pl-3", ring)
+const button = cn("h-11 w-full rounded-[12px]! px-3 text-base has-[>svg:first-child]:ps-3", ring)
 const providerButton = cn(button, "gap-2 text-ink-2 [&_svg]:size-6!")
 const link = cn(
   "cursor-pointer rounded-[4px] text-[14px] leading-5 font-medium text-ink underline underline-offset-2 hover:text-ink-2 disabled:pointer-events-none disabled:opacity-45",
@@ -354,11 +354,11 @@ function PanelAuthScreen({
     return (
       <div data-density="comfortable" className={cn(look, "grid min-h-dvh bg-page text-base text-ink lg:grid-cols-2 lg:bg-(--stage)", className)}>
         <Panel slides={slides} footer={panelFooter} />
-        <div className="flex min-w-0 flex-col bg-page lg:rounded-l-[12px]">
+        <div className="flex min-w-0 flex-col bg-page lg:rounded-s-[12px]">
           <header className="flex h-14 shrink-0 items-center gap-3 px-4 text-[14px] leading-5">
             {menu}
-            <span className="ml-auto whitespace-nowrap max-[430px]:sr-only">Already have an account?</span>
-            <Button variant="outline" className={cn("h-8 rounded-[8px]! px-3 text-[14px] text-ink-2 max-[430px]:ml-auto", ring)} onClick={() => go("log-in")}>
+            <span className="ms-auto whitespace-nowrap max-[430px]:sr-only">Already have an account?</span>
+            <Button variant="outline" className={cn("h-8 rounded-[8px]! px-3 text-[14px] text-ink-2 max-[430px]:ms-auto", ring)} onClick={() => go("log-in")}>
               Log in
             </Button>
           </header>
@@ -377,7 +377,7 @@ function PanelAuthScreen({
   return (
     <div data-density="comfortable" className={cn(look, "flex min-h-dvh flex-col bg-page px-5 pb-4 text-base text-ink", className)}>
       <header className="flex h-14 shrink-0 items-center gap-4 text-[14px] leading-5 sm:gap-8">
-        <div className="mr-auto text-[21px] leading-none">{name}</div>
+        <div className="me-auto text-[21px] leading-none">{name}</div>
         {contactHref && (
           <p className="whitespace-nowrap text-ink-2 max-[360px]:hidden">
             <span className="max-sm:sr-only">Have a question? </span>
@@ -772,7 +772,7 @@ function TextField({
             "aria-invalid:border-(--alert) aria-invalid:bg-(--alert)/5 aria-invalid:focus:ring-(--alert)",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_44px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
-            end && "pr-12",
+            end && "pe-12",
             className
           )}
           {...props}
@@ -796,7 +796,7 @@ function PasswordField(props: Omit<React.ComponentProps<typeof TextField>, "end"
       end={
         <button
           type="button"
-          className={cn("absolute inset-y-1.5 right-1.5 grid w-8 cursor-pointer place-items-center rounded-[8px] text-ink-3 hover:bg-hover hover:text-ink", ring)}
+          className={cn("absolute inset-y-1.5 end-1.5 grid w-8 cursor-pointer place-items-center rounded-[8px] text-ink-3 hover:bg-hover hover:text-ink", ring)}
           aria-label={shown ? "Hide password" : "Show password"}
           onClick={() => setShown(!shown)}
         >
@@ -862,10 +862,10 @@ function Problem({ children, id }: { children?: React.ReactNode; id?: string }) 
 function Languages({ languages, value, onChange }: { languages: { value: string; label: string }[]; value?: string; onChange?: (language: string) => void }) {
   return (
     <div data-icon-trigger className="relative shrink-0 text-ink-2 hover:text-ink">
-      <GlobeIcon className="pointer-events-none absolute top-2 left-3" />
+      <GlobeIcon className="pointer-events-none absolute top-2 start-3" />
       <select
         aria-label="Language"
-        className={cn("h-8 cursor-pointer appearance-none rounded-[8px] border border-line bg-surface pr-9 pl-9 text-[14px] hover:bg-hover", ring)}
+        className={cn("h-8 cursor-pointer appearance-none rounded-[8px] border border-line bg-surface pe-9 ps-9 text-[14px] hover:bg-hover", ring)}
         {...(value === undefined ? {} : { value })}
         onChange={(event) => onChange?.(event.target.value)}
       >
@@ -875,7 +875,7 @@ function Languages({ languages, value, onChange }: { languages: { value: string;
           </option>
         ))}
       </select>
-      <ChevronDownIcon play="none" className="pointer-events-none absolute top-2 right-3" />
+      <ChevronDownIcon play="none" className="pointer-events-none absolute top-2 end-3" />
     </div>
   )
 }
@@ -926,8 +926,8 @@ function Panel({ title, slides, footer }: { title?: string; slides: Slide[]; foo
         >
           <div
             aria-live={playing ? "off" : "polite"}
-            className="flex px-[12.5%] transition-[translate] duration-[450ms] ease-plain motion-reduce:transition-none"
-            style={{ translate: `${at * -75}% 0` }}
+            className="flex translate-x-(--moved) px-[12.5%] transition-[translate] rtl:-translate-x-(--moved) duration-[450ms] ease-plain motion-reduce:transition-none"
+            style={{ "--moved": `${at * -75}%` } as React.CSSProperties}
           >
             {slides.map((slide, n) => (
               <div
@@ -994,7 +994,7 @@ const CHOICES: Choice[] = [
 /** Question, options and an answer, with the request that made them in front. */
 function AskArt() {
   return (
-    <svg viewBox="0 0 492 230" aria-hidden className="bg-[linear-gradient(200deg,#c493dd_0%,#7d4a96_32%,#3a2b3e_70%,#2a222b_100%)] text-[13px]">
+    <svg viewBox="0 0 492 230" aria-hidden direction="ltr" className="bg-[linear-gradient(200deg,#c493dd_0%,#7d4a96_32%,#3a2b3e_70%,#2a222b_100%)] text-[13px]">
       <rect x="206" y="62" width="262" height="190" rx="12" fill="#f8f1e7" />
       <text x="230" y="98" fill="#3c323e" fontSize="16" fontWeight="600">
         How was your first week?
@@ -1035,7 +1035,7 @@ const PEOPLE = [
 /** People in a list, each with a tag, and how many are waiting. */
 function SortArt() {
   return (
-    <svg viewBox="0 0 492 230" aria-hidden className="bg-[linear-gradient(160deg,#2a222b_20%,#4d3158_60%,#9a5bb8_100%)] text-[12px]">
+    <svg viewBox="0 0 492 230" aria-hidden direction="ltr" className="bg-[linear-gradient(160deg,#2a222b_20%,#4d3158_60%,#9a5bb8_100%)] text-[12px]">
       <rect x="56" y="38" width="330" height="214" rx="12" fill="#fdfbff" />
       {PEOPLE.map((one, n) => (
         <g key={one.initials} transform={`translate(56 ${46 + n * 46})`}>
@@ -1072,7 +1072,7 @@ const NODES = [
 /** One answer that goes two ways. */
 function ActArt() {
   return (
-    <svg viewBox="0 0 492 230" aria-hidden className="bg-[radial-gradient(90%_120%_at_100%_0%,#a566c4_0%,#5a386a_45%,#2a222b_100%)] text-[13px]">
+    <svg viewBox="0 0 492 230" aria-hidden direction="ltr" className="bg-[radial-gradient(90%_120%_at_100%_0%,#a566c4_0%,#5a386a_45%,#2a222b_100%)] text-[13px]">
       <path d="M150 115h12c22 0 12 -53 34 -53M150 115h12c22 0 12 53 34 53M292 62h42M292 168h42" fill="none" stroke="#e3c8f2" strokeWidth="1.5" />
       {NODES.map((one) => (
         <g key={one.text} transform={`translate(${one.x} ${one.y})`}>

@@ -40,7 +40,7 @@ export function BuiltPage<T extends Item>({
   /** Every block or screen in order, for previous and next. */
   all: T[];
   /** The file it writes and the Plain parts it brings. */
-  info: { file: string; parts: string[]; icons: string[] };
+  info: { file: string; parts: string[]; icons: string[]; helpers: string[] };
   prompt: { full: string; link: string };
 }) {
   const { name } = item;
@@ -96,6 +96,13 @@ export function BuiltPage<T extends Item>({
                   </>
                 )}
                 .
+                {info.helpers.length > 0 && (
+                  <>
+                    {" "}
+                    The {info.helpers.length === 1 ? "helper" : "helpers"} it shares with other blocks {info.helpers.length === 1 ? "lands" : "land"} in{" "}
+                    <Code>lib</Code>.
+                  </>
+                )}
                 {info.icons.length > 0 && (
                   <>
                     {" "}
@@ -126,12 +133,12 @@ export function BuiltPage<T extends Item>({
           id: "props",
           title: "Props",
           body: (
-            <Table head={["Prop", "Type", "Default", ""]} cols={["19%", "33%", "16%", "32%"]}>
+            <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "33%", "16%", "32%"]}>
               {item.props.map(([prop, type, fallback, text]) => (
                 <tr key={prop}>
                   <td className="font-mono text-[12.5px] text-ink">{prop}</td>
                   <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                  <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-3">none</span>}</td>
+                  <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
                   <td>{text}</td>
                 </tr>
               ))}
@@ -151,7 +158,7 @@ export function BuiltPageLoading() {
     <div aria-busy className="mx-auto w-full max-w-[1376px] px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12">
       <Skeleton className="h-10 w-56" />
       <Skeleton className="mt-4 h-5 w-full max-w-[480px]" />
-      <Skeleton className="mt-9 h-[640px] rounded-card" />
+      <Skeleton className="mt-9 h-[640px] rounded-(--card-radius)" />
     </div>
   );
 }

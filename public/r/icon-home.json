@@ -10,7 +10,8 @@
     {
       "path": "components/icons/home.tsx",
       "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The roof lifts and settles. */\nconst motion: IconMotion = {\n  roof: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(-1px)\" },\n      { transform: \"translateY(0.3px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction HomeIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"roof\" d=\"M1.75 7.1 6.95 2.55a1.6 1.6 0 0 1 2.1 0l5.2 4.55\" />\n          <path data-part=\"walls\" d=\"M2.7 8.89c0.02-0.17 0.13-0.41 0.26-0.54l4.41-3.6c0.17-0.13 0.43-0.23 0.63-0.23c0.2 0 0.46 0.1 0.63 0.23l4.41 3.6c0.12 0.12 0.24 0.37 0.26 0.54v2.91c-0.02 0.61-0.28 1.23-0.67 1.63c-0.39 0.39-1.02 0.66-1.63 0.67h-6c-0.61-0.02-1.23-0.28-1.63-0.67c-0.39-0.39-0.66-1.02-0.67-1.63ZM6.75 10.25c-0.41 0-0.75 0.34-0.75 0.75c0 0.41 0.34 0.75 0.75 0.75h2.5c0.41 0 0.75-0.34 0.75-0.75c0-0.41-0.34-0.75-0.75-0.75Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"roof\" d=\"M1.75 7.1 6.95 2.55a1.6 1.6 0 0 1 2.1 0l5.2 4.55\" />\n          <path data-part=\"walls\" d=\"M3.25 9v2.5a2 2 0 0 0 2 2h5.5a2 2 0 0 0 2-2V9M6.75 10.6h2.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { HomeIcon }\n",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/icons/home.tsx"
     }
   ],
   "type": "registry:component"

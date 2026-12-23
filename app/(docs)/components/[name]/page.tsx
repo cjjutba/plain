@@ -7,8 +7,9 @@ import { notFound } from "next/navigation";
 
 import Link from "next/link";
 
+import { Demo } from "@/components/docs/demos";
+import { Example } from "@/components/docs/example";
 import { ExampleCard } from "@/components/docs/example-card";
-import { EXAMPLES } from "@/components/docs/examples";
 import { A, DocShell, List, Table, type DocSection } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Stage } from "@/components/docs/stage";
@@ -49,7 +50,7 @@ const keyNames = (combo: string) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = findComponent((await params).name);
-  return item ? { title: item.title, description: item.description } : {};
+  return item ? { title: `${item.title} component for React`, description: item.description } : {};
 }
 
 /* What shows while a page streams in after a click: the outline of the title and the stage. */
@@ -59,7 +60,7 @@ function Loading() {
       <div className="max-w-[760px]">
         <Skeleton className="h-10 w-56" />
         <Skeleton className="mt-4 h-5 w-full max-w-[480px]" />
-        <Skeleton className="mt-9 h-[432px] rounded-card" />
+        <Skeleton className="mt-9 h-[432px] rounded-(--card-radius)" />
       </div>
     </div>
   );
@@ -85,10 +86,9 @@ async function Content({ params }: Props) {
   const at = COMPONENTS.indexOf(item);
   const step = (c?: (typeof COMPONENTS)[number]) => c && { href: `/components/${c.name}`, title: c.title, text: c.description };
   const details = componentDetails(name);
-  const examples = EXAMPLES[name as keyof typeof EXAMPLES] as Record<string, React.ComponentType> | undefined;
 
-  const { file, packages, parts, icons } = componentInfo(item);
-  const source = readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), file), "utf8");
+  const { files, packages, parts, icons } = componentInfo(item);
+  const sources = files.map((file) => ({ file, code: readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), file), "utf8") }));
   const prompt = componentPrompt(item);
 
   const titleOf = (n: string) => findComponent(n)?.title ?? n;
@@ -134,7 +134,14 @@ async function Content({ params }: Props) {
         <>
           <InstallCommand items={`@plain/${name}`} />
           <p>
-            The command writes <Code>{file}</Code> and the token file.
+            The command writes{" "}
+            {files.map((file, n) => (
+              <span key={file}>
+                {n > 0 && ", "}
+                <Code>{file}</Code>
+              </span>
+            ))}{" "}
+            and the token file.
             {packages.length > 0 && (
               <>
                 {" "}
@@ -187,25 +194,21 @@ async function Content({ params }: Props) {
         </>
       ),
     },
-    details?.examples.length && examples && {
+    details?.examples.length && {
       id: "examples",
       title: "Examples",
       body: (
         <div className="grid gap-4">
-          {details.examples.map((e) => {
-            const Demo = examples[e.id];
-            if (!Demo) return null;
-            return (
-              <ExampleCard
-                key={e.id}
-                id={`example-${e.id.toLowerCase()}`}
-                title={e.title}
-                text={e.text}
-                preview={<Demo />}
-                code={<Snippet code={exampleSource(name, e.id)} />}
-              />
-            );
-          })}
+          {details.examples.map((e) => (
+            <ExampleCard
+              key={e.id}
+              id={`example-${e.id.toLowerCase()}`}
+              title={e.title}
+              text={e.text}
+              preview={<Example component={name} id={e.id} />}
+              code={<Snippet code={exampleSource(name, e.id)} />}
+            />
+          ))}
         </div>
       ),
     },
@@ -216,12 +219,12 @@ async function Content({ params }: Props) {
             title: "API reference",
             body: (
               <>
-                <Table head={["Prop", "Type", "Default", ""]} cols={["19%", "33%", "16%", "32%"]}>
+                <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "33%", "16%", "32%"]}>
                   {item.props.map(([prop, type, fallback, text]) => (
                     <tr key={prop}>
                       <td className="font-mono text-[12.5px] text-ink">{prop}</td>
                       <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                      <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-3">none</span>}</td>
+                      <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
                       <td>{text}</td>
                     </tr>
                   ))}
@@ -250,7 +253,7 @@ async function Content({ params }: Props) {
               <span className="flex flex-wrap items-center gap-1.5">
                 {keys.split(" / ").map((alt, n) => (
                   <span key={alt} className="flex items-center gap-1.5">
-                    {n > 0 && <span className="text-[12px] text-ink-3">or</span>}
+                    {n > 0 && <span className="text-[12px] text-ink-2">or</span>}
                     {keyNames(alt).map((k) => (
                       <Kbd key={k} aria-label={ARROWS[k] ? k : undefined}>
                         {ARROWS[k] ?? k}
@@ -283,7 +286,7 @@ async function Content({ params }: Props) {
           <ol className="grid gap-2.5 p-4 text-[14px]">
             {details.ai.map((n, i) => (
               <li key={n} className="flex gap-3">
-                <span className="mt-0.5 font-mono text-[12px] text-ink-3 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <span className="mt-0.5 font-mono text-[12px] text-ink-2 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <span>{n}</span>
               </li>
             ))}
@@ -303,7 +306,7 @@ async function Content({ params }: Props) {
               <li key={n}>
                 <Link
                   href={`/components/${n}`}
-                  className="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors outline-none hover:border-line-strong hover:bg-hover focus-visible:ring-2 focus-visible:ring-brand"
+                  className="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-medium text-ink">{r.title}</span>
@@ -322,12 +325,15 @@ async function Content({ params }: Props) {
       title: "Source",
       body: (
         <>
-          <p>This is the file the CLI copies into your repo.</p>
-          <Snippet
-            name={file}
-            code={source}
-            className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
-          />
+          <p>{sources.length > 1 ? "These are the files" : "This is the file"} the CLI copies into your repo.</p>
+          {sources.map((s) => (
+            <Snippet
+              key={s.file}
+              name={s.file}
+              code={s.code}
+              className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+            />
+          ))}
         </>
       ),
     },
@@ -342,6 +348,7 @@ async function Content({ params }: Props) {
       top={
         <Stage
           name={name}
+          preview={<Demo name={name} />}
           code={<Snippet code={item.usage} />}
           agent={{
             title: item.title,

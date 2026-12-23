@@ -68,7 +68,7 @@ export function Reel({ flows, start = 0 }: { flows: Flow[]; start?: number }) {
                 aria-pressed={n === now}
                 onClick={() => go(n)}
                 className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-pill pr-3.5 pl-2.5 text-[14px] text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand",
+                  "inline-flex h-9 items-center gap-2 rounded-pill pr-3.5 pl-2.5 text-[14px] text-ink-2 transition-colors hover:text-ink focus-ring",
                   n === now && "bg-fill text-ink",
                 )}
               >
@@ -127,7 +127,7 @@ export function Reel({ flows, start = 0 }: { flows: Flow[]; start?: number }) {
           <p className="max-w-[60ch] text-[15px] leading-relaxed text-ink-2" aria-live="polite">
             <span className="font-medium text-ink">{flow.title}.</span> {flow.description}
           </p>
-          <p className="mt-1.5 text-[14px] text-ink-3">It is running, so type in it. The menu in its corner goes to any step.</p>
+          <p className="mt-1.5 text-[14px] text-ink-2">It is running, so type in it. The menu in its corner goes to any step.</p>
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
           <Command value={`npx shadcn@latest add @plain/${flow.name}`} />

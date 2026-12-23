@@ -63,6 +63,13 @@
   html {
     @apply font-sans;
   }
+  /*
+   * The site's bar stays on top. A page that opens, a link to a heading and
+   * the field you tab to all stop below it. The previews have no bar.
+   */
+  html:has([data-site-bar]) {
+    scroll-padding-top: 4rem;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--fs-ui);
@@ -76,8 +83,9 @@
 /*
  * Two rows of component tiles drift sideways on the home hero. Each row
  * holds its tiles twice, so moving it by one copy loops without a seam.
- * The row stops while the pointer is over it, and never starts for people
- * who ask for less motion.
+ * A button under them stops both. Until it is used, they also stop while the
+ * pointer is over them or the button has focus. They never start for people who
+ * ask for less motion.
  */
 @keyframes marquee {
   to {
@@ -100,7 +108,9 @@
 .marquee[data-reverse="true"] .marquee-track {
   animation-direction: reverse;
 }
-.marquee:hover .marquee-track {
+.marquee:hover .marquee-track,
+.marquee-box[data-motion="auto"]:focus-within .marquee-track,
+.marquee-box[data-motion="paused"] .marquee-track {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {

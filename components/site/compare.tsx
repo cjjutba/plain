@@ -4,6 +4,8 @@ import { XIcon } from "@/components/icons/x";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
+import { FOUR_RULES } from "@/lib/site";
+
 import { Heading, Section } from "./frame";
 
 /*
@@ -13,7 +15,7 @@ import { Heading, Section } from "./frame";
  */
 function Generated() {
   return (
-    <div className="grid h-full place-items-center rounded-[14px] bg-[#0b0618] p-6 sm:p-8">
+    <div className="grid h-full place-items-center overflow-hidden rounded-[14px] bg-[#0b0618] p-6 sm:p-8">
       <div
         className="w-full max-w-[300px] rounded-3xl border border-white/15 bg-white/[0.06] p-6 text-center text-white backdrop-blur"
         style={{ boxShadow: "0 0 60px -10px rgb(168 85 247 / 0.55)" }}
@@ -46,7 +48,7 @@ function PlainVersion() {
         </div>
         <p className="mt-1.5 text-[13px] text-ink-2">Adds SSO, an audit log and 10 more seats.</p>
         <p className="mt-4 text-[26px] font-semibold tracking-[-0.02em] tabular-nums">
-          $12<span className="text-[13px] font-normal text-ink-3"> per seat a month</span>
+          $12<span className="text-[13px] font-normal text-ink-2"> per seat a month</span>
         </p>
         <div className="mt-4 flex gap-2">
           <Button tabIndex={-1}>Upgrade</Button>
@@ -59,13 +61,6 @@ function PlainVersion() {
   );
 }
 
-const RULES = [
-  ["No gradients, no glow.", "Surfaces are white, grey or black. Depth comes from a 1px border and a soft shadow."],
-  ["Colour means state.", "Green is done, amber is in progress, red is destructive. Label dots are the only decoration."],
-  ["One main action.", "A view has one ink button. Every other button is grey or outlined."],
-  ["Mono only for data.", "IDs, dates, times, file names and keys. Everything else is Instrument Sans."],
-];
-
 export function Compare() {
   return (
     <Section id="why">
@@ -76,7 +71,7 @@ export function Compare() {
             <Generated />
           </div>
           <figcaption className="flex items-center gap-2 px-3 pt-3 pb-1.5 text-[13.5px] text-ink-2">
-            <XIcon className="size-4 text-danger" />
+            <XIcon className="size-4 text-danger-ink" />
             Gradient text, glow, three emoji, a button that shouts
           </figcaption>
         </figure>
@@ -85,15 +80,15 @@ export function Compare() {
             <PlainVersion />
           </div>
           <figcaption className="flex items-center gap-2 px-3 pt-3 pb-1.5 text-[13.5px] text-ink-2">
-            <CheckIcon className="size-4 text-ok" />
+            <CheckIcon className="size-4 text-ok-ink" />
             The price, what you get, one main action
           </figcaption>
         </figure>
       </div>
       <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        {RULES.map(([title, text], n) => (
+        {FOUR_RULES.map(([title, text], n) => (
           <li key={title}>
-            <span className="font-mono text-[12px] text-ink-3">0{n + 1}</span>
+            <span className="font-mono text-[12px] text-ink-2">0{n + 1}</span>
             <h3 className="mt-2 text-[15px] font-medium">{title}</h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{text}</p>
           </li>

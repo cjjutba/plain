@@ -148,7 +148,7 @@ function Studied({ all }: { all: Flow[] }) {
             <li key={f.name}>
               <Link
                 href={`/screens/${f.name}`}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-card p-3 transition-colors outline-none hover:bg-fill focus-visible:ring-2 focus-visible:ring-brand"
+                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-card p-3 transition-colors hover:bg-fill focus-ring"
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-[clamp(20px,2.2vw,26px)] leading-tight font-semibold tracking-[-0.025em]">
@@ -178,7 +178,7 @@ function Shot({ name, className, width, height }: { name: string; className?: st
       <LiveFrame still src={`/view/${name}`} title={`${screen.title} preview`} width={width} height={height} className="rounded-card border border-line transition-colors group-hover:border-ink-3" />
       <Link
         href={`/screens/${name}`}
-        className="mt-3 flex items-center gap-1.5 text-[14.5px] font-medium outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-brand"
+        className="mt-3 flex items-center gap-1.5 text-[14.5px] font-medium outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline"
       >
         {screen.title}
         <ArrowUpRightIcon className="size-3.5 text-ink-3 transition-colors group-hover:text-ink" />
@@ -269,7 +269,7 @@ const FAQ: QA[] = [
     q: "What do I need?",
     a: (
       <>
-        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. It sits next to any shadcn components you already have.
+        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. It installs into the same folder as shadcn, so it replaces shadcn files with the same name. In an existing project, commit first.
       </>
     ),
   },

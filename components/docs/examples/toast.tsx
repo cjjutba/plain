@@ -53,7 +53,7 @@ export function UndoArchive() {
           key={issue.id}
           className="flex items-center gap-3 rounded-lg border border-line bg-surface py-1.5 pr-1.5 pl-3 text-[length:var(--fs-ui)]"
         >
-          <span className="font-mono text-[12px] text-ink-3">{issue.id}</span>
+          <span className="font-mono text-[12px] text-ink-2">{issue.id}</span>
           <span className="flex-1 truncate">{issue.title}</span>
           <Button size="sm" variant="ghost" onClick={() => archive(issue.id)}>
             Archive

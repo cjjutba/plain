@@ -55,20 +55,22 @@ export default function Page() {
           body: (
             <>
               <p>
-                <Code>--radius</Code> sets the small radius, and Tailwind derives <Code>rounded-xl</Code> from it. The card, composer and pill
-                radii are fixed values in the <Code>@theme</Code> block at the bottom of the token file.
+                <Code>--radius</Code> sets the small radius, and <Code>rounded-xl</Code> follows it at 1.4 times. Cards and the composer have a
+                variable of their own. The pill is always round. Put your values in your own CSS, below the import of <Code>plain.css</Code>.
               </p>
               <Snippet
-                name="styles/plain.css"
+                name="app/globals.css"
                 lang="css"
-                code={`:root {
-  --radius: 6px;        /* inputs, menu items */
-}
-
-@theme inline {
-  --radius-card: 12px;  /* cards, dialogs */
+                code={`:root:root {
+  --radius: 6px;           /* inputs, menu items */
+  --card-radius: 12px;     /* cards, dialogs */
+  --composer-radius: 18px; /* the chat composer */
 }`}
               />
+              <p>
+                Write <Code>:root:root</Code>, twice. <Code>shadcn init</Code> puts a <Code>--radius</Code> of its own in your CSS, so Plain sets its
+                value with the doubled selector to win over that one, and yours has to match it.
+              </p>
             </>
           ),
         },

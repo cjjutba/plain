@@ -23,7 +23,7 @@ export function ShortcutList() {
           <KbdGroup>
             {shortcut.keys.map((key) =>
               key === "then" ? (
-                <span key={key} className="px-0.5 text-[12px] text-ink-3">
+                <span key={key} className="px-0.5 text-[12px] text-ink-2">
                   then
                 </span>
               ) : (
