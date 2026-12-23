@@ -61,3 +61,13 @@ test("letters that join up stay in one piece", () => {
   rerender(<CopyButton value="x" copiedLabel="تم النسخ">نسخ</CopyButton>);
   expect(boxes()).toBe(2);
 });
+
+test("says how it went when the label is made of elements", async () => {
+  const { user, writeText } = setup();
+  render(<CopyButton value="x"><b>Copy</b> all</CopyButton>);
+  await user.click(button());
+  await screen.findByRole("button", { name: /Copy all\s*Copied/ });
+  writeText.mockRejectedValueOnce(new Error("Not allowed"));
+  await user.click(button());
+  await screen.findByRole("button", { name: /Copy all\s*Not copied/ });
+});

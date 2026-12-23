@@ -89,7 +89,10 @@ function CopyButton({
           <span className="sr-only">{on ? after : text}</span>
         </>
       ) : (
-        children
+        <>
+          {children}
+          {on && <span className="sr-only">{` ${after}`}</span>}
+        </>
       )}
     </Button>
   )
