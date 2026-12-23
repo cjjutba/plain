@@ -37,8 +37,6 @@ export type Item = {
   props?: Prop[];
   /** The library that handles focus and keyboard behaviour. */
   primitive?: { label: string; href: string };
-  /** Added on or after this version. Shows a "New" mark. */
-  isNew?: boolean;
 };
 
 const radix = (label: string, slug: string) => ({
@@ -199,7 +197,6 @@ export function Merge() {
       "ButtonGroupText puts fixed text between the buttons, like a zoom level.",
     ],
     props: [["orientation", '"horizontal" | "vertical"', '"horizontal"', "Which way the buttons join."]],
-    isNew: true,
   },
   {
     name: "toggle",
@@ -226,7 +223,6 @@ export function Bold() {
       ["size", '"sm" | "default" | "lg"', '"default"', "default follows the density."],
     ],
     primitive: radix("Toggle", "toggle"),
-    isNew: true,
   },
 
   /* forms */
@@ -382,7 +378,6 @@ export function WorkspaceUrl({ error }: { error?: string }) {
       ["invalid", "boolean", "false", "Turns the label red."],
       ["disabled", "boolean", "false", "Fades the label. Disable the control itself too."],
     ],
-    isNew: true,
   },
   {
     name: "radio-group",
@@ -411,7 +406,6 @@ export function Plan() {
       "For a yes or no, use Switch or Checkbox.",
     ],
     primitive: radix("Radio Group", "radio-group"),
-    isNew: true,
   },
   {
     name: "slider",
@@ -448,7 +442,6 @@ export function PriceRange() {
       ["getValueText", "(value: number, index: number) => string", "", "What a screen reader says for a value, like \"$500\"."],
     ],
     primitive: radix("Slider", "slider"),
-    isNew: true,
   },
   {
     name: "number-field",
@@ -482,7 +475,6 @@ export function Seats() {
       'A plain Input with inputMode="numeric" is enough for a number people type once, like a postcode.',
     ],
     primitive: baseui("Number Field", "number-field"),
-    isNew: true,
   },
   {
     name: "input-otp",
@@ -518,7 +510,6 @@ export function VerifyCode({ onComplete }: { onComplete: (code: string) => void 
       "The phone keyboard offers the code from the text message on its own.",
     ],
     primitive: { label: "input-otp", href: "https://input-otp.rodz.dev" },
-    isNew: true,
   },
   {
     name: "input-group",
@@ -542,7 +533,6 @@ export function Amount() {
       "For a search box, use SearchField. It is this with the icon and the clear button built in.",
     ],
     props: [["align", '"start" | "end"', '"start"', "On InputGroupAddon. Which side it sits on."]],
-    isNew: true,
   },
   {
     name: "search-field",
@@ -580,7 +570,6 @@ export function IssueSearch() {
       ["shortcut", "string", "", "A key to show at the end while the field is empty."],
       ["clearLabel", "string", '"Clear search"', "Names the clear button for screen readers."],
     ],
-    isNew: true,
   },
   {
     name: "combobox",
@@ -629,7 +618,6 @@ export function Assignee() {
       ["container", "HTMLElement", "", "On ComboboxContent. Where the list is drawn. In a Dialog, Sheet or Drawer it goes inside by itself."],
     ],
     primitive: baseui("Combobox", "combobox"),
-    isNew: true,
   },
   {
     name: "autocomplete",
@@ -674,7 +662,6 @@ export function LabelInput() {
       ["container", "HTMLElement", "", "On AutocompleteContent. Where the list is drawn. In a Dialog, Sheet or Drawer it goes inside by itself."],
     ],
     primitive: baseui("Autocomplete", "autocomplete"),
-    isNew: true,
   },
   {
     name: "tag-input",
@@ -709,7 +696,6 @@ export function Labels() {
       ["readOnly", "boolean", "false", "Shows the tags with no remove buttons."],
       ["removeLabel", "(tag: string) => string", '"Remove " + tag', "Names each remove button for screen readers."],
     ],
-    isNew: true,
   },
   {
     name: "composer",
@@ -746,7 +732,6 @@ export function Reply({ onSend }: { onSend: (text: string) => void }) {
       ["onValueChange", "(value: string) => void", "", "Called on every change, and with an empty string after sending."],
       ["label, stopLabel", "string", '"Send", "Stop"', "On ComposerSend. Its name for screen readers, and its name while it stops a reply."],
     ],
-    isNew: true,
   },
   {
     name: "calendar",
@@ -783,7 +768,6 @@ export function DueDay() {
       ["locale", "Locale", "enUS", "From react-day-picker/locale. Translates the days, the months and what screen readers hear."],
     ],
     primitive: { label: "React DayPicker", href: "https://daypicker.dev" },
-    isNew: true,
   },
   {
     name: "date-picker",
@@ -830,7 +814,6 @@ export function DueDate() {
       ["calendar", "CalendarProps", "", "Passed to the Calendar: disabled days, a start month, month and year lists."],
     ],
     primitive: radix("Popover", "popover"),
-    isNew: true,
   },
   {
     name: "file-upload",
@@ -874,7 +857,6 @@ export function Attachments({ onFiles }: { onFiles: (files: File[]) => void }) {
       ["removeLabel", "(file: File) => string", '"Remove " + file.name', "Names each remove button for screen readers."],
       ["formatSize", "(bytes: number) => string", "", "Writes a size, for another language or unit."],
     ],
-    isNew: true,
   },
   {
     name: "form",
@@ -909,7 +891,6 @@ export function Invite({ action }: { action: (data: FormData) => void }) {
       "It needs no form library. If you already use one, keep it and lay the fields out with Field.",
     ],
     primitive: radix("Form", "form"),
-    isNew: true,
   },
 
   /* overlays */
@@ -1286,7 +1267,6 @@ export function DeleteWorkspace({ onDelete }: { onDelete: () => void }) {
     ],
     props: [["variant", '"default" | "destructive" | "danger"', '"default"', "On AlertDialogAction. destructive is solid red, and danger is another name for it."]],
     primitive: radix("Alert Dialog", "alert-dialog"),
-    isNew: true,
   },
   {
     name: "hover-card",
@@ -1314,7 +1294,6 @@ export function Author() {
       "For one short line of text, use Tooltip.",
     ],
     primitive: radix("Hover Card", "hover-card"),
-    isNew: true,
   },
   {
     name: "drawer",
@@ -1361,7 +1340,6 @@ export function Filters() {
       "Put long content in DrawerBody. It scrolls, and the header and footer stay put.",
     ],
     primitive: { label: "Vaul", href: "https://vaul.emilkowal.ski" },
-    isNew: true,
   },
   {
     name: "context-menu",
@@ -1401,7 +1379,6 @@ export function FileRow({ children }: { children: React.ReactNode }) {
       ["inset", "boolean", "false", "On every kind of item, the label and the sub trigger. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Context Menu", "context-menu"),
-    isNew: true,
   },
 
   /* navigation */
@@ -1580,7 +1557,6 @@ export function Pages() {
       ["asChild", "boolean", "false", "On PaginationLink, Previous and Next. Render the child instead, a router Link."],
       ["disabled", "boolean", "false", "On PaginationLink, Previous and Next. There is no page to go to."],
     ],
-    isNew: true,
   },
   {
     name: "navigation-menu",
@@ -1623,7 +1599,6 @@ export function SiteNav() {
       "For a plain link in the bar, give NavigationMenuLink the exported navigationMenuTriggerClasses.",
     ],
     primitive: radix("Navigation Menu", "navigation-menu"),
-    isNew: true,
   },
   {
     name: "menubar",
@@ -1665,7 +1640,6 @@ export function EditorMenu() {
       ["inset", "boolean", "false", "On MenubarItem. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Menubar", "menubar"),
-    isNew: true,
   },
   {
     name: "stepper",
@@ -1696,7 +1670,6 @@ export function Setup({ step }: { step: number }) {
       ["title", "ReactNode", "", "On StepperItem. The name of the step."],
       ["description", "ReactNode", "", "On StepperItem. A line under the name."],
     ],
-    isNew: true,
   },
 
   /* data and layout */
@@ -1993,7 +1966,6 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
       ["containerRef", "Ref<HTMLDivElement>", "", "On Table. The box that scrolls."],
       ["sticky", "boolean", "false", "On TableHeader. Keeps the header in view while the box scrolls."],
     ],
-    isNew: true,
   },
   {
     name: "data-table",
@@ -2041,7 +2013,6 @@ export function Invoices({ rows, query }: { rows: Invoice[]; query: string }) {
       ["rowLabel", "(row: T) => string", "", "What a row is called, for its checkbox: Select INV-2041. The first column's value unless you say otherwise."],
       ["labels", "Partial<DataTableLabels>", "", "The words it says itself, for another language: selectAll, selectRow, previousPage, nextPage, range, selected."],
     ],
-    isNew: true,
   },
   {
     name: "spinner",
@@ -2067,7 +2038,6 @@ export function Save({ saving }: { saving: boolean }) {
       "It is 16px. Change the size with a size class, like size-6.",
     ],
     props: [["label", "string", '"Loading"', "What screen readers announce."]],
-    isNew: true,
   },
   {
     name: "progress",
@@ -2092,7 +2062,6 @@ export function Upload({ percent }: { percent: number }) {
       ["max", "number", "100", "The value that means done."],
     ],
     primitive: radix("Progress", "progress"),
-    isNew: true,
   },
   {
     name: "meter",
@@ -2117,7 +2086,6 @@ export function Storage({ used }: { used: number }) {
     ],
     props: [["tone", '"default" | "ok" | "warn" | "danger"', '"default"', "On MeterTrack. The colour of the fill."]],
     primitive: baseui("Meter", "meter"),
-    isNew: true,
   },
   {
     name: "empty-state",
@@ -2155,7 +2123,6 @@ export function NoIssues() {
       "The title is an h3. Where that skips a level, pass asChild and put your own heading inside.",
     ],
     props: [["asChild", "boolean", "false", "On EmptyStateTitle. Render your own heading instead of the h3."]],
-    isNew: true,
   },
   {
     name: "stat",
@@ -2189,7 +2156,6 @@ export function Churn() {
       ["trend", '"up" | "down" | "flat"', '"up"', "On StatDelta. The arrow."],
       ["good", '"up" | "down"', '"up"', "On StatDelta. The direction that is green."],
     ],
-    isNew: true,
   },
   {
     name: "timeline",
@@ -2235,7 +2201,6 @@ export function Activity() {
       "For steps someone still has to do, use Stepper.",
     ],
     props: [["tone", '"default" | "ok" | "warn" | "danger" | "brand"', '"default"', "On TimelineDot. The colour of the mark."]],
-    isNew: true,
   },
   {
     name: "tree-view",
@@ -2276,7 +2241,6 @@ export function Files({ onOpen }: { onOpen: (id: string) => void }) {
       ["defaultSelected", "string", "", "The id selected at first."],
       ["onSelectedChange", "(id: string) => void", "", "Called when a leaf is selected."],
     ],
-    isNew: true,
   },
   {
     name: "carousel",
@@ -2318,7 +2282,6 @@ export function Screens({ images }: { images: { src: string; alt: string }[] }) 
       "If every slide matters, lay them out in a grid instead. Most people only see the first.",
     ],
     props: [["dotLabel", "(slide: number, count: number) => string", "", "On CarouselDots. What a screen reader hears on each dot. Slide 1 of 5 unless you change it."]],
-    isNew: true,
   },
   {
     name: "resizable",
@@ -2351,14 +2314,10 @@ export function Workspace() {
       ["withHandle", "boolean", "false", "On ResizableHandle. Shows a small grip on the line."],
     ],
     primitive: { label: "react-resizable-panels", href: "https://github.com/bvaughn/react-resizable-panels" },
-    isNew: true,
   },
 ];
 
 export const COUNT = COMPONENTS.length;
-
-/** How many carry the "New" mark, for the changelog and the home page. */
-export const NEW_COUNT = COMPONENTS.filter((c) => c.isNew).length;
 
 export function findComponent(name: string) {
   return COMPONENTS.find((c) => c.name === name);
