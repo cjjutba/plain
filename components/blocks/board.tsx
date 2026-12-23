@@ -242,11 +242,11 @@ function Board({
             aria-labelledby={`${id}-${column.id}`}
             className="flex max-h-full min-w-[264px] flex-1 snap-start flex-col rounded-(--card-radius) bg-fill/60 max-sm:min-w-[84%] sm:max-w-[380px] dark:bg-canvas"
           >
-            <header className="flex h-11 shrink-0 items-center gap-2 pr-1.5 pl-4">
+            <header className="flex h-11 shrink-0 items-center gap-2 pe-1.5 ps-4">
               <h2 id={`${id}-${column.id}`} className="truncate font-medium">
                 {column.title}
               </h2>
-              <span className={cn("mr-auto font-mono text-[11.5px] tabular-nums", full ? "text-warn-ink" : "text-ink-2")}>
+              <span className={cn("me-auto font-mono text-[11.5px] tabular-nums", full ? "text-warn-ink" : "text-ink-2")}>
                 {column.limit === undefined ? list.length : `${list.length}/${column.limit}`}
                 {full && <span className="sr-only"> over the limit</span>}
               </span>
@@ -293,7 +293,7 @@ function Board({
                           if (/^Arrow/.test(event.key)) event.preventDefault()
                           if (way) step(card, way)
                         }}
-                        className="cursor-[inherit] text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:focus-outline"
+                        className="cursor-[inherit] text-start outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:focus-outline"
                       >
                         {card.title}
                       </button>
@@ -357,7 +357,7 @@ function CardFace({ card, title, menu }: { card: BoardCard; title: React.ReactNo
         <div className="flex h-6 items-center gap-2 text-[12px] text-ink-2">
           {card.code && <span className="shrink-0 font-mono">{card.code}</span>}
           {card.tag && <Badge className="h-5 px-2 text-[11.5px]">{card.tag}</Badge>}
-          <span className="ml-auto truncate font-mono">{card.due}</span>
+          <span className="ms-auto truncate font-mono">{card.due}</span>
           {card.who && (
             <Avatar size="sm" role="img" aria-label={card.who} title={card.who}>
               <AvatarFallback>{initials(card.who)}</AvatarFallback>
@@ -387,7 +387,7 @@ function CardMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button data-still variant="ghost" size="icon-xs" aria-label={`Move ${card.title}`} className="relative z-1 -mt-0.5 -mr-1.5">
+        <Button data-still variant="ghost" size="icon-xs" aria-label={`Move ${card.title}`} className="relative z-1 -mt-0.5 -me-1.5">
           <MoreIcon />
         </Button>
       </DropdownMenuTrigger>

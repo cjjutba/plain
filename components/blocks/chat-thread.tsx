@@ -102,7 +102,8 @@ function ChatThread({
             follow.current = end
             setAtEnd(end)
           }}
-          className="h-full overflow-y-auto focus-ring-inset"
+          /* relative keeps the hidden "You said" inside, or a long chat would stretch the page. */
+          className="relative h-full overflow-y-auto focus-ring-inset"
         >
           <div
             ref={content}
@@ -116,7 +117,7 @@ function ChatThread({
               const writing = busy && message === last
               if (message.role === "user") {
                 return (
-                  <div key={message.id} className="ml-auto grid max-w-[85%] justify-items-end gap-1.5">
+                  <div key={message.id} className="ms-auto grid max-w-[85%] justify-items-end gap-1.5">
                     <span className="sr-only">You said</span>
                     {message.before}
                     <Files files={message.files} className="justify-end" />
@@ -141,7 +142,7 @@ function ChatThread({
                   {!writing && message.text && (
                     <div
                       className={cn(
-                        "-ml-1.5 flex items-center gap-0.5 transition-opacity duration-(--motion-fast) ease-plain",
+                        "-ms-1.5 flex items-center gap-0.5 transition-opacity duration-(--motion-fast) ease-plain",
                         /* Older replies show theirs on hover, in the space before the next message. */
                         message !== last &&
                           "-mb-7 [@media(hover:hover)]:opacity-0 group-focus-within/message:opacity-100! group-hover/message:opacity-100!"

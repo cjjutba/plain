@@ -62,6 +62,11 @@ function ChatComposer({
   const picker = React.useRef<HTMLInputElement>(null)
   const input = React.useRef<HTMLTextAreaElement>(null)
   const count = React.useRef(0)
+  /* What is attached now, for a send that fails a while later. */
+  const attached = React.useRef(files)
+  React.useLayoutEffect(() => {
+    attached.current = files
+  })
   /* The send that is on its way. Stopping it on purpose is not a failure. */
   const sending = React.useRef<{ stopped: boolean }>(null)
   /* Worked out each time, so models that load later still have one selected. */
@@ -95,8 +100,9 @@ function ChatComposer({
     if (done.ok || mine.stopped) return
     /* What was typed in the meantime stays, under what comes back. */
     setText((now) => [sent, now].filter((part) => part.trim()).join("\n\n"))
-    setFiles((now) => [...kept, ...now])
-    setProblem(done.message)
+    const all = [...kept, ...attached.current]
+    setFiles(all.slice(0, MAX_FILES))
+    setProblem(all.length > MAX_FILES ? `${done.message} A message can have up to ${MAX_FILES} files, so the last ${all.length - MAX_FILES} you added are not in it.` : done.message)
   }
 
   return (
@@ -135,7 +141,7 @@ function ChatComposer({
             {files.map(({ id, file }) => (
               <li
                 key={id}
-                className="flex max-w-full items-center gap-2 rounded-full bg-fill py-1 pr-1 pl-3 text-[13px] animate-in fade-in-0 duration-(--motion-base)"
+                className="flex max-w-full items-center gap-2 rounded-full bg-fill py-1 pe-1 ps-3 text-[13px] animate-in fade-in-0 duration-(--motion-base)"
               >
                 <FileIcon className="size-3.5 shrink-0 text-ink-2" />
                 <span className="max-w-44 truncate font-mono text-[12px]">{file.name}</span>

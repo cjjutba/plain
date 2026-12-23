@@ -185,7 +185,7 @@ function FilterTable({
                   type="button"
                   aria-current={row.id === openId || undefined}
                   onClick={() => onOpen(row.id, shown.map((i) => i.id))}
-                  className={cn(titleClasses, "rounded-sm text-left underline-offset-4 hover:underline focus-ring")}
+                  className={cn(titleClasses, "rounded-sm text-start underline-offset-4 hover:underline focus-ring")}
                 >
                   {row.title}
                 </button>
@@ -313,7 +313,7 @@ function FilterTable({
             <Button size="icon-sm" variant="ghost" aria-label="Clear selection" onClick={() => setSelected([])}>
               <XIcon />
             </Button>
-            <p aria-live="polite" className="mr-auto tabular-nums">
+            <p aria-live="polite" className="me-auto tabular-nums">
               {selected.length} selected
               {hidden > 0 && <span className="text-ink-2">, {hidden} hidden by filters</span>}
             </p>

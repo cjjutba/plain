@@ -58,14 +58,35 @@ export function onTheWall<T extends Span>(event: T, zone: string): T | null {
   const write = start.timed ? toTime : toDay
   const wall = (time: typeof start) => (time.zoned ? wallTime(time.ms, zone) : time.ms)
   const from = wall(start)
-  return { ...event, start: write(from), end: write(Math.max(from, wall(end))) }
+  let to = wall(end)
+  /* In the hour the clock repeats, the end can read as before the start. Then it shows as long as it is. */
+  if (to <= from && start.zoned && end.zoned) to = from + (end.ms - start.ms)
+  return { ...event, start: write(from), end: write(Math.max(from, to)) }
+}
+
+/**
+ * The same event with its times as moments in UTC, for a server that stores
+ * those. A time without a zone is what the clock says in `zone`. A day on its
+ * own, and a time that has a zone already, stay as they are.
+ */
+export function toMoments<T extends Partial<Span>>(event: T, zone: string): T {
+  const [start, end] = [event.start, event.end].map((value) => {
+    const time = value === undefined ? null : read(value)
+    return time && { wall: time.ms, ms: time.timed && !time.zoned ? momentOf(time.ms, zone) : time.ms, plain: time.timed && !time.zoned }
+  })
+  /* Around a clock change the end can land on or before the start. Then the event keeps its length. */
+  if (start?.plain && end?.plain && end.ms <= start.ms) end.ms = start.ms + Math.max(0, end.wall - start.wall)
+  const write = (time: typeof start) => (time?.plain ? new Date(time.ms).toISOString() : undefined)
+  return { ...event, ...(start?.plain && { start: write(start) }), ...(end?.plain && { end: write(end) }) }
 }
 
 /** New times in the form the event had them: with a zone they are moments in UTC, without one they stay as the clock says. */
 export function likeBefore(before: Span, next: Span, zone: string): Span {
-  if (!read(before.start)?.zoned || allDay(next)) return next
-  const write = (time: string) => new Date(momentOf(toMs(time), zone)).toISOString()
-  return { start: write(next.start), end: write(next.end) }
+  if (!read(before.start)?.zoned || allDay(next)) return { start: next.start, end: next.end }
+  /* A time nobody changed stays the moment it was. The clock says some times twice a year. */
+  const old = onTheWall(before, zone)
+  if (old?.start === next.start && old.end === next.end) return { start: before.start, end: before.end }
+  return toMoments({ start: next.start, end: next.end }, zone)
 }
 
 export const allDay = (e: Span) => !e.start.includes("T")

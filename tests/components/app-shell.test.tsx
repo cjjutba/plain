@@ -62,3 +62,26 @@ test("the skip link points at the page", () => {
   render(<AppShell title="Home">Page</AppShell>, { wrapper });
   expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe(`#${screen.getByRole("main").id}`);
 });
+
+test("an item is marked with a slash at the end of its address, and one with a query only on that address", () => {
+  const nav = (...hrefs: string[]) => [{ label: "Pages", items: hrefs.map((href) => ({ title: href, href, icon: () => null })) }];
+  expect(activeHref(nav("/projects/"), "/projects/")).toBe("/projects/");
+  expect(activeHref(nav("/", "/projects/"), "/projects/12")).toBe("/projects/");
+  expect(activeHref(nav("/issues", "/issues?view=mine"), "/issues?view=mine")).toBe("/issues?view=mine");
+  expect(activeHref(nav("/issues", "/issues?view=mine"), "/issues?view=all")).toBe("/issues");
+  expect(activeHref(nav("/issues?view=mine"), "/issues/12")).toBeUndefined();
+});
+
+test("the phone menu closes when the page changes under it", async () => {
+  const user = userEvent.setup();
+  const page = (current: string) => (
+    <AppFrame current={current}>
+      <AppShell title="Page">Text</AppShell>
+    </AppFrame>
+  );
+  const { rerender } = render(page("/inbox"), { wrapper });
+  await user.click(screen.getByRole("button", { name: "Open menu" }));
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  rerender(page("/issues"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

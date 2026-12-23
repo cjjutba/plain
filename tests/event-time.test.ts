@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { dragTo, likeBefore, onTheWall, pullEnd, stack, times, toMs } from "@/lib/event-time";
+import { DAY, dragTo, likeBefore, MINUTE, onTheWall, pullEnd, shift, stack, times, toMoments, toMs, toTime } from "@/lib/event-time";
 
 const night = { start: "2026-12-22T22:00", end: "2026-12-23T02:00" };
 const at = toMs;
@@ -67,4 +67,41 @@ test("an event with no length still has a place, and a long one says its times",
   const point = { start: "2026-12-22T09:00", end: "2026-12-22T09:00" };
   expect(stack([point], at("2026-12-22"))).toHaveLength(1);
   expect(times({ start: "2026-12-22T09:00", end: "2026-12-23T11:00" })).toBe("Dec 22, 9 AM to Dec 23, 11 AM");
+});
+
+test("an event dropped around a clock change keeps its end after its start", () => {
+  const before = { start: "2026-01-01T00:00Z", end: "2026-01-01T01:00Z" };
+  const changes = {
+    "America/New_York": ["2026-03-08", "2026-11-01"],
+    "Europe/Berlin": ["2026-03-29", "2026-10-25"],
+    "America/Santiago": ["2026-04-04", "2026-09-05"],
+    "Australia/Lord_Howe": ["2026-04-05", "2026-10-04"],
+  };
+  for (const [zone, days] of Object.entries(changes)) {
+    for (const day of days) {
+      for (let minute = 0; minute < 2 * 1440; minute += 15) {
+        const next = likeBefore(before, { start: toTime(toMs(day) + minute * MINUTE), end: toTime(toMs(day) + (minute + 30) * MINUTE) }, zone);
+        if (Date.parse(next.end) <= Date.parse(next.start)) expect.fail(`${zone}: ${next.start} to ${next.end}`);
+      }
+    }
+  }
+  expect(likeBefore(before, { start: "2026-03-29T02:45", end: "2026-03-29T03:15" }, "Europe/Berlin")).toEqual({ start: "2026-03-29T01:45:00.000Z", end: "2026-03-29T02:15:00.000Z" });
+});
+
+test("in the hour the clock repeats an event keeps its length and its moment", () => {
+  const event = { start: "2026-11-01T05:30:00Z", end: "2026-11-01T06:15:00Z" };
+  const zone = "America/New_York";
+  const wall = onTheWall(event, zone)!;
+  expect(wall).toEqual({ start: "2026-11-01T01:30", end: "2026-11-01T02:15" });
+  expect(likeBefore(event, wall, zone)).toEqual(event);
+  expect(likeBefore(event, shift(wall, DAY), zone)).toEqual({ start: "2026-11-02T06:30:00.000Z", end: "2026-11-02T07:15:00.000Z" });
+});
+
+test("only times without a zone become moments", () => {
+  expect(toMoments({ title: "Call", start: "2026-12-22T09:00", end: "2026-12-22T10:00" }, "Asia/Manila")).toEqual({ title: "Call", start: "2026-12-22T01:00:00.000Z", end: "2026-12-22T02:00:00.000Z" });
+  const days = { start: "2026-12-22", end: "2026-12-24" };
+  expect(toMoments(days, "Asia/Manila")).toEqual(days);
+  const zoned = { start: "2026-12-22T09:00:00+08:00", end: "2026-12-22T10:00:00+08:00" };
+  expect(toMoments(zoned, "America/New_York")).toEqual(zoned);
+  expect(toMoments({ title: "Call", start: undefined }, "Asia/Manila")).toEqual({ title: "Call" });
 });

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Answer } from "@/lib/block-hooks"
+import { problemIn, type Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
 import { EmailSignIn } from "@/components/blocks/email-sign-in"
 import type { Provider } from "@/components/blocks/provider-buttons"
@@ -55,6 +55,7 @@ function EmailSignInScreen({
   return (
     <AuthLayout
       title={step === "code" ? "Check your email" : appName ? `Sign in to ${appName}` : "Sign in"}
+      heading={false}
       appName={appName}
       logo={logo}
       action={
@@ -75,7 +76,7 @@ function EmailSignInScreen({
           email={email}
           onVerify={async (code) => {
             const message = await onVerify(code, email)
-            if (message) return message
+            if (problemIn(message)) return message
             onDone?.()
           }}
           onResend={() => onEmail(email)}
@@ -91,7 +92,7 @@ function EmailSignInScreen({
           onNavigate={onNavigate}
           onEmail={async (value) => {
             const message = await onEmail(value)
-            if (message) return message
+            if (problemIn(message)) return message
             setEmail(value)
             setStep("code")
           }}
@@ -99,7 +100,7 @@ function EmailSignInScreen({
             onProvider &&
             (async (provider) => {
               const message = await onProvider(provider)
-              if (message) return message
+              if (problemIn(message)) return message
               onDone?.()
             })
           }

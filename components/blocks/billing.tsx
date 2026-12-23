@@ -156,11 +156,11 @@ function Billing({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-0">Date</TableHead>
+                  <TableHead className="ps-0">Date</TableHead>
                   <TableHead className="hidden sm:table-cell">Number</TableHead>
                   <TableHead className="max-sm:px-1.5">Status</TableHead>
-                  <TableHead className="text-right max-sm:px-1.5">Amount</TableHead>
-                  <TableHead className="w-10 pr-0 max-sm:w-7 max-sm:pl-0">
+                  <TableHead className="text-end max-sm:px-1.5">Amount</TableHead>
+                  <TableHead className="w-10 pe-0 max-sm:w-7 max-sm:ps-0">
                     <span className="sr-only">Download</span>
                   </TableHead>
                 </TableRow>
@@ -170,13 +170,13 @@ function Billing({
                   const status = statusOf(invoice.status)
                   return (
                     <TableRow key={invoice.id}>
-                      <TableCell className="pl-0 whitespace-nowrap">{formatDate(invoice.date, day, "No date")}</TableCell>
+                      <TableCell className="ps-0 whitespace-nowrap">{formatDate(invoice.date, day, "No date")}</TableCell>
                       <TableCell className="hidden font-mono text-[12.5px] text-ink-2 sm:table-cell">{invoice.id}</TableCell>
                       <TableCell className="max-sm:px-1.5">
                         <Badge variant={status.badge}>{status.label}</Badge>
                       </TableCell>
-                      <TableCell className="text-right tabular-nums max-sm:px-1.5">{price(invoice.amount)}</TableCell>
-                      <TableCell className="pr-0 text-right max-sm:pl-0">
+                      <TableCell className="text-end tabular-nums max-sm:px-1.5">{price(invoice.amount)}</TableCell>
+                      <TableCell className="pe-0 text-end max-sm:ps-0">
                         {invoice.href && (
                           <Button asChild variant="ghost" size="icon-sm">
                             <a href={invoice.href} aria-label={`Download ${invoice.id}`}>

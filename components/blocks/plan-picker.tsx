@@ -239,9 +239,9 @@ function PlanPicker({
           </DialogHeader>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5 rounded-xl bg-fill px-4 py-3.5">
             <dt className="text-ink-2">Now</dt>
-            <dd className="text-right">{summary(picked?.from ?? null)}</dd>
+            <dd className="text-end">{summary(picked?.from ?? null)}</dd>
             <dt className="text-ink-2">{way === "down" && picked?.date ? `From ${picked.date}` : "After"}</dt>
-            <dd className="text-right font-medium">{summary(picked?.choice ?? null)}</dd>
+            <dd className="text-end font-medium">{summary(picked?.choice ?? null)}</dd>
           </dl>
           <FieldError>{error}</FieldError>
           <DialogFooter>

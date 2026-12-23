@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Answer } from "@/lib/block-hooks"
+import { problemIn, type Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
 import type { Provider } from "@/components/blocks/provider-buttons"
 import { SignUp, type NewAccount, type SignUpProblem } from "@/components/blocks/sign-up"
@@ -61,6 +61,7 @@ function SignUpScreen({
   return (
     <AuthLayout
       title={step === "code" ? "Check your email" : appName ? `Create your ${appName} account` : "Create your account"}
+      heading={false}
       appName={appName}
       logo={logo}
       action={
@@ -79,7 +80,7 @@ function SignUpScreen({
           email={typed.email}
           onVerify={async (code) => {
             const message = await onVerify(code, typed.email)
-            if (message) return message
+            if (problemIn(message)) return message
             onDone?.()
           }}
           onResend={onResend && (() => onResend(typed.email))}
@@ -96,7 +97,7 @@ function SignUpScreen({
           onNavigate={onNavigate}
           onSignUp={async (account) => {
             const problem = await onSignUp(account)
-            if (problem) return problem
+            if (problemIn(problem) || (typeof problem === "object" && "field" in problem)) return problem
             setTyped({ name: account.name, email: account.email })
             if (onVerify) setStep("code")
             else onDone?.()
@@ -105,7 +106,7 @@ function SignUpScreen({
             onProvider &&
             (async (provider) => {
               const message = await onProvider(provider)
-              if (message) return message
+              if (problemIn(message)) return message
               onDone?.()
             })
           }

@@ -57,7 +57,7 @@ export default function DetailPanelDemo() {
                 type="button"
                 aria-current={i.id === openId || undefined}
                 onClick={() => setOpenId(i.id)}
-                className="flex w-full items-center gap-4 rounded-lg px-2 py-3 text-left outline-none hover:bg-hover focus-visible:bg-hover aria-[current=true]:bg-hover"
+                className="flex w-full items-center gap-4 rounded-lg px-2 py-3 text-left hover:bg-hover focus-ring-inset aria-[current=true]:bg-hover"
               >
                 <span className="shrink-0 font-mono text-[12px] text-ink-2">{i.id}</span>
                 <span className="min-w-0 flex-1 truncate font-medium">{i.title}</span>

@@ -83,7 +83,7 @@ function NotificationPanel({
         >
           <BellIcon />
           {unread.length > 0 && (
-            <span aria-hidden className="absolute top-1 right-1 size-2 rounded-full bg-brand ring-2 ring-page" />
+            <span aria-hidden className="absolute top-1 end-1 size-2 rounded-full bg-brand ring-2 ring-page" />
           )}
         </Button>
       </PopoverTrigger>
@@ -98,7 +98,7 @@ function NotificationPanel({
         className="flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[min(400px,calc(100vw-24px))] flex-col p-0"
       >
         <div className="flex items-center gap-1 px-4 pt-3.5 pb-3">
-          <h2 className="mr-auto text-[15px] font-semibold tracking-[-0.01em]">Notifications</h2>
+          <h2 className="me-auto text-[15px] font-semibold tracking-[-0.01em]">Notifications</h2>
           {onRead && (
             <Button variant="ghost" size="sm" disabled={unread.length === 0} onClick={() => markRead(unread.map((i) => i.id))}>
               <CheckCheckIcon />

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Answer } from "@/lib/block-hooks"
+import { problemIn, type Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
 import { SignIn, type Provider } from "@/components/blocks/sign-in"
 import { VerifyCode } from "@/components/blocks/verify-code"
@@ -59,6 +59,7 @@ function SignInScreen({
   return (
     <AuthLayout
       title={step === "code" ? "Check your email" : appName ? `Sign in to ${appName}` : "Sign in"}
+      heading={false}
       appName={appName}
       logo={logo}
       action={
@@ -77,7 +78,7 @@ function SignInScreen({
           email={email}
           onVerify={async (code) => {
             const message = await onVerify(code, email)
-            if (message) return message
+            if (problemIn(message)) return message
             onDone?.()
           }}
           onResend={onResend && (() => onResend(email))}
@@ -92,7 +93,7 @@ function SignInScreen({
           onNavigate={onNavigate}
           onSignIn={async (details) => {
             const message = await onSignIn(details)
-            if (message) return message
+            if (problemIn(message)) return message
             setEmail(details.email)
             if (onVerify) setStep("code")
             else onDone?.()
@@ -102,7 +103,7 @@ function SignInScreen({
             onProvider &&
             (async (provider) => {
               const message = await onProvider(provider)
-              if (message) return message
+              if (problemIn(message)) return message
               onDone?.()
             })
           }

@@ -83,14 +83,22 @@ const APP_NAV: NavGroup[] = [
   },
 ]
 
-/** The item a path belongs to: /projects/12 is in Projects. The longest match wins, so /settings/members is Members. */
+/** The path of an address, without what comes after a ? or a #, and without a slash at the end. */
+const pathOf = (href: string) => href.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1")
+const queryOf = (href: string) => /\?([^#]*)/.exec(href)?.[1] ?? ""
+
+/**
+ * The item a path belongs to: /projects/12 is in Projects. The longest match
+ * wins, so /settings/members is Members. An item with a query, such as
+ * /issues?view=mine, is only marked on that same address.
+ */
 function activeHref(nav: NavGroup[], current?: string) {
   if (!current) return undefined
-  const path = current.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1")
+  const [path, query] = [pathOf(current), queryOf(current)]
   return nav
-    .flatMap((group) => group.items.map((item) => item.href))
-    .filter((href) => path === href || (href !== "/" && path.startsWith(`${href}/`)))
-    .sort((a, b) => b.length - a.length)[0]
+    .flatMap((group) => group.items.map(({ href }) => ({ href, path: pathOf(href), query: queryOf(href) })))
+    .filter((item) => (item.path === path && (!item.query || item.query === query)) || (!item.query && item.path !== "/" && path.startsWith(`${item.path}/`)))
+    .sort((a, b) => b.path.length - a.path.length || b.query.length - a.query.length)[0]?.href
 }
 
 /* The server cannot see the keyboard, so it draws the Mac key and the browser corrects it. */
@@ -104,8 +112,8 @@ const LAYOUTS: Record<AppShellLayout, { root: string; side: string; sidebar: str
   inset: {
     root: "bg-canvas",
     side: "",
-    sidebar: "border-r-0",
-    main: "md:my-2 md:mr-2 md:rounded-(--card-radius) md:border md:border-line",
+    sidebar: "border-e-0",
+    main: "md:my-2 md:me-2 md:rounded-(--card-radius) md:border md:border-line",
   },
   floating: {
     root: "bg-page",
@@ -115,7 +123,7 @@ const LAYOUTS: Record<AppShellLayout, { root: string; side: string; sidebar: str
       "rounded-(--card-radius) border bg-surface shadow-(--elev-float) **:data-[active=true]:bg-hover **:data-[active=true]:shadow-none",
     main: "",
   },
-  island: { root: "bg-page", side: "p-2", sidebar: "rounded-(--card-radius) border-r-0", main: "" },
+  island: { root: "bg-page", side: "p-2", sidebar: "rounded-(--card-radius) border-e-0", main: "" },
 }
 
 /** Who is signed in, where they can go, and what the sidebar calls back with. */
@@ -227,7 +235,7 @@ function AppSidebar({
                   className={cn("h-10", onToggle && "w-[calc(100%-var(--control)-4px)]")}
                 >
                   {switcher}
-                  <ChevronsUpDownIcon className="ml-auto size-3.5" />
+                  <ChevronsUpDownIcon className="ms-auto size-3.5" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-52">
@@ -242,7 +250,7 @@ function AppSidebar({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {name && !canSwitch && <div className="flex h-10 items-center gap-2.5 overflow-hidden pr-9 pl-2 whitespace-nowrap group-data-[collapsed=true]/sidebar:[&>*:not(:first-child)]:opacity-0">{switcher}</div>}
+          {name && !canSwitch && <div className="flex h-10 items-center gap-2.5 overflow-hidden pe-9 ps-2 whitespace-nowrap group-data-[collapsed=true]/sidebar:[&>*:not(:first-child)]:opacity-0">{switcher}</div>}
           {onToggle && (
             /*
              * One button in two places. Open, it sits at the end of the row. On
@@ -258,8 +266,8 @@ function AppSidebar({
                 className={cn(
                   "absolute",
                   collapsed
-                    ? "top-0 left-0 rounded-lg! bg-hover text-ink opacity-0 duration-0 hover:opacity-100 hover:duration-(--motion-fast) focus-visible:opacity-100"
-                    : "top-1/2 right-0 -translate-y-1/2"
+                    ? "top-0 start-0 rounded-lg! bg-hover text-ink opacity-0 duration-0 hover:opacity-100 hover:duration-(--motion-fast) focus-visible:opacity-100"
+                    : "top-1/2 end-0 -translate-y-1/2"
                 )}
               >
                 <PanelLeftIcon />
@@ -272,7 +280,7 @@ function AppSidebar({
             <SidebarMenuButton onClick={onSearch}>
               <SearchIcon />
               <span>Search</span>
-              <Kbd aria-hidden className="ml-auto">
+              <Kbd aria-hidden className="ms-auto">
                 {searchKey}
               </Kbd>
             </SidebarMenuButton>
@@ -368,8 +376,15 @@ function AppFrame({
   /* Kept here, so the sidebar and the phone menu never disagree. */
   const [own, setOwn] = React.useState<string>()
   const workspace = controlled ?? sidebar.workspaces?.find((name) => name === own) ?? sidebar.workspaces?.[0]
-  const { onNavigate, onSearch, onAccount, onSignOut } = sidebar
+  const { current, onNavigate, onSearch, onAccount, onSignOut } = sidebar
   const look = LAYOUTS[layout]
+
+  /* The Back button changes the page too, and the open phone menu would stay over it. */
+  const [page, setPage] = React.useState(current)
+  if (page !== current) {
+    setPage(current)
+    setMenu(false)
+  }
 
   function toggle() {
     setCollapsed(!collapsed)
@@ -397,7 +412,7 @@ function AppFrame({
     >
       <a
         href="#app-main"
-        className="fixed top-2 left-2 z-50 -translate-y-16 rounded-full bg-ink px-4 py-2 font-medium text-page focus-ring focus:translate-y-0"
+        className="fixed top-2 start-2 z-50 -translate-y-16 rounded-full bg-ink px-4 py-2 font-medium text-page focus-ring focus:translate-y-0"
       >
         Skip to content
       </a>
@@ -409,7 +424,7 @@ function AppFrame({
           value={
             <Sheet open={menu} onOpenChange={setMenu}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Open menu" className="-ml-1.5 md:hidden">
+                <Button variant="ghost" size="icon" aria-label="Open menu" className="-ms-1.5 md:hidden">
                   <MenuIcon />
                 </Button>
               </SheetTrigger>
@@ -430,7 +445,7 @@ function AppFrame({
                       onNavigate(href)
                     })
                   }
-                  className="w-full border-r-0"
+                  className="w-full border-e-0"
                 />
               </SheetContent>
             </Sheet>
@@ -492,4 +507,4 @@ function AppShell({ title, actions, flush = false, children, ...frame }: AppShel
   )
 }
 
-export { APP_NAV, AppFrame, AppShell, activeHref, type AppShellLayout, type AppShellProps, type NavGroup, type NavItem, type ShellOptions, type ShellUser }
+export { APP_NAV, AppFrame, AppShell, activeHref, pathOf, type AppShellLayout, type AppShellProps, type NavGroup, type NavItem, type ShellOptions, type ShellUser }

@@ -181,7 +181,7 @@ function Analytics({
                   The {range} days before
                 </span>
               )}
-              <Button variant="ghost" size="sm" className="-mr-2 ml-auto" onClick={() => setAsTable(!asTable)}>
+              <Button variant="ghost" size="sm" className="-me-2 ms-auto" onClick={() => setAsTable(!asTable)}>
                 {asTable ? "Show chart" : "Show table"}
               </Button>
             </div>
@@ -190,18 +190,18 @@ function Analytics({
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="pl-0">Day</TableHead>
-                      <TableHead className="text-right">{metric.label}</TableHead>
-                      {before.length > 0 && <TableHead className="pr-0 text-right">{range} days earlier</TableHead>}
+                      <TableHead className="ps-0">Day</TableHead>
+                      <TableHead className="text-end">{metric.label}</TableHead>
+                      {before.length > 0 && <TableHead className="pe-0 text-end">{range} days earlier</TableHead>}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {now.map((d, i) => (
                       <TableRow key={d.date}>
-                        <TableCell className="pl-0">{formatDate(d.date, longDay, d.date)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{show(metric, nowSeries[i])}</TableCell>
+                        <TableCell className="ps-0">{formatDate(d.date, longDay, d.date)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{show(metric, nowSeries[i])}</TableCell>
                         {before.length > 0 && (
-                          <TableCell className="pr-0 text-right text-ink-2 tabular-nums">
+                          <TableCell className="pe-0 text-end text-ink-2 tabular-nums">
                             {show(metric, beforeSeries[i])}
                           </TableCell>
                         )}
@@ -247,7 +247,7 @@ function Analytics({
                       </span>
                       <span
                         aria-hidden
-                        className="h-1.5 min-w-1 rounded-r-[4px] bg-(--chart-1) transition-[width] duration-(--motion-slow) ease-plain motion-reduce:transition-none"
+                        className="h-1.5 min-w-1 rounded-e-[4px] bg-(--chart-1) transition-[width] duration-(--motion-slow) ease-plain motion-reduce:transition-none"
                         style={{ width: `${(Math.max(0, row.value) / most) * 100}%` }}
                       />
                     </li>
@@ -331,7 +331,7 @@ function LineChart({
           <React.Fragment key={value}>
             {/* Takes no height and draws nothing. The widest one sets the width of the scale. */}
             <span className="invisible block h-0 overflow-hidden whitespace-nowrap">{tick(value, short)}</span>
-            <span className="absolute right-0 -translate-y-1/2 whitespace-nowrap" style={{ top: `${y(value)}%` }}>
+            <span className="absolute end-0 -translate-y-1/2 whitespace-nowrap" style={{ top: `${y(value)}%` }}>
               {tick(value, short)}
             </span>
           </React.Fragment>

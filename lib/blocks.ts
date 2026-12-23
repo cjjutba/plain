@@ -104,7 +104,7 @@ export default function ProjectsPage() {
       "Inside an AppFrame, an AppShell draws only its page and leaves out what it says about the sidebar. Without a frame around it, it draws both, so one page can use it alone. The screens work the same way.",
       "A layout file runs on the server and cannot pass functions or icons, so keep a small client component like Frame between the two. Define your own nav there.",
       "Nobody is signed in until you pass user, and what has no callback is not drawn: no switcher without onWorkspaceChange, no Sign out without onSignOut.",
-      "current is a path. The item it belongs to is marked, so /projects/12 marks Projects. The longest match wins, so /settings/members marks Members and not Settings.",
+      "current is a path. The item it belongs to is marked, so /projects/12 marks Projects. The longest match wins, so /settings/members marks Members and not Settings. A slash at the end does not matter, and an item with a query is marked on that same address.",
       "It fills the window, and only the page area scrolls. A Skip to content link comes first for the keyboard.",
       "Without onNavigate the items are plain links. With it, a click calls your router, and a new tab click still works.",
       "To remember the rail between visits, save the value from onCollapsedChange and pass it back as defaultCollapsed.",
@@ -635,6 +635,7 @@ export function SignInFrame({ children }: { children: React.ReactNode }) {
   return (
     <AuthLayout
       title="Sign in to Acme"
+      heading={false}
       appName="Acme"
       action={<AuthLink href="/help">Help</AuthLink>}
       onNavigate={(href) => router.push(href)}
@@ -648,12 +649,12 @@ export function SignInFrame({ children }: { children: React.ReactNode }) {
       "For a page with no card, pass bare to the block and className=\"bg-page\" here.",
       "aside fills the right half from 1024px up and hides below it, so keep nothing there that people need.",
       "title names the step. Change it with the step: the next one fades in and takes the focus, unless a field in it took it first.",
-      "The account blocks draw their own h1. Pass heading for a form that has none, and the title is there for screen readers.",
+      "The title is the h1 of the page, which only screen readers get. The account blocks draw their own h1, so pass heading={false} with them.",
     ],
     props: [
       ["title", "string", "", "The name of the step."],
       ["children", "ReactNode", "", "The form."],
-      ["heading", "boolean", "false", "Adds the title as a hidden h1, for a form that has none."],
+      ["heading", "boolean", "true", "The title is the h1 of the page, for screen readers. Pass false for a form that draws its own."],
       ["action", "ReactNode", "", "What sits top right. AuthLink is a quiet link for it."],
       ["aside", "ReactNode", "", "The other half of the page."],
       ["appName", "string", "", "The name at the top. Without it and a logo there is no link home."],

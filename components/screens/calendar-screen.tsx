@@ -101,10 +101,13 @@ function CalendarScreen({
   weekStart?: 0 | 1
   /** The name of the person who is signed in. New events have them on it. */
   me?: string
-  /** Save a new event, whose times are what the clock says. Answer the saved one, so it gets the id of your server. If it fails, the form stays open. */
-  onCreate?: (event: Omit<TeamEvent, "id">) => Created<TeamEvent>
+  /**
+   * Save a new event. Its times are what the clock says in `timeZone`, with no zone in them. `toMoments` in
+   * lib/event-time turns them into UTC. Answer the saved one, so it gets the id of your server. If it fails, the form stays open.
+   */
+  onCreate?: (event: Omit<TeamEvent, "id">, timeZone: string) => Created<TeamEvent>
   /** Save new values of one event: from the form, a drag or the panel. If it throws or answers `{ error }`, they go back. */
-  onUpdate?: (id: string, values: Partial<TeamEvent>) => Answer
+  onUpdate?: (id: string, values: Partial<TeamEvent>, timeZone: string) => Answer
   /** Delete it. If it fails it comes back. */
   onDelete?: (id: string) => Answer
   /** Bring back what was just deleted. Without it Delete asks first, because there is no Undo. */
@@ -138,7 +141,7 @@ function CalendarScreen({
   const open = at < 0 ? undefined : shown[at]
 
   const update = (id: string, values: Partial<TeamEvent>) =>
-    change({ ids: [id], apply: patchItems<TeamEvent>([id], values), save: onUpdate && ((now) => onUpdate(now(id), values)) })
+    change({ ids: [id], apply: patchItems<TeamEvent>([id], values), save: onUpdate && ((now) => onUpdate(now(id), values, zone)) })
 
   function write(next: Draft) {
     setDraft(next)
@@ -150,7 +153,7 @@ function CalendarScreen({
     const old = draft?.id ? current().find((e) => e.id === currentId(draft.id!)) : undefined
     if (old) return (await update(old.id, { ...values, ...likeBefore(old, values, zone) }))?.error
     const next = { who: [me], ...values }
-    const saved = await attempt(() => onCreate?.(next), "It was not added. Try again.")
+    const saved = await attempt(() => onCreate?.(next, zone), "It was not added. Try again.")
     if (!saved.ok) return saved.message
     const event: TeamEvent = { ...next, id: newId(), ...(saved.value ?? {}) }
     change({ ids: [event.id], apply: addItem(event, true) })

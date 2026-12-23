@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Answer } from "@/lib/block-hooks"
+import { problemIn, type Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
 import { SignIn, type Provider } from "@/components/blocks/sign-in"
 
@@ -58,6 +58,7 @@ function SplitSignInScreen({
   return (
     <AuthLayout
       title={appName ? `Sign in to ${appName}` : "Sign in"}
+      heading={false}
       appName={appName}
       logo={logo}
       action={
@@ -81,14 +82,14 @@ function SplitSignInScreen({
         onNavigate={onNavigate}
         onSignIn={async (details) => {
           const message = await onSignIn(details)
-          if (message) return message
+          if (problemIn(message)) return message
           onDone?.()
         }}
         onProvider={
           onProvider &&
           (async (provider) => {
             const message = await onProvider(provider)
-            if (message) return message
+            if (problemIn(message)) return message
             onDone?.()
           })
         }

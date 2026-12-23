@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Answer } from "@/lib/block-hooks"
+import { problemIn, type Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
 import { CheckEmail } from "@/components/blocks/check-email"
 import { ForgotPassword } from "@/components/blocks/forgot-password"
@@ -45,6 +45,7 @@ function ForgotPasswordScreen({
   return (
     <AuthLayout
       title={sent ? "Check your email" : "Forgot your password?"}
+      heading={false}
       appName={appName}
       logo={logo}
       action={
@@ -72,7 +73,7 @@ function ForgotPasswordScreen({
           onNavigate={onNavigate}
           onSend={async (value) => {
             const message = await onSend(value)
-            if (message) return message
+            if (problemIn(message)) return message
             setEmail(value)
             setSent(true)
           }}
