@@ -1,3 +1,5 @@
+import { useEffect, useLayoutEffect } from "react";
+import { createRoot } from "react-dom/client";
 import { act, renderHook } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
@@ -109,4 +111,96 @@ test("a change made under the server's id waits for one made under the first id"
   await act(async () => first.yes());
   expect(sent).toEqual(["older", "newer"]);
   expect(result.current.items[0]).toEqual({ id: "PLN-9", name: "newer" });
+});
+
+test("restored items keep their own values and ids when they come back in another order", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  await act(async () => void (await result.current.change({ ids: ["a", "b", "c"], apply: dropItems<Item>(["a", "b", "c"]) })));
+  const saved = [LIST[2], { id: "a2", name: "a" }, LIST[1]];
+  await act(async () => void (await result.current.change({ ids: ["a", "b", "c"], creates: true, apply: restoreItems(["a", "b", "c"], LIST), save: async () => saved })));
+  expect(result.current.items).toEqual([{ id: "a2", name: "a" }, LIST[1], LIST[2]]);
+  expect(["a", "b", "c"].map(result.current.idNow)).toEqual(["a2", "b", "c"]);
+});
+
+test("an id is followed through every new one, and back to one it had before", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const again = async (id: string, next: string) => {
+    const before = result.current.items;
+    await act(async () => void (await result.current.change({ ids: [id], apply: dropItems<Item>([id]) })));
+    await act(async () => void (await result.current.change({ ids: [id], creates: true, apply: restoreItems([id], before), save: async () => [{ id: next }] })));
+  };
+  await again("a", "a2");
+  await again("a2", "a3");
+  expect(result.current.idNow("a")).toBe("a3");
+  expect(result.current.currentId("a")).toBe("a3");
+  expect(ids(result.current.items)).toBe("a3bc");
+  await again("a3", "a");
+  expect(ids(result.current.items)).toBe("abc");
+  expect(["a", "a2", "a3"].map(result.current.idNow)).toEqual(["a", "a", "a"]);
+});
+
+test("an item that comes back with a new id shows once while an older save still waits", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const slow = hand();
+  await act(async () => void result.current.change({ ids: ["c"], apply: patchItems<Item>(["c"], { done: true }), save: () => slow.promise }));
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
+  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: async () => [{ id: "z" }] })));
+  expect(ids(result.current.items)).toBe("zbc");
+  await act(async () => slow.yes());
+  expect(ids(result.current.items)).toBe("zbc");
+});
+
+test("an item that could not be brought back can change again once new data has it", async () => {
+  const { result, rerender } = renderHook(({ items }) => useSavedList<Item>({ defaultItems: items }), { initialProps: { items: LIST } });
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
+  const fail = async () => {
+    throw new Error("timeout");
+  };
+  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: fail })));
+  expect(ids(result.current.items)).toBe("bc");
+  rerender({ items: LIST.map((item) => ({ ...item, name: item.name + "!" })) });
+  const save = vi.fn(async () => {});
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: patchItems<Item>(["a"], { done: true }), save })));
+  expect(save).toHaveBeenCalledOnce();
+  expect(result.current.items[0].done).toBe(true);
+});
+
+/*
+ * React runs a passive effect some time after it has drawn. An answer that
+ * comes in between is newer than what that effect knows. This runs without
+ * act, because act leaves no time in between.
+ */
+test("answers that come in while React is still drawing an older one are all kept", async () => {
+  const flags = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  const before = flags.IS_REACT_ACT_ENVIRONMENT;
+  flags.IS_REACT_ACT_ENVIRONMENT = false;
+  const saves = LIST.map(() => hand());
+  const onChange = vi.fn();
+  let list!: ReturnType<typeof useSavedList<Item>>;
+  let armed = false;
+  function App() {
+    list = useSavedList<Item>({ defaultItems: LIST, onChange });
+    /* The second answer comes before the effects of this drawing, the third with them. */
+    useLayoutEffect(() => {
+      if (armed) saves[1].yes();
+    });
+    useEffect(() => {
+      if (armed) saves[2].yes();
+    });
+    return null;
+  }
+  const root = createRoot(document.createElement("div"));
+  try {
+    root.render(<App />);
+    await vi.waitFor(() => expect(list).toBeTruthy());
+    const all = LIST.map((item, n) => list.change({ ids: [item.id], apply: patchItems<Item>([item.id], { done: true }), save: () => saves[n].promise }));
+    await new Promise((done) => setTimeout(done, 20));
+    armed = true;
+    saves[0].yes();
+    await Promise.all(all);
+    expect(onChange.mock.lastCall![0].map((item: Item) => !!item.done)).toEqual([true, true, true]);
+  } finally {
+    root.unmount();
+    flags.IS_REACT_ACT_ENVIRONMENT = before;
+  }
 });

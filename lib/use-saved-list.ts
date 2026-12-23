@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { attempt, type ActionError } from "@/lib/block-utils"
+import { attempt, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 
 /*
  * A list people change right away and the app saves behind it. A change is not
@@ -13,12 +13,12 @@ import { attempt, type ActionError } from "@/lib/block-utils"
 
 type Item = { id: string }
 
-/** What a callback that saves may answer: nothing, or why it could not. */
-export type Answer = Promise<ActionError | void> | ActionError | void
+/** What a callback that saves may answer: `{ error }` when it could not. Anything else means it worked. */
+export type Answer = SaveAnswer
 
 /** What a callback that creates may answer too: the saved item, or the part of it your server decides, such as its id. */
 export type Created<T extends Item> = Promise<Saved<T> | ActionError | void> | Saved<T> | ActionError | void
-/** What a callback that brings back deleted items may answer: the saved items, if they got new ids. */
+/** What a callback that brings back deleted items may answer: the saved items, if they got new ids. The ones that kept their id may come in any order. */
 export type Restored<T extends Item> = Promise<T[] | ActionError | void> | T[] | ActionError | void
 type Saved<T extends Item> = Partial<T> & Item
 
@@ -37,7 +37,7 @@ type Change<T> = {
   save?: (idNow: IdNow) => unknown
   /** What to say when `save` throws. */
   fallback?: string
-  /** `ids` are new here. What `save` answers is the saved item, or a list of them in the same order. */
+  /** `ids` are new here. What `save` answers is the saved item, or a list of them. The ones with a new id come in the order of `ids`. */
   creates?: boolean
 }
 
@@ -49,6 +49,7 @@ type State<T> = { source: T[]; base: T[]; steps: Step<T>[]; renamed: Record<stri
 
 const NONE: never[] = []
 const sameContent = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b)
+/** Every id leads straight to the newest one, so one step is enough. */
 const idIn = (renamed: Record<string, string>) => (id: string) => (Object.hasOwn(renamed, id) ? renamed[id] : id)
 
 /**
@@ -67,17 +68,23 @@ export function useSavedList<T extends Item>({
 }) {
   const source = controlled ?? defaultItems
   const [state, setState] = React.useState<State<T>>({ source, base: source, steps: NONE, renamed: {} })
-  if (state.source !== source) setState({ ...state, source, base: controlled || !sameContent(state.source, source) ? source : state.base })
+  const follow = (state: State<T>): State<T> =>
+    state.source === source ? state : { ...state, source, base: controlled || !sameContent(state.source, source) ? source : state.base }
+  if (state.source !== source) setState(follow(state))
 
   const idNow = idIn(state.renamed)
   const items = state.steps.reduce((list, step) => step.apply(list, idNow), state.base)
 
-  /* The same state for code that runs later: after a save, or from an Undo in a toast. */
+  /*
+   * The same state for code that runs later: after a save, or from an Undo in
+   * a toast. It is ahead of what is on screen when two saves are through at
+   * almost the same time, so a render only ever adds new data to it.
+   */
   const live = React.useRef(state)
   const latest = React.useRef({ onChange, controlled })
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     latest.current = { onChange, controlled }
-    live.current = state
+    live.current = follow(live.current)
   })
   /* Kept under the first id an item had, so a change made under the server's id still finds an older one. */
   const waiting = React.useRef(new Map<string, Promise<unknown>>())
@@ -85,6 +92,7 @@ export function useSavedList<T extends Item>({
   const firstId = (id: string) => firstIds.current.get(id) ?? id
   const lost = React.useRef(new Set<string>())
   const count = React.useRef(0)
+  const listNow = () => live.current.steps.reduce((list, step) => step.apply(list, idIn(live.current.renamed)), live.current.base)
 
   function write(next: State<T>) {
     live.current = next
@@ -94,8 +102,12 @@ export function useSavedList<T extends Item>({
   function settle(key: number, ok: boolean, made: [from: string, item: Saved<T>][] = []) {
     const renamed = { ...live.current.renamed }
     for (const [from, item] of made) {
-      if (from === item.id) continue
-      renamed[from] = item.id
+      const old = idIn(renamed)(from)
+      if (old === item.id) continue
+      for (const id of Object.keys(renamed)) if (renamed[id] === old) renamed[id] = item.id
+      renamed[old] = item.id
+      /* It can get back an id it had before. */
+      delete renamed[item.id]
       firstIds.current.set(item.id, firstId(from))
     }
     const id = idIn(renamed)
@@ -129,8 +141,9 @@ export function useSavedList<T extends Item>({
     const now: IdNow = (id) => idIn(live.current.renamed)(id)
     async function run(): Promise<Failed | undefined> {
       if (before.length) await Promise.all(before)
-      /* It was never made, and whoever tried has said so. */
-      if (ids.some((id) => lost.current.has(id))) {
+      /* It was never made, and whoever tried has said so. New data can still have brought it. */
+      const there = new Set(listNow().map((item) => item.id))
+      if (ids.some((id) => lost.current.has(id) && !there.has(now(id)))) {
         settle(key, false)
         return
       }
@@ -140,15 +153,8 @@ export function useSavedList<T extends Item>({
         settle(key, false)
         return { error: result.message }
       }
-      const answers = creates ? [result.value].flat() : []
-      settle(
-        key,
-        true,
-        ids.flatMap((id, n) => {
-          const item = answers[n] as Saved<T> | undefined
-          return item?.id ? [[id, item] as [string, Saved<T>]] : []
-        })
-      )
+      if (creates) ids.forEach((id) => lost.current.delete(id))
+      settle(key, true, creates ? pair(ids, [result.value].flat() as (Saved<T> | undefined)[], now) : [])
     }
     const running = run()
     const keys = ids.map(firstId)
@@ -169,14 +175,30 @@ export function useSavedList<T extends Item>({
     /** The same, for code that runs later: after a save, or at the end of a drag. */
     currentId: (id: string) => idIn(live.current.renamed)(id),
     /** The list as it is now, for code that runs later. */
-    current: () => live.current.steps.reduce((list, step) => step.apply(list, idIn(live.current.renamed)), live.current.base),
+    current: listNow,
   }
 }
+
+/** Which answer is about which id: the one that has that id. The rest got new ids, and come in the order they were sent. */
+function pair<T extends Item>(ids: string[], answers: (Saved<T> | undefined)[], now: IdNow): [string, Saved<T>][] {
+  const items = answers.filter((item) => !!item?.id) as Saved<T>[]
+  const own = ids.map((id) => items.find((item) => item.id === id || item.id === now(id)))
+  const news = items.filter((item) => !own.includes(item))
+  /* With one missing, the order says nothing about the others. */
+  const known = news.length === own.filter((item) => !item).length
+  return ids.flatMap((id, n) => {
+    const item = own[n] ?? (known ? news.shift() : undefined)
+    return item ? [[id, item] as [string, Saved<T>]] : []
+  })
+}
+
+/* The id it had when the change was made counts too: an Undo can give an item a new id while the change under it still waits. */
+const alsoNow = (ids: string[], now: IdNow) => new Set([...ids, ...ids.map(now)])
 
 /** Changes for `apply`: new values for some items. */
 export function patchItems<T extends Item>(ids: string[], values: Partial<T>): Apply<T> {
   return (list, now) => {
-    const about = new Set(ids.map(now))
+    const about = alsoNow(ids, now)
     return list.map((item) => (about.has(item.id) ? { ...item, ...values } : item))
   }
 }
@@ -184,7 +206,7 @@ export function patchItems<T extends Item>(ids: string[], values: Partial<T>): A
 /** Takes items out. */
 export function dropItems<T extends Item>(ids: string[]): Apply<T> {
   return (list, now) => {
-    const about = new Set(ids.map(now))
+    const about = alsoNow(ids, now)
     return list.filter((item) => !about.has(item.id))
   }
 }
