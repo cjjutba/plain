@@ -35,7 +35,8 @@ export type ActionError = { error: string }
 /**
  * What a callback that only saves may answer. It failed when it throws, or
  * answers `{ error: "Say why" }`. Any other answer means it worked, so
- * `(id) => toast("Removed")` and `(id) => api.delete(id)` both fit.
+ * `(id) => toast("Removed")` and `(id) => api.delete(id)` both fit. An `error`
+ * that is not a text, such as the one Supabase answers, is a failure too.
  */
 export type SaveAnswer = unknown
 
@@ -50,7 +51,7 @@ export type Attempt<T> = { ok: true; value: T } | { ok: false; message: string }
 export async function attempt<T>(run: () => T | Promise<T>, fallback: string): Promise<Attempt<Exclude<T, ActionError>>> {
   try {
     const value = await run()
-    if (typeof value === "object" && value !== null && "error" in value && typeof value.error === "string" && value.error) return { ok: false, message: value.error }
+    if (typeof value === "object" && value !== null && "error" in value && value.error) return { ok: false, message: typeof value.error === "string" ? value.error : fallback }
     return { ok: true, value: value as Exclude<T, ActionError> }
   } catch {
     return { ok: false, message: fallback }
@@ -104,10 +105,11 @@ type Said = { id: string; who: string; text?: string; issue?: string }
 
 /**
  * Adds a comment your server has saved, unless fresh data brought it while it
- * was being sent. The answer may hold no id, and then it is one more of the
- * same words by the same person than there were in `before`.
+ * was being sent. With `hasId` the answer held its id, and that tells. Without
+ * it, it is one more of the same words by the same person than in `before`.
  */
-export function addSent<T extends Said>(list: T[], sent: T, before: T[]) {
+export function addSent<T extends Said>(list: T[], sent: T, before: T[], hasId: boolean) {
+  if (hasId) return addOnce(list, sent)
   const same = (all: T[]) => all.filter((c) => c.who === sent.who && c.text === sent.text && (!sent.issue || c.issue === sent.issue)).length
   return same(list) > same(before) ? list : addOnce(list, sent)
 }

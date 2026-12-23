@@ -85,26 +85,38 @@ const APP_NAV: NavGroup[] = [
 
 /** The path of an address, without what comes after a ? or a #, and without a slash at the end. */
 const pathOf = (href: string) => href.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1")
-const queryOf = (href: string) => /\?([^#]*)/.exec(href)?.[1] ?? ""
+/** What comes after the path: "?view=mine", "#billing" or both. */
+const restOf = (href: string) => /[?#].*$/.exec(href)?.[0] ?? ""
 
 /**
  * The item a path belongs to: /projects/12 is in Projects. The longest match
- * wins, so /settings/members is Members. An item with a query, such as
- * /issues?view=mine, is only marked on that same address.
+ * wins, so /settings/members is Members. An item with a query or a hash, such
+ * as /issues?view=mine, is only marked on that same address, and one that is
+ * only a hash never is.
  */
 function activeHref(nav: NavGroup[], current?: string) {
   if (!current) return undefined
-  const [path, query] = [pathOf(current), queryOf(current)]
+  const [path, rest] = [pathOf(current), restOf(current)]
   return nav
-    .flatMap((group) => group.items.map(({ href }) => ({ href, path: pathOf(href), query: queryOf(href) })))
-    .filter((item) => (item.path === path && (!item.query || item.query === query)) || (!item.query && item.path !== "/" && path.startsWith(`${item.path}/`)))
-    .sort((a, b) => b.path.length - a.path.length || b.query.length - a.query.length)[0]?.href
+    .flatMap((group) => group.items.map(({ href }) => ({ href, path: pathOf(href), rest: restOf(href) })))
+    .filter((item) => item.path)
+    .filter((item) => (item.path === path && (!item.rest || rest === item.rest || rest.startsWith(`${item.rest}#`))) || (!item.rest && item.path !== "/" && path.startsWith(`${item.path}/`)))
+    .sort((a, b) => b.path.length - a.path.length || b.rest.length - a.rest.length)[0]?.href
 }
 
 /* The server cannot see the keyboard, so it draws the Mac key and the browser corrects it. */
 const noChange = () => () => {}
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
 const useSearchKey = () => (React.useSyncExternalStore(noChange, isApple, () => true) ? "⌘K" : "Ctrl K")
+
+/* The page takes the focus only from here. A page that always can would also take it when someone clicks its text, and Tab would start over at the top. */
+function skip() {
+  const page = document.getElementById("app-main")
+  if (!page) return
+  page.tabIndex = -1
+  page.focus()
+  page.addEventListener("blur", () => page.removeAttribute("tabindex"), { once: true })
+}
 
 /* What each layout does to the frame, the sidebar and the page. */
 const LAYOUTS: Record<AppShellLayout, { root: string; side: string; sidebar: string; main: string }> = {
@@ -412,6 +424,7 @@ function AppFrame({
     >
       <a
         href="#app-main"
+        onClick={skip}
         className="fixed top-2 start-2 z-50 -translate-y-16 rounded-full bg-ink px-4 py-2 font-medium text-page focus-ring focus:translate-y-0"
       >
         Skip to content
@@ -500,7 +513,7 @@ function AppShell({ title, actions, flush = false, children, ...frame }: AppShel
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </header>
       {/* relative keeps hidden text inside the part that scrolls, or it would stretch the document. */}
-      <main id="app-main" tabIndex={-1} className={cn("relative min-h-0 flex-1 outline-none", flush ? "overflow-hidden" : "overflow-y-auto p-4 md:p-6")}>
+      <main id="app-main" className={cn("relative min-h-0 flex-1 outline-none", flush ? "overflow-hidden" : "overflow-y-auto p-4 md:p-6")}>
         {children}
       </main>
     </>

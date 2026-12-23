@@ -45,8 +45,8 @@ const EMPTY: Record<View, [title: string, text: string]> = {
 }
 
 /** Adds a saved reply to an item, unless the list from your app has it already. */
-function addReply(id: string, reply: CommentEntry, before: CommentEntry[] = []) {
-  return (items: InboxItem[]) => items.map((item) => (item.id === id ? { ...item, thread: addSent(item.thread ?? [], reply, before) } : item))
+function addReply(id: string, reply: CommentEntry, before: CommentEntry[] = [], hasId = false) {
+  return (items: InboxItem[]) => items.map((item) => (item.id === id ? { ...item, thread: addSent(item.thread ?? [], reply, before, hasId) } : item))
 }
 
 /*
@@ -140,7 +140,7 @@ function InboxScreen({
     /* The box keeps the text and shows the message. */
     if (!done.ok) return { error: done.message }
     const entry = { id: newId("reply"), who: me, text, time: "Just now", ...(done.value ?? {}) }
-    await change({ ids: [item.id], apply: addReply(item.id, entry, item.thread) })
+    await change({ ids: [item.id], apply: addReply(item.id, entry, item.thread, !!done.value?.id) })
   }
 
   function archive(item: InboxItem) {
@@ -219,14 +219,11 @@ function InboxScreen({
                     <Avatar>
                       <AvatarFallback>{initials(item.who)}</AvatarFallback>
                     </Avatar>
-                    <span className="min-w-0 flex-1 leading-snug">
-                      <span className="flex items-baseline justify-between gap-3 text-[13px] text-ink-2">
-                        <span className="truncate">
-                          {item.who} {item.did}
-                        </span>
-                        <span className="shrink-0 text-[12.5px] text-ink-2">{item.time}</span>
+                    <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 leading-snug">
+                      <span className="truncate text-[13px] text-ink-2">
+                        {item.who} {item.did}
                       </span>
-                      <span className="mt-0.5 flex items-center gap-2">
+                      <span className="col-span-2 row-start-2 mt-0.5 flex items-center gap-2">
                         <span className={cn("min-w-0 flex-1 truncate", item.read ? "text-ink-2" : "font-medium")}>{item.what}</span>
                         {!item.read && (
                           <span className="size-2 shrink-0 rounded-full bg-brand">
@@ -234,6 +231,8 @@ function InboxScreen({
                           </span>
                         )}
                       </span>
+                      {/* Last, so it is read after what it is about. */}
+                      <span className="col-start-2 row-start-1 text-[12.5px] text-ink-2">{item.time}</span>
                     </span>
                   </button>
                 </li>

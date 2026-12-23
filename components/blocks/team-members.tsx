@@ -166,8 +166,8 @@ function TeamMembers({
 
   async function resend(member: Member) {
     note(member, "")
-    const problem = await ask(() => onResend?.(member.id), "The invite was not sent. Try again.")
-    note(member, problem || "Invite sent again.", !!problem)
+    const sent = await attempt(() => onResend?.(member.id), "The invite was not sent. Try again.")
+    note(member, sent.ok ? "Invite sent again." : sent.message, !sent.ok)
   }
 
   /* The button that opened the dialog may be gone with its row, so the next one takes the focus. */

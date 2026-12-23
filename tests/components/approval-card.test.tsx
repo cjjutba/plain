@@ -71,3 +71,8 @@ test("words of Persian and Hindi are not broken up, and a hidden joiner in Engli
   rerender(<ApprovalCard title="Run this?" command={"rm می\u200cفرستید"} />);
   expect(document.querySelector("pre")!.textContent).toContain("U+200C");
 });
+
+test.each(["\u{16fe4}", "\u{1d159}", "\ue000", "\ufdd0"])("a command shows the code of a blank or unknown character (%j)", (odd) => {
+  render(<ApprovalCard title="Run this?" command={`rm ./a${odd}b`} />);
+  expect(document.querySelector("pre")!.textContent).toBe(`rm ./aU+${odd.codePointAt(0)!.toString(16).toUpperCase()}b`);
+});

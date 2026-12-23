@@ -143,7 +143,7 @@ function StatusScreen({
 
       <main className="grid flex-1 place-items-center px-5 pt-6 pb-24">
         <div className="grid w-full max-w-[420px] justify-items-center text-center">
-          <span aria-hidden className="grid size-11 place-items-center rounded-xl bg-fill text-ink-2">
+          <span aria-hidden className="grid size-11 place-items-center rounded-xl border border-line bg-surface text-ink-2">
             <Icon className="size-5" />
           </span>
           <h1 className="mt-5 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance">{title ?? status.title}</h1>

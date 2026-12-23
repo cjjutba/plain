@@ -68,3 +68,25 @@ test("the next step opens when your data finishes the one that is open", async (
   await user.click(screen.getByRole("button", { name: /Bring in a file/ }));
   expect(screen.getByText("A CSV works.")).toBeTruthy();
 });
+
+test("only true finishes a step, and only a throw or an error shows a message", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn<(id: string) => unknown>().mockResolvedValueOnce("https://example.com").mockResolvedValueOnce({ error: { message: "row level security" } }).mockResolvedValue(true);
+  render(<SetupChecklist defaultSteps={STEPS} onAction={onAction} />);
+  const invite = () => user.click(screen.getByRole("button", { name: "Invite" }));
+  await invite();
+  expect(screen.getByText("0 of 2 done")).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
+  await invite();
+  expect((await screen.findByRole("alert")).textContent).toContain("That did not work. Try again.");
+  await invite();
+  expect(await screen.findByText("1 of 2 done")).toBeTruthy();
+});
+
+test("Mark as done works whatever the save answers", async () => {
+  const user = userEvent.setup();
+  render(<SetupChecklist defaultSteps={STEPS} onSkip={async () => "saved"} />);
+  await user.click(screen.getByRole("button", { name: "Mark as done" }));
+  expect(await screen.findByText("1 of 2 done")).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
+});

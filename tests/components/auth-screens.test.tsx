@@ -83,3 +83,12 @@ test.each<[string, React.ReactNode]>([
   await user.type(container.querySelector("input")!, "ana@example.com{Enter}");
   expect(await screen.findByRole("heading", { level: 1, name: /Check your email/ })).toBeTruthy();
 });
+
+test("signing up goes on when the save answers null", async () => {
+  const user = userEvent.setup();
+  const done = vi.fn();
+  const { container } = render(<SignUpScreen onSignUp={(async () => null) as never} onDone={done} />);
+  for (const input of container.querySelectorAll("input")) await user.type(input, input.type === "email" ? "ana@example.com" : "long enough 1");
+  await user.keyboard("{Enter}");
+  await waitFor(() => expect(done).toHaveBeenCalledOnce());
+});

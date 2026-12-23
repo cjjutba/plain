@@ -209,11 +209,16 @@ function restOf(command: string) {
 /*
  * Characters that draw nothing, or that turn the text around them: control and
  * format characters, the ones Unicode says to ignore when drawing, and the
- * blank braille cell. With one of them a command can read as something it is not.
+ * blank cells of braille and two other scripts. With one of them a command can
+ * read as something it is not.
  */
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u
-/* In a command a wide or a hard space counts too. In a sentence they are normal: "9:00 AM" often holds one. */
-const HIDDEN_OR_SPACE = new RegExp(`${HIDDEN.source}|(?! )\\p{Zs}`, "u")
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800\u{16fe4}\u{1d159}]/u
+/*
+ * In a command a wide or a hard space counts too, and so does a character no
+ * font has to draw: one that is private, broken or in no Unicode version this
+ * browser knows. In a sentence they are normal: "9:00 AM" often holds a hard space.
+ */
+const HIDDEN_OR_SPACE = new RegExp(`${HIDDEN.source}|(?! )\\p{Zs}|\\p{C}`, "u")
 
 /* Persian and Hindi, among others, spell words with the two joiners. In these scripts nobody does, so there they are odd. */
 const WITH_JOINERS = /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])[\p{L}\p{M}]/u

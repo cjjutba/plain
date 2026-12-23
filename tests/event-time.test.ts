@@ -105,3 +105,18 @@ test("only times without a zone become moments", () => {
   expect(toMoments(zoned, "America/New_York")).toEqual(zoned);
   expect(toMoments({ title: "Call", start: undefined }, "Asia/Manila")).toEqual({ title: "Call" });
 });
+
+test("a time the clock skips lands after the change, also west of UTC", () => {
+  /* 2:30 AM is not on the clock that night in New York. It becomes 3:30 AM. */
+  expect(toMoments({ start: "2026-03-08T02:30", end: "2026-03-08T04:30" }, "America/New_York")).toEqual({ start: "2026-03-08T07:30:00.000Z", end: "2026-03-08T08:30:00.000Z" });
+});
+
+test("in the hour the clock repeats, a side nobody pulled stays the moment it was", () => {
+  const zone = "America/New_York";
+  /* The second 1:30 AM of that night. */
+  const event = { start: "2026-11-01T06:30:00Z", end: "2026-11-01T07:30:00Z" };
+  const wall = onTheWall(event, zone)!;
+  expect(likeBefore(event, { ...wall, end: "2026-11-01T03:00" }, zone)).toEqual({ start: event.start, end: "2026-11-01T08:00:00.000Z" });
+  /* The new end is a time that night has twice. It still comes after the start. */
+  expect(likeBefore(event, { ...wall, end: "2026-11-01T01:45" }, zone)).toEqual({ start: event.start, end: "2026-11-01T06:45:00.000Z" });
+});

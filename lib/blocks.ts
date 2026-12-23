@@ -1031,7 +1031,7 @@ export function GettingStarted({ steps }: { steps?: SetupStep[] }) {
     ],
     props: [
       ["defaultSteps", "SetupStep[]", "[]", "id, title, text, action (the words on the button) and done."],
-      ["onAction", "(id: string) => Promise<boolean | void> | boolean | void", "", "Do the step, or open the page for it. Answer true only when it is done."],
+      ["onAction", "(id: string) => unknown", "", "Do the step, or open the page for it. Answer true only when it is done. Any other answer leaves the step open, and { error } says why."],
       ["onSkip", "(id: string) => Promise<void> | void", "", "Save that someone marked a step as done. Without it there is no Mark as done."],
       ["onDismiss", "() => Promise<void> | void", "", "Save that the card was closed. Without it there is no close button."],
     ],
@@ -1164,6 +1164,7 @@ export function IssueComments({ issue, items, me }: { issue: string; items: Comm
       ["onSend", "(text: string) => Promise<Partial<CommentEntry> | { error: string } | void> | void", "", "Save the comment, and answer the saved one or a part of it. Without it there is no box."],
       ["me", "string", "\"You\"", "The name of the person who is signed in."],
       ["title", "string", "\"Comments\"", "The heading. The number of comments is beside it."],
+      ["count", "number", "", "The number beside the title, in place of the number of comments."],
       ["placeholder", "string", "\"Write a comment\"", "In the box, and its label for screen readers."],
       ["button", "string", "\"Comment\"", "What the button says."],
     ],
