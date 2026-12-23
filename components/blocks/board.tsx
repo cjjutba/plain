@@ -105,7 +105,7 @@ function Board({
   onChange?: (cards: BoardCard[]) => void
   className?: string
 }) {
-  const { items: cards, change, current, currentId, idNow, keyOf } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
+  const { items: cards, change, current, currentId, idNow, keyOf, made } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
   const [drag, setDrag] = React.useState<Drag | null>(null)
   const [adding, setAdding] = React.useState<string | null>(null)
   const [said, setSaid] = React.useState("")
@@ -142,7 +142,7 @@ function Board({
       apply: (list, now) => moveCard(list, now(from.id), column, before && now(before)),
       save:
         onMove &&
-        ((now) => onMove(now(from.id), column, cardBelow(current(), now(from.id), column, before && now(before)))),
+        ((now) => onMove(now(from.id), column, cardBelow(made(), now(from.id), column, before && now(before)))),
     })
     /* A newer move of the same card says where it is now. */
     if (failed && !failed.replaced) toast.error(`${card.title} was not moved`, { description: failed.error })

@@ -146,3 +146,21 @@ test("a move above a card that has left the column since is saved above the next
   const last = onMove.mock.calls.filter(([id]) => id === "Three").at(-1);
   expect(last).toEqual(["Three", "a", "Two"]);
 });
+
+test("a move is never saved above a card that your server has not made yet", async () => {
+  const user = userEvent.setup();
+  const saves: (() => void)[] = [];
+  const onMove = vi.fn<(id: string, column: string, before: string | null) => Promise<void>>(() => new Promise<void>((yes) => saves.push(yes)));
+  const cards = ["One", "Two"].map((title) => ({ id: title, column: "a", title }));
+  render(<Board columns={COLUMNS} defaultCards={cards} onMove={onMove} onAdd={() => new Promise<never>(() => {})} />);
+  press("Two", "ArrowUp");
+  press("Two", "ArrowRight");
+  press("Two", "ArrowLeft");
+  press("One", "ArrowRight");
+  await user.click(screen.getByRole("button", { name: "Add to Now" }));
+  await user.keyboard("Fresh{Enter}");
+  press("Fresh", "ArrowDown");
+  for (let n = 0; n < 4; n++) await act(async () => saves.forEach((save) => save()));
+  const moves = onMove.mock.calls.filter(([id]) => id === "Two");
+  expect(moves).toEqual([["Two", "a", "One"], ["Two", "b", null], ["Two", "a", null]]);
+});

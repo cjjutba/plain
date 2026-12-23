@@ -44,7 +44,7 @@ type Change<T> = {
 /** Why a change was taken back. `replaced`: a newer change to the same item is on its way, so this one hardly matters. */
 export type Failed = ActionError & { replaced?: boolean }
 
-type Step<T> = { key: number; apply: Apply<T>; done: boolean }
+type Step<T> = { key: number; apply: Apply<T>; done: boolean; makes?: string[] }
 type State<T> = { source: T[]; base: T[]; steps: Step<T>[]; renamed: Record<string, string> }
 
 const NONE: never[] = []
@@ -133,7 +133,7 @@ export function useSavedList<T extends Item>({
   /** Shows the change, saves it, and takes it back if that fails. Answers why, for the message. */
   async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<Failed | undefined> {
     const key = (count.current += 1)
-    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false }] })
+    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false, makes: creates ? ids : undefined }] })
     const before = [...ids, ...after].flatMap((id) => waiting.current.get(firstId(id)) ?? [])
     if (!save && !before.length) {
       settle(key, true)
@@ -180,6 +180,12 @@ export function useSavedList<T extends Item>({
     currentId: (id: string) => idIn(live.current.renamed)(id),
     /** The list as it is now, for code that runs later. */
     current: listNow,
+    /** The same without the items that your server has not made yet, for when you need the id of a neighbour. */
+    made: () => {
+      const now = idIn(live.current.renamed)
+      const waiting = live.current.steps.flatMap((step) => (step.done ? [] : (step.makes ?? []).map(now)))
+      return listNow().filter((item) => !waiting.includes(item.id))
+    },
   }
 }
 

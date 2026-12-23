@@ -85,7 +85,7 @@ function BoardScreen({
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const { items: issues, change, current, idNow, keyOf } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
+  const { items: issues, change, current, idNow, keyOf, made } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
   const [comments, setComments] = useFollowed(defaultComments)
   const [openId, setOpenId] = React.useState(defaultOpenId)
   const [query, setQuery] = React.useState("")
@@ -107,7 +107,7 @@ function BoardScreen({
       apply: (list, now) => moveIssue(list, now(id), column as Status, before && now(before)),
       save:
         onMove &&
-        ((now) => onMove(now(id), column as Status, cardBelow(current().map(toCard), now(id), column, before && now(before)))),
+        ((now) => onMove(now(id), column as Status, cardBelow(made().map(toCard), now(id), column, before && now(before)))),
     })
     if (failed && !failed.replaced) toast.error(`${title} was not moved`, { description: failed.error })
   }
