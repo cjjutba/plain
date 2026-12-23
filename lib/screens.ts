@@ -1153,7 +1153,7 @@ export function PlansPage({ plans, compare, current, planned, seats, renews }: P
       ["compare", "CompareRow[]", "[]", "The table: label, and values by plan id. Without rows there is no table."],
       ["questions", "{ q: string; a: ReactNode }[]", "[]", "The questions at the end."],
       ["title", "ReactNode", '"Choose a plan"', "The heading."],
-      ["description", "ReactNode", "sample text", "One line under it."],
+      ["description", "ReactNode", '"Every plan is for the whole workspace. You can change it at any time."', "One line under it."],
       ["back", "{ label: string; href: string }", "Billing", "The page it was opened from."],
       NAVIGATE,
     ],

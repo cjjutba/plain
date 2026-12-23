@@ -7,7 +7,7 @@
  */
 import { BLOCKS } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS } from "@/lib/catalog";
-import { ICONS } from "@/lib/icons";
+import { ICONS, searchIcons } from "@/lib/icons";
 import { SCREENS } from "@/lib/screens";
 import { SITE_URL } from "@/lib/site";
 
@@ -29,6 +29,7 @@ const ALIASES: Record<string, string[]> = {
   /* actions and overlays */
   modal: ["dialog", "alert-dialog", "sheet"],
   popup: ["popover", "dialog", "hover-card"],
+  "pop up": ["popover", "dialog", "hover-card"],
   confirm: ["alert-dialog", "danger-zone"],
   "confirm delete": ["alert-dialog", "danger-zone"],
   dropdown: ["dropdown-menu", "select", "combobox"],
@@ -85,6 +86,7 @@ const ALIASES: Record<string, string[]> = {
   slideshow: ["carousel"],
   slider: ["slider", "carousel"],
   gauge: ["meter", "progress"],
+  status: ["badge", "avatar", "timeline"],
   kpi: ["stat", "analytics"],
   metric: ["stat", "analytics"],
   "file tree": ["tree-view"],
@@ -92,6 +94,7 @@ const ALIASES: Record<string, string[]> = {
   "no results": ["empty-state"],
   snippet: ["code-block"],
   expand: ["accordion", "collapsible"],
+  expandable: ["accordion", "collapsible", "tree-view"],
   faq: ["accordion"],
   profile: ["avatar", "settings-group"],
   "page numbers": ["pagination"],
@@ -105,6 +108,10 @@ const ALIASES: Record<string, string[]> = {
   login: ["sign-in", "sign-in-screen", "email-sign-in", "split-sign-in-screen"],
   authentication: ["sign-in-screen", "sign-in", "sign-up", "auth-layout"],
   auth: ["sign-in-screen", "sign-in", "sign-up", "auth-layout"],
+  "sign out": ["app-shell"],
+  signout: ["app-shell"],
+  "log out": ["app-shell"],
+  logout: ["app-shell"],
   "sign up": ["sign-up", "sign-up-screen"],
   signup: ["sign-up", "sign-up-screen"],
   register: ["sign-up", "sign-up-screen"],
@@ -164,19 +171,24 @@ const ALIASES: Record<string, string[]> = {
   "error page": ["status-screen"],
 };
 
+/* These also describe a part with a name of its own. "Toast message" is a toast and "status badge" is a badge. */
+const LOOSE = new Set(["message", "status"]);
+
 /* Words that say nothing about what is wanted. They still count inside an alias, as "in" does in "sign in". */
 const FILLER = new Set("a an and are as at be by can for from i in into is it me my need of on or our out page should some that the their this to ui up use want we when with you component components block blocks screen screens".split(" "));
 
-/* "Messages" and "message" are one word. */
-const stem = (word: string) => (word.length > 3 && word.endsWith("ies") ? `${word.slice(0, -3)}y` : word.length > 3 && /[^s]s$/.test(word) ? word.slice(0, -1) : word);
+/* "Messages" and "message" are one word, and so are "uploading" and "upload". */
+const single = (word: string) => (word.length > 3 && word.endsWith("ies") ? `${word.slice(0, -3)}y` : word.length > 3 && /[^s]s$/.test(word) ? word.slice(0, -1) : word);
+const stem = (word: string) => single(word).replace(/^(\w{4,})ing$/, "$1");
 const wordsOf = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(stem);
 const contains = (words: string[], phrase: string[]) => words.some((_, at) => phrase.every((p, n) => words[at + n] === p));
 
-type Entry = Omit<Hit, "score"> & { names: string[][]; about: Set<string>; notes: Set<string> };
+type Entry = Omit<Hit, "score"> & { names: string[][]; meanings: Set<string>; about: Set<string>; notes: Set<string> };
 
-const entry = (hit: Omit<Hit, "score">, notes: string[] = []): Entry => ({
+const entry = (hit: Omit<Hit, "score">, notes: string[] = [], meanings = ""): Entry => ({
   ...hit,
   names: [wordsOf(hit.name.replace(/-screen$/, "")), wordsOf(hit.title)],
+  meanings: new Set(wordsOf(meanings)),
   about: new Set(wordsOf(`${hit.description} ${hit.category}`)),
   notes: new Set(wordsOf(notes.join(" "))),
 });
@@ -189,11 +201,11 @@ const ENTRIES: Entry[] = [
   ...BLOCKS.map((b) => entry({ name: b.name, title: b.title, kind: "block", category: b.category, description: b.description, url: `${SITE_URL}/blocks/${b.name}` }, b.notes)),
   ...SCREENS.map((s) => entry({ name: s.name, title: s.title, kind: "screen", category: s.category, description: s.description, url: `${SITE_URL}/screens/${s.name}` }, s.notes)),
   ...ICONS.map((i) =>
-    entry({ name: `icon-${i.name}`, title: i.title, kind: "icon", category: i.category, description: `An animated icon, in outline and solid. Also found as ${i.words.split(" ").join(", ")}.`, url: `${SITE_URL}/icons#${i.name}` }),
+    entry({ name: `icon-${i.name}`, title: i.title, kind: "icon", category: i.category, description: `An animated icon, in outline and solid. Also found as ${i.words.split(" ").join(", ")}.`, url: `${SITE_URL}/icons#${i.name}` }, [], i.words),
   ),
 ];
 
-const ALIAS_LIST = Object.entries(ALIASES).map(([phrase, names]) => ({ phrase: wordsOf(phrase), names }));
+const ALIAS_LIST = Object.entries(ALIASES).map(([phrase, names]) => ({ phrase: wordsOf(phrase), loose: LOOSE.has(phrase), names }));
 
 /** Everything in the kit that fits a few words, best first. A name beats another name for it, and both beat a description. */
 export function searchKit(query: string, limit = 8): Hit[] {
@@ -204,8 +216,8 @@ export function searchKit(query: string, limit = 8): Hit[] {
   const exact = asked.join(" ");
 
   const boosted = new Map<string, number>();
-  for (const { phrase, names } of ALIAS_LIST)
-    if (contains(asked, phrase)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, 60 + phrase.length * 10 - at * 8)));
+  for (const { phrase, loose, names } of ALIAS_LIST)
+    if (contains(asked, phrase)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, (loose && words.length > 1 ? 20 : 60) + phrase.length * 10 - at * 8)));
 
   const score = (e: Entry) => {
     if (e.kind === "icon") {
@@ -213,7 +225,9 @@ export function searchKit(query: string, limit = 8): Hit[] {
       const named = words.filter((w) => w !== "icon" && e.names[0].includes(w)).length;
       const meant = words.filter((w) => w !== "icon" && e.about.has(w)).length;
       if (wantsIcon) return named * 90 + meant * 30;
-      return e.names.some((n) => n.slice(n[0] === "icon" ? 1 : 0).join(" ") === exact) ? 50 : 0;
+      if (e.names.some((n) => n.slice(n[0] === "icon" ? 1 : 0).join("") === asked.join(""))) return 50;
+      /* What it means, "logout" or "gear", after everything else that fits. */
+      return words.length === 1 && e.meanings.has(words[0]) ? 1 : 0;
     }
     let total = boosted.get(e.name) ?? 0;
     if (e.names.some((n) => n.join(" ") === exact)) total += 200;
@@ -230,8 +244,13 @@ export function searchKit(query: string, limit = 8): Hit[] {
   const scored = ENTRIES.map((e) => ({ e, s: score(e) })).sort((a, b) => b.s - a.s);
   /* A tenth of the best score is a word in passing, not an answer. */
   const floor = (scored[0]?.s ?? 0) / 10;
-  return scored
-    .filter((x) => x.s > 0 && x.s >= floor)
+  const found = scored.filter((x) => x.s > 0 && (x.s >= floor || x.e.kind === "icon"));
+  /* Nothing in words of ours, so ask the icon search, which also takes the start of a word. */
+  if (!found.length) {
+    const near = new Set(searchIcons(words.join(" ") || query, limit).map((i) => `icon-${i.name}`));
+    found.push(...scored.filter((x) => near.has(x.e.name)).map((x) => ({ ...x, s: 1 })));
+  }
+  return found
     .slice(0, limit)
     .map(({ e: { name, title, kind, category, description, url }, s }) => ({ name, title, kind, category, description, url, score: s }));
 }

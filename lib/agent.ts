@@ -17,7 +17,7 @@ import { componentDetails } from "@/lib/details";
 import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
 import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
-import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
+import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, MISSING_PARTS, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
 import { filesOf, findItem, kindOf, packageName, packagesOf, partsOf, sourcesOf } from "@/lib/registry";
 
 const TOKEN_FILE = "registry/plain/tokens.css";
@@ -224,7 +224,7 @@ export function componentPrompt(item: Item) {
   ];
   const rules = [
     "",
-    "3. Keep it in Plain's style. Use its token classes (bg-surface, text-ink-2, border-line, rounded-pill) instead of raw colours, keep one ink button per view, and add no gradients or emoji. It follows dark mode through the dark class on <html>.",
+    "3. Keep it in Plain's style. Use its token classes (bg-surface, text-ink-2, border-line, rounded-full) instead of raw colours, keep one ink button per view, and add no gradients or emoji. It follows dark mode through the dark class on <html>.",
     "",
     `Docs: ${info.url}`,
     `Props and source as markdown: ${info.markdown}`,
@@ -478,8 +478,10 @@ export function setupMarkdown() {
       "## 2. Add components",
       "In a project that already has shadcn components, make sure the work is committed, then look before you write:",
       fence("bash", `${installCommand(["button", "dialog"])} --dry-run`),
-      `Plain replaces files with the same name. These ${SHARED_WITH_SHADCN.length} share one with shadcn: ${SHARED_WITH_SHADCN.join(", ")}. Most take the same parts and props. These do not:`,
+      `Plain replaces files with the same name. These ${SHARED_WITH_SHADCN.length} share one with shadcn: ${SHARED_WITH_SHADCN.join(", ")}. These work another way:`,
       list(DIFFERENT_API.map((c) => `\`${c.name}\`: ${c.text}`)),
+      "The others take the same props, but some leave out parts that shadcn's file exports. Code that imports one of these stops compiling after an overwrite, shadcn's own blocks included, so search the project for them first and typecheck afterwards:",
+      list(Object.entries(MISSING_PARTS).map(([name, parts]) => `\`${name}\`: ${code(parts)}`)),
       "Then add them:",
       fence("bash", installCommand(["button", "dialog"])),
       list([
@@ -525,7 +527,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       ]),
       fence("tsx", '<html lang="en" className="dark" data-density="compact">'),
       "## Updating",
-      "The CLI copies each file once. Run the same `add` command with `--diff` to see what a newer version changes. It writes nothing. Then run it without `--diff`.",
+      "The CLI copies each file once. Run the same `add` command with `--diff` to see what a newer version changes. It writes nothing. Then run it without `--diff`. Take the new `styles/plain.css` first (`add @plain/tokens`), because every component needs the tokens in it. On an older copy, a solid red button has no background and cards have no corners. If the project has its own values in that file, move them to the global stylesheet before you overwrite it.",
       "## Links",
       list([`Docs: ${SITE_URL}/docs/installation`, `Every component: ${SITE_URL}/components`, `MCP server: ${MCP_URL}`]),
     ].join("\n\n") + "\n"
@@ -536,7 +538,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 export const RULES_SNIPPET = `## UI rules (Plain)
 
 - Use the components in components/ui before writing a new one. Look them up with the Plain MCP server (${MCP_URL}).
-- Use token classes (bg-surface, text-ink-2, border-line, rounded-pill). Never a raw hex value.
+- Use token classes (bg-surface, text-ink-2, border-line, rounded-full). Never a raw hex value.
 - No gradients, glow or emoji in the interface.
 - Icons are Plain's own (@plain/icon-<name>, in components/icons). No other icon package.
 - Colour means state: ok is done, warn needs attention, danger is destructive. As text use text-ok-ink, text-warn-ink and text-danger-ink.
@@ -544,7 +546,7 @@ export const RULES_SNIPPET = `## UI rules (Plain)
 - Focus is focus-ring, or focus-ring-inset where the box is clipped. Never a ring utility, never outline-none alone.
 - Set your own token values in the global stylesheet, below the import of styles/plain.css. Do not edit that file.
 - One ink button per view. The rest are secondary, outline or ghost.
-- Buttons, tabs, chips and badges are pills. Cards have 18px corners.
+- Buttons, tabs, chips and badges are pills (rounded-full). Cards have 18px corners (rounded-(--card-radius)).
 - Mono (font-mono) only for IDs, dates, times, file names and keys.
 - Interface text size is text-[length:var(--fs-ui)].`;
 
@@ -584,9 +586,9 @@ export function rulesMarkdown() {
       ]),
       "## Shape",
       list([
-        "Things you press are pills: buttons, tabs, chips, badges (`rounded-pill`).",
+        "Things you press are pills: buttons, tabs, chips, badges (`rounded-full`).",
         "Inputs, menu items and nav items: `rounded-lg` (10px). The panel of a menu or a popover: `rounded-xl` (14px).",
-        "Cards and dialogs: `rounded-card` (18px).",
+        "Cards and dialogs: `rounded-(--card-radius)` (18px). The chat composer: `rounded-(--composer-radius)`.",
       ]),
       "## Type",
       list([
@@ -606,7 +608,7 @@ export function rulesMarkdown() {
       "## Sizes and density",
       list([
         "Use `h-control` for buttons and inputs, `h-row` for list and table rows, `h-nav` for sidebar items. They follow the density.",
-        "To change the size, corners or shadow of a Plain component, pass a class: `className=\"h-9 rounded-lg\"` wins. No `!important`.",
+        "To change the size, corners or shadow of a Plain component, pass a class: `className=\"h-9 rounded-lg\"` wins. No `!important`. For the token corners, write `rounded-(--card-radius)`, `rounded-(--composer-radius)` or `rounded-full`. The short names `rounded-card`, `rounded-composer` and `rounded-pill` are fine on your own elements, but the class merger does not know them, so on a Plain component they lose.",
         "Comfortable is the default: 32px controls, 42px rows. Use it for settings, chat and start pages.",
         'Compact (`data-density="compact"`) is 28px controls and 34px rows. Use it for long lists and tables.',
         "Spacing is a 4px grid.",
@@ -694,8 +696,8 @@ const CLASSES: Record<string, string> = {
   "--elev-pop": "shadow-pop",
   "--overlay": "bg-overlay",
   "--radius": "rounded-lg",
-  "--card-radius": "rounded-card",
-  "--composer-radius": "rounded-composer",
+  "--card-radius": "rounded-(--card-radius)",
+  "--composer-radius": "rounded-(--composer-radius)",
   "--control": "h-control",
   "--row": "h-row",
   "--nav": "h-nav",
@@ -726,6 +728,7 @@ const NOTES: Record<string, string> = {
   "--elev-card": "cards and outline buttons",
   "--elev-float": "the composer",
   "--overlay": "the dim behind a dialog",
+  "--radius": "inputs, menu items and nav items",
   "--card-radius": "cards and dialogs",
   "--composer-radius": "the chat composer",
   "--motion-in-out": "something that moves from one place to another",
@@ -762,7 +765,7 @@ export function tokensMarkdown({ css = false }: { css?: boolean } = {}) {
       "| --- | --- | --- | --- | --- |",
       ...sizes.map((d) => `| \`${d.name}\` | \`${d.value}\` | \`${compact.get(d.name) ?? d.value}\` | ${cls(d)} | ${note(d)} |`),
     ].join("\n"),
-    "`rounded-xl` is 1.4 times `--radius`, 14px: the panel of a menu or a popover. `rounded-pill` is always round: buttons, tabs, chips and badges.",
+    "`rounded-xl` is 1.4 times `--radius`, 14px: the panel of a menu or a popover. `rounded-full` is always round: buttons, tabs, chips and badges.",
     "## Motion",
     ["| Variable | Value | Tailwind | Used for |", "| --- | --- | --- | --- |", ...motion.map((d) => `| \`${d.name}\` | \`${cell(d.value)}\` | ${cls(d)} | ${note(d)} |`)].join("\n"),
     "Under `prefers-reduced-motion` the spring lands without overshoot and nothing scales.",

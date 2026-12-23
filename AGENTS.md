@@ -111,7 +111,7 @@ repo layout and commands.
 
 ## Rules
 
-- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-pill`,
+- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-full`,
   `border-line`, `h-control`, `shadow-pop`), never raw hex values. The two
   exceptions are the deliberately bad "generated" card in
   `components/site/compare.tsx` and the provider logos.

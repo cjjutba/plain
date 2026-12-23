@@ -101,9 +101,9 @@ export const DENSITY = [
 export const RADII = [
   { name: "Small", cls: "rounded-lg", value: "10px", use: "Inputs, menu items, sidebar items" },
   { name: "Panel", cls: "rounded-xl", value: "14px", use: "Menus, popovers, small panels" },
-  { name: "Card", cls: "rounded-card", value: "18px", use: "Cards, dialogs, alerts" },
-  { name: "Composer", cls: "rounded-composer", value: "26px", use: "The chat composer" },
-  { name: "Pill", cls: "rounded-pill", value: "9999px", use: "Buttons, tabs, chips, badges" },
+  { name: "Card", cls: "rounded-(--card-radius)", value: "18px", use: "Cards, dialogs, alerts" },
+  { name: "Composer", cls: "rounded-(--composer-radius)", value: "26px", use: "The chat composer" },
+  { name: "Pill", cls: "rounded-full", value: "9999px", use: "Buttons, tabs, chips, badges" },
 ];
 
 export const SHADOWS = [

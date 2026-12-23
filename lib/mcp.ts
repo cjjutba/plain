@@ -51,7 +51,7 @@ How to work with it:
 4. For a larger part of an app, such as the frame, a members list or a table with filters, call list_blocks before you build it. get_block returns the source, and get_install_command installs it like a component.
 5. For a whole page, such as an overview, a list with details, settings, a chat or a sign in, call list_screens first. get_screen returns the source, and installing it brings the blocks it is built from.
 6. For an icon, call search_icons, then install it as @plain/icon-<name>. Plain has its own set with motion built in. Do not add lucide-react or another icon package.
-7. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-pill), never raw colours. The project's own token values go in its global stylesheet, not in styles/plain.css. One ink button per view. No gradients, glow or emoji.
+7. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-full), never raw colours. The project's own token values go in its global stylesheet, not in styles/plain.css. One ink button per view. No gradients, glow or emoji.
 
 Components are files the project owns, imported from "@/components/ui/<name>". Blocks are imported from "@/components/blocks/<name>", screens from "@/components/screens/<name>" and icons from "@/components/icons/<name>". There is no npm package named plain.`;
 

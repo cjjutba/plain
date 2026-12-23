@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { cn } from "@/lib/utils";
 
-import { Demo } from "./demos";
+import { NearDemo } from "./near";
 
 /*
  * A component on a plain stage, with its name underneath. The whole card is
@@ -15,11 +15,14 @@ export function PreviewCard({
   name,
   title,
   description,
+  now,
   className,
 }: {
   name: string;
   title: string;
   description: string;
+  /** Draw the preview with the page, and not when the card comes near. For the first cards. */
+  now?: boolean;
   className?: string;
 }) {
   return (
@@ -30,7 +33,7 @@ export function PreviewCard({
       )}
     >
       <div inert className="grid min-h-[300px] flex-1 place-items-center overflow-hidden bg-page p-6 select-none">
-        <Demo name={name} />
+        <NearDemo name={name} now={now} />
       </div>
       <Link
         href={`/components/${name}`}

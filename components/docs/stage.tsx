@@ -128,7 +128,7 @@ export function Stage({
   };
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="gap-0 overflow-hidden rounded-card border border-line bg-surface shadow-card">
+    <Tabs value={tab} onValueChange={setTab} className="gap-0 overflow-hidden rounded-(--card-radius) border border-line bg-surface shadow-card">
       <div className="flex h-[52px] items-center gap-2 border-b border-line px-3">
         <TabsList variant="segmented">
           <TabsTrigger value="preview">Preview</TabsTrigger>

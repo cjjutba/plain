@@ -100,7 +100,7 @@ export function BoardMenu() {
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="grid h-[150px] w-full max-w-[320px] place-items-center rounded-card border border-dashed border-line-strong text-[13.5px] text-ink-2 select-none">
+      <ContextMenuTrigger className="grid h-[150px] w-full max-w-[320px] place-items-center rounded-(--card-radius) border border-dashed border-line-strong text-[13.5px] text-ink-2 select-none">
         Right click the board
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">

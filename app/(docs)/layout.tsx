@@ -20,7 +20,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           </div>
           {/* As tall as the window under the bar, so the footer rests at the bottom of a short page. */}
           <div className="flex min-h-[calc(100dvh-4rem-1px)] min-w-0 flex-col">
-            <main id={CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">{children}</main>
+            <main id={CONTENT_ID} tabIndex={-1} className="flex-1 scroll-mt-16 outline-none">{children}</main>
             <Footer wide />
           </div>
         </div>

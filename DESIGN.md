@@ -39,10 +39,13 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 
 ## Shape
 
-- Buttons, tabs, chips and badges are pills (`rounded-pill`).
+- Buttons, tabs, chips and badges are pills (`rounded-full`).
 - Inputs, menu items, nav items and small controls use `--radius` (10px). Menu
   panels use 14px.
-- Cards use `rounded-card` (18px). The composer uses `rounded-composer` (26px).
+- Cards use `rounded-(--card-radius)` (18px). The composer uses
+  `rounded-(--composer-radius)` (26px). The short names `rounded-card`,
+  `rounded-composer` and `rounded-pill` exist too, but `cn()` does not know
+  them, so in `className` on a kit component they lose.
 
 ## Type
 

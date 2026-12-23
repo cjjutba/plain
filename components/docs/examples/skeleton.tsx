@@ -19,8 +19,8 @@ export function CardPlaceholder() {
         <Skeleton className="h-8 w-28" />
       </CardContent>
       <CardFooter>
-        <Skeleton className="h-control w-28 rounded-pill" />
-        <Skeleton className="h-control w-20 rounded-pill" />
+        <Skeleton className="h-control w-28 rounded-full" />
+        <Skeleton className="h-control w-20 rounded-full" />
       </CardFooter>
     </Card>
   )
@@ -36,7 +36,7 @@ export function RowsLoading() {
         <div key={width} className="flex h-row items-center gap-3 px-4">
           <Skeleton className="h-3 w-16" />
           <Skeleton className={`mr-auto h-3.5 ${width}`} />
-          <Skeleton className="h-6 w-16 rounded-pill" />
+          <Skeleton className="h-6 w-16 rounded-full" />
         </div>
       ))}
     </div>

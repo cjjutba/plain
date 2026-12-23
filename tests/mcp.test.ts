@@ -283,8 +283,22 @@ describe("components", () => {
     ["dashboard", "overview-screen", "screen"],
     ["404", "status-screen", "screen"],
     ["trash icon", "icon-trash", "icon"],
+    ["toast message", "toast", "component"],
+    ["status badge", "badge", "component"],
+    ["uploading", "file-upload", "component"],
+    ["expandable", "accordion", "component"],
+    ["pop up", "popover", "component"],
+    ["sign out", "app-shell", "block"],
+    ["gear", "icon-settings", "icon"],
+    ["bin", "icon-trash", "icon"],
   ])("search_components finds what the kit already ships for %s", async (query, name, kind) => {
     expect((await search(query)).items[0]).toMatchObject({ name, kind });
+  });
+
+  test("search_components adds what an everyday word also means", async () => {
+    const names = async (query: string) => (await search(query)).items.map((i) => i.name);
+    expect((await names("status")).slice(0, 3)).toContain("badge");
+    expect(await names("logout")).toEqual(expect.arrayContaining(["app-shell", "icon-log-out"]));
   });
 
   test("search_components matches whole words", async () => {
@@ -452,7 +466,7 @@ describe("guides", () => {
     for (const [, name] of own.matchAll(/^\s*(--[\w-]+):/gm)) expect(text, name).toContain(`| \`${name}\` |`);
     const row = (name: string) => text.split("\n").find((l) => l.startsWith(`| \`${name}\` |`))!;
     expect(row("--elev-nav")).toMatch(/sidebar item/);
-    expect(row("--card-radius")).toContain("rounded-card");
+    expect(row("--card-radius")).toContain("rounded-(--card-radius)");
     expect(row("--radius")).toContain("10px");
     expect(row("--control")).toContain("28px");
   });

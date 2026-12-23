@@ -366,7 +366,7 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Pair it with a Label. Pass htmlFor to the Label and the same id to DatePicker.",
       "Keep the value as a Date or undefined, with value and onValueChange. Once you pass value, the field shows only what you pass, so setting undefined clears it. To let it keep its own date, leave value out and use defaultValue.",
-      "Disable days with calendar={{ disabled: ... }}. The calendar renders only while open, so new Date() is safe there.",
+      "Disable days with calendar={{ disabled: ... }}. For days before today, pass a function and call new Date() inside it, because it only runs while the calendar is open. Written straight into the page, new Date() makes the server and the browser disagree near midnight, and in Next.js with cacheComponents it leaves the page out of the HTML.",
       "In a plain form, pass name. It sends yyyy-mm-dd in the reader's own calendar, or in the zone you pass as calendar={{ timeZone }}. A form reset goes back to defaultValue.",
       "To send the day yourself, use local parts: getFullYear, getMonth and getDate. toISOString converts to UTC and can give the day before in time zones ahead of UTC.",
       "Pass required when a date must stay. Without it there is a Clear button, and onValueChange can give undefined.",

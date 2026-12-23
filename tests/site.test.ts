@@ -2,6 +2,8 @@
  * The site URL and robots.txt per deployment. Install commands, the markdown
  * pages, llms.txt and the MCP server all build their URLs from lib/site.ts.
  */
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const PRODUCTION = "https://plain.cjjutba.dev";
@@ -51,4 +53,19 @@ test("the names Plain shares with shadcn are components in the kit", async () =>
   const kit = COMPONENTS.map((c) => c.name);
   for (const name of [...SHARED_WITH_SHADCN, ...DIFFERENT_API.map((c) => c.name)]) expect(kit).toContain(name);
   expect(new Set(SHARED_WITH_SHADCN).size).toBe(SHARED_WITH_SHADCN.length);
+});
+
+test("a part listed as missing is not in Plain's file, and the guides name it", async () => {
+  const { MISSING_PARTS, SHARED_WITH_SHADCN } = await import("@/lib/install");
+  const { setupMarkdown } = await import("@/lib/agent");
+  const guide = setupMarkdown();
+  for (const [name, parts] of Object.entries(MISSING_PARTS)) {
+    expect(SHARED_WITH_SHADCN).toContain(name);
+    const source = readFileSync(`components/ui/${name}.tsx`, "utf8");
+    const exported = source.slice(source.lastIndexOf("export {"));
+    for (const part of parts) {
+      expect(exported, `${name} exports ${part}`).not.toMatch(new RegExp(`\\b${part}\\b`));
+      expect(guide).toContain(`\`${part}\``);
+    }
+  }
 });

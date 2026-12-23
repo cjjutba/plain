@@ -776,7 +776,7 @@ export function DueDay() {
     props: [
       ["mode", '"single" | "multiple" | "range"', "", "What a click selects."],
       ["numberOfMonths", "number", "1", "Months shown side by side."],
-      ["disabled", "Matcher | Matcher[]", "", "Days that cannot be picked, like { before: new Date() }."],
+      ["disabled", "Matcher | Matcher[]", "", "Days that cannot be picked, like { before: start }."],
       ["captionLayout", '"label" | "dropdown" | "dropdown-months" | "dropdown-years"', '"label"', "The month and year as text, or as lists to choose from."],
       ["startMonth, endMonth", "Date", "", "The first and the last month people can go to. They also set the years in the list."],
       ["showWeekNumber", "boolean", "false", "Adds a column with the number of each week."],
@@ -797,13 +797,15 @@ import { useState } from "react"
 import { DatePicker } from "@/components/ui/date-picker"
 import { Label } from "@/components/ui/label"
 
+const isPast = (day: Date) => day < new Date(new Date().setHours(0, 0, 0, 0))
+
 export function DueDate() {
   const [date, setDate] = useState<Date | undefined>()
 
   return (
     <div className="grid gap-1.5">
       <Label htmlFor="due">Due date</Label>
-      <DatePicker id="due" value={date} onValueChange={setDate} calendar={{ disabled: { before: new Date() } }} />
+      <DatePicker id="due" value={date} onValueChange={setDate} calendar={{ disabled: isPast }} />
     </div>
   )
 }`,

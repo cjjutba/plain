@@ -48,7 +48,7 @@ export function WatchIssue() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <Toggle variant="outline" pressed={watching} onPressedChange={setWatching} className="rounded-pill px-3.5">
+      <Toggle variant="outline" pressed={watching} onPressedChange={setWatching} className="rounded-full px-3.5">
         {watching ? <BellRingIcon /> : <BellIcon />}
         Watch issue
       </Toggle>
