@@ -202,3 +202,21 @@ test("cancelling the delete of an issue gives the focus back to the menu", async
   await user.click(await screen.findByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("More actions"));
 });
+
+test("a move above a card that was never made is saved without that card", async () => {
+  const user = userEvent.setup();
+  let fail!: (error: Error) => void;
+  const onMove = vi.fn(async () => {});
+  render(<BoardScreen defaultIssues={ISSUES} onMove={onMove} onCreate={() => new Promise<never>((_, no) => (fail = no))} />);
+  await user.click(screen.getAllByRole("button", { name: /^Add to / })[0]);
+  await user.keyboard("Fresh{Enter}");
+  await screen.findByRole("button", { name: "Fresh" });
+  const open = () => [...screen.getByRole("region", { name: "Open" }).querySelectorAll("[data-open]")].map((card) => card.textContent);
+  expect(open()).toEqual(["Fresh", "First", "Second"]);
+  fireEvent.keyDown(screen.getByRole("button", { name: "First" }), { key: "ArrowUp", altKey: true });
+  expect(open()).toEqual(["First", "Fresh", "Second"]);
+  await act(async () => fail(new Error("500")));
+  await waitFor(() => expect(onMove).toHaveBeenCalledWith("T-1", "open", null));
+  /* The board shows what was saved. */
+  expect(open()).toEqual(["Second", "First"]);
+});

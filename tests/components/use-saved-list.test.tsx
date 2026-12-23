@@ -204,3 +204,49 @@ test("answers that come in while React is still drawing an older one are all kep
     flags.IS_REACT_ACT_ENVIRONMENT = before;
   }
 });
+
+test("a delete is sent for an item that new data brought back after a failed undo", async () => {
+  const { result, rerender } = renderHook(({ items }) => useSavedList<Item>({ defaultItems: items }), { initialProps: { items: LIST } });
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
+  const fail = async () => {
+    throw new Error("timeout");
+  };
+  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: fail })));
+  rerender({ items: LIST.map((item) => ({ ...item, name: item.name + "!" })) });
+  expect(ids(result.current.items)).toBe("abc");
+  const save = vi.fn(async () => {});
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save })));
+  expect(save).toHaveBeenCalledOnce();
+  expect(ids(result.current.items)).toBe("bc");
+});
+
+test("an undo that failed can be tried again", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save: async () => {} })));
+  const save = vi.fn<() => Promise<Item[]>>().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue([LIST[0]]);
+  const undo = () => act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save })));
+  await undo();
+  expect(ids(result.current.items)).toBe("bc");
+  await undo();
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(ids(result.current.items)).toBe("abc");
+});
+
+test("an item that comes back twice, with a new id each time, shows once while an older save waits", async () => {
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
+  const [first, second, slow] = [hand<Item[]>(), hand<Item[]>(), hand()];
+  const drop = () => result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save: async () => {} });
+  const undo = (save: Promise<Item[]>) => result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: () => save });
+  await act(async () => {
+    drop();
+    undo(first.promise);
+    result.current.change({ ids: ["c"], apply: patchItems<Item>(["c"], { done: true }), save: () => slow.promise });
+    drop();
+    undo(second.promise);
+  });
+  await act(async () => first.yes([{ id: "x", name: "a" }]));
+  await act(async () => second.yes([{ id: "y", name: "a" }]));
+  expect(ids(result.current.items)).toBe("ybc");
+  await act(async () => slow.yes());
+  expect(ids(result.current.items)).toBe("ybc");
+});

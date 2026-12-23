@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
-import { problemIn, useBusy, useFollowed } from "@/lib/block-hooks"
-import { attempt, type ActionError, type SaveAnswer } from "@/lib/block-utils"
+import { useBusy, useFollowed } from "@/lib/block-hooks"
+import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { CheckIcon } from "@/components/icons/check"
 import { XIcon } from "@/components/icons/x"
 import { cn } from "@/lib/utils"
@@ -42,7 +42,7 @@ function SetupChecklist({
   /** The steps. New data you pass shows as soon as nothing is being saved. */
   defaultSteps?: SetupStep[]
   /** Do the step, or open the page for it. Answer true when it is done here and now. Anything else leaves it open, and `{ error }` says why. */
-  onAction?: (id: string) => Promise<boolean | ActionError | void> | boolean | ActionError | void
+  onAction?: (id: string) => unknown
   /** Save that someone marked a step as done. Leave out to hide the button. */
   onSkip?: (id: string) => SaveAnswer
   /** Save that the card was closed, so it stays away. Leave out to hide the button. */
@@ -88,8 +88,8 @@ function SetupChecklist({
     if (busy) return
     start(`${kind}:${id}`)
     setProblem(null)
-    const result = await attempt<unknown>(() => (kind === "do" ? onAction?.(id) : onSkip?.(id)), "That did not work. Try again.")
-    const text = result.ok ? problemIn(result.value) : result.message
+    const result = await attempt(() => (kind === "do" ? onAction?.(id) : onSkip?.(id)), "That did not work. Try again.")
+    const text = result.ok ? "" : result.message
     if (text) setProblem({ id, text })
     else if (kind === "skip" || (result.ok && result.value === true)) finish(id)
     stop()
@@ -150,7 +150,7 @@ function SetupChecklist({
                 {step.done && <span className="sr-only">Done</span>}
               </span>
             </AccordionTrigger>
-            <AccordionContent className="pb-4 ps-8">
+            <AccordionContent className="pb-4 ps-9">
               <p>{step.text}</p>
               {!step.done && (onAction || onSkip) && (
                 <div className="mt-3.5 flex flex-wrap gap-2">

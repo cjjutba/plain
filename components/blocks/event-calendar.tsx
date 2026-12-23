@@ -580,7 +580,7 @@ function Week({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--card-radius) border border-line bg-surface">
-      <div onKeyDown={onKeyDown} className="grid shrink-0 grid-cols-7 border-b border-line px-1 @xl:grid-cols-[56px_repeat(7,minmax(0,1fr))] @xl:px-0">
+      <div onKeyDown={onKeyDown} /* Room for a scrollbar here and below it, so the columns line up with the hours. */ className="grid shrink-0 grid-cols-7 overflow-hidden border-b border-line px-1 [scrollbar-gutter:stable] @xl:grid-cols-[56px_repeat(7,minmax(0,1fr))] @xl:px-0">
         {days(start).map((d) => (
           <button
             key={d}
@@ -608,7 +608,7 @@ function Week({
       </div>
 
       {long.length > 0 && (
-        <div className="hidden max-h-28 shrink-0 auto-rows-[24px] grid-cols-[56px_repeat(7,minmax(0,1fr))] overflow-y-auto border-b border-line py-1 @xl:grid">
+        <div className="hidden max-h-28 shrink-0 auto-rows-[24px] grid-cols-[56px_repeat(7,minmax(0,1fr))] overflow-y-auto border-b border-line py-1 [scrollbar-gutter:stable] @xl:grid">
           <span className="row-start-1 pe-2 text-end text-[11.5px] leading-6 text-ink-2">All day</span>
           {/* Nothing to see: these are the days an event can be dropped on. */}
           {days(start).map((d, n) => (
@@ -629,7 +629,7 @@ function Week({
         </ul>
       )}
 
-      <div ref={hours} data-hours className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={hours} data-hours className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <div className="relative grid grid-cols-[56px_minmax(0,1fr)] @xl:grid-cols-[56px_repeat(7,minmax(0,1fr))]" style={{ height: 24 * TALL }}>
           <div aria-hidden className="relative">
             {Array.from({ length: 23 }, (_, n) => (

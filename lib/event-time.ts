@@ -34,7 +34,9 @@ export function wallTime(moment: number, zone: string) {
 export function momentOf(wall: number, zone: string) {
   const guess = wall - (wallTime(wall, zone) - wall)
   /* The first try can be off by an hour around a clock change. */
-  return wall - (wallTime(guess, zone) - guess)
+  const moment = wall - (wallTime(guess, zone) - guess)
+  /* The clock never says a time in the hour it skips. West of UTC that would end up an hour early. */
+  return wallTime(moment, zone) < wall ? guess : moment
 }
 
 /** The parts of a day or a time as it is written, or null when it is neither. */
@@ -86,7 +88,12 @@ export function likeBefore(before: Span, next: Span, zone: string): Span {
   /* A time nobody changed stays the moment it was. The clock says some times twice a year. */
   const old = onTheWall(before, zone)
   if (old?.start === next.start && old.end === next.end) return { start: before.start, end: before.end }
-  return toMoments({ start: next.start, end: next.end }, zone)
+  const made = toMoments({ start: next.start, end: next.end }, zone)
+  const start = old?.start === next.start ? before.start : made.start
+  const end = old?.end === next.end ? before.end : made.end
+  const [from, to] = [read(start), read(end)]
+  if (from && to && to.ms <= from.ms) return { start, end: new Date(from.ms + Math.max(0, toMs(next.end) - toMs(next.start))).toISOString() }
+  return { start, end }
 }
 
 export const allDay = (e: Span) => !e.start.includes("T")

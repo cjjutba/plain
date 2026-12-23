@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { ActionError } from "@/lib/block-utils"
+import { attempt, type ActionError } from "@/lib/block-utils"
 
 /*
  * What the forms and the lists of the blocks share: reading an answer, staying
@@ -21,11 +21,8 @@ export function problemIn(answer: unknown) {
 
 /** Runs the callback of a form and gives the message to show, or "" when it worked. A thrown error shows `fallback`. */
 export async function ask(run: () => unknown, fallback: string) {
-  try {
-    return problemIn(await run())
-  } catch {
-    return fallback
-  }
+  const result = await attempt(run, fallback)
+  return result.ok ? problemIn(result.value) : result.message
 }
 
 /** How long a form stays locked after it worked, for a next page that never comes. */

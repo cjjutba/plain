@@ -102,8 +102,12 @@ function ChatThread({
             follow.current = end
             setAtEnd(end)
           }}
-          /* relative keeps the hidden "You said" inside, or a long chat would stretch the page. */
-          className="relative h-full overflow-y-auto focus-ring-inset"
+          /*
+           * relative keeps the hidden "You said" inside, or a long chat would stretch
+           * the page. The same room on both sides keeps it above the composer when
+           * there is a scrollbar.
+           */
+          className="relative h-full overflow-y-auto [scrollbar-gutter:stable_both-edges] focus-ring-inset"
         >
           <div
             ref={content}

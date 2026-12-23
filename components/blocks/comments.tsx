@@ -38,6 +38,7 @@ function Comments({
   items: controlled,
   me = "You",
   title = "Comments",
+  count: total,
   placeholder = "Write a comment",
   button = "Comment",
   onSend,
@@ -50,6 +51,8 @@ function Comments({
   /** The name of the person who is signed in. */
   me?: string
   title?: string
+  /** The number beside the title. The comments to begin with, without the changes in between. */
+  count?: number
   placeholder?: string
   /** What the button says. */
   button?: string
@@ -64,7 +67,7 @@ function Comments({
   const id = React.useId()
 
   const items = controlled ?? own
-  const count = items.filter((item) => item.text).length
+  const count = total ?? items.filter((item) => item.text).length
   const ready = text.trim() !== ""
 
   const box = React.useRef<HTMLTextAreaElement>(null)
@@ -78,7 +81,7 @@ function Comments({
     const result = await attempt<SentComment>(() => onSend?.(sent), "It was not sent. Your text is still here, so try again.")
     if (result.ok) {
       const entry = { id: newId(), who: me, text: sent, time: "Just now", ...(result.value ?? {}) }
-      setOwn((all) => addSent(all, entry, own))
+      setOwn((all) => addSent(all, entry, own, !!result.value?.id))
       setText("")
     } else setError(result.message)
     setPending(false)
@@ -89,8 +92,8 @@ function Comments({
   return (
     <section aria-labelledby={id} className={cn("grid min-w-0 gap-4 text-[length:var(--fs-ui)] text-ink", className)}>
       <h3 id={id} className="font-medium">
-        {title}
-        {count > 0 && <span className="ms-1.5 font-mono text-[11.5px] font-normal text-ink-2">{count}</span>}
+        {title}{" "}
+        {count > 0 && <span className="ms-0.5 font-mono text-[11.5px] font-normal text-ink-2">{count}</span>}
       </h3>
 
       {items.length === 0 && <p className="text-ink-2">Nothing here yet.</p>}
@@ -116,8 +119,8 @@ function Comments({
                 <>
                   <span aria-hidden className="mt-2 size-1.5 justify-self-center rounded-full bg-ink-3" />
                   <p className="text-[13px] leading-relaxed text-ink-2">
-                    <span className="font-medium text-ink">{item.who}</span> {item.did}
-                    <span className="ms-2 text-[12.5px] whitespace-nowrap text-ink-2">{item.time}</span>
+                    <span className="font-medium text-ink">{item.who}</span> {item.did}{" "}
+                    <span className="ms-1 text-[12.5px] whitespace-nowrap text-ink-2">{item.time}</span>
                   </p>
                 </>
               )}
