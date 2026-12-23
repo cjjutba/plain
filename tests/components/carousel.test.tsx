@@ -131,3 +131,23 @@ test("does not submit the form it is in", async () => {
   await user.click(dots()[2]);
   expect(onSubmit).not.toHaveBeenCalled();
 });
+
+test("with several slides in view, one press leaves the end", async () => {
+  const user = userEvent.setup();
+  /* Three of the six slides fit, so the row stops at 300. */
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 300 });
+  render(<Slides count={6} />);
+  arrive(300);
+  await user.click(dots()[5]);
+  await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}");
+  expect(scrollTo).toHaveBeenLastCalledWith({ left: 200 });
+});
+
+test("a press during the scroll to the end counts from where it will stop", async () => {
+  const user = userEvent.setup();
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 300 });
+  render(<Slides count={6} />);
+  await user.click(dots()[5]);
+  await user.keyboard("{ArrowLeft}");
+  expect(scrollTo).toHaveBeenLastCalledWith({ left: 200 });
+});

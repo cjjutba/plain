@@ -35,15 +35,20 @@ function SearchField({
   clearLabel?: string
 }) {
   const input = React.useRef<HTMLInputElement>(null)
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => input.current!, [])
   const [inner, setInner] = React.useState(defaultValue)
-  const [initial] = React.useState(value ?? defaultValue)
   const text = value ?? inner
   const locked = disabled || readOnly
 
-  /* A form reset puts back the text it started with, as it does for a native field. */
+  /* The value a form reset goes back to. Written before the browser resets, because the save that resets a form can bring a new one. */
+  const first = React.useRef(defaultValue)
+  React.useInsertionEffect(() => void (first.current = defaultValue))
+
+  /* As in a native field, a form reset puts back defaultValue, and leaves a field that you control alone. */
   React.useEffect(() => {
     const owner = input.current?.form
-    const reset = () => set(initial)
+    const reset = () => value === undefined && set(first.current)
     owner?.addEventListener("reset", reset)
     return () => owner?.removeEventListener("reset", reset)
   })
@@ -70,11 +75,7 @@ function SearchField({
       <SearchIcon aria-hidden className="size-4 shrink-0 text-ink-3" />
       <input
         {...props}
-        ref={(node) => {
-          input.current = node
-          if (typeof ref === "function") ref(node)
-          else if (ref) ref.current = node
-        }}
+        ref={input}
         type="search"
         data-slot="search-field-input"
         value={text}

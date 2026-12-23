@@ -412,7 +412,7 @@ export const DETAILS: Record<string, Details> = {
       "Set accept and maxSize, and say both in hint. Do not leave people to find out by trying.",
       "accept and maxSize are checked on a drop as well as in the chooser. A name and a type can be faked, so check both again on the server.",
       "It does not upload on its own. Give it a name and the files post with the form around it, or read them in onValueChange and send them yourself.",
-      "Control it with value and onValueChange when the app has to empty or fill the list. Otherwise use defaultValue. A form reset goes back to the first files.",
+      "Control it with value and onValueChange when the app has to empty or fill the list. Otherwise use defaultValue. A form reset goes back to defaultValue, and leaves files you control as they are.",
       "Without multiple a new file replaces the old one, and the rest of a drop is named as left out. With multiple, new files are added, and the same file can be added twice.",
       "Do not draw your own file list under it. The component lists the files with their sizes.",
     ],

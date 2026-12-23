@@ -97,11 +97,12 @@ function FileUpload({
 }) {
   const root = React.useRef<HTMLDivElement>(null)
   const picker = React.useRef<HTMLInputElement>(null)
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => picker.current!, [])
   const holder = React.useRef<HTMLInputElement>(null)
   /* A file was just removed with its button: where it was, and how many there were. */
   const removed = React.useRef<{ at: number; of: number } | null>(null)
   const [inner, setInner] = React.useState(defaultValue)
-  const [initial] = React.useState(value ?? defaultValue)
   const [over, setOver] = React.useState(false)
   const [rejected, setRejected] = React.useState<{ file: File; reason: RejectReason }[]>([])
   const files = value ?? inner
@@ -129,11 +130,15 @@ function FileUpload({
     ;(buttons?.[was.at] ?? buttons?.[was.at - 1] ?? picker.current)?.focus()
   })
 
-  /* A form reset puts back the files it started with, as it does for a native field. */
+  /* The value a form reset goes back to. Written before the browser resets, because the save that resets a form can bring a new one. */
+  const first = React.useRef(defaultValue)
+  React.useInsertionEffect(() => void (first.current = defaultValue))
+
+  /* A form reset puts back defaultValue, and leaves a list that you control alone. */
   React.useEffect(() => {
     const owner = picker.current?.form
     const reset = () => {
-      set(initial)
+      if (value === undefined) set(first.current)
       setRejected([])
       /* The browser empties the holder right after this event, so fill it again once it has. */
       setTimeout(() => refill.current())
@@ -186,7 +191,7 @@ function FileUpload({
           setOver(false)
           if (!closed()) take(event.dataTransfer.files, true)
         }}
-        className="group/drop flex cursor-pointer flex-col items-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-field px-5 py-7 text-center transition-[background-color,border-color,box-shadow] duration-(--motion-base) ease-plain hover:bg-hover has-[input:focus-visible]:focus-outline has-[input[aria-invalid=true]]:border-danger has-[input[aria-invalid=true]]:ring-3 has-[input[aria-invalid=true]]:ring-danger/14 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 data-[dragging]:border-brand data-[dragging]:bg-brand/6"
+        className="group/drop flex cursor-pointer flex-col items-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-field px-5 py-7 text-center transition-[background-color,border-color,box-shadow] duration-(--motion-base) ease-plain hover:bg-hover has-[input:focus-visible]:focus-outline has-[input[aria-invalid=true]]:border-danger has-[input[aria-invalid=true]]:ring-3 has-[input[aria-invalid=true]]:ring-danger/14 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:bg-field has-[input:disabled]:opacity-60 data-[dragging]:border-brand data-[dragging]:bg-brand/6"
       >
         {/* The icon lifts toward the pointer while a file is dragged over. */}
         <span
@@ -199,11 +204,7 @@ function FileUpload({
         {hint && <span className="text-[13px] text-ink-2">{hint}</span>}
         <input
           {...props}
-          ref={(node) => {
-            picker.current = node
-            if (typeof ref === "function") ref(node)
-            else if (ref) ref.current = node
-          }}
+          ref={picker}
           type="file"
           className="sr-only"
           form={form}

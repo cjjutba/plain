@@ -15,6 +15,7 @@ function Slider({
   defaultValue,
   value,
   onValueChange,
+  onKeyDown,
   min = 0,
   max = 100,
   thumbLabels,
@@ -42,6 +43,11 @@ function Slider({
         setInner(next)
         onValueChange?.(next)
       }}
+      /* Radix does not see a disabled fieldset around it, so the keys stop here and the pointer in the classes. */
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (event.key !== "Tab" && event.currentTarget.matches("fieldset:disabled *")) event.preventDefault()
+      }}
       min={min}
       max={max}
       role={!single && (label || labelledBy) ? "group" : undefined}
@@ -49,7 +55,7 @@ function Slider({
       aria-labelledby={single ? undefined : labelledBy}
       className={cn(
         /* before: is a wider area to grab than the thin track. */
-        "relative flex w-full touch-none items-center select-none before:absolute data-[disabled]:opacity-50 data-[orientation=horizontal]:h-4 data-[orientation=horizontal]:before:inset-x-0 data-[orientation=horizontal]:before:-inset-y-2 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-32 data-[orientation=vertical]:w-4 data-[orientation=vertical]:flex-col data-[orientation=vertical]:before:-inset-x-2 data-[orientation=vertical]:before:inset-y-0",
+        "relative flex w-full touch-none items-center select-none before:absolute data-[disabled]:opacity-50 in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-50 data-[orientation=horizontal]:h-4 data-[orientation=horizontal]:before:inset-x-0 data-[orientation=horizontal]:before:-inset-y-2 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-32 data-[orientation=vertical]:w-4 data-[orientation=vertical]:flex-col data-[orientation=vertical]:before:-inset-x-2 data-[orientation=vertical]:before:inset-y-0",
         className
       )}
       {...props}

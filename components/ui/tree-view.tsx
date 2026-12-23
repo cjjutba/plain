@@ -81,6 +81,8 @@ function TreeView({
   const current = selected ?? inner
   const [focused, setFocused] = React.useState(current)
   const root = React.useRef<HTMLUListElement>(null)
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => root.current!, [])
 
   /* Tab goes to the selected row, also after it was changed from outside. */
   const [seen, setSeen] = React.useState(current)
@@ -92,10 +94,11 @@ function TreeView({
   /* A selected row inside a closed branch would not show. Its branches open once, when it is
      selected, moved or loaded, and can be closed again after that. */
   const path = React.useMemo(() => (current === undefined ? [] : (above(items, current) ?? [])), [items, current])
-  const [shown, setShown] = React.useState<string[]>([])
+  const place = [...path, current].join("\n")
+  const [shown, setShown] = React.useState("")
   let list = expanded ?? innerOpen
-  if (path.join("\n") !== shown.join("\n")) {
-    setShown(path)
+  if (place !== shown) {
+    setShown(place)
     if (expanded === undefined && path.some((id) => !innerOpen.includes(id))) {
       list = [...new Set([...innerOpen, ...path])]
       setInnerOpen(list)
@@ -168,11 +171,7 @@ function TreeView({
   return (
     <ul
       {...props}
-      ref={(node) => {
-        root.current = node
-        if (typeof ref === "function") ref(node)
-        else if (ref) ref.current = node
-      }}
+      ref={root}
       role="tree"
       data-slot="tree-view"
       onKeyDown={handleKey}
