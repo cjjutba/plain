@@ -54,5 +54,5 @@ export function PageHeader({ label, title, text, children }: { label: string; ti
 
 /** Inline code in prose. */
 export function Code({ children }: { children: React.ReactNode }) {
-  return <code className="rounded-md bg-fill px-1.5 py-px font-mono text-[0.86em] whitespace-nowrap text-ink">{children}</code>;
+  return <code className="rounded-md bg-fill px-1.5 py-px font-mono text-[0.86em] wrap-break-word text-ink sm:whitespace-nowrap">{children}</code>;
 }

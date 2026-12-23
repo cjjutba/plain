@@ -42,7 +42,7 @@ export function ExampleCard({
           <ChevronDownIcon play="none" className={cn("size-3.5 transition-transform duration-(--motion-base) motion-reduce:transition-none", open && "rotate-180")} />
         </button>
       </div>
-      <div className="grid min-h-[200px] place-items-center border-t border-line bg-page px-6 py-10 text-[length:var(--fs-ui)] text-ink">
+      <div className="grid min-h-[200px] grid-cols-1 place-items-center border-t border-line bg-page px-6 py-10 text-[length:var(--fs-ui)] text-ink">
         {preview}
       </div>
       <div
