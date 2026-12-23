@@ -63,7 +63,7 @@ type NavProps = {
   index: NavIndex;
   /** Full width with a search field, for the docs and components pages. */
   wide?: boolean;
-  /** Extra navigation for the phone menu, under the page links. */
+  /** The pages of the section you are in, for the phone menu. The page links above them then take two columns. */
   menu?: React.ReactNode;
 };
 
@@ -130,13 +130,13 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                 <SheetTitle>Menu</SheetTitle>
                 <SheetDescription className="sr-only">Pages on this site.</SheetDescription>
               </SheetHeader>
-              {/* Any link in the menu closes it. */}
+              {/* Any link in the menu closes it, and so does a button that opens something else. */}
               <div
                 onClick={(e) => {
-                  if ((e.target as HTMLElement).closest("a")) setOpen(false);
+                  if ((e.target as HTMLElement).closest("a, [data-closes-menu]")) setOpen(false);
                 }}
               >
-                <ul className="grid gap-0.5 p-3">
+                <ul className={cn("grid gap-0.5 p-3", menu && "grid-cols-2")}>
                   {PAGES.map((p) => {
                     const on = isOn(path, p);
                     return (
@@ -155,7 +155,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                     );
                   })}
                 </ul>
-                {menu && <div className="border-t border-line">{menu}</div>}
+                {menu}
                 <div className="border-t border-line p-4 sm:hidden">
                   <Button asChild size="lg" className="w-full">
                     <Link href="/docs/installation">Get started</Link>
