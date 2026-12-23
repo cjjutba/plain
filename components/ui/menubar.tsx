@@ -84,7 +84,7 @@ function MenubarItem({
       data-variant={variant === "danger" ? "destructive" : variant}
       className={cn(
         menuItemClasses,
-        "data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger-ink",
+        "data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/16 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}

@@ -14,8 +14,9 @@ import { cn } from "@/lib/utils"
 const menuPanelClasses =
   "z-50 overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-(--elev-pop) transition-none ease-plain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--motion-base) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-(--motion-fast) motion-reduce:[--tw-enter-scale:1]! motion-reduce:[--tw-exit-scale:1]!"
 
+/* focus:outline-hidden: in forced colours, where the grey is gone, the row pointed at gets an outline. */
 const menuItemClasses =
-  "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink outline-hidden select-none focus:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4"
+  "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-[length:var(--fs-ui)] text-ink outline-none select-none focus:bg-hover focus:outline-hidden data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4"
 
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
@@ -73,7 +74,7 @@ function DropdownMenuItem({
       data-variant={variant === "danger" ? "destructive" : variant}
       className={cn(
         menuItemClasses,
-        "group/menu-item data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/8 data-[variant=destructive]:[&_svg]:text-danger-ink",
+        "group/menu-item data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/16 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}
