@@ -1,22 +1,18 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The pencil goes along and the line appears under it. */
+/* The pencil scribbles and the line is written under it again. */
 const motion: IconMotion = {
   pencil: {
+    origin: "3px 13px",
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.2px, -0.4px) rotate(4deg)" },
-      { transform: "translate(0.4px, 0.2px)" },
-      { transform: "none" },
+      { transform: "translateX(0px) rotate(0deg)" },
+      { transform: "translateX(1px) rotate(-7deg)", offset: 0.24 },
+      { transform: "translateX(-0.3px) rotate(4deg)", offset: 0.5 },
+      { transform: "translateX(0.7px) rotate(-3deg)", offset: 0.74 },
+      { transform: "translateX(0px) rotate(0deg)" },
     ],
   },
-  line: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 5" },
-      { strokeDasharray: "5 5" },
-    ],
-  },
+  line: { draw: 4, delay: 60, duration: 440 },
 }
 
 function PencilIcon({ variant = "outline", ...props }: IconProps) {

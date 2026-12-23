@@ -1,13 +1,13 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* A nudge in the direction it points. Nothing separates, so there is no gap. */
+/* A nudge the way it points, and a spring back. Nothing separates, so there is no gap. */
 const motion: IconMotion = {
   arrow: {
-    easing: EASE_OUT,
+    duration: 440,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.5px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.75px)", offset: 0.3, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

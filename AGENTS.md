@@ -131,7 +131,7 @@ repo layout and commands.
 - Icons are Plain's own. Never add `lucide-react` or another icon package, not
   even for one icon. If one is missing, draw it: a 16 grid, a 1.5 line, both
   styles, a gap of about 1 beside the part that moves, and a motion of at most
-  400ms that ends where it began. `DESIGN.md` has the rules. Then add it to the
+  600ms that starts and ends at rest. `DESIGN.md` has the rules. Then add it to the
   four places above.
 - A component, block or screen that uses an icon lists `@plain/icon-<name>`
   under `registryDependencies`.

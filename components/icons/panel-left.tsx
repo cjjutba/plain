@@ -1,20 +1,20 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The panel slides shut and open. */
+/* The panel slides shut and springs open. */
 const motion: IconMotion = {
   divider: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-2px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_IN_OUT },
+      { transform: "translateX(-2.75px)", offset: 0.4, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   panel: {
     origin: "1px 8px",
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.6)" },
-      { transform: "none" },
+      { transform: "scaleX(1)", easing: EASE_IN_OUT },
+      { transform: "scaleX(0.45)", offset: 0.4, easing: SPRING },
+      { transform: "scaleX(1)" },
     ],
   },
 }

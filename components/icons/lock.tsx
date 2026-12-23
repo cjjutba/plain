@@ -3,12 +3,13 @@ import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons
 /* It rattles and stays shut. The shackle touches the body, because a gap there reads as unlocked. */
 const motion: IconMotion = {
   lock: {
-    origin: "8px 4px",
+    origin: "8px 3px",
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(-8deg)" },
-      { transform: "rotate(7deg)" },
-      { transform: "rotate(-3deg)" },
+      { transform: "rotate(-11deg)", offset: 0.18 },
+      { transform: "rotate(9deg)", offset: 0.4 },
+      { transform: "rotate(-6deg)", offset: 0.62 },
+      { transform: "rotate(3deg)", offset: 0.82 },
       { transform: "rotate(0deg)" },
     ],
   },

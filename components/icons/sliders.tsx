@@ -1,19 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The two knobs slide past each other. */
+/* The two knobs slide past each other and spring back. */
 const motion: IconMotion = {
   top: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-1.6px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-2.25px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   bottom: {
+    delay: 60,
+    duration: 440,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.6px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(2.25px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

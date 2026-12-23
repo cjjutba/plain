@@ -1,24 +1,9 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The ticks are drawn, top to bottom. */
+/* The ticks are wiped and drawn again, top to bottom. */
 const motion: IconMotion = {
-  tick1: {
-    easing: EASE_OUT,
-    duration: 260,
-    frames: [
-      { strokeDasharray: "0 6" },
-      { strokeDasharray: "6 6" },
-    ],
-  },
-  tick2: {
-    easing: EASE_OUT,
-    delay: 140,
-    duration: 260,
-    frames: [
-      { strokeDasharray: "0 6" },
-      { strokeDasharray: "6 6" },
-    ],
-  },
+  tick1: { draw: 6, duration: 380 },
+  tick2: { draw: 6, delay: 140, duration: 380 },
 }
 
 function ListChecksIcon({ variant = "outline", ...props }: IconProps) {

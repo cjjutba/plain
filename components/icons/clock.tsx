@@ -1,10 +1,12 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The hands go once round. */
+/* The hands sweep once round, run a little past the hour and tick back. */
 const motion: IconMotion = {
   hands: {
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
+      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
+      { transform: "rotate(370deg)", offset: 0.8, easing: EASE_OUT },
       { transform: "rotate(360deg)" },
     ],
   },

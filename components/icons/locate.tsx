@@ -1,12 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The sight closes in on the spot. */
+/* The sight opens, closes in on the spot and the spot lights up. */
 const motion: IconMotion = {
   sight: {
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.82)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(1.12)", offset: 0.2, easing: EASE_IN_OUT },
+      { transform: "scale(0.8)", offset: 0.5, easing: SPRING },
+      { transform: "scale(1)" },
+    ],
+  },
+  spot: {
+    frames: [
+      { transform: "scale(1)" },
+      { transform: "scale(1)", offset: 0.36, easing: EASE_OUT },
+      { transform: "scale(1.4)", offset: 0.56, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

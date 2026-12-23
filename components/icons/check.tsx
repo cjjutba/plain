@@ -1,14 +1,8 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The tick is drawn again. */
+/* The tick is wiped away and drawn again, the way a hand draws it. */
 const motion: IconMotion = {
-  tick: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 16" },
-      { strokeDasharray: "16 16" },
-    ],
-  },
+  tick: { draw: 15, duration: 460 },
 }
 
 function CheckIcon({ variant = "outline", ...props }: IconProps) {

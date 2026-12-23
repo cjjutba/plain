@@ -146,9 +146,25 @@ uses another one. Provider logos are the only exception.
   parts carry no stroke and do not overlap, so a see-through text colour stays
   even.
 - Outline is the default. Solid marks the selected item.
-- Each icon acts out its own job, once, in at most 400ms, and ends where it
-  began. It plays when its control is hovered, tapped or focused with the
-  keyboard. A play that has started always finishes.
+- Each icon acts out its own job, once, in at most 600ms. It starts at rest
+  and ends at rest, so nothing jumps on the first frame. It plays when its
+  control is hovered, tapped or focused with the keyboard. A play that has
+  started always finishes.
+- A motion has weight. A part that darts draws back first. A part that is let
+  go comes home on `SPRING`, which passes its mark by a sixth and settles. A
+  part that falls speeds up, lands and bounces once, and what it lands on gives
+  a little. Swings die down. Parts that follow each other start 60 to 80ms
+  apart.
+- A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
+  A detail that moves on its own while its parent moves sits inside a `<g>`
+  that is a part too.
+- A line that is drawn gives its length as `draw` in place of frames. The
+  frame wipes it away from its start and draws it again, with no dot left
+  behind. An icon that has just appeared is only drawn.
+- A motion is plain data. Icon files are server components, so they cannot
+  call a function from `icon.tsx`, which is a client one.
+- Don't squash a stroke until it is a hairline. Slide or turn the part
+  instead.
 - `play="none"` for an icon that turns to show open or closed, for a separator
   and for a spinner. `play="mount"` for a tick that has just appeared.
 - Nothing moves under `prefers-reduced-motion`.

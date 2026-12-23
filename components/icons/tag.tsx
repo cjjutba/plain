@@ -1,14 +1,16 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It swings on its string. */
+/* It swings on its string and dies down. */
 const motion: IconMotion = {
   tag: {
-    origin: "5.5px 5.5px",
+    origin: "5.6px 5.6px",
+    duration: 600,
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(13deg)" },
-      { transform: "rotate(-9deg)" },
-      { transform: "rotate(4deg)" },
+      { transform: "rotate(16deg)", offset: 0.16 },
+      { transform: "rotate(-12deg)", offset: 0.4 },
+      { transform: "rotate(7deg)", offset: 0.62 },
+      { transform: "rotate(-3deg)", offset: 0.82 },
       { transform: "rotate(0deg)" },
     ],
   },

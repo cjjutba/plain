@@ -1,12 +1,12 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line draws in and lets go. */
+/* The line draws in to its middle and springs back out. */
 const motion: IconMotion = {
   line: {
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.6)" },
-      { transform: "none" },
+      { transform: "scaleX(1)", easing: EASE_OUT },
+      { transform: "scaleX(0.45)", offset: 0.32, easing: SPRING },
+      { transform: "scaleX(1)" },
     ],
   },
 }

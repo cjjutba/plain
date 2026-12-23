@@ -1,11 +1,12 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* A quarter turn, which leaves a plus where it was. */
+/* A quarter turn that runs a little past and rocks back, which leaves a plus where it was. */
 const motion: IconMotion = {
   cross: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "rotate(0deg)" },
+      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
+      { transform: "rotate(102deg)", offset: 0.55, easing: EASE_IN_OUT },
+      { transform: "rotate(87deg)", offset: 0.8, easing: EASE_IN_OUT },
       { transform: "rotate(90deg)" },
     ],
   },

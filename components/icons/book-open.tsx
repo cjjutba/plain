@@ -1,12 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* A page turns. */
+/* The right page lifts, turns to the spine and falls open again. */
 const motion: IconMotion = {
   page: {
+    origin: "8px 13.25px",
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.35)" },
-      { transform: "none" },
+      { transform: "skewY(0deg) scaleX(1)", easing: EASE_IN_OUT },
+      { transform: "skewY(-14deg) scaleX(0.2)", offset: 0.42, easing: SPRING },
+      { transform: "skewY(0deg) scaleX(1)" },
     ],
   },
 }

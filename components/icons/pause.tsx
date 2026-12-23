@@ -1,23 +1,24 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The bars press down in turn. */
+/* The bars press down in turn and spring back up. */
 const motion: IconMotion = {
   left: {
-    origin: "8px 13px",
+    origin: "8px 13.25px",
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(0.75)" },
-      { transform: "none" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.68)", offset: 0.32, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
   right: {
-    origin: "8px 13px",
+    origin: "8px 13.25px",
     delay: 80,
-    duration: 320,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(0.75)" },
-      { transform: "none" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.68)", offset: 0.32, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
 }
