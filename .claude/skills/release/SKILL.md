@@ -160,8 +160,8 @@ started in: `git worktree remove ../plain-release` and
 | CI on the release commit | Nothing is live. If it was a fluke, run CI again, then the Release run. If not, treat it as turned down |
 | CJ turns it down on staging | Nothing is live. Fix it on `main` in a normal pull request with a note, then start this skill again. The next release takes over the version, the notes and the release file |
 | "is missing notes that reached main before it" | Nothing is live. Start this skill again. It takes those notes in |
-| "production did not move" | A hotfix was not merged back. Do step 5 of the hotfix, then start this skill again |
-| The live check | The new code may be live, but nothing is announced. Look at the deployment in Vercel, fix the cause, then run the failed job again |
+| "production did not move" | Nothing is live. If a hotfix was not merged back, do step 5 of the hotfix, then start this skill again. If a branch rule refused the push, show CJ the rule, then run the failed job again |
+| The live check | The new code may be live, but nothing is announced. Look at the deployment in Vercel. If it can be fixed there, run the failed job again. If the release itself is broken, CJ rolls back in Vercel, and you treat it as turned down: there is no tag, so the next one takes the same number |
 | The tag step | Run the failed job again. It skips what is done |
 
 ## Hotfix

@@ -369,6 +369,8 @@ describe("a push", () => {
     commit("Release 1.0.0 (#5)");
     expect(release(["body", "1.0.0"]).out).toBe(text);
     expect(due(fixed).out).toBe("1.0.0");
+    production(first);
+    expect(due(fixed).out, "after the first one went live and failed its check").toBe("1.0.0");
   });
 
   test("an internal note that arrived late does not stop it", () => {

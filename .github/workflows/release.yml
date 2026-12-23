@@ -87,7 +87,7 @@ jobs:
       - name: Move production to this commit
         run: |
           git push origin "$GITHUB_SHA:refs/heads/production" || {
-            echo "::error::production did not move. If it has commits that main does not, merge production back into main first (docs/RELEASING.md)."
+            echo "::error::production did not move, so nothing is live. If it has commits that main does not, merge production back into main first (docs/RELEASING.md). If a branch rule refused the push, fix the rule and run this job again."
             exit 1
           }
 
