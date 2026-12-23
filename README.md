@@ -55,8 +55,9 @@ The project needs React 19, Tailwind v4 and shadcn set up.
 
 **Already using shadcn components? Commit first.** Plain replaces files with the
 same name: 49 of its components, Button, Dialog and Select among them, share one
-with shadcn, and Sidebar, Form and Carousel have a different API. The CLI asks
-about each file. `--dry-run` lists what a command would write, and `--diff` shows
+with shadcn. Sidebar, Form and Carousel have a different API, and eleven others,
+Field, Popover and Combobox among them, leave out parts that shadcn's files
+export. The CLI asks about each file. `--dry-run` lists what a command would write, and `--diff` shows
 the changes. [The names and the differences](https://plain.cjjutba.dev/docs/installation#existing).
 
 1. Add the registry, once per project:
@@ -101,6 +102,8 @@ import and leave `styles/plain.css` alone, so you can take a newer one later:
 ```
 
 `npx shadcn@latest add @plain/button --diff` shows what an update would change.
+Take the new `styles/plain.css` first (`add @plain/tokens`): every component
+needs the tokens in it.
 Releases after 0.7 have a git tag. To stay on one, use
 `https://raw.githubusercontent.com/cjjutba/plain/v<version>/public/r/{name}.json`
 as the registry URL.
@@ -148,7 +151,8 @@ what a third job does on Windows. Add `--keep` or `--dir <path>` to look at the
 app afterwards.
 
 When `production` moves to a commit with a new version, `tag-release.yml` tags it
-`v<version>`, which is what people pin to.
+`v<version>`, which is what people pin to. It stops while `.changes/unreleased`
+still holds notes, because the version is then the last one.
 
 The site's pages:
 

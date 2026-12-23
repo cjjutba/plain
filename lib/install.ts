@@ -73,7 +73,7 @@ export const SHARED_WITH_SHADCN = [
   "slider", "spinner", "switch", "table", "tabs", "textarea", "toggle", "toggle-group", "tooltip",
 ] as const;
 
-/** Where the file name is the same and the parts are not, so code written for shadcn's version stops compiling. */
+/** Where the file has the same name and works another way, so code written for shadcn's version has to be rewritten. */
 export const DIFFERENT_API: { name: (typeof SHARED_WITH_SHADCN)[number]; title: string; text: string }[] = [
   {
     name: "sidebar",
@@ -93,9 +93,34 @@ export const DIFFERENT_API: { name: (typeof SHARED_WITH_SHADCN)[number]; title: 
 ];
 
 /*
+ * What shadcn's file of the same name exports and Plain's does not. An app
+ * that imports one of these stops compiling once Plain's file is in its place.
+ * Compared with shadcn's files in December 2026.
+ */
+export const MISSING_PARTS: Partial<Record<(typeof SHARED_WITH_SHADCN)[number], string[]>> = {
+  "alert-dialog": ["AlertDialogMedia", "AlertDialogOverlay", "AlertDialogPortal"],
+  breadcrumb: ["BreadcrumbEllipsis"],
+  "button-group": ["ButtonGroupSeparator", "buttonGroupVariants"],
+  calendar: ["CalendarDayButton"],
+  carousel: ["CarouselApi"],
+  combobox: ["ComboboxChip", "ComboboxChips", "ComboboxChipsInput", "ComboboxCollection", "ComboboxLabel", "ComboboxTrigger", "ComboboxValue", "useComboboxAnchor"],
+  drawer: ["DrawerOverlay", "DrawerPortal"],
+  field: ["FieldSeparator", "FieldTitle"],
+  form: ["FormItem", "useFormField"],
+  "input-group": ["InputGroupButton", "InputGroupText", "InputGroupTextarea"],
+  menubar: ["MenubarGroup", "MenubarPortal"],
+  "navigation-menu": ["NavigationMenuIndicator", "NavigationMenuViewport", "navigationMenuTriggerStyle"],
+  popover: ["PopoverDescription", "PopoverHeader", "PopoverTitle"],
+  sidebar: [
+    "SidebarGroupAction", "SidebarGroupContent", "SidebarInput", "SidebarInset", "SidebarMenuAction", "SidebarMenuSkeleton", "SidebarMenuSubButton",
+    "SidebarMenuSubItem", "SidebarProvider", "SidebarRail", "SidebarSeparator", "SidebarTrigger", "useSidebar",
+  ],
+};
+
+/*
  * What an agent has to know about a file that is already there. Checked with
  * shadcn 4.24: with its input closed, the CLI ends at its first question with
  * exit code 0, and every file after that one is missing.
  */
 export const OVERWRITE_FOR_AGENTS =
-  "Plain replaces files with the same name. The CLI asks about each one that differs, and with no terminal to answer in it stops at the first question, exits as if it had worked, and leaves out every file after it. So run the command with `--dry-run` first. If it lists a file to overwrite, show the user the change (`--diff`) and ask. Yes: add `--overwrite`. No: put `yes n |` in front of the command, which keeps their files and writes the rest. Afterwards check that the output lists the files under Created, Updated or Skipped. Skipped is a file that was kept, or was already the same.";
+  "Plain replaces files with the same name. The CLI asks about each one that differs, and with no terminal to answer in it stops at the first question, exits as if it had worked, and leaves out every file after it. So run the command with `--dry-run` first. If it lists a file to overwrite, show the user the change (`--diff`) and ask. Yes: add `--overwrite`. No: put `yes n |` in front of the command, which keeps their files and writes the rest. An older `styles/plain.css` is the exception, because every component needs the tokens in the new one: if it is listed, move the user's own values out of it into their global stylesheet, take it with `add @plain/tokens --overwrite`, then keep the rest. Afterwards check that the output lists the files under Created, Updated or Skipped. Skipped is a file that was kept, or was already the same. If it stops at a question about React 19 and npm, `--overwrite` does not answer it: a package in the project is too old for React 19, often react-day-picker 8. Install `react-day-picker@^10` first, then run the command again.";

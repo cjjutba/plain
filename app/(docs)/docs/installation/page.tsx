@@ -5,7 +5,8 @@ import { A, List, Sub } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { ShadcnCommand, Steps } from "@/components/site/install";
-import { DIFFERENT_API, PINNED_REGISTRY, REPO_URL, SHARED_WITH_SHADCN } from "@/lib/install";
+import { findComponent } from "@/lib/catalog";
+import { DIFFERENT_API, MISSING_PARTS, PINNED_REGISTRY, REPO_URL, SHARED_WITH_SHADCN } from "@/lib/install";
 
 export const metadata: Metadata = docMeta("/docs/installation");
 
@@ -55,7 +56,12 @@ export default function Page() {
                   <>
                     In a script, or in an agent with no terminal, nobody can answer. The command then stops at the first question without an error, and the
                     files after it are missing. Use <Code>--overwrite</Code>, or put <Code>yes n |</Code> in front of the command to keep your files and
-                    get the rest.
+                    get the rest. Don&apos;t keep an older <Code>styles/plain.css</Code> that way: take the new one first with{" "}
+                    <Code>add @plain/tokens --overwrite</Code>, because every component needs it.
+                  </>,
+                  <>
+                    With npm, the CLI can also stop at a question about React 19, which <Code>--overwrite</Code> does not answer. It means a package in
+                    your project is too old for React 19, often <Code>react-day-picker</Code> 8. Install <Code>react-day-picker@^10</Code> first.
                   </>,
                   "If you keep your own Button, Plain's blocks and larger components run on it. It lacks sizes and variants they use, so expect type errors and a mixed look.",
                   "A later add from shadcn or another registry can offer to replace Plain's file in the same way.",
@@ -69,13 +75,24 @@ export default function Page() {
               </Sub>
               <Sub title="Where the parts differ">
                 <p>
-                  Most take the same parts and props, with a few more variants. These do not, so code written for shadcn&apos;s version has to change. Run a
+                  Most take the same props, with a few more variants. These work another way, so code written for shadcn&apos;s version has to change. Run a
                   typecheck after the install to find the places.
                 </p>
                 <List
                   items={DIFFERENT_API.map((c) => (
                     <>
                       <A href={`/components/${c.name}`}>{c.title}</A>. {c.text}
+                    </>
+                  ))}
+                />
+                <p>
+                  Some files also leave out parts that shadcn&apos;s export. An import of one of these fails after an overwrite, in shadcn&apos;s own blocks
+                  too:
+                </p>
+                <List
+                  items={Object.entries(MISSING_PARTS).map(([name, parts]) => (
+                    <>
+                      <A href={`/components/${name}`}>{findComponent(name)?.title}</A>: <span className="font-mono text-[12.5px] text-ink">{parts.join(", ")}</span>
                     </>
                   ))}
                 />
@@ -153,8 +170,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </p>
               <ShadcnCommand args="add @plain/button --diff" />
               <p>
-                It asks before it overwrites a file you have changed. The tokens come with every component, so keep <Code>styles/plain.css</Code> as it is and
-                set <A href="/docs/theming#change">your own values</A> in your stylesheet. Then you can always take the new file.
+                It asks before it overwrites a file you have changed. When it asks about <Code>styles/plain.css</Code>, say yes. Take that file before any
+                other, because every component needs the tokens in the newest one:
+              </p>
+              <ShadcnCommand args="add @plain/tokens --overwrite" />
+              <p>
+                New components on an old copy look broken: a solid red button has no background, cards and dialogs lose their corners, and focus marks go
+                missing. If you wrote your own colours in that file, move them to{" "}
+                <A href="/docs/theming#change">your stylesheet</A> before you overwrite it. After that you can always take the new file.
               </p>
             </>
           ),
@@ -186,7 +209,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   In shadcn&apos;s monorepo, run every <Code>add</Code> inside the ui package (<Code>cd packages/ui</Code>), and add the registry to the{" "}
                   <Code>components.json</Code> there. The components and their icons then land together, and you import both from{" "}
                   <Code>@workspace/ui/components</Code>. Run it from <Code>apps/web</Code> and the icons, blocks and screens go to the app while the
-                  components go to the package. The tokens land in <Code>packages/ui/styles/plain.css</Code>, which
+                  components go to the package. The tokens land in <Code>packages/ui/styles/plain.css</Code>, which{" "}
                   <Code>packages/ui/src/styles/globals.css</Code> imports as <Code>../../styles/plain.css</Code>.
                 </>,
                 <>
