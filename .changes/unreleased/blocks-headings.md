@@ -1,5 +1,5 @@
 ---
-type: improved
+type: breaking
 ---
 
-Board columns and the title of the approval card are h2, not h3. AuthLayout still makes its title the h1 of the page, and `heading={false}` leaves that to a form inside that has its own.
+The auth forms head themselves with an h1 and the other blocks with an h2, Board columns and the approval card included. Check a page that has its own h1, and any test or style that looks for `data-slot="card-title"` in a block. `heading={false}` on AuthLayout leaves the h1 to a form inside it.
