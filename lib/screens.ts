@@ -398,7 +398,7 @@ export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspa
       ["onUse", "(use: string) => Promise<string | void>", "", "Called with the id of the answer. Not called when the step is skipped."],
       ["onImport", "(file: File) => Promise<string | void>", "", "Called with the file. Return nothing when it worked, or the message to show."],
       ["onDone", "() => void", "", "All set, or skipped. Go to the app."],
-      ["defaultStep", "number", "0", "The step to start on, from 0."],
+      ["defaultStep", "number", "0", "The step to start on, from 0. With no step left there, onDone is called and nothing is drawn."],
       ["uses", "Use[]", "[]", "The answers in the second step: id, title, text and icon."],
       ["domain", "string", "", "Shown before the address of the workspace, such as \"acme.app/\"."],
       ["email", "string", "", "The account they signed up with, in the bar."],
@@ -806,6 +806,7 @@ export function ProjectsPage({ projects, view, me }: { projects: Project[]; view
 import { useRouter } from "next/navigation"
 
 import { CalendarScreen, type TeamEvent } from "@/components/screens/calendar-screen"
+import { toMoments } from "@/lib/event-time"
 
 async function save(url: string, method: string, body?: object) {
   const response = await fetch(url, { method, body: body && JSON.stringify(body) })
@@ -821,9 +822,9 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
       defaultEvents={events}
       defaultDate={today}
       me={me}
-      onCreate={async (event) => (await save("/api/events", "POST", event)).json()}
-      onUpdate={async (id, values) => {
-        await save(\`/api/events/\${id}\`, "PATCH", values)
+      onCreate={async (event, timeZone) => (await save("/api/events", "POST", toMoments(event, timeZone))).json()}
+      onUpdate={async (id, values, timeZone) => {
+        await save(\`/api/events/\${id}\`, "PATCH", toMoments(values, timeZone))
       }}
       onDelete={async (id) => {
         await save(\`/api/events/\${id}\`, "DELETE")
@@ -838,7 +839,8 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
     notes: [
       ONE_SHELL,
       "Click an empty day or hour to add an event there. The form opens with those times filled in.",
-      "A time with a Z or an offset is a moment. It shows in timeZone, or where the reader is, and comes back in UTC after a change. A time without one is what the clock says, and so are the times of a new event.",
+      "A time with a Z or an offset is a moment. It shows in timeZone, or where the reader is, and comes back in UTC after a change. A time without one is what the clock says.",
+      "The times of a new event have no zone, and neither has a time given to an all day event. onCreate and onUpdate get the time zone of the calendar as their last argument, and toMoments turns the times into UTC with it. Leave toMoments out only if you store what the clock says.",
       "Deleting shows an Undo in a toast when you pass onRestore, and asks first when you do not.",
       "An event with an href gets a button that opens that page, for example the issue that is due.",
       "Below 1024px the open event is a sheet over the calendar.",
@@ -856,8 +858,8 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
       ["defaultOpenId", "string | null", "null", "The event to start with, for example from the URL."],
       ["weekStart", "0 | 1", "1", "0 for Sunday, 1 for Monday."],
       ["me", "string", '"You"', "The name of the person who is signed in. New events have them on it."],
-      ["onCreate", "(event: Omit<TeamEvent, \"id\">) => Promise<Partial<TeamEvent> | { error: string } | void> | void", "", "Save a new event, and answer the saved one."],
-      ["onUpdate", "(id: string, values: Partial<TeamEvent>) => Promise<{ error: string } | void> | void", "", "Save new values of one event."],
+      ["onCreate", "(event: Omit<TeamEvent, \"id\">, timeZone: string) => Promise<Partial<TeamEvent> | { error: string } | void> | void", "", "Save a new event, and answer the saved one. Its times are what the clock says in timeZone."],
+      ["onUpdate", "(id: string, values: Partial<TeamEvent>, timeZone: string) => Promise<{ error: string } | void> | void", "", "Save new values of one event."],
       ["onDelete", "(id: string) => Promise<{ error: string } | void> | void", "", "Delete it."],
       ["onRestore", "(event: TeamEvent) => Promise<Partial<TeamEvent> | void> | void", "", "Bring back what was just deleted, for Undo."],
       ["onChange", "(events: TeamEvent[]) => void", "", "Called with the whole list once a change is saved."],
