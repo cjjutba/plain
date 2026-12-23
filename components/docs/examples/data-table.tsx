@@ -16,7 +16,7 @@ export function BulkActions() {
       id: "id",
       header: "Issue",
       value: (r) => r.id,
-      cell: (r) => <span className="font-mono text-[12.5px] text-ink-2">{r.id}</span>,
+      cell: (r) => <span className="font-mono text-[12.5px] whitespace-nowrap text-ink-2">{r.id}</span>,
       sortable: true,
     },
     { id: "title", header: "Title", value: (r) => r.title, sortable: true },
@@ -48,7 +48,7 @@ export function BulkActions() {
       </div>
       {/* A new key resets the table's own selection, sort and page. */}
       <DataTable
-        aria-label="Notifications"
+        aria-label="Issues"
         key={rows.length}
         columns={columns}
         rows={rows}

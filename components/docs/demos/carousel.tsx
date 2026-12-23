@@ -4,7 +4,7 @@ import { Carousel, CarouselContent, CarouselControls, CarouselDots, CarouselItem
 
 const SLIDES = [
   ["Tokens", "One file for every colour, size and radius."],
-  ["Components", "65 of them, each in a single file."],
+  ["Components", "Each one in a single file that you own."],
   ["Density", "Comfortable for reading, compact for tables."],
   ["Agents", "An MCP server your coding agent can read."],
 ];
