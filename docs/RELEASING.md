@@ -67,8 +67,9 @@ Until step 5 nothing is live. Until step 6 nothing is announced.
 
 It branches from `production` as `hotfix/<version>` and goes back into
 `production`. CJ's merge is the approval, and the workflow does step 6. If a
-release waiting on `main` already has the next patch number, the hotfix takes the
-one after it, and the waiting release gets a new number later. Then
+release already has the next patch number, waiting on `main` or in an open pull
+request, the hotfix takes the one after it, and that release gets a new number
+later. Then
 `production` is merged into `main` through `hotfix/<version>-back`, with a merge
 commit. Until that is done the next release is refused, so it can't drop the
 fix.

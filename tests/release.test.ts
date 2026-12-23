@@ -240,6 +240,36 @@ describe("the next version", () => {
     expect(readdirSync(join(root, "content/releases"))).toEqual(["1.0.0.md", "1.0.2.md", "1.0.3.md"]);
   });
 
+  test("a hotfix leaves the number of a release that is still a pull request", () => {
+    ship("1.0.0");
+    note("waiting", "fixed");
+    commit("Waiting (#2)");
+    git("switch", "-q", "-c", "release/1.0.1");
+    release(["write", "1.0.1", "Still open"]);
+    const open = commit("Release 1.0.1");
+
+    git("switch", "-q", "-c", "hotfix/1.0.1", "production");
+    note("urgent", "fixed");
+    commit("Fix it");
+    expect(proposed()).toBe("1.0.1");
+    release(["write", "1.0.1", "A title"]);
+    commit("Release 1.0.1");
+    const check = (version: string) => release(["check"], { BASE_SHA: "v1.0.0", BASE_REF: "production", HEAD_REF: `hotfix/${version}` });
+    expect(check("1.0.1").ok).toBe(true);
+    git("update-ref", "refs/remotes/origin/release/1.0.1", open);
+    expect(check("1.0.1").error).toContain("Use 1.0.2");
+
+    git("switch", "-q", "-C", "hotfix/1.0.2", "HEAD~1");
+    expect(proposed()).toBe("1.0.2");
+    expect(release(["write", "1.0.1", "A title"]).error).toContain("Use 1.0.2");
+    release(["write", "1.0.2", "A title"]);
+    commit("Release 1.0.2");
+    expect(check("1.0.2").out).toBe("Release 1.0.2 is ready.");
+
+    git("switch", "-q", "main");
+    expect(proposed(), "the release itself, prepared again").toBe("1.0.1");
+  });
+
   test("changes that are not committed stop it", () => {
     write("other.txt", "work in progress");
     expect(release(["write", "1.0.0", "A title"]).error).toContain("has changes");
