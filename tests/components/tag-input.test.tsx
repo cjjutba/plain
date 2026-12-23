@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -49,8 +49,7 @@ describe("TagInput", () => {
     expect(new FormData(form).getAll("label")).toEqual(["design", "billing"]);
     expect(form.checkValidity()).toBe(true);
     fireEvent.reset(form);
-    await act(async () => {});
-    expect(tags()).toEqual([]);
+    await waitFor(() => expect(tags()).toEqual([]));
   });
 
   it("waits for a word that is still being composed", async () => {

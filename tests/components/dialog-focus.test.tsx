@@ -298,9 +298,15 @@ test.each(BODIES)("the body of a %s is a Tab stop while it scrolls and holds not
   const seen = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(300);
   const ref = React.createRef<HTMLDivElement>();
   const view = render(draw({ ref, children: "A long text" }));
+  await settle();
   expect(ref.current!.tabIndex).toBe(0);
+  /* Never while you are on it, or the focus would drop to the page. */
+  act(() => ref.current!.focus());
   view.rerender(draw({ ref, children: <button>Accept</button> }));
   await act(async () => {});
+  expect(document.activeElement).toBe(ref.current);
+  expect(ref.current!.tabIndex).toBe(0);
+  act(() => ref.current!.blur());
   expect(ref.current!.hasAttribute("tabindex")).toBe(false);
   height = 300;
   view.rerender(draw({ ref, children: "Short" }));
@@ -308,4 +314,93 @@ test.each(BODIES)("the body of a %s is a Tab stop while it scrolls and holds not
   expect(ref.current!.hasAttribute("tabindex")).toBe(false);
   tall.mockRestore();
   seen.mockRestore();
+});
+
+test("a popover that stays open to ask first still gives the focus back", async () => {
+  const user = userEvent.setup();
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    const [ask, setAsk] = React.useState(false);
+    return (
+      <>
+        <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : setAsk(true))}>
+          <PopoverTrigger>Edit</PopoverTrigger>
+          <PopoverContent aria-label="Edit">{ask ? <button onClick={() => setOpen(false)}>Discard</button> : <input aria-label="Name" />}</PopoverContent>
+        </Popover>
+        <p>Empty</p>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Edit"));
+  await settle();
+  await user.click(screen.getByText("Empty"));
+  await settle();
+  await user.click(button("Discard"));
+  await settle();
+  expect(document.activeElement).toBe(button("Edit"));
+});
+
+test("a popover that saves before it closes leaves the focus where you pressed", async () => {
+  const user = userEvent.setup();
+  let saved!: () => void;
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <>
+        <Popover
+          open={open}
+          onOpenChange={async (next) => {
+            if (!next) await new Promise<void>((yes) => (saved = yes));
+            setOpen(next);
+          }}
+        >
+          <PopoverTrigger>Edit</PopoverTrigger>
+          <PopoverContent aria-label="Edit"><input aria-label="Name" /></PopoverContent>
+        </Popover>
+        <p>Empty</p>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Edit"));
+  await settle();
+  await user.click(screen.getByText("Empty"));
+  await settle();
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  await act(async () => saved());
+  await settle();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(document.body);
+});
+
+test("a popover that asks in a dialog of its own still gives the focus back", async () => {
+  const user = userEvent.setup();
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    const [ask, setAsk] = React.useState(false);
+    return (
+      <>
+        <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : setAsk(true))}>
+          <PopoverTrigger>Edit</PopoverTrigger>
+          <PopoverContent aria-label="Edit"><input aria-label="Name" /></PopoverContent>
+        </Popover>
+        <AlertDialog open={ask} onOpenChange={setAsk}>
+          <AlertDialogContent aria-describedby={undefined}>
+            <AlertDialogTitle>Discard?</AlertDialogTitle>
+            <button onClick={() => (setAsk(false), setOpen(false))}>Discard</button>
+          </AlertDialogContent>
+        </AlertDialog>
+        <p>Empty</p>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Edit"));
+  await settle();
+  await user.click(screen.getByText("Empty"));
+  await settle();
+  await user.click(button("Discard"));
+  await settle();
+  expect(document.activeElement).toBe(button("Edit"));
 });

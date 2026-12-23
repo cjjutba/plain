@@ -135,7 +135,8 @@ function Icon({
   React.useEffect(() => {
     if (play === "none" || play === "mount" || !svg.current) return
 
-    const control = svg.current.closest(TRIGGER)
+    /* An icon with a tabindex of its own is a control too. */
+    const control = svg.current.closest(TRIGGER) ?? (svg.current.hasAttribute("tabindex") ? svg.current : null)
     const trigger = control ?? svg.current
     const onFocus = () => trigger.matches(":focus-visible") && start()
     const go = () => start()

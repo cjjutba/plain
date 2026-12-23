@@ -122,6 +122,44 @@ describe("a form that resets", () => {
 });
 
 describe("a reset the app calls off", () => {
+  /* What a browser does after a real click, and a script can't: microtasks run between two listeners. */
+  async function press(form: HTMLFormElement, heard: Map<EventTarget, EventListener[]>) {
+    const event = new Event("reset", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "target", { value: form });
+    for (let node: Node | null = form; node; node = node.parentNode)
+      for (const listener of heard.get(node) ?? []) {
+        listener.call(node, event);
+        await Promise.resolve();
+      }
+  }
+
+  it("leaves what is in them after a real click too", async () => {
+    const heard = new Map<EventTarget, EventListener[]>();
+    const add = EventTarget.prototype.addEventListener;
+    const spy = vi.spyOn(EventTarget.prototype, "addEventListener").mockImplementation(function (this: EventTarget, type, listener, options) {
+      if (type === "reset" && options !== true) heard.set(this, [...(heard.get(this) ?? []), listener as EventListener]);
+      return add.call(this, type, listener, options);
+    });
+    render(
+      <form onReset={(event) => event.preventDefault()}>
+        <SearchField name="query" />
+        <TagInput aria-label="Labels" />
+        <FileUpload multiple />
+        <DatePicker name="due" calendar={{ defaultMonth: new Date(2026, 11, 1) }} />
+      </form>,
+    );
+    await userEvent.click(document.querySelector('[data-slot="date-picker"]')!);
+    await userEvent.click(document.querySelector('[data-day="2026-12-10"] button')!);
+    await userEvent.type(search(), "old");
+    await userEvent.type(screen.getByLabelText("Labels"), "design{Enter}");
+    fireEvent.drop(document.querySelector('[data-slot="file-upload-drop"]')!, { dataTransfer: { files: [pdf] } });
+    await act(() => press(document.querySelector("form")!, heard));
+    await settle();
+    spy.mockRestore();
+    expect([search().value, tags(), files()]).toEqual(["old", ["design"], ["cv.pdf"]]);
+    expect(document.querySelector('[data-slot="date-picker"]')!.textContent).toBe("Dec 10, 2026");
+  });
+
   it("leaves what is in the fields", async () => {
     render(
       <form onReset={(event) => event.preventDefault()}>

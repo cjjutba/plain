@@ -51,17 +51,24 @@ type BoardCard = {
 function moveCard<T extends Pick<BoardCard, "id" | "column">>(cards: T[], id: string, column: string, before: string | null): T[] {
   const card = cards.find((c) => c.id === id)
   if (!card || before === id) return cards
+  const below = cardBelow(cards, id, column, before)
   const rest = cards.filter((c) => c.id !== id)
-  const at = before === null ? -1 : rest.findIndex((c) => c.id === before)
+  const at = below === null ? -1 : rest.findIndex((c) => c.id === below)
   const next = { ...card, column }
   return at < 0 ? [...rest, next] : [...rest.slice(0, at), next, ...rest.slice(at)]
 }
 
 /** The card under this one in its column, or null for the last. */
-function under(cards: BoardCard[], id: string) {
+function under(cards: Pick<BoardCard, "id" | "column">[], id: string) {
   const column = cards.find((c) => c.id === id)?.column
   const list = cards.filter((c) => c.column === column)
   return list[list.findIndex((c) => c.id === id) + 1]?.id ?? null
+}
+
+/** The card a move goes above. The one it was put above can be gone by then, or in another column, and then it is the next one down. */
+function cardBelow(cards: Pick<BoardCard, "id" | "column">[], id: string, column: string, before: string | null) {
+  if (before === null || cards.some((c) => c.id === before && c.column === column)) return before
+  return cards.some((c) => c.id === id && c.column === column) ? under(cards, id) : null
 }
 
 type Drag = { card: BoardCard; column: string; before: string | null; width: number; height: number; left: number; top: number }
@@ -99,7 +106,7 @@ function Board({
   onChange?: (cards: BoardCard[]) => void
   className?: string
 }) {
-  const { items: cards, change, current, currentId, idNow, keyOf } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
+  const { items: cards, change, current, currentId, idNow, keyOf, made } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
   const [drag, setDrag] = React.useState<Drag | null>(null)
   const [adding, setAdding] = React.useState<string | null>(null)
   const [said, setSaid] = React.useState("")
@@ -136,11 +143,7 @@ function Board({
       apply: (list, now) => moveCard(list, now(from.id), column, before && now(before)),
       save:
         onMove &&
-        ((now) => {
-          /* The card below can be gone by the time this one is sent. */
-          const below = before && now(before)
-          return onMove(now(from.id), column, current().some((c) => c.id === below) ? below : null)
-        }),
+        ((now) => onMove(now(from.id), column, cardBelow(made(), now(from.id), column, before && now(before)))),
     })
     /* A newer move of the same card says where it is now. */
     if (failed && !failed.replaced) toast.error(`${card.title} was not moved`, { description: failed.error })
@@ -502,4 +505,4 @@ function useSlide(root: React.RefObject<HTMLElement | null>, order: string) {
   }, [root, order])
 }
 
-export { Board, moveCard, type BoardCard, type BoardColumn }
+export { Board, cardBelow, moveCard, type BoardCard, type BoardColumn }

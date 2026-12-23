@@ -2742,6 +2742,7 @@
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/search-field",
+        "@plain/toast",
         "@plain/icon-filter"
       ],
       "files": [

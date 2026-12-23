@@ -216,7 +216,22 @@ test("a move above a card that was never made is saved without that card", async
   fireEvent.keyDown(screen.getByRole("button", { name: "First" }), { key: "ArrowUp", altKey: true });
   expect(open()).toEqual(["First", "Fresh", "Second"]);
   await act(async () => fail(new Error("500")));
-  await waitFor(() => expect(onMove).toHaveBeenCalledWith("T-1", "open", null));
-  /* The board shows what was saved. */
-  expect(open()).toEqual(["Second", "First"]);
+  await waitFor(() => expect(onMove).toHaveBeenCalledWith("T-1", "open", "T-2"));
+  /* The board shows what was saved: still above the one that was under the new card. */
+  expect(open()).toEqual(["First", "Second"]);
+});
+
+test("moving a second card while the first is saved keeps both in their place", async () => {
+  const saves: (() => void)[] = [];
+  const issues = ["A", "B", "C", "D"].map((title) => ({ ...ISSUES[0], id: title, title }));
+  render(<BoardScreen defaultIssues={issues} onMove={() => new Promise<void>((yes) => saves.push(yes))} />);
+  const open = () => [...screen.getByRole("region", { name: "Open" }).querySelectorAll("[data-open]")].map((card) => card.textContent).join("");
+  fireEvent.keyDown(screen.getByRole("button", { name: "C" }), { key: "ArrowUp", altKey: true });
+  await act(async () => {});
+  fireEvent.keyDown(screen.getByRole("button", { name: "B" }), { key: "ArrowRight", altKey: true });
+  expect(open()).toBe("ACD");
+  for (const save of saves) {
+    await act(async () => save());
+    expect(open()).toBe("ACD");
+  }
 });
