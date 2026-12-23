@@ -2,4 +2,4 @@
 type: improved
 ---
 
-Screen readers say counts and times apart from the words beside them, and read a row of the inbox with its time last.
+Screen readers say the counts and times in Comments, the issue page and the inbox apart from the words beside them.

@@ -84,6 +84,33 @@ test.each<[string, React.ReactNode]>([
   expect(await screen.findByRole("heading", { level: 1, name: /Check your email/ })).toBeTruthy();
 });
 
+const REFUSED = (async () => ({ data: null, error: { message: "row level security" } })) as never;
+
+test.each<[string, (done: () => void) => React.ReactNode]>([
+  ["sign in", (done) => <SignInScreen onSignIn={REFUSED} onDone={done} />],
+  ["split sign in", (done) => <SplitSignInScreen onSignIn={REFUSED} onDone={done} />],
+  ["sign up", (done) => <SignUpScreen onSignUp={REFUSED} onDone={done} />],
+])("an error that is an object keeps you on the %s screen", async (_, screenOf) => {
+  const user = userEvent.setup();
+  const done = vi.fn();
+  const { container } = render(screenOf(done));
+  for (const input of container.querySelectorAll("input")) await user.type(input, input.type === "email" ? "ana@example.com" : "long enough 1");
+  await user.keyboard("{Enter}");
+  expect((await screen.findByRole("alert")).textContent).toMatch(/again/i);
+  expect(done).not.toHaveBeenCalled();
+});
+
+test.each<[string, React.ReactNode]>([
+  ["email sign in", <EmailSignInScreen key="a" onSend={REFUSED} onVerify={ok} />],
+  ["forgot password", <ForgotPasswordScreen key="b" onSend={REFUSED} />],
+])("an error that is an object keeps you on the first step of %s", async (_, node) => {
+  const user = userEvent.setup();
+  const { container } = render(node);
+  await user.type(container.querySelector("input")!, "ana@example.com{Enter}");
+  expect((await screen.findByRole("alert")).textContent).toMatch(/again/i);
+  expect(screen.queryByRole("heading", { name: /Check your email/ })).toBeNull();
+});
+
 test("signing up goes on when the save answers null", async () => {
   const user = userEvent.setup();
   const done = vi.fn();
