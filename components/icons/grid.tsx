@@ -1,33 +1,44 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The tiles spread and come back. */
+/* The tiles pop one after the other, round the clock. */
 const motion: IconMotion = {
   a: {
+    origin: "4.38px 4.38px",
+    duration: 380,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.6px, -0.6px)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.65)", offset: 0.32, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
   b: {
+    origin: "11.62px 4.38px",
+    delay: 60,
+    duration: 380,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.6px, -0.6px)" },
-      { transform: "none" },
-    ],
-  },
-  c: {
-    frames: [
-      { transform: "none" },
-      { transform: "translate(-0.6px, 0.6px)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.65)", offset: 0.32, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
   d: {
+    origin: "11.62px 11.62px",
+    delay: 120,
+    duration: 380,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.6px, 0.6px)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.65)", offset: 0.32, easing: SPRING },
+      { transform: "scale(1)" },
+    ],
+  },
+  c: {
+    origin: "4.38px 11.62px",
+    delay: 180,
+    duration: 380,
+    frames: [
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.65)", offset: 0.32, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

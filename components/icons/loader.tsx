@@ -1,8 +1,10 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 /* One turn. Add animate-spin to keep it going. */
 const motion: IconMotion = {
   ring: {
+    duration: 600,
+    easing: EASE_IN_OUT,
     frames: [
       { transform: "rotate(0deg)" },
       { transform: "rotate(360deg)" },

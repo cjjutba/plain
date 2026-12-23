@@ -1,13 +1,22 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The change is pulled across. */
+/* The change is pulled across and the branch it comes from gives a start. */
 const motion: IconMotion = {
   pull: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-1.2px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateX(-0.9px)", offset: 0.48, easing: SPRING },
+      { transform: "translateX(0px)" },
+    ],
+  },
+  head: {
+    origin: "12px 12.25px",
+    frames: [
+      { transform: "scale(1)" },
+      { transform: "scale(1)", offset: 0.2, easing: EASE_OUT },
+      { transform: "scale(0.7)", offset: 0.48, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

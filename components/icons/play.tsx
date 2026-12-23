@@ -1,13 +1,13 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It leans into the start. */
+/* It draws back, leans into the start and springs home. */
 const motion: IconMotion = {
   shape: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.4px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.75px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateX(2px)", offset: 0.48, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

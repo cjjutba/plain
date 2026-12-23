@@ -1,13 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It turns in the lock. */
+/* It gets a grip, turns in the lock and springs back. */
 const motion: IconMotion = {
   key: {
     origin: "5.4px 10.6px",
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-16deg)" },
-      { transform: "rotate(6deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(7deg)", offset: 0.18, easing: EASE_IN_OUT },
+      { transform: "rotate(-24deg)", offset: 0.46, easing: SPRING },
       { transform: "rotate(0deg)" },
     ],
   },

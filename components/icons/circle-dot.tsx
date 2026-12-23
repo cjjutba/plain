@@ -1,13 +1,20 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The centre beats once. */
+/* The centre beats once and the ring feels it. */
 const motion: IconMotion = {
   dot: {
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.55)" },
-      { transform: "scale(1.15)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.45)", offset: 0.28, easing: SPRING },
+      { transform: "scale(1)" },
+    ],
+  },
+  ring: {
+    frames: [
+      { transform: "scale(1)" },
+      { transform: "scale(1)", offset: 0.3, easing: EASE_OUT },
+      { transform: "scale(1.07)", offset: 0.52, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

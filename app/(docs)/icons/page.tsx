@@ -45,7 +45,7 @@ export default function IconsPage() {
                 The whole control sets an icon off, not only the icon. It looks for the button, link, menu item, option or tab it sits in. To make
                 something else the trigger, give it <Code>data-icon-trigger</Code>.
               </>,
-              "A motion plays once, in under half a second, and always finishes. Leaving early never snaps it back.",
+              "A motion plays once, in about half a second, and always finishes. Leaving early never snaps it back.",
               "Nothing moves for people who ask their system for less motion.",
               "The motion is the browser's own animation API. There is no animation package to install.",
               <>

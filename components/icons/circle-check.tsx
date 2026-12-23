@@ -1,19 +1,20 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The tick is drawn again. */
+/* The ring takes a breath as the tick is drawn again. */
 const motion: IconMotion = {
-  tick: {
-    easing: EASE_OUT,
+  ring: {
     frames: [
-      { strokeDasharray: "0 10" },
-      { strokeDasharray: "10 10" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.88)", offset: 0.3, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
+  tick: { draw: 9, delay: 60, duration: 440 },
   whole: {
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.9)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.86)", offset: 0.3, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

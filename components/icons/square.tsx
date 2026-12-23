@@ -1,12 +1,12 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It presses in and lets go. */
+/* It presses in and springs back out. */
 const motion: IconMotion = {
   shape: {
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.85)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.8)", offset: 0.3, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

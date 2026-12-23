@@ -1,21 +1,23 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* One arrow goes up while the other goes down. */
+/* One arrow darts up as the other darts down, a beat apart. */
 const motion: IconMotion = {
   up: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.25px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateY(-1.75px)", offset: 0.48, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   down: {
-    easing: EASE_OUT,
+    delay: 70,
+    duration: 430,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, 1.25px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateY(1.75px)", offset: 0.48, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

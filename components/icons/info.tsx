@@ -1,19 +1,33 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The dot hops off the stem. */
+/* The dot squats, hops off the stem and lands on it. */
 const motion: IconMotion = {
   dot: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.1px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(0.4px)", offset: 0.14, easing: EASE_OUT },
+      { transform: "translateY(-1.5px)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.64, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.82, easing: EASE_IN },
+      { transform: "translateY(0px)" },
+    ],
+  },
+  stem: {
+    origin: "8px 11.25px",
+    frames: [
+      { transform: "scaleY(1)" },
+      { transform: "scaleY(1)", offset: 0.6, easing: EASE_OUT },
+      { transform: "scaleY(0.85)", offset: 0.74, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
   whole: {
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.92)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.4px)", offset: 0.3, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.58, easing: EASE_OUT },
+      { transform: "translateY(-0.45px)", offset: 0.78, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
 }

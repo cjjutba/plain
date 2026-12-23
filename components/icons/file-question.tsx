@@ -1,20 +1,22 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The mark tilts its head. */
+/* The corner flicks up and the mark tilts its head, one way and then the other. */
 const motion: IconMotion = {
   corner: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.8px, -0.8px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(1.1px, -1.1px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   mark: {
-    origin: "8px 11px",
+    origin: "8px 10.5px",
     frames: [
-      { transform: "none" },
-      { transform: "rotate(-14deg)" },
-      { transform: "none" },
+      { transform: "rotate(0deg)" },
+      { transform: "rotate(-18deg)", offset: 0.26 },
+      { transform: "rotate(12deg)", offset: 0.56 },
+      { transform: "rotate(-4deg)", offset: 0.82 },
+      { transform: "rotate(0deg)" },
     ],
   },
 }

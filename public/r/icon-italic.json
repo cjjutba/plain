@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-italic",
   "title": "Italic icon",
-  "description": "It stands up straight, then leans.",
+  "description": "It stands up straight, leans too far and settles into its slant.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/italic.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It stands up straight, then leans. */\nconst motion: IconMotion = {\n  letter: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"skewX(14deg)\" },\n      { transform: \"skewX(-5deg)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ItalicIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"letter\" d=\"M6.75 3h4.5M4.75 13h4.5M9.25 3l-2.5 10\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"letter\" d=\"M6.75 3h4.5M4.75 13h4.5M9.25 3l-2.5 10\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ItalicIcon }\n",
+      "content": "import { EASE_IN_OUT, EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It stands up straight, leans too far and settles into its slant. */\nconst motion: IconMotion = {\n  letter: {\n    frames: [\n      { transform: \"skewX(0deg)\", easing: EASE_OUT },\n      { transform: \"skewX(14deg)\", offset: 0.3, easing: EASE_IN_OUT },\n      { transform: \"skewX(-9deg)\", offset: 0.62, easing: EASE_IN_OUT },\n      { transform: \"skewX(0deg)\" },\n    ],\n  },\n}\n\nfunction ItalicIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"letter\" d=\"M6.75 3h4.5M4.75 13h4.5M9.25 3l-2.5 10\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"letter\" d=\"M6.75 3h4.5M4.75 13h4.5M9.25 3l-2.5 10\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ItalicIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/italic.tsx"
     }

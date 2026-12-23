@@ -1,14 +1,15 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line is drawn under the letter. */
+/* The letter hops and the line is drawn under it again. */
 const motion: IconMotion = {
-  line: {
-    easing: EASE_OUT,
+  letter: {
     frames: [
-      { strokeDasharray: "0 10" },
-      { strokeDasharray: "10 10" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1px)", offset: 0.3, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
+  line: { draw: 9, duration: 460 },
 }
 
 function UnderlineIcon({ variant = "outline", ...props }: IconProps) {

@@ -1,21 +1,21 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The two arrows part, the way a list opens from the middle. */
+/* The two arrows squeeze together and spring apart, the way a list opens from the middle. */
 const motion: IconMotion = {
   up: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.1px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateY(-1.4px)", offset: 0.46, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   down: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, 1.1px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateY(1.4px)", offset: 0.46, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

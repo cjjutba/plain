@@ -1,23 +1,25 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The lens looks around in a small loop and the handle follows. */
+/* The lens looks round in a loop and the handle trails after it. */
 const motion: IconMotion = {
   lens: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.9px, 0.3px)" },
-      { transform: "translate(0.3px, -0.9px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)" },
+      { transform: "translate(-1.3px, 0.4px)", offset: 0.26 },
+      { transform: "translate(0.2px, -1.3px)", offset: 0.52 },
+      { transform: "translate(1px, 0.5px)", offset: 0.76 },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   handle: {
-    delay: 50,
-    duration: 350,
+    delay: 40,
+    duration: 460,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.7px, 0.3px)" },
-      { transform: "translate(0.3px, -0.7px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)" },
+      { transform: "translate(-1.3px, 0.4px)", offset: 0.26 },
+      { transform: "translate(0.2px, -1.3px)", offset: 0.52 },
+      { transform: "translate(1px, 0.5px)", offset: 0.76 },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

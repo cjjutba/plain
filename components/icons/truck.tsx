@@ -1,21 +1,23 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It pulls away and the wheels follow. */
+/* It rolls back, pulls away with the wheels a beat behind, and comes home. */
 const motion: IconMotion = {
   load: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.2px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.75px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateX(1.75px)", offset: 0.48, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   wheels: {
-    delay: 40,
-    duration: 360,
+    delay: 45,
+    duration: 455,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.2px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.75px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateX(1.75px)", offset: 0.48, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

@@ -1,14 +1,24 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The lid tips open on its right corner and drops shut. */
+/* The lid tips open on its right corner, hangs, and drops shut. The bin takes the knock. */
 const motion: IconMotion = {
   lid: {
-    origin: "13px 4px",
+    origin: "13px 4.25px",
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-0.75px) rotate(14deg)" },
-      { transform: "translateY(-0.75px) rotate(14deg)" },
-      { transform: "none" },
+      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translateY(-0.9px) rotate(18deg)", offset: 0.28 },
+      { transform: "translateY(-0.9px) rotate(18deg)", offset: 0.46, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(0deg)", offset: 0.68, easing: EASE_OUT },
+      { transform: "translateY(-0.2px) rotate(5deg)", offset: 0.84, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(0deg)" },
+    ],
+  },
+  body: {
+    frames: [
+      { transform: "translateY(0px)" },
+      { transform: "translateY(0px)", offset: 0.66, easing: EASE_OUT },
+      { transform: "translateY(0.5px)", offset: 0.78, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

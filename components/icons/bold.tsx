@@ -1,12 +1,12 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The letter gets heavier. */
+/* The letter swells and gets heavier, then slims back. */
 const motion: IconMotion = {
   letter: {
     frames: [
-      { strokeWidth: 1.5 },
-      { strokeWidth: 2.75 },
-      { strokeWidth: 1.75 },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(1.08)", strokeWidth: 3, offset: 0.35, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

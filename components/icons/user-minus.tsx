@@ -1,13 +1,20 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The minus draws in and lets go. */
+/* The person nods as the minus draws in and springs back out. */
 const motion: IconMotion = {
+  head: {
+    frames: [
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(0.8px)", offset: 0.3, easing: SPRING },
+      { transform: "translateY(0px)" },
+    ],
+  },
   sign: {
     origin: "13px 6px",
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.5)" },
-      { transform: "none" },
+      { transform: "scaleX(1)", easing: EASE_OUT },
+      { transform: "scaleX(0.3)", offset: 0.32, easing: SPRING },
+      { transform: "scaleX(1)" },
     ],
   },
 }

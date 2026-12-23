@@ -1,20 +1,15 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The new branch is drawn. */
+/* The branch is drawn again and its tip pops out at the end. */
 const motion: IconMotion = {
-  branch: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 11" },
-      { strokeDasharray: "11 11" },
-    ],
-  },
+  branch: { draw: 7, duration: 420 },
   tip: {
     origin: "11.75px 4.25px",
     frames: [
-      { transform: "scale(0.5)" },
-      { transform: "scale(1.12)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.4)", offset: 0.28 },
+      { transform: "scale(0.4)", offset: 0.46, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

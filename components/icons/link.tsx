@@ -1,19 +1,26 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The two halves pull apart and join again. */
+/* The two halves pull apart, the bar between them stretches, and they snap together. */
 const motion: IconMotion = {
   far: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.9px, -0.9px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(1.1px, -1.1px)", offset: 0.34, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   near: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.9px, 0.9px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-1.1px, 1.1px)", offset: 0.34, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
+    ],
+  },
+  bar: {
+    frames: [
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(1.35)", offset: 0.34, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

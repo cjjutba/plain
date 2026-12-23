@@ -1,22 +1,29 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The bell swings and the sound spreads. */
+/* The bell swings and the sound pulses out with each stroke. */
 const motion: IconMotion = {
   bell: {
-    origin: "8px 1.5px",
+    origin: "8px 2px",
+    duration: 600,
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(12deg)" },
-      { transform: "rotate(-9deg)" },
-      { transform: "rotate(5deg)" },
+      { transform: "rotate(14deg)", offset: 0.16 },
+      { transform: "rotate(-11deg)", offset: 0.4 },
+      { transform: "rotate(7deg)", offset: 0.62 },
+      { transform: "rotate(-3deg)", offset: 0.82 },
       { transform: "rotate(0deg)" },
     ],
   },
   waves: {
+    origin: "8px 6px",
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "scale(1.12)", opacity: 0.4 },
-      { transform: "none" },
+      { transform: "scale(1)", opacity: 1, easing: EASE_OUT },
+      { transform: "scale(0.86)", opacity: 0.25, offset: 0.16, easing: EASE_OUT },
+      { transform: "scale(1.16)", opacity: 1, offset: 0.42 },
+      { transform: "scale(0.96)", opacity: 0.6, offset: 0.64, easing: EASE_OUT },
+      { transform: "scale(1.08)", opacity: 1, offset: 0.82 },
+      { transform: "scale(1)", opacity: 1 },
     ],
   },
 }

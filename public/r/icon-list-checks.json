@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-list-checks",
   "title": "Checklist icon",
-  "description": "The ticks are drawn, top to bottom.",
+  "description": "The ticks are wiped and drawn again, top to bottom.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/list-checks.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The ticks are drawn, top to bottom. */\nconst motion: IconMotion = {\n  tick1: {\n    easing: EASE_OUT,\n    duration: 260,\n    frames: [\n      { strokeDasharray: \"0 6\" },\n      { strokeDasharray: \"6 6\" },\n    ],\n  },\n  tick2: {\n    easing: EASE_OUT,\n    delay: 140,\n    duration: 260,\n    frames: [\n      { strokeDasharray: \"0 6\" },\n      { strokeDasharray: \"6 6\" },\n    ],\n  },\n}\n\nfunction ListChecksIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"tick1\" d=\"M1.5 4.35l1.3 1.3L5.5 2.6\" strokeWidth={2} />\n          <path data-part=\"row1\" d=\"M8.5 4.25h5.25\" strokeWidth={2} />\n          <path data-part=\"tick2\" d=\"M1.5 11.85l1.3 1.3 2.7-3.05\" strokeWidth={2} />\n          <path data-part=\"row2\" d=\"M8.5 11.75h5.25\" strokeWidth={2} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"tick1\" d=\"M1.5 4.35l1.3 1.3L5.5 2.6\" />\n          <path data-part=\"row1\" d=\"M8.5 4.25h5.25\" />\n          <path data-part=\"tick2\" d=\"M1.5 11.85l1.3 1.3 2.7-3.05\" />\n          <path data-part=\"row2\" d=\"M8.5 11.75h5.25\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ListChecksIcon }\n",
+      "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The ticks are wiped and drawn again, top to bottom. */\nconst motion: IconMotion = {\n  tick1: { draw: 6, duration: 380 },\n  tick2: { draw: 6, delay: 140, duration: 380 },\n}\n\nfunction ListChecksIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"tick1\" d=\"M1.5 4.35l1.3 1.3L5.5 2.6\" strokeWidth={2} />\n          <path data-part=\"row1\" d=\"M8.5 4.25h5.25\" strokeWidth={2} />\n          <path data-part=\"tick2\" d=\"M1.5 11.85l1.3 1.3 2.7-3.05\" strokeWidth={2} />\n          <path data-part=\"row2\" d=\"M8.5 11.75h5.25\" strokeWidth={2} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"tick1\" d=\"M1.5 4.35l1.3 1.3L5.5 2.6\" />\n          <path data-part=\"row1\" d=\"M8.5 4.25h5.25\" />\n          <path data-part=\"tick2\" d=\"M1.5 11.85l1.3 1.3 2.7-3.05\" />\n          <path data-part=\"row2\" d=\"M8.5 11.75h5.25\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ListChecksIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/list-checks.tsx"
     }

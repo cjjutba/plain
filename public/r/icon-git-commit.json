@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-git-commit",
   "title": "Commit icon",
-  "description": "The commit slides along the line.",
+  "description": "The commit draws back, slides along the line and springs home.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/git-commit.tsx",
-      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The commit slides along the line. */\nconst motion: IconMotion = {\n  node: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1.4px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction GitCommitIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"node\" d=\"M8 4.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0 -6.8Z\" {...SOLID} />\n          <path data-part=\"line\" d=\"M1.5 8h1.1M13.4 8h1.1\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"node\" d=\"M8 5.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0 -5.2Z\" />\n          <path data-part=\"line\" d=\"M1.5 8h1.4M13.1 8h1.4\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { GitCommitIcon }\n",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The commit draws back, slides along the line and springs home. */\nconst motion: IconMotion = {\n  node: {\n    frames: [\n      { transform: \"translateX(0px)\", easing: EASE_OUT },\n      { transform: \"translateX(-0.6px)\", offset: 0.2, easing: EASE_OUT },\n      { transform: \"translateX(1.75px)\", offset: 0.48, easing: SPRING },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n}\n\nfunction GitCommitIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"node\" d=\"M8 4.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0 -6.8Z\" {...SOLID} />\n          <path data-part=\"line\" d=\"M1.5 8h1.1M13.4 8h1.1\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"node\" d=\"M8 5.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0 -5.2Z\" />\n          <path data-part=\"line\" d=\"M1.5 8h1.4M13.1 8h1.4\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { GitCommitIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/git-commit.tsx"
     }

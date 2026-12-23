@@ -1,21 +1,25 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The short lines settle against the left edge. */
+/* The short lines pull away from the left edge, fall back and bounce off it. */
 const motion: IconMotion = {
   mid: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "translateX(3.5px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(3px)", offset: 0.3, easing: EASE_IN },
+      { transform: "translateX(0px)", offset: 0.58, easing: EASE_OUT },
+      { transform: "translateX(0.8px)", offset: 0.78, easing: EASE_IN },
+      { transform: "translateX(0px)" },
     ],
   },
   low: {
-    easing: EASE_OUT,
-    delay: 50,
-    duration: 350,
+    delay: 60,
+    duration: 440,
     frames: [
-      { transform: "translateX(1.75px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(2px)", offset: 0.3, easing: EASE_IN },
+      { transform: "translateX(0px)", offset: 0.58, easing: EASE_OUT },
+      { transform: "translateX(0.5px)", offset: 0.78, easing: EASE_IN },
+      { transform: "translateX(0px)" },
     ],
   },
 }

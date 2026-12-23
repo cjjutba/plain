@@ -1,11 +1,11 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It tips on its side and back. */
+/* It tips over on to its side and springs upright. */
 const motion: IconMotion = {
   tablet: {
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-12deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(-18deg)", offset: 0.34, easing: SPRING },
       { transform: "rotate(0deg)" },
     ],
   },

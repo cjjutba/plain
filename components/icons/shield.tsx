@@ -1,12 +1,12 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It takes a knock and stands firm. */
+/* It takes a knock, gives a little and stands firm. */
 const motion: IconMotion = {
   shield: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(0.6px) scale(0.92)" },
-      { transform: "none" },
+      { transform: "translateY(0px) scale(1)", easing: EASE_OUT },
+      { transform: "translateY(0.8px) scale(0.88)", offset: 0.26, easing: SPRING },
+      { transform: "translateY(0px) scale(1)" },
     ],
   },
 }

@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-user",
   "title": "User icon",
-  "description": "A small nod.",
+  "description": "A nod: the head dips and the shoulders follow.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/user.tsx",
-      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A small nod. */\nconst motion: IconMotion = {\n  head: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0px, 0.9px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction UserIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"head\" d=\"M8 1.25a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0 -7Z\" {...SOLID} />\n          <path data-part=\"body\" d=\"M8 9.5c3.05 0 5.45 1.6 6.05 4.05.2.8-.4 1.45-1.15 1.45H3.0999999999999996c-.75 0-1.35-.65-1.15-1.45C2.55 11.1 4.95 9.5 8 9.5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"head\" d=\"M8 2a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0 -5.5Z\" />\n          <path data-part=\"body\" d=\"M2.75 13.9c.5-2.25 2.55-3.65 5.25-3.65s4.75 1.4 5.25 3.65\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { UserIcon }\n",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A nod: the head dips and the shoulders follow. */\nconst motion: IconMotion = {\n  head: {\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(1.2px)\", offset: 0.3, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n  body: {\n    origin: \"8px 13.9px\",\n    delay: 60,\n    duration: 440,\n    frames: [\n      { transform: \"scaleY(1)\", easing: EASE_OUT },\n      { transform: \"scaleY(0.82)\", offset: 0.3, easing: SPRING },\n      { transform: \"scaleY(1)\" },\n    ],\n  },\n}\n\nfunction UserIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"head\" d=\"M8 1.25a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0 -7Z\" {...SOLID} />\n          <path data-part=\"body\" d=\"M8 9.5c3.05 0 5.45 1.6 6.05 4.05.2.8-.4 1.45-1.15 1.45H3.0999999999999996c-.75 0-1.35-.65-1.15-1.45C2.55 11.1 4.95 9.5 8 9.5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"head\" d=\"M8 2a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0 -5.5Z\" />\n          <path data-part=\"body\" d=\"M2.75 13.9c.5-2.25 2.55-3.65 5.25-3.65s4.75 1.4 5.25 3.65\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { UserIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/user.tsx"
     }

@@ -1,13 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It leans further open and falls back. */
+/* It leans further open and springs back. */
 const motion: IconMotion = {
   front: {
-    origin: "8px 13.5px",
+    origin: "8px 13.25px",
     frames: [
-      { transform: "none" },
-      { transform: "skewX(-8deg) scaleY(0.88)" },
-      { transform: "none" },
+      { transform: "skewX(0deg) scaleY(1)", easing: EASE_OUT },
+      { transform: "skewX(-11deg) scaleY(0.84)", offset: 0.34, easing: SPRING },
+      { transform: "skewX(0deg) scaleY(1)" },
     ],
   },
 }
