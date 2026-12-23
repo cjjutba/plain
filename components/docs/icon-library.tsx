@@ -17,6 +17,7 @@ import { SparklesIcon } from "@/components/icons/sparkles";
 import { TrashIcon } from "@/components/icons/trash";
 import { InstallCommand } from "@/components/site/install";
 import { Seg } from "@/components/site/look";
+import { ICON_PICKED } from "@/components/site/search";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -50,21 +51,34 @@ export function IconLibrary() {
   const [picked, setPicked] = useState<IconItem>(findIcon("bell")!);
   const [open, setOpen] = useState(false);
 
-  /* /icons#lock opens on the lock. */
+  /* On a narrow screen the panel is a drawer. */
+  const show = (icon: IconItem) => {
+    setPicked(icon);
+    if (!window.matchMedia("(min-width: 1024px)").matches) setOpen(true);
+  };
+
+  /* /icons#lock opens on the lock. The router changes the hash without a hashchange, so the site search says it picked one. */
   useEffect(() => {
     const read = () => {
       const icon = findIcon(window.location.hash.slice(1));
-      if (icon) setPicked(icon);
+      if (icon) show(icon);
+    };
+    const picked = (event: Event) => {
+      const icon = findIcon((event as CustomEvent<string>).detail);
+      if (icon) show(icon);
     };
     read();
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    window.addEventListener(ICON_PICKED, picked);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener(ICON_PICKED, picked);
+    };
   }, []);
 
   const pick = (icon: IconItem) => {
-    setPicked(icon);
+    show(icon);
     window.history.replaceState(window.history.state, "", `#${icon.name}`);
-    if (!window.matchMedia("(min-width: 1024px)").matches) setOpen(true);
   };
 
   const found = searchIcons(query);
@@ -98,7 +112,7 @@ export function IconLibrary() {
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
         <div className="grid min-w-0 gap-9">
           {query.trim() && !found.length ? (
-            <EmptyState className="rounded-card border border-line">
+            <EmptyState className="rounded-(--card-radius) border border-line">
               <EmptyStateIcon>
                 <SearchIcon />
               </EmptyStateIcon>

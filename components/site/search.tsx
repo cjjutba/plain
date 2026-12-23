@@ -22,6 +22,9 @@ import { cn } from "@/lib/utils";
 import { useLook } from "./look";
 import { ModKey } from "./mod-key";
 
+/** Sent to the window with the name of an icon picked here. A page that is already open on /icons shows it. */
+export const ICON_PICKED = "plain:icon-picked";
+
 /** The site search. ⌘K or Ctrl K opens it from any page. */
 export function Search({ index, field = false }: { index: NavIndex; field?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -138,7 +141,11 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
             </CommandItem>
             {query.trim() !== "" &&
               icons.map((i) => (
-                <CommandItem key={i.name} value={`Icon ${i.title} ${i.name}`} keywords={i.words.split(" ")} onSelect={() => go(`/icons#${i.name}`)}>
+                <CommandItem key={i.name} value={`Icon ${i.title} ${i.name}`} keywords={i.words.split(" ")} onSelect={() => {
+                    go(`/icons#${i.name}`);
+                    window.dispatchEvent(new CustomEvent(ICON_PICKED, { detail: i.name }));
+                  }}
+                >
                   <ShapesIcon />
                   {i.title}
                 </CommandItem>

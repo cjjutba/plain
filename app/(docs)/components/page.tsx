@@ -38,7 +38,7 @@ export default function ComponentsPage() {
         ))}
       </nav>
 
-      {CATEGORIES.map((c) => (
+      {CATEGORIES.map((c, group) => (
         <section key={c.id} aria-labelledby={c.id} className="mt-14">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 id={c.id} className="scroll-mt-24 text-[19px] font-semibold tracking-[-0.015em]">
@@ -47,8 +47,8 @@ export default function ComponentsPage() {
             <p className="text-[14px] text-ink-2">{c.text}</p>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-            {byCategory(c.id).map((item) => (
-              <PreviewCard key={item.name} name={item.name} title={item.title} description={item.description} />
+            {byCategory(c.id).map((item, n) => (
+              <PreviewCard key={item.name} now={group === 0 && n < 3} name={item.name} title={item.title} description={item.description} />
             ))}
           </div>
         </section>
