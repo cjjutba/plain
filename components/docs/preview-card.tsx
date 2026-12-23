@@ -32,7 +32,7 @@ export function PreviewCard({
         className,
       )}
     >
-      <div inert className="grid min-h-[300px] flex-1 place-items-center overflow-hidden bg-page p-6 select-none">
+      <div inert className="grid min-h-[300px] flex-1 grid-cols-1 place-items-center overflow-hidden bg-page p-6 select-none">
         <NearDemo name={name} now={now} />
       </div>
       <Link

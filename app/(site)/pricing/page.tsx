@@ -43,8 +43,8 @@ export default function PricingPage() {
         <Heading title="What's next." detail="Shipped work first, then the order the rest arrives in." />
         <ol className="mt-10 grid">
           {ROADMAP.map((r) => (
-            <li key={r.title} className="grid gap-2 border-t border-line py-5 sm:grid-cols-[120px_200px_1fr] sm:gap-6">
-              <span className="flex items-center gap-2 text-[13px] text-ink-2">
+            <li key={r.title} className="grid items-start gap-2 border-t border-line py-5 sm:grid-cols-[120px_200px_1fr] sm:gap-6">
+              <span className="flex items-center gap-2 text-[13px] text-ink-2 sm:h-6">
                 <span
                   className={
                     r.status === "done" ? "size-2 rounded-full bg-ok" : r.status === "next" ? "size-2 rounded-full bg-warn" : "size-2 rounded-full border border-ink-3"
@@ -52,7 +52,7 @@ export default function PricingPage() {
                 />
                 {LABEL[r.status]}
               </span>
-              <span className="text-[15px] font-medium">{r.title}</span>
+              <span className="text-[15px] leading-6 font-medium">{r.title}</span>
               <span className="text-[14.5px] leading-relaxed text-ink-2">{r.text}</span>
             </li>
           ))}

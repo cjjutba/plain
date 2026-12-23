@@ -31,9 +31,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 import { BlockFrame } from "./block-frame";
 import { McpSetup } from "./mcp-setup";
+
+/* The panel under the bar. Its corners follow the card around it, so the focus outline is not cut off there. */
+const PANEL = "rounded-b-[calc(var(--card-radius)-1px)] focus-ring-inset";
 
 /** What the toolbar copies and opens. Built on the server in the component page. */
 export type StageAgent = {
@@ -262,17 +266,20 @@ export function Stage({
       </div>
 
       {frame ? (
-        <TabsContent value="preview" className="bg-page focus-ring-inset">
+        <TabsContent value="preview" className={cn("bg-page", PANEL)}>
           <BlockFrame name={name} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
         </TabsContent>
       ) : (
-        <TabsContent value="preview" className="grid min-h-[380px] place-items-center bg-page focus-ring-inset p-6 sm:p-10">
+        <TabsContent value="preview" className={cn("grid min-h-[380px] grid-cols-1 place-items-center bg-page p-6 sm:p-10", PANEL)}>
           {preview}
         </TabsContent>
       )}
       <TabsContent
         value="code"
-        className="focus-ring-inset [&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:shadow-none [&_[data-slot=code-block-code]]:max-h-[480px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+        className={cn(
+          "[&_[data-slot=code-block]]:rounded-none [&_[data-slot=code-block]]:border-0 [&_[data-slot=code-block]]:shadow-none [&_[data-slot=code-block-code]]:max-h-[480px] [&_[data-slot=code-block-code]]:overflow-y-auto",
+          PANEL,
+        )}
       >
         {code}
       </TabsContent>

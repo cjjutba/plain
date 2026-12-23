@@ -141,14 +141,14 @@ export function IconLibrary() {
                           aria-pressed={on}
                           onClick={() => pick(icon)}
                           className={cn(
-                            "flex h-26 w-full cursor-pointer flex-col items-center rounded-xl border border-transparent px-1.5 pb-3 text-ink transition-colors duration-(--motion-fast) hover:bg-hover focus-ring",
+                            "flex h-26 w-full cursor-pointer flex-col items-center rounded-xl border border-transparent px-1.5 pb-1.5 text-ink transition-colors duration-(--motion-fast) hover:bg-hover focus-ring",
                             on && "border-line bg-surface shadow-card hover:bg-surface",
                           )}
                         >
                           <span className="grid flex-1 place-items-center">
                             <Drawing variant={variant} size={Number(size)} play={play} />
                           </span>
-                          <span className={cn("w-full truncate text-center text-[12.5px]", on ? "text-ink" : "text-ink-2")}>{icon.title}</span>
+                          <span className={cn("line-clamp-2 min-h-8 w-full text-center text-[12.5px] leading-4 text-balance", on ? "text-ink" : "text-ink-2")}>{icon.title}</span>
                         </button>
                       </li>
                     );
