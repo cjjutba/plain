@@ -50,7 +50,7 @@ function IssueDetailDemo() {
         await later(300);
         return { id: `t${Date.now()}`, title };
       }}
-      onTaskChange={() => later(300)}
+      onTaskTick={() => later(300)}
       onComment={(text) => saveComment(id, text)}
       onDelete={async () => {
         await later(600);

@@ -630,7 +630,7 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
         await save(url, "PATCH", next)
       }}
       onTaskAdd={async (title) => (await save(\`\${url}/tasks\`, "POST", { title })).json()}
-      onTaskChange={async (id, done) => {
+      onTaskTick={async (id, done) => {
         await save(\`\${url}/tasks/\${id}\`, "PATCH", { done })
       }}
       onComment={async (text) => (await save(\`\${url}/comments\`, "POST", { text })).json()}
@@ -660,7 +660,7 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
       ["onFieldChange", "(field: string, value: string) => Promise<{ error: string } | void> | void", "", "Save one field. If it throws, the field goes back."],
       ["onEdit", "(next: { title: string; text: string }) => Promise<{ error: string } | void> | void", "", "Save the title and the text. If it throws, the form stays open."],
       ["onTaskAdd", "(title: string) => Promise<Partial<SubTask> | { error: string } | void> | void", "", "Save a new task, and answer the saved one."],
-      ["onTaskChange", "(id: string, done: boolean) => Promise<{ error: string } | void> | void", "", "Save that a task is done, or not."],
+      ["onTaskTick", "(id: string, done: boolean) => Promise<{ error: string } | void> | void", "", "Save that a task is done, or not."],
       ["onTasksChange", "(tasks: SubTask[]) => Promise<{ error: string } | void> | void", "", "Save every task at once, in place of the two above."],
       ["onComment", "(text: string) => Promise<Partial<CommentEntry> | { error: string } | void> | void", "", "Save a comment, and answer the saved one. If it throws, the text stays in the box. Without it there is no box."],
       ["onDelete", "() => Promise<{ error: string } | void> | void", "", "Delete it and leave the page. Without it the action is hidden."],
