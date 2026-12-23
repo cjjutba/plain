@@ -116,16 +116,14 @@ function TabsList({
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>) {
   const list = React.useRef<HTMLDivElement>(null)
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => list.current!, [])
   const [box, animate] = useIndicator(list)
   const line = variant === "line"
 
   return (
     <TabsPrimitive.List
-      ref={(node) => {
-        list.current = node
-        if (typeof ref === "function") ref(node)
-        else if (ref) ref.current = node
-      }}
+      ref={list}
       data-slot="tabs-list"
       data-variant={variant}
       data-measured={box ? "" : undefined}

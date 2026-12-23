@@ -75,15 +75,13 @@ function ToggleGroup({
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {
   const root = React.useRef<HTMLDivElement>(null)
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => root.current!, [])
   const [box, animate] = useSegment(root, props.type === "single")
 
   return (
     <ToggleGroupPrimitive.Root
-      ref={(node) => {
-        root.current = node
-        if (typeof ref === "function") ref(node)
-        else if (ref) ref.current = node
-      }}
+      ref={root}
       data-slot="toggle-group"
       data-measured={box ? "" : undefined}
       className={cn("group/toggle-group relative isolate inline-flex w-fit items-center gap-0.5 rounded-[12px] bg-fill p-[3px] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch", className)}

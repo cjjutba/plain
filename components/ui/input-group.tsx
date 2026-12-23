@@ -18,15 +18,23 @@ function InputGroup({ className, onMouseDown, ...props }: React.ComponentProps<"
       data-slot="input-group"
       onMouseDown={(event) => {
         onMouseDown?.(event)
+        const group = event.currentTarget
         /* A dialog or a page around the group can have a tabindex too, so look no further than the group. */
         const part = (event.target as Element).closest("a, button, input, label, select, textarea, [tabindex]")
-        if (event.defaultPrevented || (part && part !== event.currentTarget && event.currentTarget.contains(part))) return
-        const input = event.currentTarget.querySelector("input")
+        /* React also sends the presses in a popover opened from an addon, which is somewhere else on the page. */
+        if (event.defaultPrevented || !group.contains(event.target as Element)) return
+        if (part && part !== group && group.contains(part)) return
+        const input = group.querySelector("input")
         if (!input || input.disabled) return
         event.preventDefault()
         input.focus()
       }}
-      className={cn(fieldWrapClasses, "h-(--control) items-center", className)}
+      className={cn(
+        fieldWrapClasses,
+        /* The whole group dims when it is disabled, so a disabled button in it does not dim again. */
+        "h-(--control) items-center has-[input:disabled]:[&_[data-slot=button]]:opacity-100",
+        className
+      )}
       {...props}
     />
   )

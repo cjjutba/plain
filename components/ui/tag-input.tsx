@@ -40,6 +40,8 @@ function TagInput({
 }) {
   const box = React.useRef<HTMLDivElement>(null)
   const input = React.useRef<HTMLInputElement>(null)
+  /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
+  React.useImperativeHandle(ref, () => input.current!, [])
   /* A tag was just removed with its button: where it was, and how many there were. */
   const removed = React.useRef<{ at: number; of: number } | null>(null)
   const [inner, setInner] = React.useState(defaultValue)
@@ -57,12 +59,16 @@ function TagInput({
     ;(buttons?.[was.at] ?? input.current)?.focus()
   })
 
-  /* A form reset puts back the tags it started with, as it does for a native field. */
+  /* The value a form reset goes back to. Written before the browser resets, because the save that resets a form can bring a new one. */
+  const first = React.useRef(defaultValue)
+  React.useInsertionEffect(() => void (first.current = defaultValue))
+
+  /* As in a native field, a form reset puts back defaultValue, and leaves tags that you control alone. */
   React.useEffect(() => {
     const owner = input.current?.form
     const reset = () => {
       setText("")
-      set(initial)
+      if (value === undefined) set(first.current)
     }
     owner?.addEventListener("reset", reset)
     return () => owner?.removeEventListener("reset", reset)
@@ -126,11 +132,7 @@ function TagInput({
       ))}
       <input
         {...props}
-        ref={(node) => {
-          input.current = node
-          if (typeof ref === "function") ref(node)
-          else if (ref) ref.current = node
-        }}
+        ref={input}
         data-slot="tag-input-input"
         value={text}
         form={form}

@@ -10,6 +10,7 @@ const items: TreeNode[] = [
   { id: "readme", label: "readme.md" },
   { id: "licence", label: "licence" },
 ];
+const twins: TreeNode[] = [{ id: "src", label: "src", children: [{ id: "a", label: "a.ts" }, { id: "b", label: "b.ts" }] }];
 
 const row = (name: string) => screen.getByRole("treeitem", { name });
 
@@ -83,5 +84,15 @@ describe("TreeView", () => {
     expect(document.activeElement).toBe(row("licence"));
     await userEvent.keyboard("a");
     expect(document.activeElement).toBe(row("app"));
+  });
+
+  it("opens a branch you closed when another item in it is selected", async () => {
+    const { rerender } = render(<TreeView aria-label="Files" items={twins} selected="a" />);
+    await userEvent.click(row("src"));
+    expect(screen.queryByRole("treeitem", { name: "a.ts" })).toBeNull();
+    rerender(<TreeView aria-label="Files" items={[...twins]} selected="a" />);
+    expect(screen.queryByRole("treeitem", { name: "a.ts" })).toBeNull();
+    rerender(<TreeView aria-label="Files" items={twins} selected="b" />);
+    expect(row("b.ts").getAttribute("aria-selected")).toBe("true");
   });
 });
