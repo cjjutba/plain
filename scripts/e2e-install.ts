@@ -247,13 +247,20 @@ async function scaffold() {
 
 async function main() {
   const started = Date.now();
-  const items: RegistryItem[] = readJson(join(root, "registry.json")).items;
-  console.log("Plain install test: " + items.length + " items, template " + template + ", shadcn " + flags.shadcn);
-  console.log("Fixture: " + app);
-
   claimWork();
   let server: Server | undefined;
   let registry = flags.registry ?? process.env.PLAIN_REGISTRY;
+
+  /* A remote registry may be behind this checkout (the live site follows production), so take its own item list. */
+  let items: RegistryItem[] = readJson(join(root, "registry.json")).items;
+  if (registry) {
+    const response = await fetch(registry.replace("{name}", "registry"));
+    if (!response.ok) throw new Error(registry.replace("{name}", "registry") + " answered " + response.status);
+    items = (await response.json()).items;
+  }
+  console.log("Plain install test: " + items.length + " items, template " + template + ", shadcn " + flags.shadcn);
+  console.log("Fixture: " + app);
+
   if (!registry) {
     step("Build and serve public/r");
     await run("pnpm", ["registry:build"], { cwd: root, log: "registry-build" });
@@ -315,7 +322,7 @@ async function main() {
     step("Production build");
     if (template === "next") await run(bin(app, "next"), ["build"], { cwd: app, log: "build" });
     else await run(bin(app, "vite"), ["build"], { cwd: app, log: "build" });
-    checkBuiltCss(template === "next" ? join(app, ".next", "static") : join(app, "dist"));
+    checkBuiltCss(template === "next" ? join(app, ".next", "static") : join(app, "dist"), !server);
 
     if (problems.length) throw new Error("build checks failed");
     console.log("\nPlain install test passed in " + ((Date.now() - started) / 1000).toFixed(0) + "s.");
@@ -360,8 +367,11 @@ async function addAlone(items: RegistryItem[], source: string) {
 async function checkFiles(items: RegistryItem[], base: string, registry: string) {
   step("Check files");
   const moves = importMoves(items);
+  /* Without RSC (Vite), shadcn drops "use client" from some files and keeps it in others. */
+  const rsc = readJson(join(app, "components.json")).rsc !== false;
+  const directive = (source: string) => (rsc ? source : source.replace(/^["']use client["'];?\n+/, ""));
   const moved = (source: string) =>
-    source.replace(/(["'])(@\/[^"']+)\1/g, (whole, quote: string, path: string) =>
+    directive(source).replace(/(["'])(@\/[^"']+)\1/g, (whole, quote: string, path: string) =>
       moves.has(path) ? quote + moves.get(path) + quote : whole,
     );
   let count = 0;
@@ -379,7 +389,7 @@ async function checkFiles(items: RegistryItem[], base: string, registry: string)
         fail("files", name + ": " + file.path + " was not written to " + relative(app, target));
         continue;
       }
-      if (file.content !== undefined && lf(readFileSync(target, "utf8")) !== moved(lf(file.content))) {
+      if (file.content !== undefined && directive(lf(readFileSync(target, "utf8"))) !== moved(lf(file.content))) {
         fail("files", name + ": " + relative(app, target) + " differs from what the registry served");
       }
     }
@@ -444,7 +454,7 @@ export default function Page() {
 }
 
 /* The token wiring is real: the built CSS has utilities only Plain's tokens define. */
-function checkBuiltCss(dir: string) {
+function checkBuiltCss(dir: string, live: boolean) {
   step("Check the built CSS");
   const css = walk(dir)
     .filter((file) => file.endsWith(".css"))
@@ -452,7 +462,10 @@ function checkBuiltCss(dir: string) {
     .join("\n");
   if (!css) fail("css", "the build wrote no CSS under " + relative(app, dir));
   /* Plain's radius has to come out after the one init writes, or it never shows. */
-  if (!/:root:root\s*\{[^}]*--radius:\s*10px/.test(css)) fail("css", "the built CSS has no :root:root radius, so the one from shadcn init wins");
+  const radius = /:root:root\s*\{[^}]*--radius:\s*10px/;
+  /* The live site can be a release behind, from before the tokens did this. */
+  const expected = !live || radius.test(readFileSync(join(app, "styles", "plain.css"), "utf8"));
+  if (expected && !radius.test(css)) fail("css", "the built CSS has no :root:root radius, so the one from shadcn init wins");
   for (const selector of [".bg-fill", ".rounded-pill", ".text-ink", "--fs-ui"]) {
     const escaped = selector.replace(/[.-]/g, "\\$&");
     if (!new RegExp(escaped + "(?![\\w-])").test(css)) fail("css", "the built CSS has no " + selector);
