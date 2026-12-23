@@ -114,7 +114,7 @@ const COLUMNS: DataTableColumn<Issue>[] = [
  * back when it was not saved. It keeps the list itself, unless you pass
  * `issues`.
  */
-function FilterTable({
+function IssueTable({
   defaultIssues,
   issues: controlled,
   onUpdate,
@@ -197,7 +197,7 @@ function FilterTable({
 
   /** Says what happened, with an Undo. One id, so a new message replaces the last and Undo only ever takes back the latest change. */
   function say(message: string, undo?: () => void) {
-    toast(message, { id: "filter-table", action: undo && { label: "Undo", onClick: undo } })
+    toast(message, { id: "issue-table", action: undo && { label: "Undo", onClick: undo } })
     setSelected([])
     /* The bar goes away, and the button that has the focus with it. */
     card.current?.focus()
@@ -205,7 +205,7 @@ function FilterTable({
   }
 
   function sayFailed(at: number, title: string, description: string) {
-    toast.error(title, { id: at === turn.current ? "filter-table" : undefined, description })
+    toast.error(title, { id: at === turn.current ? "issue-table" : undefined, description })
   }
 
   /** One save for each issue. With only onChange there is one call for all of them. */
@@ -340,7 +340,7 @@ function FilterTable({
           pageSize={pageSize}
           selectable={canUpdate || canDelete}
           selected={selected}
-          onSelectionChange={setSelected}
+          onSelectedChange={setSelected}
           empty={
             issues.length === 0 ? (
               "No issues yet."
@@ -382,4 +382,4 @@ function FilterTable({
   )
 }
 
-export { FilterTable, issueCode, STATUS, type Issue, type Status }
+export { IssueTable, issueCode, STATUS, type Issue, type Status }

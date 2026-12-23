@@ -39,7 +39,7 @@ const DEMOS: Record<string, ComponentType> = {
   "agent-steps": dynamic(() => import("./agent-steps")),
   "approval-card": dynamic(() => import("./approval-card")),
   "team-members": dynamic(() => import("./team-members")),
-  "filter-table": dynamic(() => import("./filter-table")),
+  "issue-table": dynamic(() => import("./issue-table")),
 };
 
 /** The live block, for /view/<name>, by registry name. */

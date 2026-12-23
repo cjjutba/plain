@@ -162,7 +162,7 @@ const ALIASES: Record<string, string[]> = {
   history: ["activity-feed", "timeline"],
   "audit log": ["activity-feed"],
   discussion: ["comments"],
-  filter: ["filter-table", "data-table"],
+  filter: ["issue-table", "data-table"],
   ticket: ["issues-screen", "issue-detail-screen", "board"],
   task: ["board", "issues-screen", "issue-detail-screen"],
   todo: ["board", "setup-checklist", "checkbox"],

@@ -15,7 +15,7 @@ document.elementFromPoint ??= () => null;
 const ok = async () => {};
 const SCREENS: [string, (go: (href: string) => void) => React.ReactNode][] = [
   ["Check your email", (go) => <CheckEmailScreen onNavigate={go} />],
-  ["Email first", (go) => <EmailSignInScreen onEmail={ok} onVerify={ok} onNavigate={go} />],
+  ["Email first", (go) => <EmailSignInScreen onSend={ok} onVerify={ok} onNavigate={go} />],
   ["Forgot password", (go) => <ForgotPasswordScreen onSend={ok} onNavigate={go} />],
   ["Sign in", (go) => <SignInScreen onSignIn={ok} onNavigate={go} />],
   ["Sign up", (go) => <SignUpScreen onSignUp={ok} onNavigate={go} />],
@@ -75,7 +75,7 @@ test.each(WAYS_IN)("%s goes on after an answer with an empty error", async (_, v
 });
 
 test.each<[string, React.ReactNode]>([
-  ["Email first", <EmailSignInScreen key="e" onEmail={nothingWrong} onVerify={ok} />],
+  ["Email first", <EmailSignInScreen key="e" onSend={nothingWrong} onVerify={ok} />],
   ["Forgot password", <ForgotPasswordScreen key="f" onSend={nothingWrong} />],
 ])("%s shows the next step after an answer with an empty error", async (_, view) => {
   const user = userEvent.setup();

@@ -44,7 +44,7 @@ export function Seg<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             "inline-flex h-7 items-center gap-2 rounded-[9px] px-2.5 text-[13px] text-ink-2 focus-ring",
-            value === o.value && "bg-nav-on text-ink shadow-nav",
+            value === o.value && "bg-raised text-ink shadow-raised",
           )}
         >
           {o.label}
@@ -85,7 +85,7 @@ export function ModePair({ className }: { className?: string }) {
               onClick={() => setMode(o.value)}
               className={cn(
                 "grid size-[26px] place-items-center rounded-pill text-ink-3 transition-colors hover:text-ink focus-ring [&_svg]:size-[15px]",
-                mode === o.value && "bg-nav-on text-ink shadow-nav",
+                mode === o.value && "bg-raised text-ink shadow-raised",
               )}
             >
               {o.icon}

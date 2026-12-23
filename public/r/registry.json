@@ -1964,9 +1964,9 @@
       ]
     },
     {
-      "name": "filter-table",
+      "name": "issue-table",
       "type": "registry:block",
-      "title": "Table with filters",
+      "title": "Issue table",
       "description": "A list with search, a status switch, an assignee filter and actions on the rows you tick, with undo.",
       "dependencies": [],
       "registryDependencies": [
@@ -1989,9 +1989,9 @@
       ],
       "files": [
         {
-          "path": "components/blocks/filter-table.tsx",
+          "path": "components/blocks/issue-table.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/filter-table.tsx"
+          "target": "@components/blocks/issue-table.tsx"
         }
       ]
     },
@@ -2276,7 +2276,7 @@
         "@plain/app-shell",
         "@plain/comments",
         "@plain/detail-panel",
-        "@plain/filter-table",
+        "@plain/issue-table",
         "@plain/button",
         "@plain/dialog",
         "@plain/field",
@@ -2373,6 +2373,7 @@
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/auth-layout",
+        "@plain/provider-buttons",
         "@plain/sign-in",
         "@plain/verify-code"
       ],
@@ -2416,6 +2417,7 @@
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/auth-layout",
+        "@plain/provider-buttons",
         "@plain/sign-in"
       ],
       "files": [
@@ -2700,7 +2702,7 @@
         "@plain/board",
         "@plain/comments",
         "@plain/detail-panel",
-        "@plain/filter-table",
+        "@plain/issue-table",
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/search-field",

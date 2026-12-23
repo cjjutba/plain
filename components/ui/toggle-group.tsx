@@ -92,7 +92,7 @@ function ToggleGroup({
           aria-hidden
           data-slot="toggle-group-indicator"
           className={cn(
-            "pointer-events-none absolute top-0 left-0 -z-1 rounded-[9px] bg-nav-on shadow-(--elev-nav)",
+            "pointer-events-none absolute top-0 left-0 -z-1 rounded-[9px] bg-raised shadow-(--elev-raised)",
             animate && "transition-[translate,width,height] duration-(--motion-base) ease-plain motion-reduce:transition-none"
           )}
           style={{ translate: `${box.x}px ${box.y}px`, width: box.w, height: box.h }}
@@ -111,7 +111,7 @@ function ToggleGroupItem({
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
       className={cn(
-        "inline-flex h-[calc(var(--control)-6px)] min-w-[calc(var(--control)-6px)] items-center justify-center gap-1.5 rounded-[9px] px-2.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] duration-(--motion-base) ease-plain hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 aria-checked:bg-nav-on aria-checked:text-ink aria-checked:shadow-(--elev-nav) aria-pressed:bg-nav-on aria-pressed:text-ink aria-pressed:shadow-(--elev-nav) group-data-[measured]/toggle-group:aria-checked:bg-transparent! group-data-[measured]/toggle-group:aria-checked:shadow-none! [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex h-[calc(var(--control)-6px)] min-w-[calc(var(--control)-6px)] items-center justify-center gap-1.5 rounded-[9px] px-2.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] duration-(--motion-base) ease-plain hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 aria-checked:bg-raised aria-checked:text-ink aria-checked:shadow-(--elev-raised) aria-pressed:bg-raised aria-pressed:text-ink aria-pressed:shadow-(--elev-raised) group-data-[measured]/toggle-group:aria-checked:bg-transparent! group-data-[measured]/toggle-group:aria-checked:shadow-none! [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

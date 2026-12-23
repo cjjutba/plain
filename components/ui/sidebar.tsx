@@ -105,11 +105,11 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
  */
 function SidebarMenuButton({
   className,
-  active = false,
+  isActive = false,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> & {
-  active?: boolean
+  isActive?: boolean
   asChild?: boolean
 }) {
   const Comp = asChild ? Slot.Root : "button"
@@ -117,10 +117,10 @@ function SidebarMenuButton({
   return (
     <Comp
       data-slot="sidebar-menu-button"
-      data-active={active}
-      aria-current={active ? "page" : undefined}
+      data-active={isActive}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex h-(--nav) w-full min-w-10 items-center gap-2.5 overflow-hidden rounded-lg px-3 text-start text-ink/70 transition-[background-color,color,box-shadow] duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring data-[active=true]:bg-nav-on data-[active=true]:font-medium data-[active=true]:text-ink data-[active=true]:shadow-(--elev-nav) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4 [&>span]:truncate has-[>[data-slot=avatar][data-size=sm]]:px-2",
+        "flex h-(--nav) w-full min-w-10 items-center gap-2.5 overflow-hidden rounded-lg px-3 text-start text-ink/70 transition-[background-color,color,box-shadow] duration-(--motion-fast) ease-plain hover:bg-hover hover:text-ink focus-ring data-[active=true]:bg-raised data-[active=true]:font-medium data-[active=true]:text-ink data-[active=true]:shadow-(--elev-raised) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4 [&>span]:truncate has-[>[data-slot=avatar][data-size=sm]]:px-2",
         "[&>*]:transition-[opacity,rotate] [&>*]:duration-(--motion-base) [&>*]:ease-plain motion-reduce:[&>*]:transition-none group-data-[collapsed=true]/sidebar:[&>*:not(:first-child)]:opacity-0 group-data-[collapsed=true]/sidebar:[&>span:not([data-slot=avatar])]:opacity-0",
         className
       )}

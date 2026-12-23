@@ -108,11 +108,11 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
                     {/* One highlight for the whole row. The title inside opens the page, the arrow opens and closes the list. */}
                     <div
                       data-active={active}
-                      className="group/row flex items-center rounded-lg transition-colors hover:bg-hover data-[active=true]:bg-nav-on data-[active=true]:shadow-nav"
+                      className="group/row flex items-center rounded-lg transition-colors hover:bg-hover data-[active=true]:bg-raised data-[active=true]:shadow-raised"
                     >
                       <SidebarMenuButton
                         asChild
-                        active={active}
+                        isActive={active}
                         className="min-w-0 flex-1 rounded-r-none font-medium text-ink hover:bg-transparent data-[active=true]:bg-transparent data-[active=true]:shadow-none"
                       >
                         <Link href={s.href} onClick={() => open(s.id)}>
@@ -141,7 +141,7 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
                               {l.group && l.group !== s.links[n - 1]?.group && (
                                 <span className="block px-3 pt-3 pb-1 text-[12px] text-ink-2">{l.group}</span>
                               )}
-                              <SidebarMenuButton asChild active={path === l.href}>
+                              <SidebarMenuButton asChild isActive={path === l.href}>
                                 <Link href={l.href}>
                                   <span>{l.title}</span>
                                 </Link>

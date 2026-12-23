@@ -262,7 +262,7 @@ export function Bell({ items }: { items: Notice[] }) {
   return (
     <NotificationPanel
       items={items}
-      onOpenItem={(item) => router.push(item.href)}
+      onNavigate={(href) => router.push(href)}
       onRead={async (ids) => {
         const response = await fetch("/api/notifications/read", { method: "POST", body: JSON.stringify({ ids }) })
         if (!response.ok) throw new Error("Not saved")
@@ -279,9 +279,9 @@ export function Bell({ items }: { items: Notice[] }) {
       "New items show up when you pass a new list. It does not poll or connect to anything.",
     ],
     props: [
-      ["items", "Notice[]", "[]", "id, who, did, what, body, time, href, avatar and read. Newest first."],
+      ["items", "Notice[]", "[]", "id, who, did, what, text, time, href, avatar and read. Newest first."],
       ["onRead", "(ids: string[]) => Promise<void | ActionError> | void | ActionError", "", "Save the ids that are now read. Without it there is no Mark all read."],
-      ["onOpenItem", "(item: Notice) => void", "", "Go to the item with your router. Without it the link loads the page."],
+      ["onNavigate", "(href: string) => void", "", "Go to the item's page with your router. Without it the link loads the page."],
       ["onSettings", "() => void", "", "Shows the settings button. The list closes when it is pressed."],
       ["defaultOpen", "boolean", "false", "Start with the list open."],
     ],
@@ -442,7 +442,7 @@ export function SignInPage() {
     <EmailSignIn
       autoFocus
       appName="Acme"
-      onEmail={async (email) => {
+      onSend={async (email) => {
         const response = await fetch("/api/send-code", { method: "POST", body: JSON.stringify({ email }) })
         if (!response.ok) return "The code could not be sent. Try again."
         router.push("/sign-in/code")
@@ -454,13 +454,13 @@ export function SignInPage() {
 }`,
     notes: [
       "It only asks for the email. What comes next is up to you: Verify code for a code, Check your email for a link.",
-      "If your server knows the company uses SSO, send them there from onEmail.",
+      "If your server knows the company uses SSO, send them there from onSend.",
       "Say the same thing for an email you don't know, so nobody can test which ones have an account.",
       "Change description if you send a link and not a code.",
       "After it worked the form stays locked for ten seconds, so nobody sends it twice while the next page loads. A callback may also answer { error }, as a server action does.",
     ],
     props: [
-      ["onEmail", "(email: string) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onSend", "(email: string) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
       ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
       ["providers", "Provider[]", "[\"google\", \"apple\", \"microsoft\", \"sso\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
       ["providerLayout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
@@ -683,7 +683,7 @@ export function WorkspaceSettings() {
   return (
     <SettingsGroup
       title="Workspace"
-      settings={settings}
+      defaultSettings={settings}
       onSave={async (id, value) => {
         const response = await fetch("/api/settings", { method: "PATCH", body: JSON.stringify({ [id]: value }) })
         if (!response.ok) throw new Error("Not saved")
@@ -696,11 +696,11 @@ export function WorkspaceSettings() {
       "A switch and a select save at once. Text saves on Enter or when you leave the field, and Escape puts the old text back.",
       "If onSave throws or answers { error }, the row goes back to its last saved value and says so under its label.",
       "One row saves one change at a time. A change made while another one saves goes out right after it.",
-      "A row follows a new value you pass in settings, as soon as it is not saving. With no settings there is no card, so nothing wrong shows while they load.",
+      "A row follows a new value you pass in defaultSettings, as soon as it is not saving. With no settings there is no card, so nothing wrong shows while they load.",
       "A required text can't be saved empty.",
     ],
     props: [
-      ["settings", "Setting[]", "[]", "id, type, label, value, and optionally hint. A select also takes options."],
+      ["defaultSettings", "Setting[]", "[]", "New data in it shows. id, type, label, value, and optionally hint. A select also takes options."],
       ["onSave", "(id: string, value: string | boolean) => Promise<void> | void", "", "Called with one row's new value. Throw if it was not saved. Without it the rows can only be read."],
       ["title", "ReactNode", "\"Settings\"", "The title of the card."],
       ["description", "ReactNode", "\"Changes save as you make them.\"", "One line under the title."],
@@ -1039,13 +1039,13 @@ export function GettingStarted({ steps }: { steps?: SetupStep[] }) {
     thumb: 720,
   },
   {
-    name: "filter-table",
-    title: "Table with filters",
+    name: "issue-table",
+    title: "Issue table",
     category: "data",
     description: "A list with search, a status switch, an assignee filter and actions on the rows you tick, with undo.",
     usage: `"use client"
 
-import { FilterTable, type Issue } from "@/components/blocks/filter-table"
+import { IssueTable, type Issue } from "@/components/blocks/issue-table"
 
 async function save(url: string, method: string, body: object) {
   const response = await fetch(url, { method, body: JSON.stringify(body) })
@@ -1054,7 +1054,7 @@ async function save(url: string, method: string, body: object) {
 
 export function Issues({ issues }: { issues: Issue[] }) {
   return (
-    <FilterTable
+    <IssueTable
       defaultIssues={issues}
       onUpdate={(id, values) => save(\`/api/issues/\${id}\`, "PATCH", values)}
       onDelete={(ids) => save("/api/issues", "DELETE", { ids })}
@@ -1063,7 +1063,7 @@ export function Issues({ issues }: { issues: Issue[] }) {
   )
 }`,
     notes: [
-      "To list something other than issues, change the Issue type, STATUS and COLUMNS at the top of the file.",
+      "To list something other than issues, change the Issue type, STATUS and COLUMNS at the top of the file. The Issue list and Board screens read Issue and STATUS from it, so change those with it.",
       "Each status shows how many rows match the other filters.",
       "Ticked rows stay ticked when the filters change. The bar says how many are out of view, because the actions still reach them.",
       "Mark as done and Delete show at once and offer Undo in a toast, so the app needs a Toaster at the root. What was not saved goes back, and only that.",
@@ -1118,7 +1118,7 @@ export function ProjectActivity({ first, next }: { first: Activity[]; next: stri
       "If onLoadMore throws or answers { error }, the feed says so under the button, and the button tries again.",
     ],
     props: [
-      ["items", "Activity[]", "[]", "id, kind, who, did, what, href, body and at, an ISO time."],
+      ["items", "Activity[]", "[]", "id, kind, who, did, what, href, text and at, an ISO time."],
       ["onLoadMore", "() => Promise<void | ActionError>", "", "Shows the Show older button. Fetch the next page and add it to items. Leave it out when there is no more."],
       ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
       ["timeZone", "string", "\"UTC\"", "A time zone name, like Europe/Amsterdam."],
@@ -1213,7 +1213,7 @@ export function SprintBoard({ columns, cards }: { columns: BoardColumn[]; cards:
     ],
     props: [
       ["columns", "BoardColumn[]", "[]", "id, title and optionally limit, left to right."],
-      ["defaultCards", "BoardCard[]", "[]", "New data in it shows. id, column and title, and optionally code, who, due and tag. key keeps the focus on a card whose id changes."],
+      ["defaultCards", "BoardCard[]", "[]", "New data in it shows. id, column and title, and optionally code, who, dueLabel (already worded, like Dec 23) and tag. key keeps the focus on a card whose id changes."],
       ["cards", "BoardCard[]", "", "The cards, when you keep them yourself."],
       ["onMove", "(id: string, column: string, before: string | null) => Promise<{ error: string } | void> | void", "", "Save a move. before is the card it now sits above, or null at the end. Throw or answer { error } if it was not saved."],
       ["onAdd", "(column: string, title: string) => Promise<Partial<BoardCard> | { error: string } | void> | void", "", "Save a new card, and answer the saved one or its id. With cards and no onChange, add it to your list too."],

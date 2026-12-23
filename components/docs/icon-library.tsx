@@ -259,7 +259,7 @@ function InUse({ play }: { play: IconPlay }) {
         <SidebarMenu>
           {NAV.map(({ title, Drawing }) => (
             <SidebarMenuItem key={title}>
-              <SidebarMenuButton active={active === title} onClick={() => setActive(title)}>
+              <SidebarMenuButton isActive={active === title} onClick={() => setActive(title)}>
                 <Drawing play={play} variant={active === title ? "solid" : "outline"} />
                 <span>{title}</span>
               </SidebarMenuButton>

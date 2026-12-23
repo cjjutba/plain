@@ -51,16 +51,16 @@ const NONE: never[] = []
  * no control.
  */
 function IssueDetailScreen({
-  issue,
+  defaultIssue,
   defaultTasks,
   defaultHistory = NONE,
   me = "You",
   listHref = "/issues",
-  onField,
+  onFieldChange,
   onEdit,
   onTaskAdd,
   onTaskChange,
-  onTasks,
+  onTasksChange,
   onComment,
   onDelete,
   onNavigate,
@@ -68,7 +68,7 @@ function IssueDetailScreen({
   shell,
 }: {
   /** New data in it shows, and so does new data in the two below. */
-  issue: Detail
+  defaultIssue: Detail
   defaultTasks?: SubTask[]
   /** Comments and changes, oldest first. */
   defaultHistory?: CommentEntry[]
@@ -77,7 +77,7 @@ function IssueDetailScreen({
   /** The list it came from. */
   listHref?: string
   /** Save one field. If it throws or answers `{ error }`, the field goes back. */
-  onField?: (field: string, value: string) => Answer
+  onFieldChange?: (field: string, value: string) => Answer
   /** Save the title and the text. If it throws or answers `{ error }`, the form stays open. */
   onEdit?: (next: { title: string; text: string }) => Answer
   /** Save a new task. Answer the saved one, so it gets the id of your server. */
@@ -85,7 +85,7 @@ function IssueDetailScreen({
   /** Save that a task is done, or not. If it throws or answers `{ error }`, the tick goes back. */
   onTaskChange?: (id: string, done: boolean) => Answer
   /** Save every task at once, in place of the two above. If it throws or answers `{ error }`, the last change goes back. */
-  onTasks?: (tasks: SubTask[]) => Answer
+  onTasksChange?: (tasks: SubTask[]) => Answer
   /** Save a comment, and answer the saved one. If it throws, the text stays in the box. */
   onComment?: (text: string) => Promise<SentComment> | SentComment
   /** Delete it and leave the page. If it throws or answers `{ error }`, the dialog says so. */
@@ -96,7 +96,7 @@ function IssueDetailScreen({
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const [current, setCurrent] = useFollowed(issue)
+  const [current, setCurrent] = useFollowed(defaultIssue)
   const [history, setHistory] = useFollowed(defaultHistory)
   const [editing, setEditing] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
@@ -107,7 +107,7 @@ function IssueDetailScreen({
   const mine = (entry: Partial<CommentEntry>) => ({ id: newId(), who: me, time: "Just now", ...entry })
 
   async function change(id: string, value: string) {
-    const saved = await attempt(() => onField?.(id, value), "Try again.")
+    const saved = await attempt(() => onFieldChange?.(id, value), "Try again.")
     if (!saved.ok) return { error: saved.message }
     setCurrent((now) => ({ ...now, fields: now.fields.map((f) => (f.id === id ? { ...f, value } : f)) }))
     const field = current.fields.find((f) => f.id === id)
@@ -204,11 +204,11 @@ function IssueDetailScreen({
         )}
 
         <aside aria-label="Details" className="min-w-0 self-start rounded-(--card-radius) border border-line bg-surface px-5 py-4 shadow-(--elev-card) lg:row-span-2">
-          <DetailFields fields={current.fields} onChange={onField && change} />
+          <DetailFields fields={current.fields} onChange={onFieldChange && change} />
         </aside>
 
         <div className="grid min-w-0 content-start gap-8">
-          <Tasks defaultTasks={defaultTasks} onAdd={onTaskAdd} onTick={onTaskChange} onAll={onTasks} />
+          <Tasks defaultTasks={defaultTasks} onAdd={onTaskAdd} onTick={onTaskChange} onAll={onTasksChange} />
           <div className="border-t border-line pt-8">
             <Comments
               me={me}

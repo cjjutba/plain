@@ -100,7 +100,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "It renders an aside, a complementary landmark. Name it with aria-label. If it holds site navigation, wrap the menu in a nav element.",
-      "An item with active set gets aria-current=\"page\" along with the raised pill. Set it only on the item for the current page.",
+      "An item with isActive set gets aria-current=\"page\" along with the raised pill. Set it only on the item for the current page.",
       "On the icon rail, labels stay in the page as hidden text, so each item is still read by name. Sighted people lose the label, so add a Tooltip to each item, with delayDuration={0}.",
       "A count is plain text after its button. On the rail it shrinks to a dot, and the number stays in the page.",
     ],
@@ -119,7 +119,7 @@ export const DETAILS: Record<string, Details> = {
       "Wrap every item label in a span. The icon rail hides labels through that span.",
       "Put the icon first inside SidebarMenuButton and leave its size alone.",
       "Put SidebarMenuBadge after the SidebarMenuButton, inside the same SidebarMenuItem.",
-      "Use SidebarMenuButton asChild with a Link for navigation, and set active from the current route.",
+      "Use SidebarMenuButton asChild with a Link for navigation, and set isActive from the current route.",
       "Switch to the rail with the collapsed prop and keep that state yourself. Do not set the width.",
     ],
     related: ["navigation-menu", "tabs", "collapsible", "sheet", "tooltip", "breadcrumb"],

@@ -84,7 +84,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
           {pill && (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-1 left-0 rounded-pill bg-nav-on shadow-nav transition-[translate,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              className="pointer-events-none absolute inset-y-1 left-0 rounded-pill bg-raised shadow-raised transition-[translate,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
               style={{ translate: `${pill.left}px 0`, width: pill.width }}
             />
           )}
@@ -98,7 +98,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                 className={cn(
                   "relative rounded-pill px-2 py-1.5 text-[13.5px] xl:px-2.5 2xl:px-3 text-ink-2 transition-colors hover:text-ink focus-ring",
                   on && "text-ink",
-                  on && !pill && "bg-nav-on shadow-nav",
+                  on && !pill && "bg-raised shadow-raised",
                 )}
               >
                 {p.label}
@@ -146,7 +146,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
                           aria-current={on ? "page" : undefined}
                           className={cn(
                             "flex h-10 items-center rounded-lg px-3 text-[15px] text-ink-2 hover:bg-hover hover:text-ink focus-ring",
-                            on && "bg-nav-on text-ink shadow-nav",
+                            on && "bg-raised text-ink shadow-raised",
                           )}
                         >
                           {p.label}

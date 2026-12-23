@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-import type { Issue } from "@/components/blocks/filter-table";
+import type { Issue } from "@/components/blocks/issue-table";
 import { IssueDetailScreen } from "@/components/screens/issue-detail-screen";
 import { StatusScreen } from "@/components/screens/status-screen";
 import { toast } from "@/components/ui/toast";
@@ -26,7 +26,7 @@ function IssueDetailDemo() {
   };
   return (
     <IssueDetailScreen
-      issue={{
+      defaultIssue={{
         id,
         title: issue.title,
         text: issue.text,
@@ -38,7 +38,7 @@ function IssueDetailDemo() {
       defaultTasks={id === "PLN-142" ? TASKS : []}
       defaultHistory={history}
       me={ME}
-      onField={async (field, value) => {
+      onFieldChange={async (field, value) => {
         await later(400);
         if (field === "status" || field === "assignee") save({ [field]: value });
       }}

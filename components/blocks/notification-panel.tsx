@@ -21,7 +21,7 @@ type Notice = {
   did: string
   what?: string
   /** A line from the comment or the message. */
-  body?: string
+  text?: string
   /** Already worded for the reader: "2h", "Yesterday". */
   time: string
   href: string
@@ -35,7 +35,7 @@ type Notice = {
 function NotificationPanel({
   items = [],
   onRead,
-  onOpenItem,
+  onNavigate,
   onSettings,
   defaultOpen = false,
   className,
@@ -44,8 +44,8 @@ function NotificationPanel({
   items?: Notice[]
   /** Save the ids that are now read. If it throws or answers `{ error }`, they turn unread again. Without it there is no Mark all read. */
   onRead?: (ids: string[]) => SaveAnswer
-  /** Go to the item with your router, in place of a full page load. */
-  onOpenItem?: (item: Notice) => void
+  /** Go to the item's page with your router, in place of a full page load. */
+  onNavigate?: (href: string) => void
   /** Leave out to hide the button. */
   onSettings?: () => void
   defaultOpen?: boolean
@@ -139,7 +139,7 @@ function NotificationPanel({
                   href={item.href}
                   onClick={(event) => {
                     if (!isRead(item)) markRead([item.id])
-                    followLink(event, item.href, onOpenItem && (() => onOpenItem(item)))
+                    followLink(event, item.href, onNavigate)
                     /* A click that opens a new tab leaves the list as it is. */
                     if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setOpen(false)
                   }}
@@ -154,7 +154,7 @@ function NotificationPanel({
                       <span className="font-medium text-ink">{item.who}</span> {item.did}{" "}
                       {item.what && <span className="font-medium text-ink">{item.what}</span>}
                     </span>
-                    {item.body && <span className="mt-1 line-clamp-2 text-[13px]">{item.body}</span>}
+                    {item.text && <span className="mt-1 line-clamp-2 text-[13px]">{item.text}</span>}
                     <span className="mt-1 block font-mono text-[11.5px] text-ink-2">{item.time}</span>
                   </span>
                   <span className="grid h-5 w-2 shrink-0 place-items-center">

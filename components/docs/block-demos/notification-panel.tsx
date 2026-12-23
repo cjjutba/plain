@@ -14,7 +14,7 @@ export default function NotificationPanelPreview() {
           defaultOpen
           items={NOTICES}
           onRead={() => {}}
-          onOpenItem={(item) => toast(`Go to ${item.what ?? item.who}`)}
+          onNavigate={(href) => toast(`Go to ${href}`)}
           onSettings={() => toast("Go to the notification settings")}
         />
       </div>

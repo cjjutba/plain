@@ -17,7 +17,7 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
       { name: "Fill", token: "--fill", light: "#f0f0f0", dark: "#222222", use: "Pills, tabs, chips, tool buttons" },
       { name: "Field", token: "--field", light: "#ffffff", dark: "#0a0a0a", use: "Inputs" },
       { name: "Hover", token: "--hover", light: "#e9e9e9", dark: "#2a2a2a", use: "Row hover, and the highlighted row of a menu or list" },
-      { name: "Nav on", token: "--nav-on", light: "#ffffff", dark: "#303030", use: "Active nav item and segment" },
+      { name: "Raised", token: "--raised", light: "#ffffff", dark: "#303030", use: "Active nav item and segment" },
     ],
   },
   {
@@ -108,7 +108,7 @@ export const RADII = [
 
 export const SHADOWS = [
   { name: "Card", cls: "shadow-card", token: "--elev-card", dark: "nothing", use: "Cards, outline buttons, anything resting on the page" },
-  { name: "Nav", cls: "shadow-nav", token: "--elev-nav", dark: "nothing", use: "The active item in a sidebar or a segmented control" },
+  { name: "Raised", cls: "shadow-raised", token: "--elev-raised", dark: "nothing", use: "The active item in a sidebar or a segmented control" },
   { name: "Float", cls: "shadow-float", token: "--elev-float", dark: "nothing", use: "The composer and other parts a little above the page" },
   { name: "Pop", cls: "shadow-pop", token: "--elev-pop", dark: "a deep black", use: "Menus, popovers, dialogs, toasts" },
 ];

@@ -2,7 +2,7 @@ import { act, fireEvent, render as mount, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 
-import type { Issue } from "@/components/blocks/filter-table";
+import type { Issue } from "@/components/blocks/issue-table";
 import { BoardScreen } from "@/components/screens/board-screen";
 import { CalendarScreen, type TeamEvent } from "@/components/screens/calendar-screen";
 import { IssueDetailScreen } from "@/components/screens/issue-detail-screen";
@@ -38,7 +38,7 @@ const undo = async (message: string) => within((await screen.findByText(message)
 test.each([
   ["board", <BoardScreen key="b" />],
   ["calendar", <CalendarScreen key="c" />],
-  ["issue", <IssueDetailScreen key="d" issue={{ id: "T-1", title: "First", fields: [] }} />],
+  ["issue", <IssueDetailScreen key="d" defaultIssue={{ id: "T-1", title: "First", fields: [] }} />],
   ["issues", <IssuesScreen key="i" />],
   ["projects", <ProjectsScreen key="p" />],
 ])("the %s screen with no data makes nothing up and offers nothing it can't save", async (_name, ui) => {
@@ -150,7 +150,7 @@ test("a deleted event comes back with Undo, and times with a zone read as the cl
 test("a tick that was not saved goes back and says so, and a new task gets the server's id", async () => {
   const user = userEvent.setup();
   const onTaskChange = vi.fn(async () => ({ error: "Try later." }));
-  render(<IssueDetailScreen issue={ISSUE} defaultTasks={[{ id: "1", title: "Write it" }]} onTaskChange={onTaskChange} onTaskAdd={async () => ({ id: "srv" })} />);
+  render(<IssueDetailScreen defaultIssue={ISSUE} defaultTasks={[{ id: "1", title: "Write it" }]} onTaskChange={onTaskChange} onTaskAdd={async () => ({ id: "srv" })} />);
   await user.click(screen.getByRole("checkbox", { name: "Write it" }));
   await screen.findByText("Write it was not saved. Try later.");
   expect(screen.getByRole("checkbox", { name: "Write it" }).getAttribute("aria-checked")).toBe("false");
@@ -162,7 +162,7 @@ test("a tick that was not saved goes back and says so, and a new task gets the s
 test("the delete dialog stays open until the issue is gone", async () => {
   const user = userEvent.setup();
   const onDelete = vi.fn().mockResolvedValueOnce({ error: "It is locked." }).mockResolvedValueOnce(undefined);
-  render(<IssueDetailScreen issue={ISSUE} onDelete={onDelete} />);
+  render(<IssueDetailScreen defaultIssue={ISSUE} onDelete={onDelete} />);
   await user.click(screen.getByRole("button", { name: "More actions" }));
   await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
   await user.click(await screen.findByRole("button", { name: "Delete issue" }));
@@ -178,7 +178,7 @@ test.each(["grid", "list"] as const)("a project with a status this kit does not 
 
 test("a field shows a value that is not one of its options", () => {
   const issue = { ...ISSUE, fields: [{ ...ISSUE.fields[0], value: "triage" }] };
-  render(<IssueDetailScreen issue={issue} onField={() => {}} />);
+  render(<IssueDetailScreen defaultIssue={issue} onFieldChange={() => {}} />);
   expect(screen.getByRole("combobox", { name: "Status" }).textContent).toBe("triage");
 });
 
@@ -196,7 +196,7 @@ test("the focus stays on a new card when the server gives it its id", async () =
 
 test("cancelling the delete of an issue gives the focus back to the menu", async () => {
   const user = userEvent.setup();
-  render(<IssueDetailScreen issue={ISSUE} onDelete={() => {}} />);
+  render(<IssueDetailScreen defaultIssue={ISSUE} onDelete={() => {}} />);
   await user.click(screen.getByRole("button", { name: "More actions" }));
   await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
   await user.click(await screen.findByRole("button", { name: "Cancel" }));

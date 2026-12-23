@@ -4,7 +4,8 @@ import * as React from "react"
 
 import { problemIn, type Answer } from "@/lib/block-hooks"
 import { AuthLayout, AuthLink } from "@/components/blocks/auth-layout"
-import { SignIn, type Provider } from "@/components/blocks/sign-in"
+import type { Provider } from "@/components/blocks/provider-buttons"
+import { SignIn } from "@/components/blocks/sign-in"
 
 type News = { title: string; text: string; date: string }
 

@@ -131,7 +131,7 @@ function CreateWorkspace({
               aria-describedby={`${id}-state`}
               className={domain ? "ps-0.5" : undefined}
             />
-            <InputGroupAddon align="end">
+            <InputGroupAddon align="inline-end">
               {checks && slug && answer === null && <Spinner className="size-3.5" label="Checking" />}
               {answer === "free" && <CheckIcon aria-hidden play="mount" className="text-ok-ink" />}
             </InputGroupAddon>

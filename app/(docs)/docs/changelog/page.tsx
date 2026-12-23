@@ -199,7 +199,7 @@ export default function Page() {
                 {V05.map((name, n) => (
                   <span key={name}>
                     {n > 0 && ", "}
-                    <A href={`/blocks/${name}`}>{findBlock(name)?.title}</A>
+                    <A href={`/blocks/${name}`}>{name === "filter-table" ? "Table with filters" : findBlock(name)?.title}</A>
                   </span>
                 ))}
                 .

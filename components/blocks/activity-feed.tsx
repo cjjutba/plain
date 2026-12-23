@@ -34,7 +34,7 @@ type Activity = {
   what?: string
   href?: string
   /** A comment or a note, shown under the line. */
-  body?: string
+  text?: string
   /** An ISO time. */
   at: string
 }
@@ -147,9 +147,9 @@ function ActivityFeed({
                     </TimelineTitle>
                     {formatDate(item.at, time) && <TimelineTime dateTime={item.at}>{formatDate(item.at, time)}</TimelineTime>}
                   </div>
-                  {item.body && (
+                  {item.text && (
                     <TimelineDescription className="mt-1 rounded-xl bg-fill px-3.5 py-2.5 text-ink">
-                      {item.body}
+                      {item.text}
                     </TimelineDescription>
                   )}
                 </TimelineContent>

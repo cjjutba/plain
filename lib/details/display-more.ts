@@ -47,7 +47,7 @@ export const DETAILS: Record<string, Details> = {
       { text: "For a short list that nobody sorts or filters. A plain Table is lighter.", use: "table" },
     ],
     examples: [
-      { id: "BulkActions", title: "Bulk actions", text: "onSelectionChange feeds a button above the table, and a new key clears the selection after the action." },
+      { id: "BulkActions", title: "Bulk actions", text: "onSelectedChange feeds a button above the table, and a new key clears the selection after the action." },
       { id: "CellsAndValues", title: "Cells and sort values", text: "value feeds sorting and the filter, while cell shows a formatted size and date." },
       { id: "NoMatches", title: "No matches", text: "A custom empty message with a button that clears the filter." },
     ],

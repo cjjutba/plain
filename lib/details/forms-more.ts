@@ -78,7 +78,7 @@ export const DETAILS: Record<string, Details> = {
       "Addons never shrink or wrap, so a long prefix like https:// takes room from the input on a narrow screen.",
     ],
     ai: [
-      "Put every part inside InputGroup: one InputGroupInput and any InputGroupAddon. Use align=\"end\" for the far side.",
+      "Put every part inside InputGroup: one InputGroupInput and any InputGroupAddon. Use align=\"inline-end\" for the far side.",
       "Pass type, value, disabled and aria-invalid to InputGroupInput, not to InputGroup. The group reads them from the input.",
       "Do not give InputGroupInput its own border or ring. The group draws both.",
       "For an action inside an addon, use a ghost Button with size=\"icon-sm\" and an aria-label, as a direct child of the addon.",

@@ -23,7 +23,7 @@ test("a comment shows once when fresh data brings it before the save answers", a
   const saved = { id: "c1", who: "Ana Cruz", text: "Looks good", time: "Just now" };
   const issue = { id: "T-1", title: "Export fails", fields: [] };
   const page = (history: (typeof saved)[]) => (
-    <IssueDetailScreen issue={issue} defaultHistory={history} onComment={() => new Promise<typeof saved>((done) => (answer = () => done(saved)))} />
+    <IssueDetailScreen defaultIssue={issue} defaultHistory={history} onComment={() => new Promise<typeof saved>((done) => (answer = () => done(saved)))} />
   );
   const { rerender } = render(page([]), { wrapper: TooltipProvider });
   await user.type(screen.getByRole("textbox", { name: /comment/i }), "Looks good");
@@ -49,7 +49,7 @@ test("a sent comment stays when someone else's comes in while it is sent", async
 const ISSUE = { id: "T-1", title: "Export fails", status: "open" as const, assignee: "Ana Cruz", updated: "2026-01-02" };
 type Sent = { id: string; issue: string; who: string; text: string; time: string };
 const SCREENS: [string, (comments: Sent[], onComment: () => Promise<void>) => React.ReactNode][] = [
-  ["issue", (comments, onComment) => <IssueDetailScreen issue={{ id: "T-1", title: "Export fails", fields: [] }} defaultHistory={comments} onComment={onComment} />],
+  ["issue", (comments, onComment) => <IssueDetailScreen defaultIssue={{ id: "T-1", title: "Export fails", fields: [] }} defaultHistory={comments} onComment={onComment} />],
   ["issues", (comments, onComment) => <IssuesScreen defaultIssues={[ISSUE]} defaultOpenId="T-1" defaultComments={comments} onComment={onComment} />],
   ["board", (comments, onComment) => <BoardScreen defaultIssues={[ISSUE]} defaultOpenId="T-1" defaultComments={comments} onComment={onComment} />],
 ];

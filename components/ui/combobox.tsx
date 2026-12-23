@@ -155,7 +155,7 @@ function ComboboxGroup(props: React.ComponentProps<typeof ComboboxPrimitive.Grou
   return <ComboboxPrimitive.Group data-slot="combobox-group" {...props} />
 }
 
-function ComboboxGroupLabel({
+function ComboboxLabel({
   className,
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.GroupLabel>) {
@@ -186,7 +186,7 @@ export {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxGroup,
-  ComboboxGroupLabel,
+  ComboboxLabel,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,

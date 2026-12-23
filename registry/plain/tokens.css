@@ -22,8 +22,8 @@
   --fill: #f0f0f0; /* pills, tabs, chips, tool buttons */
   --field: #ffffff; /* inputs */
   --hover: #e9e9e9; /* pointed at, and the highlighted row of a menu or list */
-  --nav-on: #ffffff; /* active sidebar item */
-  --elev-nav: 0 0 0 1px #e4e4e4, 0 1px 2px rgb(0 0 0 / 0.06);
+  --raised: #ffffff; /* the active sidebar item, tab or segment */
+  --elev-raised: 0 0 0 1px #e4e4e4, 0 1px 2px rgb(0 0 0 / 0.06);
 
   /* lines */
   --line: #e8e8e8;
@@ -72,8 +72,8 @@
   --fill: #222222;
   --field: #0a0a0a;
   --hover: #2a2a2a;
-  --nav-on: #303030;
-  --elev-nav: 0 0 #0000; /* not none, which would break a list of shadows */
+  --raised: #303030;
+  --elev-raised: 0 0 #0000; /* not none, which would break a list of shadows */
 
   --line: #262626;
   --line-soft: #141414;
@@ -191,7 +191,7 @@
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--ink);
   --sidebar-primary-foreground: var(--page);
-  --sidebar-accent: var(--nav-on);
+  --sidebar-accent: var(--raised);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--brand);
@@ -208,7 +208,7 @@
   --color-fill: var(--fill);
   --color-field: var(--field);
   --color-hover: var(--hover);
-  --color-nav-on: var(--nav-on);
+  --color-raised: var(--raised);
   --color-line: var(--line);
   --color-line-soft: var(--line-soft);
   --color-line-strong: var(--line-strong);
@@ -237,7 +237,7 @@
   --shadow-card: var(--elev-card);
   --shadow-float: var(--elev-float);
   --shadow-pop: var(--elev-pop);
-  --shadow-nav: var(--elev-nav);
+  --shadow-raised: var(--elev-raised);
 
   --ease-plain: var(--motion-out);
   --ease-spring: var(--motion-spring);

@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
-import { FilterTable, type Issue } from "@/components/blocks/filter-table";
+import { IssueTable, type Issue } from "@/components/blocks/issue-table";
 import { Toaster } from "@/components/ui/toast";
 
 const ISSUES: Issue[] = [1, 2, 3].map((n) => ({ id: `T-${n}`, title: `Issue ${n}`, status: "open", assignee: "Ana Cruz", updated: "2026-01-02" }));
@@ -11,7 +11,7 @@ const titles = () => screen.queryAllByRole("cell", { name: /^Issue \d$/ }).map((
 const tick = (user: ReturnType<typeof userEvent.setup>, title: string) => user.click(row(title).getByRole("checkbox"));
 
 test("an empty table says so and has nothing to tick", () => {
-  render(<FilterTable />);
+  render(<IssueTable />);
   expect(screen.getByText("No issues yet.")).toBeTruthy();
   expect(screen.queryByRole("checkbox")).toBeNull();
 });
@@ -21,7 +21,7 @@ test("each ticked row is saved on its own, and only the one that fails goes back
   const onUpdate = vi.fn(async (id: string) => (id === "T-2" ? { error: "It is locked." } : undefined));
   render(
     <>
-      <FilterTable defaultIssues={ISSUES} onUpdate={onUpdate} />
+      <IssueTable defaultIssues={ISSUES} onUpdate={onUpdate} />
       <Toaster />
     </>,
   );
@@ -42,7 +42,7 @@ test("Undo brings deleted rows back where they were and tells the app", async ()
   const [onDelete, onRestore] = [vi.fn(async () => {}), vi.fn(async () => {})];
   render(
     <>
-      <FilterTable defaultIssues={ISSUES} onDelete={onDelete} onRestore={onRestore} />
+      <IssueTable defaultIssues={ISSUES} onDelete={onDelete} onRestore={onRestore} />
       <Toaster />
     </>,
   );
@@ -59,7 +59,7 @@ test("a delete that can't be undone asks first, and one that fails comes back", 
   const user = userEvent.setup();
   let fail!: (why: Error) => void;
   const onDelete = vi.fn(() => new Promise<void>((_, no) => (fail = no)));
-  render(<FilterTable defaultIssues={ISSUES} onDelete={onDelete} />);
+  render(<IssueTable defaultIssues={ISSUES} onDelete={onDelete} />);
   await tick(user, "Issue 2");
   await user.click(screen.getByRole("button", { name: "Delete" }));
   expect(onDelete).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ test("a delete that can't be undone asks first, and one that fails comes back", 
 test("with only onChange an action hands over the whole list once", async () => {
   const user = userEvent.setup();
   const onChange = vi.fn();
-  render(<FilterTable defaultIssues={ISSUES} onChange={onChange} />);
+  render(<IssueTable defaultIssues={ISSUES} onChange={onChange} />);
   await tick(user, "Issue 1");
   await tick(user, "Issue 3");
   await user.click(screen.getByRole("button", { name: "Mark as done" }));
@@ -82,15 +82,15 @@ test("with only onChange an action hands over the whole list once", async () => 
 
 test("a ticked row that left the list is not counted", async () => {
   const user = userEvent.setup();
-  const { rerender } = render(<FilterTable issues={ISSUES} onUpdate={() => {}} />);
+  const { rerender } = render(<IssueTable issues={ISSUES} onUpdate={() => {}} />);
   await tick(user, "Issue 1");
   await tick(user, "Issue 2");
-  rerender(<FilterTable issues={ISSUES.slice(1)} onUpdate={() => {}} />);
+  rerender(<IssueTable issues={ISSUES.slice(1)} onUpdate={() => {}} />);
   expect(screen.getByRole("group", { name: "Selected issues" }).textContent).toMatch(/^1 selected(?!, )/);
 });
 
 test("a status or a date it does not know does not take the page down", () => {
-  render(<FilterTable defaultIssues={[{ ...ISSUES[0], status: "blocked" as never, updated: "" }]} />);
+  render(<IssueTable defaultIssues={[{ ...ISSUES[0], status: "blocked" as never, updated: "" }]} />);
   expect(screen.getByText("blocked")).toBeTruthy();
 });
 
@@ -99,7 +99,7 @@ test("rows that come back in another order are still themselves", async () => {
   const onUpdate = vi.fn(async () => {});
   render(
     <>
-      <FilterTable defaultIssues={ISSUES} onDelete={async () => {}} onRestore={async (gone) => [...gone].reverse()} onUpdate={onUpdate} />
+      <IssueTable defaultIssues={ISSUES} onDelete={async () => {}} onRestore={async (gone) => [...gone].reverse()} onUpdate={onUpdate} />
       <Toaster />
     </>,
   );

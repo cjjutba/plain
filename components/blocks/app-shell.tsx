@@ -297,7 +297,7 @@ function AppSidebar({
                 {group.items.map((item) => ({ ...item, count: counts[item.href] ?? item.count })).map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <RailTip label={item.title} collapsed={collapsed}>
-                      <SidebarMenuButton asChild active={active === item.href}>
+                      <SidebarMenuButton asChild isActive={active === item.href}>
                         <a
                           href={item.href}
                           onClick={(event) => followLink(event, item.href, onNavigate)}

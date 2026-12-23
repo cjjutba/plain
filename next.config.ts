@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/tokens", destination: "/docs/theming", permanent: true },
+      { source: "/blocks/filter-table", destination: "/blocks/issue-table", permanent: true },
       { source: "/docs/colour", destination: "/design-system/colour", permanent: true },
       { source: "/docs/typography", destination: "/design-system/typography", permanent: true },
       { source: "/docs/density-and-accents", destination: "/design-system/spacing", permanent: true },

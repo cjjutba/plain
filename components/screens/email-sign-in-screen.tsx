@@ -15,7 +15,7 @@ import { VerifyCode } from "@/components/blocks/verify-code"
 function EmailSignInScreen({
   appName,
   logo,
-  onEmail,
+  onSend,
   onProvider,
   providers,
   onVerify,
@@ -32,7 +32,7 @@ function EmailSignInScreen({
   /** Your mark, beside the name. */
   logo?: React.ReactNode
   /** Send the code, also when they ask for another. Return nothing when it worked, or the message to show. */
-  onEmail: (email: string) => Promise<Answer> | Answer
+  onSend: (email: string) => Promise<Answer> | Answer
   /** Leave out to hide the provider buttons. */
   onProvider?: (provider: Provider) => Promise<Answer> | Answer
   /** Which buttons, in order. */
@@ -79,7 +79,7 @@ function EmailSignInScreen({
             if (problemIn(message)) return message
             onDone?.()
           }}
-          onResend={() => onEmail(email)}
+          onResend={() => onSend(email)}
           onChangeEmail={() => setStep("email")}
         />
       ) : (
@@ -90,8 +90,8 @@ function EmailSignInScreen({
           providers={providers}
           signUpHref={signUpHref}
           onNavigate={onNavigate}
-          onEmail={async (value) => {
-            const message = await onEmail(value)
+          onSend={async (value) => {
+            const message = await onSend(value)
             if (problemIn(message)) return message
             setEmail(value)
             setStep("code")

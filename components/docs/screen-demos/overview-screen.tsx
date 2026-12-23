@@ -5,7 +5,6 @@ import { OverviewScreen } from "@/components/screens/overview-screen";
 import { ACTIVITY, DAYS, METRICS, NOTICES, SETUP, TASKS } from "../samples/home";
 import { SHELL } from "../samples/shell";
 import { later, search, useGo } from "./shared";
-import { store } from "./store";
 
 export default function OverviewDemo() {
   const go = useGo();
@@ -27,10 +26,6 @@ export default function OverviewDemo() {
       notifications={{
         items: NOTICES,
         onRead: () => {},
-        onOpenItem: (item) => {
-          const issue = store.issues.find((i) => i.title === item.what);
-          go(issue ? `/issues/${issue.id}` : "/inbox");
-        },
         onSettings: () => go("/settings"),
       }}
     />
