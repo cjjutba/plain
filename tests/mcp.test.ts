@@ -294,6 +294,7 @@ describe("components", () => {
     ["load more", "pagination", "component"],
     ["scheduling", "event-calendar", "block"],
     ["email input", "input", "component"],
+    ["sign up form with email input and password input", "sign-up", "block"],
     ["file picker", "file-upload", "component"],
     ["sign out", "app-shell", "block"],
     ["gear", "icon-settings", "icon"],

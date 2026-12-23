@@ -85,7 +85,8 @@ function Icon({
     if (play === "none" || !svg.current) return
     if (play === "mount") return start()
 
-    const control = svg.current.closest(TRIGGER)
+    /* An icon with a tabindex of its own is a control too. */
+    const control = svg.current.closest(TRIGGER) ?? (svg.current.hasAttribute("tabindex") ? svg.current : null)
     const trigger = control ?? svg.current
     const onFocus = () => trigger.matches(":focus-visible") && start()
     if (play === "click") {

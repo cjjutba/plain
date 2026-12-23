@@ -72,7 +72,15 @@ test("words of Persian and Hindi are not broken up, and a hidden joiner in Engli
   expect(document.querySelector("pre")!.textContent).toContain("U+200C");
 });
 
-test.each(["\u{16fe4}", "\u{1d159}", "\ue000", "\ufdd0"])("a command shows the code of a blank or unknown character (%j)", (odd) => {
+test.each(["\u{13441}", "\u{16fe4}", "\u{1d159}", "\ue000", "\ufdd0"])("a command shows the code of a blank or unknown character (%j)", (odd) => {
   render(<ApprovalCard title="Run this?" command={`rm ./a${odd}b`} />);
   expect(document.querySelector("pre")!.textContent).toBe(`rm ./aU+${odd.codePointAt(0)!.toString(16).toUpperCase()}b`);
+});
+
+test("a long command folded at an emoji does not look like it hides something", () => {
+  for (const at of [898, 899, 900]) {
+    const { unmount } = render(<ApprovalCard title="Run this?" command={`${"x".repeat(at)}😀${"y".repeat(3000)}`} />);
+    expect(document.querySelector("pre")!.textContent, String(at)).not.toContain("U+");
+    unmount();
+  }
 });

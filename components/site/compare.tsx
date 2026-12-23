@@ -15,7 +15,7 @@ import { Heading, Section } from "./frame";
  */
 function Generated() {
   return (
-    <div className="grid h-full place-items-center overflow-hidden rounded-[14px] bg-[#0b0618] p-6 sm:p-8">
+    <div className="grid h-full content-center place-items-center overflow-hidden rounded-[14px] bg-[#0b0618] p-6 sm:p-8">
       <div
         className="w-full max-w-[300px] rounded-3xl border border-white/15 bg-white/[0.06] p-6 text-center text-white backdrop-blur"
         style={{ boxShadow: "0 0 60px -10px rgb(168 85 247 / 0.55)" }}

@@ -220,3 +220,18 @@ test("a move above a card that was never made is saved without that card", async
   /* The board shows what was saved. */
   expect(open()).toEqual(["Second", "First"]);
 });
+
+test("moving a second card while the first is saved keeps both in their place", async () => {
+  const saves: (() => void)[] = [];
+  const issues = ["A", "B", "C", "D"].map((title) => ({ ...ISSUES[0], id: title, title }));
+  render(<BoardScreen defaultIssues={issues} onMove={() => new Promise<void>((yes) => saves.push(yes))} />);
+  const open = () => [...screen.getByRole("region", { name: "Open" }).querySelectorAll("[data-open]")].map((card) => card.textContent).join("");
+  fireEvent.keyDown(screen.getByRole("button", { name: "C" }), { key: "ArrowUp", altKey: true });
+  await act(async () => {});
+  fireEvent.keyDown(screen.getByRole("button", { name: "B" }), { key: "ArrowRight", altKey: true });
+  expect(open()).toBe("ACD");
+  for (const save of saves) {
+    await act(async () => save());
+    expect(open()).toBe("ACD");
+  }
+});

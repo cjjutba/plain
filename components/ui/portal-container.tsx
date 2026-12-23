@@ -114,7 +114,11 @@ function usePortalHost(
     onInteractOutside(event: OutsideEvent) {
       onInteractOutside?.(event)
       /* A modal one switches off the page under it, so a press beside it only closes it. */
-      left.current = !event.defaultPrevented && document.body.style.pointerEvents !== "none"
+      left.current = !event.defaultPrevented && !(event.target as Element).closest("[data-slot$=-overlay]") && document.body.style.pointerEvents !== "none"
+      /* The app can keep it open, to ask first. Then the press did not leave it. */
+      setTimeout(() => {
+        if (container?.dataset.state === "open") left.current = false
+      })
     },
     onCloseAutoFocus(event: Event) {
       onCloseAutoFocus?.(event)
@@ -184,13 +188,20 @@ function useScrollStop(ref: React.Ref<HTMLDivElement> | undefined) {
 
   React.useEffect(() => {
     const el = box.current!
-    const look = () => setStop(el.scrollHeight > el.clientHeight && !el.querySelector(FOCUSABLE))
-    look()
+    /* While it has the focus it stays a stop, or the focus would be lost. */
+    const look = () => setStop((was) => (was && el === document.activeElement) || (el.scrollHeight > el.clientHeight && !el.querySelector(FOCUSABLE)))
+    /* A frame later, so the focus of the opening goes to a control first, and a radio group has its Tab stop. */
+    const first = requestAnimationFrame(look)
     const size = new ResizeObserver(look)
     const content = new MutationObserver(look)
     size.observe(el)
-    content.observe(el, { childList: true, subtree: true, characterData: true })
+    content.observe(el, { childList: true, subtree: true, characterData: true, attributeFilter: ["tabindex", "disabled"] })
+    el.addEventListener("load", look, true)
+    el.addEventListener("blur", look)
     return () => {
+      cancelAnimationFrame(first)
+      el.removeEventListener("load", look, true)
+      el.removeEventListener("blur", look)
       size.disconnect()
       content.disconnect()
     }

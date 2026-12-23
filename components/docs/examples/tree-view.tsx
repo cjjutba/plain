@@ -6,15 +6,18 @@ import { BracesIcon } from "@/components/icons/braces"
 import { FileCodeIcon } from "@/components/icons/file-code"
 import { FileTextIcon } from "@/components/icons/file-text"
 import { FolderIcon } from "@/components/icons/folder"
+import { FolderOpenIcon } from "@/components/icons/folder-open"
 import { Button } from "@/components/ui/button"
 import { TreeView, type TreeNode } from "@/components/ui/tree-view"
 
 export function OpenFile() {
+  const [expanded, setExpanded] = useState(["src"])
+  const folder = (id: string) => (expanded.includes(id) ? <FolderOpenIcon /> : <FolderIcon />)
   const files: TreeNode[] = [
     {
       id: "src",
       label: "src",
-      icon: <FolderIcon />,
+      icon: folder("src"),
       children: [
         { id: "src/index.ts", label: "index.ts", icon: <FileCodeIcon /> },
         { id: "src/router.ts", label: "router.ts", icon: <FileCodeIcon /> },
@@ -23,7 +26,7 @@ export function OpenFile() {
     {
       id: "tests",
       label: "tests",
-      icon: <FolderIcon />,
+      icon: folder("tests"),
       children: [{ id: "tests/router.test.ts", label: "router.test.ts", icon: <FileCodeIcon /> }],
     },
     { id: "package.json", label: "package.json", icon: <BracesIcon /> },
@@ -36,6 +39,8 @@ export function OpenFile() {
       <TreeView
         aria-label="Project files"
         items={files}
+        expanded={expanded}
+        onExpandedChange={setExpanded}
         selected={open}
         onSelectedChange={setOpen}
         className="w-52 shrink-0 rounded-xl border border-line bg-surface p-1.5 shadow-card"

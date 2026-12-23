@@ -132,3 +132,17 @@ test("the columns sit right under the title of the page", () => {
   render(<Board columns={COLUMNS} />);
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Now", "Next", "Later"]);
 });
+
+test("a move above a card that has left the column since is saved above the next one", async () => {
+  const saves: (() => void)[] = [];
+  const onMove = vi.fn<(id: string, column: string, before: string | null) => Promise<void>>(() => new Promise<void>((yes) => saves.push(yes)));
+  const cards = ["One", "Two", "Three"].map((title) => ({ id: title, column: "a", title }));
+  render(<Board columns={COLUMNS} defaultCards={cards} onMove={onMove} />);
+  press("Three", "ArrowUp");
+  press("Three", "ArrowUp");
+  press("One", "ArrowRight");
+  for (let n = 0; n < 3; n++) await act(async () => saves.forEach((save) => save()));
+  expect(column("Now").getAllByRole("button", { name: /^(Two|Three)$/ }).map((card) => card.textContent)).toEqual(["Three", "Two"]);
+  const last = onMove.mock.calls.filter(([id]) => id === "Three").at(-1);
+  expect(last).toEqual(["Three", "a", "Two"]);
+});

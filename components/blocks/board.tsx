@@ -64,6 +64,12 @@ function under(cards: BoardCard[], id: string) {
   return list[list.findIndex((c) => c.id === id) + 1]?.id ?? null
 }
 
+/** The card to save a move above. The one it was put above can be gone by then, or in another column, and then it is the next one down. */
+function cardBelow(cards: BoardCard[], id: string, column: string, before: string | null) {
+  if (before === null || cards.some((c) => c.id === before && c.column === column)) return before
+  return cards.some((c) => c.id === id && c.column === column) ? under(cards, id) : null
+}
+
 type Drag = { card: BoardCard; column: string; before: string | null; width: number; height: number; left: number; top: number }
 
 /*
@@ -136,11 +142,7 @@ function Board({
       apply: (list, now) => moveCard(list, now(from.id), column, before && now(before)),
       save:
         onMove &&
-        ((now) => {
-          /* The card below can be gone by the time this one is sent. */
-          const below = before && now(before)
-          return onMove(now(from.id), column, current().some((c) => c.id === below) ? below : null)
-        }),
+        ((now) => onMove(now(from.id), column, cardBelow(current(), now(from.id), column, before && now(before)))),
     })
     /* A newer move of the same card says where it is now. */
     if (failed && !failed.replaced) toast.error(`${card.title} was not moved`, { description: failed.error })
@@ -502,4 +504,4 @@ function useSlide(root: React.RefObject<HTMLElement | null>, order: string) {
   }, [root, order])
 }
 
-export { Board, moveCard, type BoardCard, type BoardColumn }
+export { Board, cardBelow, moveCard, type BoardCard, type BoardColumn }

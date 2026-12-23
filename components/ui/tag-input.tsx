@@ -66,9 +66,9 @@ function TagInput({
   /* As in a native field, a form reset puts back defaultValue, and leaves tags that you control alone. */
   React.useEffect(() => {
     const owner = input.current?.form
-    /* Asked for once every listener has run, because the app can call the reset off. */
+    /* Asked for after every listener, because the app can call the reset off. After a real click a microtask would run between two of them. */
     const reset = (event: Event) =>
-      queueMicrotask(() => {
+      setTimeout(() => {
         if (event.defaultPrevented) return
         setText("")
         if (value === undefined) set(first.current)

@@ -31,6 +31,7 @@ export function RequiredDate() {
             setError("")
           }}
           calendar={{ disabled: isPast }}
+          required
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "task-due-error" : undefined}
         />
