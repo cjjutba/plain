@@ -7,7 +7,7 @@ import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckCheckIcon } from "@/components/icons/check-check"
 import { InboxIcon } from "@/components/icons/inbox"
 import { MailIcon } from "@/components/icons/mail"
-import { attempt, followLink, initials, newId, type ActionError } from "@/lib/block-utils"
+import { addSent, attempt, followLink, initials, newId, type ActionError } from "@/lib/block-utils"
 import { patchItems, useSavedList, type Answer } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
@@ -45,15 +45,8 @@ const EMPTY: Record<View, [title: string, text: string]> = {
 }
 
 /** Adds a saved reply to an item, unless the list from your app has it already. */
-function addReply(id: string, reply: CommentEntry, after: number) {
-  return (items: InboxItem[]) =>
-    items.map((item) => {
-      if (item.id !== id) return item
-      const thread = item.thread ?? []
-      /* A new list may arrive before the save has answered, with an id of its own on the reply. */
-      const there = thread.some((entry, n) => entry.id === reply.id || (n >= after && entry.who === reply.who && entry.text === reply.text))
-      return there ? item : { ...item, thread: [...thread, reply] }
-    })
+function addReply(id: string, reply: CommentEntry, before: CommentEntry[] = []) {
+  return (items: InboxItem[]) => items.map((item) => (item.id === id ? { ...item, thread: addSent(item.thread ?? [], reply, before) } : item))
 }
 
 /*
@@ -147,7 +140,7 @@ function InboxScreen({
     /* The box keeps the text and shows the message. */
     if (!done.ok) return { error: done.message }
     const entry = { id: newId("reply"), who: me, text, time: "Just now", ...(done.value ?? {}) }
-    await change({ ids: [item.id], apply: addReply(item.id, entry, item.thread?.length ?? 0) })
+    await change({ ids: [item.id], apply: addReply(item.id, entry, item.thread) })
   }
 
   function archive(item: InboxItem) {

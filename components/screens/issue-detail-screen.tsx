@@ -9,7 +9,7 @@ import { PencilIcon } from "@/components/icons/pencil"
 import { PlusIcon } from "@/components/icons/plus"
 import { TrashIcon } from "@/components/icons/trash"
 import { useFollowed } from "@/lib/block-hooks"
-import { addOnce, attempt, followLink, newId } from "@/lib/block-utils"
+import { addOnce, addSent, attempt, followLink, newId } from "@/lib/block-utils"
 import { addItem, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
@@ -102,7 +102,9 @@ function IssueDetailScreen({
   const [deleting, setDeleting] = React.useState(false)
   const edit = React.useRef<HTMLButtonElement>(null)
 
-  const log = (entry: Partial<CommentEntry>) => setHistory((all) => addOnce(all, { id: newId(), who: me, time: "Just now", ...entry }))
+  const more = React.useRef<HTMLButtonElement>(null)
+
+  const mine = (entry: Partial<CommentEntry>) => ({ id: newId(), who: me, time: "Just now", ...entry })
 
   async function change(id: string, value: string) {
     const saved = await attempt(() => onField?.(id, value), "Try again.")
@@ -110,7 +112,8 @@ function IssueDetailScreen({
     setCurrent((now) => ({ ...now, fields: now.fields.map((f) => (f.id === id ? { ...f, value } : f)) }))
     const field = current.fields.find((f) => f.id === id)
     const label = field?.options?.find((o) => o.value === value)?.label ?? value
-    log({ did: `changed ${field?.label.toLowerCase()} to ${label}` })
+    const entry = mine({ did: `changed ${field?.label.toLowerCase()} to ${label}` })
+    setHistory((all) => addOnce(all, entry))
   }
 
   function closeForm() {
@@ -125,7 +128,8 @@ function IssueDetailScreen({
           <a
             href={listHref}
             onClick={(event) => followLink(event, listHref, onNavigate)}
-            className="rounded-sm font-medium text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink focus-ring"
+            /* The mark sits inside, because the title of the page is cut off at its edges. */
+            className="rounded-sm px-1 font-medium text-ink-2 transition-colors duration-(--motion-fast) hover:text-ink focus-ring-inset"
           >
             Issues
           </a>
@@ -140,7 +144,7 @@ function IssueDetailScreen({
       actions={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="More actions">
+            <Button ref={more} variant="ghost" size="icon" aria-label="More actions">
               <MoreIcon />
             </Button>
           </DropdownMenuTrigger>
@@ -215,7 +219,8 @@ function IssueDetailScreen({
                 (async (text) => {
                   const sent = await attempt<SentComment>(() => onComment(text), "It was not sent. Your text is still here, so try again.")
                   if (!sent.ok) return { error: sent.message }
-                  log({ text, ...(sent.value ?? {}) })
+                  const entry = mine({ text, ...(sent.value ?? {}) })
+                  setHistory((all) => addSent(all, entry, history))
                 })
               }
             />
@@ -223,7 +228,7 @@ function IssueDetailScreen({
         </div>
       </div>
 
-      {onDelete && <DeleteDialog id={current.id} open={deleting} onOpenChange={setDeleting} onDelete={onDelete} />}
+      {onDelete && <DeleteDialog id={current.id} open={deleting} onOpenChange={setDeleting} onDelete={onDelete} from={more} />}
     </AppShell>
   )
 }
@@ -381,11 +386,14 @@ function DeleteDialog({
   open,
   onOpenChange,
   onDelete,
+  from,
 }: {
   id: string
   open: boolean
   onOpenChange: (open: boolean) => void
   onDelete: () => Answer
+  /** The button of the menu that opened it. The menu item is gone when it closes. */
+  from: React.RefObject<HTMLButtonElement | null>
 }) {
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
@@ -401,7 +409,12 @@ function DeleteDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          from.current?.focus()
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>Delete {id}?</AlertDialogTitle>
           <AlertDialogDescription>Its tasks and comments go with it, for everyone. You can&apos;t undo this.</AlertDialogDescription>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { attempt, initials, newId, type ActionError } from "@/lib/block-utils"
+import { addSent, attempt, initials, newId, type ActionError } from "@/lib/block-utils"
 import { useFollowed } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -59,7 +59,7 @@ function Comments({
 }) {
   const [text, setText] = React.useState("")
   const [pending, setPending] = React.useState(false)
-  const [own, setOwn] = useFollowed(defaultItems, pending)
+  const [own, setOwn] = useFollowed(defaultItems)
   const [error, setError] = React.useState("")
   const id = React.useId()
 
@@ -77,7 +77,8 @@ function Comments({
     setError("")
     const result = await attempt<SentComment>(() => onSend?.(sent), "It was not sent. Your text is still here, so try again.")
     if (result.ok) {
-      setOwn((all) => [...all, { id: newId(), who: me, text: sent, time: "Just now", ...(result.value ?? {}) }])
+      const entry = { id: newId(), who: me, text: sent, time: "Just now", ...(result.value ?? {}) }
+      setOwn((all) => addSent(all, entry, own))
       setText("")
     } else setError(result.message)
     setPending(false)

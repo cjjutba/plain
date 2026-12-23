@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
@@ -109,5 +110,25 @@ test("Escape drops a dragged card where it was", async () => {
   await waitFor(() => expect(document.querySelector("[data-dragging]")).toBeTruthy());
   fireEvent.keyDown(window, { key: "Escape" });
   expect(document.querySelector("[data-dragging]")).toBeNull();
+  /* The button comes up, and the click that follows goes nowhere. */
+  fireEvent.pointerUp(window, { pointerId: 1 });
+  await new Promise((done) => setTimeout(done, 1));
   expect(onMove).not.toHaveBeenCalled();
+});
+
+test("with cards and onChange, a new card shows once it is saved", async () => {
+  const user = userEvent.setup();
+  function App() {
+    const [cards, setCards] = useState(CARDS);
+    return <Board columns={COLUMNS} cards={cards} onChange={setCards} onMove={async () => {}} onAdd={async (column, title) => ({ id: "srv", column, title })} />;
+  }
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: "Add to Now" }));
+  await user.keyboard("Fresh{Enter}");
+  expect(await column("Now").findByRole("button", { name: "Fresh" })).toBeTruthy();
+});
+
+test("the columns sit right under the title of the page", () => {
+  render(<Board columns={COLUMNS} />);
+  expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Now", "Next", "Later"]);
 });

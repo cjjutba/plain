@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { useFollowed } from "@/lib/block-hooks"
-import { addOnce, attempt, localDay, newId } from "@/lib/block-utils"
+import { addSent, attempt, localDay, newId } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 
 type Comment = CommentEntry & {
@@ -126,7 +126,8 @@ function IssuesScreen({
   async function comment(issue: string, text: string) {
     const sent = await attempt<SentComment>(() => onComment?.(issue, text), "It was not sent. Your text is still here, so try again.")
     if (!sent.ok) return { error: sent.message }
-    setComments((all) => addOnce(all, { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }))
+    const entry: Comment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
+    setComments((all) => addSent(all, entry, comments))
   }
 
   const detail: Detail | null = open

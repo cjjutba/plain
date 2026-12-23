@@ -93,3 +93,26 @@ test("a status or a date it does not know does not take the page down", () => {
   render(<FilterTable defaultIssues={[{ ...ISSUES[0], status: "blocked" as never, updated: "" }]} />);
   expect(screen.getByText("blocked")).toBeTruthy();
 });
+
+test("rows that come back in another order are still themselves", async () => {
+  const user = userEvent.setup();
+  const onUpdate = vi.fn(async () => {});
+  render(
+    <>
+      <FilterTable defaultIssues={ISSUES} onDelete={async () => {}} onRestore={async (gone) => [...gone].reverse()} onUpdate={onUpdate} />
+      <Toaster />
+    </>,
+  );
+  await tick(user, "Issue 1");
+  await tick(user, "Issue 2");
+  await user.click(screen.getByRole("button", { name: "Delete" }));
+  const said = (await screen.findByText("2 issues deleted")).closest<HTMLElement>("[data-sonner-toast]")!;
+  await user.click(within(said).getByRole("button", { name: "Undo" }));
+  await screen.findByText("Issue 1");
+  await act(async () => {});
+  await tick(user, "Issue 1");
+  expect(row("Issue 1").getByRole("checkbox").getAttribute("aria-checked")).toBe("true");
+  expect(row("Issue 2").getByRole("checkbox").getAttribute("aria-checked")).toBe("false");
+  await user.click(screen.getByRole("button", { name: "Mark as done" }));
+  expect(onUpdate).toHaveBeenCalledWith("T-1", { status: "done" });
+});

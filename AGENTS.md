@@ -165,9 +165,10 @@ repo layout and commands.
   app can save it.
 - Every callback that saves something may be async and is awaited. It fails by
   throwing or by answering `{ error: "Say why" }`, which `attempt` in
-  `lib/block-utils.ts` reads. On failure the block puts back what it showed and
-  says so. A create may answer the saved item, so the server's id is used. A
-  control whose callback is missing is not drawn.
+  `lib/block-utils.ts` reads. Any other answer means it worked, so its type is
+  `SaveAnswer`. On failure the block puts back what it showed and says so. A
+  create may answer the saved item, so the server's id is used. A control whose
+  callback is missing is not drawn.
 - `lib/block-utils.ts` also has the shared link handler, initials, money, dates
   and ids. Use it instead of copying them.
 - A new screen is a file in `components/screens/`, an item in `registry.json`

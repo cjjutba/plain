@@ -32,6 +32,13 @@ export function followLink(event: LinkClick, href: string, onNavigate?: (href: s
 /** What a callback may answer when it could not do its job, as a Next server action does. */
 export type ActionError = { error: string }
 
+/**
+ * What a callback that only saves may answer. It failed when it throws, or
+ * answers `{ error: "Say why" }`. Any other answer means it worked, so
+ * `(id) => toast("Removed")` and `(id) => api.delete(id)` both fit.
+ */
+export type SaveAnswer = unknown
+
 export type Attempt<T> = { ok: true; value: T } | { ok: false; message: string }
 
 /**
@@ -91,4 +98,16 @@ export function formatDate(value: Date | string | number | null | undefined, for
 /** The list with the item at its end, unless fresh data from the server brought it first. */
 export function addOnce<T extends { id: string }>(list: T[], item: T) {
   return list.some((other) => other.id === item.id) ? list : [...list, item]
+}
+
+type Said = { id: string; who: string; text?: string; issue?: string }
+
+/**
+ * Adds a comment your server has saved, unless fresh data brought it while it
+ * was being sent. The answer may hold no id, and then it is one more of the
+ * same words by the same person than there were in `before`.
+ */
+export function addSent<T extends Said>(list: T[], sent: T, before: T[]) {
+  const same = (all: T[]) => all.filter((c) => c.who === sent.who && c.text === sent.text && (!sent.issue || c.issue === sent.issue)).length
+  return same(list) > same(before) ? list : addOnce(list, sent)
 }

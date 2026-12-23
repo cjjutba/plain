@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { ask } from "@/lib/block-hooks"
-import { attempt, initials, type ActionError } from "@/lib/block-utils"
+import { attempt, initials, type SaveAnswer } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { MailIcon } from "@/components/icons/mail"
@@ -66,9 +66,6 @@ const called = (member: Member) => member.name ?? member.email
 /* A role that is not in the list shows in the words your server sent. */
 const roleName = (role: string) => ROLES.find((r) => r.value === role)?.label ?? role
 
-/** What a callback that saves may answer: nothing when it worked, or `{ error }`. */
-type Saved = Promise<ActionError | void> | ActionError | void
-
 /*
  * Who is in a workspace: search, change a role, invite and remove. A change
  * shows right away, and one that is not saved goes back with a line that says
@@ -94,13 +91,13 @@ function TeamMembers({
   onChange?: (members: Member[]) => void
   /** Send the invite. Answer the saved member and their id is used from then on. Until then the id is the email. */
   onInvite?: (member: Member) => Created<Member>
-  onRoleChange?: (id: string, role: Role) => Saved
+  onRoleChange?: (id: string, role: Role) => SaveAnswer
   /** Remove a member or cancel an invite. The dialog waits for it. */
-  onRemove?: (id: string) => Saved
-  onResend?: (id: string) => Saved
+  onRemove?: (id: string) => SaveAnswer
+  onResend?: (id: string) => SaveAnswer
   className?: string
 }) {
-  const { items: members, change } = useSavedList({ items: controlled, defaultItems: defaultMembers, onChange })
+  const { items: members, change, current } = useSavedList({ items: controlled, defaultItems: defaultMembers, onChange })
   const [query, setQuery] = React.useState("")
   const [leaving, setLeaving] = React.useState<Member | null>(null)
   const [confirming, setConfirming] = React.useState(false)
@@ -129,7 +126,8 @@ function TeamMembers({
       save: () => onRoleChange?.(member.id, role),
       fallback: "The role was not changed. Try again.",
     })
-    if (problem) note(member, problem.error)
+    /* A newer pick of the same person says what became of it. */
+    if (problem && !problem.replaced) note(member, problem.error)
   }
 
   async function invite(member: Member) {
@@ -140,7 +138,9 @@ function TeamMembers({
       return answer
     }, "The invite was not sent. Try again.")
     if (problem) return problem
-    await change({ ids: [made.id], apply: addItem(made, true) })
+    /* You may have added them in the callback, or new data brought them, under an id the answer did not say. */
+    const there = made.id === member.id && current().some((m) => m.email.toLowerCase() === member.email.toLowerCase())
+    if (!there) await change({ ids: [made.id], apply: addItem(made, true) })
     setQuery("")
     return ""
   }
