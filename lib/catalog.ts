@@ -1876,7 +1876,7 @@ export function Install() {
       ["name", "string", "", "File name or label in the header."],
       ["html", "string", "", "Highlighted markup for the same code."],
       ["head", "ReactNode", "", "Extra controls in the header."],
-      ["copyLabel, copiedLabel", "string", '"Copy" and the name, "Copied"', "What a screen reader hears on the copy button, before and after."],
+      ["copyLabel, copiedLabel, failedLabel", "string", '"Copy" and the name, "Copied", "Not copied"', "What a screen reader hears on the copy button: before, after, and when the browser refuses."],
     ],
   },
   {

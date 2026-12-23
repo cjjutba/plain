@@ -142,7 +142,7 @@ export const DETAILS: Record<string, Details> = {
     examples: [
       { id: "MoveToProject", title: "Controlled value", text: "Keep the pick in state, and turn on a button once something is chosen." },
       { id: "SearchByEmail", title: "Custom filter", text: "A filter function matches the name or the email, and each row shows both." },
-      { id: "InADialog", title: "In a dialog", text: "The list opens over the dialog. Escape closes the list first, and the dialog on the next press. Put it straight in the dialog: inside a popover that is itself in a dialog, the list can open behind the popover." },
+      { id: "InADialog", title: "In a dialog", text: "The list opens over the dialog. Escape closes the list first, and the dialog on the next press. A Popover works the same way, in a dialog too." },
       { id: "RequiredReviewer", title: "Required with an error", text: "Submitting with nothing picked shows a message, and aria-invalid turns the field red." },
     ],
     keyboard: [
@@ -367,7 +367,7 @@ export const DETAILS: Record<string, Details> = {
       "Pair it with a Label. Pass htmlFor to the Label and the same id to DatePicker.",
       "Keep the value as a Date or undefined, with value and onValueChange. Once you pass value, the field shows only what you pass, so setting undefined clears it. To let it keep its own date, leave value out and use defaultValue.",
       "Disable days with calendar={{ disabled: ... }}. The calendar renders only while open, so new Date() is safe there.",
-      "In a plain form, pass name. It sends yyyy-mm-dd in the reader's own calendar.",
+      "In a plain form, pass name. It sends yyyy-mm-dd in the reader's own calendar, or in the zone you pass as calendar={{ timeZone }}. A form reset goes back to defaultValue.",
       "To send the day yourself, use local parts: getFullYear, getMonth and getDate. toISOString converts to UTC and can give the day before in time zones ahead of UTC.",
       "Pass required when a date must stay. Without it there is a Clear button, and onValueChange can give undefined.",
       "Set className=\"w-full\" in forms. The default width is 220px.",

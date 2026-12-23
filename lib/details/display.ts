@@ -70,7 +70,7 @@ export const DETAILS: Record<string, Details> = {
       "Colour AvatarBadge with bg-ok, bg-warn, bg-danger or bg-ink-3, and write the status in text next to it.",
       "AvatarGroupCount is 32px by default. When the group uses a smaller size, resize the count with className.",
       "Put the avatars in an AvatarGroup in the order they should stack. Each one overlaps the one before it by 4px, or 2px for the two small sizes, so two initials stay readable.",
-      "The ring takes --avatar-ring, or the page colour. Card, Dialog, Sheet and Drawer set it. On any other surface set it on the group, such as className=\"[--avatar-ring:var(--fill)]\".",
+      "The ring takes --avatar-ring, or the page colour. Card, Dialog, Sheet, Drawer, Popover and HoverCard set it. On any other surface set it on the group, such as className=\"[--avatar-ring:var(--fill)]\".",
     ],
     related: ["badge", "card", "dropdown-menu", "hover-card", "tooltip", "table"],
   },
@@ -217,7 +217,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     responsive: [
       "It has no breakpoints. The trigger and the content take the width of the Collapsible, and text wraps.",
-      "The content is overflow-hidden, so a focus ring on a field that touches its edge gets clipped. Give the content some padding inside.",
+      "The content is cut off 4px outside its edge, so the focus outline of a field that touches the edge shows. A browser without overflow-clip-margin cuts at the edge itself. Give the content some padding inside to be sure.",
     ],
     ai: [
       "Use asChild on CollapsibleTrigger with a Button. Never put a Button inside a trigger that is already a button.",
