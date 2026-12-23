@@ -109,7 +109,7 @@
    the import. The doubled selector lets this one win. To change it, write
    :root:root { --radius: 6px } in your own CSS, below the import. */
 :root:root {
-  --radius: 10px; /* inputs, menus, nav items (rounded-lg) */
+  --radius: 10px; /* inputs, menu items, nav items (rounded-lg) */
 }
 
 /* size, same in both modes */

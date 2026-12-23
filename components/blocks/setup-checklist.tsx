@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { problemIn, useBusy, useFollowed } from "@/lib/block-hooks"
-import { attempt, type ActionError } from "@/lib/block-utils"
+import { attempt, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { CheckIcon } from "@/components/icons/check"
 import { XIcon } from "@/components/icons/x"
 import { cn } from "@/lib/utils"
@@ -44,9 +44,9 @@ function SetupChecklist({
   /** Do the step, or open the page for it. Answer true when it is done here and now. Anything else leaves it open, and `{ error }` says why. */
   onAction?: (id: string) => Promise<boolean | ActionError | void> | boolean | ActionError | void
   /** Save that someone marked a step as done. Leave out to hide the button. */
-  onSkip?: (id: string) => Promise<ActionError | void> | ActionError | void
+  onSkip?: (id: string) => SaveAnswer
   /** Save that the card was closed, so it stays away. Leave out to hide the button. */
-  onDismiss?: () => Promise<ActionError | void> | ActionError | void
+  onDismiss?: () => SaveAnswer
   className?: string
 }) {
   /* What runs: "do" or "skip", and the id of the step. */

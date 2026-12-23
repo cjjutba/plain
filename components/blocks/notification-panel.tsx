@@ -5,7 +5,7 @@ import * as React from "react"
 import { BellIcon } from "@/components/icons/bell"
 import { CheckCheckIcon } from "@/components/icons/check-check"
 import { SettingsIcon } from "@/components/icons/settings"
-import { attempt, followLink, initials, type ActionError } from "@/lib/block-utils"
+import { attempt, followLink, initials, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -43,7 +43,7 @@ function NotificationPanel({
   /** Newest first. */
   items?: Notice[]
   /** Save the ids that are now read. If it throws or answers `{ error }`, they turn unread again. Without it there is no Mark all read. */
-  onRead?: (ids: string[]) => Promise<void | ActionError> | void | ActionError
+  onRead?: (ids: string[]) => SaveAnswer
   /** Go to the item with your router, in place of a full page load. */
   onOpenItem?: (item: Notice) => void
   /** Leave out to hide the button. */

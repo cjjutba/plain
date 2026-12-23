@@ -6,7 +6,7 @@ import { CircleCheckIcon } from "@/components/icons/circle-check"
 import { FileUpIcon } from "@/components/icons/file-up"
 import { MessageIcon } from "@/components/icons/message"
 import { UserPlusIcon } from "@/components/icons/user-plus"
-import { attempt, followLink, formatDate, type ActionError } from "@/lib/block-utils"
+import { attempt, followLink, formatDate, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
@@ -65,7 +65,7 @@ function ActivityFeed({
   /** Newest first. */
   items?: Activity[]
   /** Fetch the next page and add it to `items`. Leave out when there is no more. If it throws or answers `{ error }`, the feed says so. */
-  onLoadMore?: () => Promise<void | ActionError>
+  onLoadMore?: () => SaveAnswer
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   /** The reader's time zone. It decides which day an event falls on. */

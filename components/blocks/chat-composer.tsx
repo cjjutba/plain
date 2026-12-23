@@ -7,7 +7,7 @@ import { ChevronDownIcon } from "@/components/icons/chevron-down"
 import { FileIcon } from "@/components/icons/file"
 import { PaperclipIcon } from "@/components/icons/paperclip"
 import { XIcon } from "@/components/icons/x"
-import { attempt, type ActionError } from "@/lib/block-utils"
+import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Composer, ComposerBar, ComposerInput, ComposerSend } from "@/components/ui/composer"
@@ -41,7 +41,7 @@ function ChatComposer({
   className,
 }: {
   /** Send it. If it throws or answers `{ error }`, the text and the files go back in the box. */
-  onSend: (message: Message) => Promise<void | ActionError> | void | ActionError
+  onSend: (message: Message) => SaveAnswer
   onStop?: () => void
   /** A reply is on its way. */
   busy?: boolean

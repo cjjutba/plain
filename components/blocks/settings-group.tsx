@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useFollowed } from "@/lib/block-hooks"
-import { attempt, type ActionError } from "@/lib/block-utils"
+import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { Card, CardDescription, CardHeader } from "@/components/ui/card"
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -16,7 +16,7 @@ type Setting = { id: string; label: string; hint?: string } & (
   | { type: "select"; value: string; options: { value: string; label: string }[] }
   | { type: "text"; value: string; placeholder?: string; required?: boolean }
 )
-type Save = (id: string, value: string | boolean) => Promise<ActionError | void> | ActionError | void
+type Save = (id: string, value: string | boolean) => SaveAnswer
 
 /*
  * One card of settings. Each row saves on its own, so there is no save

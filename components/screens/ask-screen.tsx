@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { ChatComposer, type Message, type Model } from "@/components/blocks/chat-composer"
-import { followLink, type ActionError } from "@/lib/block-utils"
+import { followLink, type SaveAnswer } from "@/lib/block-utils"
 
 type RecentChat = {
   id: string
@@ -43,7 +43,7 @@ function AskScreen({
   /** The chat is being made. */
   busy?: boolean
   /** Make the chat and go to its page. If it throws or answers `{ error }`, the message goes back in the box. */
-  onSend: (message: Message) => Promise<void | ActionError> | void | ActionError
+  onSend: (message: Message) => SaveAnswer
   /** Go to a page with your router, in place of a full page load. */
   onNavigate?: (href: string) => void
   onSearch?: () => void

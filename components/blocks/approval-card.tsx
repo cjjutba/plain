@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { CheckIcon } from "@/components/icons/check"
 import { XIcon } from "@/components/icons/x"
-import { attempt, type ActionError } from "@/lib/block-utils"
+import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -54,7 +54,7 @@ function ApprovalCard({
   /** An answer saved earlier. */
   decision?: Decision
   /** Save the answer. If it throws or answers `{ error }`, the card stays open and says so. Without it there are no buttons. */
-  onDecide?: (decision: Decision, always: boolean) => Promise<void | ActionError> | void | ActionError
+  onDecide?: (decision: Decision, always: boolean) => SaveAnswer
   className?: string
 }) {
   const [own, setOwn] = React.useState<Decision | null>(null)

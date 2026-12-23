@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useBusy } from "@/lib/block-hooks"
-import { attempt, followLink, type ActionError } from "@/lib/block-utils"
+import { attempt, followLink, type SaveAnswer } from "@/lib/block-utils"
 import { CircleCheckIcon } from "@/components/icons/circle-check"
 import { CloudAlertIcon } from "@/components/icons/cloud-alert"
 import { FileQuestionIcon } from "@/components/icons/file-question"
@@ -14,7 +14,7 @@ import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 
 /** What an action may answer: nothing when it worked, or `{ error }`. */
-type Run = Promise<ActionError | void> | ActionError | void
+type Run = SaveAnswer
 type StatusKind = "not-found" | "error" | "no-access"
 
 const STATUS = {

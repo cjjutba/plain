@@ -7,7 +7,7 @@ import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { ApprovalCard, type Decision } from "@/components/blocks/approval-card"
 import { ChatComposer, type Message, type Model } from "@/components/blocks/chat-composer"
 import { ChatThread, type ChatMessage } from "@/components/blocks/chat-thread"
-import { followLink, type ActionError } from "@/lib/block-utils"
+import { followLink, type SaveAnswer } from "@/lib/block-utils"
 import { SquarePenIcon } from "@/components/icons/square-pen"
 import { Button } from "@/components/ui/button"
 
@@ -56,12 +56,12 @@ function ChatScreen({
   /** The models to pick from. Without any there is no menu. */
   models?: Model[]
   /** Send it. If it throws or answers `{ error }`, the message goes back in the box. For a reply that failed later, set `error`. */
-  onSend: (message: Message) => Promise<void | ActionError> | void | ActionError
+  onSend: (message: Message) => SaveAnswer
   onStop?: () => void
   /** Ask for the last reply again. Leave out to hide the button. */
   onRetry?: () => void
   /** Save the answer to a card, by the id of its turn. If it throws or answers `{ error }`, the card stays open and says so. Without it the cards have no buttons. */
-  onDecide?: (turn: string, decision: Decision, always: boolean) => Promise<void | ActionError> | void | ActionError
+  onDecide?: (turn: string, decision: Decision, always: boolean) => SaveAnswer
   /** Turn a reply into markup, for example with your markdown renderer. */
   renderText?: (text: string) => React.ReactNode
   /** Go to a page with your router, in place of a full page load. */

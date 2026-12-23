@@ -445,6 +445,10 @@
         {
           "path": "components/ui/popover.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },

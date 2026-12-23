@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { attempt, type ActionError } from "@/lib/block-utils"
+import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -43,7 +43,7 @@ function DangerZone({
 }: {
   actions?: DangerAction[]
   /** Do it. The dialog waits. If it throws or answers `{ error }`, the dialog stays and says so. */
-  onConfirm: (id: string) => Promise<ActionError | void> | ActionError | void
+  onConfirm: (id: string) => SaveAnswer
   className?: string
 }) {
   const [open, setOpen] = React.useState(false)
