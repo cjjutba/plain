@@ -22,7 +22,7 @@ type AgentStep = {
 const STATE = { waiting: "Waiting", running: "Running", done: "Done", failed: "Failed" }
 
 const rowClasses =
-  "flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left focus-ring"
+  "flex w-full min-w-0 items-center gap-2.5 rounded-lg text-start focus-ring"
 const chevronClasses =
   "size-3.5 shrink-0 text-ink-3 transition-transform duration-(--motion-base) ease-plain group-data-[state=open]/steps:rotate-90 motion-reduce:transition-none"
 
@@ -70,7 +70,7 @@ function AgentSteps({
             <li
               key={step.id}
               /* The line runs from this mark to the next one. */
-              className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 pb-3 before:absolute before:top-6 before:bottom-0.5 before:left-[9.5px] before:w-px before:bg-line last:pb-1 last:before:hidden"
+              className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 pb-3 before:absolute before:top-6 before:bottom-0.5 before:start-[9.5px] before:w-px before:bg-line last:pb-1 last:before:hidden"
             >
               <span
                 className={cn(

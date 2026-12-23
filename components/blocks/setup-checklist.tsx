@@ -145,7 +145,7 @@ function SetupChecklist({
                 {step.done && <span className="sr-only">Done</span>}
               </span>
             </AccordionTrigger>
-            <AccordionContent className="pb-4 pl-8">
+            <AccordionContent className="pb-4 ps-8">
               <p>{step.text}</p>
               {!step.done && (onAction || onSkip) && (
                 <div className="mt-3.5 flex flex-wrap gap-2">

@@ -171,7 +171,7 @@ function ApprovalCard({
             </label>
           ) : null}
           {folded && <p className="text-[13px] text-ink-2">Open the whole command before you allow it.</p>}
-          <div className="ml-auto flex flex-wrap justify-end gap-2">
+          <div className="ms-auto flex flex-wrap justify-end gap-2">
             {/* Not disabled while an answer is saved, or the keyboard would lose its place. */}
             <Button variant="outline" aria-disabled={pending !== null} onClick={() => decide("denied")} className="aria-disabled:opacity-45">
               {pending === "denied" && <Spinner />}

@@ -96,7 +96,7 @@ function OnboardingScreen({
             {appName}
           </span>
         )}
-        <span className="ml-auto flex min-w-0 items-center gap-1 text-ink-2">
+        <span className="ms-auto flex min-w-0 items-center gap-1 text-ink-2">
           <span className="truncate max-sm:hidden">{email}</span>
           {onSignOut && (
             <Button variant="ghost" onClick={onSignOut}>
@@ -254,11 +254,11 @@ function StepCard({
         <FieldError>{error}</FieldError>
         <div className="flex items-center gap-2">
           {onBack && (
-            <Button type="button" variant="ghost" size="lg" disabled={busy !== null} onClick={onBack} className="mr-auto -ml-2">
+            <Button type="button" variant="ghost" size="lg" disabled={busy !== null} onClick={onBack} className="me-auto -ms-2">
               Back
             </Button>
           )}
-          <Button type="button" variant="ghost" size="lg" disabled={busy !== null} onClick={onSkip} className="ml-auto">
+          <Button type="button" variant="ghost" size="lg" disabled={busy !== null} onClick={onSkip} className="ms-auto">
             {skip}
           </Button>
           <Button type="submit" size="lg" disabled={!ready || busy !== null}>
