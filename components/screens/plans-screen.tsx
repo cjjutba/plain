@@ -74,7 +74,7 @@ function PlansScreen({
             <Table className="table-fixed">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[31%] pl-0">
+                  <TableHead className="w-[31%] ps-0">
                     <span className="sr-only">What</span>
                   </TableHead>
                   {plans.map((plan) => (
@@ -85,7 +85,7 @@ function PlansScreen({
               <TableBody>
                 {compare.map((row) => (
                   <TableRow key={row.label}>
-                    <th scope="row" className="py-3 pr-2 text-left font-normal text-ink-2">
+                    <th scope="row" className="py-3 pe-2 text-start font-normal text-ink-2">
                       {row.label}
                     </th>
                     {plans.map((plan) => (

@@ -320,7 +320,7 @@ function ProjectsScreen({
                             {project.name}
                           </a>
                         </h2>
-                        <div className="relative z-10 -mr-1.5 flex shrink-0 items-center gap-1">
+                        <div className="relative z-10 -me-1.5 flex shrink-0 items-center gap-1">
                           <Badge variant={STATUS[project.status].badge}>{STATUS[project.status].label}</Badge>
                           {menu(project)}
                         </div>

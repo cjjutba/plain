@@ -83,8 +83,8 @@ function DetailPanel({
   }, [beside])
 
   const bar = (
-    <div className="flex h-13 shrink-0 items-center gap-0.5 border-b border-line pr-3 pl-5">
-      <span className={cn("mr-auto truncate text-ink-2", shown?.label ? "text-[13px]" : "font-mono text-[12px]")}>{shown?.label ?? shown?.id}</span>
+    <div className="flex h-13 shrink-0 items-center gap-0.5 border-b border-line pe-3 ps-5">
+      <span className={cn("me-auto truncate text-ink-2", shown?.label ? "text-[13px]" : "font-mono text-[12px]")}>{shown?.label ?? shown?.id}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Previous" disabled={!onPrevious} onClick={onPrevious}>
         <ChevronUpIcon />
       </Button>
@@ -127,7 +127,7 @@ function DetailPanel({
           if (event.key === "Escape" && !event.defaultPrevented && !holdsText(event.target)) onClose()
         }}
         className={cn(
-          "flex w-[360px] shrink-0 flex-col border-l border-line bg-surface text-[length:var(--fs-ui)] text-ink max-lg:hidden",
+          "flex w-[360px] shrink-0 flex-col border-s border-line bg-surface text-[length:var(--fs-ui)] text-ink max-lg:hidden",
           className
         )}
       >
@@ -204,7 +204,7 @@ function FieldRow({ field, onChange }: { field: DetailField; onChange?: (value: 
       <dd aria-busy={picked !== null || undefined} className="min-w-0">
         {field.options && onChange ? (
           <Select value={picked ?? field.value} onValueChange={change}>
-            <SelectTrigger aria-labelledby={id} className="-ml-3 max-w-full border-transparent bg-transparent hover:bg-hover">
+            <SelectTrigger aria-labelledby={id} className="-ms-3 max-w-full border-transparent bg-transparent hover:bg-hover">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

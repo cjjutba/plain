@@ -208,7 +208,7 @@ function ApiKeys({
                 <DialogTitle>Copy your key now</DialogTitle>
                 <DialogDescription>You won&apos;t see it again. If you lose it, revoke it and make another.</DialogDescription>
               </DialogHeader>
-              <div className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-field p-1.5 pl-3">
+              <div className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-field p-1.5 ps-3">
                 <code className="min-w-0 flex-1 font-mono text-[12.5px] leading-relaxed break-all">{secret}</code>
                 <CopyButton value={secret} label="Copy the key" />
               </div>

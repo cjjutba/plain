@@ -173,7 +173,7 @@ function InboxScreen({
           tabIndex={-1}
           role="region"
           aria-label="Inbox"
-          className={cn("flex w-full shrink-0 flex-col border-line outline-none lg:w-[340px] lg:border-r", open && "max-lg:hidden")}
+          className={cn("flex w-full shrink-0 flex-col border-line outline-none lg:w-[340px] lg:border-e", open && "max-lg:hidden")}
         >
           <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
             <ToggleGroup
@@ -221,7 +221,7 @@ function InboxScreen({
                     data-item={item.id}
                     aria-current={item.id === openId || undefined}
                     onClick={() => show(item.id)}
-                    className="flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset aria-[current=true]:bg-fill"
+                    className="flex w-full gap-3 rounded-xl p-2.5 text-start transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset aria-[current=true]:bg-fill"
                   >
                     <Avatar>
                       <AvatarFallback>{initials(item.who)}</AvatarFallback>
@@ -253,7 +253,7 @@ function InboxScreen({
           {open ? (
             <article aria-label={open.what} className="flex min-h-0 flex-1 flex-col">
               <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-3 lg:justify-end">
-                <Button variant="ghost" onClick={() => show(null)} className="mr-auto lg:hidden">
+                <Button variant="ghost" onClick={() => show(null)} className="me-auto lg:hidden">
                   <ArrowLeftIcon />
                   Inbox
                 </Button>

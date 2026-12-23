@@ -334,7 +334,7 @@ function Tasks({
       <h3 id={id} className="font-medium">
         Tasks
         {tasks.length > 0 && (
-          <span className="ml-1.5 font-mono text-[11.5px] font-normal text-ink-2">
+          <span className="ms-1.5 font-mono text-[11.5px] font-normal text-ink-2">
             {done} of {tasks.length}
           </span>
         )}
