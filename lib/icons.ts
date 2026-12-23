@@ -157,7 +157,7 @@ export const iconExport = (name: string) => `${name.replace(/(^|-)([a-z])/g, (_,
 export const findIcon = (name: string) => ICONS.find((i) => i.name === name);
 
 /** Best matches first: the name, then the title, then the words. */
-export function searchIcons(query: string, limit = ICONS.length): IconItem[] {
+export function searchIcons(query: string, limit: number = ICONS.length): IconItem[] {
   const terms = query.toLowerCase().trim().split(/[\s-]+/).filter(Boolean);
   if (!terms.length) return ICONS.slice(0, limit);
   const score = (i: IconItem) => {
