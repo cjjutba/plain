@@ -78,11 +78,16 @@ function Carousel({ className, children, onKeyDown, ...props }: React.ComponentP
   const go = React.useCallback((to: number) => {
     const el = viewport.current
     if (!el) return
-    const at = Math.max(0, Math.min(to, el.children.length - 1))
-    const slide = el.children[at] as HTMLElement | undefined
-    if (!slide) return
-    target.current = at
-    el.scrollTo({ left: offsetOf(slide, el) })
+    const slides = Array.from(el.children) as HTMLElement[]
+    const at = Math.max(0, Math.min(to, slides.length - 1))
+    if (!slides[at]) return
+    /* With several slides in view the last ones never reach the start of the row, so count from the first one that is all the way at the end. */
+    const most = el.scrollWidth - el.clientWidth
+    const away = (slide: HTMLElement) => Math.min(Math.abs(offsetOf(slide, el)), most)
+    const left = away(slides[at])
+    /* Nothing scrolls when it is there already, so nothing would clear the target either. */
+    target.current = Math.abs(Math.abs(el.scrollLeft) - left) <= 1 ? null : slides.findIndex((slide) => away(slide) === left)
+    el.scrollTo({ left: offsetOf(slides[at], el) })
   }, [])
 
   const step = React.useCallback((by: number) => go((target.current ?? state.index) + by), [go, state.index])
