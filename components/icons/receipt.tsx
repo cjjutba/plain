@@ -1,30 +1,17 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It feeds out of the printer. */
+/* It is pulled back into the printer and feeds out again with its lines printed. */
 const motion: IconMotion = {
   paper: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "translateY(2px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.6px)", offset: 0.3, easing: EASE_IN_OUT },
+      { transform: "translateY(0.6px)", offset: 0.62, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
-  first: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 5" },
-      { strokeDasharray: "5 5" },
-    ],
-  },
-  second: {
-    easing: EASE_OUT,
-    delay: 100,
-    duration: 300,
-    frames: [
-      { strokeDasharray: "0 4" },
-      { strokeDasharray: "4 4" },
-    ],
-  },
+  first: { draw: 4, duration: 400 },
+  second: { draw: 3, delay: 110, duration: 390 },
 }
 
 function ReceiptIcon({ variant = "outline", ...props }: IconProps) {
@@ -36,9 +23,11 @@ function ReceiptIcon({ variant = "outline", ...props }: IconProps) {
         </>
       ) : (
         <>
-          <path data-part="paper" d="M3.25 13.6V4.25a2 2 0 0 1 2-2h5.5a2 2 0 0 1 2 2v9.35l-2.35-1.5L8 13.6l-2.4-1.5Z" />
-          <path data-part="first" d="M6 5.9h4" />
-          <path data-part="second" d="M6 8.75h2.25" />
+          <g data-part="paper">
+            <path d="M3.25 13.6V4.25a2 2 0 0 1 2-2h5.5a2 2 0 0 1 2 2v9.35l-2.35-1.5L8 13.6l-2.4-1.5Z" />
+            <path data-part="first" d="M6 5.9h4" />
+            <path data-part="second" d="M6 8.75h2.25" />
+          </g>
         </>
       )}
     </Icon>

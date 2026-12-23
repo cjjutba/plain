@@ -98,7 +98,7 @@ export default function Page() {
             <>
               <p>
                 An icon acts out what its button does. The bell swings, the lid of the bin tips open, the download arrow drops into its tray. It plays once
-                when the control is hovered, tapped or focused, in under half a second, and ends where it began.
+                when the control is hovered, tapped or focused, in about half a second. It starts at rest and springs back to rest, so nothing jumps.
               </p>
               <List
                 items={[

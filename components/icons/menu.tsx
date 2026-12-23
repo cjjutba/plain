@@ -1,19 +1,19 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The lines meet and part. */
+/* The lines come together and spring apart. */
 const motion: IconMotion = {
   top: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, 1.4px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(2px)", offset: 0.32, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   bottom: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.4px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-2px)", offset: 0.32, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

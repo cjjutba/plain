@@ -1,21 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The arrow winds up, drops, and the tray gives a little under it. */
+/* The arrow winds up and drops. The tray gives under it and both spring back. */
 const motion: IconMotion = {
   arrow: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1px)" },
-      { transform: "translateY(1.1px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.25px)", offset: 0.22, easing: EASE_IN },
+      { transform: "translateY(1.75px)", offset: 0.48, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   tray: {
     frames: [
-      { transform: "none" },
-      { transform: "none" },
-      { transform: "translateY(0.6px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)" },
+      { transform: "translateY(0px)", offset: 0.42, easing: EASE_OUT },
+      { transform: "translateY(1px)", offset: 0.58, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

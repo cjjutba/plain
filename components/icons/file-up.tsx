@@ -1,20 +1,20 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The arrow lifts off the page. */
+/* The corner flicks up. The arrow dips and lifts off the page. */
 const motion: IconMotion = {
   corner: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.8px, -0.8px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(1.1px, -1.1px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   arrow: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(0.7px)" },
-      { transform: "translateY(-0.9px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(0.7px)", offset: 0.22, easing: EASE_OUT },
+      { transform: "translateY(-1.5px)", offset: 0.5, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

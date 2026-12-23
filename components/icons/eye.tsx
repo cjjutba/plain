@@ -1,26 +1,26 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* One blink. The upper lid comes down over the pupil. */
+/* One blink. The upper lid comes down over the pupil and springs open wide. */
 const motion: IconMotion = {
   upper: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(3px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_IN_OUT },
+      { transform: "translateY(3.4px)", offset: 0.34, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   pupil: {
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(0.15)" },
-      { transform: "none" },
+      { transform: "scaleY(1)", easing: EASE_IN_OUT },
+      { transform: "scaleY(0.1)", offset: 0.34, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
   whole: {
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(0.2)" },
-      { transform: "none" },
+      { transform: "scaleY(1)", easing: EASE_IN_OUT },
+      { transform: "scaleY(0.15)", offset: 0.34, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
 }

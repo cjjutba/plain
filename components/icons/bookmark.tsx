@@ -1,13 +1,14 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It drops into place. */
+/* It lifts, drops into place and gives a little as it lands. */
 const motion: IconMotion = {
   ribbon: {
+    origin: "8px 13.5px",
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1.4px)" },
-      { transform: "translateY(0.5px)" },
-      { transform: "none" },
+      { transform: "translateY(0px) scaleY(1)", easing: EASE_OUT },
+      { transform: "translateY(-2px) scaleY(1)", offset: 0.3, easing: EASE_IN },
+      { transform: "translateY(0px) scaleY(0.9)", offset: 0.56, easing: SPRING },
+      { transform: "translateY(0px) scaleY(1)" },
     ],
   },
 }

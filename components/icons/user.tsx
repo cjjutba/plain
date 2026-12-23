@@ -1,12 +1,22 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* A small nod. */
+/* A nod: the head dips and the shoulders follow. */
 const motion: IconMotion = {
   head: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, 0.9px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(1.2px)", offset: 0.3, easing: SPRING },
+      { transform: "translateY(0px)" },
+    ],
+  },
+  body: {
+    origin: "8px 13.9px",
+    delay: 60,
+    duration: 440,
+    frames: [
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.82)", offset: 0.3, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
 }

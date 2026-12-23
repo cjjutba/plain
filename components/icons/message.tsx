@@ -1,39 +1,53 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* Three dots, like someone typing. */
+/* The bubble rocks on its tail and the three dots hop in turn, like someone typing. */
 const motion: IconMotion = {
-  one: {
-    duration: 260,
+  bubble: {
+    origin: "4.5px 13.5px",
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.1px)" },
-      { transform: "none" },
+      { transform: "rotate(0deg)" },
+      { transform: "rotate(-7deg)", offset: 0.28 },
+      { transform: "rotate(4deg)", offset: 0.6 },
+      { transform: "rotate(-1.5deg)", offset: 0.84 },
+      { transform: "rotate(0deg)" },
+    ],
+  },
+  one: {
+    duration: 320,
+    frames: [
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.5px)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.8 },
+      { transform: "translateY(0px)" },
     ],
   },
   two: {
-    delay: 70,
-    duration: 260,
+    delay: 90,
+    duration: 320,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.1px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.5px)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.8 },
+      { transform: "translateY(0px)" },
     ],
   },
   three: {
-    delay: 140,
-    duration: 260,
+    delay: 180,
+    duration: 320,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.1px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.5px)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.8 },
+      { transform: "translateY(0px)" },
     ],
   },
   whole: {
     origin: "4.5px 13.5px",
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(-7deg)" },
-      { transform: "rotate(3deg)" },
+      { transform: "rotate(-7deg)", offset: 0.28 },
+      { transform: "rotate(4deg)", offset: 0.6 },
+      { transform: "rotate(-1.5deg)", offset: 0.84 },
       { transform: "rotate(0deg)" },
     ],
   },
@@ -48,10 +62,12 @@ function MessageIcon({ variant = "outline", ...props }: IconProps) {
         </>
       ) : (
         <>
-          <path data-part="bubble" d="M4.25 2.5h7.5a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H8.6l-2.95 2.4a.55.55 0 0 1-.9-.43V11.5h-.5A2.5 2.5 0 0 1 1.75 9V5a2.5 2.5 0 0 1 2.5-2.5Z" />
-          <path data-part="one" d="M5.1 6.1a0.9 0.9 0 1 0 0 1.8 0.9 0.9 0 0 0 0 -1.8Z" {...SOLID} />
-          <path data-part="two" d="M8 6.1a0.9 0.9 0 1 0 0 1.8 0.9 0.9 0 0 0 0 -1.8Z" {...SOLID} />
-          <path data-part="three" d="M10.9 6.1a0.9 0.9 0 1 0 0 1.8 0.9 0.9 0 0 0 0 -1.8Z" {...SOLID} />
+          <g data-part="bubble">
+            <path d="M4.25 2.5h7.5a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H8.6l-2.95 2.4a.55.55 0 0 1-.9-.43V11.5h-.5A2.5 2.5 0 0 1 1.75 9V5a2.5 2.5 0 0 1 2.5-2.5Z" />
+            <path data-part="one" d="M5.1 6.1a0.9 0.9 0 1 0 0 1.8 0.9 0.9 0 0 0 0 -1.8Z" {...SOLID} />
+            <path data-part="two" d="M8 6.1a0.9 0.9 0 1 0 0 1.8 0.9 0.9 0 0 0 0 -1.8Z" {...SOLID} />
+            <path data-part="three" d="M10.9 6.1a0.9 0.9 0 1 0 0 1.8 0.9 0.9 0 0 0 0 -1.8Z" {...SOLID} />
+          </g>
         </>
       )}
     </Icon>

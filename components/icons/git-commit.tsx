@@ -1,12 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The commit slides along the line. */
+/* The commit draws back, slides along the line and springs home. */
 const motion: IconMotion = {
   node: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.4px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateX(1.75px)", offset: 0.48, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

@@ -1,13 +1,22 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The clip lets go and bites again. */
+/* The clip lifts, bites down again and the board takes the knock. */
 const motion: IconMotion = {
   clip: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1.1px)" },
-      { transform: "translateY(0.3px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.5px)", offset: 0.32, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.6, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.8, easing: EASE_IN },
+      { transform: "translateY(0px)" },
+    ],
+  },
+  board: {
+    frames: [
+      { transform: "translateY(0px)" },
+      { transform: "translateY(0px)", offset: 0.58, easing: EASE_OUT },
+      { transform: "translateY(0.5px)", offset: 0.72, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

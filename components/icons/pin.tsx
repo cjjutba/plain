@@ -1,13 +1,22 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It is pressed in. */
+/* It is pulled out and pressed back in. */
 const motion: IconMotion = {
   pin: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1px)" },
-      { transform: "translateY(0.9px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.6px)", offset: 0.28, easing: EASE_IN },
+      { transform: "translateY(1px)", offset: 0.52, easing: SPRING },
+      { transform: "translateY(0px)" },
+    ],
+  },
+  needle: {
+    origin: "8px 14.25px",
+    frames: [
+      { transform: "translateY(0px) scaleY(1)", easing: EASE_OUT },
+      { transform: "translateY(-1.6px) scaleY(1)", offset: 0.28, easing: EASE_IN },
+      { transform: "translateY(0px) scaleY(0.55)", offset: 0.52, easing: SPRING },
+      { transform: "translateY(0px) scaleY(1)" },
     ],
   },
 }

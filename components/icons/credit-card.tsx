@@ -1,13 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The card is swiped. */
+/* The card is pulled back and swiped through. */
 const motion: IconMotion = {
   card: {
     frames: [
-      { transform: "none" },
-      { transform: "translateX(-1.4px)" },
-      { transform: "translateX(1.2px)" },
-      { transform: "none" },
+      { transform: "translateX(0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translateX(-1.75px) rotate(-4deg)", offset: 0.26, easing: EASE_IN_OUT },
+      { transform: "translateX(1.75px) rotate(3deg)", offset: 0.56, easing: SPRING },
+      { transform: "translateX(0px) rotate(0deg)" },
     ],
   },
 }

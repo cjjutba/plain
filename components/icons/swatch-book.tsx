@@ -1,21 +1,23 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The swatches fan out. */
+/* The swatches fan out, one after the other, and fold back. */
 const motion: IconMotion = {
   second: {
     origin: "4.4px 11.5px",
     frames: [
-      { transform: "none" },
-      { transform: "rotate(-9deg)" },
-      { transform: "none" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(-12deg)", offset: 0.34, easing: SPRING },
+      { transform: "rotate(0deg)" },
     ],
   },
   third: {
     origin: "4.4px 11.5px",
+    delay: 70,
+    duration: 430,
     frames: [
-      { transform: "none" },
-      { transform: "rotate(7deg)" },
-      { transform: "none" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(9deg)", offset: 0.34, easing: SPRING },
+      { transform: "rotate(0deg)" },
     ],
   },
 }

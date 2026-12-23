@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-bold",
   "title": "Bold icon",
-  "description": "The letter gets heavier.",
+  "description": "The letter swells and gets heavier, then slims back.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/bold.tsx",
-      "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The letter gets heavier. */\nconst motion: IconMotion = {\n  letter: {\n    frames: [\n      { strokeWidth: 1.5 },\n      { strokeWidth: 2.75 },\n      { strokeWidth: 1.75 },\n    ],\n  },\n}\n\nfunction BoldIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"letter\" d=\"M4.75 8V4a1 1 0 0 1 1-1h2.9a2.5 2.5 0 0 1 0 5h-3.9Zm0 0h4.65a2.5 2.5 0 0 1 0 5H5.75a1 1 0 0 1-1-1V8Z\" strokeWidth={2.4} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"letter\" d=\"M4.75 8V4a1 1 0 0 1 1-1h2.9a2.5 2.5 0 0 1 0 5h-3.9Zm0 0h4.65a2.5 2.5 0 0 1 0 5H5.75a1 1 0 0 1-1-1V8Z\" strokeWidth={1.75} />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { BoldIcon }\n",
+      "content": "import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The letter swells and gets heavier, then slims back. */\nconst motion: IconMotion = {\n  letter: {\n    frames: [\n      { transform: \"scale(1)\", easing: EASE_OUT },\n      { transform: \"scale(1.08)\", strokeWidth: 3, offset: 0.35, easing: SPRING },\n      { transform: \"scale(1)\" },\n    ],\n  },\n}\n\nfunction BoldIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"letter\" d=\"M4.75 8V4a1 1 0 0 1 1-1h2.9a2.5 2.5 0 0 1 0 5h-3.9Zm0 0h4.65a2.5 2.5 0 0 1 0 5H5.75a1 1 0 0 1-1-1V8Z\" strokeWidth={2.4} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"letter\" d=\"M4.75 8V4a1 1 0 0 1 1-1h2.9a2.5 2.5 0 0 1 0 5h-3.9Zm0 0h4.65a2.5 2.5 0 0 1 0 5H5.75a1 1 0 0 1-1-1V8Z\" strokeWidth={1.75} />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { BoldIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/bold.tsx"
     }

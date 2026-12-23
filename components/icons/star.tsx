@@ -1,13 +1,12 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It turns by one point, so it ends where it began. */
+/* It ducks, spins on by one point and springs back to size, so it ends where it began. */
 const motion: IconMotion = {
   star: {
-    easing: EASE_OUT,
     origin: "8px 8.5px",
     frames: [
-      { transform: "rotate(0deg) scale(1)" },
-      { transform: "rotate(36deg) scale(0.85)" },
+      { transform: "rotate(0deg) scale(1)", easing: EASE_OUT },
+      { transform: "rotate(20deg) scale(0.78)", offset: 0.3, easing: SPRING },
       { transform: "rotate(72deg) scale(1)" },
     ],
   },

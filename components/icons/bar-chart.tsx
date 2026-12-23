@@ -1,33 +1,33 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The bars grow from the ground. */
+/* The bars sink and grow back from the ground, one after the other. */
 const motion: IconMotion = {
   one: {
-    easing: EASE_OUT,
-    origin: "8px 11px",
-    duration: 300,
+    origin: "8px 10.25px",
+    duration: 440,
     frames: [
-      { transform: "scaleY(0.25)" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.2)", offset: 0.3, easing: SPRING },
       { transform: "scaleY(1)" },
     ],
   },
   two: {
-    easing: EASE_OUT,
-    origin: "8px 11px",
-    delay: 50,
-    duration: 300,
+    origin: "8px 10.25px",
+    delay: 70,
+    duration: 440,
     frames: [
-      { transform: "scaleY(0.25)" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.2)", offset: 0.3, easing: SPRING },
       { transform: "scaleY(1)" },
     ],
   },
   three: {
-    easing: EASE_OUT,
-    origin: "8px 11px",
-    delay: 100,
-    duration: 300,
+    origin: "8px 10.25px",
+    delay: 140,
+    duration: 440,
     frames: [
-      { transform: "scaleY(0.25)" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.2)", offset: 0.3, easing: SPRING },
       { transform: "scaleY(1)" },
     ],
   },
