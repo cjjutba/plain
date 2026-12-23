@@ -100,7 +100,18 @@ function usePortalHost(
       setContainer(node)
       openedFrom.set(node, fromRef.current)
       const done = hand(ref, node)
+      /*
+       * After a press outside, the app can keep it open to ask first. A press or
+       * a focus after that is a new step, so the first press no longer counts.
+       * These run before the one of Radix that notes a press outside.
+       */
+      const page = node.ownerDocument
+      const again = () => void (left.current = false)
+      page.addEventListener("pointerdown", again, true)
+      page.addEventListener("focusin", again, true)
       return () => {
+        page.removeEventListener("pointerdown", again, true)
+        page.removeEventListener("focusin", again, true)
         setContainer(null)
         done()
       }
@@ -115,10 +126,6 @@ function usePortalHost(
       onInteractOutside?.(event)
       /* A modal one switches off the page under it, so a press beside it only closes it. */
       left.current = !event.defaultPrevented && !(event.target as Element).closest("[data-slot$=-overlay]") && document.body.style.pointerEvents !== "none"
-      /* The app can keep it open, to ask first. Then the press did not leave it. */
-      setTimeout(() => {
-        if (container?.dataset.state === "open") left.current = false
-      })
     },
     onCloseAutoFocus(event: Event) {
       onCloseAutoFocus?.(event)

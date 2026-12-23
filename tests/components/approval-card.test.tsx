@@ -84,3 +84,18 @@ test("a long command folded at an emoji does not look like it hides something", 
     unmount();
   }
 });
+
+test("a long command folded inside a joined emoji does not look like it hides something", () => {
+  for (const emoji of ["\u{1f468}\u200d\u{1f469}\u200d\u{1f467}", "1\ufe0f\u20e3", "\u2764\ufe0f\u200d\u{1f525}"]) {
+    for (let at = 890; at <= 900; at++) {
+      const { unmount } = render(<ApprovalCard title="Run this?" command={`${"x".repeat(at)}${emoji}${"y".repeat(3000)}`} />);
+      expect(document.querySelector("pre")!.textContent, `${emoji} at ${at}`).not.toContain("U+");
+      unmount();
+    }
+  }
+});
+
+test("a hidden joiner at the end of the last line that shows is still marked", () => {
+  render(<ApprovalCard title="Run this?" command={`${"ls\n".repeat(11)}rm\u200d\n${"ls\n".repeat(9)}`} />);
+  expect(document.querySelector("pre")!.textContent).toMatch(/rmU\+200D$/);
+});

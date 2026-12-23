@@ -2,4 +2,4 @@
 type: fixed
 ---
 
-Moving two cards of a [Board](/blocks/board) quickly, one after the other, keeps both where you put them, on the screen and in what `onMove` gets.
+A [Board](/blocks/board) that keeps the cards itself, with `defaultCards`, shows cards you move quickly one after the other where you put them.

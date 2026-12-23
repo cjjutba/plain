@@ -14,6 +14,8 @@ export function RequiredDate() {
 
   return (
     <form
+      /* The message below says what is missing, not the browser. */
+      noValidate
       className="grid w-full max-w-xs gap-4"
       onSubmit={(event) => {
         event.preventDefault()

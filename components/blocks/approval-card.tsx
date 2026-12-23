@@ -196,8 +196,11 @@ function ApprovalCard({
 
 const isLong = (command = "") => command.split("\n").length > MAX_LINES || command.length > MAX_LENGTH
 
-/* Never half an emoji, which would be marked as a hidden character. */
-const firstPart = (command: string) => command.split("\n").slice(0, MAX_LINES).join("\n").slice(0, MAX_LENGTH).replace(/[\ud800-\udbff\r]$/, "")
+/** What shows while it is folded. A cut inside an emoji takes its loose end off too, which would be marked as a hidden character. */
+function firstPart(command: string) {
+  const lines = command.split("\n").slice(0, MAX_LINES).join("\n").replace(/\r$/, "")
+  return lines.length > MAX_LENGTH ? lines.slice(0, MAX_LENGTH).replace(/[\u200d\ufe0f\ud800-\udbff\r]+$/, "") : lines
+}
 
 /** "36 lines", or the characters when it is one long line. */
 function restOf(command: string) {

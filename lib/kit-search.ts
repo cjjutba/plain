@@ -227,7 +227,7 @@ export function searchKit(query: string, limit = 8): Hit[] {
 
   const boosted = new Map<string, number>();
   for (const { phrase, loose, names } of ALIAS_LIST)
-    if (contains(asked, phrase) && !(WHOLE.has(phrase.join(" ")) && asked.length > phrase.length)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, (loose && asked.length > 1 ? 20 : 60) + phrase.length * 10 - at * 8)));
+    if (contains(asked, phrase) && !(WHOLE.has(phrase.join(" ")) && words.length > phrase.length)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, (loose && asked.length > 1 ? 20 : 60) + phrase.length * 10 - at * 8)));
 
   const score = (e: Entry) => {
     if (e.kind === "icon") {

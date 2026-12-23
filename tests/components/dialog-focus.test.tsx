@@ -340,3 +340,67 @@ test("a popover that stays open to ask first still gives the focus back", async 
   await settle();
   expect(document.activeElement).toBe(button("Edit"));
 });
+
+test("a popover that saves before it closes leaves the focus where you pressed", async () => {
+  const user = userEvent.setup();
+  let saved!: () => void;
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <>
+        <Popover
+          open={open}
+          onOpenChange={async (next) => {
+            if (!next) await new Promise<void>((yes) => (saved = yes));
+            setOpen(next);
+          }}
+        >
+          <PopoverTrigger>Edit</PopoverTrigger>
+          <PopoverContent aria-label="Edit"><input aria-label="Name" /></PopoverContent>
+        </Popover>
+        <p>Empty</p>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Edit"));
+  await settle();
+  await user.click(screen.getByText("Empty"));
+  await settle();
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  await act(async () => saved());
+  await settle();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(document.body);
+});
+
+test("a popover that asks in a dialog of its own still gives the focus back", async () => {
+  const user = userEvent.setup();
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    const [ask, setAsk] = React.useState(false);
+    return (
+      <>
+        <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : setAsk(true))}>
+          <PopoverTrigger>Edit</PopoverTrigger>
+          <PopoverContent aria-label="Edit"><input aria-label="Name" /></PopoverContent>
+        </Popover>
+        <AlertDialog open={ask} onOpenChange={setAsk}>
+          <AlertDialogContent aria-describedby={undefined}>
+            <AlertDialogTitle>Discard?</AlertDialogTitle>
+            <button onClick={() => (setAsk(false), setOpen(false))}>Discard</button>
+          </AlertDialogContent>
+        </AlertDialog>
+        <p>Empty</p>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Edit"));
+  await settle();
+  await user.click(screen.getByText("Empty"));
+  await settle();
+  await user.click(button("Discard"));
+  await settle();
+  expect(document.activeElement).toBe(button("Edit"));
+});

@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { Board, type BoardCard } from "@/components/blocks/board";
+import { Board, moveCard, type BoardCard } from "@/components/blocks/board";
 import { Toaster } from "@/components/ui/toast";
 
 const COLUMNS = [
@@ -163,4 +163,39 @@ test("a move is never saved above a card that your server has not made yet", asy
   for (let n = 0; n < 4; n++) await act(async () => saves.forEach((save) => save()));
   const moves = onMove.mock.calls.filter(([id]) => id === "Two");
   expect(moves).toEqual([["Two", "a", "One"], ["Two", "b", null], ["Two", "a", null]]);
+});
+
+test("with your own cards, a card stays in place when the one below it leaves the column", async () => {
+  const saves: (() => void)[] = [];
+  const start = [...["X", "Y", "Z"].map((title) => ({ id: title, column: "b", title })), ...["One", "Two", "Three"].map((title) => ({ id: title, column: "a", title }))];
+  function App() {
+    const [cards, setCards] = useState<BoardCard[]>(start);
+    return (
+      <Board
+        columns={COLUMNS}
+        cards={cards}
+        onMove={(id, to, before) => {
+          setCards((all) => moveCard(all, id, to, before));
+          return new Promise<void>((yes) => saves.push(yes));
+        }}
+      />
+    );
+  }
+  render(<App />);
+  const order = (name: string) => [...screen.getByRole("region", { name }).querySelectorAll("[data-open]")].map((card) => card.textContent);
+  press("Three", "ArrowUp");
+  await act(async () => {});
+  expect(order("Now")).toEqual(["One", "Three", "Two"]);
+  press("Two", "ArrowRight");
+  expect(order("Now")).toEqual(["One", "Three"]);
+  for (let n = 0; n < 2; n++) await act(async () => saves.forEach((save) => save()));
+  expect(order("Now")).toEqual(["One", "Three"]);
+  expect(order("Next")).toEqual(["X", "Y", "Two", "Z"]);
+});
+
+test("moveCard above a card in another column goes above the next one down, or to the end", () => {
+  const cards = [["X", "b"], ["Two", "b"], ["One", "a"], ["Three", "a"], ["Four", "a"]].map(([id, column]) => ({ id, column }));
+  const ids = (list: { id: string }[]) => list.map((card) => card.id);
+  expect(ids(moveCard(cards, "Three", "a", "Two"))).toEqual(["X", "Two", "One", "Three", "Four"]);
+  expect(ids(moveCard(cards, "X", "a", "Two"))).toEqual(["Two", "One", "Three", "Four", "X"]);
 });
