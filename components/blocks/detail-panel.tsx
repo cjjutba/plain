@@ -213,6 +213,8 @@ function FieldRow({ field, onChange }: { field: DetailField; onChange?: (value: 
                   {option.label}
                 </SelectItem>
               ))}
+              {/* A value that is not one of the options still has to show. */}
+              {field.value && !field.options.some((option) => option.value === field.value) && <SelectItem value={field.value}>{field.value}</SelectItem>}
             </SelectContent>
           </Select>
         ) : (

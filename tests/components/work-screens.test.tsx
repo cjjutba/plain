@@ -170,3 +170,35 @@ test("the delete dialog stays open until the issue is gone", async () => {
   await user.click(screen.getByRole("button", { name: "Delete issue" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 });
+
+test.each(["grid", "list"] as const)("a project with a status this kit does not know shows it as it is (%s)", (view) => {
+  render(<ProjectsScreen defaultProjects={[{ ...PROJECT, status: "blocked" as never }]} defaultView={view} onUpdate={() => {}} />);
+  expect(screen.getByText("blocked")).toBeTruthy();
+});
+
+test("a field shows a value that is not one of its options", () => {
+  const issue = { ...ISSUE, fields: [{ ...ISSUE.fields[0], value: "triage" }] };
+  render(<IssueDetailScreen issue={issue} onField={() => {}} />);
+  expect(screen.getByRole("combobox", { name: "Status" }).textContent).toBe("triage");
+});
+
+test("the focus stays on a new card when the server gives it its id", async () => {
+  const user = userEvent.setup();
+  let save!: (issue: { id: string }) => void;
+  render(<BoardScreen defaultIssues={ISSUES} onCreate={() => new Promise<{ id: string }>((yes) => (save = yes))} onMove={() => {}} />);
+  await user.click(screen.getByRole("button", { name: "Add to Open" }));
+  await user.keyboard("Third{Enter}");
+  act(() => screen.getByRole("button", { name: "Third" }).focus());
+  await act(async () => save({ id: "T-9" }));
+  expect(screen.getByText("T-9")).toBeTruthy();
+  expect(document.activeElement?.textContent).toBe("Third");
+});
+
+test("cancelling the delete of an issue gives the focus back to the menu", async () => {
+  const user = userEvent.setup();
+  render(<IssueDetailScreen issue={ISSUE} onDelete={() => {}} />);
+  await user.click(screen.getByRole("button", { name: "More actions" }));
+  await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  await user.click(await screen.findByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("More actions"));
+});

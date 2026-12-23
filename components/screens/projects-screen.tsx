@@ -76,6 +76,9 @@ const STATUS = {
 } as const
 const STATUSES = Object.keys(STATUS) as ProjectStatus[]
 
+/** A status your server sends and this file does not know shows as it is. */
+const statusOf = (status: string) => (Object.hasOwn(STATUS, status) ? STATUS[status as ProjectStatus] : { label: status, badge: "default" as const })
+
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 
 /*
@@ -181,7 +184,7 @@ function ProjectsScreen({
       ),
       sortable: true,
     },
-    { id: "status", header: "Status", value: (p) => STATUS[p.status].label, cell: (p) => <Badge variant={STATUS[p.status].badge}>{STATUS[p.status].label}</Badge> },
+    { id: "status", header: "Status", value: (p) => statusOf(p.status).label, cell: (p) => <Badge variant={statusOf(p.status).badge}>{statusOf(p.status).label}</Badge> },
     {
       id: "progress",
       header: "Issues closed",
@@ -321,7 +324,7 @@ function ProjectsScreen({
                           </a>
                         </h2>
                         <div className="relative z-10 -mr-1.5 flex shrink-0 items-center gap-1">
-                          <Badge variant={STATUS[project.status].badge}>{STATUS[project.status].label}</Badge>
+                          <Badge variant={statusOf(project.status).badge}>{statusOf(project.status).label}</Badge>
                           {menu(project)}
                         </div>
                       </div>
