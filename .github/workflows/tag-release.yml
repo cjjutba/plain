@@ -4,6 +4,10 @@ name: Tag the release
 # production moves to with a new version. People pin the registry to that tag:
 # https://plain.cjjutba.dev/docs/installation#pin. A fix released without a new
 # version keeps the tag where it is.
+#
+# A release sets the version and moves the notes in .changes/unreleased to the
+# changelog. While notes are left there, the version is still the last one, and
+# a tag would put its number on work that is not in it. So the job stops.
 
 on:
   push:
@@ -37,6 +41,10 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
             echo "$tag is already there"
             exit 0
+          fi
+          if ls .changes/unreleased/*.md > /dev/null 2>&1; then
+            echo "::error::Not tagged as $tag: .changes/unreleased still holds notes. Set the new version, move the notes to the changelog, and release that."
+            exit 1
           fi
           git tag "$tag" "$GITHUB_SHA"
           git push origin "refs/tags/$tag"

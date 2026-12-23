@@ -111,7 +111,7 @@ repo layout and commands.
 
 ## Rules
 
-- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-pill`,
+- Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-full`,
   `border-line`, `h-control`, `shadow-pop`), never raw hex values. The two
   exceptions are the deliberately bad "generated" card in
   `components/site/compare.tsx` and the provider logos.
@@ -240,3 +240,6 @@ goes through a reviewed pull request into `main`, which Vercel builds at a
 private preview URL. Production changes only on a release, site and docs fixes
 included: the release moves the `production` branch to the released commit.
 Never push to `production` yourself. Every other branch gets a preview URL.
+A release sets the version in `package.json` and `lib/site.ts` and moves the
+notes in `.changes/unreleased` to the changelog. `tag-release.yml` makes no tag
+while notes are left there.

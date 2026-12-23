@@ -120,6 +120,12 @@ to `main` directly. `main` is staging: a merge does not change
 plain.cjjutba.dev. Your change goes live with the next release, which moves
 the `production` branch to the released commit.
 
+A release starts with a pull request into `main` that sets the new number in
+`package.json` and `KIT_VERSION` (`lib/site.ts`), and moves the notes in
+`.changes/unreleased` to the top of the changelog page, so that folder is empty.
+`production` moves to that commit, and `tag-release.yml` tags it. The job stops
+while notes are left, so new work never gets the last version's tag.
+
 1. Fork the repo, or create a branch if you have write access. Name it for
    the change, such as `fix-select-focus` or `add-rating-block`.
 2. Keep each pull request to one change. Write the title in sentence case,
