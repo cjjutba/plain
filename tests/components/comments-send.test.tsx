@@ -100,7 +100,7 @@ test("the count beside Activity is the comments and the changes, and is read apa
     { id: "h1", who: "Ana Cruz", did: "closed it", time: "2h" },
     { id: "h2", who: "Ben Lim", text: "Thanks", time: "1h" },
   ];
-  render(<IssueDetailScreen issue={{ id: "T-1", title: "Export fails", fields: [] }} defaultHistory={history} defaultTasks={[{ id: "t", title: "Write a test", done: true }]} />, { wrapper: TooltipProvider });
+  render(<IssueDetailScreen defaultIssue={{ id: "T-1", title: "Export fails", fields: [] }} defaultHistory={history} defaultTasks={[{ id: "t", title: "Write a test", done: true }]} />, { wrapper: TooltipProvider });
   expect(screen.getByRole("heading", { name: "Activity 2" }).textContent).toBe("Activity 2");
   expect(screen.getByRole("heading", { name: /^Tasks/ }).textContent).toBe("Tasks 1 of 1");
   expect(screen.getByText("closed it", { exact: false }).textContent).toBe("Ana Cruz closed it 2h");
