@@ -38,6 +38,8 @@ const works = (...args: string[]) => spawnSync("git", args, { cwd: root }).statu
 const lines = (text: string) => text.split("\n").filter(Boolean);
 const versionAt = (ref: string): string => JSON.parse(git("show", `${ref}:package.json`)).version;
 const releaseFile = (version: string) => `${RELEASES_DIR}/${version}.md`;
+/* A fork can name its branch anything, so its name counts for nothing. */
+const branchName = () => (env.FORK === "true" ? "" : (env.HEAD_REF ?? git("branch", "--show-current")));
 
 /* ---------------------------------------------------------------- */
 /* The next version                                                   */
@@ -54,8 +56,10 @@ function bump(version: string, level: Level) {
   return [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`][level];
 }
 
-/* A release that waits on main has its number already. A hotfix made meanwhile takes the one after it. */
-const claimed = (version: string) => !existsSync(join(root, releaseFile(version))) && works("cat-file", "-e", `refs/remotes/origin/main:${releaseFile(version)}`);
+/* A release that waits on main, or in an open pull request, has its number already. A hotfix made meanwhile takes the one after it. */
+const claimed = (version: string) =>
+  (branchName().startsWith("hotfix/") && works("rev-parse", "--verify", "--quiet", `refs/remotes/origin/release/${version}`)) ||
+  (!existsSync(join(root, releaseFile(version))) && works("cat-file", "-e", `refs/remotes/origin/main:${releaseFile(version)}`));
 
 function next(last: string, level: Level) {
   let version = bump(last, level);
@@ -224,8 +228,7 @@ const SHIPPED = /^(app|components|lib|public|registry)\/|^(registry\.json|next\.
 
 /** The rules for a pull request, against the branch it goes into. */
 function check() {
-  /* A fork can name its branch anything, so its name counts for nothing. */
-  const branch = env.FORK === "true" ? "" : (env.HEAD_REF ?? git("branch", "--show-current"));
+  const branch = branchName();
   const into = env.BASE_REF ?? "main";
   const base = git("merge-base", env.BASE_SHA ?? `origin/${into}`, "HEAD");
   const version = versionAt("HEAD");

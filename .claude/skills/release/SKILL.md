@@ -169,10 +169,12 @@ started in: `git worktree remove ../plain-release` and
 For something broken on the live site that can't wait for what is on `main`. It
 is always a patch.
 
-1. Make the worktree from `origin/production` in place of `origin/main`. Tell CJ
-   the fix and the version you expect, and wait for his yes. It is the next patch
-   after the live version, or the one after that if a release waiting on `main`
-   has the number already.
+1. Make the worktree from `origin/production` in place of `origin/main`. Look for
+   open release pull requests with the `gh pr list` command from step 2 above.
+   An open one doesn't stop a hotfix, but it keeps its number. Tell CJ the fix and
+   the version you expect, and wait for his yes. It is the next patch after the
+   live version, or the one after that if a release has the number already, waiting
+   on `main` or in an open pull request.
 2. `git switch -C hotfix/<version>`. Make the fix, or
    `git cherry-pick -x <commit>` if it is on `main` already. Only the fix. Add its
    note unless it came with the commit. If it touches the registry, run
