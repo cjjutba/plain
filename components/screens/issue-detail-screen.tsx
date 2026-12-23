@@ -59,7 +59,7 @@ function IssueDetailScreen({
   onFieldChange,
   onEdit,
   onTaskAdd,
-  onTaskChange,
+  onTaskTick,
   onTasksChange,
   onComment,
   onDelete,
@@ -83,7 +83,7 @@ function IssueDetailScreen({
   /** Save a new task. Answer the saved one, so it gets the id of your server. */
   onTaskAdd?: (title: string) => Created<SubTask>
   /** Save that a task is done, or not. If it throws or answers `{ error }`, the tick goes back. */
-  onTaskChange?: (id: string, done: boolean) => Answer
+  onTaskTick?: (id: string, done: boolean) => Answer
   /** Save every task at once, in place of the two above. If it throws or answers `{ error }`, the last change goes back. */
   onTasksChange?: (tasks: SubTask[]) => Answer
   /** Save a comment, and answer the saved one. If it throws, the text stays in the box. */
@@ -208,7 +208,7 @@ function IssueDetailScreen({
         </aside>
 
         <div className="grid min-w-0 content-start gap-8">
-          <Tasks defaultTasks={defaultTasks} onAdd={onTaskAdd} onTick={onTaskChange} onAll={onTasksChange} />
+          <Tasks defaultTasks={defaultTasks} onAdd={onTaskAdd} onTick={onTaskTick} onAll={onTasksChange} />
           <div className="border-t border-line pt-8">
             <Comments
               me={me}

@@ -149,14 +149,14 @@ test("a deleted event comes back with Undo, and times with a zone read as the cl
 
 test("a tick that was not saved goes back and says so, and a new task gets the server's id", async () => {
   const user = userEvent.setup();
-  const onTaskChange = vi.fn(async () => ({ error: "Try later." }));
-  render(<IssueDetailScreen defaultIssue={ISSUE} defaultTasks={[{ id: "1", title: "Write it" }]} onTaskChange={onTaskChange} onTaskAdd={async () => ({ id: "srv" })} />);
+  const onTaskTick = vi.fn(async () => ({ error: "Try later." }));
+  render(<IssueDetailScreen defaultIssue={ISSUE} defaultTasks={[{ id: "1", title: "Write it" }]} onTaskTick={onTaskTick} onTaskAdd={async () => ({ id: "srv" })} />);
   await user.click(screen.getByRole("checkbox", { name: "Write it" }));
   await screen.findByText("Write it was not saved. Try later.");
   expect(screen.getByRole("checkbox", { name: "Write it" }).getAttribute("aria-checked")).toBe("false");
   await user.type(screen.getByRole("textbox", { name: "Add a task" }), "Ship it{Enter}");
   await user.click(await screen.findByRole("checkbox", { name: "Ship it" }));
-  await waitFor(() => expect(onTaskChange).toHaveBeenLastCalledWith("srv", true));
+  await waitFor(() => expect(onTaskTick).toHaveBeenLastCalledWith("srv", true));
 });
 
 test("the delete dialog stays open until the issue is gone", async () => {
