@@ -173,14 +173,14 @@ export const HISTORY: (DocSection & { version: string })[] = [
         <List
           items={[
             <>
-              <A href="/blocks/sign-in">Sign in</A> takes <Code>providers</Code>, so it can show Apple, Microsoft, a passkey or SSO, and{" "}
+              Sign in takes <Code>providers</Code>, so it can show Apple, Microsoft, a passkey or SSO, and{" "}
               <Code>providerLayout</Code> to put them side by side. A provider that fails now says so under the buttons, not under the password.
             </>,
             <>
               Its <Code>Provider</Code> type has six values, where it had two. Update the type of your own <Code>onProvider</Code> if it named them.
             </>,
             <>
-              <A href="/blocks/sign-in">Sign in</A> and <A href="/blocks/verify-code">Verify code</A> take <Code>bare</Code>, for a page with no card.
+              Sign in and <A href="/blocks/verify-code">Verify code</A> take <Code>bare</Code>, for a page with no card.
             </>,
             <>
               <A href="/screens">Screens</A> are listed by category, on their page, in the sidebar and in <Code>list_screens</Code>.
@@ -257,7 +257,7 @@ export const HISTORY: (DocSection & { version: string })[] = [
               <Code>onOpen</Code>, and fits the space it is in, not the window.
             </>,
             <>
-              <A href="/blocks/sign-in">Sign in</A> takes <Code>defaultEmail</Code>.
+              Sign in takes <Code>defaultEmail</Code>.
             </>,
             <>
               In <A href="/components/data-table">Data table</A>, a column&apos;s <Code>cell</Code> also gets every row in the order shown.

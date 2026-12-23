@@ -108,7 +108,8 @@ repo layout and commands.
   `content/releases/`: a file for each release. `lib/releases.ts` reads both for
   the changelog page. The versions before 1.0 are fixed text in
   `components/docs/changelog-history.tsx`.
-- `docs/research/`: what real products share, one file per category of screen.
+- `docs/research/`: what real products do, one file per category of screen, with
+  the measurements of each product a screen was studied from.
   Read it before you add a screen there, and write one before you start a new
   category. Study the live products. No screenshots in the repo.
 - `docs/reference/kit-presets.html`: the preset page where the look was chosen.
@@ -116,11 +117,12 @@ repo layout and commands.
 ## Rules
 
 - Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-full`,
-  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The two
+  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The three
   exceptions are the deliberately bad "generated" card in
-  `components/site/compare.tsx` and the provider logos.
-- Plain ships black and white. There are no preset accents and no
-  `data-brand`. `--brand` stays as one slot, ink by default, for a user's own
+  `components/site/compare.tsx`, the provider logos, and the `look` at the top
+  of a screen that has its own.
+- The components, the blocks and the site are black and white. There are no
+  preset accents and no `data-brand`. `--brand` stays as one slot, ink by default, for a user's own
   accent. Don't add colour presets back.
 - The MCP server is read only and stateless. A new tool goes in
   `lib/mcp-tools.ts` (the docs page lists it from there) and in `lib/mcp.ts`.
@@ -180,8 +182,23 @@ repo layout and commands.
   and a demo in `screen-demos/`. Build it from blocks. If a block needs a
   small prop for it, add the prop to the block instead of copying its markup.
   A screen inside the app shell takes `shell`, and passes it to `AppShell`.
-- Screens follow patterns real products share, never one product's page. No
-  company's name, copy or layout as a whole.
+- A new screen is studied from one real, successful product, and looks like a
+  real product: its steps, layout, sizes, spacing, colours, corners and type.
+  Never invent a screen or average several products into one. Measure it,
+  and write the numbers in `docs/research/`.
+- Such a screen covers the whole flow, with its errors, waits and last step,
+  not only the first page. One install brings all of it.
+- Never ship the product's brand: no name, logo, illustration, photo,
+  marketing copy or font that is not free. The brand on it is Plain. The
+  registry name says what it looks like (`pill-auth-screen`), not who it is
+  from. Credit goes in `source` in `lib/screens.ts`, which the page and the
+  markdown print with a line that the product did not make or approve it.
+- Its look is a list of Plain's tokens set again on the screen's outer
+  element, light and dark, with `data-density` on that element so the derived
+  tokens follow. Parts from the kit then take the look with no change. A font
+  comes from an `@fontsource-variable` package, imported in the screen's file
+  and listed under `dependencies`, so it never touches the app's own font.
+  Set `mode` in `lib/screens.ts` to the mode the product is in.
 - Blocks and screens are free. Don't put one behind Pro. Pro will be complete
   starter apps.
 - A new docs or design system page is a folder under `app/(docs)/` plus one

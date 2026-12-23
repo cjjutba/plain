@@ -6,7 +6,6 @@ import type { Setting } from "@/components/blocks/settings-group";
 import type { SetupStep } from "@/components/blocks/setup-checklist";
 import type { Member } from "@/components/blocks/team-members";
 import type { CompareRow } from "@/components/screens/plans-screen";
-import type { News } from "@/components/screens/split-sign-in-screen";
 
 /** The made-up workspace in the demos of the account, settings and onboarding parts. */
 export const APP_NAME = "Acme";
@@ -127,10 +126,4 @@ export const SETUP_STEPS: SetupStep[] = [
   { id: "invite", title: "Invite your team", text: "Add the people you work with. They get an email with a link to join.", action: "Invite people" },
   { id: "import", title: "Bring in your issues", text: "Import a CSV file, or start from an empty list.", action: "Import a file" },
   { id: "notify", title: "Choose your notifications", text: "Pick what you get by email and what stays in the inbox.", action: "Open settings" },
-];
-
-export const NEWS: News[] = [
-  { title: "Calendar shows every due date", text: "Drag an issue to another day and its due date follows.", date: "Dec 16" },
-  { title: "Ask about your own projects", text: "Answers link to the issues they came from.", date: "Dec 9" },
-  { title: "Roles for guests", text: "Share one project with a client and nothing else.", date: "Nov 28" },
 ];

@@ -15,6 +15,7 @@ import { TabletIcon } from "@/components/icons/tablet";
 import { TerminalIcon } from "@/components/icons/terminal";
 import { ChatGPTIcon, ClaudeIcon, CursorIcon, GeminiIcon, McpIcon, V0Icon } from "@/components/site/brand-icons";
 import { ModePair } from "@/components/site/look";
+import type { Mode } from "@/lib/look";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -101,7 +102,9 @@ async function copy(text: string | Promise<string>, done: string) {
  * width of a desktop, a tablet or a phone.
  *
  * The mode switch changes the whole site, because menus and dialogs open
- * outside this box and have to match it.
+ * outside this box and have to match it. A screen with a look of its own
+ * passes `frame.mode`. It starts in that mode, and the switch is then only for
+ * its window.
  */
 export function Stage({
   name,
@@ -116,11 +119,13 @@ export function Stage({
   code: React.ReactNode;
   agent: StageAgent;
   /** Set for a block or a screen: which of the two it is, and the height of its window in pixels. */
-  frame?: { height: number; kind: "block" | "screen" };
+  frame?: { height: number; kind: "block" | "screen"; mode?: Mode };
 }) {
   const [mcp, setMcp] = useState(false);
   const [tab, setTab] = useState("preview");
   const [device, setDevice] = useState<string>("");
+  const [mode, setMode] = useState(frame?.mode);
+  const view = mode ? `/view/${name}?mode=${mode}` : `/view/${name}`;
   const query = encodeURIComponent(agent.link);
 
   /* The link opens the tool. The click also puts the full prompt on the clipboard. */
@@ -237,7 +242,7 @@ export function Stage({
               <DropdownMenuSeparator />
               {frame && (
                 <DropdownMenuItem asChild>
-                  <a href={`/view/${name}`} target="_blank" rel="noopener noreferrer">
+                  <a href={view} target="_blank" rel="noopener noreferrer">
                     <MonitorIcon />
                     Open the preview alone
                     <ArrowUpRightIcon className="ml-auto text-ink-3" />
@@ -261,13 +266,13 @@ export function Stage({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <ModePair className="ml-0.5 rounded-[12px] [&_button]:rounded-[9px]" />
+          <ModePair value={mode} onChange={mode && setMode} className="ml-0.5 rounded-[12px] [&_button]:rounded-[9px]" />
         </div>
       </div>
 
       {frame ? (
         <TabsContent value="preview" className={cn("bg-page", PANEL)}>
-          <BlockFrame name={name} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
+          <BlockFrame name={name} src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
         </TabsContent>
       ) : (
         <TabsContent value="preview" className={cn("grid min-h-[380px] grid-cols-1 place-items-center bg-page p-6 sm:p-10", PANEL)}>

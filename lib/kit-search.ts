@@ -1,6 +1,6 @@
 /*
  * One search over the whole kit: components, blocks, screens and icons. The
- * MCP server uses it, so an agent that asks for a sign in finds the block and
+ * MCP server uses it, so an agent that asks for a sign in finds the screen and
  * does not build one from inputs.
  *
  * Words match as whole words. "shipping" does not find what "pin" is for.
@@ -106,26 +106,26 @@ const ALIASES: Record<string, string[]> = {
   nav: ["sidebar", "app-shell", "navigation-menu", "breadcrumb"],
   navbar: ["navigation-menu", "menubar"],
   /* parts of an app and whole pages */
-  "sign in": ["sign-in", "sign-in-screen", "email-sign-in", "split-sign-in-screen"],
-  signin: ["sign-in", "sign-in-screen", "email-sign-in", "split-sign-in-screen"],
-  "log in": ["sign-in", "sign-in-screen", "email-sign-in", "split-sign-in-screen"],
-  login: ["sign-in", "sign-in-screen", "email-sign-in", "split-sign-in-screen"],
-  authentication: ["sign-in-screen", "sign-in", "sign-up", "auth-layout"],
-  auth: ["sign-in-screen", "sign-in", "sign-up", "auth-layout"],
+  "sign in": ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  signin: ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  "log in": ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  login: ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  authentication: ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  auth: ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
   "sign out": ["app-shell"],
   signout: ["app-shell"],
   "log out": ["app-shell"],
   logout: ["app-shell"],
-  "sign up": ["sign-up", "sign-up-screen"],
-  signup: ["sign-up", "sign-up-screen"],
-  register: ["sign-up", "sign-up-screen"],
-  registration: ["sign-up", "sign-up-screen"],
-  "create account": ["sign-up", "sign-up-screen"],
-  "reset password": ["forgot-password", "forgot-password-screen"],
-  "password reset": ["forgot-password", "forgot-password-screen"],
-  "magic link": ["check-email", "email-sign-in"],
+  "sign up": ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  signup: ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  register: ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  registration: ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  "create account": ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  "reset password": ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  "password reset": ["pill-auth-screen", "grid-auth-screen", "panel-auth-screen", "provider-buttons"],
+  "magic link": ["panel-auth-screen", "lilac-auth-screen"],
   oauth: ["provider-buttons"],
-  sso: ["provider-buttons", "email-sign-in"],
+  sso: ["provider-buttons", "grid-auth-screen", "panel-auth-screen"],
   "social login": ["provider-buttons"],
   kanban: ["board", "board-screen"],
   "kanban board": ["board", "board-screen"],
@@ -161,7 +161,7 @@ const ALIASES: Record<string, string[]> = {
   scheduling: ["event-calendar", "calendar-screen", "date-picker"],
   event: ["event-calendar", "calendar-screen"],
   agenda: ["event-calendar", "calendar-screen"],
-  layout: ["app-shell", "auth-layout"],
+  layout: ["app-shell"],
   shell: ["app-shell"],
   "getting started": ["setup-checklist", "onboarding-screen"],
   activity: ["activity-feed", "timeline"],

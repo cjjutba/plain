@@ -59,9 +59,11 @@ const MODE_OPTIONS = [
   { value: "dark", label: "Dark mode", icon: <MoonIcon /> },
 ] as const;
 
-/** Sun and moon side by side. The mode you are in is the raised one. */
-export function ModePair({ className }: { className?: string }) {
-  const { mode, setMode } = useLook();
+/** Sun and moon side by side. The mode you are in is the raised one. With `value` it switches one preview and not the site. */
+export function ModePair({ className, value, onChange }: { className?: string; value?: Mode; onChange?: (mode: Mode) => void }) {
+  const look = useLook();
+  const mode = value ?? look.mode;
+  const setMode = onChange ?? look.setMode;
   /* A radio group is one Tab stop, and the arrow keys pick. With two, every arrow picks the other. */
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
@@ -91,7 +93,7 @@ export function ModePair({ className }: { className?: string }) {
               {o.icon}
             </button>
           </TooltipTrigger>
-          <TooltipContent shortcut="D">{o.label}</TooltipContent>
+          <TooltipContent shortcut={value ? undefined : "D"}>{o.label}</TooltipContent>
         </Tooltip>
       ))}
     </div>

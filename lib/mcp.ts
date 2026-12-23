@@ -306,7 +306,7 @@ export function createServer() {
     {
       ...meta("get_install_command"),
       inputSchema: z.object({
-        names: z.array(z.string().trim().min(1).max(60)).min(1).max(40).describe('Registry names, for example ["dialog", "sign-in", "icon-bell"]. "tokens" is the token file alone.'),
+        names: z.array(z.string().trim().min(1).max(60)).min(1).max(40).describe('Registry names, for example ["dialog", "billing", "icon-bell"]. "tokens" is the token file alone.'),
         package_manager: z.enum(RUNNER_IDS).optional().describe("Which package manager runs the CLI. Default npm, which works in any project."),
       }),
       outputSchema: z.object({
