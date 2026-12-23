@@ -7,6 +7,7 @@ import "@fontsource-variable/source-serif-4/opsz-italic.css"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -85,10 +86,10 @@ type DialogAuthStep =
 /** How a second step is done. */
 type TwoStep = "app" | "email" | "sms"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 /** The same, or the ways to do a second step, when the account asks for one. */
-type PasswordAnswer = Promise<string | void | { verify: TwoStep[] }>
+type PasswordAnswer = Promise<Said | { verify: TwoStep[] }>
 
 type SignUpDetails = { firstName: string; lastName: string; email: string; country: string }
 type Profile = { workspace: string; field: string; teamSize: string; role: string }
@@ -191,6 +192,9 @@ function DialogAuthScreen({
   const [method, setMethod] = React.useState<TwoStep>(defaultStep === "app-code" ? "app" : "email")
   /* What the last step is the end of. */
   const [changed, setChanged] = React.useState(false)
+  /* A provider button is working, or the form beside them is. The other one waits. */
+  const [away, setAway] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   /* The first step leaves focus alone. Every step after it takes it. */
   const [moved, setMoved] = React.useState(false)
   const call = useCall()
@@ -209,7 +213,7 @@ function DialogAuthScreen({
   }
 
   async function provide(provider: Provider) {
-    const message = await actions.onProvider?.(provider)
+    const message = problemIn(await actions.onProvider?.(provider))
     if (message) return message
     actions.onDone?.()
   }
@@ -240,6 +244,8 @@ function DialogAuthScreen({
           <Heading className="mt-3.5">{`Join ${appName}`}</Heading>
           <p className="mt-2 text-center text-[14px] leading-[21px] font-medium text-ink-2">Set up your account and start today.</p>
           <SignUpForm
+            away={away}
+            onPending={setBusy}
             focus={moved}
             details={details}
             countries={countries}
@@ -247,7 +253,7 @@ function DialogAuthScreen({
             termsHref={termsHref}
             privacyHref={privacyHref}
             onSignUp={async (next) => {
-              const message = await actions.onSignUp(next)
+              const message = problemIn(await actions.onSignUp(next))
               if (message) return message
               setDetails(next)
               setEmail(next.email)
@@ -255,7 +261,7 @@ function DialogAuthScreen({
             }}
           />
           {actions.onProvider && signUpProviders.length > 0 && (
-            <ProviderButtons providers={signUpProviders} verb="Sign up with" onProvider={provide} className="mt-3" buttonClassName={soft} />
+            <ProviderButtons providers={signUpProviders} verb="Sign up with" onProvider={provide} disabled={busy} onPendingChange={setAway} className="mt-3" buttonClassName={soft} />
           )}
           <Button variant="ghost" size="lg" className={cn("mt-3 w-full rounded-[12px]! text-[16px] font-semibold text-ink hover:text-ink", ring)} onClick={() => go("log-in")}>
             Already have an account? Log in
@@ -281,7 +287,7 @@ function DialogAuthScreen({
             roles={roles}
             teamSizes={teamSizes}
             onProfile={async (profile) => {
-              const message = await actions.onProfile(profile)
+              const message = problemIn(await actions.onProfile(profile))
               if (message) return message
               setChanged(false)
               go("done")
@@ -299,10 +305,12 @@ function DialogAuthScreen({
         </Heading>
         <p className={cn(serif, "mt-1 text-center text-[24px] leading-[30px] text-ink-2 italic")}>To the work that matters</p>
         <EmailForm
+          away={away}
+          onPending={setBusy}
           focus={moved}
           defaultEmail={email}
           onEmail={async (typed) => {
-            const message = await actions.onEmail?.(typed)
+            const message = problemIn(await actions.onEmail?.(typed))
             if (message) return message
             setEmail(typed)
             go("password")
@@ -311,7 +319,7 @@ function DialogAuthScreen({
         {actions.onProvider && providers.length > 0 && (
           <>
             <OrDivider className="mt-2 h-6 gap-6 text-[16px] text-ink-2 before:bg-line-soft after:bg-line-soft">or</OrDivider>
-            <ProviderButtons providers={providers} onProvider={provide} className="mt-2" buttonClassName={soft} />
+            <ProviderButtons providers={providers} onProvider={provide} disabled={busy} onPendingChange={setAway} className="mt-2" buttonClassName={soft} />
           </>
         )}
         <Button variant="ghost" size="lg" className={cn("mt-3 w-full rounded-[12px]! text-[16px] font-normal text-ink hover:text-ink", ring)} onClick={() => go("sign-up")}>
@@ -331,8 +339,9 @@ function DialogAuthScreen({
             email={email}
             onPassword={async (password) => {
               const answer = await actions.onPassword({ email, password })
-              if (typeof answer === "string") return answer
-              if (answer) return secondStep(answer.verify)
+              const message = problemIn(answer)
+              if (message) return message
+              if (answer && typeof answer === "object" && "verify" in answer) return secondStep(answer.verify)
               actions.onDone?.()
             }}
           />
@@ -405,7 +414,7 @@ function DialogAuthScreen({
             focus={moved}
             label={app ? "One-time code" : "Code"}
             onCode={async (code) => {
-              const message = await actions.onSecondStep(code, by)
+              const message = problemIn(await actions.onSecondStep(code, by))
               if (message) return message
               actions.onDone?.()
             }}
@@ -439,7 +448,7 @@ function DialogAuthScreen({
             label="Code"
             submit="Verify your email"
             onCode={async (code) => {
-              const message = await actions.onVerify(email, code)
+              const message = problemIn(await actions.onVerify(email, code))
               if (message) return message
               go("set-password")
             }}
@@ -462,7 +471,7 @@ function DialogAuthScreen({
             focus={moved}
             email={email}
             onPassword={async (password) => {
-              const message = await actions.onSetPassword(password)
+              const message = problemIn(await actions.onSetPassword(password))
               if (message) return message
               go("profile")
             }}
@@ -479,7 +488,7 @@ function DialogAuthScreen({
             focus={moved}
             label="Code"
             onCode={async (code) => {
-              const message = await actions.onCheckReset(email, code)
+              const message = problemIn(await actions.onCheckReset(email, code))
               if (message) return message
               go("new-password")
             }}
@@ -503,8 +512,9 @@ function DialogAuthScreen({
             email={email}
             onPassword={async (password) => {
               const answer = await actions.onNewPassword(password)
-              if (typeof answer === "string") return answer
-              if (answer) return secondStep(answer.verify)
+              const message = problemIn(answer)
+              if (message) return message
+              if (answer && typeof answer === "object" && "verify" in answer) return secondStep(answer.verify)
               setChanged(true)
               go("done")
             }}
@@ -574,22 +584,24 @@ function DialogAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
+/** Runs one call at a time and keeps what it answered. `onPending` tells the buttons beside the form to wait. */
+function useCall(onPending?: (pending: boolean) => void) {
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
 
   async function run(work: () => Answer) {
     if (pending) return "busy"
     setPending(true)
+    onPending?.(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
     setPending(false)
+    onPending?.(false)
     if (message) setError(message)
     return message
   }
@@ -604,18 +616,32 @@ function checkEmail(field: HTMLInputElement) {
   if (!field.validity.valid || !/@.+\../.test(field.value)) return "That email address is not complete"
 }
 
-function EmailForm({ focus, defaultEmail, onEmail }: { focus: boolean; defaultEmail: string; onEmail: (email: string) => Answer }) {
-  const call = useCall()
+function EmailForm({
+  away,
+  onPending,
+  focus,
+  defaultEmail,
+  onEmail,
+}: {
+  /** A provider button is working. */
+  away: boolean
+  onPending: (pending: boolean) => void
+  focus: boolean
+  defaultEmail: string
+  onEmail: (email: string) => Answer
+}) {
+  const call = useCall(onPending)
   const input = React.useRef<HTMLInputElement>(null)
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
         event.preventDefault()
         const field = input.current
-        if (call.pending || !field) return
+        if (call.pending || away || !field) return
         const wrong = checkEmail(field)
         if (wrong) call.setError(wrong)
         else if (!(await call.run(() => onEmail(field.value)))) return
@@ -634,7 +660,7 @@ function EmailForm({ focus, defaultEmail, onEmail }: { focus: boolean; defaultEm
         error={call.error}
         onChange={() => call.setError("")}
       />
-      <Submit pending={call.pending} className="mt-8 h-10">
+      <Submit pending={call.pending} waiting={away} className="mt-8 h-10">
         Sign in with email
       </Submit>
     </form>
@@ -642,6 +668,8 @@ function EmailForm({ focus, defaultEmail, onEmail }: { focus: boolean; defaultEm
 }
 
 function SignUpForm({
+  away,
+  onPending,
   focus,
   details,
   countries,
@@ -650,6 +678,8 @@ function SignUpForm({
   privacyHref,
   onSignUp,
 }: {
+  away: boolean
+  onPending: (pending: boolean) => void
   focus: boolean
   details: SignUpDetails
   countries: Option[]
@@ -658,7 +688,7 @@ function SignUpForm({
   privacyHref: string
   onSignUp: (details: SignUpDetails) => Answer
 }) {
-  const call = useCall()
+  const call = useCall(onPending)
   const [value, setValue] = React.useState(details)
   const [agreed, setAgreed] = React.useState(false)
   const [wrong, setWrong] = React.useState<{ firstName?: string; lastName?: string; email?: string; agreed?: string }>({})
@@ -675,12 +705,13 @@ function SignUpForm({
 
   return (
     <form
+      method="post"
       ref={form}
       noValidate
       className="mt-4 grid gap-4"
       onSubmit={async (event) => {
         event.preventDefault()
-        if (call.pending) return
+        if (call.pending || away) return
         const field = (name: string) => form.current!.elements.namedItem(name) as HTMLInputElement
         const next = {
           firstName: value.firstName.trim() ? undefined : "Enter your first name",
@@ -777,7 +808,7 @@ function SignUpForm({
           {wrong.agreed}
         </Problem>
       </div>
-      <Submit pending={call.pending} ready={!!ready} className="h-10">
+      <Submit pending={call.pending} waiting={away} ready={!!ready} className="h-10">
         Join for free
       </Submit>
     </form>
@@ -816,6 +847,7 @@ function ProfileForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-4 grid gap-4"
       onSubmit={async (event) => {
@@ -924,6 +956,7 @@ function PasswordForm({ focus, email, onPassword }: { focus: boolean; email: str
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -953,6 +986,7 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -1008,6 +1042,7 @@ function CodeForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -1223,16 +1258,16 @@ function PasswordField(props: Omit<React.ComponentProps<typeof SheetField>, "end
  * The main button of a form. With `ready` false it is pale, and pressing it
  * still says what is missing.
  */
-function Submit({ pending, ready = true, className, children }: { pending: boolean; ready?: boolean; className?: string; children: React.ReactNode }) {
+function Submit({ pending, waiting = false, ready = true, className, children }: { pending: boolean; waiting?: boolean; ready?: boolean; className?: string; children: React.ReactNode }) {
   return (
     <Button
       type="submit"
       size="lg"
-      aria-disabled={pending}
+      aria-disabled={pending || waiting}
       className={cn(
         solid,
         !ready && "bg-(--pale) text-brand hover:bg-(--pale) hover:brightness-95 active:bg-(--pale) dark:text-ink",
-        pending && "pointer-events-none opacity-60",
+        (pending || waiting) && "pointer-events-none opacity-60",
         className
       )}
     >

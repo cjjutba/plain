@@ -2093,6 +2093,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/spinner",
@@ -2121,6 +2122,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/spinner",
@@ -2146,6 +2148,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2181,6 +2184,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2214,6 +2218,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/dialog",
@@ -2245,6 +2250,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/spinner",
         "@plain/icon-arrow-left",
@@ -2272,6 +2278,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2308,6 +2315,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/input-otp",
@@ -2338,6 +2346,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/checkbox",
         "@plain/select",
@@ -2366,6 +2375,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/checkbox",
         "@plain/dialog",
         "@plain/icon-arrow-up-right",
