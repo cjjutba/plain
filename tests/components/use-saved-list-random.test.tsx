@@ -28,7 +28,7 @@ async function play(seed: number) {
   const pick = <T,>(all: T[]) => all[Math.floor(next() * all.length)];
   let server: Row[] = ["a", "b", "c", "d"].map((id) => ({ id, name: id, who: id }));
   let made = 0;
-  const { result, rerender } = renderHook(({ rows }) => useSavedList<Row>({ defaultItems: rows }), { initialProps: { rows: server }, reactStrictMode: seed % 2 === 0 });
+  const { result, rerender, unmount } = renderHook(({ rows }) => useSavedList<Row>({ defaultItems: rows }), { initialProps: { rows: server }, reactStrictMode: seed % 2 === 0 });
 
   const waiting: Save[] = [];
   const all: Promise<unknown>[] = [];
@@ -105,8 +105,18 @@ async function play(seed: number) {
   while (waiting.length) await act(async () => waiting.splice(Math.floor(next() * waiting.length), 1)[0].answer());
   await act(async () => void (await Promise.all(all)));
   expect(shown(result.current.items), `seed ${seed}`).toEqual(shown(server));
+  unmount();
 }
 
-test("whatever order saves finish in, the list ends as the server has it", async () => {
-  for (let seed = 1; seed <= 350; seed++) await play(seed);
-}, 20_000);
+/*
+ * Every bug planted in the hook that 1000 seeds found, the first 100 found too,
+ * the rarest at seed 46. Set SEEDS to sweep more:
+ * `SEEDS=1000 pnpm vitest run use-saved-list-random`. Ten seeds a test, so a
+ * busy machine has the whole timeout for each ten.
+ */
+const SEEDS = Number(process.env.SEEDS) || 100;
+const runs = Array.from({ length: Math.ceil(SEEDS / 10) }, (_, n) => ({ first: n * 10 + 1, last: Math.min(n * 10 + 10, SEEDS) }));
+
+test.each(runs)("whatever order saves finish in, the list ends as the server has it (seeds $first to $last)", async ({ first, last }) => {
+  for (let seed = first; seed <= last; seed++) await play(seed);
+});

@@ -24,8 +24,8 @@ export type Hit = {
   score: number;
 };
 
-/* What people call things, by the registry names it should find, best first. */
-const ALIASES: Record<string, string[]> = {
+/** What people call things, by the registry names it should find, best first. The filter in the docs sidebar reads it too. */
+export const ALIASES: Record<string, string[]> = {
   /* actions and overlays */
   modal: ["dialog", "alert-dialog", "sheet"],
   popup: ["popover", "dialog", "hover-card"],

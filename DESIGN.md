@@ -245,7 +245,7 @@ the same rules, plus a few of its own:
   them. Sections are set apart by space alone. The only borders on a
   marketing page belong to cards and controls.
 - Docs, design system and component pages are full width: the nav on top, a
-  264px tree sidebar on `canvas`, and the content. There is no breadcrumb.
+  264px sidebar on `canvas`, and the content. The icons page has no sidebar. There is no breadcrumb.
   Component pages add "On this page" from 1280px up. Docs and design system
   pages have none and centre the column. Design system pages list tokens as rows: a small picture of the value, its
   name and class, what it is for, and the value. A component page runs:
@@ -253,14 +253,23 @@ the same rules, plus a few of its own:
   reference, keyboard, accessibility, motion, small screens, notes for AI,
   related, source. Each example is a card with a title, one line, the live
   example on `page`, and its code folded under a Code button. Keys sit in
-  `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the tree moves into the menu
-  sheet. Here the bar and the sidebar keep their hairlines.
-- The sidebar is one tree with six sections: Docs, Design system,
-  Components, Blocks, Screens and Icons. A section title is a link to its first page (`/docs`,
-  `/design-system`, `/components`, `/blocks`, `/screens`, `/icons`), and the arrow beside it opens and closes
-  the list. Components and Blocks list all of theirs A to Z, with no group
-  labels. Screens are grouped by category, with a small label above each group. Icons is one page, so it has no arrow. Only the section you are in starts open, and moving to another
-  one closes the rest.
+  `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the sidebar moves into the menu
+  sheet, under the page links, with 40px rows. Here the bar and the sidebar keep their hairlines.
+- The sidebar lists only the section you are in: Components, Blocks, Screens,
+  or Docs with Design system. The nav moves between sections. Groups are always
+  open and A to Z inside, and a group's label stays at the top while its list
+  scrolls, with its count on the right. Rows are 28px, 26px in compact. A title
+  drops the word its group already says, so "Pill auth" is "Pill" under Auth,
+  and keeps the full name for screen readers. No row icons, tree lines, badges
+  or arrows to open and close.
+- The field at the top of the sidebar filters that section, and `/` goes to it.
+  It also knows the names people use elsewhere ("modal" finds Dialog), and
+  shows the word that matched on the right. Enter opens the first result. With
+  no result it hands the words to the search, which covers the whole site.
+- Resting the pointer on a block or a screen in the sidebar shows it live
+  beside the list, after 350ms. It is a picture: `inert`, hidden from screen
+  readers, one frame at a time, and never on touch, on the phone or when the
+  visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page is one link. Its preview is inert there; the
   live preview is on the component's own page.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,

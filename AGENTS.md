@@ -59,8 +59,11 @@ repo layout and commands.
   `next.config.ts` give its pages their addresses, and it reads the same saved
   look as the site.
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
-  (`/design-system`) and the component pages. Full width, with the tree
-  sidebar on the left. No page has a breadcrumb. Component pages have "On
+  (`/design-system`) and the component pages. Full width, with a
+  sidebar on the left that lists the section you are in (`sidebar.tsx`) and
+  shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
+  uses `ALIASES` from `lib/kit-search.ts`. The icons page has no sidebar. No
+  page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
   their column is centred.
