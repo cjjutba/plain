@@ -4,6 +4,7 @@ import "@fontsource-variable/instrument-sans"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right"
 import { CheckIcon } from "@/components/icons/check"
@@ -114,11 +115,11 @@ type LilacAuthStep =
 /** What an email with a link in it is for. */
 type LilacAuthLink = "device" | "email" | "reset"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 /** A second thing to check before they are in. */
-type LogInAnswer = Promise<string | { next: "two-factor" | "passkey" | "verify-device" } | void>
+type LogInAnswer = Promise<Said | { next: "two-factor" | "passkey" | "verify-device" }>
 
 type LilacAuthActions = {
   /** Check the email and the password. Answer `next` to ask for more. Never say whether the account exists. */
@@ -210,8 +211,9 @@ function LilacAuthScreen({
 
   /** After a check that worked: ask for the next thing, or they are in. */
   function after(answer: Awaited<LogInAnswer>) {
-    if (typeof answer === "string") return answer
-    if (answer) go(answer.next)
+    const message = problemIn(answer)
+    if (message) return message
+    if (answer && typeof answer === "object" && "next" in answer) go(answer.next)
     else actions.onDone?.()
   }
 
@@ -262,7 +264,7 @@ function LilacAuthScreen({
         onPasskey={
           actions.onPasskey &&
           (async () => {
-            const message = await actions.onPasskey?.()
+            const message = problemIn(await actions.onPasskey?.())
             if (message) return message
             actions.onDone?.()
           })
@@ -304,7 +306,8 @@ function LilacAuthScreen({
           label="Use passkey"
           icon={<KeyIcon play="none" size={14} />}
           onAct={async () => {
-            const message = await actions.onPasskey?.()
+            if (!actions.onPasskey) return "Passkeys can't be checked here. Use a 2FA code instead."
+            const message = problemIn(await actions.onPasskey())
             if (message) return message
             actions.onDone?.()
           }}
@@ -326,7 +329,7 @@ function LilacAuthScreen({
         <Act
           label="I opened the link"
           onAct={async () => {
-            const message = await actions.onCheckLink("device", trust)
+            const message = problemIn(await actions.onCheckLink("device", trust))
             if (message) return message
             actions.onDone?.()
           }}
@@ -345,7 +348,7 @@ function LilacAuthScreen({
           focus={moved}
           defaultEmail={email}
           onEmail={async (typed) => {
-            const message = await actions.onSendLink(typed, "reset")
+            const message = problemIn(await actions.onSendLink(typed, "reset"))
             if (message) return message
             setEmail(typed)
             go("reset-sent")
@@ -379,7 +382,7 @@ function LilacAuthScreen({
           email={email}
           min={minPassword}
           onPassword={async (password) => {
-            const message = await actions.onNewPassword(password)
+            const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
             go("password-changed")
           }}
@@ -417,7 +420,7 @@ function LilacAuthScreen({
           termsHref={termsHref}
           privacyHref={privacyHref}
           onAccount={async (details) => {
-            const message = await actions.onSignUp({ ...name, ...details })
+            const message = problemIn(await actions.onSignUp({ ...name, ...details }))
             if (message) return message
             setEmail(details.email)
             go("verify-email")
@@ -438,7 +441,7 @@ function LilacAuthScreen({
         <Act
           label="I opened the link"
           onAct={async () => {
-            const message = await actions.onCheckLink("email", false)
+            const message = problemIn(await actions.onCheckLink("email", false))
             if (message) return message
             go("email-verified")
           }}
@@ -485,7 +488,7 @@ function LilacAuthScreen({
           hint="Numbers, letters and dashes only."
           pattern={/^[a-z0-9-]+$/i}
           onValue={async (handle) => {
-            const message = await actions.onWorkspace({ company, handle })
+            const message = problemIn(await actions.onWorkspace({ company, handle }))
             if (message) return message
             go("set-up-code")
           }}
@@ -500,7 +503,7 @@ function LilacAuthScreen({
         qr={qr}
         guideHref={guideHref}
         onCode={async (code) => {
-          const message = await actions.onSetUpCode(code)
+          const message = problemIn(await actions.onSetUpCode(code))
           if (message) return message
           go("backup-codes")
         }}
@@ -521,7 +524,7 @@ function LilacAuthScreen({
         passkeyHelpHref={passkeyHelpHref}
         onSkip={() => go("done")}
         onAdd={async () => {
-          const message = await actions.onAddPasskey?.()
+          const message = problemIn(await actions.onAddPasskey?.())
           if (message) return message
           go("done")
           setToast("Passkey added")
@@ -640,11 +643,12 @@ function LogIn({
         <Title>Log in</Title>
       </div>
       <form
+        method="post"
         noValidate
         className="px-10 pb-6"
         onSubmit={async (event) => {
           event.preventDefault()
-          if (pending || !emailField.current) return
+          if (pending || passkey.pending || !emailField.current) return
           const found = { email: checkEmail(emailField.current), password: password ? "" : "Enter your password" }
           setWrong(found)
           setError("")
@@ -685,7 +689,7 @@ function LogIn({
         <button type="button" className={cn(link, tiny, "mt-1 block text-ink-3 hover:underline")} onClick={() => onForgot(email.trim())}>
           Forgot password?
         </button>
-        <Submit pending={pending} dim={!email || !password || Boolean(problem)} className="mt-8">
+        <Submit pending={pending} dim={passkey.pending || !email || !password || Boolean(problem)} className="mt-8">
           Log in
         </Submit>
       </form>
@@ -695,8 +699,9 @@ function LogIn({
             <button
               type="button"
               aria-busy={passkey.pending}
+              aria-disabled={pending}
               className={cn(secondary, "ps-7")}
-              onClick={() => !passkey.pending && passkey.call(onPasskey)}
+              onClick={() => !pending && !passkey.pending && passkey.call(onPasskey)}
             >
               <Busy pending={passkey.pending}>
                 <KeyIcon play="none" size={14} />
@@ -734,9 +739,9 @@ function useCall() {
     if (pending) return
     setPending(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
@@ -763,6 +768,7 @@ function ResetForm({ focus, defaultEmail, onEmail }: { focus: boolean; defaultEm
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
@@ -810,6 +816,7 @@ function NameForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -883,6 +890,7 @@ function AccountForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
@@ -949,6 +957,7 @@ function NewPassword({ focus, email, min, onPassword }: { focus: boolean; email:
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
@@ -1011,6 +1020,7 @@ function OneField({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
@@ -1111,6 +1121,7 @@ function CodeForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
@@ -1151,6 +1162,7 @@ function BackupForm({ focus, under, onCode }: { focus: boolean; under: React.Rea
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
@@ -1205,6 +1217,16 @@ function Trust({ checked, onChange }: { checked: boolean; onChange: (checked: bo
 
 /* ---- After the account is made ---- */
 
+/** Answers whether it worked. On a page without https there is no clipboard at all. */
+async function copy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
 function SetUpCode({
   focus,
   setupKey,
@@ -1219,7 +1241,7 @@ function SetUpCode({
   onCode: (code: string) => Answer
 }) {
   const [code, setCode] = React.useState("")
-  const [copied, setCopied] = React.useState(false)
+  const [copied, setCopied] = React.useState("")
   const { pending, error, setError, call } = useCall()
   const field = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
@@ -1265,15 +1287,14 @@ function SetUpCode({
                   data-icon-trigger
                   className={cn("mt-1 flex max-w-full cursor-pointer items-center gap-2 rounded-[8px] bg-(--well) px-3 py-2 text-start font-mono text-[13px] leading-5 break-all text-ink-2 hover:text-ink", ring)}
                   onClick={async () => {
-                    await navigator.clipboard?.writeText(setupKey.replace(/\s/g, ""))
-                    setCopied(true)
+                    setCopied((await copy(setupKey.replace(/\s/g, ""))) ? "Key copied" : "The key was not copied. Type it in instead.")
                   }}
                 >
                   <CopyIcon size={14} className="shrink-0" />
                   {setupKey}
                 </button>
                 <p role="status" className={cn(tiny, "text-ink-3")}>
-                  {copied && "Key copied"}
+                  {copied}
                 </p>
               </div>
             )}
@@ -1282,6 +1303,7 @@ function SetUpCode({
         <li>
           {number(3, "Enter the code the app shows")}
           <form
+            method="post"
             noValidate
             className="mt-3 ps-9 max-[400px]:ps-0"
             onSubmit={(event) => {
@@ -1373,7 +1395,7 @@ function BackupCodes({
             type="button"
             className={tool}
             onClick={async () => {
-              await navigator.clipboard?.writeText(codes.join("\n"))
+              if (!(await copy(codes.join("\n")))) return setSaid("The codes were not copied. Print or download them.")
               setSaved(true)
               setSaid("Codes copied")
             }}

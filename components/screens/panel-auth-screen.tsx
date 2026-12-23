@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
@@ -76,8 +77,8 @@ type PanelAuthStep = "log-in" | "password" | "sso" | "sign-up" | "sign-up-email"
 /** What the link in an email is for. */
 type LinkReason = "sign-up" | "reset"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 type Slide = { label: string; title: string; art: React.ReactNode }
 
@@ -162,6 +163,8 @@ function PanelAuthScreen({
   const [step, setStep] = React.useState(defaultStep)
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
+  /* A provider button is working, so the form waits. */
+  const [away, setAway] = React.useState(false)
   /* The first step leaves focus alone. Every step after it takes it. */
   const [moved, setMoved] = React.useState(false)
 
@@ -178,7 +181,7 @@ function PanelAuthScreen({
   }
 
   async function provide(provider: Provider) {
-    const message = await actions.onProvider?.(provider)
+    const message = problemIn(await actions.onProvider?.(provider))
     if (message) return message
     actions.onDone?.()
   }
@@ -201,9 +204,10 @@ function PanelAuthScreen({
       <>
         <Title text={tagline}>Log in</Title>
         {actions.onProvider && (
-          <ProviderButtons className="mt-12 [&>div]:gap-4" buttonClassName={providerButton} providers={providers} onProvider={provide} />
+          <ProviderButtons className="mt-12 [&>div]:gap-4" buttonClassName={providerButton} providers={providers} onProvider={provide} onPendingChange={setAway} />
         )}
         <EmailForm
+          away={away}
           focus={moved}
           defaultEmail={email}
           submit="Continue with email"
@@ -231,7 +235,7 @@ function PanelAuthScreen({
           submit="Log in"
           onForgot={() => go("reset")}
           onPassword={async (password) => {
-            const message = await actions.onLogIn({ email, password })
+            const message = problemIn(await actions.onLogIn({ email, password }))
             if (message) return message
             actions.onDone?.()
           }}
@@ -255,9 +259,10 @@ function PanelAuthScreen({
           buttonClassName={providerButton}
           providers={providers}
           onProvider={provide}
+          onPendingChange={setAway}
         />
         <p className="my-4 text-center text-[14px] leading-5 text-ink-2">OR</p>
-        <Button size="lg" className={cn(button, "hover:bg-(--press)")} onClick={() => go("sign-up-email")}>
+        <Button size="lg" className={cn(button, "hover:bg-(--press)")} disabled={away} onClick={() => go("sign-up-email")}>
           Sign up with email
         </Button>
       </>
@@ -270,7 +275,7 @@ function PanelAuthScreen({
         termsHref={termsHref}
         privacyHref={privacyHref}
         onAccount={async (details) => {
-          const message = await actions.onSignUp(details)
+          const message = problemIn(await actions.onSignUp(details))
           if (message) return message
           sent(details.email, "sign-up")
         }}
@@ -302,7 +307,7 @@ function PanelAuthScreen({
           defaultEmail={email}
           submit="Send the link"
           onEmail={async (typed) => {
-            const message = await actions.onSendLink(typed, "reset")
+            const message = problemIn(await actions.onSendLink(typed, "reset"))
             if (message) return message
             sent(typed, "reset")
           }}
@@ -319,7 +324,7 @@ function PanelAuthScreen({
           email={email}
           submit="Save password"
           onPassword={async (password) => {
-            const message = await actions.onNewPassword(password)
+            const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
             go("changed")
           }}
@@ -409,9 +414,9 @@ function useCall() {
     if (pending) return
     setPending(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
@@ -431,12 +436,14 @@ function checkEmail(field: HTMLInputElement) {
 }
 
 function EmailForm({
+  away = false,
   focus,
   defaultEmail,
   submit,
   className,
   onEmail,
 }: {
+  away?: boolean
   focus: boolean
   defaultEmail: string
   submit: string
@@ -448,12 +455,13 @@ function EmailForm({
 
   return (
     <form
+      method="post"
       noValidate
       className={cn("mt-8", className)}
       onSubmit={async (event) => {
         event.preventDefault()
         const field = email.current
-        if (pending || !field) return
+        if (pending || away || !field) return
         const wrong = checkEmail(field)
         if (wrong) setError(wrong)
         else if (!(await call(() => onEmail(field.value)))) return
@@ -471,7 +479,7 @@ function EmailForm({
         error={error}
         onChange={() => setError("")}
       />
-      <Submit pending={pending}>{submit}</Submit>
+      <Submit pending={pending} waiting={away}>{submit}</Submit>
     </form>
   )
 }
@@ -498,6 +506,7 @@ function PasswordForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-8"
       onSubmit={async (event) => {
@@ -565,6 +574,7 @@ function SignUpForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
@@ -839,9 +849,9 @@ function Rules({ password, email }: { password: string; email: string }) {
   )
 }
 
-function Submit({ pending, className, children }: { pending: boolean; className?: string; children: React.ReactNode }) {
+function Submit({ pending, waiting = false, className, children }: { pending: boolean; waiting?: boolean; className?: string; children: React.ReactNode }) {
   return (
-    <Button type="submit" size="lg" aria-disabled={pending} className={cn(button, "mt-4 hover:bg-(--press)", pending && "pointer-events-none", className)}>
+    <Button type="submit" size="lg" aria-disabled={pending || waiting} className={cn(button, "mt-4 hover:bg-(--press)", (pending || waiting) && "pointer-events-none", waiting && "opacity-45", className)}>
       {pending ? <Spinner label="Checking" className="size-5" /> : children}
     </Button>
   )

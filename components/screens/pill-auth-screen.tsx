@@ -4,6 +4,7 @@ import "@fontsource-variable/figtree"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
@@ -57,8 +58,8 @@ type PillAuthStep =
 /** What a code is for. */
 type CodeReason = "log-in" | "sign-up" | "reset"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 type PillAuthActions = {
   /** Check the email and the password. */
@@ -122,7 +123,7 @@ function PillAuthScreen({
   }
 
   async function sendCode(to: string, why: CodeReason) {
-    const message = await actions.onSendCode(to, why)
+    const message = problemIn(await actions.onSendCode(to, why))
     if (message) return message
     setReason(why)
     go("code")
@@ -136,7 +137,7 @@ function PillAuthScreen({
   const provider = actions.onProvider && {
     providers,
     onProvider: async (id: Provider) => {
-      const message = await actions.onProvider?.(id)
+      const message = problemIn(await actions.onProvider?.(id))
       if (message) return message
       actions.onDone?.()
     },
@@ -178,7 +179,7 @@ function PillAuthScreen({
         onSignUp={() => go("sign-up")}
         onCode={() => sendCode(email, "log-in")}
         onPassword={async (password) => {
-          const message = await actions.onLogIn({ email, password })
+          const message = problemIn(await actions.onLogIn({ email, password }))
           if (message) return message
           actions.onDone?.()
         }}
@@ -193,7 +194,7 @@ function PillAuthScreen({
         onLogIn={() => go("log-in")}
         onCode={() => sendCode(email, "sign-up")}
         onPassword={async (password) => {
-          const message = await actions.onSignUp({ email, password })
+          const message = problemIn(await actions.onSignUp({ email, password }))
           if (message) return message
           setReason("sign-up")
           go("code")
@@ -206,7 +207,7 @@ function PillAuthScreen({
         email={email}
         onResend={() => actions.onSendCode(email, reason)}
         onCode={async (code) => {
-          const message = await actions.onCheckCode(code, email, reason)
+          const message = problemIn(await actions.onCheckCode(code, email, reason))
           if (message) return message
           if (reason === "reset") go("new-password")
           else if (reason === "sign-up") finishSignUp()
@@ -220,7 +221,7 @@ function PillAuthScreen({
         termsHref={termsHref}
         privacyHref={privacyHref}
         onProfile={async (profile) => {
-          const message = await actions.onProfile?.(profile)
+          const message = problemIn(await actions.onProfile?.(profile))
           if (message) return message
           actions.onDone?.()
         }}
@@ -232,7 +233,7 @@ function PillAuthScreen({
         focus={moved}
         email={email}
         onPassword={async (password) => {
-          const message = await actions.onNewPassword(password, email)
+          const message = problemIn(await actions.onNewPassword(password, email))
           if (message) return message
           go("changed")
         }}
@@ -289,9 +290,9 @@ function useCall() {
     if (pending) return
     setPending(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
@@ -326,6 +327,7 @@ function EmailStep({
     <>
       <Title>{title}</Title>
       <form
+        method="post"
         noValidate
         className="grid gap-6"
         onSubmit={(event) => {
@@ -395,6 +397,7 @@ function PasswordStep({
     <>
       <Title>Enter your password</Title>
       <form
+        method="post"
         noValidate
         onSubmit={async (event) => {
           event.preventDefault()
@@ -447,6 +450,7 @@ function CreatePasswordStep({
     <>
       <Title text={`You'll use this password to log in to ${appName}.`}>Create a password</Title>
       <form
+        method="post"
         noValidate
         className="grid gap-6"
         onSubmit={async (event) => {
@@ -514,6 +518,7 @@ function CodeStep({
         Check your inbox
       </Title>
       <form
+        method="post"
         noValidate
         className="grid gap-6"
         onSubmit={async (event) => {
@@ -587,6 +592,7 @@ function ProfileStep({
     <>
       <Title text="We use your birthday to check that you are old enough.">Tell us about you</Title>
       <form
+        method="post"
         noValidate
         onSubmit={async (event) => {
           event.preventDefault()
@@ -651,6 +657,7 @@ function ResetStep({ focus, email, onSend, onBack }: { focus: boolean; email: st
         Reset password
       </Title>
       <form
+        method="post"
         onSubmit={(event) => {
           event.preventDefault()
           call(onSend)
@@ -684,6 +691,7 @@ function NewPasswordStep({ focus, email, onPassword }: { focus: boolean; email: 
     <>
       <Title text="Enter a new password for your account.">Reset your password</Title>
       <form
+        method="post"
         noValidate
         className="grid gap-6"
         onSubmit={async (event) => {

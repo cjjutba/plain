@@ -198,8 +198,9 @@ kits. shadcncraft already sells a bank with 40 screens.
 
 **The gap.** No free set was found with sending money through approval, failure
 and receipt, or cards from create to cancel, or an identity check with its
-failures. Crypto parts are the exception, they are free and good, so take at
-most two trading looks.
+failures. Crypto is the exception, its parts are free and good. `petal` and
+`tide` are in the list for how they look and move, not because the code is
+missing.
 
 **The flow.** Home. Who gets it. How much, with rate, fee and arrival. Review.
 Approve with a passkey or a code. Wait. A receipt with each stage timed.
@@ -337,8 +338,8 @@ tax page helps scammers. A Pro app would add the desk that reviews and decides.
   Everything marked "from memory" above has to be seen first.
 - Don't book anything to see the last step. A real person gets that booking.
   Read it from the docs, the open code or captures.
-- Build the shared parts before the swarm starts. Twelve agents who each draw
-  their own time slots would give twelve versions.
+- Build the shared parts before the screens are handed out. Twelve agents who
+  each draw their own time slots would give twelve versions.
 - Add the category to `SCREEN_CATEGORIES`.
 - Keep the owner's side (the back office, reminders, payouts) out of the free
   screens if it may become Pro. What is pushed to the public repo is MIT for good.
