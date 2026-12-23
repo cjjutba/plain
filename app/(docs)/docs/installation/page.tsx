@@ -170,7 +170,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </p>
               <Snippet name="components.json" lang="json" code={`"registries": {\n  "@plain": "${PINNED_REGISTRY}"\n}`} />
               <p>
-                Everything an item brings comes from the same tag. Releases are tagged from the one after 0.7 on, so pick a number from the{" "}
+                Everything an item brings comes from the same tag. A release makes its tag, from 1.0.0 on, so pick a number from the{" "}
                 <A href={`${REPO_URL}/tags`}>list of tags</A>. Earlier versions have none.
               </p>
             </>

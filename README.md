@@ -101,7 +101,7 @@ import and leave `styles/plain.css` alone, so you can take a newer one later:
 ```
 
 `npx shadcn@latest add @plain/button --diff` shows what an update would change.
-Releases after 0.7 have a git tag. To stay on one, use
+Each release from 1.0.0 on has a git tag. To stay on one, use
 `https://raw.githubusercontent.com/cjjutba/plain/v<version>/public/r/{name}.json`
 as the registry URL.
 
@@ -146,9 +146,6 @@ checks the files, the npm dependencies, the imports, a typecheck and a productio
 build with the tokens wired in. `--quick` stops before the typecheck, which is
 what a third job does on Windows. Add `--keep` or `--dir <path>` to look at the
 app afterwards.
-
-When `production` moves to a commit with a new version, `tag-release.yml` tags it
-`v<version>`, which is what people pin to.
 
 The site's pages:
 

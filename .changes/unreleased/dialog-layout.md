@@ -2,4 +2,4 @@
 type: breaking
 ---
 
-DialogContent and AlertDialogContent are flex columns, centred with margins. Replace `grid-rows-*` with the Body parts, and check any class that moves them.
+DialogContent and AlertDialogContent are flex columns, centred with margins. Replace `grid-rows-*` with the Body parts, and `grid-cols-2` with `grid grid-cols-2`. To move one, free the opposite edge: `top-[10%] bottom-auto` in place of `top-[10%] translate-y-0`, and `left-0 right-auto` in place of `left-0 translate-x-0`.
