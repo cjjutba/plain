@@ -21,9 +21,9 @@ import { FilterTable } from "@/components/blocks/filter-table";
 import { NotificationPanel } from "@/components/blocks/notification-panel";
 import { PageHeader } from "@/components/blocks/page-header";
 import { PlanPicker } from "@/components/blocks/plan-picker";
+import { ProviderButtons } from "@/components/blocks/provider-buttons";
 import { SettingsGroup } from "@/components/blocks/settings-group";
 import { SetupChecklist } from "@/components/blocks/setup-checklist";
-import { SignIn } from "@/components/blocks/sign-in";
 import { TeamMembers } from "@/components/blocks/team-members";
 import { VerifyCode } from "@/components/blocks/verify-code";
 import { ArchiveIcon } from "@/components/icons/archive";
@@ -321,20 +321,6 @@ const DEMOS: Record<string, () => React.ReactNode> = {
       <PageHeaderDemo />
     </OnPage>
   ),
-  "sign-in": () => (
-    <InMiddle className="max-w-[384px]">
-      <SignIn
-        logo={<span className="grid size-10 place-items-center rounded-xl bg-ink text-[15px] font-semibold text-page">A</span>}
-        onSignIn={async () => {
-          await later();
-          return "That email and password don't match.";
-        }}
-        onProvider={() => later(1500)}
-        forgotHref="#"
-        signUpHref="#"
-      />
-    </InMiddle>
-  ),
   "verify-code": () => (
     <InMiddle className="max-w-[400px]">
       <VerifyCode
@@ -344,6 +330,17 @@ const DEMOS: Record<string, () => React.ReactNode> = {
         }}
         onResend={() => later()}
         onChangeEmail={() => toast("Go back to the email step here")}
+      />
+    </InMiddle>
+  ),
+  "provider-buttons": () => (
+    <InMiddle className="max-w-[360px]">
+      <ProviderButtons
+        providers={["google", "apple", "microsoft", "github", "gitlab", "bitbucket", "passkey", "sso"]}
+        onProvider={async (provider) => {
+          await later();
+          if (provider === "sso") return "No company sign in is set up for this demo.";
+        }}
       />
     </InMiddle>
   ),

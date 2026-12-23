@@ -217,13 +217,13 @@ export function createServer() {
       ...meta("list_screens"),
       outputSchema: z.object({
         count: z.number(),
-        screens: z.array(z.object({ name: z.string(), title: z.string(), description: z.string(), url: z.string() })),
+        screens: z.array(z.object({ name: z.string(), title: z.string(), category: z.string(), description: z.string(), url: z.string() })),
       }),
     },
     async () => {
       const screens = SCREENS.map((s) => {
         const { name, title, description, url } = screenInfo(s);
-        return { name, title, description, url };
+        return { name, title, category: s.category, description, url };
       });
       return { ...text(screensMarkdown()), structuredContent: { count: screens.length, screens } };
     },

@@ -6,7 +6,7 @@ import { Code } from "@/components/site/frame";
 import { findBlock } from "@/lib/blocks";
 import { COMPONENTS, COUNT, NEW_COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
-import { SCREENS } from "@/lib/screens";
+import { findScreen } from "@/lib/screens";
 import { MCP_URL } from "@/lib/site";
 
 export const metadata: Metadata = docMeta("/docs/changelog");
@@ -16,7 +16,38 @@ const V05_COMPONENTS = ["composer"];
 const V01 = ["button", "input", "textarea", "label", "select", "checkbox", "switch", "dialog", "dropdown-menu", "tooltip", "tabs", "badge", "avatar"];
 
 /* The blocks 0.5 added. */
-const V05 = ["app-shell", "page-header", "detail-panel", "notification-panel", "sign-in", "verify-code", "settings-group", "team-members", "billing", "api-keys", "danger-zone", "create-workspace", "setup-checklist", "filter-table", "activity-feed", "analytics", "chat-composer", "chat-thread", "agent-steps", "approval-card"];
+const V05 = ["app-shell", "page-header", "detail-panel", "notification-panel", "verify-code", "settings-group", "team-members", "billing", "api-keys", "danger-zone", "create-workspace", "setup-checklist", "filter-table", "activity-feed", "analytics", "chat-composer", "chat-thread", "agent-steps", "approval-card"];
+
+/* The screens each release added. */
+const V06_SCREENS = ["overview-screen", "issues-screen", "settings-screen", "ask-screen", "chat-screen", "inbox-screen", "issue-detail-screen", "board-screen", "projects-screen", "calendar-screen", "onboarding-screen", "plans-screen", "status-screen"];
+const V07_SCREENS = [
+  "pill-auth-screen",
+  "grid-auth-screen",
+  "panel-auth-screen",
+  "wave-auth-screen",
+  "sky-auth-screen",
+  "gallery-auth-screen",
+  "circuit-auth-screen",
+  "lattice-auth-screen",
+  "dialog-auth-screen",
+  "lilac-auth-screen",
+];
+const V07_BLOCKS = ["provider-buttons"];
+
+/** A sentence of links to blocks or screens. */
+function Built({ kind, names }: { kind: "blocks" | "screens"; names: string[] }) {
+  return (
+    <p>
+      {names.map((name, n) => (
+        <span key={name}>
+          {n > 0 && ", "}
+          <A href={`/${kind}/${name}`}>{(kind === "blocks" ? findBlock(name) : findScreen(name))?.title}</A>
+        </span>
+      ))}
+      .
+    </p>
+  );
+}
 
 function Names({ of }: { of: "0.1" | "0.2" | "0.3" }) {
   const items = COMPONENTS.filter((c) => (of === "0.3" ? c.isNew && !V05_COMPONENTS.includes(c.name) : of === "0.1" ? V01.includes(c.name) : !c.isNew && !V01.includes(c.name)));
@@ -39,20 +70,47 @@ export default function Page() {
       href="/docs/changelog"
       sections={[
         {
+          id: "v0-7",
+          title: "0.7, December 2026",
+          body: (
+            <>
+              <p className="font-medium text-ink">Ten whole ways in</p>
+              <Built kind="screens" names={V07_SCREENS} />
+              <p className="font-medium text-ink">One new block</p>
+              <Built kind="blocks" names={V07_BLOCKS} />
+              <p className="font-medium text-ink">Changed</p>
+              <List
+                items={[
+                  <>
+                    Each of the ten is studied from one real product, with that product&apos;s sizes, colours and steps, and none of its brand. Each has a look
+                    of its own, and one install brings every step.
+                  </>,
+                  <>
+                    The sign in screen with a card and the Sign in block are gone. The ten screens above take their place. A copy you installed keeps
+                    working.
+                  </>,
+                  <>
+                    <A href="/blocks/provider-buttons">Provider buttons</A> take <Code>verb</Code>, for &quot;Sign up with Google&quot;, and have a ChatGPT button. The{" "}
+                    <A href="/icons">icons</A> have a globe and a printer.
+                  </>,
+                  <>
+                    <A href="/blocks/verify-code">Verify code</A> takes <Code>bare</Code>, for a page with no card.
+                  </>,
+                  <>
+                    <A href="/screens">Screens</A> are listed by category, on their page, in the sidebar and in <Code>list_screens</Code>.
+                  </>,
+                ]}
+              />
+            </>
+          ),
+        },
+        {
           id: "v0-6",
           title: "0.6, December 2026",
           body: (
             <>
-              <p className="font-medium text-ink">The first fourteen screens</p>
-              <p>
-                {SCREENS.slice(0, 14).map((s, n) => (
-                  <span key={s.name}>
-                    {n > 0 && ", "}
-                    <A href={`/screens/${s.name}`}>{s.title}</A>
-                  </span>
-                ))}
-                .
-              </p>
+              <p className="font-medium text-ink">The first screens</p>
+              <Built kind="screens" names={V06_SCREENS} />
               <List
                 items={[
                   <>
@@ -112,7 +170,7 @@ export default function Page() {
                     <Code>onOpen</Code>, and fits the space it is in, not the window.
                   </>,
                   <>
-                    <A href="/blocks/sign-in">Sign in</A> takes <Code>defaultEmail</Code>.
+                    Sign in takes <Code>defaultEmail</Code>.
                   </>,
                   <>
                     In <A href="/components/data-table">Data table</A>, a column&apos;s <Code>cell</Code> also gets every row in the order shown.

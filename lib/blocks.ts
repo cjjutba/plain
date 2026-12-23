@@ -12,7 +12,7 @@ export type BlockCategory = "layout" | "auth" | "settings" | "onboarding" | "dat
 
 export const BLOCK_CATEGORIES: { id: BlockCategory; label: string; text: string }[] = [
   { id: "layout", label: "Layout", text: "The frame the rest of an app sits in." },
-  { id: "auth", label: "Account", text: "Getting people through the door." },
+  { id: "auth", label: "Auth", text: "Signing in, signing up and getting back in." },
   { id: "settings", label: "Settings", text: "Cards for a settings page." },
   { id: "onboarding", label: "Onboarding", text: "The first minutes in a new workspace." },
   { id: "data", label: "Data", text: "Lists people search, filter and act on." },
@@ -235,51 +235,6 @@ export function Bell({ items }: { items: Notice[] }) {
     thumb: 760,
   },
   {
-    name: "sign-in",
-    title: "Sign in",
-    category: "auth",
-    description: "Sign in with a provider or an email and password, with errors in place and a button to show the password.",
-    usage: `"use client"
-
-import { useRouter } from "next/navigation"
-
-import { SignIn } from "@/components/blocks/sign-in"
-
-export function SignInPage() {
-  const router = useRouter()
-
-  return (
-    <SignIn
-      appName="Acme"
-      onSignIn={async (details) => {
-        const response = await fetch("/api/sign-in", { method: "POST", body: JSON.stringify(details) })
-        if (!response.ok) return "That email and password don't match."
-        router.push("/")
-      }}
-      className="mx-auto w-full max-w-sm"
-    />
-  )
-}`,
-    notes: [
-      "It is only the form. Your server checks the password and starts the session.",
-      "Return a message from onSignIn to show it under the password. A thrown error shows a general one.",
-      "Use one message for a wrong email and a wrong password, so nobody can test which emails have an account.",
-      "Leave onProvider out to hide the Google and GitHub buttons. To change them, edit PROVIDERS at the top of the file.",
-      "The fields have the names and autocomplete values password managers look for.",
-    ],
-    props: [
-      ["onSignIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
-      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with google or github. Without it the buttons are hidden."],
-      ["defaultEmail", "string", "", "Fills in the email, for someone who comes back to this step."],
-      ["appName", "string", "\"Acme\"", "The name in the title."],
-      ["logo", "ReactNode", "", "Your logo, above the title."],
-      ["forgotHref", "string", "\"/forgot-password\"", "Where the forgotten password link goes."],
-      ["signUpHref", "string", "\"/sign-up\"", "Where the create an account link goes."],
-    ],
-    height: 660,
-    thumb: 1080,
-  },
-  {
     name: "verify-code",
     title: "Verify code",
     category: "auth",
@@ -322,9 +277,47 @@ export function VerifyPage({ email }: { email: string }) {
       ["onChangeEmail", "() => void", "", "Shows the Use another email button."],
       ["wait", "number", "30", "Seconds before another code can be sent."],
       ["autoFocus", "boolean", "false", "Start in the first box."],
+      ["bare", "boolean", "false", "No card around it, for a page that is only this."],
     ],
     height: 460,
     thumb: 720,
+  },
+  {
+    name: "provider-buttons",
+    title: "Provider buttons",
+    category: "auth",
+    description: "Google, Apple, Microsoft, GitHub, GitLab, Bitbucket, ChatGPT, a passkey, SSO or email, stacked or side by side, each with its own wait and error.",
+    usage: `"use client"
+
+import { ProviderButtons } from "@/components/blocks/provider-buttons"
+
+export function OtherWaysIn({ signIn }: { signIn: (provider: string) => Promise<{ error?: string }> }) {
+  return (
+    <ProviderButtons
+      providers={["google", "microsoft", "sso"]}
+      onProvider={async (provider) => (await signIn(provider)).error}
+    />
+  )
+}`,
+    notes: [
+      "Pick the two or three your customers use. Companies look for Microsoft and SSO, developers for GitHub, and everyone for Google.",
+      "The button that was pressed spins and the others wait. A message shows under them when it fails.",
+      "In a row the buttons say only the name. A screen reader still hears the whole sentence.",
+      "OrDivider, in the same file, is the line between these and a form.",
+      "The logos belong to their owners and keep their own colours. Check each brand's rules for a sign in button before you ship.",
+    ],
+    props: [
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["providers", "Provider[]", "[\"google\", \"github\"]", "Which buttons, in order: google, apple, microsoft, github, gitlab, bitbucket, chatgpt, passkey, sso and email."],
+      ["layout", "\"stack\" | \"row\"", "\"stack\"", "Whole sentences under each other, or short names side by side."],
+      ["verb", "string", "\"Continue with\"", "What comes before the name in the whole sentence, such as Sign up with."],
+      ["columns", "2 | 3", "2", "How many side by side, in a row. What does not fill the last row shares it."],
+      ["disabled", "boolean", "false", "Set it while the form beside them is busy."],
+      ["onPendingChange", "(pending: boolean) => void", "", "Called when one starts and ends, so the form can wait."],
+      ["buttonClassName", "string", "", "Classes for every button, on a page with a look of its own."],
+    ],
+    height: 480,
+    thumb: 560,
   },
   {
     name: "settings-group",

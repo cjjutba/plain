@@ -9,7 +9,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <ModeHotkey />
-      <div className="flex min-h-dvh flex-col bg-page text-ink">
+      {/* The home page has rows as wide as the window. The clip keeps them from adding a sideways scroll. */}
+      <div className="flex min-h-dvh flex-col overflow-x-clip bg-page text-ink">
         <Nav index={navIndex()} />
         <main className={cn(FRAME, "flex flex-1 flex-col")}>{children}</main>
         <Footer />

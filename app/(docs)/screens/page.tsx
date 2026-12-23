@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 import { FrameCard } from "@/components/docs/frame-card";
 import { Command } from "@/components/site/copy";
-import { SCREENS } from "@/lib/screens";
+import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
 export const metadata: Metadata = {
   title: "Screens",
-  description: "Whole pages built from Plain blocks: an overview, an issue list, a board, a calendar, settings, a chat with an agent and sign in. Free, installed with the shadcn CLI.",
+  description: "Whole pages built from Plain blocks: an overview, an issue list, a board, a calendar, settings, a chat with an agent, sign in and sign up. Free, installed with the shadcn CLI.",
 };
 
 export default function ScreensPage() {
@@ -22,12 +22,34 @@ export default function ScreensPage() {
         <Command value="npx shadcn@latest add @plain/overview-screen" />
       </header>
 
-      {/* In the order someone meets them in an app. The sidebar lists them A to Z. */}
-      <div className="mt-12 grid gap-4 xl:grid-cols-2">
-        {SCREENS.map((s) => (
-          <FrameCard key={s.name} href={`/screens/${s.name}`} name={s.name} title={s.title} description={s.description} width={1280} />
+      <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-1.5">
+        {SCREEN_CATEGORIES.map((c) => (
+          <a
+            key={c.id}
+            href={`#${c.id}`}
+            className="inline-flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            {c.label}
+            <span className="font-mono text-[11.5px] text-ink-3 tabular-nums">{screensIn(c.id).length}</span>
+          </a>
         ))}
-      </div>
+      </nav>
+
+      {SCREEN_CATEGORIES.map((c) => (
+        <section key={c.id} aria-labelledby={c.id} className="mt-14">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 id={c.id} className="scroll-mt-24 text-[19px] font-semibold tracking-[-0.015em]">
+              {c.label}
+            </h2>
+            <p className="text-[14px] text-ink-3">{c.text}</p>
+          </div>
+          <div className="mt-5 grid gap-4 xl:grid-cols-2">
+            {screensIn(c.id).map((s) => (
+              <FrameCard key={s.name} href={`/screens/${s.name}`} name={s.name} title={s.title} description={s.description} width={1280} mode={s.mode} />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

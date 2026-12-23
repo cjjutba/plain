@@ -23,6 +23,7 @@ function VerifyCode({
   onChangeEmail,
   wait = 30,
   autoFocus = false,
+  bare = false,
   className,
 }: {
   email?: string
@@ -35,6 +36,8 @@ function VerifyCode({
   wait?: number
   /** Start in the first box. Use it when this is the only thing on the page. */
   autoFocus?: boolean
+  /** No card around it, for a page that is only this. */
+  bare?: boolean
   className?: string
 }) {
   const [code, setCode] = React.useState("")
@@ -90,11 +93,11 @@ function VerifyCode({
   }
 
   return (
-    <Card className={cn("items-center text-center", className)}>
+    <Card className={cn("items-center text-center", bare && "border-0 bg-transparent p-0 shadow-none!", className)}>
       <CardHeader className="grid-cols-1 justify-items-center">
-        <CardTitle className="text-[19px]">Check your email</CardTitle>
+        <CardTitle className={bare ? "text-[24px] tracking-[-0.02em]" : "text-[19px]"}>Check your email</CardTitle>
         <CardDescription>
-          We sent a {LENGTH} digit code to <span className="font-medium break-all text-ink">{email}</span>.
+          We sent a {LENGTH} digit code to <span className="font-medium wrap-anywhere text-ink">{email}</span>.
         </CardDescription>
       </CardHeader>
 

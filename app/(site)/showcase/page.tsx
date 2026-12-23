@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const OWED = "/apps/owed";
 
 const AS_INSTALLED = ["analytics", "detail-panel", "settings-group", "danger-zone", "chat-thread", "agent-steps", "approval-card"];
-const CHANGED = ["app-shell", "sign-in", "filter-table", "activity-feed", "notification-panel"];
+const CHANGED = ["app-shell", "filter-table", "activity-feed", "notification-panel"];
 
 const TRY = [
   ["Write an invoice", "Save it as a draft or mark it as sent, then open it as a page you can print."],

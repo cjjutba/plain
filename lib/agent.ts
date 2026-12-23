@@ -16,7 +16,7 @@ import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES, byCategory, findCompon
 import { componentDetails } from "@/lib/details";
 import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
-import { SCREENS, findScreen, type Screen } from "@/lib/screens";
+import { NOT_THEIRS, SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
 import registry from "@/registry.json";
 
 export const RUNNERS = {
@@ -223,7 +223,7 @@ export function componentPrompt(item: Item) {
 
 /* A screen has everything a block has but the category, so both go through the same four functions. */
 type Kind = "block" | "screen";
-type Built = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props">;
+type Built = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props"> & Pick<Screen, "source">;
 
 function builtInfo(kind: Kind, item: Built) {
   return {
@@ -264,6 +264,7 @@ function builtMarkdown(kind: Kind, item: Built, label: string, source: boolean) 
     ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...item.props.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${cell(d)}\`` : "none"} | ${cell(w)} |`)].join("\n"),
     "## Good to know",
     list(item.notes),
+    ...(item.source ? ["## Studied from", `[${item.source.name}](${item.source.href}). ${item.source.text} ${NOT_THEIRS}`] : []),
   ];
   if (source) out.push("## Source", `This is the file the CLI copies into the repo, \`${info.file}\`. Change it to fit the app.`, fence("tsx", read(info.file)));
   return out.join("\n\n") + "\n";
@@ -276,7 +277,7 @@ export function blockMarkdown(name: string, { source = true }: { source?: boolea
 
 export function screenMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
   const screen = findScreen(name);
-  return screen ? builtMarkdown("screen", screen, "screen, a whole page", source) : null;
+  return screen ? builtMarkdown("screen", screen, `screen, a whole page, ${SCREEN_CATEGORIES.find((c) => c.id === screen.category)!.label}`, source) : null;
 }
 
 /** What the "open in" buttons hand over for a block or a screen. See componentPrompt. */
@@ -313,7 +314,7 @@ export function screensMarkdown() {
     [
       "# Plain screens",
       "Whole pages, built from Plain blocks and components. Together they are one small app. Each one is a file the project owns, and installing it brings every block it uses. Call get_screen with a name for its props, usage and source.",
-      list(SCREENS.map((s) => `\`${s.name}\`: ${s.description}`)),
+      ...SCREEN_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(screensIn(c.id).map((s) => `\`${s.name}\`: ${s.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );
 }

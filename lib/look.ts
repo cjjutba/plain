@@ -35,18 +35,35 @@ export function applyLook(look: Look) {
   html.setAttribute("data-density", look.density);
 }
 
-/* The same check and apply as above, inlined for <head>. Keep the two in step. */
-export const LOOK_SCRIPT = `(function(){try{var v=JSON.parse(localStorage.getItem(${JSON.stringify(LOOK_KEY)})||"{}")||{};var h=document.documentElement;var m=v.mode==="light"?"light":"dark";h.classList.toggle("dark",m==="dark");h.style.colorScheme=m;if(v.density==="compact")h.setAttribute("data-density","compact")}catch(e){}})()`;
+/*
+ * A preview can be opened in one mode, whatever the site is in:
+ * /view/<name>?mode=light. A screen with a look of its own opens the way the
+ * product it was studied from looks. It holds until someone picks a mode
+ * inside that window.
+ */
+let pinned: Mode | null = null;
+
+function readPin(): Mode | null {
+  if (!location.pathname.startsWith("/view/")) return null;
+  const mode = new URLSearchParams(location.search).get("mode");
+  return MODES.includes(mode as Mode) ? (mode as Mode) : null;
+}
+
+const pin = (look: Look): Look => (pinned ? { ...look, mode: pinned } : look);
+
+/* The same check, pin and apply as above, inlined for <head>. Keep the two in step. */
+export const LOOK_SCRIPT = `(function(){try{var v=JSON.parse(localStorage.getItem(${JSON.stringify(LOOK_KEY)})||"{}")||{};var h=document.documentElement;var m=v.mode==="light"?"light":"dark";if(location.pathname.indexOf("/view/")===0){var q=new URLSearchParams(location.search).get("mode");if(q==="light"||q==="dark")m=q}h.classList.toggle("dark",m==="dark");h.style.colorScheme=m;if(v.density==="compact")h.setAttribute("data-density","compact")}catch(e){}})()`;
 
 let current: Look | null = null;
 const listeners = new Set<() => void>();
 
 export function getLook(): Look {
   if (!current) {
+    pinned = readPin();
     try {
-      current = parseLook(localStorage.getItem(LOOK_KEY));
+      current = pin(parseLook(localStorage.getItem(LOOK_KEY)));
     } catch {
-      current = DEFAULT_LOOK;
+      current = pin(DEFAULT_LOOK);
     }
   }
   return current;
@@ -54,6 +71,7 @@ export function getLook(): Look {
 
 export function setLook(patch: Partial<Look>) {
   current = { ...getLook(), ...patch };
+  if (patch.mode) pinned = null;
   try {
     localStorage.setItem(LOOK_KEY, JSON.stringify(current));
   } catch {}
@@ -66,7 +84,7 @@ export function subscribeLook(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
     if (e.key !== LOOK_KEY) return;
-    current = parseLook(e.newValue);
+    current = pin(parseLook(e.newValue));
     applyLook(current);
     listener();
   };

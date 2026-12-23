@@ -1417,30 +1417,6 @@
       ]
     },
     {
-      "name": "sign-in",
-      "type": "registry:block",
-      "title": "Sign in",
-      "description": "Sign in with a provider or an email and password, with errors in place and a button to show the password.",
-      "dependencies": [],
-      "registryDependencies": [
-        "@plain/tokens",
-        "@plain/button",
-        "@plain/card",
-        "@plain/field",
-        "@plain/input",
-        "@plain/input-group",
-        "@plain/spinner",
-        "@plain/icon-eye",
-        "@plain/icon-eye-off"
-      ],
-      "files": [
-        {
-          "path": "components/blocks/sign-in.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
       "name": "verify-code",
       "type": "registry:block",
       "title": "Verify code",
@@ -1458,6 +1434,29 @@
       "files": [
         {
           "path": "components/blocks/verify-code.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "provider-buttons",
+      "type": "registry:block",
+      "title": "Provider buttons",
+      "description": "Google, Apple, Microsoft, GitHub, GitLab, Bitbucket, ChatGPT, a passkey, SSO or email, stacked or side by side, each with its own wait and error.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/field",
+        "@plain/spinner",
+        "@plain/icon-key",
+        "@plain/icon-mail",
+        "@plain/icon-shield"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/provider-buttons.tsx",
           "type": "registry:component"
         }
       ]
@@ -2019,19 +2018,300 @@
       ]
     },
     {
-      "name": "sign-in-screen",
+      "name": "pill-auth-screen",
       "type": "registry:block",
-      "title": "Sign in",
-      "description": "The whole way in: a provider or an email and password, then the code from an email.",
-      "dependencies": [],
+      "title": "Pill auth",
+      "description": "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password. Studied from OpenAI.",
+      "dependencies": [
+        "@fontsource-variable/figtree"
+      ],
       "registryDependencies": [
+        "utils",
         "@plain/tokens",
-        "@plain/sign-in",
-        "@plain/verify-code"
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/spinner",
+        "@plain/icon-check",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-check",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off"
       ],
       "files": [
         {
-          "path": "components/screens/sign-in-screen.tsx",
+          "path": "components/screens/pill-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "grid-auth-screen",
+      "type": "registry:block",
+      "title": "Grid auth",
+      "description": "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link. Studied from Render.",
+      "dependencies": [
+        "@fontsource-variable/inter-tight"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-circle-alert",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off"
+      ],
+      "files": [
+        {
+          "path": "components/screens/grid-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "panel-auth-screen",
+      "type": "registry:block",
+      "title": "Panel auth",
+      "description": "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link. Studied from Typeform.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-globe",
+        "@plain/icon-pause",
+        "@plain/icon-play",
+        "@plain/icon-triangle-alert"
+      ],
+      "files": [
+        {
+          "path": "components/screens/panel-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "wave-auth-screen",
+      "type": "registry:block",
+      "title": "Wave auth",
+      "description": "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset. Studied from Stripe.",
+      "dependencies": [
+        "@fontsource-variable/hanken-grotesk"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/input-otp",
+        "@plain/spinner",
+        "@plain/icon-check",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-circle-alert",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-key",
+        "@plain/icon-message-text",
+        "@plain/icon-smartphone"
+      ],
+      "files": [
+        {
+          "path": "components/screens/wave-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sky-auth-screen",
+      "type": "registry:block",
+      "title": "Sky auth",
+      "description": "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner. Studied from PostHog.",
+      "dependencies": [
+        "@fontsource-variable/inter"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/dialog",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/icon-chevron-left",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-check",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-key"
+      ],
+      "files": [
+        {
+          "path": "components/screens/sky-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "gallery-auth-screen",
+      "type": "registry:block",
+      "title": "Gallery auth",
+      "description": "Log in and sign up beside a wall of pictures that folds and opens again at each step: one question at a time, interests, and a new password by link. Studied from Cosmos.",
+      "dependencies": [
+        "@fontsource-variable/geist"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-check",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-plus"
+      ],
+      "files": [
+        {
+          "path": "components/screens/gallery-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "circuit-auth-screen",
+      "type": "registry:block",
+      "title": "Circuit auth",
+      "description": "A small card on a page where light runs along faint traces: email first, then a password, a code or a passkey, sign up and a password reset. Studied from Clerk.",
+      "dependencies": [
+        "@fontsource-variable/geist"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/input-otp",
+        "@plain/spinner",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-check",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-key",
+        "@plain/icon-mail",
+        "@plain/icon-pause",
+        "@plain/icon-pencil",
+        "@plain/icon-play",
+        "@plain/icon-shield"
+      ],
+      "files": [
+        {
+          "path": "components/screens/circuit-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "lattice-auth-screen",
+      "type": "registry:block",
+      "title": "Lattice auth",
+      "description": "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link. Studied from Greptile.",
+      "dependencies": [
+        "@fontsource-variable/anybody",
+        "@fontsource-variable/dm-sans"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/input-otp",
+        "@plain/spinner",
+        "@plain/icon-arrow-right",
+        "@plain/icon-circle-alert",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off"
+      ],
+      "files": [
+        {
+          "path": "components/screens/lattice-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dialog-auth-screen",
+      "type": "registry:block",
+      "title": "Dialog auth",
+      "description": "Log in, sign up and set up in a card over your blurred app, then plain cards for the password, second step, codes and reset. Studied from Heidi.",
+      "dependencies": [
+        "@fontsource-variable/figtree",
+        "@fontsource-variable/inter",
+        "@fontsource-variable/source-serif-4"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/provider-buttons",
+        "@plain/icon-arrow-right",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off"
+      ],
+      "files": [
+        {
+          "path": "components/screens/dialog-auth-screen.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "lilac-auth-screen",
+      "type": "registry:block",
+      "title": "Lilac auth",
+      "description": "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name. Studied from Mercury.",
+      "dependencies": [
+        "@fontsource-variable/instrument-sans"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-check",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-clock",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-key",
+        "@plain/icon-lock",
+        "@plain/icon-printer",
+        "@plain/icon-sparkles",
+        "@plain/icon-triangle-alert"
+      ],
+      "files": [
+        {
+          "path": "components/screens/lilac-auth-screen.tsx",
           "type": "registry:component"
         }
       ]
@@ -3171,6 +3451,21 @@
       ]
     },
     {
+      "name": "icon-globe",
+      "type": "registry:component",
+      "title": "Globe icon",
+      "description": "The globe turns: its middle line narrows and widens again.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/globe.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "icon-grid",
       "type": "registry:component",
       "title": "Grid icon",
@@ -3676,6 +3971,21 @@
       "files": [
         {
           "path": "components/icons/plus.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "icon-printer",
+      "type": "registry:component",
+      "title": "Printer icon",
+      "description": "The sheet feeds down out of it.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/printer.tsx",
           "type": "registry:component"
         }
       ]
@@ -4270,6 +4580,7 @@
         "@plain/icon-git-branch",
         "@plain/icon-git-commit",
         "@plain/icon-git-pull-request",
+        "@plain/icon-globe",
         "@plain/icon-grid",
         "@plain/icon-grip-vertical",
         "@plain/icon-headphones",
@@ -4304,6 +4615,7 @@
         "@plain/icon-pin",
         "@plain/icon-play",
         "@plain/icon-plus",
+        "@plain/icon-printer",
         "@plain/icon-receipt",
         "@plain/icon-redo",
         "@plain/icon-reply",

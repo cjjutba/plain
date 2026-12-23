@@ -59,9 +59,11 @@ const MODE_OPTIONS = [
   { value: "dark", label: "Dark mode", icon: <MoonIcon /> },
 ] as const;
 
-/** Sun and moon side by side. The mode you are in is the raised one. */
-export function ModePair({ className }: { className?: string }) {
-  const { mode, setMode } = useLook();
+/** Sun and moon side by side. The mode you are in is the raised one. With `value` it switches one preview and not the site. */
+export function ModePair({ className, value, onChange }: { className?: string; value?: Mode; onChange?: (mode: Mode) => void }) {
+  const look = useLook();
+  const mode = value ?? look.mode;
+  const setMode = onChange ?? look.setMode;
   return (
     <div role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-pill bg-fill p-[3px]", className)}>
       {MODE_OPTIONS.map((o) => (
@@ -81,7 +83,7 @@ export function ModePair({ className }: { className?: string }) {
               {o.icon}
             </button>
           </TooltipTrigger>
-          <TooltipContent shortcut="D">{o.label}</TooltipContent>
+          <TooltipContent shortcut={value ? undefined : "D"}>{o.label}</TooltipContent>
         </Tooltip>
       ))}
     </div>

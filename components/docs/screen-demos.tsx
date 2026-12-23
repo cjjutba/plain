@@ -3,57 +3,32 @@
 import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { CircuitAuthDemo } from "@/components/docs/auth-demos/circuit";
+import { DialogAuthDemo } from "@/components/docs/auth-demos/dialog";
+import { GalleryAuthDemo } from "@/components/docs/auth-demos/gallery";
+import { LatticeAuthDemo } from "@/components/docs/auth-demos/lattice";
+import { LilacAuthDemo } from "@/components/docs/auth-demos/lilac";
+import { SkyAuthDemo } from "@/components/docs/auth-demos/sky";
+import { WaveAuthDemo } from "@/components/docs/auth-demos/wave";
+import { checkCode, later, useGo, useSteps } from "@/components/docs/demo-kit";
 import { AskScreen } from "@/components/screens/ask-screen";
 import { BoardScreen } from "@/components/screens/board-screen";
 import { CalendarScreen, type TeamEvent } from "@/components/screens/calendar-screen";
 import { ChatScreen, TURNS, type Turn } from "@/components/screens/chat-screen";
+import { GridAuthScreen, type GridAuthStep } from "@/components/screens/grid-auth-screen";
 import { InboxScreen, ITEMS } from "@/components/screens/inbox-screen";
 import { ISSUE, IssueDetailScreen } from "@/components/screens/issue-detail-screen";
 import { COMMENTS, ISSUES, IssuesScreen } from "@/components/screens/issues-screen";
 import { OnboardingScreen } from "@/components/screens/onboarding-screen";
 import { OverviewScreen } from "@/components/screens/overview-screen";
+import { PanelAuthScreen, type PanelAuthStep } from "@/components/screens/panel-auth-screen";
+import { PillAuthScreen, type PillAuthStep } from "@/components/screens/pill-auth-screen";
 import { PlansScreen } from "@/components/screens/plans-screen";
 import { ProjectsScreen, type Project } from "@/components/screens/projects-screen";
 import { SettingsScreen } from "@/components/screens/settings-screen";
-import { SignInScreen } from "@/components/screens/sign-in-screen";
 import { StatusScreen, type StatusKind } from "@/components/screens/status-screen";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-
-/** Stands in for a server. */
-const later = (ms = 900) => new Promise<void>((done) => setTimeout(done, ms));
-
-/*
- * The screens are one small app. A link in one of them goes to the next
- * inside the same window, so the frame on a screen's page is that app too.
- */
-const ROUTES: Record<string, string> = {
-  "/overview": "/view/overview-screen",
-  "/inbox": "/view/inbox-screen",
-  "/issues": "/view/issues-screen",
-  "/board": "/view/board-screen",
-  "/projects": "/view/projects-screen",
-  "/calendar": "/view/calendar-screen",
-  "/ask": "/view/ask-screen",
-  "/members": "/view/settings-screen?page=members",
-  "/settings": "/view/settings-screen",
-  "/settings/billing": "/view/settings-screen?page=billing",
-  "/plans": "/view/plans-screen",
-  "/sign-in": "/view/sign-in-screen",
-};
-
-function useGo() {
-  const router = useRouter();
-  return (href: string) => {
-    if (href.startsWith("/ask/")) return router.push("/view/chat-screen");
-    if (href.startsWith("/issues/")) return router.push(`/view/issue-detail-screen?id=${href.slice(8)}`);
-    /* A project is its issues. */
-    if (href.startsWith("/projects/")) return router.push("/view/issues-screen");
-    if (href === "#") return;
-    /* Anything else is a page the demo does not have, which has a screen too. */
-    router.push(ROUTES[href] ?? "/view/status-screen");
-  };
-}
 
 const search = () => toast("Open your command menu here");
 
@@ -447,7 +422,56 @@ const DEMOS: Record<string, () => React.ReactNode> = {
   "settings-screen": () => <SettingsDemo />,
   "ask-screen": () => <AskDemo />,
   "chat-screen": () => <ChatDemo />,
-  "sign-in-screen": () => <SignInDemo />,
+  "pill-auth-screen": () => (
+    <Suspense>
+      <PillAuthDemo />
+    </Suspense>
+  ),
+  "grid-auth-screen": () => (
+    <Suspense>
+      <GridAuthDemo />
+    </Suspense>
+  ),
+  "panel-auth-screen": () => (
+    <Suspense>
+      <PanelAuthDemo />
+    </Suspense>
+  ),
+  "wave-auth-screen": () => (
+    <Suspense>
+      <WaveAuthDemo />
+    </Suspense>
+  ),
+  "sky-auth-screen": () => (
+    <Suspense>
+      <SkyAuthDemo />
+    </Suspense>
+  ),
+  "gallery-auth-screen": () => (
+    <Suspense>
+      <GalleryAuthDemo />
+    </Suspense>
+  ),
+  "circuit-auth-screen": () => (
+    <Suspense>
+      <CircuitAuthDemo />
+    </Suspense>
+  ),
+  "lattice-auth-screen": () => (
+    <Suspense>
+      <LatticeAuthDemo />
+    </Suspense>
+  ),
+  "dialog-auth-screen": () => (
+    <Suspense>
+      <DialogAuthDemo />
+    </Suspense>
+  ),
+  "lilac-auth-screen": () => (
+    <Suspense>
+      <LilacAuthDemo />
+    </Suspense>
+  ),
   "inbox-screen": () => (
     <Fresh>
       <InboxDemo />
@@ -484,25 +508,142 @@ const DEMOS: Record<string, () => React.ReactNode> = {
   "status-screen": () => <StatusDemo />,
 };
 
-function SignInDemo() {
-  const go = useGo();
+const PILL_STEPS: { value: PillAuthStep; label: string }[] = [
+  { value: "log-in", label: "Log in" },
+  { value: "password", label: "Password" },
+  { value: "sign-up", label: "Sign up" },
+  { value: "create-password", label: "Create a password" },
+  { value: "code", label: "Code by email" },
+  { value: "profile", label: "Profile" },
+  { value: "reset", label: "Reset password" },
+  { value: "new-password", label: "New password" },
+  { value: "changed", label: "Password changed" },
+];
+
+/* A password under eight characters is the wrong one here, to show what that looks like. */
+function PillAuthDemo() {
+  const { from, picked, setAt, finish, picker } = useSteps(PILL_STEPS);
   return (
-    <SignInScreen
-      onSignIn={() => later()}
-      onProvider={() => later(1200)}
-      onVerify={async (code) => {
-        await later();
-        if (code !== "123456") return "That code is wrong. In this demo it is 123456.";
-      }}
-      onResend={() => later()}
-      onDone={() => go("/overview")}
-      homeHref="#"
-      forgotHref="#"
-      signUpHref="/view/onboarding-screen"
-      helpHref="#"
-      termsHref="#"
-      privacyHref="#"
-    />
+    <>
+      <PillAuthScreen
+        key={picked}
+        defaultStep={from}
+        defaultEmail={picked && from !== "log-in" && from !== "sign-up" ? "jo@plain.dev" : ""}
+        onStepChange={setAt}
+        onLogIn={async ({ password }) => {
+          await later();
+          if (password.length < 8) return "Incorrect email address or password";
+        }}
+        onSignUp={() => later()}
+        onSendCode={() => later()}
+        onCheckCode={checkCode}
+        onNewPassword={() => later()}
+        onProfile={() => later()}
+        onProvider={() => later(1200)}
+        onDone={finish}
+        homeHref="#"
+        termsHref="#"
+        privacyHref="#"
+      />
+      {picker}
+    </>
+  );
+}
+
+const GRID_STEPS: { value: GridAuthStep; label: string }[] = [
+  { value: "sign-in", label: "Sign in" },
+  { value: "sso", label: "Sign in with SSO" },
+  { value: "sign-up", label: "Sign up" },
+  { value: "reset", label: "Reset password" },
+  { value: "sent", label: "Check your email" },
+  { value: "new-password", label: "New password" },
+  { value: "changed", label: "Password changed" },
+];
+
+function GridAuthDemo() {
+  const { from, picked, setAt, finish, picker } = useSteps(GRID_STEPS);
+  return (
+    <>
+      <GridAuthScreen
+        key={picked}
+        logo={
+          <span className="grid size-8 place-items-center bg-ink">
+            <span className="size-3 bg-page" />
+          </span>
+        }
+        defaultStep={from}
+        defaultEmail={from === "sent" || from === "new-password" ? "jo@plain.dev" : ""}
+        onStepChange={setAt}
+        onSignIn={async ({ password }) => {
+          await later();
+          if (password.length < 8) return "That email and password don't match";
+        }}
+        onSignUp={() => later()}
+        onSendLink={() => later()}
+        onNewPassword={() => later()}
+        onSso={async () => {
+          await later();
+          return "No company sign in is set up in this demo";
+        }}
+        onProvider={() => later(1200)}
+        onDone={finish}
+        supportEmail="help@plain.dev"
+        homeHref="#"
+        termsHref="#"
+        privacyHref="#"
+      />
+      {picker}
+    </>
+  );
+}
+
+const PANEL_STEPS: { value: PanelAuthStep; label: string }[] = [
+  { value: "log-in", label: "Log in" },
+  { value: "password", label: "Password" },
+  { value: "sso", label: "Log in with SSO" },
+  { value: "sign-up", label: "Sign up" },
+  { value: "sign-up-email", label: "Sign up with email" },
+  { value: "sent", label: "Check your email" },
+  { value: "reset", label: "Reset password" },
+  { value: "new-password", label: "New password" },
+  { value: "changed", label: "Password changed" },
+];
+
+function PanelAuthDemo() {
+  const { from, picked, setAt, finish, picker } = useSteps(PANEL_STEPS, true);
+  return (
+    <>
+      <PanelAuthScreen
+        key={picked}
+        logo={<span className="size-[1em] rounded-[0.28em] bg-ink" />}
+        defaultStep={from}
+        defaultEmail={from === "password" || from === "sent" || from === "new-password" ? "jo@plain.dev" : ""}
+        onStepChange={setAt}
+        onLogIn={async ({ password }) => {
+          await later();
+          if (password.length < 8) return "That email and password don't match";
+        }}
+        onSignUp={() => later()}
+        onSendLink={() => later()}
+        onNewPassword={() => later()}
+        onSso={async () => {
+          await later();
+          return "No company login is set up in this demo";
+        }}
+        onProvider={() => later(1200)}
+        onDone={finish}
+        languages={[
+          { value: "en", label: "English" },
+          { value: "es", label: "Español" },
+          { value: "fil", label: "Filipino" },
+        ]}
+        homeHref="#"
+        contactHref="#"
+        termsHref="#"
+        privacyHref="#"
+      />
+      {picker}
+    </>
   );
 }
 

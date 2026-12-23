@@ -7,11 +7,25 @@
  * components/docs/screen-demos.tsx, and /view/<name> shows it on its own.
  */
 import type { Prop } from "@/lib/catalog";
+import type { Mode } from "@/lib/look";
+
+export type ScreenCategory = "auth" | "onboarding" | "workspace" | "ai" | "settings" | "status";
+
+/* In the order someone meets them in an app. */
+export const SCREEN_CATEGORIES: { id: ScreenCategory; label: string; text: string }[] = [
+  { id: "auth", label: "Auth", text: "Signing in, signing up and getting back in." },
+  { id: "onboarding", label: "Onboarding", text: "From a new account to a workspace that is ready." },
+  { id: "workspace", label: "Workspace", text: "Where the work happens every day." },
+  { id: "ai", label: "AI", text: "Asking an agent and reading its answer." },
+  { id: "settings", label: "Settings and billing", text: "The account, the team and the plan." },
+  { id: "status", label: "Status", text: "When there is nothing to show, or something went wrong." },
+];
 
 export type Screen = {
   /** Registry name, file name and URL slug. It ends in -screen, so it never clashes with a block. */
   name: string;
   title: string;
+  category: ScreenCategory;
   description: string;
   usage: string;
   /** What it does and what is left to you. */
@@ -19,7 +33,14 @@ export type Screen = {
   props: Prop[];
   /** Height of the preview, in pixels. */
   height: number;
+  /** For a screen with a look of its own: the mode the product it was studied from is in. Its preview starts there. */
+  mode?: Mode;
+  /** The product it was studied from, where to see that, and what was read. */
+  source?: { name: string; href: string; text: string };
 };
+
+/** Follows every source, on the page and in the markdown. */
+export const NOT_THEIRS = "This screen is not made or approved by them, and it ships with none of their brand.";
 
 const NAVIGATE: Prop = ["onNavigate", "(href: string) => void", "", "Called on a link click, in place of the browser's own navigation."];
 const SEARCH: Prop = ["onSearch", "() => void", "", "Shows the Search item in the sidebar and runs when it is pressed."];
@@ -27,8 +48,777 @@ const ONE_SHELL = "The sidebar comes from App shell. Change its items once, at t
 
 export const SCREENS: Screen[] = [
   {
+    name: "pill-auth-screen",
+    title: "Pill auth",
+    category: "auth",
+    description: "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password. Studied from OpenAI.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PillAuthScreen } from "@/components/screens/pill-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <PillAuthScreen
+      appName="Acme"
+      onLogIn={(details) => post("/api/log-in", details, "Incorrect email address or password")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onSendCode={(email, reason) => post("/api/send-code", { email, reason }, "The code could not be sent. Try again.")}
+      onCheckCode={(code, email, reason) => post("/api/check-code", { code, email, reason }, "That code is wrong or too old.")}
+      onNewPassword={(password, email) => post("/api/new-password", { password, email }, "The password was not changed. Try again.")}
+      onProfile={(profile) => post("/api/profile", profile, "That was not saved. Try again.")}
+      onProvider={(provider) => post("/api/log-in/provider", { provider }, "That did not work. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all nine steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, and the font. It changes nothing outside this screen.",
+      "The font is Figtree, from a package that comes with the install. The product it was studied from uses a font that is not free to use.",
+      "Your server does the checking. Before it saves a new password, it has to know that the code for that email was right, so keep that in a session and never trust the email alone.",
+      "Answer the same way for an email with no account, on a login and on a reset.",
+      "Leave onProfile out and a sign up ends after the code. Leave onProvider out to hide the provider buttons.",
+      "A password needs 12 characters. Change that, the length of the code and the wait before another email at the top of the file.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onSignUp", "(details: { email: string; password: string }) => Promise<string | void>", "", "Make the account and email the code."],
+      ["onSendCode", "(email: string, reason: CodeReason) => Promise<string | void>", "", "Email a code. The reason is log-in, sign-up or reset."],
+      ["onCheckCode", "(code: string, email: string, reason: CodeReason) => Promise<string | void>", "", "Check the code."],
+      ["onNewPassword", "(password: string, email: string) => Promise<string | void>", "", "Save the new password, after the code for a reset."],
+      ["onProfile", "(profile: { name: string; birthday: string }) => Promise<string | void>", "", "Save the name and the birthday. Without it there is no profile step."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
+      ["providers", "Provider[]", "[\"google\", \"apple\", \"microsoft\"]", "Which buttons, in order: google, apple, microsoft, github, gitlab, bitbucket, chatgpt, passkey, sso and email."],
+      ["onDone", "() => void", "", "Signed in. Go to the app."],
+      ["defaultStep", "PillAuthStep", "\"log-in\"", "Where it starts: log-in, password, sign-up, create-password, code, profile, reset, new-password or changed."],
+      ["defaultEmail", "string", "", "Fills in the email. Pass it when it starts after the first step."],
+      ["defaultReason", "CodeReason", "", "What the code is for, when it starts on the code."],
+      ["onStepChange", "(step: PillAuthStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name in the bar and in the text."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["homeHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+    ],
+    height: 880,
+    mode: "light",
+    source: {
+      name: "OpenAI Platform's login and sign up",
+      href: "https://platform.openai.com/login",
+      text: "The order of the steps, the sizes, the spacing and the light colours follow it, read in December 2026. The dark colours are ours.",
+    },
+  },
+  {
+    name: "grid-auth-screen",
+    title: "Grid auth",
+    category: "auth",
+    description: "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link. Studied from Render.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { GridAuthScreen } from "@/components/screens/grid-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function SignInPage() {
+  const router = useRouter()
+
+  return (
+    <GridAuthScreen
+      appName="Acme"
+      onSignIn={(details) => post("/api/sign-in", details, "That email and password don't match")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onSendLink={(email, reason) => post("/api/send-link", { email, reason }, "The email could not be sent. Try again.")}
+      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onSso={(email) => post("/api/sso", { email }, "No company sign in is set up for that email")}
+      onProvider={(provider) => post("/api/sign-in/provider", { provider }, "That did not work. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all seven steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "The link for a new password opens a page of yours. Render the same screen there with defaultStep set to new-password, and check the token from the link on your server before you save anything.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, square corners, and the font. It changes nothing outside this screen.",
+      "The font is Inter Tight, from a package that comes with the install. The product it was studied from uses a font that is not free to use.",
+      "The three steps after an email is sent are ours: check your email, the new password, and the note that it changed. The product's own could not be seen without an account.",
+      "SSO asks for a work email and then leaves for the company's own page. Leave onSso out to hide it, and onProvider out to hide every button.",
+      "The grid is drawn by the code, with no image. It shows from 1024px, so it never sits behind the form.",
+      "Answer the same way for a wrong email and a wrong password, and for a reset for an email with no account.",
+    ],
+    props: [
+      ["onSignIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onSignUp", "(details: { email: string; password: string }) => Promise<string | void>", "", "Make the account and email a link that confirms the address."],
+      ["onSendLink", "(email: string, reason: LinkReason) => Promise<string | void>", "", "Email a link. The reason is sign-up or reset. It also runs when they ask for it again."],
+      ["onNewPassword", "(password: string) => Promise<string | void>", "", "Save the new password."],
+      ["onSso", "(email: string) => Promise<string | void>", "", "Send them to their company's own sign in page. Without it there is no SSO."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
+      ["providers", "Provider[]", "[\"github\", \"google\", \"sso\"]", "Which buttons, in order. With three or more they sit three in a row, and two in a row on sign up when only two are left."],
+      ["moreProviders", "Provider[]", "[\"gitlab\", \"bitbucket\"]", "The ones behind More options. Pass an empty list to leave that out."],
+      ["onDone", "() => void", "", "Signed in. Go to the app."],
+      ["defaultStep", "GridAuthStep", "\"sign-in\"", "Where it starts: sign-in, sso, sign-up, reset, sent, new-password or changed."],
+      ["defaultEmail", "string", "", "Fills in the email."],
+      ["defaultReason", "LinkReason", "\"reset\"", "What the link is for, when it starts on sent."],
+      ["onStepChange", "(step: GridAuthStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name in the titles, and above them when there is no logo."],
+      ["logo", "ReactNode", "", "Your mark, 32px, above the title."],
+      ["supportEmail", "string", "", "Shown on the reset step, for someone who has lost their email too."],
+      ["homeHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+    ],
+    height: 900,
+    mode: "dark",
+    source: {
+      name: "Render's sign in, sign up and reset pages",
+      href: "https://dashboard.render.com/login",
+      text: "The sizes, the spacing, the colours in light and dark, and the first four steps follow the live pages, read in December 2026. The words, the drawing of the grid and the last three steps are ours.",
+    },
+  },
+  {
+    name: "panel-auth-screen",
+    title: "Panel auth",
+    category: "auth",
+    description: "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link. Studied from Typeform.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PanelAuthScreen } from "@/components/screens/panel-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <PanelAuthScreen
+      appName="Acme"
+      contactHref="/contact"
+      onLogIn={(details) => post("/api/log-in", details, "That email and password don't match")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onSendLink={(email, reason) => post("/api/send-link", { email, reason }, "The email could not be sent. Try again.")}
+      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onSso={(email) => post("/api/sso", { email }, "No company login is set up for that email")}
+      onProvider={(provider) => post("/api/log-in/provider", { provider }, "That did not work. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all nine steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "Pass slides to show your own product. art is any element, and it fills a box of 492 by 230. The three drawings that come with it are code, with no images.",
+      "The slides move every five seconds. They wait under the pointer, stop with the button, and never start for someone who asked for less motion. Below 1024px the panel is gone.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, and round corners. It changes nothing outside this screen. The font is the one of the device, so there is nothing to load.",
+      "The link for a new password opens a page of yours. Render the same screen there with defaultStep set to new-password, and check the token from the link on your server before you save anything.",
+      "The rules for a password are a list at the top of the file. Your server has to check them too.",
+      "The switches on the sign up start off. onSignUp gets the ids of the ones that were turned on. Write your own in choices.",
+      "Going on from the email checks nothing, so nobody can use it to find out who has an account. Answer the same way for a wrong email and a wrong password.",
+      "panelFooter is for the logos of real customers. Leave it out until you have them.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onSignUp", "(details: { email: string; password: string; choices: string[] }) => Promise<string | void>", "", "Make the account and email a link that confirms the address."],
+      ["onSendLink", "(email: string, reason: LinkReason) => Promise<string | void>", "", "Email a link. The reason is sign-up or reset. It also runs when they ask for it again."],
+      ["onNewPassword", "(password: string) => Promise<string | void>", "", "Save the new password."],
+      ["onSso", "(email: string) => Promise<string | void>", "", "Send them to their company's own login page. Without it there is no SSO."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden, and a sign up starts on the form."],
+      ["providers", "Provider[]", "[\"google\", \"microsoft\"]", "Which buttons, in order."],
+      ["onDone", "() => void", "", "Logged in. Go to the app."],
+      ["slides", "Slide[]", "three drawings", "label, title and art for each slide in the panel."],
+      ["panelTitle", "string", "a sample line", "Over the slides, on the login."],
+      ["panelFooter", "ReactNode", "", "Under the slides, on the sign up."],
+      ["tagline, signUpTitle", "string", "a sample line", "Under the title of the login, and the title of the sign up."],
+      ["choices", "Choice[]", "two samples", "id and label for each switch behind See options. Pass an empty list to leave them out."],
+      ["languages", "{ value: string; label: string }[]", "", "Shows the language menu."],
+      ["language, onLanguageChange", "string, (language: string) => void", "", "The language that is picked, and what to do with a new one."],
+      ["defaultStep", "PanelAuthStep", "\"log-in\"", "Where it starts: log-in, password, sso, sign-up, sign-up-email, sent, reset, new-password or changed."],
+      ["defaultEmail", "string", "", "Fills in the email. Pass it when it starts on password, sent or new-password."],
+      ["defaultReason", "LinkReason", "\"reset\"", "What the link is for, when it starts on sent."],
+      ["onStepChange", "(step: PanelAuthStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name at the top."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["contactHref", "string", "", "Shows Have a question? at the top, with a link."],
+      ["homeHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Typeform's login, SSO and sign up pages",
+      href: "https://admin.typeform.com/login",
+      text: "The layout, the sizes, the spacing, the light colours and the first steps follow the live pages, read in December 2026. The words, the drawings in the slides, the dark colours and the steps after an email are ours.",
+    },
+  },
+  {
+    name: "wave-auth-screen",
+    title: "Wave auth",
+    category: "auth",
+    description: "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset. Studied from Stripe.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { WaveAuthScreen } from "@/components/screens/wave-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <WaveAuthScreen
+      appName="Acme"
+      onLogIn={async (details) => {
+        const response = await fetch("/api/log-in", { method: "POST", body: JSON.stringify(details) })
+        if (!response.ok) return "Incorrect email or password."
+        if ((await response.json()).twoStep) return { twoStep: true }
+      }}
+      onCode={(details) => post("/api/log-in/code", details, "That code is wrong.")}
+      onSendCode={() => post("/api/log-in/text", {}, "The text could not be sent. Try again.")}
+      onSignUp={(account) => post("/api/sign-up", account, "The account was not made. Try again.")}
+      onSendLink={(email, reason, backupEmail) => post("/api/send-link", { email, reason, backupEmail }, "The email could not be sent. Try again.")}
+      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onSso={(email) => post("/api/sso", { email }, "No company login is set up for that email.")}
+      onProvider={(provider) => post("/api/log-in/provider", { provider }, "That did not work. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all thirteen steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "onLogIn answers { twoStep: true } to ask for a code. The code goes off by itself on the sixth digit.",
+      "The ribbon is drawn with WebGL by code in the file, with no library and no image. A still drawing of the same shape shows until it has drawn and where there is no WebGL. It stops when the tab is hidden, holds one frame for less motion, and is left out below 500px.",
+      "Change the ribbon's shape in CURVES and its colours in SHEETS, at the lower half of the file. The rest of the look is at the top, for light and dark. It changes nothing outside this screen.",
+      "It uses Hanken Grotesk, which installs with the screen.",
+      "The link for a new password opens a page of yours. Render the same screen there with defaultStep set to new-password, and check the token from the link on your server before you save anything.",
+      "Answer the same way for a wrong email and a wrong password. The screen after a reset never says whether there is an account.",
+      "Check the length of a password on your server too.",
+      "The lines beside the sign up form are samples. Write what is true of your product.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string; remember: boolean }) => Promise<string | { twoStep: true } | void>", "", "Return nothing when it worked, the message to show, or { twoStep: true } to ask for a code."],
+      ["onCode", "(details: { code: string; method: CodeMethod }) => Promise<string | void>", "", "Check the second step. The method is app, text or backup."],
+      ["onSendCode", "() => Promise<string | void>", "", "Text a code. Without it there is no text message way."],
+      ["onSignUp", "(account: NewAccount) => Promise<string | void>", "", "email, name, password, country and updates. Make the account and email a link that confirms the address."],
+      ["onSendLink", "(email: string, reason: LinkReason, backupEmail?: string) => Promise<string | void>", "", "Email a link. The reason is verify or reset. It also runs when they ask for it again."],
+      ["onNewPassword", "(password: string) => Promise<string | void>", "", "Save the new password."],
+      ["onSso", "(email: string) => Promise<string | void>", "", "Send them to their company's own login page. Without it there is no SSO."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Google or the passkey. Without it they are hidden."],
+      ["onDone", "() => void", "", "Signed in. Go to the app."],
+      ["providers", "Provider[]", "[\"google\", \"passkey\", \"sso\"]", "Which buttons, in order."],
+      ["countries", "string[]", "eight samples", "The country menu on the sign up."],
+      ["benefits", "Benefit[]", "three samples", "title and text beside the sign up form on a wide window."],
+      ["mailHref", "string", "", "Shows Open your mail after a sign up."],
+      ["defaultStep", "WaveAuthStep", "\"log-in\"", "Where it starts: log-in, sso, code, another-way, text-code, backup-code, sign-up, verify, verified, reset, sent, new-password or changed."],
+      ["defaultEmail", "string", "", "Fills in the email. Pass it when it starts on verify, verified, sent or new-password."],
+      ["onStepChange", "(step: WaveAuthStep) => void", "", "Called with each new step."],
+      ["appName", "string", "\"Plain\"", "The name at the top."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["homeHref, termsHref, privacyHref", "string", "\"/\", \"/terms\", \"/privacy\"", "Where the links go."],
+      ["className", "string", "", "On the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Stripe's dashboard login, reset and register pages",
+      href: "https://dashboard.stripe.com/login",
+      text: "The layout, sizes, spacing, light colours, the SSO swap and the motion of the ribbon follow the live login, reset and register pages, read signed out in December 2026. The steps after a password or an email were not reached on the live pages. The words, the ribbon's code, the dark colours and those later steps are ours.",
+    },
+  },
+  {
+    name: "sky-auth-screen",
+    title: "Sky auth",
+    category: "auth",
+    description: "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner. Studied from PostHog.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { SkyAuthScreen } from "@/components/screens/sky-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <SkyAuthScreen
+      appName="Acme"
+      supportHref="/contact"
+      onLogIn={(details) => post("/api/log-in", details, "That email and password don't match")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onSendLink={(email, reason) => post("/api/send-link", { email, reason }, "The email could not be sent. Try again.")}
+      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onCode={(code) => post("/api/two-step", { code }, "That code is not right")}
+      onSso={(email) => post("/api/sso", { email }, "No company login is set up for that email")}
+      onProvider={(provider) => post("/api/log-in/provider", { provider }, "That did not work. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all twelve steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "On the login and the sign up, Continue opens the password field in the same card. It opens for every email, so nobody can use it to find out who has an account. Answer the same way for a wrong email and a wrong password.",
+      "onLogIn can answer { twoStep: true } to ask for a code from an authenticator app. Pass onCode with it.",
+      "The comments in the corner are yours to write: two short lines for any step, in comments. They type once when the step changes, are hidden below 576px, and show at once for someone who asked for less motion.",
+      "The data region menu starts with the United States and the European Union, each with two lines behind what is this. Pass your own regions, or an empty list to leave it out.",
+      "It has a look of its own, set at the top of the file: a blue sky, a cream card and an orange button, in light and dark. It changes nothing outside this screen. The type is Inter, and the comments use the mono font of the device.",
+      "The link for a new password opens a page of yours. Render the same screen there with defaultStep set to new-password, and check the token from the link on your server before you save anything.",
+      "A password needs 8 characters. Your server has to check that too.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string; region?: string }) => Promise<string | { twoStep: true } | void>", "", "Return nothing when it worked, the message to show, or { twoStep: true } to ask for a code."],
+      ["onSignUp", "(details: { email: string; password: string; region?: string }) => Promise<string | void>", "", "Make the account and email a link that confirms the address."],
+      ["onSendLink", "(email: string, reason: LinkReason) => Promise<string | void>", "", "Email a link. The reason is verify or reset. It also runs when they ask for it again."],
+      ["onNewPassword", "(password: string) => Promise<string | void>", "", "Save the new password."],
+      ["onCode", "(code: string) => Promise<string | void>", "", "Check the six digits from their authenticator app."],
+      ["onSso", "(email: string) => Promise<string | void>", "", "Send them to their company's own login page. Without it there is no SSO."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the logo that was pressed, or passkey. Without it the logos and the passkey are hidden."],
+      ["onDone", "() => void", "", "Logged in. Go to the app."],
+      ["providers", "Provider[]", "[\"google\", \"github\", \"gitlab\", \"sso\", \"passkey\"]", "Which buttons, in order. The passkey is left off the sign up."],
+      ["regions", "Region[]", "US and EU", "value, label, flag and points for each place data is kept. Pass an empty list to leave the menu out."],
+      ["region, onRegionChange", "string, (region: string) => void", "", "The region that is picked, and what to do with a new one."],
+      ["comments", "Partial<Record<SkyAuthStep, [string, string]>>", "our own", "Your two lines for any step."],
+      ["defaultStep", "SkyAuthStep", "\"log-in\"", "Where it starts: log-in, password, two-step, sso, sign-up, sign-up-password, verify, reset, reset-sent, new-password, changed or done."],
+      ["defaultEmail", "string", "", "Fills in the email. Pass it when it starts on a step after the email."],
+      ["onStepChange", "(step: SkyAuthStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name over the card and in the title."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["supportHref", "string", "", "Shows Can't log in? under the login, with a link."],
+      ["homeHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "PostHog's login, sign up and reset pages",
+      href: "https://us.posthog.com/login",
+      text: "The layout, the sizes, the light colours, the typing comments, the pressed buttons and the first steps follow the live pages, read signed out in December 2026. The words, the dark colours and the steps after an account exists or an email is sent are ours.",
+    },
+  },
+  {
+    name: "gallery-auth-screen",
+    title: "Gallery auth",
+    category: "auth",
+    description: "Log in and sign up beside a wall of pictures that folds and opens again at each step: one question at a time, interests, and a new password by link. Studied from Cosmos.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { GalleryAuthScreen } from "@/components/screens/gallery-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <GalleryAuthScreen
+      appName="Acme"
+      onLogIn={(details) => post("/api/log-in", details, "That email and password don't match")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onProfile={(profile) => post("/api/profile", profile, "That was not saved. Try again.")}
+      onSendLink={(email) => post("/api/send-link", { email }, "The email could not be sent. Try again.")}
+      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all eleven steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "Pass images to show your own pictures. Each one is a src or any element as art, with alt, width and height. Pass captions for a line under each set. The eight that come with it are drawn in code.",
+      "The pictures stay still until the sign up moves a step. Then they fold into a pile and open as the next set. With less motion asked for, they change at once. Below 1024px they are gone.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, round corners and Geist. It changes nothing outside this screen.",
+      "The link for a new password opens a page of yours. Render the same screen there with defaultStep set to new-password, and check the token from the link on your server before you save anything.",
+      "onSignUp gets the email and password, then onProfile gets the name, age and interests. Check them again on your server.",
+      "Forgot password says the same thing whether or not there is an account. Answer the same way for a wrong email and a wrong password.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onSignUp", "(details: { email: string; password: string }) => Promise<string | void>", "", "Make the account."],
+      ["onProfile", "(profile: { name: string; age: number; interests: string[] }) => Promise<string | void>", "", "Save the answers to the three questions."],
+      ["onSendLink", "(email: string) => Promise<string | void>", "", "Email a reset link. It also runs when they ask for it again."],
+      ["onNewPassword", "(password: string) => Promise<string | void>", "", "Save the new password."],
+      ["onDone", "() => void", "", "Logged in, or signed up. Go to the app."],
+      ["images", "GalleryImage[]", "eight drawings", "src or art, alt, width and height for each picture."],
+      ["captions", "string[]", "a line for each set", "Under the pictures, in order. Empty when you pass your own images."],
+      ["interests", "InterestGroup[]", "four groups", "title and options for each group in the last question."],
+      ["minInterests", "number", "3", "How many they pick before they can go on."],
+      ["minAge", "number", "13", "The youngest age that can sign up."],
+      ["defaultStep", "GalleryAuthStep", "\"log-in\"", "Where it starts: log-in, sign-up, create-password, name, age, interests, done, reset, sent, new-password or changed."],
+      ["defaultEmail", "string", "", "Fills in the email. Pass it when it starts on create-password, sent or new-password."],
+      ["onStepChange", "(step: GalleryAuthStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name at the bottom."],
+      ["logo", "ReactNode", "a ring", "Your mark, at the top. In the sign up a ring that fills takes its place."],
+      ["contactHref", "string", "", "Shows Need help? under the reset, with a link."],
+      ["homeHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Cosmos' login, sign up and password reset pages",
+      href: "https://www.cosmos.so/login",
+      text: "The layout, the sizes, the light colours, the first steps and the way the pictures fold and open follow the live pages, read in December 2026. The words, the pictures, the floating labels, the dark colours, the phone layout and every step after the password are ours.",
+    },
+  },
+  {
+    name: "circuit-auth-screen",
+    title: "Circuit auth",
+    category: "auth",
+    description: "A small card on a page where light runs along faint traces: email first, then a password, a code or a passkey, sign up and a password reset. Studied from Clerk.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { CircuitAuthScreen } from "@/components/screens/circuit-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <CircuitAuthScreen
+      appName="Acme"
+      onLogIn={(details) => post("/api/log-in", details, "That email and password don't match")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onSendCode={(email, reason) => post("/api/send-code", { email, reason }, "The code could not be sent. Try again.")}
+      onCode={(details) => post("/api/check-code", details, "That code is wrong")}
+      onNewPassword={(details) => post("/api/new-password", details, "The password was not changed. Try again.")}
+      onProvider={(provider) => post("/api/log-in/provider", { provider }, "That did not work. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all eleven steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "Pass onPasskey to show the passkey link. Your function asks the browser for the passkey and checks it on your server.",
+      "The code has six digits, sends itself when the last one is typed, and can be sent again after 30 seconds.",
+      "The light on the traces is drawn on canvases. It stops when the tab is hidden or the lines are off screen, and there is none for someone who asked for less motion.",
+      "Pass highlights to say what your own product does beside the sign up. They change every seven seconds, wait under the pointer and stop with the button. Pass an empty list to leave them out.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. The font is Geist, installed with it.",
+      "The first step checks only that the email looks like one, so nobody can use it to find out who has an account. Answer the same way for a wrong email and a wrong password.",
+      "Your server has to check the password rule too, and end other sessions when signOutOthers is true.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onSignUp", "(details: { email: string; password: string }) => Promise<string | void>", "", "Make the account and email a code."],
+      ["onSendCode", "(email: string, reason: CodeReason) => Promise<string | void>", "", "Email a code. The reason is log-in, sign-up or reset. It also runs when they ask for it again."],
+      ["onCode", "(details: { email: string; code: string; reason: CodeReason }) => Promise<string | void>", "", "Check the code."],
+      ["onNewPassword", "(details: { password: string; signOutOthers: boolean }) => Promise<string | void>", "", "Save the new password."],
+      ["onPasskey", "() => Promise<string | void>", "", "Ask the browser for a passkey. Without it there is no passkey."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
+      ["providers", "Provider[]", "[\"microsoft\", \"gitlab\", \"github\", \"google\"]", "Which buttons, in order."],
+      ["onDone", "() => void", "", "Signed in. Go to the app."],
+      ["highlights", "Highlight[]", "three samples", "icon, title, label and detail for each one beside the sign up."],
+      ["defaultStep", "CircuitAuthStep", "\"log-in\"", "Where it starts: log-in, password, methods, code, passkey, sign-up, verify, forgot, reset-code, new-password or changed."],
+      ["defaultEmail", "string", "", "Fills in the email. Pass it when it starts on a step after the email."],
+      ["onStepChange", "(step: CircuitAuthStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name at the top."],
+      ["logo", "ReactNode", "", "Your mark, 20px, beside the name."],
+      ["homeHref, supportHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "dark",
+    source: {
+      name: "Clerk's dashboard sign in and sign up pages",
+      href: "https://dashboard.clerk.com/sign-in",
+      text: "The layout, the sizes, the colours, the first step, the sign up form and the motion follow the live pages, read signed out in December 2026. The words, the drawing of the lines and light, the highlights beside the sign up and the steps after an email are ours.",
+    },
+  },
+  {
+    name: "lattice-auth-screen",
+    title: "Lattice auth",
+    category: "auth",
+    description: "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link. Studied from Greptile.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { LatticeAuthScreen } from "@/components/screens/lattice-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <LatticeAuthScreen
+      appName="Acme"
+      onLogIn={(details) => post("/api/log-in", details, "That email and password don't match")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onVerify={(code) => post("/api/verify", { code }, "That code is wrong or too old")}
+      onResendCode={(email) => post("/api/send-code", { email }, "The email could not be sent. Try again.")}
+      onSendLink={(email) => post("/api/send-link", { email }, "The email could not be sent. Try again.")}
+      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onSso={(email) => post("/api/sso", { email }, "No company login is set up for that email")}
+      onProvider={(provider) => post("/api/log-in/provider", { provider }, "That did not work. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all eight steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "The panel is drawn on a canvas by the file itself, with no images and no library. It stops when the tab is hidden or the panel is off screen, holds still for someone who asked for less motion, and is gone below 1024px.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, the colours of the strings and tiles, and Anybody and DM Sans. It changes nothing outside this screen.",
+      "The link for a new password opens a page of yours. Render the same screen there with defaultStep set to new-password, and check the token from the link on your server before you save anything.",
+      "The rules for a password are a list at the top of the file. Your server has to check them too.",
+      "The reset never says whether there is an account. Answer the same way for a wrong email and a wrong password.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
+      ["onSignUp", "(details: { email: string; password: string }) => Promise<string | void>", "", "Make the account and email a code that confirms the address."],
+      ["onVerify", "(code: string) => Promise<string | void>", "", "Check the code from that email."],
+      ["onResendCode", "(email: string) => Promise<string | void>", "", "Email a new code."],
+      ["onSendLink", "(email: string) => Promise<string | void>", "", "Email a link to set a new password."],
+      ["onNewPassword", "(password: string) => Promise<string | void>", "", "Save the new password."],
+      ["onSso", "(email: string) => Promise<string | void>", "", "Send them to their company's own sign in page. Leave out to hide SSO."],
+      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Leave out to hide the provider buttons."],
+      ["onDone", "() => void", "", "Signed in. Go to the app."],
+      ["appName", "string", '"Plain"', "Your name, on the sign up button and the last step."],
+      ["logo", "React.ReactNode", "", "Your mark, above the title. Size it in em: it is 48px, and 32px on a phone."],
+      ["providers", "Provider[]", '["github", "gitlab", "chatgpt", "google"]', "The buttons under the form, in order. SSO is added after them."],
+      ["defaultStep", "LatticeAuthStep", '"log-in"', "Where it starts."],
+      ["defaultEmail", "string", '""', "Fills the email in."],
+      ["onStepChange", "(step: LatticeAuthStep) => void", "", "Called with each new step."],
+      ["caption", "string | null", '"The woven\\nsystem"', "Two short lines beside the strings. null leaves them out."],
+      ["homeHref", "string", '"/"', "Where the mark goes."],
+      ["termsHref", "string", '"/terms"', "Your terms."],
+      ["privacyHref", "string", '"/privacy"', "Your privacy policy."],
+      ["className", "string", "", "For the outer element."],
+    ],
+    height: 900,
+    mode: "dark",
+    source: {
+      name: "Greptile",
+      href: "https://app.greptile.com/login",
+      text: "Its layout, sizes, colours and motion were read from the public login, sign up, SSO and forgot password pages in December 2026. The strings, the tiles, the words, the light mode and the steps after an email was sent are ours.",
+    },
+  },
+  {
+    name: "dialog-auth-screen",
+    title: "Dialog auth",
+    category: "auth",
+    description:
+      "Log in, sign up and first set up in a rounded card over your app, blurred and dimmed, then plain cards for the password, second step, codes and reset. Studied from Heidi.",
+    usage:
+      "Use it for a product people keep open all day, where the way in should feel like part of the app. Pass your own app through backdrop, or keep the drawing. Start it on \"sign-up\" from your sign up page.",
+    notes: [
+      "Every callback returns nothing when it worked, or a message to show.",
+      "Return { verify: [\"app\", \"email\"] } from onPassword to ask for a second step.",
+      "The login and the reset never say whether an account exists. Your server has to do the same.",
+      "backdrop is hidden from screen readers and cannot be focused. Pass a still picture of your app, not live data.",
+      "Passwords need 8 characters and codes are 6 digits. Check both on your server too.",
+    ],
+    props: [
+      ["onEmail", "(email) => Promise<string | void>", "", "Runs before the password step."],
+      ["onPassword", "({ email, password }) => Promise<string | void | { verify }>", "", "Checks the email and password. Required."],
+      ["onSendCode", '(email, "email" | "sms") => Promise<string | void>', "", "Sends a second step code. Required."],
+      ["onSecondStep", "(code, method) => Promise<string | void>", "", "Checks the second step code. Required."],
+      ["onSignUp", "(details) => Promise<string | void>", "", "Keeps the name, email and country and emails a code. Required."],
+      ["onVerify", "(email, code) => Promise<string | void>", "", "Checks the code for a new email. Required."],
+      ["onSetPassword", "(password) => Promise<string | void>", "", "Saves the first password. Required."],
+      ["onProfile", "(profile) => Promise<string | void>", "", "Saves the set up answers. Required."],
+      ["onSendReset", "(email) => Promise<string | void>", "", "Emails a reset code. Required."],
+      ["onCheckReset", "(email, code) => Promise<string | void>", "", "Checks the reset code. Required."],
+      ["onNewPassword", "(password) => Promise<string | void | { verify }>", "", "Saves the new password. Required."],
+      ["onProvider", "(provider) => Promise<string | void>", "", "Starts a provider sign in. Leave out to hide the buttons."],
+      ["onDone", "() => void", "", "Signed in."],
+      ["appName", "string", '"Plain"', "The name in the titles and under the mark."],
+      ["logo", "ReactNode", "", "Your mark, drawn at 1em."],
+      ["backdrop", "ReactNode", "", "What is behind the card, blurred."],
+      ["providers", "Provider[]", '["google", "microsoft", "apple"]', "Buttons on the log in."],
+      ["signUpProviders", "Provider[]", '["google"]', "Buttons on the sign up."],
+      ["countries", "{ value, label }[]", "", "The country list on sign up."],
+      ["fields", "{ value, label }[]", "", "Kinds of work in the set up."],
+      ["roles", "{ value, label }[]", "", "Roles in the set up."],
+      ["teamSizes", "string[]", "", "Team size choices in the set up."],
+      ["defaultStep", "DialogAuthStep", '"log-in"', "Where it starts."],
+      ["defaultEmail", "string", '""', "Fills the email."],
+      ["defaultMethods", "TwoStep[]", '["app", "email", "sms"]', "The ways offered when it starts on a second step."],
+      ["onStepChange", "(step) => void", "", "Called with each new step."],
+      ["homeHref", "string", '"/"', "Where the mark goes."],
+      ["termsHref", "string", '"/terms"', "Terms of use."],
+      ["privacyHref", "string", '"/privacy"', "Privacy policy."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 760,
+    mode: "light",
+    source: {
+      name: "Heidi",
+      href: "https://scribe.heidihealth.com/",
+      text: "Read in December 2026. The first page was measured live, signed out: its card, blur, entrance, hover, focus and email error. The log in, long sign up, set up, password, code and reset pages could not be opened signed out, and come from captures of the product. The drawings, words and dark colours are ours.",
+    },
+  },
+  {
+    name: "lilac-auth-screen",
+    title: "Lilac auth",
+    category: "auth",
+    description: "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name. Studied from Mercury.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { LilacAuthScreen } from "@/components/screens/lilac-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <LilacAuthScreen
+      appName="Acme"
+      onLogIn={async (details) => {
+        const response = await fetch("/api/log-in", { method: "POST", body: JSON.stringify(details) })
+        if (!response.ok) return "That email and password do not match"
+        return { next: "two-factor" }
+      }}
+      onCode={(code, trust) => post("/api/code", { code, trust }, "That code is wrong")}
+      onBackupCode={(code) => post("/api/backup-code", { code }, "That code is wrong")}
+      onCheckLink={(reason, trust) => post("/api/check-link", { reason, trust }, "Open the link in the email first")}
+      onSendLink={(email, reason) => post("/api/send-link", { email, reason }, "The email could not be sent. Try again.")}
+      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onWorkspace={(details) => post("/api/workspace", details, "That short name is taken")}
+      onSetUpCode={(code) => post("/api/two-factor", { code }, "That code is wrong")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all nineteen steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
+      "onLogIn can answer { next: \"two-factor\" }, \"passkey\" or \"verify-device\" to ask for more. Answer nothing to let them in.",
+      "Pass onPasskey and onAddPasskey to show the passkey button and the step that offers one. The browser call is yours to make.",
+      "setupKey, qr and backupCodes come from your server. The screen makes no secrets and draws no QR code of its own.",
+      "The links for a new password and for a new device open pages of yours. Render this screen there with defaultStep set to new-password or verify-device, and check the token on your server first.",
+      "Answer the same way for a wrong email and a wrong password, and for a reset with and without an account.",
+      "Under 540px the card is gone and the page is white, as on the product.",
+      "It has a look of its own, set at the top of the file, with colours for light and dark. It uses Instrument Sans and changes nothing outside this screen.",
+    ],
+    props: [
+      ["onLogIn", "(details: { email: string; password: string }) => Promise<string | { next } | void>", "", "Check the email and password. next is two-factor, passkey or verify-device."],
+      ["onCode", "(code: string, trust: boolean) => Promise<string | { next } | void>", "", "The six digits from their app, and the box to trust this device."],
+      ["onBackupCode", "(code: string) => Promise<string | { next } | void>", "", "One of the codes they saved."],
+      ["onPasskey", "() => Promise<string | void>", "", "Ask the browser for a passkey and check it. Without it passkeys are hidden."],
+      ["onCheckLink", "(reason: \"device\" | \"email\", trust: boolean) => Promise<string | void>", "", "They say they opened the link."],
+      ["onSendLink", "(email: string, reason: LilacAuthLink) => Promise<string | void>", "", "Email a link. The reason is device, email or reset."],
+      ["onNewPassword", "(password: string) => Promise<string | void>", "", "Save the new password."],
+      ["onSignUp", "(details: { firstName, lastName, email, password }) => Promise<string | void>", "", "Make the account and email a link that confirms the address."],
+      ["onWorkspace", "(details: { company: string; handle: string }) => Promise<string | void>", "", "The company's name and the short name of its workspace."],
+      ["onSetUpCode", "(code: string) => Promise<string | void>", "", "Turn two step sign in on with the first code."],
+      ["onAddPasskey", "() => Promise<string | void>", "", "Make a passkey. Without it that step is skipped."],
+      ["onDone", "() => void", "", "Logged in, or done signing up. Go to the app."],
+      ["defaultStep", "LilacAuthStep", "\"log-in\"", "Where it starts: log-in, two-factor, backup-code, passkey, verify-device, reset, reset-sent, new-password, password-changed, sign-up, sign-up-password, verify-email, email-verified, company, handle, set-up-code, backup-codes, add-passkey or done."],
+      ["defaultEmail", "string", "", "Fills in the email."],
+      ["minPassword", "number", "10", "The shortest password a new account takes."],
+      ["setupKey", "string", "", "The secret to type into an authenticator app."],
+      ["qr", "ReactNode", "", "The QR code of that secret."],
+      ["backupCodes", "string[]", "[]", "The single use codes to save."],
+      ["onStepChange", "(step: LilacAuthStep) => void", "", "Called with each new step."],
+      ["appName", "string", "\"Plain\"", "The name of your app."],
+      ["logo", "ReactNode", "", "Your mark, about 32px."],
+      ["homeHref, passkeyHelpHref, guideHref, helpHref, termsHref, privacyHref", "string", "a path or #", "Where the links go."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Mercury's login and reset pages",
+      href: "https://app.mercury.com/login",
+      text: "The sizes, the spacing, the light colours and the motion of the login and reset pages follow the live pages, read in December 2026. The two step code follows the public files of the login page and was not seen on screen. Sign up and the set up steps were not seen live. The words, the drawings and the dark colours are ours.",
+    },
+  },
+  {
+    name: "onboarding-screen",
+    title: "Onboarding",
+    category: "onboarding",
+    description: "From a new account to a workspace that is ready: create it and invite people, say what it is for, bring in what you have.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { OnboardingScreen } from "@/components/screens/onboarding-screen"
+
+async function post(url: string, body: BodyInit, problem: string) {
+  const response = await fetch(url, { method: "POST", body })
+  if (!response.ok) return problem
+}
+
+export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspace: boolean }) {
+  const router = useRouter()
+
+  return (
+    <OnboardingScreen
+      appName="Acme"
+      email={email}
+      defaultStep={hasWorkspace ? 1 : 0}
+      onCheck={async (slug) => (await fetch(\`/api/workspaces/free?slug=\${slug}\`)).json()}
+      onCreate={(workspace) => post("/api/workspaces", JSON.stringify(workspace), "The workspace was not made. Try again.")}
+      onUse={(use) => post("/api/workspaces/use", JSON.stringify({ use }), "It was not saved. Try again.")}
+      onImport={(file) => post("/api/import", file, "We could not read that file. Is it a CSV?")}
+      onDone={() => router.push("/overview")}
+      onSignOut={() => router.push("/sign-out")}
+    />
+  )
+}`,
+    notes: [
+      "Only the first step is needed. The other two can be skipped, and both skips go on without an error.",
+      "Once the workspace is made there is no way back to that step, so nobody makes two. Pass defaultStep={1} to someone who left halfway.",
+      "The answers in the second step are in USES at the top of the file. Use the answer to set up a first project, because the text says you do.",
+      "The file is only handed to you. Read it on your server, and return a message people can act on when it does not fit.",
+      "Setup checklist is the block for what comes after this, on the first page of the app.",
+    ],
+    props: [
+      ["onCreate", "(workspace: NewWorkspace) => Promise<string | void>", "", "Called with name, slug and invites. Return nothing when it worked, or the message to show."],
+      ["onCheck", "(slug: string) => Promise<boolean>", "", "Return true if the address is free. Leave it out to skip the check."],
+      ["onUse", "(use: string) => Promise<string | void>", "", "Called with the id of the answer. Not called when the step is skipped."],
+      ["onImport", "(file: File) => Promise<string | void>", "", "Called with the file. Return nothing when it worked, or the message to show."],
+      ["onDone", "() => void", "", "All set, or skipped. Go to the app."],
+      ["defaultStep", "number", "0", "0, 1 or 2."],
+      ["uses", "Use[]", "sample data", "The answers in the second step: id, title, text and icon."],
+      ["email", "string", '"jo@acme.dev"', "The account they signed up with, in the bar."],
+      ["onSignOut", "() => void", "", "Without it the button is hidden."],
+      ["appName", "string", '"Acme"', "The name in the bar."],
+      ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
+    ],
+    height: 800,
+  },
+  {
     name: "overview-screen",
     title: "Overview",
+    category: "workspace",
     description: "The first page of a workspace: the numbers, what is assigned to you, the setup checklist and what happened lately.",
     usage: `"use client"
 
@@ -71,261 +861,9 @@ export function OverviewPage({ tasks, days, activity }: { tasks: Task[]; days: D
     height: 860,
   },
   {
-    name: "issues-screen",
-    title: "Issue list",
-    description: "A list with search, filters and bulk actions, and the open issue beside it with its fields and comments.",
-    usage: `"use client"
-
-import { useRouter } from "next/navigation"
-
-import { IssuesScreen, type Comment } from "@/components/screens/issues-screen"
-import type { Issue } from "@/components/blocks/filter-table"
-
-export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments: Comment[]; me: string }) {
-  const router = useRouter()
-
-  return (
-    <IssuesScreen
-      defaultIssues={issues}
-      defaultComments={comments}
-      me={me}
-      onChange={(next) => console.log("save", next)}
-      onComment={(issue, text) => console.log("comment", issue, text)}
-      onNavigate={(href) => router.push(href)}
-    />
-  )
-}`,
-    notes: [
-      ONE_SHELL,
-      "To list something else, change the Issue type, STATUS and COLUMNS in the Table with filters block. The panel takes its fields from detail, in this file.",
-      "Previous and next follow the list the way it was sorted and filtered when the issue was opened.",
-      "Below 1024px the open issue is a sheet over the list. The button at the top of it opens /issues/<id>, which Issue page is for.",
-      "A new issue gets the next free number so the demo works. Use the id your server returns.",
-      "Bulk actions show an Undo in a toast, so the app needs a Toaster at the root. It needs a TooltipProvider too.",
-    ],
-    props: [
-      ["defaultIssues", "Issue[]", "sample data", "id, title, status, assignee, updated and an optional text."],
-      ["defaultComments", "Comment[]", "sample data", "id, issue (the id it belongs to), who, text and time, already worded."],
-      ["defaultOpenId", "string | null", "null", "The issue that is open at the start, for example from the URL."],
-      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
-      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list after a new issue, an edit, a delete or an undo."],
-      ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
-      NAVIGATE,
-      SEARCH,
-    ],
-    height: 800,
-  },
-  {
-    name: "settings-screen",
-    title: "Settings",
-    description: "Four settings pages in one: general, members, billing and API keys, with the danger zone at the end of the first.",
-    usage: `"use client"
-
-import { usePathname, useRouter } from "next/navigation"
-
-import { SettingsScreen } from "@/components/screens/settings-screen"
-
-/* Render it from app/settings/[[...page]]/page.tsx, so each page has a URL. */
-export function SettingsPage() {
-  const router = useRouter()
-
-  return (
-    <SettingsScreen
-      current={usePathname()}
-      onNavigate={(href) => router.push(href)}
-      onSave={async (id, value) => {
-        const response = await fetch("/api/settings", { method: "PATCH", body: JSON.stringify({ [id]: value }) })
-        if (!response.ok) throw new Error("Not saved")
-      }}
-      apiKeys={{
-        onCreate: async (name) => {
-          const response = await fetch("/api/keys", { method: "POST", body: JSON.stringify({ name }) })
-          if (!response.ok) throw new Error("Not created")
-          return response.json()
-        },
-      }}
-      danger={{ onConfirm: (id) => console.log("do", id) }}
-    />
-  )
-}`,
-    notes: [
-      ONE_SHELL,
-      "Each page has its own href, so people can link to it and the back button works. Pass the path as current.",
-      "The pages are in PAGES at the top of the file. To add one, add a line there and a case in the list under it.",
-      "members, billing, apiKeys and danger each take the props of that block, so their pages list what you can pass.",
-      "Every setting saves on its own. If onSave throws, the row goes back and a toast says so. The app needs a Toaster and a TooltipProvider at the root.",
-    ],
-    props: [
-      ["current", "string", '"/settings"', "The href of the open page."],
-      ["groups", "ComponentProps<typeof SettingsGroup>[]", "sample data", "The cards on the general page. Each one is a Settings group."],
-      ["onSave", "(id: string, value: string | boolean) => Promise<void> | void", "", "Called with one setting's new value. Throw if it was not saved."],
-      ["apiKeys", "ComponentProps<typeof ApiKeys>", "", "Props for the API keys block. onCreate is required."],
-      ["danger", "ComponentProps<typeof DangerZone>", "", "Props for the Danger zone block. onConfirm is required."],
-      ["members", "ComponentProps<typeof TeamMembers>", "", "Props for the Team members block."],
-      ["billing", "ComponentProps<typeof Billing>", "", "Props for the Billing and usage block."],
-      NAVIGATE,
-      SEARCH,
-    ],
-    height: 860,
-  },
-  {
-    name: "ask-screen",
-    title: "AI start",
-    description: "Where a chat with an assistant starts: a box to write in, a few prompts and the chats from before.",
-    usage: `"use client"
-
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-
-import { AskScreen, type RecentChat } from "@/components/screens/ask-screen"
-
-export function AskPage({ recent }: { recent: RecentChat[] }) {
-  const router = useRouter()
-  const [busy, setBusy] = useState(false)
-
-  return (
-    <AskScreen
-      recent={recent}
-      busy={busy}
-      onSend={async ({ text }) => {
-        setBusy(true)
-        const response = await fetch("/api/chats", { method: "POST", body: JSON.stringify({ text }) })
-        const { id } = await response.json()
-        router.push(\`/ask/\${id}\`)
-      }}
-      onNavigate={(href) => router.push(href)}
-    />
-  )
-}`,
-    notes: [
-      ONE_SHELL,
-      "Sending makes a chat on your server and goes to its page. AI chat is the screen for that page.",
-      "Say in the description what the assistant can read and what it asks about first. People trust the box more when they know.",
-      "A prompt fills the box and does not send, so people can change it.",
-      "The recent chats hide when the list is empty.",
-    ],
-    props: [
-      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
-      ["title", "ReactNode", '"Ask about your workspace"', "The heading above the box."],
-      ["description", "ReactNode", "sample text", "What the assistant can see and do."],
-      ["prompts", "string[]", "sample data", "Shown while the box is empty."],
-      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
-      ["recent", "RecentChat[]", "sample data", "Newest first: id, title, href and time, already worded."],
-      ["busy", "boolean", "false", "The chat is being made."],
-      NAVIGATE,
-      SEARCH,
-    ],
-    height: 760,
-  },
-  {
-    name: "chat-screen",
-    title: "AI chat",
-    description: "One chat with an agent: its steps, its answers, and a card where it stops and asks before it does something.",
-    usage: `"use client"
-
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-
-import { ChatScreen, type Turn } from "@/components/screens/chat-screen"
-
-export function ChatPage({ title, initial }: { title: string; initial: Turn[] }) {
-  const router = useRouter()
-  const [turns, setTurns] = useState(initial)
-  const [busy, setBusy] = useState(false)
-
-  return (
-    <ChatScreen
-      title={title}
-      turns={turns}
-      busy={busy}
-      onSend={async ({ text }) => {
-        setTurns((all) => [...all, { id: crypto.randomUUID(), role: "user", text }])
-        setBusy(true)
-        const response = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ text }) })
-        const reply: Turn = await response.json()
-        setTurns((all) => [...all, reply])
-        setBusy(false)
-      }}
-      onDecide={async (turn, decision) => {
-        await fetch("/api/approvals", { method: "POST", body: JSON.stringify({ turn, decision }) })
-      }}
-      onNavigate={(href) => router.push(href)}
-    />
-  )
-}`,
-    notes: [
-      ONE_SHELL,
-      "You keep the turns. Add one when someone sends, and replace the last one with a longer text as the reply streams in.",
-      "A turn is plain data: text, and optionally steps, seconds and approval. You can store it as JSON.",
-      "Save the answer to an approval as its decision, so the card is still answered after a reload.",
-      "The card is only the question. Check on your server that the action was allowed before you run it.",
-      "Replies are plain text until you pass renderText with your markdown renderer.",
-    ],
-    props: [
-      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
-      ["title", "ReactNode", "sample text", "The name of the chat, in the bar."],
-      ["turns", "Turn[]", "sample data", "Oldest first: id, role, text, and optionally steps, seconds and approval."],
-      ["busy", "boolean", "false", "A reply is on its way."],
-      ["onStop", "() => void", "", "Called by the stop button."],
-      ["onRetry", "() => void", "", "Ask for the last reply again. Without it the button is hidden."],
-      ["onDecide", "(turn: string, decision: Decision, always: boolean) => Promise<void> | void", "", "Called with the answer on a card. If it throws, the card stays open."],
-      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
-      ["renderText", "(text: string) => ReactNode", "", "Turns a reply into markup."],
-      NAVIGATE,
-      SEARCH,
-    ],
-    height: 800,
-  },
-  {
-    name: "sign-in-screen",
-    title: "Sign in",
-    description: "The whole way in: a provider or an email and password, then the code from an email.",
-    usage: `"use client"
-
-import { useRouter } from "next/navigation"
-
-import { SignInScreen } from "@/components/screens/sign-in-screen"
-
-async function post(url: string, body: object, problem: string) {
-  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
-  if (!response.ok) return problem
-}
-
-export function SignInPage() {
-  const router = useRouter()
-
-  return (
-    <SignInScreen
-      appName="Acme"
-      onSignIn={(details) => post("/api/sign-in", details, "That email and password don't match.")}
-      onVerify={(code, email) => post("/api/verify", { code, email }, "That code is wrong or too old.")}
-      onResend={(email) => post("/api/send-code", { email }, "The code could not be sent. Try again.")}
-      onDone={() => router.push("/overview")}
-    />
-  )
-}`,
-    notes: [
-      "Your server checks the password and the code, and starts the session. Do not start it before the code is right.",
-      "Leave onVerify out to sign in without a code. Leave onProvider out to hide the Google and GitHub buttons.",
-      "A provider goes straight to onDone, because it has its own second step.",
-      "Use another email goes back to the form with the email still in it.",
-      "The links in the bar and at the bottom go to pages you make: help, terms, privacy, sign up and forgotten password.",
-    ],
-    props: [
-      ["onSignIn", "(details: { email: string; password: string }) => Promise<string | void>", "", "Return nothing when it worked, or the message to show."],
-      ["onVerify", "(code: string, email: string) => Promise<string | void>", "", "Check the code. Without it there is no code step."],
-      ["onResend", "(email: string) => Promise<string | void>", "", "Send another code."],
-      ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with google or github. Without it the buttons are hidden."],
-      ["onDone", "() => void", "", "Signed in. Go to the app."],
-      ["appName", "string", '"Acme"', "The name in the bar and in the title."],
-      ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
-      ["homeHref, helpHref, termsHref, privacyHref, forgotHref, signUpHref", "string", "a path of that name", "Where the links go."],
-    ],
-    height: 800,
-  },
-  {
     name: "inbox-screen",
     title: "Inbox",
+    category: "workspace",
     description: "What needs an answer: mentions, assignments and replies in a list, with the conversation beside it.",
     usage: `"use client"
 
@@ -369,8 +907,55 @@ export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
     height: 800,
   },
   {
+    name: "issues-screen",
+    title: "Issue list",
+    category: "workspace",
+    description: "A list with search, filters and bulk actions, and the open issue beside it with its fields and comments.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { IssuesScreen, type Comment } from "@/components/screens/issues-screen"
+import type { Issue } from "@/components/blocks/filter-table"
+
+export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments: Comment[]; me: string }) {
+  const router = useRouter()
+
+  return (
+    <IssuesScreen
+      defaultIssues={issues}
+      defaultComments={comments}
+      me={me}
+      onChange={(next) => console.log("save", next)}
+      onComment={(issue, text) => console.log("comment", issue, text)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "To list something else, change the Issue type, STATUS and COLUMNS in the Table with filters block. The panel takes its fields from detail, in this file.",
+      "Previous and next follow the list the way it was sorted and filtered when the issue was opened.",
+      "Below 1024px the open issue is a sheet over the list. The button at the top of it opens /issues/<id>, which Issue page is for.",
+      "A new issue gets the next free number so the demo works. Use the id your server returns.",
+      "Bulk actions show an Undo in a toast, so the app needs a Toaster at the root. It needs a TooltipProvider too.",
+    ],
+    props: [
+      ["defaultIssues", "Issue[]", "sample data", "id, title, status, assignee, updated and an optional text."],
+      ["defaultComments", "Comment[]", "sample data", "id, issue (the id it belongs to), who, text and time, already worded."],
+      ["defaultOpenId", "string | null", "null", "The issue that is open at the start, for example from the URL."],
+      ["me", "string", '"Jo Rivera"', "The name of the person who is signed in."],
+      ["onChange", "(issues: Issue[]) => void", "", "Called with the whole list after a new issue, an edit, a delete or an undo."],
+      ["onComment", "(issue: string, text: string) => Promise<void> | void", "", "Save a comment. If it throws, the text stays in the box."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 800,
+  },
+  {
     name: "issue-detail-screen",
     title: "Issue page",
+    category: "workspace",
     description: "One issue on a page of its own: the text, the tasks in it, the conversation and the fields.",
     usage: `"use client"
 
@@ -435,6 +1020,7 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
   {
     name: "board-screen",
     title: "Board",
+    category: "workspace",
     description: "The issues as a board, one column for each status, with the open one beside it.",
     usage: `"use client"
 
@@ -481,6 +1067,7 @@ export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments:
   {
     name: "projects-screen",
     title: "Projects",
+    category: "workspace",
     description: "Every project as cards or as a table, with its progress, its people and its date.",
     usage: `"use client"
 
@@ -526,6 +1113,7 @@ export function ProjectsPage({ projects, view, me }: { projects: Project[]; view
   {
     name: "calendar-screen",
     title: "Calendar",
+    category: "workspace",
     description: "The team's meetings, due dates and days off by month, by week or as a list, with a form to add one.",
     usage: `"use client"
 
@@ -572,62 +1160,173 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
     height: 840,
   },
   {
-    name: "onboarding-screen",
-    title: "Onboarding",
-    description: "From a new account to a workspace that is ready: create it and invite people, say what it is for, bring in what you have.",
+    name: "ask-screen",
+    title: "AI start",
+    category: "ai",
+    description: "Where a chat with an assistant starts: a box to write in, a few prompts and the chats from before.",
     usage: `"use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { OnboardingScreen } from "@/components/screens/onboarding-screen"
+import { AskScreen, type RecentChat } from "@/components/screens/ask-screen"
 
-async function post(url: string, body: BodyInit, problem: string) {
-  const response = await fetch(url, { method: "POST", body })
-  if (!response.ok) return problem
-}
-
-export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspace: boolean }) {
+export function AskPage({ recent }: { recent: RecentChat[] }) {
   const router = useRouter()
+  const [busy, setBusy] = useState(false)
 
   return (
-    <OnboardingScreen
-      appName="Acme"
-      email={email}
-      defaultStep={hasWorkspace ? 1 : 0}
-      onCheck={async (slug) => (await fetch(\`/api/workspaces/free?slug=\${slug}\`)).json()}
-      onCreate={(workspace) => post("/api/workspaces", JSON.stringify(workspace), "The workspace was not made. Try again.")}
-      onUse={(use) => post("/api/workspaces/use", JSON.stringify({ use }), "It was not saved. Try again.")}
-      onImport={(file) => post("/api/import", file, "We could not read that file. Is it a CSV?")}
-      onDone={() => router.push("/overview")}
-      onSignOut={() => router.push("/sign-out")}
+    <AskScreen
+      recent={recent}
+      busy={busy}
+      onSend={async ({ text }) => {
+        setBusy(true)
+        const response = await fetch("/api/chats", { method: "POST", body: JSON.stringify({ text }) })
+        const { id } = await response.json()
+        router.push(\`/ask/\${id}\`)
+      }}
+      onNavigate={(href) => router.push(href)}
     />
   )
 }`,
     notes: [
-      "Only the first step is needed. The other two can be skipped, and both skips go on without an error.",
-      "Once the workspace is made there is no way back to that step, so nobody makes two. Pass defaultStep={1} to someone who left halfway.",
-      "The answers in the second step are in USES at the top of the file. Use the answer to set up a first project, because the text says you do.",
-      "The file is only handed to you. Read it on your server, and return a message people can act on when it does not fit.",
-      "Setup checklist is the block for what comes after this, on the first page of the app.",
+      ONE_SHELL,
+      "Sending makes a chat on your server and goes to its page. AI chat is the screen for that page.",
+      "Say in the description what the assistant can read and what it asks about first. People trust the box more when they know.",
+      "A prompt fills the box and does not send, so people can change it.",
+      "The recent chats hide when the list is empty.",
     ],
     props: [
-      ["onCreate", "(workspace: NewWorkspace) => Promise<string | void>", "", "Called with name, slug and invites. Return nothing when it worked, or the message to show."],
-      ["onCheck", "(slug: string) => Promise<boolean>", "", "Return true if the address is free. Leave it out to skip the check."],
-      ["onUse", "(use: string) => Promise<string | void>", "", "Called with the id of the answer. Not called when the step is skipped."],
-      ["onImport", "(file: File) => Promise<string | void>", "", "Called with the file. Return nothing when it worked, or the message to show."],
-      ["onDone", "() => void", "", "All set, or skipped. Go to the app."],
-      ["defaultStep", "number", "0", "0, 1 or 2."],
-      ["uses", "Use[]", "sample data", "The answers in the second step: id, title, text and icon."],
-      ["email", "string", '"jo@acme.dev"', "The account they signed up with, in the bar."],
-      ["onSignOut", "() => void", "", "Without it the button is hidden."],
-      ["appName", "string", '"Acme"', "The name in the bar."],
-      ["logo", "ReactNode", "the first letter", "Your mark, beside the name."],
+      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
+      ["title", "ReactNode", '"Ask about your workspace"', "The heading above the box."],
+      ["description", "ReactNode", "sample text", "What the assistant can see and do."],
+      ["prompts", "string[]", "sample data", "Shown while the box is empty."],
+      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
+      ["recent", "RecentChat[]", "sample data", "Newest first: id, title, href and time, already worded."],
+      ["busy", "boolean", "false", "The chat is being made."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 760,
+  },
+  {
+    name: "chat-screen",
+    title: "AI chat",
+    category: "ai",
+    description: "One chat with an agent: its steps, its answers, and a card where it stops and asks before it does something.",
+    usage: `"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+
+import { ChatScreen, type Turn } from "@/components/screens/chat-screen"
+
+export function ChatPage({ title, initial }: { title: string; initial: Turn[] }) {
+  const router = useRouter()
+  const [turns, setTurns] = useState(initial)
+  const [busy, setBusy] = useState(false)
+
+  return (
+    <ChatScreen
+      title={title}
+      turns={turns}
+      busy={busy}
+      onSend={async ({ text }) => {
+        setTurns((all) => [...all, { id: crypto.randomUUID(), role: "user", text }])
+        setBusy(true)
+        const response = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ text }) })
+        const reply: Turn = await response.json()
+        setTurns((all) => [...all, reply])
+        setBusy(false)
+      }}
+      onDecide={async (turn, decision) => {
+        await fetch("/api/approvals", { method: "POST", body: JSON.stringify({ turn, decision }) })
+      }}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "You keep the turns. Add one when someone sends, and replace the last one with a longer text as the reply streams in.",
+      "A turn is plain data: text, and optionally steps, seconds and approval. You can store it as JSON.",
+      "Save the answer to an approval as its decision, so the card is still answered after a reload.",
+      "The card is only the question. Check on your server that the action was allowed before you run it.",
+      "Replies are plain text until you pass renderText with your markdown renderer.",
+    ],
+    props: [
+      ["onSend", "(message: Message) => void", "", "Called with text, files and the model id."],
+      ["title", "ReactNode", "sample text", "The name of the chat, in the bar."],
+      ["turns", "Turn[]", "sample data", "Oldest first: id, role, text, and optionally steps, seconds and approval."],
+      ["busy", "boolean", "false", "A reply is on its way."],
+      ["onStop", "() => void", "", "Called by the stop button."],
+      ["onRetry", "() => void", "", "Ask for the last reply again. Without it the button is hidden."],
+      ["onDecide", "(turn: string, decision: Decision, always: boolean) => Promise<void> | void", "", "Called with the answer on a card. If it throws, the card stays open."],
+      ["models", "Model[]", "sample data", "id, name and hint. Pass [] to hide the menu."],
+      ["renderText", "(text: string) => ReactNode", "", "Turns a reply into markup."],
+      NAVIGATE,
+      SEARCH,
     ],
     height: 800,
   },
   {
+    name: "settings-screen",
+    title: "Settings",
+    category: "settings",
+    description: "Four settings pages in one: general, members, billing and API keys, with the danger zone at the end of the first.",
+    usage: `"use client"
+
+import { usePathname, useRouter } from "next/navigation"
+
+import { SettingsScreen } from "@/components/screens/settings-screen"
+
+/* Render it from app/settings/[[...page]]/page.tsx, so each page has a URL. */
+export function SettingsPage() {
+  const router = useRouter()
+
+  return (
+    <SettingsScreen
+      current={usePathname()}
+      onNavigate={(href) => router.push(href)}
+      onSave={async (id, value) => {
+        const response = await fetch("/api/settings", { method: "PATCH", body: JSON.stringify({ [id]: value }) })
+        if (!response.ok) throw new Error("Not saved")
+      }}
+      apiKeys={{
+        onCreate: async (name) => {
+          const response = await fetch("/api/keys", { method: "POST", body: JSON.stringify({ name }) })
+          if (!response.ok) throw new Error("Not created")
+          return response.json()
+        },
+      }}
+      danger={{ onConfirm: (id) => console.log("do", id) }}
+    />
+  )
+}`,
+    notes: [
+      ONE_SHELL,
+      "Each page has its own href, so people can link to it and the back button works. Pass the path as current.",
+      "The pages are in PAGES at the top of the file. To add one, add a line there and a case in the list under it.",
+      "members, billing, apiKeys and danger each take the props of that block, so their pages list what you can pass.",
+      "Every setting saves on its own. If onSave throws, the row goes back and a toast says so. The app needs a Toaster and a TooltipProvider at the root.",
+    ],
+    props: [
+      ["current", "string", '"/settings"', "The href of the open page."],
+      ["groups", "ComponentProps<typeof SettingsGroup>[]", "sample data", "The cards on the general page. Each one is a Settings group."],
+      ["onSave", "(id: string, value: string | boolean) => Promise<void> | void", "", "Called with one setting's new value. Throw if it was not saved."],
+      ["apiKeys", "ComponentProps<typeof ApiKeys>", "", "Props for the API keys block. onCreate is required."],
+      ["danger", "ComponentProps<typeof DangerZone>", "", "Props for the Danger zone block. onConfirm is required."],
+      ["members", "ComponentProps<typeof TeamMembers>", "", "Props for the Team members block."],
+      ["billing", "ComponentProps<typeof Billing>", "", "Props for the Billing and usage block."],
+      NAVIGATE,
+      SEARCH,
+    ],
+    height: 860,
+  },
+  {
     name: "plans-screen",
     title: "Choose a plan",
+    category: "settings",
     description: "The plans on a page of their own, with a table of what each one has and the questions people ask before they pay.",
     usage: `"use client"
 
@@ -677,6 +1376,7 @@ export function PlansPage({ plans, compare, seats, renews }: { plans: PlanOption
   {
     name: "status-screen",
     title: "Not found and errors",
+    category: "status",
     description: "One page for when there is no page: a wrong link, something that broke, or a page this account can't open.",
     usage: `"use client"
 
@@ -717,4 +1417,8 @@ export const SCREEN_COUNT = SCREENS.length;
 
 export function findScreen(name: string) {
   return SCREENS.find((s) => s.name === name);
+}
+
+export function screensIn(id: ScreenCategory) {
+  return SCREENS.filter((s) => s.category === id);
 }
