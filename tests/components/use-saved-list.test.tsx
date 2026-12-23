@@ -284,6 +284,16 @@ test("an app that goes back to an older list gets that list, without the change 
   expect(result.current.items).toEqual(LIST);
 });
 
+test.each(["items", "defaultItems"])("the list the hook gave back can be passed in as %s, and an older one still replaces it", async (prop) => {
+  const { result, rerender } = renderHook(({ list }) => useSavedList<Item>({ [prop]: list }), { initialProps: { list: LIST } });
+  await act(async () => void (await result.current.change({ ids: ["a"], apply: patchItems<Item>(["a"], { done: true }), save: async () => {} })));
+  rerender({ list: result.current.items });
+  expect(result.current.items[0].done).toBe(true);
+  rerender({ list: LIST });
+  expect(result.current.items).toEqual(LIST);
+  expect(result.current.current()).toEqual(LIST);
+});
+
 test("items stay in the order they were added when the later one is saved first", async () => {
   const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
   const [x, y] = [hand(), hand()];

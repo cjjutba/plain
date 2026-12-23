@@ -81,7 +81,7 @@ export function useSavedList<T extends Item>({
    * back with an older list. Doing it for every new array never ends when the
    * component that calls this writes its list inline.
    */
-  if (state.base !== kept.base && kept.base !== kept.source) setState(state)
+  if (kept.base !== kept.source && state.base === state.source) setState(state)
 
   const idNow = idIn(state.renamed)
   const items = state.steps.reduce((list, step) => step.apply(list, idNow), state.base)
