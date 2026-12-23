@@ -55,6 +55,11 @@ Until step 5 nothing is live. Until step 6 nothing is announced.
 - **CJ turns it down on staging.** Fix it on `main` with a note and prepare the
   release again. There is no tag, so the new one takes over the version, or a
   higher one if the fix needs it.
+- **CJ decides not to release after all.** Before he approves, cancel the waiting
+  run and revert the release commit on `release/<version>-withdraw`. The version
+  and the notes are back as they were, and the next release takes them. The
+  check allows this only while there is no tag and `production` does not have
+  the release.
 - **A note reached `main` just before the release was merged.** The workflow
   stops, because the release would ship a change it doesn't list. Prepare the
   release again.
@@ -79,7 +84,8 @@ fix.
 - A pull request that changes what people get and has no note, or a note that
   is not valid.
 - A new version from any branch but `release/<version>` into `main` or
-  `hotfix/<version>` into `production`, or from a fork.
+  `hotfix/<version>` into `production`, or from a fork. Only
+  `release/<version>-withdraw` may take one back.
 - A release with no release file, with notes left over, or with a smaller
   version than its changes need.
 - `package.json`, `KIT_VERSION` and the newest changelog entry that are not the

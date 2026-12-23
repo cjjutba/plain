@@ -117,9 +117,10 @@ function compareRegistry(tag: string) {
   return { items, reasons };
 }
 
-/* The pull request a note came with, from the squash commit that added it. */
-function numberOf(path: string) {
-  const pr = git("log", "-1", "--diff-filter=A", "--format=%s", "--", path).match(/\(#(\d+)\)$/)?.[1];
+/* The pull request a note came with, from the squash commit that added it. The first one since the last release: withdrawing a release adds its notes again. */
+function numberOf(path: string, last?: string) {
+  const added = lines(git("log", "--diff-filter=A", "--format=%s", last ? `v${last}..HEAD` : "HEAD", "--", path));
+  const pr = added.at(-1)?.match(/\(#(\d+)\)$/)?.[1];
   return pr ? Number(pr) : undefined;
 }
 
@@ -138,7 +139,7 @@ function plan() {
 
   const notes: (Note & { path: string })[] = [
     ...pending.flatMap((r) => r.notes.map((note) => ({ ...note, path: releaseFile(r.version) }))),
-    ...readNotes(root).map((note) => ({ ...note, pr: note.pr ?? numberOf(note.path) })),
+    ...readNotes(root).map((note) => ({ ...note, pr: note.pr ?? numberOf(note.path, last) })),
   ];
   const registry = last ? compareRegistry(`v${last}`) : { items: { added: [], changed: [], removed: [] }, reasons: [] };
   const reasons: Reason[] = [...registry.reasons];
@@ -241,6 +242,8 @@ function check() {
     return `Hotfix going back into main: ${version}, with ${notes.length} notes waiting.`;
   }
 
+  if (/^release\/.+-withdraw$/.test(branch)) return withdraw(branch, into, base);
+
   if (/^(release|hotfix)\//.test(branch)) {
     const kind = branch.split("/")[0];
     const target = kind === "release" ? "main" : "production";
@@ -267,6 +270,29 @@ function check() {
       `This changes what people get (${ships}) and has no note. Add ${NOTES_DIR}/<name>.md, see .changes/README.md. If nobody would notice the change, its type is internal.`,
     );
   return "The note is there and valid.";
+}
+
+/** A release that was merged and never went out can be taken back: the version, the release files and the notes are as they were before it. */
+function withdraw(branch: string, into: string, base: string) {
+  const version = versionAt(base);
+  const file = releaseFile(version);
+  if (into !== "main" || branch !== `release/${version}-withdraw` || !works("cat-file", "-e", `${base}:${file}`))
+    throw new Error(`There is no release to withdraw here. ${into} has ${version}, and the branch is ${branch}.`);
+  const tagged = (v: string) => works("rev-parse", "--verify", "--quiet", `refs/tags/v${v}`);
+  if (tagged(version) || works("cat-file", "-e", `refs/remotes/origin/production:${file}`))
+    throw new Error(`${version} is out already. Fix it with a new release.`);
+
+  const { from } = parseRelease(git("show", `${base}:${file}`), version, file);
+  const older = versionAt(from);
+  if (works("cat-file", "-e", `${from}:${releaseFile(older)}`) && !tagged(older))
+    throw new Error(`${version} took over ${older}, which never went out either. Taking it back would start ${older} again.`);
+  const wrong = [
+    ...lines(git("diff", "--name-only", "--no-renames", from, "HEAD", "--", RELEASES_DIR)),
+    ...[from, base].flatMap((ref) => lines(git("diff", "--name-only", "--no-renames", "--diff-filter=D", ref, "HEAD", "--", NOTES_DIR))),
+    ...(versionAt("HEAD") === older ? [] : ["package.json"]),
+  ];
+  if (wrong.length) throw new Error(`Withdrawing ${version} has to keep every note and bring back what it changed. Not right yet: ${wrong.join(", ")}. Revert only the commit of the release.`);
+  return `${version} is withdrawn. The version is ${older} again, and its notes wait for the next release.`;
 }
 
 /* ---------------------------------------------------------------- */
