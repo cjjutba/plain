@@ -25,7 +25,7 @@ export default function BlocksPage() {
         </div>
       </header>
 
-      {/* One grid in category order. The sidebar lists them A to Z. */}
+      {/* One grid in category order. The sidebar lists them under the same names. */}
       <div className="mt-12 grid gap-4 xl:grid-cols-2">
         {BLOCK_CATEGORIES.flatMap((c) =>
           blocksIn(c.id).map((b) => (
