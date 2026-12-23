@@ -16,8 +16,13 @@ function real(date: Date | null | undefined) {
   return date && !Number.isNaN(date.getTime()) ? date : undefined
 }
 
-/* What a form sends: the day on the reader's own calendar as yyyy-mm-dd. */
-function isoDay(date: Date) {
+/* What a form sends: the day as yyyy-mm-dd, on the calendar that was shown. */
+function isoDay(date: Date, timeZone?: string) {
+  if (timeZone) {
+    const parts = new Intl.DateTimeFormat("en-US-u-ca-gregory", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date)
+    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+    return `${part("year").padStart(4, "0")}-${part("month")}-${part("day")}`
+  }
   const pad = (n: number, length: number) => String(n).padStart(length, "0")
   return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`
 }
@@ -76,10 +81,12 @@ function DatePicker(props: DatePickerProps) {
   const [inner, setInner] = React.useState(defaultValue)
   const date = real(controlled ? value : inner)
   const language = locale ?? calendar?.locale
+  const timeZone = calendar?.timeZone
   const text = date
     ? format
       ? format(date)
-      : new Intl.DateTimeFormat(language?.code ?? "en", { dateStyle: "medium" }).format(date)
+      : /* The year and the zone the calendar shows. Thai and Persian would count the years another way. */
+        new Intl.DateTimeFormat(language?.code ?? "en", { dateStyle: "medium", calendar: "gregory", timeZone }).format(date)
     : placeholder
 
   const textId = React.useId()
@@ -100,6 +107,19 @@ function DatePicker(props: DatePickerProps) {
     if (labels.length) button.setAttribute("aria-labelledby", [...labels.map((el) => el.id), textId].join(" "))
     else button.removeAttribute("aria-labelledby")
   })
+
+  /* A form reset goes back to the default, as it does for a native field. A date the app holds is the app's to reset. */
+  const start = React.useRef(defaultValue)
+  React.useEffect(() => {
+    start.current = defaultValue
+  })
+  React.useEffect(() => {
+    const owner = form ? document.getElementById(form) : trigger()?.form
+    if (controlled || !owner) return
+    const reset = () => setInner(start.current)
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [controlled, form])
 
   function pick(next: Date | undefined) {
     if (!controlled) setInner(next)
@@ -136,7 +156,7 @@ function DatePicker(props: DatePickerProps) {
           type={required ? "text" : "hidden"}
           name={name}
           form={form}
-          value={date ? isoDay(date) : ""}
+          value={date ? isoDay(date, timeZone) : ""}
           required={required}
           disabled={disabled}
           tabIndex={-1}
