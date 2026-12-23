@@ -46,7 +46,7 @@ function Slider({
       /* Radix does not see a disabled fieldset around it, so the keys stop here and the pointer in the classes. */
       onKeyDown={(event) => {
         onKeyDown?.(event)
-        if (event.key !== "Tab" && event.currentTarget.matches("fieldset:disabled *")) event.preventDefault()
+        if (/^(Arrow|Page|Home$|End$)/.test(event.key) && event.currentTarget.matches("fieldset:disabled *")) event.preventDefault()
       }}
       min={min}
       max={max}

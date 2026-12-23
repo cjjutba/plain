@@ -97,7 +97,7 @@ function SignUpScreen({
           onNavigate={onNavigate}
           onSignUp={async (account) => {
             const problem = await onSignUp(account)
-            if (problemIn(problem) || (typeof problem === "object" && "field" in problem)) return problem
+            if (problemIn(problem) || (problem && typeof problem === "object" && "field" in problem)) return problem
             setTyped({ name: account.name, email: account.email })
             if (onVerify) setStep("code")
             else onDone?.()

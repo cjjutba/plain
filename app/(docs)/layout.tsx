@@ -2,8 +2,9 @@ import { DocsSidebar } from "@/components/docs/sidebar";
 import { Footer } from "@/components/site/footer";
 import { ModeHotkey } from "@/components/site/look";
 import { Nav } from "@/components/site/nav";
-import { CONTENT_ID, SkipLink } from "@/components/site/skip-link";
+import { SkipLink } from "@/components/site/skip-link";
 import { navIndex } from "@/lib/catalog";
+import { CONTENT_ID } from "@/lib/site";
 
 /* Docs and components pages: full width, with the tree on the left. */
 export default function DocsLayout({ children }: { children: React.ReactNode }) {
@@ -20,7 +21,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           </div>
           {/* As tall as the window under the bar, so the footer rests at the bottom of a short page. */}
           <div className="flex min-h-[calc(100dvh-4rem-1px)] min-w-0 flex-col">
-            <main id={CONTENT_ID} tabIndex={-1} className="flex-1 scroll-mt-16 outline-none">{children}</main>
+            <main id={CONTENT_ID} className="flex-1 outline-none">{children}</main>
             <Footer wide />
           </div>
         </div>

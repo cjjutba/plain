@@ -41,7 +41,7 @@ export default function ComponentsPage() {
       {CATEGORIES.map((c, group) => (
         <section key={c.id} aria-labelledby={c.id} className="mt-14">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 id={c.id} className="scroll-mt-24 text-[19px] font-semibold tracking-[-0.015em]">
+            <h2 id={c.id} className="scroll-mt-8 text-[19px] font-semibold tracking-[-0.015em]">
               {c.label}
             </h2>
             <p className="text-[14px] text-ink-2">{c.text}</p>

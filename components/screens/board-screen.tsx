@@ -84,7 +84,7 @@ function BoardScreen({
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const { items: issues, change, idNow, keyOf } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
+  const { items: issues, change, current, idNow, keyOf } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
   const [comments, setComments] = useFollowed(defaultComments)
   const [openId, setOpenId] = React.useState(defaultOpenId)
   const [query, setQuery] = React.useState("")
@@ -103,7 +103,13 @@ function BoardScreen({
       ids: [id],
       after: before ? [before] : [],
       apply: (list, now) => moveIssue(list, now(id), column as Status, before && now(before)),
-      save: onMove && ((now) => onMove(now(id), column as Status, before && now(before))),
+      save:
+        onMove &&
+        ((now) => {
+          /* The card below can be gone by the time this one is sent, or was never made. */
+          const below = before && now(before)
+          return onMove(now(id), column as Status, current().some((i) => i.id === below) ? below : null)
+        }),
     })
 
   const update = (id: string, values: Partial<Issue>) =>
@@ -122,7 +128,7 @@ function BoardScreen({
     const sent = await attempt<SentComment>(() => onComment?.(issue, text), "It was not sent. Your text is still here, so try again.")
     if (!sent.ok) return { error: sent.message }
     const entry: IssueComment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
-    setComments((all) => addSent(all, entry, comments))
+    setComments((all) => addSent(all, entry, comments, !!sent.value?.id))
   }
 
   const detail: Detail | null = open

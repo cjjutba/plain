@@ -127,7 +127,7 @@ function IssuesScreen({
     const sent = await attempt<SentComment>(() => onComment?.(issue, text), "It was not sent. Your text is still here, so try again.")
     if (!sent.ok) return { error: sent.message }
     const entry: IssueComment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
-    setComments((all) => addSent(all, entry, comments))
+    setComments((all) => addSent(all, entry, comments, !!sent.value?.id))
   }
 
   const detail: Detail | null = open

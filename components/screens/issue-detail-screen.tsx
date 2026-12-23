@@ -213,6 +213,7 @@ function IssueDetailScreen({
             <Comments
               me={me}
               title="Activity"
+              count={history.length}
               items={history}
               onSend={
                 onComment &&
@@ -220,7 +221,7 @@ function IssueDetailScreen({
                   const sent = await attempt<SentComment>(() => onComment(text), "It was not sent. Your text is still here, so try again.")
                   if (!sent.ok) return { error: sent.message }
                   const entry = mine({ text, ...(sent.value ?? {}) })
-                  setHistory((all) => addSent(all, entry, history))
+                  setHistory((all) => addSent(all, entry, history, !!sent.value?.id))
                 })
               }
             />
@@ -337,9 +338,9 @@ function Tasks({
   return (
     <section aria-labelledby={id} className="grid gap-3">
       <h3 id={id} className="font-medium">
-        Tasks
+        Tasks{" "}
         {tasks.length > 0 && (
-          <span className="ms-1.5 font-mono text-[11.5px] font-normal text-ink-2">
+          <span className="ms-0.5 font-mono text-[11.5px] font-normal text-ink-2">
             {done} of {tasks.length}
           </span>
         )}

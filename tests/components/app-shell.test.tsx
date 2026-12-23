@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
@@ -84,4 +84,24 @@ test("the phone menu closes when the page changes under it", async () => {
   expect(screen.getByRole("dialog")).toBeTruthy();
   rerender(page("/issues"));
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("an item with a hash is marked only on that address, and a bare # never is", () => {
+  const nav = (...hrefs: string[]) => [{ label: "Pages", items: hrefs.map((href) => ({ title: href, href, icon: () => null })) }];
+  expect(activeHref(nav("#", "/a"), "/reports")).toBeUndefined();
+  expect(activeHref(nav("#", "/a"), "/a/1")).toBe("/a");
+  expect(activeHref(nav("/settings#profile", "/settings#billing"), "/settings#billing")).toBe("/settings#billing");
+  expect(activeHref(nav("/settings#profile", "/settings"), "/settings")).toBe("/settings");
+  expect(activeHref(nav("/issues", "/issues?view=mine"), "/issues?view=mine#top")).toBe("/issues?view=mine");
+});
+
+test("the page takes the focus from the skip link, and never from a click on its text", async () => {
+  const user = userEvent.setup();
+  render(<AppShell title="Home">Page</AppShell>, { wrapper });
+  const page = screen.getByRole("main");
+  expect(page.hasAttribute("tabindex")).toBe(false);
+  await user.click(screen.getByRole("link", { name: "Skip to content" }));
+  expect(document.activeElement).toBe(page);
+  await act(async () => page.blur());
+  expect(page.hasAttribute("tabindex")).toBe(false);
 });

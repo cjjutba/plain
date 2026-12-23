@@ -411,7 +411,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     a11y: [
       "Vaul builds on Radix Dialog, so the drawer has role dialog. DrawerTitle gives it a name and DrawerDescription gives it a description.",
-      "Focus moves into the drawer on open, stays inside while it is open and returns to the trigger on close.",
+      "Focus moves into the drawer on open, stays inside while it is open and returns to the trigger on close. On a phone a text field that comes first opens the keyboard: autoFocus={false} on Drawer leaves the focus where it was.",
       "The grab bar is decoration and hidden from screen readers. Dragging has no key, so Escape and a Cancel button are how keyboard users close it.",
     ],
     motion: [
@@ -427,7 +427,7 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Pair it with Dialog. Show Drawer below 640px and Dialog above, with one shared body.",
       "Always render DrawerTitle and DrawerDescription.",
-      "Put long content in DrawerBody, never straight in DrawerContent. Put actions in DrawerFooter with size=\"lg\" buttons.",
+      "Put long content in DrawerBody. Like the body of a Dialog or Sheet it takes focus itself while it scrolls and holds nothing else that does. Never put it straight in DrawerContent. Put actions in DrawerFooter with size=\"lg\" buttons.",
       "Close with DrawerClose asChild, or control open and set it from code.",
       "Add data-vaul-no-drag to a part that must not start a drag, like a slider.",
     ],

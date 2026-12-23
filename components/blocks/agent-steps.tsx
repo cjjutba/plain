@@ -57,7 +57,12 @@ function AgentSteps({
       className={cn("min-w-0 text-[length:var(--fs-ui)] text-ink", className)}
     >
       <CollapsibleTrigger className={cn(rowClasses, "group/steps w-fit max-w-full py-1 text-ink-2 transition-colors hover:text-ink")}>
-        {working && <Spinner className="size-3.5" label="Working" />}
+        {working && (
+          /* As wide as the marks below it. */
+          <span className="grid size-5 shrink-0 place-items-center">
+            <Spinner className="size-3.5" label="Working" />
+          </span>
+        )}
         <span className="truncate font-medium">
           {working ? (current?.title ?? "Working") : seconds == null ? count : `Worked for ${duration(seconds)}, ${count}`}
         </span>

@@ -102,3 +102,8 @@ test("a reply shows what the server saved of it", async () => {
   expect(await screen.findByText("On it, today.")).toBeTruthy();
   expect(screen.getByText("Ben Ito")).toBeTruthy();
 });
+
+test("a row is read with its time last", () => {
+  render(<InboxScreen defaultItems={[item("1", { read: true })]} />, { wrapper });
+  expect(row("1")!.textContent).toMatch(/Ana Cruz mentioned you in\s*Item 1\s*2h$/);
+});

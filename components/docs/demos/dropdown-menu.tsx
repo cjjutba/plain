@@ -45,7 +45,7 @@ export default function DropdownMenuDemo() {
           <DropdownMenuShortcut>A</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
+        <DropdownMenuCheckboxItem inset checked={pinned} onCheckedChange={setPinned}>
           Pin to sidebar
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />

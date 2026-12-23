@@ -87,3 +87,9 @@ test("CodeBlock can say a failed copy in your words", async () => {
   await user.click(screen.getByRole("button"));
   expect(await screen.findByRole("button", { name: "Kopieren fehlgeschlagen" })).toBeTruthy();
 });
+
+test("a small SelectTrigger keeps its small text on wide screens too", () => {
+  render(<Select><SelectTrigger aria-label="Status" size="sm" /></Select>);
+  const { classList } = screen.getByRole("combobox");
+  expect([...classList].filter((name) => /^md:text-/.test(name))).toEqual(["md:text-[13px]"]);
+});

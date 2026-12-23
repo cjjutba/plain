@@ -119,7 +119,7 @@ export function BuiltPage<T extends Item>({
           id: "props",
           title: "Props",
           body: (
-            <Table head={["Prop", "Type", "Default", ""]} cols={["19%", "33%", "16%", "32%"]}>
+            <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "33%", "16%", "32%"]}>
               {item.props.map(([prop, type, fallback, text]) => (
                 <tr key={prop}>
                   <td className="font-mono text-[12.5px] text-ink">{prop}</td>

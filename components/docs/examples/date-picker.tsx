@@ -84,7 +84,7 @@ export function SprintDates() {
           }}
         />
       </Field>
-      <Field>
+      <Field disabled={!start}>
         <FieldLabel htmlFor="sprint-end">Sprint ends</FieldLabel>
         <DatePicker
           id="sprint-end"

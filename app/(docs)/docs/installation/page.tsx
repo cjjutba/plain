@@ -6,7 +6,7 @@ import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { ShadcnCommand, Steps } from "@/components/site/install";
 import { findComponent } from "@/lib/catalog";
-import { DIFFERENT_API, MISSING_PARTS, PINNED_REGISTRY, REPO_URL, SHARED_WITH_SHADCN } from "@/lib/install";
+import { DIFFERENT_API, MISSING_PARTS, MISSING_PROPS, PINNED_REGISTRY, REPO_URL, SHARED_WITH_SHADCN } from "@/lib/install";
 
 export const metadata: Metadata = docMeta("/docs/installation");
 
@@ -41,7 +41,7 @@ export default function Page() {
             <>
               <p>
                 Plain replaces files with the same name. {SHARED_WITH_SHADCN.length} of its components share a file name with one of shadcn&apos;s and go in
-                the same <Code>components/ui</Code> folder, and most items bring <Code>button.tsx</Code>. So commit first, then look before you write:
+                the same <Code>components/ui</Code> folder, and many items bring <Code>button.tsx</Code>. So commit first, then look before you write:
               </p>
               <ShadcnCommand args="add @plain/dialog --dry-run" />
               <p>
@@ -82,6 +82,14 @@ export default function Page() {
                   items={DIFFERENT_API.map((c) => (
                     <>
                       <A href={`/components/${c.name}`}>{c.title}</A>. {c.text}
+                    </>
+                  ))}
+                />
+                <p>In the rest, a few parts take less than shadcn&apos;s do:</p>
+                <List
+                  items={MISSING_PROPS.map((p) => (
+                    <>
+                      <A href={`/components/${p.name}`}>{p.part}</A> has no {p.props}.
                     </>
                   ))}
                 />

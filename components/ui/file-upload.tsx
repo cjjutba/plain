@@ -137,12 +137,15 @@ function FileUpload({
   /* A form reset puts back defaultValue, and leaves a list that you control alone. */
   React.useEffect(() => {
     const owner = picker.current?.form
-    const reset = () => {
-      if (value === undefined) set(first.current)
-      setRejected([])
-      /* The browser empties the holder right after this event, so fill it again once it has. */
-      setTimeout(() => refill.current())
-    }
+    /* Asked for once every listener has run, because the app can call the reset off. */
+    const reset = (event: Event) =>
+      queueMicrotask(() => {
+        if (event.defaultPrevented) return
+        if (value === undefined) set(first.current)
+        setRejected([])
+        /* The browser empties the holder right after this event, so fill it again once it has. */
+        setTimeout(() => refill.current())
+      })
     owner?.addEventListener("reset", reset)
     return () => owner?.removeEventListener("reset", reset)
   })

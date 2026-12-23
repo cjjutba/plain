@@ -22,7 +22,7 @@ function CollapsibleContent({
     <CollapsiblePrimitive.Content
       data-slot="collapsible-content"
       className={cn(
-        "flow-root overflow-clip ease-plain data-[state=open]:[overflow-clip-margin:4px] data-[state=open]:animate-collapsible-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-collapsible-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none!",
+        "flow-root min-w-0 overflow-clip ease-plain data-[state=open]:[overflow-clip-margin:4px] data-[state=open]:animate-collapsible-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-collapsible-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none!",
         className
       )}
       {...props}

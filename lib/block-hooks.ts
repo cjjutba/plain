@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { ActionError } from "@/lib/block-utils"
+import { attempt, type ActionError } from "@/lib/block-utils"
 
 /*
  * What the forms and the lists of the blocks share: reading an answer, staying
@@ -12,20 +12,17 @@ import type { ActionError } from "@/lib/block-utils"
 /** What the callback of a form may answer: nothing when it worked, the message to show, or `{ error }`. */
 export type Answer = string | ActionError | void
 
-/** The message in an answer, or "" when it worked. */
+/** The message in an answer, or "" when it worked. An `error` that is not a text gets a general one. */
 export function problemIn(answer: unknown) {
   if (typeof answer === "string") return answer
-  if (typeof answer === "object" && answer !== null && "error" in answer && typeof answer.error === "string") return answer.error
-  return ""
+  if (typeof answer !== "object" || answer === null || !("error" in answer) || !answer.error) return ""
+  return typeof answer.error === "string" ? answer.error : "Something went wrong. Try again."
 }
 
 /** Runs the callback of a form and gives the message to show, or "" when it worked. A thrown error shows `fallback`. */
 export async function ask(run: () => unknown, fallback: string) {
-  try {
-    return problemIn(await run())
-  } catch {
-    return fallback
-  }
+  const result = await attempt(run, fallback)
+  return result.ok ? problemIn(result.value) : result.message
 }
 
 /** How long a form stays locked after it worked, for a next page that never comes. */

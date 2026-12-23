@@ -63,6 +63,13 @@
   html {
     @apply font-sans;
   }
+  /*
+   * The site's bar stays on top. A page that opens, a link to a heading and
+   * the field you tab to all stop below it. The previews have no bar.
+   */
+  html:has([data-site-bar]) {
+    scroll-padding-top: 4rem;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--fs-ui);

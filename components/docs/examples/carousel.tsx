@@ -24,10 +24,10 @@ export function Onboarding() {
       <CarouselContent>
         {tips.map((tip, i) => (
           <CarouselItem key={tip.title} aria-label={`${i + 1} of ${tips.length}`}>
-            <div className="flex h-[168px] flex-col rounded-card border border-line bg-surface p-5">
+            <div className="flex h-full min-h-[188px] flex-col rounded-card border border-line bg-surface p-5">
               <p className="font-mono text-[12px] text-ink-2">Step {i + 1}</p>
               <p className="mt-1.5 text-[17px] font-semibold tracking-[-0.01em]">{tip.title}</p>
-              <p className="mt-1 text-[13.5px] text-ink-2">{tip.text}</p>
+              <p className="mt-1 mb-4 text-[13.5px] text-ink-2">{tip.text}</p>
               <Button size="sm" variant="secondary" className="mt-auto self-start">
                 {tip.action}
               </Button>

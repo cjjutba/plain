@@ -113,24 +113,27 @@ function Tree({ index, path, className }: { index: NavIndex; path: string; class
                       <SidebarMenuButton
                         asChild
                         isActive={active}
-                        className="min-w-0 flex-1 rounded-r-none font-medium text-ink hover:bg-transparent data-[active=true]:bg-transparent data-[active=true]:shadow-none"
+                        className={cn(
+                          "min-w-0 flex-1 font-medium text-ink hover:bg-transparent data-[active=true]:bg-transparent data-[active=true]:shadow-none",
+                          s.links.length > 0 && "rounded-r-none",
+                        )}
                       >
                         <Link href={s.href} onClick={() => open(s.id)}>
                           <s.icon variant={active ? "solid" : "outline"} />
                           <span className="flex-1">{s.title}</span>
-                          {s.count !== undefined && <span className="font-mono text-[11.5px] font-normal text-ink-2 tabular-nums">{s.count}</span>}
+                          {s.count !== undefined && (
+                            /* With no arrow beside the link, the margin keeps the counts in one line. */
+                            <span className={cn("font-mono text-[11.5px] font-normal text-ink-2 tabular-nums", !s.links.length && "mr-8")}>{s.count}</span>
+                          )}
                         </Link>
                       </SidebarMenuButton>
-                      {s.links.length > 0 ? (
+                      {s.links.length > 0 && (
                         <CollapsibleTrigger
                           aria-label={`${isOpen ? "Collapse" : "Expand"} ${s.title}`}
                           className="grid h-nav w-8 shrink-0 place-items-center rounded-l-none rounded-r-lg text-ink-3 transition-colors group-hover/row:text-ink-2 hover:text-ink! focus-ring"
                         >
                           <ChevronRightIcon play="none" className="size-3.5 transition-transform duration-200 group-data-[state=open]/section:rotate-90 motion-reduce:transition-none" />
                         </CollapsibleTrigger>
-                      ) : (
-                        /* Holds the arrow's place, so the counts line up. */
-                        <span aria-hidden className="w-8 shrink-0" />
                       )}
                     </div>
                     {s.links.length > 0 && (

@@ -38,7 +38,7 @@ function ResizableHandle({
       {withHandle && (
         <span
           aria-hidden
-          className="z-10 rounded-full border border-line bg-surface shadow-(--elev-card) [[aria-orientation=horizontal]>&]:h-1.5 [[aria-orientation=horizontal]>&]:w-7 [[aria-orientation=vertical]>&]:h-7 [[aria-orientation=vertical]>&]:w-1.5"
+          className="z-10 shrink-0 rounded-full border border-line bg-surface shadow-(--elev-card) [[aria-orientation=horizontal]>&]:h-1.5 [[aria-orientation=horizontal]>&]:w-7 [[aria-orientation=vertical]>&]:h-7 [[aria-orientation=vertical]>&]:w-1.5"
         />
       )}
     </Separator>

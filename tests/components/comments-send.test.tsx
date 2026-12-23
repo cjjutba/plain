@@ -74,3 +74,34 @@ test.each(SCREENS)("on the %s screen a comment shows once when the callback answ
   await act(async () => done());
   expect(screen.getAllByText("Same words", { selector: "p" })).toHaveLength(3);
 });
+
+test("the same words sent twice show twice when the server tells them apart", async () => {
+  const user = userEvent.setup();
+  const answers: ((saved: { id: string }) => void)[] = [];
+  const onComment = () => new Promise<{ id: string }>((done) => void answers.push(done));
+  const second = { ...ISSUE, id: "T-2", title: "Import fails" };
+  render(<IssuesScreen defaultIssues={[ISSUE, second]} defaultOpenId="T-1" onComment={onComment} />, { wrapper: TooltipProvider });
+  const send = async () => {
+    await user.type(screen.getByRole("textbox", { name: "Write a comment" }), "+1");
+    await user.click(screen.getByRole("button", { name: "Comment" }));
+  };
+  await send();
+  /* Another issue and back gives an empty box while the first is still being sent. */
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await user.click(screen.getByRole("button", { name: "Previous" }));
+  await send();
+  await act(async () => answers[0]({ id: "c1" }));
+  await act(async () => answers[1]({ id: "c2" }));
+  expect(screen.getAllByText("+1", { selector: "p" })).toHaveLength(2);
+});
+
+test("the count beside Activity is the comments and the changes, and is read apart from the title", () => {
+  const history = [
+    { id: "h1", who: "Ana Cruz", did: "closed it", time: "2h" },
+    { id: "h2", who: "Ben Lim", text: "Thanks", time: "1h" },
+  ];
+  render(<IssueDetailScreen defaultIssue={{ id: "T-1", title: "Export fails", fields: [] }} defaultHistory={history} defaultTasks={[{ id: "t", title: "Write a test", done: true }]} />, { wrapper: TooltipProvider });
+  expect(screen.getByRole("heading", { name: "Activity 2" }).textContent).toBe("Activity 2");
+  expect(screen.getByRole("heading", { name: /^Tasks/ }).textContent).toBe("Tasks 1 of 1");
+  expect(screen.getByText("closed it", { exact: false }).textContent).toBe("Ana Cruz closed it 2h");
+});

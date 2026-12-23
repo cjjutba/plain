@@ -91,6 +91,8 @@ export function useSavedList<T extends Item>({
   const firstIds = React.useRef(new Map<string, string>())
   const firstId = (id: string) => firstIds.current.get(id) ?? id
   const lost = React.useRef(new Set<string>())
+  /* Items the server had, so an Undo that failed can be tried again. One that was never made has nothing to bring back. */
+  const known = React.useRef(new Set<string>())
   const count = React.useRef(0)
   const listNow = () => live.current.steps.reduce((list, step) => step.apply(list, idIn(live.current.renamed)), live.current.base)
 
@@ -141,9 +143,10 @@ export function useSavedList<T extends Item>({
     const now: IdNow = (id) => idIn(live.current.renamed)(id)
     async function run(): Promise<Failed | undefined> {
       if (before.length) await Promise.all(before)
-      /* It was never made, and whoever tried has said so. New data can still have brought it. */
-      const there = new Set(listNow().map((item) => item.id))
-      if (ids.some((id) => lost.current.has(id) && !there.has(now(id)))) {
+      /* It was never made, and whoever tried has said so. New data can still have brought it, so look at the list this change was made on. */
+      const older = live.current.steps.filter((step) => step.key < key).reduce((list, step) => step.apply(list, now), live.current.base)
+      const there = new Set(older.map((item) => item.id))
+      if (ids.some((id) => lost.current.has(id) && !there.has(now(id)) && !(creates && known.current.has(firstId(id))))) {
         settle(key, false)
         return
       }
@@ -154,6 +157,7 @@ export function useSavedList<T extends Item>({
         return { error: result.message }
       }
       if (creates) ids.forEach((id) => lost.current.delete(id))
+      ids.forEach((id) => known.current.add(firstId(id)))
       settle(key, true, creates ? pair(ids, [result.value].flat() as (Saved<T> | undefined)[], now) : [])
     }
     const running = run()
@@ -192,22 +196,25 @@ function pair<T extends Item>(ids: string[], answers: (Saved<T> | undefined)[], 
   })
 }
 
-/* The id it had when the change was made counts too: an Undo can give an item a new id while the change under it still waits. */
-const alsoNow = (ids: string[], now: IdNow) => new Set([...ids, ...ids.map(now)])
+/* Both ids are followed to the newest one: an Undo can give an item a new id while a change under an older one still waits. */
+function isAbout(ids: string[], now: IdNow) {
+  const about = new Set(ids.map(now))
+  return (item: Item) => about.has(now(item.id))
+}
 
 /** Changes for `apply`: new values for some items. */
 export function patchItems<T extends Item>(ids: string[], values: Partial<T>): Apply<T> {
   return (list, now) => {
-    const about = alsoNow(ids, now)
-    return list.map((item) => (about.has(item.id) ? { ...item, ...values } : item))
+    const about = isAbout(ids, now)
+    return list.map((item) => (about(item) ? { ...item, ...values } : item))
   }
 }
 
 /** Takes items out. */
 export function dropItems<T extends Item>(ids: string[]): Apply<T> {
   return (list, now) => {
-    const about = alsoNow(ids, now)
-    return list.filter((item) => !about.has(item.id))
+    const about = isAbout(ids, now)
+    return list.filter((item) => !about(item))
   }
 }
 

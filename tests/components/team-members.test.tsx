@@ -134,3 +134,20 @@ test("a callback may answer anything, as an ordinary handler does", async () => 
   await user.click(await screen.findByRole("button", { name: "Remove" }));
   await waitFor(() => expect(screen.queryByText("Ben Lim")).toBeNull());
 });
+
+test("an invite that was sent again says so, whatever the save answers", async () => {
+  const user = userEvent.setup();
+  render(<TeamMembers defaultMembers={[ANA, CY]} onResend={async () => "queued"} />);
+  await choose(user, "cy@example.com", "Send the invite again");
+  expect(await screen.findByText("Invite sent again.")).toBeTruthy();
+  expect(document.body.textContent).not.toContain("queued");
+});
+
+test("an error that is not a text is a failure too", async () => {
+  const user = userEvent.setup();
+  render(<TeamMembers defaultMembers={[ANA, BEN]} onRemove={async () => ({ data: null, error: { message: "row level security" } })} />);
+  await choose(user, "Ben Lim", "Remove member");
+  const dialog = await screen.findByRole("alertdialog");
+  await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+  expect((await within(dialog).findByRole("alert")).textContent).toContain("still has access");
+});

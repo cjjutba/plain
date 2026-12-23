@@ -17,7 +17,7 @@ import { componentDetails } from "@/lib/details";
 import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
 import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
-import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, MISSING_PARTS, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
+import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, MISSING_PARTS, MISSING_PROPS, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
 import { filesOf, findItem, kindOf, packageName, packagesOf, partsOf, sourcesOf } from "@/lib/registry";
 
 const TOKEN_FILE = "registry/plain/tokens.css";
@@ -480,7 +480,9 @@ export function setupMarkdown() {
       fence("bash", `${installCommand(["button", "dialog"])} --dry-run`),
       `Plain replaces files with the same name. These ${SHARED_WITH_SHADCN.length} share one with shadcn: ${SHARED_WITH_SHADCN.join(", ")}. These work another way:`,
       list(DIFFERENT_API.map((c) => `\`${c.name}\`: ${c.text}`)),
-      "The others take the same props, but some leave out parts that shadcn's file exports. Code that imports one of these stops compiling after an overwrite, shadcn's own blocks included, so search the project for them first and typecheck afterwards:",
+      "Most of the others take the same props. Some of shadcn's props and values are missing:",
+      list(MISSING_PROPS.map((p) => `\`${p.part}\`: no ${p.props}`)),
+      "Some files also leave out parts that shadcn's file exports. Code that imports one of these stops compiling after an overwrite, shadcn's own blocks included, so search the project for them first and typecheck afterwards:",
       list(Object.entries(MISSING_PARTS).map(([name, parts]) => `\`${name}\`: ${code(parts)}`)),
       "Then add them:",
       fence("bash", installCommand(["button", "dialog"])),
@@ -608,7 +610,7 @@ export function rulesMarkdown() {
       "## Sizes and density",
       list([
         "Use `h-control` for buttons and inputs, `h-row` for list and table rows, `h-nav` for sidebar items. They follow the density.",
-        "To change the size, corners or shadow of a Plain component, pass a class: `className=\"h-9 rounded-lg\"` wins. No `!important`. For the token corners, write `rounded-(--card-radius)`, `rounded-(--composer-radius)` or `rounded-full`. The short names `rounded-card`, `rounded-composer` and `rounded-pill` are fine on your own elements, but the class merger does not know them, so on a Plain component they lose.",
+        "To change the size, corners or shadow of a Plain component, pass a class: `className=\"h-9 rounded-lg\"` wins. No `!important`. For the token corners, write `rounded-(--card-radius)`, `rounded-(--composer-radius)` or `rounded-full`. The short names `rounded-card`, `rounded-composer` and `rounded-pill` are fine on your own elements, but the class merger does not know them, so on a Plain component they may lose.",
         "Comfortable is the default: 32px controls, 42px rows. Use it for settings, chat and start pages.",
         'Compact (`data-density="compact"`) is 28px controls and 34px rows. Use it for long lists and tables.',
         "Spacing is a 4px grid.",

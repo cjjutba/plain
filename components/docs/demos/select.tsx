@@ -16,15 +16,15 @@ export default function SelectDemo() {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="backlog">
-            <CircleDashedIcon className="text-ink-3" />
+            <CircleDashedIcon className="text-ink-3!" />
             Backlog
           </SelectItem>
           <SelectItem value="progress">
-            <CircleDotIcon className="text-warn-ink" />
+            <CircleDotIcon className="text-warn-ink!" />
             In progress
           </SelectItem>
           <SelectItem value="done">
-            <CircleCheckIcon className="text-ok-ink" />
+            <CircleCheckIcon className="text-ok-ink!" />
             Done
           </SelectItem>
         </SelectContent>

@@ -19,6 +19,9 @@ export const KIT_VERSION = "0.7.0";
 /** The release line the changelog and the home page show: 0.7 for 0.7.0. */
 export const KIT_RELEASE = KIT_VERSION.split(".").slice(0, 2).join(".");
 
+/** The id of the main part of every page, where the skip link goes. */
+export const CONTENT_ID = "content";
+
 /** The four rules the home page and the introduction both list. */
 export const FOUR_RULES = [
   ["No gradients, no glow.", "Surfaces are white, grey or black. Depth comes from a 1px border and a soft shadow."],

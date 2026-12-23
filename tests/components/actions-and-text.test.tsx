@@ -91,6 +91,15 @@ test("the command dialog shows what a server found without filtering it again", 
   expect(screen.getByRole("option", { name: "Lisbon" })).toBeTruthy();
 });
 
+test("the search field of a CommandDialog is named by its title", () => {
+  render(
+    <CommandDialog open title="Go to">
+      <CommandInput placeholder="A page" />
+    </CommandDialog>,
+  );
+  expect(screen.getByRole("combobox", { name: "Go to" })).toBeTruthy();
+});
+
 test("a menu item takes danger as well as destructive", async () => {
   const user = userEvent.setup();
   render(
