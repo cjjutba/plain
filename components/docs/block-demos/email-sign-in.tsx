@@ -12,7 +12,7 @@ export default function EmailSignInPreview() {
       <EmailSignIn
         appName={APP_NAME}
         logo={<span className="grid size-10 place-items-center rounded-xl bg-ink text-[15px] font-semibold text-page">A</span>}
-        onEmail={async () => {
+        onSend={async () => {
           await later();
           toast("Show the code step here");
         }}

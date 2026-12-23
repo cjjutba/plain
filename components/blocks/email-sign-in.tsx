@@ -26,7 +26,7 @@ function EmailSignIn({
   logo,
   title = appName ? `Sign in to ${appName}` : "Sign in",
   description = "We email you a code. No password needed.",
-  onEmail,
+  onSend,
   onProvider,
   providers = ["google", "apple", "microsoft", "sso"],
   providerLayout = "stack",
@@ -43,7 +43,7 @@ function EmailSignIn({
   title?: string
   description?: string
   /** Return nothing when it worked, or the message to show. */
-  onEmail: (email: string) => Promise<Answer> | Answer
+  onSend: (email: string) => Promise<Answer> | Answer
   /** Leave out to hide the provider buttons. */
   onProvider?: (provider: Provider) => Promise<Answer> | Answer
   /** Which buttons, in order. */
@@ -71,7 +71,7 @@ function EmailSignIn({
     const email = String(new FormData(event.currentTarget).get("email")).trim()
     start("email")
     setError("")
-    const message = await ask(() => onEmail(email), "Something went wrong. Try again.")
+    const message = await ask(() => onSend(email), "Something went wrong. Try again.")
     if (!message) return finish()
     setError(message)
     fail()

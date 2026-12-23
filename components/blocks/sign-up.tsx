@@ -181,7 +181,7 @@ function SignUp({
                 clear("password")
               }}
             />
-            <InputGroupAddon align="end">
+            <InputGroupAddon align="inline-end">
               <Button
                 type="button"
                 variant="ghost"

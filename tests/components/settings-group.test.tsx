@@ -21,15 +21,15 @@ test("with no settings there is no card", () => {
 });
 
 test("a row follows a new value from the app", () => {
-  const { rerender } = render(<SettingsGroup settings={digest(false)} onSave={() => {}} />);
-  rerender(<SettingsGroup settings={digest(true)} onSave={() => {}} />);
+  const { rerender } = render(<SettingsGroup defaultSettings={digest(false)} onSave={() => {}} />);
+  rerender(<SettingsGroup defaultSettings={digest(true)} onSave={() => {}} />);
   expect(on()).toBe(true);
 });
 
 test("a change made while another one saves is saved after it", async () => {
   const user = userEvent.setup();
   const { ends, save } = slow();
-  render(<SettingsGroup settings={digest(false)} onSave={save} />);
+  render(<SettingsGroup defaultSettings={digest(false)} onSave={save} />);
   await user.click(screen.getByRole("switch"));
   await user.click(screen.getByRole("switch"));
   expect(on()).toBe(false);
@@ -47,7 +47,7 @@ test("a change made while another one saves is saved after it", async () => {
 
 test("a save that failed goes back and says so in the row", async () => {
   const user = userEvent.setup();
-  render(<SettingsGroup settings={NAME} onSave={async () => ({ error: "That name is taken." })} />);
+  render(<SettingsGroup defaultSettings={NAME} onSave={async () => ({ error: "That name is taken." })} />);
   const name = screen.getByLabelText<HTMLInputElement>("Name");
   await user.clear(name);
   await user.type(name, "Globex{Enter}");
@@ -59,7 +59,7 @@ test("a save that failed goes back and says so in the row", async () => {
 test("Escape and an empty required field keep the old text", async () => {
   const user = userEvent.setup();
   const onSave = vi.fn();
-  render(<SettingsGroup settings={NAME} onSave={onSave} />);
+  render(<SettingsGroup defaultSettings={NAME} onSave={onSave} />);
   const name = screen.getByLabelText<HTMLInputElement>("Name");
   await user.type(name, " Two{Escape}");
   expect(name.value).toBe("Initech");

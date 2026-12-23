@@ -5,10 +5,10 @@
 import type { BoardCard, BoardColumn } from "@/components/blocks/board";
 import type { CommentEntry } from "@/components/blocks/comments";
 import type { Detail } from "@/components/blocks/detail-panel";
-import type { Issue } from "@/components/blocks/filter-table";
+import type { Issue } from "@/components/blocks/issue-table";
 import type { TeamEvent } from "@/components/screens/calendar-screen";
 import type { SubTask } from "@/components/screens/issue-detail-screen";
-import type { Comment } from "@/components/screens/issues-screen";
+import type { IssueComment } from "@/components/screens/issues-screen";
 import type { Project } from "@/components/screens/projects-screen";
 
 /** The person who is signed in, and the day it is. */
@@ -26,10 +26,10 @@ export const BOARD_CARDS: BoardCard[] = [
   { id: "1", column: "backlog", code: "WEB-31", title: "Search across the docs and the changelog", tag: "Docs", who: "Priya Nair" },
   { id: "2", column: "backlog", code: "WEB-28", title: "Dutch and German versions of the pricing page", tag: "Content" },
   { id: "3", column: "backlog", code: "WEB-24", title: "Customer stories", tag: "Content", who: "Maya Chen" },
-  { id: "4", column: "next", code: "WEB-35", title: "Redirect the old blog links", tag: "Launch", who: "Tomas Silva", due: "Jan 22" },
-  { id: "5", column: "next", code: "WEB-33", title: "Pictures for the product page, in light and dark", tag: "Design", who: "Maya Chen", due: "Jan 15" },
-  { id: "6", column: "progress", code: "WEB-34", title: "Pricing table that fits on a phone", tag: "Design", who: "Jo Rivera", due: "Dec 30" },
-  { id: "7", column: "progress", code: "WEB-29", title: "Move the docs to the new layout", tag: "Docs", who: "Priya Nair", due: "Jan 8" },
+  { id: "4", column: "next", code: "WEB-35", title: "Redirect the old blog links", tag: "Launch", who: "Tomas Silva", dueLabel: "Jan 22" },
+  { id: "5", column: "next", code: "WEB-33", title: "Pictures for the product page, in light and dark", tag: "Design", who: "Maya Chen", dueLabel: "Jan 15" },
+  { id: "6", column: "progress", code: "WEB-34", title: "Pricing table that fits on a phone", tag: "Design", who: "Jo Rivera", dueLabel: "Dec 30" },
+  { id: "7", column: "progress", code: "WEB-29", title: "Move the docs to the new layout", tag: "Docs", who: "Priya Nair", dueLabel: "Jan 8" },
   { id: "8", column: "progress", code: "WEB-27", title: "Home page loads in under a second", tag: "Launch", who: "Jonas Weber" },
   { id: "9", column: "done", code: "WEB-22", title: "New logo in the header and the footer", tag: "Design", who: "Maya Chen" },
   { id: "10", column: "done", code: "WEB-19", title: "Pick the launch date", tag: "Launch", who: "Jo Rivera" },
@@ -55,7 +55,7 @@ export const ISSUES: Issue[] = [
   { id: "PLN-118", title: "Avatar upload rejects PNG files", status: "progress", assignee: "Priya Nair", updated: "2026-12-09", text: "Files saved from a phone have the extension in capitals, and the check is case sensitive." },
 ];
 
-export const COMMENTS: Comment[] = [
+export const COMMENTS: IssueComment[] = [
   { id: "1", issue: "PLN-142", who: "Maya Chen", text: "I can reproduce it with an empty workspace.", time: "2h ago" },
   { id: "2", issue: "PLN-142", who: "Jo Rivera", text: "An empty file is fine. Can it go out this week?", time: "1h ago" },
   { id: "3", issue: "PLN-139", who: "Priya Nair", text: "Could we make the number of tries a setting?", time: "Yesterday" },

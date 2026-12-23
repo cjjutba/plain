@@ -334,9 +334,10 @@ async function main() {
 
 /*
  * One of each kind: a component with a second file, one with an npm package, a
- * block with shared helpers, a screen and an icon.
+ * block with shared helpers, a screen and an icon. The nightly test adds them from
+ * the live site too, so name only items the last release has.
  */
-const ALONE = ["button", "calendar", "filter-table", "sign-in-screen", "icon-bell"];
+const ALONE = ["button", "calendar", "team-members", "sign-in-screen", "icon-bell"];
 
 async function addAlone(items: RegistryItem[], source: string) {
   for (const name of ALONE) {

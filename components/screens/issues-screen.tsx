@@ -5,7 +5,7 @@ import * as React from "react"
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Comments, type CommentEntry, type SentComment } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
-import { FilterTable, STATUS, type Issue, type Status } from "@/components/blocks/filter-table"
+import { IssueTable, STATUS, type Issue, type Status } from "@/components/blocks/issue-table"
 import { PlusIcon } from "@/components/icons/plus"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,7 +26,7 @@ import { useFollowed } from "@/lib/block-hooks"
 import { addSent, attempt, localDay, newId } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 
-type Comment = CommentEntry & {
+type IssueComment = CommentEntry & {
   /** The id of the issue it is on. */
   issue: string
 }
@@ -58,7 +58,7 @@ function IssuesScreen({
 }: {
   /** New data in it shows. */
   defaultIssues?: Issue[]
-  defaultComments?: Comment[]
+  defaultComments?: IssueComment[]
   /** The issue to start with, from the URL. */
   defaultOpenId?: string | null
   /** The name of the person who is signed in. */
@@ -126,7 +126,7 @@ function IssuesScreen({
   async function comment(issue: string, text: string) {
     const sent = await attempt<SentComment>(() => onComment?.(issue, text), "It was not sent. Your text is still here, so try again.")
     if (!sent.ok) return { error: sent.message }
-    const entry: Comment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
+    const entry: IssueComment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
     setComments((all) => addSent(all, entry, comments))
   }
 
@@ -169,7 +169,7 @@ function IssuesScreen({
     >
       <div className="flex h-full">
         <div className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
-          <FilterTable
+          <IssueTable
             issues={issues}
             onUpdate={canUpdate ? update : undefined}
             onDelete={canDelete ? remove : undefined}
@@ -305,4 +305,4 @@ function NewIssue({
   )
 }
 
-export { IssuesScreen, type Comment }
+export { IssuesScreen, type IssueComment }

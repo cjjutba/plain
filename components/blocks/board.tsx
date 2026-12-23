@@ -41,7 +41,7 @@ type BoardCard = {
   code?: string
   who?: string
   /** Already worded for the reader: "Dec 23". */
-  due?: string
+  dueLabel?: string
   tag?: string
   /** For a card whose id changes once your server has saved it. The same key keeps the focus on it. */
   key?: string
@@ -353,11 +353,11 @@ function CardFace({ card, title, menu }: { card: BoardCard; title: React.ReactNo
         <div className="min-w-0 flex-1 leading-snug font-medium break-words">{title}</div>
         {menu}
       </div>
-      {(card.code || card.tag || card.due || card.who) && (
+      {(card.code || card.tag || card.dueLabel || card.who) && (
         <div className="flex h-6 items-center gap-2 text-[12px] text-ink-2">
           {card.code && <span className="shrink-0 font-mono">{card.code}</span>}
           {card.tag && <Badge className="h-5 px-2 text-[11.5px]">{card.tag}</Badge>}
-          <span className="ms-auto truncate font-mono">{card.due}</span>
+          <span className="ms-auto truncate font-mono">{card.dueLabel}</span>
           {card.who && (
             <Avatar size="sm" role="img" aria-label={card.who} title={card.who}>
               <AvatarFallback>{initials(card.who)}</AvatarFallback>

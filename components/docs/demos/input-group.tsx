@@ -22,11 +22,11 @@ export default function InputGroupDemo() {
       <InputGroup>
         <InputGroupAddon>$</InputGroupAddon>
         <InputGroupInput className="pl-1.5" defaultValue="1,200.00" inputMode="decimal" aria-label="Amount" />
-        <InputGroupAddon align="end">USD</InputGroupAddon>
+        <InputGroupAddon align="inline-end">USD</InputGroupAddon>
       </InputGroup>
       <InputGroup>
         <InputGroupInput defaultValue="plain.cjjutba.dev/r/button" readOnly aria-label="Link" />
-        <InputGroupAddon align="end">
+        <InputGroupAddon align="inline-end">
           <Button variant="ghost" size="icon-sm" aria-label="Copy link" onClick={() => toast("Link copied")}>
             <CopyIcon />
           </Button>

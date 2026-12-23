@@ -27,19 +27,19 @@ type Save = (id: string, value: string | boolean) => SaveAnswer
 function SettingsGroup({
   title = "Settings",
   description = "Changes save as you make them.",
-  settings = [],
+  defaultSettings = [],
   onSave,
   className,
 }: {
   title?: React.ReactNode
   description?: React.ReactNode
   /** The rows. A row follows a new value you pass, as soon as it is not saving. */
-  settings?: Setting[]
+  defaultSettings?: Setting[]
   /** Called with the row's id and its new value. If it throws or answers `{ error }`, the row goes back and says so. Leave out and the rows can only be read. */
   onSave?: Save
   className?: string
 }) {
-  if (settings.length === 0) return null
+  if (defaultSettings.length === 0) return null
 
   return (
     <Card className={className}>
@@ -48,7 +48,7 @@ function SettingsGroup({
         {onSave && description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <div className="-my-4 divide-y divide-line">
-        {settings.map((setting) => (
+        {defaultSettings.map((setting) => (
           <SettingRow key={setting.id} setting={setting} onSave={onSave} />
         ))}
       </div>

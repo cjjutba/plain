@@ -70,7 +70,7 @@ shadow, and stays in Windows high contrast.
 
 ## Sidebar
 
-- The active item is a `nav-on` pill with `shadow-nav`. On a white sidebar
+- The active item is a `raised` pill with `shadow-raised`. On a white sidebar
   (Floating shell) it falls back to `hover`.
 - Inactive items use `ink` at 70%. Section labels use `ink-2`.
 - The collapse button sits top right, beside the workspace switcher. Collapsed,
@@ -103,7 +103,7 @@ shadow, and stays in Windows high contrast.
   Actions sit bottom right, Cancel first. No grey footer band.
 - Tabs come in three looks. `pill` (default) switches views above a list,
   `segmented` picks small settings and ranges, `line` splits a page into
-  sections. The selected segment is `nav-on` with `shadow-nav`, so it reads
+  sections. The selected segment is `raised` with `shadow-raised`, so it reads
   as raised in both modes. Never `page`, which looks pressed in dark.
 - Checkboxes and switches fill with the accent when on.
 - Badges: grey with a colour dot for labels, tinted for status.
@@ -266,7 +266,7 @@ the same rules, plus a few of its own:
   Below 768px the marks, MCP and Copy fold into the menu.
 - The nav holds the eight pages in one pill group in the middle of the bar,
   with the logo on the left and search, the sun and moon pair and Get started
-  on the right. The active page is a `nav-on` pill, placed from the link's
+  on the right. The active page is a `raised` pill, placed from the link's
   own place in the bar, so it only moves when the page changes.
 - The footer rests at the bottom of the window when a page is short.
 - Section headings are two-tone: the claim in `ink`, the detail after it in

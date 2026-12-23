@@ -465,7 +465,7 @@ describe("guides", () => {
     const own = css.slice(0, css.indexOf("/* derived tokens"));
     for (const [, name] of own.matchAll(/^\s*(--[\w-]+):/gm)) expect(text, name).toContain(`| \`${name}\` |`);
     const row = (name: string) => text.split("\n").find((l) => l.startsWith(`| \`${name}\` |`))!;
-    expect(row("--elev-nav")).toMatch(/sidebar item/);
+    expect(row("--elev-raised")).toMatch(/sidebar item/);
     expect(row("--card-radius")).toContain("rounded-(--card-radius)");
     expect(row("--radius")).toContain("10px");
     expect(row("--control")).toContain("28px");

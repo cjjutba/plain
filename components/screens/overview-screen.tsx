@@ -15,7 +15,7 @@ type Task = {
   title: string
   href: string
   /** Already worded for the reader: "Today", "Jan 8". */
-  due?: string
+  dueLabel?: string
 }
 
 /*
@@ -55,7 +55,7 @@ function OverviewScreen({
       onNavigate={onNavigate}
       onSearch={onSearch}
       {...shell}
-      actions={notifications && <NotificationPanel onOpenItem={onNavigate && ((item) => onNavigate(item.href))} {...notifications} />}
+      actions={notifications && <NotificationPanel onNavigate={onNavigate} {...notifications} />}
     >
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:grid-rows-[auto_1fr]">
         {/* The breakdowns are left out here. Give them a page of their own. */}
@@ -79,7 +79,7 @@ function OverviewScreen({
                       <span className="leading-snug font-medium">{task.title}</span>
                       <span className="flex justify-between gap-3 font-mono text-[12px] text-ink-2">
                         <span>{task.id}</span>
-                        {task.due && <span>{task.due}</span>}
+                        {task.dueLabel && <span>{task.dueLabel}</span>}
                       </span>
                     </a>
                   </li>

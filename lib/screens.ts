@@ -114,7 +114,7 @@ export function SignInPage() {
   return (
     <EmailSignInScreen
       appName="Acme"
-      onEmail={(email) => post("/api/send-code", { email }, "The code could not be sent. Try again.")}
+      onSend={(email) => post("/api/send-code", { email }, "The code could not be sent. Try again.")}
       onVerify={(code, email) => post("/api/verify", { code, email }, "That code is wrong or too old.")}
       onProvider={(provider) => post("/api/sign-in/provider", { provider }, "That did not work. Try again.")}
       onDone={() => router.push("/overview")}
@@ -123,7 +123,7 @@ export function SignInPage() {
   )
 }`,
     notes: [
-      "onEmail also runs when they ask for another code, so it only has to send one.",
+      "onSend also runs when they ask for another code, so it only has to send one.",
       "Your server checks the code and starts the session. Limit how many tries one code gets.",
       "Say the same thing for an email you don't know. Send it a sign up link if you want new people to come in here too.",
       "Pass providers to change the buttons. Three or four is plenty.",
@@ -131,7 +131,7 @@ export function SignInPage() {
       "The next step takes the focus, and its first field if it has one. Pass onNavigate so the links use your router.",
     ],
     props: [
-      ["onEmail", "(email: string) => Promise<string | void>", "", "Send the code. Return nothing when it worked, or the message to show."],
+      ["onSend", "(email: string) => Promise<string | void>", "", "Send the code. Return nothing when it worked, or the message to show."],
       ["onVerify", "(code: string, email: string) => Promise<string | void>", "", "Check the code. Return nothing when it worked, or the message to show."],
       ["onProvider", "(provider: Provider) => Promise<string | void>", "", "Called with the one that was pressed. Without it the buttons are hidden."],
       ["providers", "Provider[]", "[\"google\", \"apple\", \"microsoft\", \"sso\"]", "Which buttons, in order: google, apple, microsoft, github, passkey and sso."],
@@ -457,7 +457,7 @@ export function OverviewPage({ tasks, days, activity, notices }: OverviewData) {
       "The app needs a TooltipProvider at the root.",
     ],
     props: [
-      ["tasks", "Task[]", "[]", "What is assigned to the reader: id, title, href and an optional due, already worded."],
+      ["tasks", "Task[]", "[]", "What is assigned to the reader: id, title, href and an optional dueLabel, already worded."],
       ["analytics", "ComponentProps<typeof Analytics>", "", "Props for the Analytics block. Without metrics and days it says there are no numbers yet."],
       ["activity", "ComponentProps<typeof ActivityFeed>", "", "Props for the Activity feed block."],
       ["notifications", "ComponentProps<typeof NotificationPanel>", "", "Props for the bell in the bar. Without them there is no bell."],
@@ -534,8 +534,8 @@ export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
 
 import { useRouter } from "next/navigation"
 
-import { IssuesScreen, type Comment } from "@/components/screens/issues-screen"
-import type { Issue } from "@/components/blocks/filter-table"
+import { IssuesScreen, type IssueComment } from "@/components/screens/issues-screen"
+import type { Issue } from "@/components/blocks/issue-table"
 
 async function save(url: string, method: string, body?: object) {
   const response = await fetch(url, { method, body: body && JSON.stringify(body) })
@@ -543,7 +543,7 @@ async function save(url: string, method: string, body?: object) {
   return response
 }
 
-export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments: Comment[]; me: string }) {
+export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments: IssueComment[]; me: string }) {
   const router = useRouter()
 
   return (
@@ -568,7 +568,7 @@ export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments
 }`,
     notes: [
       ONE_SHELL,
-      "To list something else, change the Issue type, STATUS and COLUMNS in the Table with filters block. The panel takes its fields from detail, in this file.",
+      "To list something else, change the Issue type, STATUS and COLUMNS in the Issue table block. The panel takes its fields from detail, in this file.",
       "Previous and next follow the list the way it was sorted and filtered when the issue was opened.",
       "Below 1024px the open issue is a sheet over the list. The button at the top of it opens /issues/<id>, which Issue page is for.",
       "A change shows right away. If its callback throws or answers { error }, only that change goes back, and a message says so.",
@@ -578,7 +578,7 @@ export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments
     ],
     props: [
       ["defaultIssues", "Issue[]", "[]", "New data in it shows. id, title, status, assignee, updated and an optional text."],
-      ["defaultComments", "Comment[]", "[]", "id, issue (the id it belongs to), who, text and time, already worded."],
+      ["defaultComments", "IssueComment[]", "[]", "id, issue (the id it belongs to), who, text and time, already worded."],
       ["defaultOpenId", "string | null", "null", "The issue that is open at the start, for example from the URL."],
       ["me", "string", '"You"', "The name of the person who is signed in."],
       ["onCreate", "(issue: Omit<Issue, \"id\" | \"updated\">) => Promise<Partial<Issue> | { error: string } | void> | void", "", "Save a new issue, and answer the saved one."],
@@ -619,11 +619,11 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
   return (
     <IssueDetailScreen
       key={issue.id}
-      issue={issue}
+      defaultIssue={issue}
       defaultTasks={tasks}
       defaultHistory={history}
       me={me}
-      onField={async (field, value) => {
+      onFieldChange={async (field, value) => {
         await save(url, "PATCH", { [field]: value })
       }}
       onEdit={async (next) => {
@@ -645,23 +645,23 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
     notes: [
       ONE_SHELL,
       "The issue has the same shape as in the Detail panel, so the list and the page can share it. The button in that panel opens this page.",
-      "A field with options is a select. Without options, or without onField, it is plain text.",
+      "A field with options is a select. Without options, or without onFieldChange, it is plain text.",
       "What was not saved goes back, and a message says so. Leave a callback out for people who may not do it, and its control is not there.",
       "A changed field adds a line to the activity. Write the same line on your server, so it is there after a reload.",
       "Below 1024px the fields sit between the text and the tasks.",
       "The app needs a Toaster and a TooltipProvider at the root.",
     ],
     props: [
-      ["issue", "Detail", "", "Required. New data in it shows. id, title, text and fields, the same shape as in Detail panel."],
+      ["defaultIssue", "Detail", "", "Required. New data in it shows. id, title, text and fields, the same shape as in Detail panel."],
       ["defaultTasks", "SubTask[]", "[]", "id, title and an optional done."],
       ["defaultHistory", "CommentEntry[]", "[]", "Comments and changes, oldest first, the same shape as in Comments."],
       ["me", "string", '"You"', "The name of the person who is signed in."],
       ["listHref", "string", '"/issues"', "The list it came from."],
-      ["onField", "(field: string, value: string) => Promise<{ error: string } | void> | void", "", "Save one field. If it throws, the field goes back."],
+      ["onFieldChange", "(field: string, value: string) => Promise<{ error: string } | void> | void", "", "Save one field. If it throws, the field goes back."],
       ["onEdit", "(next: { title: string; text: string }) => Promise<{ error: string } | void> | void", "", "Save the title and the text. If it throws, the form stays open."],
       ["onTaskAdd", "(title: string) => Promise<Partial<SubTask> | { error: string } | void> | void", "", "Save a new task, and answer the saved one."],
       ["onTaskChange", "(id: string, done: boolean) => Promise<{ error: string } | void> | void", "", "Save that a task is done, or not."],
-      ["onTasks", "(tasks: SubTask[]) => Promise<{ error: string } | void> | void", "", "Save every task at once, in place of the two above."],
+      ["onTasksChange", "(tasks: SubTask[]) => Promise<{ error: string } | void> | void", "", "Save every task at once, in place of the two above."],
       ["onComment", "(text: string) => Promise<Partial<CommentEntry> | { error: string } | void> | void", "", "Save a comment, and answer the saved one. If it throws, the text stays in the box. Without it there is no box."],
       ["onDelete", "() => Promise<{ error: string } | void> | void", "", "Delete it and leave the page. Without it the action is hidden."],
       NAVIGATE,
@@ -679,8 +679,8 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
 
 import { useRouter } from "next/navigation"
 
-import { BoardScreen, type BoardComment } from "@/components/screens/board-screen"
-import type { Issue } from "@/components/blocks/filter-table"
+import { BoardScreen, type IssueComment } from "@/components/screens/board-screen"
+import type { Issue } from "@/components/blocks/issue-table"
 
 async function save(url: string, method: string, body?: object) {
   const response = await fetch(url, { method, body: body && JSON.stringify(body) })
@@ -688,7 +688,7 @@ async function save(url: string, method: string, body?: object) {
   return response
 }
 
-export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments: BoardComment[]; me: string }) {
+export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments: IssueComment[]; me: string }) {
   const router = useRouter()
 
   return (
@@ -711,7 +711,7 @@ export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments:
     notes: [
       ONE_SHELL,
       "It takes the same issues as the Issue list, so both pages can show one list from your database. Their order is the order on the board.",
-      "The columns come from STATUS in components/blocks/filter-table.tsx. A new status there is a new column here.",
+      "The columns come from STATUS in components/blocks/issue-table.tsx. A new status there is a new column here.",
       "The limit for each column is in LIMITS, at the top of the file.",
       "Moving a card while a filter is on leaves the hidden cards where they are.",
       "Below 1024px the open issue is a sheet over the board.",
@@ -721,8 +721,8 @@ export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments:
       "The app needs a Toaster and a TooltipProvider at the root.",
     ],
     props: [
-      ["defaultIssues", "Issue[]", "[]", "New data in it shows. The same shape the Filter table block uses, top to bottom."],
-      ["defaultComments", "BoardComment[]", "[]", "id, issue, who, text and time, oldest first."],
+      ["defaultIssues", "Issue[]", "[]", "New data in it shows. The same shape the Issue table block uses, top to bottom."],
+      ["defaultComments", "IssueComment[]", "[]", "id, issue, who, text and time, oldest first."],
       ["defaultOpenId", "string | null", "null", "The issue to start with, for example from the URL."],
       ["me", "string", '"You"', "The name of the person who is signed in. New issues are theirs."],
       ["onMove", "(id: string, status: Status, before: string | null) => Promise<{ error: string } | void> | void", "", "Save a move. before is the issue it now sits above, or null at the end."],

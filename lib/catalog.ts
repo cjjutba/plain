@@ -523,7 +523,7 @@ export function Amount() {
     <InputGroup>
       <InputGroupAddon>$</InputGroupAddon>
       <InputGroupInput inputMode="decimal" placeholder="0.00" aria-label="Amount" />
-      <InputGroupAddon align="end">USD</InputGroupAddon>
+      <InputGroupAddon align="inline-end">USD</InputGroupAddon>
     </InputGroup>
   )
 }`,
@@ -532,7 +532,7 @@ export function Amount() {
       "The group draws the border and the focus ring, so the whole thing reads as one field.",
       "For a search box, use SearchField. It is this with the icon and the clear button built in.",
     ],
-    props: [["align", '"start" | "end"', '"start"', "On InputGroupAddon. Which side it sits on."]],
+    props: [["align", '"inline-start" | "inline-end"', '"inline-start"', "On InputGroupAddon. Which side it sits on."]],
   },
   {
     name: "search-field",
@@ -1475,7 +1475,7 @@ export function AppSidebar({ collapsed }: { collapsed: boolean }) {
           <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton active>
+              <SidebarMenuButton isActive>
                 <InboxIcon />
                 <span>Inbox</span>
               </SidebarMenuButton>
@@ -1501,7 +1501,7 @@ export function AppSidebar({ collapsed }: { collapsed: boolean }) {
     ],
     props: [
       ["collapsed", "boolean", "false", "On Sidebar. Shrinks it to the 64px icon rail."],
-      ["active", "boolean", "false", "On SidebarMenuButton. The raised pill."],
+      ["isActive", "boolean", "false", "On SidebarMenuButton. The raised pill."],
       ["asChild", "boolean", "false", "On SidebarMenuButton."],
     ],
   },
@@ -2007,7 +2007,7 @@ export function Invoices({ rows, query }: { rows: Invoice[]; query: string }) {
       ["pageSize", "number", "10", "Rows per page."],
       ["selectable", "boolean", "false", "Adds a checkbox column."],
       ["selected", "string[]", "", "The selected row ids, when you control them."],
-      ["onSelectionChange", "(ids: string[]) => void", "", "Called with the selected row ids."],
+      ["onSelectedChange", "(ids: string[]) => void", "", "Called with the selected row ids."],
       ["empty", "ReactNode", '"Nothing matches."', "Shown when no row is left."],
       ["aria-label", "string", "", "The name of the table. aria-labelledby and aria-describedby go to the table too."],
       ["rowLabel", "(row: T) => string", "", "What a row is called, for its checkbox: Select INV-2041. The first column's value unless you say otherwise."],

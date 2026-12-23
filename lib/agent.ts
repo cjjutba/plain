@@ -670,8 +670,8 @@ const CLASSES: Record<string, string> = {
   "--fill": "bg-fill",
   "--field": "bg-field",
   "--hover": "bg-hover",
-  "--nav-on": "bg-nav-on",
-  "--elev-nav": "shadow-nav",
+  "--raised": "bg-raised",
+  "--elev-raised": "shadow-raised",
   "--line": "border-line",
   "--line-soft": "border-line-soft",
   "--line-strong": "border-line-strong",
@@ -713,7 +713,7 @@ const CLASSES: Record<string, string> = {
 
 /* What the token file has no comment for, or says too shortly to stand alone. */
 const NOTES: Record<string, string> = {
-  "--elev-nav": "active sidebar item and segment, a hairline and a soft shadow",
+  "--elev-raised": "active sidebar item and segment, a hairline and a soft shadow",
   "--line": "card borders and dividers",
   "--ink": "text and the main button",
   "--ok": "done: dots, tints and bars",

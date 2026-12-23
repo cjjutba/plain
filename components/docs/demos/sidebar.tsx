@@ -49,7 +49,7 @@ export default function SidebarDemo() {
             <SidebarMenu>
               {items.map((i) => (
                 <SidebarMenuItem key={i.label}>
-                  <SidebarMenuButton active={active === i.label} onClick={() => setActive(i.label)}>
+                  <SidebarMenuButton isActive={active === i.label} onClick={() => setActive(i.label)}>
                     {i.icon}
                     <span>{i.label}</span>
                   </SidebarMenuButton>
@@ -62,7 +62,7 @@ export default function SidebarDemo() {
             <SidebarGroupLabel>Account</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton active={active === "Settings"} onClick={() => setActive("Settings")}>
+                <SidebarMenuButton isActive={active === "Settings"} onClick={() => setActive("Settings")}>
                   <SettingsIcon />
                   <span>Settings</span>
                 </SidebarMenuButton>

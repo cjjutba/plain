@@ -10,7 +10,7 @@ export default function EmailSignInDemo() {
   return (
     <EmailSignInScreen
       appName={APP_NAME}
-      onEmail={() => later()}
+      onSend={() => later()}
       onProvider={() => later(1200)}
       onVerify={checkCode}
       onDone={() => go("/overview")}

@@ -137,7 +137,7 @@ describe("a disabled fieldset", () => {
         <Slider aria-label="Volume" />
         <InputGroup>
           <InputGroupInput aria-label="Address" />
-          <InputGroupAddon align="end"><Button>Check</Button></InputGroupAddon>
+          <InputGroupAddon align="inline-end"><Button>Check</Button></InputGroupAddon>
         </InputGroup>
       </FieldSet>,
     );

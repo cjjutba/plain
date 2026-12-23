@@ -9,7 +9,7 @@ import { later } from "./shared";
 export default function AuthLayoutPreview() {
   return (
     <AuthLayout title="Sign in to Acme" heading={false} appName={APP_NAME} action={<AuthLink href="#">Help</AuthLink>} homeHref="#" termsHref="#" privacyHref="#">
-      <EmailSignIn appName={APP_NAME} onEmail={() => later()} signUpHref="#" />
+      <EmailSignIn appName={APP_NAME} onSend={() => later()} signUpHref="#" />
     </AuthLayout>
   );
 }

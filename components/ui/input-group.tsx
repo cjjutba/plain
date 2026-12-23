@@ -42,17 +42,17 @@ function InputGroup({ className, onMouseDown, ...props }: React.ComponentProps<"
 
 function InputGroupAddon({
   className,
-  align = "start",
+  align = "inline-start",
   ...props
 }: React.ComponentProps<"div"> & {
-  align?: "start" | "end"
+  align?: "inline-start" | "inline-end"
 }) {
   return (
     <div
       data-slot="input-group-addon"
       data-align={align}
       className={cn(
-        "flex h-full shrink-0 items-center gap-1.5 text-[length:var(--fs-ui)] whitespace-nowrap text-ink-2 select-none data-[align=end]:order-last data-[align=end]:pe-2.5 data-[align=start]:ps-2.5 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=button]]:-mx-1.5",
+        "flex h-full shrink-0 items-center gap-1.5 text-[length:var(--fs-ui)] whitespace-nowrap text-ink-2 select-none data-[align=inline-end]:order-last data-[align=inline-end]:pe-2.5 data-[align=inline-start]:ps-2.5 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=button]]:-mx-1.5",
         className
       )}
       {...props}

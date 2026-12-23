@@ -139,7 +139,7 @@ function SignIn({
               aria-describedby={error ? `${id}-error` : undefined}
               onChange={() => setError("")}
             />
-            <InputGroupAddon align="end">
+            <InputGroupAddon align="inline-end">
               <Button
                 type="button"
                 variant="ghost"
@@ -170,4 +170,4 @@ function SignIn({
   )
 }
 
-export { SignIn, type Provider }
+export { SignIn }

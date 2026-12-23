@@ -10,7 +10,7 @@ it("focuses the input when its prefix is pressed, and leaves a button in it alon
     <InputGroup>
       <InputGroupAddon>https://</InputGroupAddon>
       <InputGroupInput aria-label="Address" />
-      <InputGroupAddon align="end">
+      <InputGroupAddon align="inline-end">
         <button type="button">Copy</button>
       </InputGroupAddon>
     </InputGroup>,
@@ -26,7 +26,7 @@ it("leaves the presses in a popover opened from an addon alone", async () => {
   render(
     <InputGroup>
       <InputGroupInput aria-label="Amount" />
-      <InputGroupAddon align="end">
+      <InputGroupAddon align="inline-end">
         <Popover>
           <PopoverTrigger>Currency</PopoverTrigger>
           <PopoverContent>

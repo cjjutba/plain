@@ -40,7 +40,7 @@ for (const [mode, block] of Object.entries(MODES)) {
 
   test(`${mode}: text people read is 4.5 to 1 on every surface`, () => {
     for (const text of ["ink", "ink-2"])
-      for (const surface of ["page", "canvas", "surface", "fill", "hover", "nav-on", "field"]) expect(contrast(c(text), c(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+      for (const surface of ["page", "canvas", "surface", "fill", "hover", "raised", "field"]) expect(contrast(c(text), c(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
     for (const surface of ["page", "surface", "field"]) expect(contrast(c("ink-3"), c(surface)), `ink-3 on ${surface}`).toBeGreaterThanOrEqual(4.5);
   });
 

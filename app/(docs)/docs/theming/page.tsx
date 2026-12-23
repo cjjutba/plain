@@ -18,7 +18,7 @@ const UTILITIES: [string, string][] = [
   ["focus-ring, focus-ring-inset, focus-outline, focus-outline-inset", "The focus outline"],
   ["rounded-lg, rounded-(--card-radius), rounded-(--composer-radius), rounded-full", "Shape"],
   ["h-control, h-row, h-nav", "Sizes that follow the density"],
-  ["shadow-card, shadow-float, shadow-pop, shadow-nav", "Depth"],
+  ["shadow-card, shadow-float, shadow-pop, shadow-raised", "Depth"],
   ["text-[length:var(--fs-ui)]", "Interface text size"],
 ];
 

@@ -87,10 +87,10 @@ export const SETTINGS: Setting[] = [
   { id: "news", type: "switch", label: "Product news", hint: "New features, about once a month.", value: false },
 ];
 
-export const SETTINGS_GROUPS: { title: string; description?: string; settings: Setting[] }[] = [
+export const SETTINGS_GROUPS: { title: string; description?: string; defaultSettings: Setting[] }[] = [
   {
     title: "Workspace",
-    settings: [
+    defaultSettings: [
       { id: "name", type: "text", label: "Name", hint: "Shown to everyone you invite.", value: "Acme", required: true },
       WEEK,
       {
@@ -108,7 +108,7 @@ export const SETTINGS_GROUPS: { title: string; description?: string; settings: S
   {
     title: "Email",
     description: "What reaches you outside the app.",
-    settings: [
+    defaultSettings: [
       { id: "mentions", type: "switch", label: "Mentions", hint: "When someone mentions you in a comment.", value: true },
       { id: "assigned", type: "switch", label: "Assigned to you", hint: "When an issue becomes yours.", value: true },
       { id: "digest", type: "switch", label: "Weekly digest", hint: "A summary every Monday.", value: false },

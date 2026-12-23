@@ -55,7 +55,7 @@ export function BulkActions() {
         rowId={(r) => r.id}
         pageSize={4}
         selectable
-        onSelectionChange={setSelected}
+        onSelectedChange={setSelected}
       />
     </div>
   )

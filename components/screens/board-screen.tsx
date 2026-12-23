@@ -6,7 +6,7 @@ import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
 import { Board, moveCard, type BoardColumn } from "@/components/blocks/board"
 import { Comments, type CommentEntry, type SentComment } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
-import { issueCode, STATUS, type Issue, type Status } from "@/components/blocks/filter-table"
+import { issueCode, STATUS, type Issue, type Status } from "@/components/blocks/issue-table"
 import { FilterIcon } from "@/components/icons/filter"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,7 +21,7 @@ import { useFollowed } from "@/lib/block-hooks"
 import { addSent, attempt, localDay, newId } from "@/lib/block-utils"
 import { addItem, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 
-type BoardComment = CommentEntry & {
+type IssueComment = CommentEntry & {
   /** The id of the issue it is on. */
   issue: string
 }
@@ -63,7 +63,7 @@ function BoardScreen({
 }: {
   /** In the order of the board, top to bottom. New data in it shows. */
   defaultIssues?: Issue[]
-  defaultComments?: BoardComment[]
+  defaultComments?: IssueComment[]
   /** The issue to start with, from the URL. */
   defaultOpenId?: string | null
   /** The name of the person who is signed in. New issues are theirs. */
@@ -121,7 +121,7 @@ function BoardScreen({
   async function comment(issue: string, text: string) {
     const sent = await attempt<SentComment>(() => onComment?.(issue, text), "It was not sent. Your text is still here, so try again.")
     if (!sent.ok) return { error: sent.message }
-    const entry: BoardComment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
+    const entry: IssueComment = { id: newId(), who: me, text, time: "Just now", ...(sent.value ?? {}), issue }
     setComments((all) => addSent(all, entry, comments))
   }
 
@@ -214,4 +214,4 @@ function BoardScreen({
   )
 }
 
-export { BoardScreen, type BoardComment }
+export { BoardScreen, type IssueComment }

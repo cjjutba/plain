@@ -13,11 +13,11 @@ import type { Task } from "@/components/screens/overview-screen";
 
 /** What happened in the workspace, newest first. */
 export const ACTIVITY: Activity[] = [
-  { id: "8", kind: "comment", who: "Maya Chen", did: "commented on", what: "Export fails for accounts with no invoices", href: "#", body: "I can reproduce it with an empty workspace. The date range comes back null.", at: "2026-12-21T15:42:00Z" },
+  { id: "8", kind: "comment", who: "Maya Chen", did: "commented on", what: "Export fails for accounts with no invoices", href: "#", text: "I can reproduce it with an empty workspace. The date range comes back null.", at: "2026-12-21T15:42:00Z" },
   { id: "7", kind: "done", who: "Jonas Weber", did: "closed", what: "Seat count lags behind invites", href: "#", at: "2026-12-21T13:05:00Z" },
   { id: "6", kind: "file", who: "Priya Nair", did: "uploaded", what: "invoice-template.pdf", href: "#", at: "2026-12-21T09:18:00Z" },
   { id: "5", kind: "member", who: "Jo Rivera", did: "invited", what: "tomas@acme.dev", at: "2026-12-20T16:30:00Z" },
-  { id: "4", kind: "comment", who: "Priya Nair", did: "commented on", what: "Webhook retries stop after the third try", href: "#", body: "Could we make the number of tries a setting?", at: "2026-12-20T11:12:00Z" },
+  { id: "4", kind: "comment", who: "Priya Nair", did: "commented on", what: "Webhook retries stop after the third try", href: "#", text: "Could we make the number of tries a setting?", at: "2026-12-20T11:12:00Z" },
   { id: "3", kind: "done", who: "Maya Chen", did: "closed", what: "Dark mode flashes on first load", href: "#", at: "2026-12-18T17:51:00Z" },
 ];
 
@@ -81,11 +81,11 @@ export const BREAKDOWNS: Breakdown[] = [
 
 /** The bell. */
 export const NOTICES: Notice[] = [
-  { id: "5", who: "Maya Chen", did: "mentioned you in", what: "Export fails for accounts with no invoices", body: "@jo can you check the date range here?", time: "12m", href: "#" },
-  { id: "4", who: "Priya Nair", did: "assigned you", what: "Webhook retries stop after the third try", time: "2h", href: "#" },
-  { id: "3", who: "Jonas Weber", did: "closed", what: "Seat count lags behind invites", time: "5h", href: "#", read: true },
-  { id: "2", who: "Tomas Silva", did: "joined the workspace", time: "Yesterday", href: "#", read: true },
-  { id: "1", who: "Maya Chen", did: "shared", what: "Website redesign", time: "Dec 18", href: "#", read: true },
+  { id: "5", who: "Maya Chen", did: "mentioned you in", what: "Export fails for accounts with no invoices", text: "@jo can you check the date range here?", time: "12m", href: "/issues/PLN-142" },
+  { id: "4", who: "Priya Nair", did: "assigned you", what: "Webhook retries stop after the third try", time: "2h", href: "/issues/PLN-139" },
+  { id: "3", who: "Jonas Weber", did: "closed", what: "Seat count lags behind invites", time: "5h", href: "/issues/PLN-137", read: true },
+  { id: "2", who: "Tomas Silva", did: "joined the workspace", time: "Yesterday", href: "/settings/members", read: true },
+  { id: "1", who: "Maya Chen", did: "shared", what: "Website redesign", time: "Dec 18", href: "/projects/website-redesign", read: true },
 ];
 
 export const MODELS: Model[] = [
@@ -218,9 +218,9 @@ export const INBOX: InboxItem[] = [
 
 /** What is assigned to the reader. */
 export const TASKS: Task[] = [
-  { id: "PLN-139", title: "Webhook retries stop after the third try", href: "/issues/PLN-139", due: "Today" },
-  { id: "PLN-142", title: "Export fails for accounts with no invoices", href: "/issues/PLN-142", due: "Tomorrow" },
-  { id: "PLN-128", title: "Search ignores archived projects", href: "/issues/PLN-128", due: "Jan 8" },
+  { id: "PLN-139", title: "Webhook retries stop after the third try", href: "/issues/PLN-139", dueLabel: "Today" },
+  { id: "PLN-142", title: "Export fails for accounts with no invoices", href: "/issues/PLN-142", dueLabel: "Tomorrow" },
+  { id: "PLN-128", title: "Search ignores archived projects", href: "/issues/PLN-128", dueLabel: "Jan 8" },
 ];
 
 /** The first steps in a new workspace. */

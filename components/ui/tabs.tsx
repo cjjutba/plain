@@ -139,7 +139,7 @@ function TabsList({
             animate &&
               "transition-[translate,width,height] duration-(--motion-base) ease-plain motion-reduce:transition-none",
             "group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:bg-ink",
-            "group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:bg-nav-on group-data-[variant=segmented]/tabs-list:shadow-(--elev-nav)",
+            "group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:bg-raised group-data-[variant=segmented]/tabs-list:shadow-(--elev-raised)",
             "group-data-[variant=line]/tabs-list:bg-ink"
           )}
           style={{
@@ -177,7 +177,7 @@ function TabsTrigger({
         /* pill */
         "group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-full group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:aria-selected:bg-ink group-data-[variant=pill]/tabs-list:aria-selected:text-page",
         /* segmented */
-        "group-data-[variant=segmented]/tabs-list:aria-selected:bg-nav-on group-data-[variant=segmented]/tabs-list:aria-selected:text-ink group-data-[variant=segmented]/tabs-list:aria-selected:shadow-(--elev-nav)",
+        "group-data-[variant=segmented]/tabs-list:aria-selected:bg-raised group-data-[variant=segmented]/tabs-list:aria-selected:text-ink group-data-[variant=segmented]/tabs-list:aria-selected:shadow-(--elev-raised)",
         /* line */
         "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:aria-selected:border-ink group-data-[variant=line]/tabs-list:aria-selected:text-ink",
         /* once the list has placed its indicator, the indicator is the active look */

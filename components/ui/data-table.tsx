@@ -63,7 +63,7 @@ function DataTable<T>({
   pageSize = 10,
   selectable = false,
   selected,
-  onSelectionChange,
+  onSelectedChange,
   empty = "Nothing matches.",
   rowLabel = (row) => String(columns[0]?.value(row) ?? ""),
   labels,
@@ -82,7 +82,7 @@ function DataTable<T>({
   selectable?: boolean
   /** The ticked row ids, when you control them. */
   selected?: string[]
-  onSelectionChange?: (ids: string[]) => void
+  onSelectedChange?: (ids: string[]) => void
   /** Shown when no row is left. */
   empty?: React.ReactNode
   /** What a row is called, for its checkbox. The first column's value unless you say otherwise. */
@@ -129,7 +129,7 @@ function DataTable<T>({
 
   function pick(next: string[]) {
     setOwn(next)
-    onSelectionChange?.(next)
+    onSelectedChange?.(next)
   }
 
   function cycle(id: string) {

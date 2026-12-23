@@ -14,7 +14,7 @@ afterEach(() => vi.useRealTimers());
 const FORMS: [string, (send: () => Promise<void>, go: (href: string) => void) => React.ReactNode, link: string, href: string][] = [
   ["Sign in", (send, go) => <SignIn onSignIn={send} onNavigate={go} defaultEmail="ana@example.com" />, "Forgot it?", "/forgot-password"],
   ["Create account", (send, go) => <SignUp onSignUp={send} onNavigate={go} defaultValues={{ name: "Ana", email: "ana@example.com" }} />, "Sign in", "/sign-in"],
-  ["Continue", (send, go) => <EmailSignIn onEmail={send} onNavigate={go} defaultEmail="ana@example.com" />, "Create an account", "/sign-up"],
+  ["Continue", (send, go) => <EmailSignIn onSend={send} onNavigate={go} defaultEmail="ana@example.com" />, "Create an account", "/sign-up"],
   ["Send the link", (send, go) => <ForgotPassword onSend={send} onNavigate={go} defaultEmail="ana@example.com" />, "Back to sign in", "/sign-in"],
 ];
 
