@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   ContextMenu,
@@ -112,6 +112,45 @@ describe("Menubar", () => {
     expect(document.activeElement).toBe(item("File"));
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await waitFor(() => expect(onNew).toHaveBeenCalledOnce());
+  });
+});
+
+describe("Menubar, while a menu fades out", () => {
+  /* jsdom has no animations. With this a closed menu stays until its animation ends, as it does in a browser. */
+  const real = window.getComputedStyle;
+  afterEach(() => void (window.getComputedStyle = real));
+
+  it("keeps the next menu open, and Escape closes it", async () => {
+    window.getComputedStyle = (node, pseudo) => {
+      const style = real(node, pseudo);
+      const name = () => ((node as HTMLElement).dataset?.state === "closed" ? "out" : "in");
+      return new Proxy(style, {
+        get(target, key) {
+          const value: unknown = Reflect.get(target, key, target);
+          return key === "animationName" ? name() : typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+    };
+    render(
+      <Menubar aria-label="Main">
+        {["File", "Edit", "View"].map((name) => (
+          <MenubarMenu key={name}>
+            <MenubarTrigger>{name}</MenubarTrigger>
+            <MenubarContent><MenubarItem>{name} row</MenubarItem></MenubarContent>
+          </MenubarMenu>
+        ))}
+      </Menubar>,
+    );
+    await userEvent.click(item("File"));
+    await userEvent.keyboard("{ArrowDown}");
+    for (const name of ["Edit", "View"]) {
+      await userEvent.keyboard("{ArrowRight}");
+      await act(() => new Promise<void>((done) => setTimeout(done, 20)));
+      expect(item(name).getAttribute("aria-expanded"), name).toBe("true");
+      expect(screen.getByRole("menu", { name }).contains(document.activeElement), name).toBe(true);
+    }
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(item("View").getAttribute("aria-expanded")).toBe("false"));
   });
 });
 

@@ -110,13 +110,13 @@ function DatePicker(props: DatePickerProps) {
 
   /* A form reset goes back to the default, as it does for a native field. A date the app holds is the app's to reset. */
   const start = React.useRef(defaultValue)
-  React.useEffect(() => {
-    start.current = defaultValue
-  })
+  /* Written before the browser resets, because the save that resets a form can bring a new one. */
+  React.useInsertionEffect(() => void (start.current = defaultValue))
   React.useEffect(() => {
     const owner = form ? document.getElementById(form) : trigger()?.form
     if (controlled || !owner) return
-    const reset = () => setInner(start.current)
+    /* Asked for once every listener has run, because the app can call the reset off. */
+    const reset = (event: Event) => queueMicrotask(() => event.defaultPrevented || setInner(start.current))
     owner.addEventListener("reset", reset)
     return () => owner.removeEventListener("reset", reset)
   }, [controlled, form])

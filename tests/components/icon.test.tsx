@@ -32,3 +32,14 @@ test("an icon can be the trigger itself", async () => {
   await user.click(screen.getByRole("button", { name: "Alerts" }));
   expect(await screen.findByText("Nothing new")).toBeTruthy();
 });
+
+test("only an icon inside a control listens for the focus, because a browser makes an svg that does a Tab stop", () => {
+  const listen = vi.spyOn(Element.prototype, "addEventListener");
+  const heard = () => listen.mock.calls.flatMap(([type], at) => (type === "focus" ? [listen.mock.contexts[at]] : []));
+  render(<BellIcon />);
+  expect(heard()).toEqual([]);
+  render(<button><BellIcon /></button>);
+  expect(heard()).toContain(screen.getByRole("button"));
+  expect(heard().some((node) => node instanceof SVGElement)).toBe(false);
+  listen.mockRestore();
+});

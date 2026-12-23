@@ -85,13 +85,15 @@ function Icon({
     if (play === "none" || !svg.current) return
     if (play === "mount") return start()
 
-    const trigger = svg.current.closest(TRIGGER) ?? svg.current
+    const control = svg.current.closest(TRIGGER)
+    const trigger = control ?? svg.current
     const onFocus = () => trigger.matches(":focus-visible") && start()
     if (play === "click") {
       trigger.addEventListener("click", start)
     } else {
       trigger.addEventListener("pointerenter", start)
-      trigger.addEventListener("focus", onFocus)
+      /* A browser makes an svg that listens for the focus a Tab stop, so only a control does. */
+      control?.addEventListener("focus", onFocus)
     }
     return () => {
       trigger.removeEventListener("click", start)

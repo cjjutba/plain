@@ -30,9 +30,13 @@ function opener() {
   if (typeof document === "undefined") return null
   let el = document.activeElement
   for (;;) {
-    const label: string | null | undefined = el?.closest("[role=menu]")?.getAttribute("aria-labelledby")
-    const button = label ? document.getElementById(label) : null
-    if (!button) return el
+    const menu: Element | null | undefined = el?.closest("[role=menu]")
+    if (!menu) return el
+    /* aria-controls first: a menu you name yourself has another aria-labelledby, and it can be in the menu. */
+    const button: Element | null =
+      (menu.id ? document.querySelector(`[aria-controls="${CSS.escape(menu.id)}"]`) : null) ??
+      document.getElementById(menu.getAttribute("aria-labelledby") ?? "")
+    if (!button?.matches("[aria-haspopup]") || menu.contains(button)) return el
     el = button
   }
 }
@@ -50,8 +54,11 @@ function wayBack(from: Element | null) {
   return el instanceof HTMLElement && el.isConnected && el !== document.body ? el : null
 }
 
+type OutsideEvent = CustomEvent<{ originalEvent: PointerEvent }> | CustomEvent<{ originalEvent: FocusEvent }>
+
 type HostHandlers = {
   onEscapeKeyDown?: (event: KeyboardEvent) => void
+  onInteractOutside?: (event: OutsideEvent) => void
   onCloseAutoFocus?: (event: Event) => void
 }
 
@@ -68,14 +75,16 @@ type HostHandlers = {
  * Closing gives the focus back to what had it. Radix does that only for a
  * dialog with a Trigger, and one that `open` controls often has none. When the
  * focus is somewhere else by then, such as a field pressed outside a dialog
- * that is not modal, it stays there.
+ * that is not modal, it stays there. A press on an empty part of the page
+ * leaves it nowhere, so the page does not jump to a button out of view.
  */
 function usePortalHost(
   ref: React.Ref<HTMLDivElement> | undefined,
-  { onEscapeKeyDown, onCloseAutoFocus }: HostHandlers
+  { onEscapeKeyDown, onInteractOutside, onCloseAutoFocus }: HostHandlers
 ) {
   const [container, setContainer] = React.useState<HTMLElement | null>(null)
   const fromRef = React.useRef<Element | null>(null)
+  const left = React.useRef(false)
   const popups = React.useRef(new Set<HTMLElement>())
   const track = React.useCallback((popup: HTMLElement) => {
     const open = popups.current
@@ -102,16 +111,24 @@ function usePortalHost(
   return {
     host,
     ref: attach,
+    onInteractOutside(event: OutsideEvent) {
+      onInteractOutside?.(event)
+      /* A modal one switches off the page under it, so a press beside it only closes it. */
+      left.current = !event.defaultPrevented && document.body.style.pointerEvents !== "none"
+    },
     onCloseAutoFocus(event: Event) {
       onCloseAutoFocus?.(event)
       const now = document.activeElement
-      if (event.defaultPrevented || (now && now !== document.body)) return
+      const pressed = left.current
+      left.current = false
+      if (event.defaultPrevented || pressed || (now && now !== document.body)) return
       const back = wayBack(fromRef.current)
       if (!back) return
       event.preventDefault()
-      back.focus()
+      back.focus({ preventScroll: true })
     },
     onEscapeKeyDown(event: KeyboardEvent) {
+      left.current = false
       onEscapeKeyDown?.(event)
       if (Array.from(popups.current).some((popup) => popup.hasAttribute("data-open"))) event.preventDefault()
     },
@@ -152,4 +169,34 @@ function usePortalContainer(ref: React.Ref<HTMLDivElement> | undefined) {
   return { inside: !!host, container: host ? host.container : undefined, popupRef }
 }
 
-export { PortalHost, usePortalContainer, usePortalHost }
+const FOCUSABLE = ["a[href]", "button", "input:not([type=hidden])", "select", "textarea", "summary", "iframe", "[contenteditable]", "[tabindex]"]
+  .map((part) => `${part}:not(:disabled, [tabindex="-1"])`)
+  .join()
+
+/**
+ * For the part of a dialog that scrolls. While it scrolls and holds nothing to
+ * focus, it is a Tab stop itself, so the arrow keys reach the end of a long text.
+ */
+function useScrollStop(ref: React.Ref<HTMLDivElement> | undefined) {
+  const box = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => box.current!, [])
+  const [stop, setStop] = React.useState(false)
+
+  React.useEffect(() => {
+    const el = box.current!
+    const look = () => setStop(el.scrollHeight > el.clientHeight && !el.querySelector(FOCUSABLE))
+    look()
+    const size = new ResizeObserver(look)
+    const content = new MutationObserver(look)
+    size.observe(el)
+    content.observe(el, { childList: true, subtree: true, characterData: true })
+    return () => {
+      size.disconnect()
+      content.disconnect()
+    }
+  }, [])
+
+  return { ref: box, tabIndex: stop ? 0 : undefined }
+}
+
+export { PortalHost, usePortalContainer, usePortalHost, useScrollStop }

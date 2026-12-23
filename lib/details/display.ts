@@ -297,7 +297,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Match the size and shape of what will load, so the page does not jump when it arrives.",
-      "Give every Skeleton a height and a width with className. Use rounded-full for avatars and rounded-full for buttons and badges.",
+      "Give every Skeleton a height and a width with className. Use rounded-full for avatars, buttons and badges.",
       "Vary the line widths a little in a list, so the rows do not read as a barcode.",
       "Use it for the first load of content. For an action, disable the button instead.",
       "Add an sr-only status line and aria-busy, since a skeleton itself is hidden from assistive tech.",

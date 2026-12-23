@@ -5,7 +5,7 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
-import { PortalHost, usePortalHost } from "@/components/ui/portal-container"
+import { PortalHost, usePortalHost, useScrollStop } from "@/components/ui/portal-container"
 
 /*
  * A dialog that has to be answered. It does not close on an outside click,
@@ -55,11 +55,14 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">)
 }
 
 /** The scrolling middle, between the header and the footer. Cancel and the action stay in reach. */
-function AlertDialogBody({ className, ...props }: React.ComponentProps<"div">) {
+function AlertDialogBody({ className, ref, ...props }: React.ComponentProps<"div">) {
+  const stop = useScrollStop(ref)
+
   return (
     <div
       data-slot="alert-dialog-body"
-      className={cn("relative -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
+      className={cn("relative focus-ring-inset -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
+      {...stop}
       {...props}
     />
   )

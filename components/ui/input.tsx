@@ -26,7 +26,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       data-slot="input"
       className={cn(
         fieldClasses,
-        "h-(--control) px-3 file:mr-2 file:inline-flex file:h-6 file:border-0 file:bg-transparent file:font-medium file:text-ink",
+        "h-(--control) px-3 file:me-2 file:inline-flex file:h-[calc(var(--control)-2px)] file:items-center file:border-0 file:bg-transparent file:font-medium file:text-ink",
         className
       )}
       {...props}

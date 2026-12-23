@@ -84,7 +84,7 @@ function StepperItem({
       <div className="flex items-center gap-3 group-data-[orientation=vertical]/stepper:flex-col group-data-[orientation=vertical]/stepper:self-stretch">
         <span
           aria-hidden
-          className="grid size-6 shrink-0 place-items-center rounded-full bg-fill font-mono text-[12px] text-ink-2 transition-[background-color,color] duration-(--motion-base) ease-plain group-data-[state=current]/step:bg-ink group-data-[state=current]/step:text-page group-data-[state=done]/step:bg-ink group-data-[state=done]/step:text-page"
+          className="grid size-6 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] font-mono text-[12px] text-ink-2 transition-[background-color,color] duration-(--motion-base) ease-plain group-data-[state=current]/step:bg-ink group-data-[state=current]/step:text-page group-data-[state=done]/step:bg-ink group-data-[state=done]/step:text-page"
         >
           {state === "done" ? (
             <CheckIcon
@@ -99,7 +99,7 @@ function StepperItem({
         {!last && (
           <span
             aria-hidden
-            className="relative overflow-hidden rounded-full bg-line group-data-[orientation=horizontal]/stepper:me-3 group-data-[orientation=horizontal]/stepper:h-px group-data-[orientation=horizontal]/stepper:flex-1 group-data-[orientation=vertical]/stepper:absolute group-data-[orientation=vertical]/stepper:top-8 group-data-[orientation=vertical]/stepper:bottom-2 group-data-[orientation=vertical]/stepper:start-3 group-data-[orientation=vertical]/stepper:w-px"
+            className="relative overflow-hidden rounded-full bg-line-strong group-data-[orientation=horizontal]/stepper:me-3 group-data-[orientation=horizontal]/stepper:h-px group-data-[orientation=horizontal]/stepper:flex-1 group-data-[orientation=vertical]/stepper:absolute group-data-[orientation=vertical]/stepper:top-8 group-data-[orientation=vertical]/stepper:bottom-2 group-data-[orientation=vertical]/stepper:start-3 group-data-[orientation=vertical]/stepper:w-px"
           >
             {/* The line fills in the reading direction once the step is done. */}
             <span className="absolute inset-0 origin-left scale-x-0 bg-ink transition-[scale] duration-(--motion-slow) ease-plain group-data-[orientation=vertical]/stepper:origin-top group-data-[orientation=vertical]/stepper:scale-x-100 group-data-[orientation=vertical]/stepper:scale-y-0 group-data-[state=done]/step:scale-100 motion-reduce:transition-none rtl:group-data-[orientation=horizontal]/stepper:origin-right" />

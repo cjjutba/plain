@@ -14,7 +14,7 @@ export default function CommandDemo() {
   const [value, setValue] = useState("-");
   return (
     <div className="w-full max-w-[340px] overflow-hidden rounded-xl border border-line shadow-pop">
-      <Command value={value} onValueChange={setValue}>
+      <Command label="Command menu" value={value} onValueChange={setValue}>
         <CommandInput placeholder="Search" />
         <CommandList className="max-h-[220px]">
           <CommandEmpty>Nothing found.</CommandEmpty>

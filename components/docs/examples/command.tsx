@@ -160,7 +160,7 @@ export function LabelPicker() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" aria-label="Labels" className="w-60 p-0">
-        <Command>
+        <Command label="Labels">
           <CommandInput placeholder="Find a label" />
           <CommandList>
             <CommandEmpty>No label found.</CommandEmpty>

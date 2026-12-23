@@ -76,7 +76,9 @@ function ToggleGroup({
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {
   const root = React.useRef<HTMLDivElement>(null)
   /* Your ref gets the element too, once. A function on the element that sets both would be new on every render, and call yours again. */
-  React.useImperativeHandle(ref, () => root.current!, [])
+  /* Radix draws another element when the type changes. */
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  React.useImperativeHandle(ref, () => root.current!, [props.type])
   const [box, animate] = useSegment(root, props.type === "single")
 
   return (

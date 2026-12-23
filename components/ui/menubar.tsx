@@ -51,6 +51,7 @@ function MenubarContent({
   align = "start",
   alignOffset = -4,
   sideOffset = 8,
+  onFocusOutside,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Content>) {
   return (
@@ -60,6 +61,11 @@ function MenubarContent({
         align={align}
         alignOffset={alignOffset}
         sideOffset={sideOffset}
+        /* A menu that is fading out sees the focus go to the next one, and would close that too. */
+        onFocusOutside={(event) => {
+          onFocusOutside?.(event)
+          if ((event.target as Element).closest("[data-slot=menubar-content]")) event.preventDefault()
+        }}
         className={cn(menuPanelClasses, "max-h-(--radix-menubar-content-available-height) max-w-(--radix-menubar-content-available-width) min-w-48 origin-(--radix-menubar-content-transform-origin)", className)}
         {...props}
       />

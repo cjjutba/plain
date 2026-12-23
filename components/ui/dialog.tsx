@@ -6,7 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { XIcon } from "@/components/icons/x"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { PortalHost, usePortalHost } from "@/components/ui/portal-container"
+import { PortalHost, usePortalHost, useScrollStop } from "@/components/ui/portal-container"
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -91,13 +91,16 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /** The scrolling middle, between the header and the footer, for a form that may be taller than the screen. */
-function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+function DialogBody({ className, ref, ...props }: React.ComponentProps<"div">) {
+  const stop = useScrollStop(ref)
+
   return (
     <div
       data-slot="dialog-body"
       /* relative keeps the hidden inputs of a form inside the part that scrolls.
          Out to the edge of the card, so the scrollbar sits there and a focus outline is not cut off. */
-      className={cn("relative -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
+      className={cn("relative focus-ring-inset -mx-6 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1", className)}
+      {...stop}
       {...props}
     />
   )
