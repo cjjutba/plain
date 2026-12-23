@@ -14,7 +14,7 @@ export const store = {
 /** Saves a new issue, and answers the id the server gives it. */
 export async function createIssue() {
   await later(400);
-  return { id: `PLN-${Math.max(...store.issues.map((i) => Number(i.id.slice(4)) || 0)) + 1}` };
+  return { id: `PLN-${Math.max(0, ...store.issues.map((i) => Number(i.id.slice(4)) || 0)) + 1}` };
 }
 
 /** Saves a comment, and answers it. */
