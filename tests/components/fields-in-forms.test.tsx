@@ -6,6 +6,7 @@ import { compile } from "tailwindcss";
 import { describe, expect, it, vi } from "vitest";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { FieldSet } from "@/components/ui/field";
 import { FileUpload } from "@/components/ui/file-upload";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -47,6 +48,14 @@ describe("your ref", () => {
     view.unmount();
     expect(cleanup).toHaveBeenCalledOnce();
     expect(ref).toHaveBeenCalledOnce();
+  });
+
+  it("on a ToggleGroup is the element on screen after its type changes", () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const items = <ToggleGroupItem value="a">A</ToggleGroupItem>;
+    const view = render(<ToggleGroup ref={ref} type="single">{items}</ToggleGroup>);
+    view.rerender(<ToggleGroup ref={ref} type="multiple">{items}</ToggleGroup>);
+    expect(ref.current).toBe(document.querySelector('[data-slot="toggle-group"]'));
   });
 
   it("that selects the text does so once, not on every letter", async () => {
@@ -112,6 +121,31 @@ describe("a form that resets", () => {
   });
 });
 
+describe("a reset the app calls off", () => {
+  it("leaves what is in the fields", async () => {
+    render(
+      <form onReset={(event) => event.preventDefault()}>
+        <SearchField name="query" />
+        <TagInput aria-label="Labels" />
+        <FileUpload multiple />
+        <DatePicker name="due" calendar={{ defaultMonth: new Date(2026, 11, 1) }} />
+        <button type="reset">Undo</button>
+      </form>,
+    );
+    await userEvent.click(document.querySelector('[data-slot="date-picker"]')!);
+    await userEvent.click(document.querySelector('[data-day="2026-12-10"] button')!);
+    await userEvent.type(search(), "old");
+    await userEvent.type(screen.getByLabelText("Labels"), "design{Enter}");
+    fireEvent.drop(document.querySelector('[data-slot="file-upload-drop"]')!, { dataTransfer: { files: [pdf] } });
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await settle();
+    expect(search().value).toBe("old");
+    expect(tags()).toEqual(["design"]);
+    expect(files()).toEqual(["cv.pdf"]);
+    expect(document.querySelector('[data-slot="date-picker"]')!.textContent).toBe("Dec 10, 2026");
+  });
+});
+
 describe("a disabled fieldset", () => {
   /* The classes on screen, compiled for real, so what counts is how it comes out. */
   async function style() {
@@ -156,6 +190,10 @@ describe("a disabled fieldset", () => {
     press("ArrowRight");
     expect(onValueChange).not.toHaveBeenCalled();
     expect(press("Tab")).toBe(true);
+    /* What belongs to the browser goes on, like a reload or a find. */
+    for (const key of ["F5", "Escape"]) expect(press(key), key).toBe(true);
+    expect(fireEvent.keyDown(screen.getByRole("slider"), { key: "r", ctrlKey: true })).toBe(true);
+    for (const key of ["Home", "End", "PageUp", "PageDown", "ArrowUp"]) expect(press(key), key).toBe(false);
     view.rerender(<FieldSet><Slider aria-label="Volume" defaultValue={[50]} onValueChange={onValueChange} /></FieldSet>);
     press("ArrowRight");
     expect(onValueChange).toHaveBeenCalledWith([51]);

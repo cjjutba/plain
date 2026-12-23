@@ -37,7 +37,7 @@ function CommandDialog({
   ...command
 }: Pick<React.ComponentProps<typeof Dialog>, "open" | "defaultOpen" | "onOpenChange" | "modal"> &
   Omit<React.ComponentProps<typeof Command>, "title"> & {
-    /** The dialog's name for screen readers. */
+    /** The name of the dialog and of its search field, for screen readers. */
     title?: string
     /** Read after the title. */
     description?: string
@@ -54,7 +54,7 @@ function CommandDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command {...command}>{children}</Command>
+        <Command label={title} {...command}>{children}</Command>
       </DialogContent>
     </Dialog>
   )

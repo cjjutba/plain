@@ -37,7 +37,7 @@ function SelectTrigger({
       className={cn(
         fieldClasses,
         "flex w-fit max-w-full items-center justify-between gap-2 ps-3 pe-2 whitespace-nowrap select-none data-[placeholder]:text-ink-3 data-[state=open]:border-[color-mix(in_srgb,var(--line),var(--ink)_12%)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        size === "sm" ? "h-7 text-[13px]" : "h-(--control)",
+        size === "sm" ? "h-7 text-[13px] md:text-[13px]" : "h-(--control)",
         className
       )}
       {...props}

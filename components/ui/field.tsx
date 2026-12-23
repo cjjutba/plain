@@ -98,7 +98,7 @@ function FieldLegend({ className, ...props }: React.ComponentProps<"legend">) {
   return (
     <legend
       data-slot="field-legend"
-      className={cn("mb-1 text-[13px] leading-none font-medium text-ink in-[fieldset:disabled]:opacity-50", className)}
+      className={cn("mb-3 text-[13px] leading-none font-medium text-ink in-[fieldset:disabled]:opacity-50", className)}
       {...props}
     />
   )

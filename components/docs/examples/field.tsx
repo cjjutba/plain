@@ -96,7 +96,7 @@ export function BillingDetails() {
         </Select>
       </Field>
       <Field orientation="horizontal">
-        <Checkbox id="details-email-invoices" defaultChecked className="mt-0.5" />
+        <Checkbox id="details-email-invoices" defaultChecked className="-mt-px" />
         <FieldContent>
           <FieldLabel htmlFor="details-email-invoices">Send invoices by email</FieldLabel>
           <FieldDescription>A PDF arrives on the first of each month.</FieldDescription>

@@ -1,14 +1,15 @@
 import * as React from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Dialog, DialogBody, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Drawer, DrawerBody, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const KINDS = {
   dialog: (open: boolean, set: (open: boolean) => void) => (
@@ -213,4 +214,98 @@ test("a dialog that another one opened goes back to where the first came from", 
   await user.keyboard("{Escape}");
   await settle();
   expect(document.activeElement).toBe(button("Start"));
+});
+
+test("a Drawer takes the focus when it opens", async () => {
+  const user = userEvent.setup();
+  render(
+    <Drawer>
+      <DrawerTrigger>Filters</DrawerTrigger>
+      <DrawerContent aria-describedby={undefined}>
+        <DrawerTitle>Filters</DrawerTitle>
+        <button>Apply</button>
+      </DrawerContent>
+    </Drawer>,
+  );
+  button("Filters").focus();
+  await user.keyboard("{Enter}");
+  await settle();
+  expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+});
+
+test("a press on an empty part of the page closes a popover and leaves the focus there", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <Popover>
+        <PopoverTrigger>Filters</PopoverTrigger>
+        <PopoverContent aria-label="Filters"><button>Apply</button></PopoverContent>
+      </Popover>
+      <p>Empty</p>
+    </>,
+  );
+  await user.click(button("Filters"));
+  await settle();
+  await user.click(screen.getByText("Empty"));
+  await settle();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(document.body);
+  /* And the next time, Escape goes back as before. */
+  await user.click(button("Filters"));
+  await user.keyboard("{Escape}");
+  await settle();
+  expect(document.activeElement).toBe(button("Filters"));
+});
+
+test.each([
+  ["a heading in it", <DropdownMenuItem key="row" id="own-heading">Archive</DropdownMenuItem>, {}],
+  ["its button, which has an id of its own", <DropdownMenuItem key="row">Archive</DropdownMenuItem>, { id: "own-heading" }],
+])("a dialog opened from a menu named by %s", async (_, row, trigger) => {
+  const user = userEvent.setup();
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger {...trigger}>Actions</DropdownMenuTrigger>
+          <DropdownMenuContent aria-labelledby="own-heading">{React.cloneElement(row, { onSelect: () => setOpen(true) })}</DropdownMenuContent>
+        </DropdownMenu>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent aria-describedby={undefined}><DialogTitle>Sure?</DialogTitle></DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Actions"));
+  await user.click(await screen.findByRole("menuitem", { name: "Archive" }));
+  await settle();
+  await user.keyboard("{Escape}");
+  await settle();
+  expect(document.activeElement).toBe(button("Actions"));
+});
+
+const BODIES: [string, (body: { ref: React.Ref<HTMLDivElement>; children: React.ReactNode }) => React.ReactNode][] = [
+  ["dialog", (body) => <Dialog open><DialogContent aria-describedby={undefined}><DialogTitle>Terms</DialogTitle><DialogBody {...body} /></DialogContent></Dialog>],
+  ["alert dialog", (body) => <AlertDialog open><AlertDialogContent aria-describedby={undefined}><AlertDialogTitle>Terms</AlertDialogTitle><AlertDialogBody {...body} /></AlertDialogContent></AlertDialog>],
+  ["sheet", (body) => <Sheet open><SheetContent aria-describedby={undefined}><SheetTitle>Terms</SheetTitle><SheetBody {...body} /></SheetContent></Sheet>],
+  ["drawer", (body) => <Drawer open><DrawerContent aria-describedby={undefined}><DrawerTitle>Terms</DrawerTitle><DrawerBody {...body} /></DrawerContent></Drawer>],
+];
+
+test.each(BODIES)("the body of a %s is a Tab stop while it scrolls and holds nothing to focus", async (_, draw) => {
+  let height = 900;
+  const tall = vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(() => height);
+  const seen = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(300);
+  const ref = React.createRef<HTMLDivElement>();
+  const view = render(draw({ ref, children: "A long text" }));
+  expect(ref.current!.tabIndex).toBe(0);
+  view.rerender(draw({ ref, children: <button>Accept</button> }));
+  await act(async () => {});
+  expect(ref.current!.hasAttribute("tabindex")).toBe(false);
+  height = 300;
+  view.rerender(draw({ ref, children: "Short" }));
+  await act(async () => {});
+  expect(ref.current!.hasAttribute("tabindex")).toBe(false);
+  tall.mockRestore();
+  seen.mockRestore();
 });

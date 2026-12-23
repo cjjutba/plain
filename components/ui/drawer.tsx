@@ -4,7 +4,7 @@ import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
 import { cn } from "@/lib/utils"
-import { PortalHost, usePortalHost } from "@/components/ui/portal-container"
+import { PortalHost, usePortalHost, useScrollStop } from "@/components/ui/portal-container"
 
 /*
  * A panel that slides up from the bottom and can be dragged down to close.
@@ -13,9 +13,11 @@ import { PortalHost, usePortalHost } from "@/components/ui/portal-container"
  */
 function Drawer({
   shouldScaleBackground = false,
+  /* Vaul leaves the focus on the page behind unless it is told. */
+  autoFocus = true,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" shouldScaleBackground={shouldScaleBackground} {...props} />
+  return <DrawerPrimitive.Root data-slot="drawer" shouldScaleBackground={shouldScaleBackground} autoFocus={autoFocus} {...props} />
 }
 
 function DrawerTrigger(props: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
@@ -59,8 +61,10 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /** The scrolling middle, between the header and the footer. */
-function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-body" className={cn("relative min-h-0 flex-1 overflow-y-auto px-6 py-4", className)} {...props} />
+function DrawerBody({ className, ref, ...props }: React.ComponentProps<"div">) {
+  const stop = useScrollStop(ref)
+
+  return <div data-slot="drawer-body" className={cn("relative focus-ring-inset min-h-0 flex-1 overflow-y-auto px-6 py-4", className)} {...stop} {...props} />
 }
 
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {

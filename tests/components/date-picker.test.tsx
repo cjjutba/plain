@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { de, th } from "react-day-picker/locale";
@@ -191,4 +191,29 @@ test.each(["Pacific/Kiritimati", "Pacific/Pago_Pago"])("with the calendar in %s,
   await pick(user, "2026-12-10");
   expect(field().textContent).toBe("Dec 10, 2026");
   expect(new FormData(document.querySelector("form")!).get("due")).toBe("2026-12-10");
+});
+
+test("a form that saves itself keeps the new date, and sends it again", async () => {
+  const user = userEvent.setup();
+  const saves: unknown[] = [];
+  function Task() {
+    const [due, save] = React.useActionState(async (_: Date, data: FormData) => {
+      saves.push(data.get("due"));
+      return new Date(`${data.get("due")}T00:00`);
+    }, new Date(2026, 11, 1));
+    return (
+      <form action={save}>
+        <DatePicker name="due" defaultValue={due} calendar={december} />
+        <button>Save</button>
+      </form>
+    );
+  }
+  render(<Task />);
+  await pick(user, "2026-12-10");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saves).toHaveLength(1));
+  await act(() => new Promise<void>((done) => setTimeout(done, 20)));
+  expect(field().textContent).toBe("Dec 10, 2026");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saves).toEqual(["2026-12-10", "2026-12-10"]));
 });
