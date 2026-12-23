@@ -337,7 +337,7 @@ async function main() {
  * block with shared helpers, a screen and an icon. The nightly test adds them from
  * the live site too, so name only items the last release has.
  */
-const ALONE = ["button", "calendar", "team-members", "sign-in-screen", "icon-bell"];
+const ALONE = ["button", "calendar", "team-members", "status-screen", "icon-bell"];
 
 async function addAlone(items: RegistryItem[], source: string) {
   for (const name of ALONE) {
@@ -433,8 +433,8 @@ function writeSmokePage(items: RegistryItem[], base: string) {
 
 import { Button } from "${importOf(items, "button")}"
 import { Badge } from "${importOf(items, "badge")}"
-import { AuthLayout } from "${importOf(items, "auth-layout")}"
-import { SignInScreen } from "${importOf(items, "sign-in-screen")}"
+import { ProviderButtons } from "${importOf(items, "provider-buttons")}"
+import { StatusScreen } from "${importOf(items, "status-screen")}"
 import { CheckIcon } from "${importOf(items, "icon-check")}"
 
 export default function Page() {
@@ -444,8 +444,8 @@ export default function Page() {
         <CheckIcon /> Plain
       </Button>
       <Badge>installed</Badge>
-      <AuthLayout title="Plain">{null}</AuthLayout>
-      <SignInScreen onSignIn={async () => {}} />
+      <ProviderButtons onProvider={async () => {}} />
+      <StatusScreen />
     </main>
   )
 }

@@ -60,6 +60,7 @@ import { ForwardIcon } from "@/components/icons/forward";
 import { GitBranchIcon } from "@/components/icons/git-branch";
 import { GitCommitIcon } from "@/components/icons/git-commit";
 import { GitPullRequestIcon } from "@/components/icons/git-pull-request";
+import { GlobeIcon } from "@/components/icons/globe";
 import { GridIcon } from "@/components/icons/grid";
 import { GripVerticalIcon } from "@/components/icons/grip-vertical";
 import { HeadphonesIcon } from "@/components/icons/headphones";
@@ -95,6 +96,7 @@ import { PencilIcon } from "@/components/icons/pencil";
 import { PinIcon } from "@/components/icons/pin";
 import { PlayIcon } from "@/components/icons/play";
 import { PlusIcon } from "@/components/icons/plus";
+import { PrinterIcon } from "@/components/icons/printer";
 import { ReceiptIcon } from "@/components/icons/receipt";
 import { RedoIcon } from "@/components/icons/redo";
 import { ReplyIcon } from "@/components/icons/reply";
@@ -192,6 +194,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "git-branch": GitBranchIcon,
   "git-commit": GitCommitIcon,
   "git-pull-request": GitPullRequestIcon,
+  globe: GlobeIcon,
   grid: GridIcon,
   "grip-vertical": GripVerticalIcon,
   headphones: HeadphonesIcon,
@@ -226,6 +229,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   pin: PinIcon,
   play: PlayIcon,
   plus: PlusIcon,
+  printer: PrinterIcon,
   receipt: ReceiptIcon,
   redo: RedoIcon,
   reply: ReplyIcon,

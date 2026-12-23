@@ -274,8 +274,8 @@ describe("components", () => {
   });
 
   test.each([
-    ["sign in", "sign-in", "block"],
-    ["login page", "sign-in", "block"],
+    ["sign in", "pill-auth-screen", "screen"],
+    ["login page", "pill-auth-screen", "screen"],
     ["kanban board", "board", "block"],
     ["chart", "analytics", "block"],
     ["pricing", "plan-picker", "block"],

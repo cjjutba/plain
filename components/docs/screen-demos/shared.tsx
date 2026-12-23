@@ -1,9 +1,11 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Fragment, Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 
 /** Stands in for a server. */
 export const later = (ms = 900) => new Promise<void>((done) => setTimeout(done, ms));
@@ -24,7 +26,7 @@ export const ROUTES: Record<string, string> = {
   "/settings/members": "/view/settings-screen?page=members",
   "/settings/billing": "/view/settings-screen?page=billing",
   "/plans": "/view/plans-screen",
-  "/sign-in": "/view/sign-in-screen",
+  "/sign-in": "/view/pill-auth-screen",
   "/welcome": "/view/onboarding-screen",
 };
 
@@ -62,16 +64,54 @@ export function useWide() {
   return wide;
 }
 
-/* The links around the sign in pages. They are plain links, so they stay in the frame. */
-export const AROUND = { homeHref: "#", helpHref: "#", termsHref: "#", privacyHref: "#" };
-
-export const FORGOT = "/view/forgot-password-screen";
-
-export const SIGN_UP = "/view/sign-up-screen";
-
-export const SIGN_IN = "/view/sign-in-screen";
-
 export async function checkCode(code: string) {
   await later();
   if (code !== "123456") return "That code is wrong. In this demo it is 123456.";
+}
+
+/** A flow reads ?step= from the address, which a page can only do inside a Suspense. */
+export function Asked({ children }: { children: React.ReactNode }) {
+  return <Suspense>{children}</Suspense>;
+}
+
+/*
+ * Starts a flow on any of its steps, or on ?step=. `from` is where the screen
+ * starts, `at` is where it is now. Picking a step starts it again from there.
+ * `finish` is for onDone. There is no app behind a sign in here, so it says that
+ * it worked and starts again on the first step.
+ * On a phone the menu is at the top, or at the bottom for a screen with a bar there.
+ */
+export function useSteps<Step extends string>(steps: { value: Step; label: string }[], hasBar = false) {
+  const asked = useSearchParams().get("step");
+  const first = steps.find((s) => s.value === asked)?.value ?? steps[0].value;
+  const [from, setFrom] = useState(first);
+  const [at, setAt] = useState(first);
+  const [picked, setPicked] = useState(0);
+  const start = (step: Step) => {
+    setFrom(step);
+    setAt(step);
+    setPicked((n) => n + 1);
+  };
+  const finish = () => {
+    toast.success("You are signed in", { id: "auth-demo", description: "This is a demo, so it starts again here. Your app opens its own page." });
+    start(steps[0].value);
+  };
+  /* Not part of the screen. */
+  const picker = (
+    <div className={cn("fixed bottom-4 left-4", !hasBar && "max-sm:top-4 max-sm:right-4 max-sm:bottom-auto max-sm:left-auto")}>
+      <Select value={at} onValueChange={(value) => start(value as Step)}>
+        <SelectTrigger aria-label="Step to show" className="shadow-float">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {steps.map((s, n) => (
+            <SelectItem key={s.value} value={s.value}>
+              {n + 1}. {s.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+  return { from, picked, setAt, finish, picker };
 }
