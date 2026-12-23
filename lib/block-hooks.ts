@@ -1,12 +1,13 @@
 "use client"
 
+import * as React from "react"
+
+import type { ActionError } from "@/lib/block-utils"
+
 /*
  * What the forms and the lists of the blocks share: reading an answer, staying
  * locked after a send, following fresh data, and counting down.
  */
-import * as React from "react"
-
-import type { ActionError } from "@/lib/block-utils"
 
 /** What the callback of a form may answer: nothing when it worked, the message to show, or `{ error }`. */
 export type Answer = string | ActionError | void

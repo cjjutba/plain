@@ -100,6 +100,8 @@ for (const item of registry.items) {
       continue;
     }
     if (!/\.tsx?$/.test(path)) continue;
+    /* The shadcn CLI drops a comment above the first statement, and "use client" with it in an app without RSC. */
+    if (/^\s*\/[*/]/.test(read(path).replace(/^["']use client["'];?/, ""))) fail("registry", `${path} starts with a comment, which the shadcn CLI drops. Put it below the imports or the first type`);
     for (const [, from] of read(path).matchAll(/(?:from|import) ["']([^"']+)["']/g))
       if (!from.startsWith("@/") && !from.startsWith(".") && !ALWAYS_THERE.has(packageOf(from))) imported.add(packageOf(from));
     for (const [, file] of read(path).matchAll(/from ["']@\/lib\/([a-z0-9-]+)["']/g))
