@@ -49,7 +49,7 @@ export function DocShell({
         </div>
 
         {top && (
-          <div id={toc ? "preview" : undefined} className={cn("mt-9 scroll-mt-24", !wide && "max-w-[760px]")}>
+          <div id={toc ? "preview" : undefined} className={cn("mt-9 scroll-mt-8", !wide && "max-w-[760px]")}>
             {top}
           </div>
         )}
@@ -57,7 +57,7 @@ export function DocShell({
         <div className="mt-12 grid max-w-[760px] gap-14">
           {sections.map((s) => (
             <section key={s.id} aria-labelledby={s.id}>
-              <h2 id={s.id} className="scroll-mt-24 text-[21px] font-semibold tracking-[-0.02em]">
+              <h2 id={s.id} className="scroll-mt-8 text-[21px] font-semibold tracking-[-0.02em]">
                 <a href={`#${s.id}`} className="rounded-sm hover:text-ink-2 focus-ring">
                   {s.title}
                 </a>

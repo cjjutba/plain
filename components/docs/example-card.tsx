@@ -25,7 +25,7 @@ export function ExampleCard({
   const [open, setOpen] = useState(false);
   const panel = `${id}-code`;
   return (
-    <div id={id} className="scroll-mt-24 overflow-hidden rounded-card border border-line bg-surface shadow-card">
+    <div id={id} className="scroll-mt-8 overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3.5">
         <div className="min-w-0">
           <h3 className="text-[15px] font-medium text-ink">{title}</h3>
