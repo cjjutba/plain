@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { followLink } from "@/lib/block-utils"
 import { ApiKeys } from "@/components/blocks/api-keys"
-import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
+import { AppShell, pathOf, type ShellOptions } from "@/components/blocks/app-shell"
 import { Billing } from "@/components/blocks/billing"
 import { DangerZone } from "@/components/blocks/danger-zone"
 import { SettingsGroup } from "@/components/blocks/settings-group"
@@ -56,7 +56,7 @@ function SettingsScreen({
   const parts = { members, billing, apiKeys }
   const pages = PAGES.filter((page) => !("needs" in page) || parts[page.needs])
   /* The open one, or the first for an address that has no page. */
-  const open = (pages.find((page) => page.href === current) ?? pages[0]).href
+  const open = (pages.find((page) => page.href === pathOf(current)) ?? pages[0]).href
 
   return (
     <AppShell title="Settings" current={open} onNavigate={onNavigate} onSearch={onSearch} {...shell}>

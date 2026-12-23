@@ -38,6 +38,7 @@ function CheckEmailScreen({
   return (
     <AuthLayout
       title="Check your email"
+      heading={false}
       appName={appName}
       logo={logo}
       action={

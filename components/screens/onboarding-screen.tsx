@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ask, useBusy, type Answer } from "@/lib/block-hooks"
+import { ask, problemIn, useBusy, type Answer } from "@/lib/block-hooks"
 import type { ActionError } from "@/lib/block-utils"
 import { CreateWorkspace, type NewWorkspace } from "@/components/blocks/create-workspace"
 import { CheckIcon } from "@/components/icons/check"
@@ -44,7 +44,7 @@ function OnboardingScreen({
   logo?: React.ReactNode
   /** The account they signed up with. */
   email?: string
-  /** 0 for the first step. Pass 1 when the workspace is made already, for someone who comes back. */
+  /** 0 for the first step. Pass 1 when the workspace is made already, for someone who comes back. With no step left it calls onDone and draws nothing. */
   defaultStep?: number
   /** The answers in the second step. Leave them or onUse out and there is no such step. */
   uses?: Use[]
@@ -69,11 +69,20 @@ function OnboardingScreen({
     ...(onImport ? [{ id: "import", title: "Issues" }] : []),
   ]
   const [reached, setReached] = React.useState(defaultStep)
-  const step = Math.min(reached, steps.length - 1)
-  const { id, title } = steps[step]
+  /* Someone who comes back with nothing left to do. The first step again would make a second workspace. */
+  const over = reached >= steps.length
+  const step = reached
+  const { id, title } = steps[over ? 0 : step]
   const [use, setUse] = React.useState("")
   const [file, setFile] = React.useState<File>()
   const main = React.useRef<HTMLDivElement>(null)
+  const told = React.useRef(false)
+
+  React.useEffect(() => {
+    if (!over || told.current) return
+    told.current = true
+    onDone?.()
+  }, [over, onDone])
 
   function go(next: number) {
     if (next >= steps.length) return onDone?.()
@@ -82,6 +91,8 @@ function OnboardingScreen({
     /* The button that was pressed is gone, so the focus moves to the new step. */
     requestAnimationFrame(() => main.current?.focus())
   }
+
+  if (over) return null
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-[length:var(--fs-ui)] text-ink">
@@ -131,7 +142,7 @@ function OnboardingScreen({
               onCheck={onCheck}
               onCreate={async (workspace) => {
                 const message = await onCreate(workspace)
-                if (message) return message
+                if (problemIn(message)) return message
                 go(step + 1)
               }}
             />
@@ -145,7 +156,7 @@ function OnboardingScreen({
               ready={!!use}
               onSubmit={async () => {
                 const message = await onUse?.(use)
-                if (message) return message
+                if (problemIn(message)) return message
                 go(step + 1)
               }}
               onSkip={() => go(step + 1)}
@@ -179,7 +190,7 @@ function OnboardingScreen({
               ready={!!file}
               onSubmit={async () => {
                 const message = file && (await onImport?.(file))
-                if (message) return message
+                if (problemIn(message)) return message
                 onDone?.()
               }}
               onBack={step > 1 ? () => go(step - 1) : undefined}

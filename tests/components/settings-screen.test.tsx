@@ -17,3 +17,8 @@ test("the sidebar marks Members on the members page", () => {
   expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Members" }).getAttribute("aria-current")).toBe("page");
   expect(screen.getAllByRole("heading").map((h) => `${h.tagName} ${h.textContent}`)).toEqual(["H1 Settings", "H2 Members"]);
 });
+
+test("a slash at the end of the address opens the same page", () => {
+  render(<SettingsScreen current="/settings/members/" members={{ defaultMembers: [] }} />, { wrapper });
+  expect(screen.getByRole("heading", { name: "Members" })).toBeTruthy();
+});

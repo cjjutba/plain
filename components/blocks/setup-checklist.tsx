@@ -52,14 +52,19 @@ function SetupChecklist({
   /* What runs: "do" or "skip", and the id of the step. */
   const { busy, start, fail: stop } = useBusy<string>()
   const [steps, setSteps] = useFollowed(defaultSteps, busy !== null)
-  /* The step someone unfolded. Until then it is the first open one. */
-  const [chosen, setChosen] = React.useState<string | null>(null)
+  /*
+   * The step someone unfolded, and if it was done then. Until then it is the
+   * first open one, and again once your data marks the unfolded one as done.
+   */
+  const [chosen, setChosen] = React.useState<{ id: string; done: boolean } | null>(null)
   const [problem, setProblem] = React.useState<{ id: string; text: string } | null>(null)
   const [shown, setShown] = React.useState(true)
   const card = React.useRef<HTMLDivElement>(null)
   const finished = React.useRef(false)
 
-  const open = chosen ?? steps.find((s) => !s.done)?.id ?? ""
+  const isDone = (id: string) => !!steps.find((s) => s.id === id)?.done
+  const pinned = chosen && (!chosen.id || (chosen.done === isDone(chosen.id) && steps.some((s) => s.id === chosen.id)))
+  const open = pinned ? chosen.id : (steps.find((s) => !s.done)?.id ?? "")
   const done = steps.filter((s) => s.done).length
   const all = done === steps.length
 
@@ -75,7 +80,7 @@ function SetupChecklist({
     setSteps(next)
     /* The next open one after this, or the first one left. */
     const from = next.findIndex((s) => s.id === id)
-    setChosen((next.slice(from).find((s) => !s.done) ?? next.find((s) => !s.done))?.id ?? "")
+    setChosen({ id: (next.slice(from).find((s) => !s.done) ?? next.find((s) => !s.done))?.id ?? "", done: false })
     finished.current = true
   }
 
@@ -121,7 +126,7 @@ function SetupChecklist({
 
       <Progress value={done} max={steps.length} aria-label="Setup" />
 
-      <Accordion type="single" collapsible value={open} onValueChange={setChosen} className="-my-2 border-0">
+      <Accordion type="single" collapsible value={open} onValueChange={(id) => setChosen({ id, done: isDone(id) })} className="-my-2 border-0">
         {steps.map((step) => (
           <AccordionItem key={step.id} value={step.id} className="last:border-0">
             <AccordionTrigger className="py-3">

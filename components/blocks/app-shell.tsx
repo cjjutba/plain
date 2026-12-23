@@ -83,14 +83,22 @@ const APP_NAV: NavGroup[] = [
   },
 ]
 
-/** The item a path belongs to: /projects/12 is in Projects. The longest match wins, so /settings/members is Members. */
+/** The path of an address, without what comes after a ? or a #, and without a slash at the end. */
+const pathOf = (href: string) => href.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1")
+const queryOf = (href: string) => /\?([^#]*)/.exec(href)?.[1] ?? ""
+
+/**
+ * The item a path belongs to: /projects/12 is in Projects. The longest match
+ * wins, so /settings/members is Members. An item with a query, such as
+ * /issues?view=mine, is only marked on that same address.
+ */
 function activeHref(nav: NavGroup[], current?: string) {
   if (!current) return undefined
-  const path = current.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1")
+  const [path, query] = [pathOf(current), queryOf(current)]
   return nav
-    .flatMap((group) => group.items.map((item) => item.href))
-    .filter((href) => path === href || (href !== "/" && path.startsWith(`${href}/`)))
-    .sort((a, b) => b.length - a.length)[0]
+    .flatMap((group) => group.items.map(({ href }) => ({ href, path: pathOf(href), query: queryOf(href) })))
+    .filter((item) => (item.path === path && (!item.query || item.query === query)) || (!item.query && item.path !== "/" && path.startsWith(`${item.path}/`)))
+    .sort((a, b) => b.path.length - a.path.length || b.query.length - a.query.length)[0]?.href
 }
 
 /* The server cannot see the keyboard, so it draws the Mac key and the browser corrects it. */
@@ -368,8 +376,15 @@ function AppFrame({
   /* Kept here, so the sidebar and the phone menu never disagree. */
   const [own, setOwn] = React.useState<string>()
   const workspace = controlled ?? sidebar.workspaces?.find((name) => name === own) ?? sidebar.workspaces?.[0]
-  const { onNavigate, onSearch, onAccount, onSignOut } = sidebar
+  const { current, onNavigate, onSearch, onAccount, onSignOut } = sidebar
   const look = LAYOUTS[layout]
+
+  /* The Back button changes the page too, and the open phone menu would stay over it. */
+  const [page, setPage] = React.useState(current)
+  if (page !== current) {
+    setPage(current)
+    setMenu(false)
+  }
 
   function toggle() {
     setCollapsed(!collapsed)
@@ -492,4 +507,4 @@ function AppShell({ title, actions, flush = false, children, ...frame }: AppShel
   )
 }
 
-export { APP_NAV, AppFrame, AppShell, activeHref, type AppShellLayout, type AppShellProps, type NavGroup, type NavItem, type ShellOptions, type ShellUser }
+export { APP_NAV, AppFrame, AppShell, activeHref, pathOf, type AppShellLayout, type AppShellProps, type NavGroup, type NavItem, type ShellOptions, type ShellUser }

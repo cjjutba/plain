@@ -57,3 +57,29 @@ test("a code step with no way to send another does not offer it", async () => {
   await user.type(code, "123456");
   await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
 });
+
+const nothingWrong = async () => ({ error: "" });
+const WAYS_IN: [string, (done: () => void) => React.ReactNode][] = [
+  ["Sign in", (done) => <SignInScreen onSignIn={nothingWrong} onDone={done} />],
+  ["Sign up", (done) => <SignUpScreen onSignUp={nothingWrong} onDone={done} />],
+  ["Split sign in", (done) => <SplitSignInScreen onSignIn={nothingWrong} onDone={done} />],
+];
+
+test.each(WAYS_IN)("%s goes on after an answer with an empty error", async (_, view) => {
+  const user = userEvent.setup();
+  const done = vi.fn();
+  const { container } = render(view(done));
+  for (const input of container.querySelectorAll("input")) await user.type(input, input.type === "email" ? "ana@example.com" : "long enough 1");
+  await user.keyboard("{Enter}");
+  await waitFor(() => expect(done).toHaveBeenCalledOnce());
+});
+
+test.each<[string, React.ReactNode]>([
+  ["Email first", <EmailSignInScreen key="e" onEmail={nothingWrong} onVerify={ok} />],
+  ["Forgot password", <ForgotPasswordScreen key="f" onSend={nothingWrong} />],
+])("%s shows the next step after an answer with an empty error", async (_, view) => {
+  const user = userEvent.setup();
+  const { container } = render(view);
+  await user.type(container.querySelector("input")!, "ana@example.com{Enter}");
+  expect(await screen.findByRole("heading", { level: 1, name: /Check your email/ })).toBeTruthy();
+});

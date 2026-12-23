@@ -37,3 +37,17 @@ test("the file someone chose is still in sight after going back", async () => {
   await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Import" }).disabled).toBe(true);
 });
+
+test("someone who comes back with no step left is done, and is not asked for a second workspace", () => {
+  const onDone = vi.fn();
+  const { container } = render(<OnboardingScreen onCreate={ok} defaultStep={1} onDone={onDone} />);
+  expect(container.innerHTML).toBe("");
+  expect(onDone).toHaveBeenCalledOnce();
+});
+
+test("an answer with an empty error counts as saved", async () => {
+  const user = userEvent.setup();
+  render(<OnboardingScreen onCreate={async () => ({ error: "" })} uses={USES} onUse={ok} />);
+  await user.type(screen.getByLabelText("Name"), "Initech{Enter}");
+  expect(await screen.findByRole("heading", { name: "What will you use it for?" })).toBeTruthy();
+});

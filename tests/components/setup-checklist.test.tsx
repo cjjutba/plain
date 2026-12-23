@@ -55,3 +55,16 @@ test("it comes back when closing it was not saved", async () => {
   await user.click(screen.getByRole("button", { name: "Close the checklist" }));
   expect((await screen.findByRole("alert")).textContent).toBe("Not saved.");
 });
+
+test("the next step opens when your data finishes the one that is open", async () => {
+  const user = userEvent.setup();
+  const steps = [...STEPS, { id: "pay", title: "Pick a plan", text: "Any plan.", action: "Pick" }];
+  const { rerender } = render(<SetupChecklist defaultSteps={steps} onAction={(id) => id === "invite"} />);
+  await user.click(screen.getByRole("button", { name: "Invite" }));
+  await screen.findByRole("button", { name: "Import" });
+  rerender(<SetupChecklist defaultSteps={steps.map((s) => ({ ...s, done: s.id !== "pay" }))} onAction={(id) => id === "invite"} />);
+  expect(screen.getByRole("button", { name: "Pick" })).toBeTruthy();
+  /* A finished step can still be opened to read it. */
+  await user.click(screen.getByRole("button", { name: /Bring in a file/ }));
+  expect(screen.getByText("A CSV works.")).toBeTruthy();
+});

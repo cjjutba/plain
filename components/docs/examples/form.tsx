@@ -43,6 +43,8 @@ export function PasswordRules() {
 
   return (
     <Form
+      /* Sent before the page has its script, a form without it puts the password in the address bar. */
+      method="post"
       className="w-full max-w-xs gap-4"
       onSubmit={(event) => {
         event.preventDefault()

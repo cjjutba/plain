@@ -15,7 +15,7 @@ const linkClasses =
  */
 function AuthLayout({
   title,
-  heading = false,
+  heading = true,
   appName,
   logo,
   action,
@@ -29,7 +29,7 @@ function AuthLayout({
 }: {
   /** The name of the step. A new one fades in and takes the focus. */
   title: string
-  /** Adds the title as a hidden h1. The forms of the kit draw their own, so leave it off for them. */
+  /** The title is also the h1 of the page, for screen readers. The forms of the kit draw their own, so pass false for them. */
   heading?: boolean
   /** Shown at the top. Without a name and a logo there is no link home. */
   appName?: string
