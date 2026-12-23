@@ -120,11 +120,10 @@ function useNow(zone: string) {
   return now === null ? null : wallTime(now, zone)
 }
 
-/** Says in development which events can't be shown, once each. */
+/** Says in the console which events can't be shown, once each. */
 function useWarning(events: CalendarEvent[]) {
   const said = React.useRef(new Set<string>())
   React.useEffect(() => {
-    if (process.env.NODE_ENV === "production") return
     for (const { id, title, start, end } of events) {
       if (said.current.has(id) || onTheWall({ start, end }, "UTC")) continue
       said.current.add(id)

@@ -40,6 +40,10 @@ jobs:
             template: vite
             registry: https://plain.cjjutba.dev/r/{name}.json
             shadcn: local
+          - name: Vite app from this commit
+            template: vite
+            registry: ""
+            shadcn: local
           - name: Next app with shadcn@latest
             template: next
             registry: ""
@@ -100,7 +104,7 @@ jobs:
           fi
           body="The nightly install test failed ($RESULT): $RUN_URL
 
-          It installs every Plain item into a fresh app three ways: a Next app from the live site, a Vite app from the live site, and a Next app with shadcn@latest against this commit's registry. The run's job names say which one broke, and each failed job uploads its fixture and logs as an artifact."
+          It installs every Plain item into a fresh app four ways: a Next app and a Vite app from the live site, a Vite app from this commit's registry, and a Next app with shadcn@latest against this commit's registry. The run's job names say which one broke, and each failed job uploads its fixture and logs as an artifact."
           if [ -n "$open" ]; then
             gh issue comment "$open" --body "Still failing ($RESULT): $RUN_URL"
           else
