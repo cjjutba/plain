@@ -6,6 +6,7 @@
 
 - [ ] `pnpm check` passes (lint, typecheck, check:consistency, test, build)
 - [ ] `public/r/` is rebuilt with `pnpm registry:build` and committed, if the registry changed
+- [ ] A note in `.changes/unreleased/` says what changed for people who use Plain (see `.changes/README.md`), and the version is untouched
 - [ ] A new component, block, screen or icon is in every place AGENTS.md lists for it
 - [ ] Colours, radii and sizes come from tokens, with no raw hex values
 - [ ] I looked at the changed pages in dark, light, compact and at phone width
