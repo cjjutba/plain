@@ -37,8 +37,8 @@ pnpm dev   # http://localhost:3000
 | `pnpm dev` | Runs the site locally |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `next typegen`, then `tsc` |
-| `pnpm check:consistency` | Checks that registry.json, `public/r/`, the catalog, blocks, screens, demos, details, examples, icons and design tokens agree |
-| `pnpm test` | Tests for the MCP server, the tokens, the site and the components (vitest) |
+| `pnpm check:consistency` | Checks that registry.json, `public/r/`, the catalog, blocks, screens, demos, details, examples, icons and design tokens agree, and that the version matches the changelog |
+| `pnpm test` | Tests for the MCP server, the tokens, the site, the components and the release script (vitest) |
 | `pnpm registry:build` | Rebuilds `public/r/` from `registry.json` |
 | `pnpm build` | Runs `registry:build`, then builds the site |
 | `pnpm test:install` | Installs Plain into a fresh Next app, the way a user would, and builds it |
@@ -104,6 +104,24 @@ A few rules that catch people out:
 - Never copy code from paid kits. MIT sources like shadcn may be adapted.
 - Prose on the site and in the docs uses plain words and sentence case, with
   no em or en dashes.
+
+## Add a change note
+
+If your change reaches people who use Plain (the site, the registry or the MCP
+server), add a small file in `.changes/unreleased/`:
+
+```md
+---
+type: fixed
+---
+
+[Select](/components/select) keeps its focus ring when the menu closes.
+```
+
+The type is `breaking`, `new`, `improved`, `fixed` or `internal`.
+[.changes/README.md](.changes/README.md) says which to use. The next release
+puts it in the changelog. Don't change the version: only a release does.
+[docs/RELEASING.md](docs/RELEASING.md) explains how one is made.
 
 ## Check it in the browser
 

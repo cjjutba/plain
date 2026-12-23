@@ -104,6 +104,10 @@ repo layout and commands.
 - `components/docs/example.tsx`: loads the examples of one component. Add a line
   for each new component. It and the three demo `index.tsx` files stay client
   components, or a page would download every demo.
+- `.changes/unreleased/`: a note for each change since the last release, and
+  `content/releases/`: a file for each release. `lib/releases.ts` reads both for
+  the changelog page. The versions before 1.0 are fixed text in
+  `components/docs/changelog-history.tsx`.
 - `docs/research/`: what real products share, one file per category of screen.
   Read it before you add a screen there, and write one before you start a new
   category. Study the live products. No screenshots in the repo.
@@ -215,6 +219,22 @@ repo layout and commands.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
 
+## Change notes and releases
+
+- A change to what people get (the site, the registry or the MCP server) adds a
+  note in `.changes/unreleased/`, in the same pull request.
+  `.changes/README.md` has the types and what counts as breaking. A required
+  check fails without one.
+- If your change undoes one whose note is still waiting, edit or delete that
+  note.
+- Never change the version in `package.json` or `lib/site.ts`, or add a file to
+  `content/releases/`. Only a release does.
+- Start a release only when CJ asks for one. Then follow
+  `.claude/skills/release/SKILL.md`. `docs/RELEASING.md` explains it.
+- Never approve a `production` deployment on GitHub, not even when CJ says yes
+  in a chat. `gh` runs with his login, so GitHub can't tell your approval from
+  his. Stop and ask him to approve it there.
+
 ## Before calling work done
 
 ```bash
@@ -224,8 +244,8 @@ pnpm check   # lint, typecheck, check:consistency, test, build
 `pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
 clone. `pnpm check:consistency` (`scripts/check-consistency.ts`) fails when
 the lists above disagree: registry.json, public/r, the catalog, blocks,
-screens, demos, details, examples, the four icon places and the design
-tokens. CI runs the same steps and fails if the build changes a committed
+screens, demos, details, examples, the four icon places, the design tokens
+and the version. CI runs the same steps and fails if the build changes a committed
 file, so commit `public/r/` after `pnpm registry:build`.
 
 Then look at the changed pages in the browser in dark (the default), light,

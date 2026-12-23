@@ -1,0 +1,129 @@
+name: Release
+
+# Puts a merged release live, then tags it (docs/RELEASING.md).
+#
+# On main, a merged release waits here for CJ's approval, then moves the
+# production branch to the release commit. On production, a hotfix is live as
+# soon as it is merged. Both then wait for the live site before the tag and the
+# GitHub release, so a failed run announces nothing and can be run again.
+#
+# Any other push stops at the first job. The scripts import nothing but node's
+# own modules, so no package runs with these permissions.
+on:
+  push:
+    branches: [main, production]
+
+permissions:
+  contents: read
+
+jobs:
+  due:
+    name: Is there a release
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.due.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Look for a version without a tag
+        id: due
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          version="$(node --no-warnings scripts/release.ts due)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "${version:-Nothing} to release"
+
+      # CI ran on this same push. Moving production starts no CI of its own,
+      # because a push made with the built-in token starts no workflow. The
+      # newest run comes first.
+      - name: Wait for CI on this commit
+        if: steps.due.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 80); do
+            result="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --event push --limit 1 --json status,conclusion --jq '.[0] | select(.status == "completed") | .conclusion')"
+            if [ "$result" = success ]; then
+              echo "CI passed on $GITHUB_SHA."
+              exit 0
+            elif [ -n "$result" ]; then
+              echo "::error::CI ended with $result on $GITHUB_SHA. Get it green, then run this again."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::CI has no result for $GITHUB_SHA after 40 minutes. Get it green, then run this again."
+          exit 1
+
+  production:
+    name: Move production
+    needs: due
+    if: needs.due.outputs.version && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: production
+      url: https://plain.cjjutba.dev
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Without force this only moves forward, so it can't drop a hotfix.
+      - name: Move production to this commit
+        run: |
+          git push origin "$GITHUB_SHA:refs/heads/production" || {
+            echo "::error::production did not move. If it has commits that main does not, merge production back into main first (docs/RELEASING.md)."
+            exit 1
+          }
+
+  publish:
+    name: Check the live site and tag
+    needs: [due, production]
+    if: >-
+      !cancelled() && needs.due.outputs.version &&
+      (needs.production.result == 'success' || (needs.production.result == 'skipped' && github.ref == 'refs/heads/production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.due.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Wait for the live site
+        run: node --no-warnings scripts/release.ts live "$VERSION"
+
+      # One call makes the tag and the release, so a failure leaves neither.
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "v$VERSION is already published."
+            exit 0
+          fi
+          node --no-warnings scripts/release.ts body "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Plain $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

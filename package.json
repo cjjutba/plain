@@ -24,6 +24,7 @@
     "test": "vitest run",
     "check": "pnpm lint && pnpm typecheck && pnpm check:consistency && pnpm test && pnpm build",
     "registry:build": "shadcn build",
+    "release": "node --no-warnings scripts/release.ts",
     "test:install": "tsx scripts/e2e-install.ts"
   },
   "dependencies": {

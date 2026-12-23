@@ -196,6 +196,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Everything an item brings comes from the same tag. A release makes its tag, from 1.0.0 on, so pick a number from the{" "}
                 <A href={`${REPO_URL}/tags`}>list of tags</A>. Earlier versions have none.
               </p>
+              <p>
+                From 1.0.0 the number tells you what an update asks of you. A patch such as 1.0.1 only fixes and improves. A minor such as 1.1.0 adds
+                things, and can change a colour or a size. A major such as 2.0.0 has changes you need to act on, and the{" "}
+                <A href="/docs/changelog">changelog</A> says which.
+              </p>
             </>
           ),
         },

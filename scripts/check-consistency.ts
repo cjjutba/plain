@@ -1,7 +1,7 @@
 /*
  * Checks the hand-kept lists that have to agree with each other: registry.json,
  * the files it ships, public/r, the catalog, blocks, screens, icons, demos,
- * details, examples, the design tokens and the version. AGENTS.md says what goes where.
+ * details, examples, the design tokens, the version and the change notes. AGENTS.md says what goes where.
  *
  * pnpm check:consistency
  */
@@ -15,7 +15,9 @@ import { COLOUR_GROUPS, DENSITY, DURATIONS, EASINGS, SHADOWS } from "@/lib/desig
 import { exampleSource } from "@/lib/examples";
 import { ICONS } from "@/lib/icons";
 import { SCREENS } from "@/lib/screens";
-import { KIT_RELEASE, KIT_VERSION } from "@/lib/site";
+import { readNotes, readReleases } from "@/lib/releases";
+import { KIT_VERSION } from "@/lib/site";
+import { HISTORY } from "@/components/docs/changelog-history";
 import { EXAMPLES } from "@/components/docs/examples";
 
 type RegistryItem = {
@@ -231,13 +233,16 @@ for (const { token, light, dark } of COLOUR_GROUPS.flatMap((g) => g.tokens)) {
 for (const { href } of [...DOC_PAGES, ...DESIGN_PAGES])
   if (!existsSync(join(root, "app/(docs)", href, "page.tsx"))) fail("pages", `${href} is listed but app/(docs)${href}/page.tsx does not exist`);
 
-/* Version: package.json, KIT_VERSION and the newest changelog entry name the same release. */
+/* Version: package.json, KIT_VERSION and the newest changelog entry are the same version. Reading the notes and releases checks each file. */
 const pkgVersion: string = JSON.parse(read("package.json")).version;
 if (pkgVersion !== KIT_VERSION) fail("version", `package.json has ${pkgVersion} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
-const latest = read("app/(docs)/docs/changelog/page.tsx").match(/title: "(\d+\.\d+(?:\.\d+)?),/)?.[1];
-if (!latest) fail("version", "app/(docs)/docs/changelog/page.tsx has no release entry");
-else if (latest !== KIT_RELEASE && latest !== KIT_VERSION)
-  fail("version", `the newest changelog entry is ${latest} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
+try {
+  readNotes();
+  const latest = [...readReleases(), ...HISTORY][0].version;
+  if (latest !== KIT_VERSION) fail("version", `the newest changelog entry is ${latest} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
+} catch (error) {
+  fail("changelog", (error as Error).message);
+}
 
 /* README: the component count it states by hand. */
 const readmeCount = read("README.md").match(/\*\*(\d+) components\.\*\*/)?.[1];
