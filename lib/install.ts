@@ -98,11 +98,12 @@ export const DIFFERENT_API: { name: (typeof SHARED_WITH_SHADCN)[number]; title: 
  * Compared with shadcn's files in December 2026.
  */
 export const MISSING_PARTS: Partial<Record<(typeof SHARED_WITH_SHADCN)[number], string[]>> = {
+  alert: ["AlertAction"],
   "alert-dialog": ["AlertDialogMedia", "AlertDialogOverlay", "AlertDialogPortal"],
   breadcrumb: ["BreadcrumbEllipsis"],
   "button-group": ["ButtonGroupSeparator", "buttonGroupVariants"],
   calendar: ["CalendarDayButton"],
-  carousel: ["CarouselApi"],
+  carousel: ["CarouselApi", "useCarousel"],
   combobox: ["ComboboxChip", "ComboboxChips", "ComboboxChipsInput", "ComboboxCollection", "ComboboxTrigger", "ComboboxValue", "useComboboxAnchor"],
   drawer: ["DrawerOverlay", "DrawerPortal"],
   field: ["FieldSeparator", "FieldTitle"],
@@ -116,6 +117,23 @@ export const MISSING_PARTS: Partial<Record<(typeof SHARED_WITH_SHADCN)[number], 
     "SidebarMenuSubItem", "SidebarProvider", "SidebarRail", "SidebarSeparator", "SidebarTrigger", "useSidebar",
   ],
 };
+
+/*
+ * What the same part takes in shadcn's file and not in Plain's, for the
+ * components that are otherwise alike. Not the whole list: the ones an app
+ * is likely to use. A typecheck finds every place.
+ */
+export const MISSING_PROPS: { name: (typeof SHARED_WITH_SHADCN)[number]; part: string; props: string }[] = [
+  { name: "alert-dialog", part: "AlertDialogContent", props: "size" },
+  { name: "alert-dialog", part: "AlertDialogCancel", props: "variant and size" },
+  { name: "badge", part: "Badge", props: 'variant "secondary", "ghost" and "link"' },
+  { name: "card", part: "Card", props: "size" },
+  { name: "field", part: "FieldError", props: "errors" },
+  { name: "field", part: "FieldLegend", props: "variant" },
+  { name: "pagination", part: "PaginationLink", props: "size" },
+  { name: "tabs", part: "TabsList", props: 'variant "default"' },
+  { name: "toggle-group", part: "ToggleGroup", props: "variant, size and spacing" },
+];
 
 /*
  * What an agent has to know about a file that is already there. Checked with

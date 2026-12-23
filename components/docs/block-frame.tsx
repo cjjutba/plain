@@ -52,6 +52,8 @@ export function BlockFrame({
           title={title}
           loading="lazy"
           tabIndex={still ? -1 : undefined}
+          /* A picture needs no scrollbar. */
+          scrolling={still ? "no" : undefined}
           className={cn("mx-auto block origin-top-left border-0", still && "pointer-events-none")}
           style={{ width: wide, height, scale, marginLeft: Math.max(0, (room - wide * scale) / 2) }}
         />

@@ -71,12 +71,12 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
   const [open, setOpen] = useState(false);
   const [links, pill] = usePill(path);
   return (
-    <header className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
+    <header data-site-bar className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
       {/* Three columns from lg up, so the links sit in the middle whatever is on either side. */}
       <div
         className={cn(
           "flex h-16 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-          wide ? "px-4 sm:px-6" : cn(FRAME, "px-5 sm:px-10 lg:px-14"),
+          wide ? "px-5 sm:px-8 lg:px-6" : cn(FRAME, "px-5 sm:px-10 lg:px-14"),
         )}
       >
         <Logo />

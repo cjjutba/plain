@@ -55,6 +55,25 @@ test("the names Plain shares with shadcn are components in the kit", async () =>
   expect(new Set(SHARED_WITH_SHADCN).size).toBe(SHARED_WITH_SHADCN.length);
 });
 
+test("the main part takes focus only for the skip link, and the page scrolls to below the bar", () => {
+  for (const layout of ["app/(site)/layout.tsx", "app/(docs)/layout.tsx"]) {
+    const source = readFileSync(layout, "utf8");
+    expect(source).toContain("<main id={CONTENT_ID} ");
+    expect(source).not.toContain("tabIndex");
+  }
+  expect(readFileSync("app/globals.css", "utf8")).toMatch(/html:has\(\[data-site-bar\]\) \{\s+scroll-padding-top: 4rem;/);
+  expect(readFileSync("components/site/nav.tsx", "utf8")).toContain("<header data-site-bar ");
+});
+
+test("the README counts the shared files and the ones that leave out parts", async () => {
+  const { DIFFERENT_API, MISSING_PARTS, SHARED_WITH_SHADCN } = await import("@/lib/install");
+  const readme = readFileSync("README.md", "utf8").replace(/\s+/g, " ");
+  const others = Object.keys(MISSING_PARTS).filter((name) => !DIFFERENT_API.some((c) => c.name === name)).length;
+  const words: Record<number, string> = { 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen" };
+  expect(readme).toContain(`${SHARED_WITH_SHADCN.length} of its components`);
+  expect(readme).toContain(`${words[others]} others`);
+});
+
 test("a part listed as missing is not in Plain's file, and the guides name it", async () => {
   const { MISSING_PARTS, SHARED_WITH_SHADCN } = await import("@/lib/install");
   const { setupMarkdown } = await import("@/lib/agent");

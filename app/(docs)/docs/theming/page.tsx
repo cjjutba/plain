@@ -156,7 +156,7 @@ export default function Page() {
               </p>
               <p>
                 For corners on a Plain component, use the four in the table. The short names <Code>rounded-card</Code>, <Code>rounded-composer</Code>{" "}
-                and <Code>rounded-pill</Code> work on elements of your own, but <Code>cn()</Code> does not know them, so the component&apos;s corner stays.
+                and <Code>rounded-pill</Code> work on elements of your own, but <Code>cn()</Code> does not know them, so the component&apos;s corner can stay.
                 To change every card at once, set <Code>--card-radius</Code>.
               </p>
             </>

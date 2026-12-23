@@ -45,7 +45,7 @@ lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 - Cards use `rounded-(--card-radius)` (18px). The composer uses
   `rounded-(--composer-radius)` (26px). The short names `rounded-card`,
   `rounded-composer` and `rounded-pill` exist too, but `cn()` does not know
-  them, so in `className` on a kit component they lose.
+  them, so in `className` on a kit component they may lose.
 
 ## Type
 

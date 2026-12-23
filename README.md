@@ -55,7 +55,7 @@ The project needs React 19, Tailwind v4 and shadcn set up.
 
 **Already using shadcn components? Commit first.** Plain replaces files with the
 same name: 49 of its components, Button, Dialog and Select among them, share one
-with shadcn. Sidebar, Form and Carousel have a different API, and eleven others,
+with shadcn. Sidebar, Form and Carousel have a different API, and twelve others,
 Field, Popover and Combobox among them, leave out parts that shadcn's files
 export. The CLI asks about each file. `--dry-run` lists what a command would write, and `--diff` shows
 the changes. [The names and the differences](https://plain.cjjutba.dev/docs/installation#existing).

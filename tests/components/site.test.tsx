@@ -12,10 +12,11 @@ import { PreviewCard } from "@/components/docs/preview-card";
 import { ModeHotkey, ModePair } from "@/components/site/look";
 import { MarqueeBox } from "@/components/site/marquee";
 import { Search } from "@/components/site/search";
-import { CONTENT_ID, SkipLink } from "@/components/site/skip-link";
+import { SkipLink } from "@/components/site/skip-link";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { navIndex } from "@/lib/catalog";
 import { getLook, setLook } from "@/lib/look";
+import { CONTENT_ID } from "@/lib/site";
 
 /* Next changes the address with pushState, which fires no hashchange. */
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (href: string) => window.history.pushState(null, "", href) }) }));
@@ -86,9 +87,31 @@ test("the button stops the moving rows and starts them again", async () => {
   expect(box.dataset.motion).toBe("playing");
 });
 
-test("the skip link goes to the main part of the page", () => {
-  render(<SkipLink />);
-  expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe(`#${CONTENT_ID}`);
+test("the skip link goes to the main part of the page, which takes focus for it alone", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <SkipLink />
+      <a href="#first">In the bar</a>
+      <main id={CONTENT_ID}>
+        <p>Plain text</p>
+        <a href="#next">In the page</a>
+      </main>
+    </>,
+  );
+  const main = screen.getByRole("main");
+  const link = screen.getByRole("link", { name: "Skip to content" });
+  expect(link.getAttribute("href")).toBe(`#${CONTENT_ID}`);
+
+  await user.click(screen.getByText("Plain text"));
+  expect(document.activeElement).toBe(document.body);
+
+  link.focus();
+  await user.keyboard("{Enter}");
+  expect(document.activeElement).toBe(main);
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("link", { name: "In the page" }));
+  expect(main.hasAttribute("tabindex")).toBe(false);
 });
 
 test("an example loads by component and name, and an unknown one shows nothing", async () => {

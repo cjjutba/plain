@@ -23,33 +23,40 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 export function MoveToProject() {
   const projects = ["Website redesign", "Public API", "Mobile app", "Billing and invoices", "Docs and guides", "Infrastructure"]
+  const [open, setOpen] = useState(false)
   const [project, setProject] = useState<string | null>(null)
 
   return (
-    <div className="grid w-full max-w-xs gap-3">
-      <Field>
-        <FieldLabel htmlFor="move-project">Move issue to</FieldLabel>
-        <Combobox items={projects} value={project} onValueChange={setProject}>
-          <ComboboxInput id="move-project" placeholder="Search projects" />
-          <ComboboxContent>
-            <ComboboxEmpty>No project by that name.</ComboboxEmpty>
-            <ComboboxList>
-              {(name: string) => (
-                <ComboboxItem key={name} value={name}>
-                  {name}
-                </ComboboxItem>
-              )}
-            </ComboboxList>
-          </ComboboxContent>
-        </Combobox>
-      </Field>
-      <Button disabled={!project} className="justify-self-start">
-        {project ? `Move to ${project}` : "Move issue"}
-      </Button>
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="outline">Move issue</Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" aria-label="Move issue" className="grid gap-3">
+        <Field>
+          <FieldLabel htmlFor="move-project">Move issue to</FieldLabel>
+          <Combobox items={projects} value={project} onValueChange={setProject}>
+            <ComboboxInput id="move-project" placeholder="Search projects" />
+            <ComboboxContent>
+              <ComboboxEmpty>No project by that name.</ComboboxEmpty>
+              <ComboboxList>
+                {(name: string) => (
+                  <ComboboxItem key={name} value={name}>
+                    {name}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </Field>
+        <Button disabled={!project} className="justify-self-end" onClick={() => setOpen(false)}>
+          Move
+        </Button>
+      </PopoverContent>
+    </Popover>
   )
 }
 

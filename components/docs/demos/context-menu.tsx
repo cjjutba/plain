@@ -33,7 +33,7 @@ export default function ContextMenuDemo() {
           Duplicate
           <ContextMenuShortcut>⌘D</ContextMenuShortcut>
         </ContextMenuItem>
-        <ContextMenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
+        <ContextMenuCheckboxItem inset checked={pinned} onCheckedChange={setPinned}>
           Pinned
         </ContextMenuCheckboxItem>
         <ContextMenuSeparator />

@@ -16,7 +16,7 @@ export default function CommandDemo() {
     <div className="w-full max-w-[340px] overflow-hidden rounded-xl border border-line shadow-pop">
       <Command label="Command menu" value={value} onValueChange={setValue}>
         <CommandInput placeholder="Search" />
-        <CommandList className="max-h-[220px]">
+        <CommandList>
           <CommandEmpty>Nothing found.</CommandEmpty>
           <CommandGroup heading="Pages">
             <CommandItem>

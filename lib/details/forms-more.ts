@@ -140,9 +140,9 @@ export const DETAILS: Record<string, Details> = {
       { text: "For a list of actions to run, like Go to settings or Create issue.", use: "command" },
     ],
     examples: [
-      { id: "MoveToProject", title: "Controlled value", text: "Keep the pick in state, and turn on a button once something is chosen." },
+      { id: "MoveToProject", title: "Controlled, in a popover", text: "Keep the pick in state, and turn on a button once something is chosen. A pick closes the list and leaves the popover open." },
       { id: "SearchByEmail", title: "Custom filter", text: "A filter function matches the name or the email, and each row shows both." },
-      { id: "InADialog", title: "In a dialog", text: "The list opens over the dialog. Escape closes the list first, and the dialog on the next press. A Popover works the same way, in a dialog too." },
+      { id: "InADialog", title: "In a dialog", text: "The list opens over the dialog. Escape closes the list first, and the dialog on the next press. A popover works the same way, in a dialog too." },
       { id: "RequiredReviewer", title: "Required with an error", text: "Submitting with nothing picked shows a message, and aria-invalid turns the field red." },
     ],
     keyboard: [

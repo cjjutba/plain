@@ -16,7 +16,7 @@ const PROPS = [
   ["variant", '"outline" | "solid"', '"outline"', "Outline for most places. Solid for the selected item."],
   ["play", '"hover" | "click" | "mount" | "none"', '"hover"', "When it moves. Hover covers a pointer, a tap and keyboard focus."],
   ["size", "number | string", "16", "The width and height. A size class wins over it. From 20 the line thins to 1.25."],
-  ["ref", "Ref<IconHandle>", "", "Has one method, play(), to run the motion yourself."],
+  ["ref", "Ref<IconHandle>", "", "The svg element, with a play() method that runs the motion."],
   ["className, aria-label", "SVG props", "", "Everything an svg takes. Without a label, screen readers skip the icon."],
 ] as const;
 
@@ -86,7 +86,7 @@ export function Example() {
           />
         </div>
         <div className="mt-3 min-w-0 text-[14.5px] text-ink-2 lg:col-span-2">
-          <Table head={["Prop", "Type", "Default", ""]} cols={["19%", "29%", "14%", "38%"]}>
+          <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "29%", "14%", "38%"]}>
             {PROPS.map(([prop, type, fallback, text]) => (
               <tr key={prop}>
                 <td className="font-mono text-[12.5px] text-ink">{prop}</td>
