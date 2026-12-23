@@ -64,6 +64,9 @@ test("an event can be added from the keyboard", async () => {
   const { rerender } = render(<EventCalendar defaultDate="2026-12-22" onPick={onPick} />);
   screen.getByRole("button", { name: /^Tuesday, December 22/ }).focus();
   await user.keyboard("{ArrowRight}");
+  /* The arrow moves focus to the new day on the next frame. Wait for it, or it lands after the add button is focused and takes the Enter. */
+  const wednesday = screen.getByRole("button", { name: /^Wednesday, December 23/ });
+  await waitFor(() => expect(document.activeElement).toBe(wednesday));
   screen.getByRole("button", { name: "Add an event on Wednesday, December 23" }).focus();
   await user.keyboard("{Enter}");
   expect(onPick).toHaveBeenCalledWith({ start: "2026-12-23", end: "2026-12-23" });
