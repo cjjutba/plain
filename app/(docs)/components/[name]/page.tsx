@@ -60,7 +60,7 @@ function Loading() {
       <div className="max-w-[760px]">
         <Skeleton className="h-10 w-56" />
         <Skeleton className="mt-4 h-5 w-full max-w-[480px]" />
-        <Skeleton className="mt-9 h-[432px] rounded-card" />
+        <Skeleton className="mt-9 h-[432px] rounded-(--card-radius)" />
       </div>
     </div>
   );

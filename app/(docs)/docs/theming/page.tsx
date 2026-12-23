@@ -16,7 +16,7 @@ const UTILITIES: [string, string][] = [
   ["text-ok-ink, text-warn-ink, text-danger-ink", "State, as words and icons"],
   ["bg-ok, bg-warn, bg-danger, border-danger", "State, as dots, tints and borders"],
   ["focus-ring, focus-ring-inset, focus-outline, focus-outline-inset", "The focus outline"],
-  ["rounded-lg, rounded-card, rounded-composer, rounded-pill", "Shape"],
+  ["rounded-lg, rounded-(--card-radius), rounded-(--composer-radius), rounded-full", "Shape"],
   ["h-control, h-row, h-nav", "Sizes that follow the density"],
   ["shadow-card, shadow-float, shadow-pop, shadow-nav", "Depth"],
   ["text-[length:var(--fs-ui)]", "Interface text size"],
@@ -153,6 +153,11 @@ export default function Page() {
               <p>
                 Write the interface size as <Code>text-[length:var(--fs-ui)]</Code>. A named size like <Code>text-ui</Code> looks like a colour to{" "}
                 <Code>cn()</Code>, which then drops your text colour.
+              </p>
+              <p>
+                For corners on a Plain component, use the four in the table. The short names <Code>rounded-card</Code>, <Code>rounded-composer</Code>{" "}
+                and <Code>rounded-pill</Code> work on elements of your own, but <Code>cn()</Code> does not know them, so the component&apos;s corner stays.
+                To change every card at once, set <Code>--card-radius</Code>.
               </p>
             </>
           ),

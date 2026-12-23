@@ -13,7 +13,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <ModeHotkey />
       <div className="flex min-h-dvh flex-col bg-page text-ink">
         <Nav index={navIndex()} />
-        <main id={CONTENT_ID} tabIndex={-1} className={cn(FRAME, "flex flex-1 flex-col outline-none")}>{children}</main>
+        <main id={CONTENT_ID} tabIndex={-1} className={cn(FRAME, "flex flex-1 scroll-mt-16 flex-col outline-none")}>{children}</main>
         <Footer />
       </div>
     </>

@@ -16,7 +16,7 @@ export default function ToggleDemo() {
           <ItalicIcon />
         </Toggle>
       </div>
-      <Toggle variant="outline" className="rounded-pill px-3.5">
+      <Toggle variant="outline" className="rounded-full px-3.5">
         <PinIcon />
         Pin to sidebar
       </Toggle>

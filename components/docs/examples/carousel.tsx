@@ -80,7 +80,7 @@ export function StatsSwipe() {
     <Carousel aria-label="This week" className="max-w-[240px]">
       <CarouselContent>
         <CarouselItem aria-label="1 of 3">
-          <Stat className="rounded-card border border-line bg-surface p-5">
+          <Stat className="rounded-(--card-radius) border border-line bg-surface p-5">
             <StatLabel>Revenue</StatLabel>
             <StatValue>$48,200</StatValue>
             <StatHint>
@@ -90,7 +90,7 @@ export function StatsSwipe() {
           </Stat>
         </CarouselItem>
         <CarouselItem aria-label="2 of 3">
-          <Stat className="rounded-card border border-line bg-surface p-5">
+          <Stat className="rounded-(--card-radius) border border-line bg-surface p-5">
             <StatLabel>Churn</StatLabel>
             <StatValue>2.1%</StatValue>
             <StatHint>
@@ -102,7 +102,7 @@ export function StatsSwipe() {
           </Stat>
         </CarouselItem>
         <CarouselItem aria-label="3 of 3">
-          <Stat className="rounded-card border border-line bg-surface p-5">
+          <Stat className="rounded-(--card-radius) border border-line bg-surface p-5">
             <StatLabel>Open issues</StatLabel>
             <StatValue>128</StatValue>
             <StatHint>

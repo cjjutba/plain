@@ -8,7 +8,7 @@ export default function CardDemo() {
   return (
     <Card className="w-full max-w-[320px]">
       <CardHeader>
-        <CardTitle>Team plan</CardTitle>
+        <CardTitle level={2}>Team plan</CardTitle>
         <CardDescription>Adds SSO, an audit log and 10 more seats.</CardDescription>
         <CardAction>
           <Badge variant="ok">Current: Free</Badge>

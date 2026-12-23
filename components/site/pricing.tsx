@@ -17,7 +17,7 @@ export function PricingCards() {
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="flex flex-col rounded-card border border-line bg-surface p-7 shadow-card">
         <div className="flex items-center justify-between">
-          <h3 className="text-[17px] font-semibold">Plain</h3>
+          <h2 className="text-[17px] font-semibold">Plain</h2>
           <Badge variant="ok" dot="current">
             Available now
           </Badge>
@@ -46,7 +46,7 @@ export function PricingCards() {
       </div>
       <div className="flex flex-col rounded-card border border-dashed border-line bg-page p-7">
         <div className="flex items-center justify-between">
-          <h3 className="text-[17px] font-semibold">Plain Pro</h3>
+          <h2 className="text-[17px] font-semibold">Plain Pro</h2>
           <Badge>In the works</Badge>
         </div>
         <p className="mt-6 text-[48px] leading-none font-semibold tracking-[-0.03em] text-ink-2">Later</p>

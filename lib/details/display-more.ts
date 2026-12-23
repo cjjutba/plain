@@ -219,7 +219,7 @@ export const DETAILS: Record<string, Details> = {
       "Use one default Button for the main action. A second action is a ghost Button.",
       "Write different copy for a first visit and for a filter that finds nothing. For a filter, offer to clear it.",
       "Show it only after the data has loaded and is empty.",
-      "Add a frame with className, like rounded-card border border-dashed border-line-strong. It has no border of its own.",
+      "Add a frame with className, like rounded-(--card-radius) border border-dashed border-line-strong. It has no border of its own.",
     ],
     related: ["button", "card", "data-table", "skeleton", "alert"],
   },

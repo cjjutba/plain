@@ -7,11 +7,13 @@ import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateIcon, E
 
 export default function EmptyStateDemo() {
   return (
-    <EmptyState className="max-w-[340px] rounded-card border border-dashed border-line-strong">
+    <EmptyState className="max-w-[340px] rounded-(--card-radius) border border-dashed border-line-strong">
       <EmptyStateIcon>
         <InboxIcon />
       </EmptyStateIcon>
-      <EmptyStateTitle>No issues yet</EmptyStateTitle>
+      <EmptyStateTitle asChild>
+        <h2>No issues yet</h2>
+      </EmptyStateTitle>
       <EmptyStateDescription>Issues you create or get assigned show up here.</EmptyStateDescription>
       <EmptyStateActions>
         <Button>
