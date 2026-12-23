@@ -151,28 +151,40 @@ function TabsList({
           }}
         />
       )}
-      {children}
+      <TabsVariantContext.Provider value={variant ?? "pill"}>{children}</TabsVariantContext.Provider>
     </TabsPrimitive.List>
   )
 }
+
+/* Picked here and not with group-data-[variant=…], so a height, padding or corner of your own in className wins. */
+const triggerSizes = {
+  pill: "h-(--control) rounded-full px-3.5",
+  segmented: "h-[calc(var(--control)-6px)] rounded-[9px] px-3",
+  line: "h-(--control) rounded-none",
+}
+
+const TabsVariantContext = React.createContext<keyof typeof triggerSizes>("pill")
 
 function TabsTrigger({
   className,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+  const variant = React.useContext(TabsVariantContext)
+
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
         "relative inline-flex items-center justify-center gap-1.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,border-color] duration-(--motion-base) ease-plain hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         /* pill */
-        "group-data-[variant=pill]/tabs-list:h-(--control) group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:px-3.5 group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-full group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:aria-selected:bg-ink group-data-[variant=pill]/tabs-list:aria-selected:text-page",
+        "group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-full group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:aria-selected:bg-ink group-data-[variant=pill]/tabs-list:aria-selected:text-page",
         /* segmented */
-        "group-data-[variant=segmented]/tabs-list:h-[calc(var(--control)-6px)] group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:px-3 group-data-[variant=segmented]/tabs-list:aria-selected:bg-nav-on group-data-[variant=segmented]/tabs-list:aria-selected:text-ink group-data-[variant=segmented]/tabs-list:aria-selected:shadow-(--elev-nav)",
+        "group-data-[variant=segmented]/tabs-list:aria-selected:bg-nav-on group-data-[variant=segmented]/tabs-list:aria-selected:text-ink group-data-[variant=segmented]/tabs-list:aria-selected:shadow-(--elev-nav)",
         /* line */
-        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:h-(--control) group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:aria-selected:border-ink group-data-[variant=line]/tabs-list:aria-selected:text-ink",
+        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:aria-selected:border-ink group-data-[variant=line]/tabs-list:aria-selected:text-ink",
         /* once the list has placed its indicator, the indicator is the active look */
         "group-data-[measured]/tabs-list:aria-selected:bg-transparent! group-data-[measured]/tabs-list:aria-selected:shadow-none! group-data-[measured]/tabs-list:aria-selected:border-transparent!",
+        triggerSizes[variant],
         className
       )}
       {...props}

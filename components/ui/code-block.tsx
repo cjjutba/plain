@@ -15,6 +15,7 @@ function CodeBlock({
   head,
   copyLabel = name ? `Copy ${name}` : "Copy code",
   copiedLabel,
+  failedLabel,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
@@ -26,9 +27,10 @@ function CodeBlock({
   html?: string
   /** Extra controls in the header, before the copy button. */
   head?: React.ReactNode
-  /** What a screen reader hears on the copy button, and after a copy. */
+  /** What a screen reader hears on the copy button, after a copy, and when the browser refuses one. */
   copyLabel?: string
   copiedLabel?: string
+  failedLabel?: string
 }) {
   return (
     <div
@@ -43,10 +45,10 @@ function CodeBlock({
         <div className="flex h-11 items-center gap-2 border-b border-line ps-4 pe-1.5">
           <span className="me-auto truncate font-mono text-[12px] text-ink-2">{name}</span>
           {head}
-          <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} />
+          <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} failedLabel={failedLabel} />
         </div>
       ) : (
-        <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} className="absolute end-1.5 top-1.5 z-10 bg-surface" />
+        <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} failedLabel={failedLabel} className="absolute end-1.5 top-1.5 z-10 bg-surface" />
       )}
       {html ? (
         <div

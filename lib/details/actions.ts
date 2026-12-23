@@ -21,7 +21,7 @@ export const DETAILS: Record<string, Details> = {
     a11y: [
       "It renders a real button element, so it is in the tab order and answers Enter and Space without extra code.",
       "An icon button has no text, so give it an aria-label. The icon itself is hidden from screen readers.",
-      "disabled takes the button out of the tab order, a link drawn with asChild too. If people need to know why it is off, keep it enabled and explain on press instead.",
+      "disabled takes the button out of the tab order, a link drawn with asChild too. If people need to know why it is off, use aria-disabled with a Tooltip, or keep it enabled and explain on press.",
       "The focus ring shows only from the keyboard, through focus-visible.",
     ],
     motion: [

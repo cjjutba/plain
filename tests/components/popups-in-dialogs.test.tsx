@@ -9,6 +9,7 @@ import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 const PEOPLE = ["Ada", "Bo", "Cy"];
@@ -187,4 +188,53 @@ test("a ref and an Escape handler of your own still work", async () => {
   expect(onOpenChange).not.toHaveBeenCalled();
   unmount();
   expect(ref.current).toBeNull();
+});
+
+test.each([false, true])("a list in a Popover, modal %s, can be clicked, and Escape closes only the list", async (modal) => {
+  const user = userEvent.setup();
+  render(
+    <Popover modal={modal}>
+      <PopoverTrigger>Assign</PopoverTrigger>
+      <PopoverContent aria-label="Owner">
+        <People />
+      </PopoverContent>
+    </Popover>,
+  );
+  await user.click(screen.getByRole("button", { name: "Assign" }));
+  await user.click(screen.getByRole("button", { name: "Open list" }));
+  await user.click(await screen.findByRole("option", { name: "Bo" }));
+  expect(field().value).toBe("Bo");
+  await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+
+  await user.click(screen.getByRole("button", { name: "Open list" }));
+  await screen.findByRole("option", { name: "Bo" });
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
+  expect(screen.getByRole("dialog", { name: "Owner" })).toBeTruthy();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Assign" })));
+});
+
+test("a list in a Popover in a dialog is drawn in the popover, so over it", async () => {
+  const user = userEvent.setup();
+  const onOpenChange = vi.fn();
+  const [, Shell] = SHELLS[0];
+  render(
+    <Shell onOpenChange={onOpenChange}>
+      <Popover>
+        <PopoverTrigger>Assign</PopoverTrigger>
+        <PopoverContent aria-label="Owner">
+          <People />
+        </PopoverContent>
+      </Popover>
+    </Shell>,
+  );
+  await user.click(screen.getByRole("button", { name: "Assign" }));
+  await user.click(screen.getByRole("button", { name: "Open list" }));
+  const option = await screen.findByRole("option", { name: "Bo" });
+  expect(screen.getByRole("dialog", { name: "Owner" }).contains(option)).toBe(true);
+  await user.click(option);
+  expect(field().value).toBe("Bo");
+  expect(onOpenChange).not.toHaveBeenCalled();
 });

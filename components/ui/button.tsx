@@ -17,7 +17,7 @@ import { Ripple } from "@/components/ui/ripple"
  */
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent font-medium whitespace-nowrap transition-[scale,background-color,color,box-shadow,opacity] duration-[var(--motion-base),var(--motion-fast),var(--motion-fast),var(--motion-fast),var(--motion-fast)] ease-[var(--motion-spring),var(--motion-out),var(--motion-out),var(--motion-out),var(--motion-out)] will-change-[scale] select-none active:scale-(--motion-press) active:duration-(--motion-fast) active:ease-plain focus-ring disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45 aria-invalid:ring-3 aria-invalid:ring-danger/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent font-medium whitespace-nowrap transition-[scale,background-color,color,box-shadow,opacity] duration-[var(--motion-base),var(--motion-fast),var(--motion-fast),var(--motion-fast),var(--motion-fast)] ease-[var(--motion-spring),var(--motion-out),var(--motion-out),var(--motion-out),var(--motion-out)] will-change-[scale] select-none active:scale-(--motion-press) active:duration-(--motion-fast) active:ease-plain focus-ring disabled:pointer-events-none disabled:opacity-45 aria-disabled:opacity-45 aria-invalid:ring-3 aria-invalid:ring-danger/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -58,6 +58,9 @@ const buttonVariants = cva(
 /*
  * No type of its own, so inside a form it submits, like any <button>. Give it
  * type="button" for anything else.
+ *
+ * aria-disabled looks off but still takes the pointer and the focus, so a
+ * Tooltip can say why. Your onClick runs too, so check for it there.
  */
 function Button({
   className,
@@ -93,7 +96,7 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size }), ripple && "relative overflow-hidden", className)}
+      className={cn(buttonVariants({ variant, size }), ripple && "relative overflow-hidden", asChild && disabled && "pointer-events-none", className)}
       {...props}
       {...off}
     >

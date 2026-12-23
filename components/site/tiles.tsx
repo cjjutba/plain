@@ -28,7 +28,7 @@ import { MarqueeBox } from "./marquee";
 
 function Tile({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <div className="relative flex h-[148px] shrink-0 items-center justify-center rounded-card border border-line bg-surface px-7 pb-5 shadow-card">
+    <div className="relative flex h-[148px] shrink-0 items-center justify-center rounded-card border border-line bg-surface px-7 pb-5 shadow-card [--avatar-ring:var(--surface)]">
       {children}
       <span className="absolute bottom-2.5 left-4 font-mono text-[11px] text-ink-2">{name}</span>
     </div>

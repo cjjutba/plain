@@ -129,12 +129,12 @@ function SidebarMenuButton({
   )
 }
 
-/** The items under a parent item, indented to its label. Hidden on the rail. */
+/** The items under a parent item, indented to its label. Hidden on the rail. Their focus outline is drawn inside, because a Collapsible around them cuts at their edge. */
 function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
       data-slot="sidebar-menu-sub"
-      className={cn("flex flex-col gap-0.5 pt-0.5 ps-[26px] group-data-[collapsed=true]/sidebar:hidden", className)}
+      className={cn("flex flex-col gap-0.5 pt-0.5 ps-[26px] [&_[data-slot=sidebar-menu-button]]:focus-ring-inset group-data-[collapsed=true]/sidebar:hidden", className)}
       {...props}
     />
   )

@@ -1,12 +1,14 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const KINDS = {
   dialog: (open: boolean, set: (open: boolean) => void) => (
@@ -66,4 +68,149 @@ test("a press on the prefix of a field inside a dialog focuses the field", async
   );
   await user.click(screen.getByText("https://"));
   expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Site" }));
+});
+
+/* Radix hands the focus back a moment after the element is gone. */
+const settle = () => act(() => new Promise<void>((done) => setTimeout(done, 30)));
+const button = (name: string) => screen.getByRole("button", { name });
+
+const LOOSE = {
+  dialog: (
+    <Dialog modal={false}>
+      <DialogTrigger>Open</DialogTrigger>
+      <DialogContent aria-describedby={undefined}>
+        <DialogTitle>Help</DialogTitle>
+      </DialogContent>
+    </Dialog>
+  ),
+  sheet: (
+    <Sheet modal={false}>
+      <SheetTrigger>Open</SheetTrigger>
+      <SheetContent aria-describedby={undefined}>
+        <SheetTitle>Help</SheetTitle>
+      </SheetContent>
+    </Sheet>
+  ),
+  popover: (
+    <Popover>
+      <PopoverTrigger>Open</PopoverTrigger>
+      <PopoverContent>Help</PopoverContent>
+    </Popover>
+  ),
+};
+
+test.each(Object.entries(LOOSE))("a %s that is not modal leaves the focus on the field that was pressed", async (_, open) => {
+  const user = userEvent.setup();
+  render(
+    <>
+      {open}
+      <input aria-label="Search" />
+    </>,
+  );
+  await user.click(button("Open"));
+  await settle();
+  await user.click(screen.getByRole("textbox", { name: "Search" }));
+  await settle();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Search" }));
+});
+
+test("a field with autoFocus does not lose the way back", async () => {
+  const user = userEvent.setup();
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <React.StrictMode>
+        <button onClick={() => setOpen(true)}>Rename</button>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle>Rename</DialogTitle>
+            <input autoFocus aria-label="Name" />
+          </DialogContent>
+        </Dialog>
+      </React.StrictMode>
+    );
+  }
+  render(<App />);
+  for (let round = 0; round < 2; round += 1) {
+    await user.click(button("Rename"));
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Name" }));
+    await user.keyboard("{Escape}");
+    await settle();
+    expect(document.activeElement).toBe(button("Rename"));
+  }
+});
+
+test.each(["Delete", "Archive"])("a dialog opened from a menu row, %s, goes back to the button of the menu", async (row) => {
+  const user = userEvent.setup();
+  function App() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onSelect={() => setOpen(true)}>Delete</DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem onSelect={() => setOpen(true)}>Archive</DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <AlertDialog open={open} onOpenChange={setOpen}>
+          <AlertDialogContent aria-describedby={undefined}>
+            <AlertDialogTitle>Sure?</AlertDialogTitle>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Actions"));
+  if (row === "Archive") {
+    screen.getByRole("menuitem", { name: "More" }).focus();
+    await user.keyboard("{ArrowRight}");
+  }
+  await user.click(await screen.findByRole("menuitem", { name: row }));
+  await settle();
+  await user.click(button("Cancel"));
+  await settle();
+  expect(document.activeElement).toBe(button("Actions"));
+});
+
+test("a dialog that another one opened goes back to where the first came from", async () => {
+  const user = userEvent.setup();
+  function App() {
+    const [step, setStep] = React.useState(0);
+    const change = (open: boolean) => !open && setStep(0);
+    return (
+      <>
+        <button onClick={() => setStep(1)}>Start</button>
+        <Dialog open={step === 1} onOpenChange={change}>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle>One</DialogTitle>
+            <button onClick={() => setStep(2)}>Next</button>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={step === 2} onOpenChange={change}>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle>Two</DialogTitle>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+  render(<App />);
+  await user.click(button("Start"));
+  await settle();
+  await user.click(button("Next"));
+  await settle();
+  expect(screen.getByRole("dialog", { name: "Two" }).contains(document.activeElement)).toBe(true);
+  await user.keyboard("{Escape}");
+  await settle();
+  expect(document.activeElement).toBe(button("Start"));
 });

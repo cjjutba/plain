@@ -59,7 +59,7 @@ const calendarClasses = {
   range_start: "rounded-s-lg bg-brand/12",
   range_end: "rounded-e-lg bg-brand/12",
   range_middle: "bg-brand/12 [&>button]:rounded-none [&>button]:bg-transparent [&>button]:text-ink [&>button]:hover:bg-transparent",
-  outside: "text-ink-3",
+  outside: "text-ink-3 not-aria-selected:[&>button]:hover:text-ink-2",
   disabled: "opacity-40",
   hidden: "invisible",
   footer: "pt-3 text-[12.5px] text-ink-2",

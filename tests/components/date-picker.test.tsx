@@ -1,7 +1,7 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { de } from "react-day-picker/locale";
+import { de, th } from "react-day-picker/locale";
 import { expect, test, vi } from "vitest";
 
 import { DatePicker } from "@/components/ui/date-picker";
@@ -148,4 +148,47 @@ test("one locale for the field and the calendar", async () => {
   expect(field().textContent).toBe(new Intl.DateTimeFormat("de", { dateStyle: "medium" }).format(new Date(2026, 11, 24)));
   await user.click(field());
   expect(within(await screen.findByRole("dialog")).getByText(/Dezember/)).toBeTruthy();
+});
+
+test("a form reset goes back to the default, and leaves a date the app holds alone", async () => {
+  const user = userEvent.setup();
+  render(
+    <form id="plan">
+      <DatePicker name="due" defaultValue={new Date(2026, 11, 4)} />
+      <button type="reset">Undo</button>
+    </form>,
+  );
+  await pick(user, "2026-12-09");
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(field().textContent).toBe("Dec 4, 2026");
+  expect(new FormData(document.querySelector("form")!).get("due")).toBe("2026-12-04");
+  cleanup();
+
+  const onValueChange = vi.fn();
+  render(
+    <form>
+      <DatePicker name="due" value={new Date(2026, 11, 9)} onValueChange={onValueChange} />
+      <button type="reset">Undo</button>
+    </form>,
+  );
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(field().textContent).toBe("Dec 9, 2026");
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("the field counts the years as the calendar does, in Thai too", () => {
+  render(<DatePicker locale={th} defaultValue={new Date(2026, 11, 10)} />);
+  expect(field().textContent).toContain("2026");
+});
+
+test.each(["Pacific/Kiritimati", "Pacific/Pago_Pago"])("with the calendar in %s, the field and the form say the day that was picked", async (timeZone) => {
+  const user = userEvent.setup();
+  render(
+    <form>
+      <DatePicker name="due" calendar={{ defaultMonth: new Date(2026, 11, 5), timeZone }} />
+    </form>,
+  );
+  await pick(user, "2026-12-10");
+  expect(field().textContent).toBe("Dec 10, 2026");
+  expect(new FormData(document.querySelector("form")!).get("due")).toBe("2026-12-10");
 });

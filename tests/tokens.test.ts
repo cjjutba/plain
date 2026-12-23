@@ -61,6 +61,11 @@ for (const [mode, block] of Object.entries(MODES)) {
 
   test(`${mode}: the highlighted row and a fill can be told from a card`, () => {
     expect(contrast(c("hover"), c("surface"))).toBeGreaterThanOrEqual(1.2);
+    /* The red row of a menu, with the share its class asks for. */
+    const share = Number(readFileSync("components/ui/dropdown-menu.tsx", "utf8").match(/focus:bg-danger\/(\d+)/)![1]) / 100;
+    const red = over(c("danger"), share, c("surface"));
+    expect(contrast(red, c("surface")), "a highlighted red row").toBeGreaterThanOrEqual(1.2);
+    expect(contrast(c("danger-ink"), red), "its text").toBeGreaterThanOrEqual(4.5);
     expect(contrast(c("fill"), c("surface"))).toBeGreaterThanOrEqual(1.12);
   });
 }
@@ -90,6 +95,13 @@ test("the names the components use compile", async () => {
   expect(out).toContain("--tw-shadow: var(--elev-pop)");
   expect(out).toContain("outline: 2px solid var(--focus)");
   expect(out).toContain("color: var(--danger-ink)");
+});
+
+test("in forced colours only the highlighted row of a menu has an outline", async () => {
+  const row = readFileSync("components/ui/dropdown-menu.tsx", "utf8").match(/const menuItemClasses =\s*"([^"]+)"/)![1].split(" ");
+  expect(row).not.toContain("outline-hidden");
+  expect(row).toContain("focus:outline-hidden");
+  expect(await build(["focus:outline-hidden"])).toMatch(/:focus {[^}]*forced-colors: active[^}]*outline: 2px solid transparent/);
 });
 
 test("className wins over the height, corners and shadow of a component", () => {
