@@ -91,7 +91,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   )
 }
 
-/** A long option wraps, so it never runs past the edge of a phone. */
+/** A long option wraps, so it never runs past the edge of a phone. An icon sits beside the words. */
 function SelectItem({
   className,
   children,
@@ -100,7 +100,7 @@ function SelectItem({
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(menuItemClasses, "h-auto min-h-8 w-full py-1 pe-8 wrap-anywhere", className)}
+      className={cn(menuItemClasses, "h-auto min-h-8 w-full py-1 pe-8 wrap-anywhere [&>span:last-child]:flex [&>span:last-child]:min-w-0 [&>span:last-child]:items-center [&>span:last-child]:gap-2", className)}
       {...props}
     >
       <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">

@@ -19,7 +19,7 @@ export default function ComponentsPage() {
             {COUNT} components, each one rendered from the file you install. Open a card for the live preview, the code, the props and the install command.
           </p>
         </div>
-        <div className="grid justify-items-start gap-2 sm:justify-items-end">
+        <div className="flex min-w-0 max-w-full flex-col items-start gap-2 sm:items-end">
           <Command value="npx shadcn@latest add @plain/button" />
           <RegistryFirst />
         </div>
