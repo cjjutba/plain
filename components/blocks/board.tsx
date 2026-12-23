@@ -43,6 +43,8 @@ type BoardCard = {
   /** Already worded for the reader: "Dec 23". */
   due?: string
   tag?: string
+  /** For a card whose id changes once your server has saved it. The same key keeps the focus on it. */
+  key?: string
 }
 
 /** Puts a card in a column, before another card or at the end. Use it to update your own list in onMove. */
@@ -144,10 +146,10 @@ function Board({
     if (failed && !failed.replaced) toast.error(`${card.title} was not moved`, { description: failed.error })
   }
 
-  /** Answers whether it worked. A card you add yourself, with `cards`, shows when it is in there. */
+  /** Answers whether it worked. With `cards` and no onChange you add the card yourself, and it shows when it is in there. */
   async function add(column: string, title: string) {
     let error: string | undefined
-    if (controlled && onAdd) {
+    if (controlled && onAdd && !onChange) {
       const added = await attempt(() => onAdd(column, title), "Try again.")
       if (!added.ok) error = added.message
     } else {
@@ -241,9 +243,9 @@ function Board({
             className="flex max-h-full min-w-[264px] flex-1 snap-start flex-col rounded-(--card-radius) bg-fill/60 max-sm:min-w-[84%] sm:max-w-[380px] dark:bg-canvas"
           >
             <header className="flex h-11 shrink-0 items-center gap-2 pr-1.5 pl-4">
-              <h3 id={`${id}-${column.id}`} className="truncate font-medium">
+              <h2 id={`${id}-${column.id}`} className="truncate font-medium">
                 {column.title}
-              </h3>
+              </h2>
               <span className={cn("mr-auto font-mono text-[11.5px] tabular-nums", full ? "text-warn-ink" : "text-ink-2")}>
                 {column.limit === undefined ? list.length : `${list.length}/${column.limit}`}
                 {full && <span className="sr-only"> over the limit</span>}
@@ -265,7 +267,7 @@ function Board({
               )}
               {list.map((card) => (
                 <li
-                  key={keyOf(card.id)}
+                  key={card.key ?? keyOf(card.id)}
                   data-card={card.id}
                   onPointerDown={(event) => press(event, card)}
                   className={cn(

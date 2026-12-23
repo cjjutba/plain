@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useFollowed } from "@/lib/block-hooks"
-import { attempt, formatDate, type ActionError } from "@/lib/block-utils"
+import { attempt, formatDate, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { KeyIcon } from "@/components/icons/key"
 import { PlusIcon } from "@/components/icons/plus"
 import { TrashIcon } from "@/components/icons/trash"
@@ -67,20 +67,20 @@ function ApiKeys({
   onRevoke,
   className,
 }: {
-  /** The list. New data you pass shows as soon as nothing is being saved. */
+  /** The list. New data you pass takes its place. */
   defaultKeys?: ApiKey[]
   /** One line under the title. Say here what a key may do. */
   description?: React.ReactNode
   /** Make the key on your server and return it with the whole secret. Leave out and nobody can make one. */
   onCreate?: (name: string) => Promise<{ key: ApiKey; secret: string } | ActionError>
   /** Leave out and nobody can revoke one. If it throws or answers `{ error }`, the key stays and the dialog says so. */
-  onRevoke?: (id: string) => Promise<ActionError | void> | ActionError | void
+  onRevoke?: (id: string) => SaveAnswer
   className?: string
 }) {
   const [open, setOpen] = React.useState(false)
   const [secret, setSecret] = React.useState("")
   const [pending, setPending] = React.useState(false)
-  const [keys, setKeys] = useFollowed(defaultKeys, pending)
+  const [keys, setKeys] = useFollowed(defaultKeys)
   const [error, setError] = React.useState("")
   const [leaving, setLeaving] = React.useState<ApiKey | null>(null)
   const [confirming, setConfirming] = React.useState(false)

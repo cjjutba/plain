@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
@@ -46,4 +46,18 @@ test("the secret shows once and the focus goes back", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.activeElement?.textContent).toBe("New key");
   expect(screen.getByText("New")).toBeTruthy();
+});
+
+test("a new key stays when other keys come in while it is made", async () => {
+  const user = userEvent.setup();
+  let made!: (answer: { key: ApiKey; secret: string }) => void;
+  const onCreate = () => new Promise<{ key: ApiKey; secret: string }>((done) => (made = done));
+  const { rerender } = render(<ApiKeys onCreate={onCreate} />);
+  await user.click(screen.getByRole("button", { name: "New key" }));
+  await user.type(screen.getByRole("textbox", { name: "Name" }), "Mine");
+  await user.click(screen.getByRole("button", { name: "Create key" }));
+  rerender(<ApiKeys defaultKeys={KEYS} onCreate={onCreate} />);
+  await act(async () => made({ key: { id: "9", name: "Mine", last4: "zzzz" }, secret: "whole-secret-zzzz" }));
+  expect(screen.getByText("Mine")).toBeTruthy();
+  expect(screen.getByText("Test")).toBeTruthy();
 });

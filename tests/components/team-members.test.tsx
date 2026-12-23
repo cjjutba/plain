@@ -84,3 +84,53 @@ test("the app can keep the list", async () => {
   await user.click(await screen.findByRole("button", { name: "Remove" }));
   await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(1));
 });
+
+test("an older role that was not saved says nothing under a newer one that was", async () => {
+  const user = userEvent.setup();
+  let fail!: (why: Error) => void;
+  const onRoleChange = vi.fn().mockReturnValueOnce(new Promise((_, no) => (fail = no))).mockResolvedValue(undefined);
+  render(<TeamMembers defaultMembers={[ANA, BEN]} onRoleChange={onRoleChange} />);
+  const pick = async (role: string) => {
+    screen.getByRole("combobox", { name: "Role of Ben Lim" }).focus();
+    await user.keyboard("{Enter}");
+    await user.click(await screen.findByRole("option", { name: role }));
+  };
+  await pick("Admin");
+  await pick("Viewer");
+  fail(new Error("500"));
+  await waitFor(() => expect(onRoleChange).toHaveBeenLastCalledWith("b", "viewer"));
+  await waitFor(() => expect(screen.getByRole("combobox", { name: "Role of Ben Lim" }).textContent).toBe("Viewer"));
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("someone your app adds while the invite is sent is listed once", async () => {
+  const user = userEvent.setup();
+  function App() {
+    const [members, setMembers] = useState([ANA]);
+    return (
+      <TeamMembers
+        members={members}
+        onInvite={async ({ email, role }) => {
+          await new Promise((done) => setTimeout(done, 10));
+          setMembers((all) => [...all, { id: "srv", email, role }]);
+          await new Promise((done) => setTimeout(done, 10));
+        }}
+      />
+    );
+  }
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: "Invite" }));
+  await user.type(await screen.findByLabelText("Email"), "new@example.com");
+  await user.click(screen.getByRole("button", { name: "Send invite" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getAllByText("new@example.com")).toHaveLength(1);
+});
+
+test("a callback may answer anything, as an ordinary handler does", async () => {
+  const user = userEvent.setup();
+  const onRemove = vi.fn((id: string) => id.length);
+  render(<TeamMembers defaultMembers={[ANA, BEN]} onRemove={onRemove} onRoleChange={async () => new Response()} onResend={() => 1} />);
+  await choose(user, "Ben Lim", "Remove member");
+  await user.click(await screen.findByRole("button", { name: "Remove" }));
+  await waitFor(() => expect(screen.queryByText("Ben Lim")).toBeNull());
+});
