@@ -102,7 +102,8 @@ function ChatThread({
             follow.current = end
             setAtEnd(end)
           }}
-          className="h-full overflow-y-auto focus-ring-inset"
+          /* relative keeps the hidden "You said" inside, or a long chat would stretch the page. */
+          className="relative h-full overflow-y-auto focus-ring-inset"
         >
           <div
             ref={content}

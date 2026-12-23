@@ -56,3 +56,17 @@ test("models that load later still have one selected", async () => {
   await user.click(screen.getByRole("button", { name: "Send" }));
   await waitFor(() => expect(onSend).toHaveBeenCalledWith(expect.objectContaining({ model: "fast" })));
 });
+
+test("files that come back never make more than one message can have", async () => {
+  const user = userEvent.setup();
+  let fail: (error: Error) => void = () => {};
+  const { container } = render(<ChatComposer onSend={() => new Promise<void>((_, reject) => (fail = reject))} />);
+  const picker = container.querySelector<HTMLInputElement>("input[type=file]")!;
+  const files = (name: string, count: number) => Array.from({ length: count }, (_, n) => new File(["a"], `${name}${n}.txt`));
+  await user.upload(picker, files("first", 4));
+  await user.click(screen.getByRole("button", { name: "Send" }));
+  await user.upload(picker, files("later", 3));
+  await act(async () => fail(new Error("500")));
+  expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["first0.txt", "first1.txt", "first2.txt", "first3.txt", "later0.txt"]);
+  expect(screen.getByRole("status").textContent).toMatch(/not sent.*up to 5 files, so the last 2 you added are not in it/);
+});

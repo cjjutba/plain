@@ -65,7 +65,8 @@ function AgentSteps({
       </CollapsibleTrigger>
 
       <CollapsibleContent>
-        <ol className="pt-2">
+        {/* The space at the end is for the focus outline of a row, which would be cut off. */}
+        <ol className="pt-2 pe-1">
           {steps.map((step) => (
             <li
               key={step.id}

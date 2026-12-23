@@ -119,7 +119,7 @@ function ApprovalCard({
   return (
     <Card role="group" aria-labelledby={`${id}-title`} className={cn("gap-4", className)}>
       <CardHeader>
-        <CardTitle id={`${id}-title`}>
+        <CardTitle level={2} id={`${id}-title`}>
           <Plainly>{title}</Plainly>
         </CardTitle>
         {description && (
@@ -208,25 +208,31 @@ function restOf(command: string) {
 
 /*
  * Characters that draw nothing, or that turn the text around them: control and
- * format characters, and the letters that are blank. With one of them a
- * command can read as something it is not.
+ * format characters, the ones Unicode says to ignore when drawing, and the
+ * blank braille cell. With one of them a command can read as something it is not.
  */
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\uffa0\u{e0100}-\u{e01ef}]/u
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u
 /* In a command a wide or a hard space counts too. In a sentence they are normal: "9:00 AM" often holds one. */
 const HIDDEN_OR_SPACE = new RegExp(`${HIDDEN.source}|(?! )\\p{Zs}`, "u")
 
-/** The text cut at each hidden character. New lines, tabs and the joiner inside an emoji are left alone. */
+/* Persian and Hindi, among others, spell words with the two joiners. In these scripts nobody does, so there they are odd. */
+const WITH_JOINERS = /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])[\p{L}\p{M}]/u
+
+/** The text cut at each hidden character. New lines, tabs, the parts of an emoji, and joiners inside a word of a sentence are left alone. */
 function cut(text: string, exact = false) {
   const odd = exact ? HIDDEN_OR_SPACE : HIDDEN
   const parts: { text: string; code?: string }[] = [{ text: "" }]
   const letters = Array.from(text)
   letters.forEach((letter, n) => {
+    const [before, after] = [letters[n - 1] ?? "", letters[n + 1] ?? ""]
     const fine =
       !odd.test(letter) ||
       letter === "\n" ||
       letter === "\t" ||
-      (letter === "\r" && letters[n + 1] === "\n") ||
-      (letter === "\u200d" && /[\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f]/u.test(letters[n - 1] ?? "") && /\p{Extended_Pictographic}/u.test(letters[n + 1] ?? ""))
+      (letter === "\r" && after === "\n") ||
+      (letter === "\u200d" && /[\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f]/u.test(before) && /\p{Extended_Pictographic}/u.test(after)) ||
+      (letter === "\ufe0f" && (/\p{Extended_Pictographic}/u.test(before) || (/[0-9#*]/.test(before) && after === "\u20e3"))) ||
+      (!exact && /[\u200c\u200d]/.test(letter) && WITH_JOINERS.test(before) && WITH_JOINERS.test(after))
     if (fine) parts[parts.length - 1].text += letter
     else parts.push({ text: letter, code: `U+${letter.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}` }, { text: "" })
   })

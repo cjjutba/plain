@@ -47,3 +47,27 @@ test("characters that do not show are marked", () => {
   rerender(<ApprovalCard title="Send it? 👩‍💻" command={"a\tb\r\nc"} />);
   expect(screen.queryByText(/^U\+/)).toBeNull();
 });
+
+test.each(["\ufe01", "\ufe0f", "\u180b", "\u180f", "\u2065", "\ufff0", "\u{e0fff}"])("a command shows the code of a character that draws nothing (%j)", (odd) => {
+  render(<ApprovalCard title="Run this?" command={`rm ./a${odd}`} />);
+  expect(document.querySelector("pre")!.textContent).toBe(`rm ./aU+${odd.codePointAt(0)!.toString(16).toUpperCase()}`);
+  expect(screen.getByText(/characters that do not show/)).toBeTruthy();
+});
+
+test("the parts of an emoji are left alone", () => {
+  const command = "echo \u2764\ufe0f 1\ufe0f\u20e3 \u{1f469}\u200d\u{1f4bb}";
+  render(<ApprovalCard title="Run this?" command={command} />);
+  expect(document.querySelector("pre")!.textContent).toBe(command);
+  expect(screen.queryByText(/characters that do not show/)).toBeNull();
+});
+
+test("words of Persian and Hindi are not broken up, and a hidden joiner in English is", () => {
+  const { rerender } = render(<ApprovalCard title="این را می‌فرستید؟" description="क्‍ष" />);
+  expect(document.body.textContent).toContain("می\u200cفرستید");
+  expect(screen.queryByText(/characters that do not show/)).toBeNull();
+  rerender(<ApprovalCard title={"Pay ac\u200cme?"} />);
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Pay acU+200Cme?");
+  /* In a command they are always marked. */
+  rerender(<ApprovalCard title="Run this?" command={"rm می\u200cفرستید"} />);
+  expect(document.querySelector("pre")!.textContent).toContain("U+200C");
+});

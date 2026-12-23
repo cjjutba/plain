@@ -37,3 +37,8 @@ test("a message with only a file has no empty bubble", () => {
   expect(screen.getByRole("list", { name: "Attached files" }).textContent).toBe("log.txt");
   expect(container.querySelector("p")).toBeNull();
 });
+
+test("the hidden text of a message stays inside the part that scrolls", () => {
+  render(<ChatThread messages={[{ id: "1", role: "user", text: "Hello" }]} />);
+  expect(screen.getByText("You said").closest(".relative")).toBe(screen.getByRole("region", { name: "Conversation" }));
+});
