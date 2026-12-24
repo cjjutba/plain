@@ -4,7 +4,7 @@ import "@fontsource-variable/geist"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CircleAlertIcon } from "@/components/icons/circle-alert"
@@ -149,16 +149,8 @@ function CircuitAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-
-  function go(next: CircuitAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   const done = () => actions.onDone?.()
   const split = step === "sign-up" || step === "verify"
@@ -229,6 +221,7 @@ function CircuitAuthScreen({
           providers={actions.onProvider ? providers : []}
           onProvider={provide}
           defaultEmail={email}
+          onTyped={setEmail}
           onEntry={async (details) => {
             setEmail(details.email)
             go("password")
@@ -330,6 +323,7 @@ function CircuitAuthScreen({
           providers={actions.onProvider ? providers : []}
           onProvider={provide}
           defaultEmail={email}
+          onTyped={setEmail}
           onEntry={async (details) => {
             const message = problemIn(await actions.onSignUp(details))
             if (message) return message
@@ -513,29 +507,6 @@ function CircuitAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
-
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
   field.value = field.value.trim()
@@ -550,6 +521,7 @@ function Entry({
   providers,
   defaultEmail,
   onProvider,
+  onTyped,
   onEntry,
 }: {
   isNew?: boolean
@@ -557,6 +529,8 @@ function Entry({
   providers: Provider[]
   defaultEmail: string
   onProvider: (provider: Provider) => Answer
+  /** Called when they leave the field, so the other steps start with what is in it. */
+  onTyped: (email: string) => void
   onEntry: (details: { email: string; password: string }) => Answer
 }) {
   const { pending, error, setError, call } = useCall()
@@ -618,6 +592,7 @@ function Entry({
             setEmailError("")
             setError("")
           }}
+          onBlur={(event) => onTyped(event.target.value.trim())}
         />
         {isNew && (
           <div className="mt-6">
@@ -789,12 +764,10 @@ function CodeForm({
   onResend: () => Answer
   onPassed: () => void
 }) {
-  const { pending, error, setError, call } = useCall()
-  const resend = useCall()
-  const [code, setCode] = React.useState("")
-  const [passed, setPassed] = React.useState(false)
+  const { pending, done: passed, error, setError, call } = useCall()
   /* A code has just been sent, so the next one has to wait. */
-  const [wait, setWait] = React.useState(RESEND_AFTER)
+  const { left, off, sent, error: resendError, send } = useResend(onResend, RESEND_AFTER, true)
+  const [code, setCode] = React.useState("")
   const input = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
   const next = React.useRef(onPassed)
@@ -802,12 +775,6 @@ function CodeForm({
   React.useEffect(() => {
     next.current = onPassed
   })
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
 
   /* Long enough to read that the code was right. */
   React.useEffect(() => {
@@ -817,9 +784,9 @@ function CodeForm({
   }, [passed])
 
   async function check(typed: string) {
-    if (pending || passed) return
+    if (pending) return
     if (typed.length < 6) setError("Enter the six digits")
-    else if (!(await call(() => onCode(typed)))) return setPassed(true)
+    else if (!(await call(() => onCode(typed)))) return
     setCode("")
     input.current?.focus()
   }
@@ -841,7 +808,7 @@ function CodeForm({
         inputMode="numeric"
         autoComplete="one-time-code"
         autoFocus={focus}
-        readOnly={pending || passed}
+        readOnly={pending}
         aria-label="Verification code"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
@@ -871,22 +838,21 @@ function CodeForm({
       <p className="mt-1.5 text-center text-[12px] leading-4">
         <button
           type="button"
-          className={cn(link, "disabled:text-ink-3 disabled:no-underline disabled:opacity-100")}
-          disabled={wait > 0 || resend.pending || passed}
+          className={cn(link, "tabular-nums aria-disabled:cursor-default aria-disabled:text-ink-3 aria-disabled:no-underline")}
+          /* Not `disabled`, which would drop the focus while it waits. */
+          aria-disabled={off || pending}
           onClick={async () => {
-            if (await resend.call(onResend)) return
-            setWait(RESEND_AFTER)
-            input.current?.focus()
+            if (!pending && (await send())) input.current?.focus()
           }}
         >
-          Didn&apos;t receive a code? Resend{wait > 0 && ` (${wait})`}
+          Didn&apos;t receive a code? Resend{left > 0 && ` (${left})`}
         </button>
       </p>
       <span role="status" className="sr-only">
-        {wait > 0 && "Code sent"}
+        {sent && "Code sent"}
       </span>
-      <Note error={resend.error} center />
-      <Submit pending={pending || passed}>Continue</Submit>
+      <Note error={resendError} center />
+      <Submit pending={pending}>Continue</Submit>
     </form>
   )
 }

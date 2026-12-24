@@ -409,7 +409,7 @@ export function iconMarkdown(name: string, { source = true }: { source?: boolean
     list([`Registry name: \`@plain/${info.item}\``, `Component: \`${info.component}\``, `File: \`${info.file}\``, `Page: ${info.url}`]),
     "## Install",
     fence("bash", installCommand([info.item])),
-    `The command writes \`${info.file}\` and the frame every icon shares, \`components/icons/icon.tsx\`. It installs no packages.`,
+    `The command writes \`${info.file}\` and the two files every icon shares, \`components/icons/icon.tsx\` and \`components/icons/icon-frame.tsx\`. It installs no packages.`,
     "## Usage",
     fence("tsx", `import { ${info.component} } from "@/components/icons/${icon.name}"\n\n<${info.component} />`),
     "## Props",

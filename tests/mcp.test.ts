@@ -441,7 +441,7 @@ describe("get_install_command", () => {
     const r = await ok("get_install_command", { names: ["bell"], package_manager: "npm" });
     expect(r.structuredContent).toEqual({
       command: "npx shadcn@latest add @plain/icon-bell",
-      files: ["components/icons/bell.tsx", "components/icons/icon.tsx"],
+      files: ["components/icons/bell.tsx", "components/icons/icon.tsx", "components/icons/icon-frame.tsx"],
       packages: [],
       items: ["icon-bell", "icon"],
     });

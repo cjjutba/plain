@@ -4,7 +4,7 @@ import "@fontsource-variable/hanken-grotesk"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
@@ -160,16 +160,8 @@ function WaveAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-
-  function go(next: WaveAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   const createLine = (
     <>
@@ -207,7 +199,7 @@ function WaveAuthScreen({
           actions.onDone?.()
         }}
       />
-      {method === "text" && actions.onSendCode && <Resend label="Send another code" onResend={actions.onSendCode} plain />}
+      {method === "text" && actions.onSendCode && <Resend label="Send another code" justSent={moved} onResend={actions.onSendCode} plain />}
       {back("Sign in another way", "another-way", "mt-[26px]")}
     </>
   )
@@ -333,6 +325,7 @@ function WaveAuthScreen({
           </Lead>
           <Resend
             label="Resend email"
+            justSent={moved}
             onResend={() => actions.onSendLink(email, "verify")}
             before={
               mailHref && (
@@ -392,7 +385,7 @@ function WaveAuthScreen({
           <Lead>
             If there is an account for <Strong>{email || "that address"}</Strong>, a link to set a new password is on its way.
           </Lead>
-          <Resend label="Send it again" onResend={() => actions.onSendLink(email, "reset")} />
+          <Resend label="Send it again" justSent={moved} onResend={() => actions.onSendLink(email, "reset")} />
           {back("Return to sign in", "log-in")}
         </>
       ),
@@ -526,29 +519,6 @@ function WaveAuthScreen({
 
 /* ---- The steps with a form ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
-
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
   field.value = field.value.trim()
@@ -653,6 +623,7 @@ function LogIn({
             setEmailError("")
             setFilled((now) => ({ ...now, email: event.target.value !== "" }))
           }}
+          onBlur={(event) => onEmail(event.target.value.trim())}
         />
 
         <Fold open={!sso}>
@@ -1180,36 +1151,37 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
 }
 
 /** A second button that counts down after it has sent something. */
-function Resend({ label, onResend, before, plain = false }: { label: string; onResend: () => Answer; before?: React.ReactNode; plain?: boolean }) {
-  const { pending, error, call } = useCall()
-  const [wait, setWait] = React.useState(0)
+function Resend({
+  label,
+  justSent,
+  onResend,
+  before,
+  plain = false,
+}: {
+  label: string
+  /** Starts the wait at once, when the step opened because something was sent. */
+  justSent: boolean
+  onResend: () => Answer
+  before?: React.ReactNode
+  plain?: boolean
+}) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
-
-  async function send() {
-    if (wait || pending) return
-    if (!(await call(onResend))) setWait(RESEND_AFTER)
-  }
-
-  const text = wait ? `${label} in ${wait}s` : label
+  const text = left ? `${label} in ${left}s` : label
 
   return (
     <div className={cn("grid gap-2", plain ? "mt-4 justify-items-center" : "mt-6")}>
       {before}
       {plain ? (
-        <button type="button" className={cn(link, "tabular-nums aria-disabled:cursor-default aria-disabled:text-ink-3")} aria-disabled={!!wait || pending} onClick={send}>
+        <button type="button" className={cn(link, "tabular-nums aria-disabled:cursor-default aria-disabled:text-ink-3")} aria-disabled={off} onClick={send}>
           {pending ? "Sending" : text}
         </button>
       ) : (
         <Button
           variant="outline"
           size="lg"
-          className={cn(secondary, "border-(--line) tabular-nums aria-disabled:text-ink-3")}
-          aria-disabled={!!wait || pending}
+          className={cn(secondary, "border-(--line) tabular-nums aria-disabled:text-ink-3 aria-disabled:opacity-100")}
+          aria-disabled={off}
           onClick={send}
         >
           {pending && <Spinner />}
@@ -1217,7 +1189,7 @@ function Resend({ label, onResend, before, plain = false }: { label: string; onR
         </Button>
       )}
       <span role="status" className="sr-only">
-        {wait > 0 && "Sent"}
+        {sent && "Sent"}
       </span>
       <Problem>{error}</Problem>
     </div>
@@ -1238,9 +1210,12 @@ function Ways({ ways }: { ways: { label: string; icon: React.ReactNode; run: () 
               key={way.label}
               variant="outline"
               size="lg"
-              className={cn(secondary, glow, "gap-2")}
-              disabled={pending}
+              className={cn(secondary, glow, "gap-2 aria-disabled:pointer-events-none")}
+              /* The pressed one is not `disabled`, which would drop the focus. */
+              disabled={pending && picked !== way.label}
+              aria-disabled={pending}
               onClick={() => {
+                if (pending) return
                 setPicked(way.label)
                 call(way.run)
               }}
@@ -1706,6 +1681,8 @@ function weave(canvas: HTMLCanvasElement, onDrawn: () => void) {
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
     gl.attachShader(program, shader)
+    /* The program keeps it for as long as it needs it. */
+    gl.deleteShader(shader)
   }
   if (!program) return
   gl.linkProgram(program)
@@ -1742,6 +1719,7 @@ function weave(canvas: HTMLCanvasElement, onDrawn: () => void) {
   let frame = 0
   let seen = true
   let drawn = false
+  let last = 0
 
   function draw(now: number) {
     if (!gl || !width || !height) return
@@ -1779,7 +1757,11 @@ function weave(canvas: HTMLCanvasElement, onDrawn: () => void) {
   }
 
   function loop(now: number) {
-    draw(now)
+    /* The waves take many seconds, so half the frames of a screen are enough. */
+    if (now - last > 30) {
+      last = now
+      draw(now)
+    }
     if (!still.matches) frame = requestAnimationFrame(loop)
   }
 

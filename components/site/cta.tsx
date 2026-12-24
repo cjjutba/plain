@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 import { Command, RegistryFirst } from "./copy";
-import { Section } from "./frame";
+import { Section } from "./section";
 
 export function Cta() {
   return (

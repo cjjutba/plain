@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { BellIcon } from "@/components/icons/bell";
 import { ChevronDownIcon } from "@/components/icons/chevron-down";
@@ -8,7 +8,7 @@ import { CopyIcon } from "@/components/icons/copy";
 import { DownloadIcon } from "@/components/icons/download";
 import { EyeIcon } from "@/components/icons/eye";
 import { FolderIcon } from "@/components/icons/folder";
-import type { IconHandle, IconPlay, IconProps } from "@/components/icons/icon";
+import { Icon, type IconHandle, type IconPlay, type IconProps } from "@/components/icons/icon";
 import { InboxIcon } from "@/components/icons/inbox";
 import { LockIcon } from "@/components/icons/lock";
 import { SearchIcon } from "@/components/icons/search";
@@ -17,20 +17,39 @@ import { SparklesIcon } from "@/components/icons/sparkles";
 import { TrashIcon } from "@/components/icons/trash";
 import { InstallCommand } from "@/components/site/install";
 import { Seg } from "@/components/site/look";
+import { useCallOff, useOnDemand } from "@/components/site/on-demand";
 import { ICON_PICKED } from "@/components/site/search";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { CopyButton } from "@/components/ui/copy-button";
-import { Drawer, DrawerBody, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from "@/components/ui/empty-state";
 import { SearchField } from "@/components/ui/search-field";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import { ICONS, ICON_CATEGORIES, findIcon, iconExport, searchIcons, type IconItem } from "@/lib/icons";
+import { ICONS, ICON_CATEGORIES, findIcon, iconExport, searchIcons, type IconItem, type IconName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
-import { DRAWINGS } from "./icon-drawings";
+import type { Outline } from "./icon-outlines";
 
 type Variant = NonNullable<IconProps["variant"]>;
+
+/* The outlines come with the page. The code of the icons, which has the solid ones, comes when someone reaches for them. */
+const loadDrawings = () => import("./icon-drawings").then((m) => m.DRAWINGS);
+type Drawings = { outlines: Record<string, Outline>; full: Awaited<ReturnType<typeof loadDrawings>> | null };
+const DrawingsContext = createContext<Drawings>({ outlines: {}, full: null });
+
+/** One icon by name. A solid one that has not arrived yet keeps its place. */
+function Drawing({ name, variant = "outline", ...props }: IconProps & { name: string }) {
+  const { outlines, full } = useContext(DrawingsContext);
+  if (variant === "outline") return <Icon {...outlines[name]} {...props} />;
+  /* The page opens on the bell, and the examples below bring it anyway. */
+  const Solid = full?.[name as IconName] ?? (name === "bell" ? BellIcon : null);
+  return Solid ? <Solid variant="solid" {...props} /> : <Icon motion={NO_MOTION} {...props}>{null}</Icon>;
+}
+const NO_MOTION = {};
+
+/* The drawer is for narrow screens, so a wide one never downloads it. */
+const loadPanel = () => import("./icon-drawer").then((m) => m.IconDrawer);
+const isNarrow = () => !window.matchMedia("(min-width: 1024px)").matches;
 
 /* The icon as a file: what is on the page, without the hooks the motion uses. */
 function svgSource(svg: SVGSVGElement) {
@@ -43,18 +62,37 @@ function svgSource(svg: SVGSVGElement) {
   return new XMLSerializer().serializeToString(copy);
 }
 
-export function IconLibrary() {
-  const [variant, setVariant] = useState<Variant>("outline");
+export function IconLibrary({ outlines }: { outlines: Record<string, Outline> }) {
+  const [style, setStyle] = useState<Variant>("outline");
+  const [full, wantFull] = useOnDemand(loadDrawings, useCallback(() => setStyle("outline"), []));
+  const drawings = useMemo(() => ({ outlines, full }), [outlines, full]);
+  /* The outlines stay until the solid ones are there, so the page is never empty in between. */
+  const variant = full ? style : "outline";
   const [size, setSize] = useState("24");
   const [play, setPlay] = useState<IconPlay>("hover");
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<IconItem>(findIcon("bell")!);
   const [open, setOpen] = useState(false);
 
+  const close = useCallback(() => setOpen(false), []);
+  const [Panel, want] = useOnDemand(loadPanel, close);
+  useCallOff(open && !Panel, close);
+
   /* On a narrow screen the panel is a drawer. */
-  const show = (icon: IconItem) => {
-    setPicked(icon);
-    if (!window.matchMedia("(min-width: 1024px)").matches) setOpen(true);
+  const show = useCallback(
+    (icon: IconItem) => {
+      setPicked(icon);
+      wantFull();
+      if (!isNarrow()) return;
+      want();
+      setOpen(true);
+    },
+    [want, wantFull],
+  );
+
+  const pickStyle = (next: Variant) => {
+    wantFull();
+    setStyle(next);
   };
 
   /* /icons#lock opens on the lock. The router changes the hash without a hashchange, so the site search says it picked one. */
@@ -74,7 +112,7 @@ export function IconLibrary() {
       window.removeEventListener("hashchange", read);
       window.removeEventListener(ICON_PICKED, picked);
     };
-  }, []);
+  }, [show]);
 
   const pick = (icon: IconItem) => {
     show(icon);
@@ -89,10 +127,10 @@ export function IconLibrary() {
   const detail = <Detail key={picked.name} icon={picked} variant={variant} play={play} />;
 
   return (
-    <>
-      <div className="mt-8 flex flex-wrap items-center gap-2.5">
+    <DrawingsContext value={drawings}>
+      <div className="mt-8 flex flex-wrap items-center gap-2.5" onPointerEnter={wantFull}>
         <SearchField value={query} onValueChange={setQuery} placeholder="Search icons" aria-label="Search icons" className="w-full sm:w-64" />
-        <Seg label="Style" value={variant} onChange={setVariant} options={[{ value: "outline", label: "Outline" }, { value: "solid", label: "Solid" }]} />
+        <Seg label="Style" value={style} onChange={pickStyle} options={[{ value: "outline", label: "Outline" }, { value: "solid", label: "Solid" }]} />
         <Seg label="Size" value={size} onChange={setSize} options={["16", "20", "24", "32"].map((s) => ({ value: s, label: `${s}px` }))} />
         <Seg
           label="Play on"
@@ -110,7 +148,8 @@ export function IconLibrary() {
       </p>
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
-        <div className="grid min-w-0 gap-9">
+        {/* A finger that lands on an icon starts the download of the drawer, before the tap is over. */}
+        <div className="grid min-w-0 gap-9" onPointerEnter={wantFull} onPointerDown={() => isNarrow() && want()}>
           {query.trim() && !found.length ? (
             <EmptyState className="rounded-(--card-radius) border border-line">
               <EmptyStateIcon>
@@ -132,7 +171,6 @@ export function IconLibrary() {
                 </h2>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2">
                   {group.icons.map((icon) => {
-                    const Drawing = DRAWINGS[icon.name];
                     const on = icon.name === picked.name;
                     return (
                       <li key={icon.name}>
@@ -146,7 +184,7 @@ export function IconLibrary() {
                           )}
                         >
                           <span className="grid flex-1 place-items-center">
-                            <Drawing variant={variant} size={Number(size)} play={play} />
+                            <Drawing name={icon.name} variant={variant} size={Number(size)} play={play} />
                           </span>
                           <span className={cn("line-clamp-2 min-h-8 w-full text-center text-[12.5px] leading-4 text-balance", on ? "text-ink" : "text-ink-2")}>{icon.title}</span>
                         </button>
@@ -164,21 +202,17 @@ export function IconLibrary() {
         </aside>
       </div>
 
-      <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent>
-          <DrawerHeader className="sr-only">
-            <DrawerTitle>{picked.title}</DrawerTitle>
-            <DrawerDescription>How to add the {picked.title} icon.</DrawerDescription>
-          </DrawerHeader>
-          <DrawerBody>{detail}</DrawerBody>
-        </DrawerContent>
-      </Drawer>
+      {Panel && (
+        <Panel open={open} onOpenChange={setOpen} title={picked.title}>
+          {detail}
+        </Panel>
+      )}
 
       <h2 className="mt-16 text-[20px] font-semibold tracking-[-0.015em]">
         In an app <span className="font-normal text-ink-2">at 16px, where the selected item turns solid.</span>
       </h2>
       <InUse play={play} />
-    </>
+    </DrawingsContext>
   );
 }
 
@@ -187,7 +221,6 @@ const WRAP = "[&_pre]:w-full! [&_pre]:whitespace-pre-wrap! [&_pre]:wrap-anywhere
 
 /* One icon up close, with the command, the import and the SVG. */
 function Detail({ icon, variant, play }: { icon: IconItem; variant: Variant; play: IconPlay }) {
-  const Drawing = DRAWINGS[icon.name];
   const Name = iconExport(icon.name);
   const handle = useRef<IconHandle>(null);
   const stage = useRef<HTMLButtonElement>(null);
@@ -214,7 +247,7 @@ function Detail({ icon, variant, play }: { icon: IconItem; variant: Variant; pla
           onClick={() => handle.current?.play()}
           className="grid h-44 w-full cursor-pointer place-items-center bg-page text-ink focus-ring-inset"
         >
-          <Drawing ref={handle} variant={variant} size={88} play={play === "none" ? "none" : "hover"} />
+          <Drawing name={icon.name} ref={handle} variant={variant} size={88} play={play === "none" ? "none" : "hover"} />
         </button>
         <div className="flex items-center gap-4 border-t border-line px-4 py-3">
           <span className="mr-auto min-w-0">
@@ -222,10 +255,10 @@ function Detail({ icon, variant, play }: { icon: IconItem; variant: Variant; pla
             <span className="block truncate font-mono text-[12px] text-ink-2">{Name}</span>
           </span>
           <span aria-hidden className="flex items-center gap-3 text-ink-2">
-            <Drawing size={16} play="none" />
-            <Drawing size={16} play="none" variant="solid" />
-            <Drawing size={24} play="none" />
-            <Drawing size={24} play="none" variant="solid" />
+            <Drawing name={icon.name} size={16} play="none" />
+            <Drawing name={icon.name} size={16} play="none" variant="solid" />
+            <Drawing name={icon.name} size={24} play="none" />
+            <Drawing name={icon.name} size={24} play="none" variant="solid" />
           </span>
         </div>
       </div>

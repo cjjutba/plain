@@ -4,7 +4,7 @@ import "@fontsource-variable/figtree"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
@@ -36,7 +36,7 @@ const look = [
 
 const pill = "h-13 w-full text-base font-normal shadow-none"
 const link =
-  "cursor-pointer rounded-sm text-brand underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/25 disabled:pointer-events-none disabled:opacity-45"
+  "cursor-pointer rounded-sm text-brand underline-offset-4 focus-ring hover:underline disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:text-ink-3"
 
 /** The shortest password that is accepted. Your server has to check it too. */
 const MIN_PASSWORD = 12
@@ -110,17 +110,9 @@ function PillAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-
-  function go(next: PillAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   async function sendCode(to: string, why: CodeReason) {
     const message = problemIn(await actions.onSendCode(to, why))
@@ -150,6 +142,7 @@ function PillAuthScreen({
         focus={moved}
         defaultEmail={email}
         provider={provider}
+        onTyped={setEmail}
         onEmail={(value) => {
           setEmail(value)
           go("password")
@@ -163,6 +156,7 @@ function PillAuthScreen({
         focus={moved}
         defaultEmail={email}
         provider={provider}
+        onTyped={setEmail}
         onEmail={(value) => {
           setEmail(value)
           go("create-password")
@@ -257,7 +251,7 @@ function PillAuthScreen({
       <header className="flex h-16 shrink-0 items-center px-6">
         <a
           href={homeHref}
-          className="flex items-center gap-2 rounded-sm text-[20px] font-semibold tracking-[-0.02em] outline-none focus-visible:ring-3 focus-visible:ring-brand/25"
+          className="flex items-center gap-2 rounded-sm text-[20px] font-semibold tracking-[-0.02em] focus-ring"
         >
           {logo}
           {appName}
@@ -281,34 +275,12 @@ function PillAuthScreen({
 
 /* ---- The steps ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
-
 function EmailStep({
   title,
   focus,
   defaultEmail,
   provider,
+  onTyped,
   onEmail,
   other,
 }: {
@@ -316,6 +288,8 @@ function EmailStep({
   focus: boolean
   defaultEmail: string
   provider?: { providers: Provider[]; onProvider: (provider: Provider) => Answer }
+  /** Called when they leave the field, so the other steps start with what is in it. */
+  onTyped: (email: string) => void
   onEmail: (email: string) => void
   other: React.ReactNode
 }) {
@@ -350,6 +324,7 @@ function EmailStep({
           autoFocus={focus}
           error={error}
           onChange={() => setError("")}
+          onBlur={(event) => onTyped(event.target.value.trim())}
         />
         <Button type="submit" size="lg" className={pill} disabled={away}>
           Continue
@@ -496,15 +471,9 @@ function CodeStep({
   onResend: () => Answer
 }) {
   const { pending, error, setError, call } = useCall()
-  const resend = useCall()
-  const [wait, setWait] = React.useState(0)
+  /* With `focus` the step opened because a code was sent, so the wait has started. */
+  const { left, off, sent, error: resendError, send } = useResend(onResend, RESEND_AFTER, focus)
   const input = React.useRef<HTMLInputElement>(null)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
 
   return (
     <>
@@ -550,18 +519,17 @@ function CodeStep({
       <div className="mt-5 grid justify-items-center gap-2 text-center">
         <button
           type="button"
-          className={cn(link, "text-ink")}
-          disabled={wait > 0 || resend.pending || pending}
-          onClick={async () => {
-            if (!(await resend.call(onResend))) setWait(RESEND_AFTER)
-          }}
+          className={cn(link, "text-ink tabular-nums")}
+          /* Not `disabled`, which would drop the focus while it waits. */
+          aria-disabled={off || pending}
+          onClick={() => !pending && send()}
         >
-          {wait > 0 ? `Resend email in ${wait}s` : "Resend email"}
+          {left > 0 ? `Resend email in ${left}s` : "Resend email"}
         </button>
         <span role="status" className="sr-only">
-          {wait > 0 && "Email sent"}
+          {sent && "Email sent"}
         </span>
-        <Problem>{resend.error}</Problem>
+        <Problem>{resendError}</Problem>
       </div>
     </>
   )
@@ -901,7 +869,7 @@ function CodeInstead({
 }) {
   return (
     <>
-      <Button type="button" variant="outline" size="lg" className={pill} disabled={disabled || code.pending} onClick={() => code.call(onCode)}>
+      <Button type="button" variant="outline" size="lg" className={cn(pill, "aria-disabled:pointer-events-none")} disabled={disabled} aria-disabled={code.pending} onClick={() => code.call(onCode)}>
         {code.pending && <Spinner />}
         {text}
       </Button>
@@ -941,7 +909,7 @@ function TextLink({ className, ...props }: React.ComponentProps<"a">) {
   return (
     <a
       className={cn(
-        "rounded-sm underline underline-offset-2 outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/25",
+        "rounded-sm underline underline-offset-2 focus-ring hover:text-ink",
         className
       )}
       {...props}

@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 
 import { FOUR_RULES } from "@/lib/site";
 
-import { Heading, Section } from "./frame";
+import { Heading } from "./frame";
+import { Section } from "./section";
 
 /*
  * The left panel copies the habits of generated UI on purpose: gradients,

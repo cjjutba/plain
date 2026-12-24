@@ -4,7 +4,7 @@ import "@fontsource-variable/inter"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ChevronLeftIcon } from "@/components/icons/chevron-left"
@@ -183,7 +183,7 @@ function SkyAuthScreen({
   supportHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
   const [picked, setPicked] = React.useState(regions[0]?.value ?? "")
   const [about, setAbout] = React.useState<"region" | "team" | null>(null)
@@ -192,20 +192,12 @@ function SkyAuthScreen({
   /* A provider button is working, or the form beside them is. The other one waits. */
   const [away, setAway] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
   const at = region ?? picked
   const page = PAGE[step]
 
   function explain(what: "region" | "team") {
     asked.current = document.activeElement
     setAbout(what)
-  }
-
-  function go(next: SkyAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
   }
 
   async function provide(provider: Provider) {
@@ -396,8 +388,11 @@ function SkyAuthScreen({
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="000000"
-                maxLength={6}
-                check={(field) => (/^\d{6}$/.test(field.value) ? "" : "Enter all 6 digits")}
+                check={(field) => {
+                  /* A pasted code can come with spaces or a dash. */
+                  field.value = field.value.replace(/[\s-]/g, "")
+                  return /^\d{6}$/.test(field.value) ? "" : "Enter all 6 digits"
+                }}
                 onValue={async (code) => {
                   if (!actions.onCode) return "Codes can't be checked here. Log in another way."
                   const message = problemIn(await actions.onCode(code))
@@ -452,7 +447,7 @@ function SkyAuthScreen({
                 {email ? <span className="font-semibold break-words text-ink">{email}</span> : "that address"}
                 {step === "verify" ? " to finish your account." : ", a link to set a new password is on its way."}
               </Heading>
-              <Resend onResend={() => actions.onSendLink(email, step === "verify" ? "verify" : "reset")} />
+              <Resend justSent={moved} onResend={() => actions.onSendLink(email, step === "verify" ? "verify" : "reset")} />
             </>
           ),
           under: back,
@@ -547,31 +542,6 @@ function SkyAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. `onPending` tells the buttons beside the form to wait. */
-function useCall(onPending?: (pending: boolean) => void) {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    onPending?.(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    onPending?.(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
-
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
   field.value = field.value.trim()
@@ -633,7 +603,7 @@ function EntryForm({
   onPasskey?: () => Answer
   onPassword: (password: string) => Answer
 }) {
-  const { pending, error, setError, call } = useCall(onPending)
+  const { pending, error, setError, call, free } = useCall(onPending)
   const passkey = useCall(onPending)
   const [wrongEmail, setWrongEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
@@ -665,6 +635,7 @@ function EntryForm({
         if (!open) {
           /* A moment, as if it were looking, and the same moment for every email. */
           await call(() => new Promise<void>((done) => setTimeout(done, 450)))
+          free()
           return onContinue()
         }
         const bad = isNew ? checkPassword(password) : password ? "" : "Enter your password to continue"
@@ -729,9 +700,10 @@ function EntryForm({
                 <Button
                   type="button"
                   variant="ghost"
-                  disabled={pending || waiting}
+                  disabled={pending || away}
+                  aria-disabled={passkey.pending}
                   className={cn(
-                    "mt-2 h-[33px]! gap-2 rounded-[6px]! px-2 text-[14px] tracking-[-0.29px] text-ink transition-none hover:bg-(--tint) has-[>svg:first-child]:ps-2 [&_svg]:size-5!",
+                    "mt-2 h-[33px]! gap-2 rounded-[6px]! aria-disabled:pointer-events-none px-2 text-[14px] tracking-[-0.29px] text-ink transition-none hover:bg-(--tint) has-[>svg:first-child]:ps-2 [&_svg]:size-5!",
                     ring
                   )}
                   onClick={() => passkey.call(onPasskey)}
@@ -834,32 +806,25 @@ function NewPassword({ moved, email, onPassword }: { moved: boolean; email: stri
   )
 }
 
-function Resend({ onResend }: { onResend: () => Answer }) {
-  const { pending, error, call } = useCall()
-  const [wait, setWait] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+/** `justSent` starts the wait at once, when the step opened because an email was sent. */
+function Resend({ justSent, onResend }: { justSent: boolean; onResend: () => Answer }) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
   return (
     <div>
       <Button
         variant="outline"
         size="lg"
-        className={quietButton}
-        disabled={wait > 0 || pending}
-        onClick={async () => {
-          if (!(await call(onResend))) setWait(RESEND_AFTER)
-        }}
+        className={cn(quietButton, "tabular-nums aria-disabled:pointer-events-none aria-disabled:text-ink-3 aria-disabled:opacity-100")}
+        /* Not `disabled`, which would drop the focus while it waits. */
+        aria-disabled={off}
+        onClick={send}
       >
         {pending && <Spinner className="size-5" />}
-        {wait > 0 ? `Send it again in ${wait}s` : "Send it again"}
+        {left > 0 ? `Send it again in ${left}s` : "Send it again"}
       </Button>
       <span role="status" className="sr-only">
-        {wait > 0 && "Email sent"}
+        {sent && "Email sent"}
       </span>
       <Problem>{error}</Problem>
     </div>

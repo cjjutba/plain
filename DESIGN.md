@@ -162,7 +162,8 @@ uses another one. Provider logos are the only exception.
   frame wipes it away from its start and draws it again, with no dot left
   behind. An icon that has just appeared is only drawn.
 - A motion is plain data. Icon files are server components, so they cannot
-  call a function from `icon.tsx`, which is a client one.
+  call a function from `icon-frame.tsx`, which is a client one. `icon.tsx`
+  stays free of `"use client"`, or a solid part loses its fill on the server.
 - Don't squash a stroke until it is a hairline. Slide or turn the part
   instead.
 - `play="none"` for an icon that turns to show open or closed, for a separator

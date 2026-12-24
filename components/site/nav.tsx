@@ -1,18 +1,18 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { MenuIcon } from "@/components/icons/menu";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { NavIndex } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { FRAME } from "./frame";
 import { Logo } from "./logo";
 import { ModePair } from "./look";
+import { useCallOff, useOnDemand } from "./on-demand";
 import { Search } from "./search";
 
 type Page = { href: string; label: string; /** Another section that counts as this page. */ also?: string };
@@ -67,8 +67,14 @@ type NavProps = {
   menu?: React.ReactNode;
 };
 
+/* The phone menu comes when someone reaches for it. A wide screen never needs it. */
+const loadMenu = () => import("./phone-menu").then((m) => m.PhoneMenu);
+
 function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const [Menu, want] = useOnDemand(loadMenu, close);
+  useCallOff(open && !Menu, close);
   const [links, pill] = usePill(path);
   return (
     <header data-site-bar className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
@@ -112,58 +118,29 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
           <Button asChild className={cn("hidden sm:inline-flex", !wide && "lg:hidden xl:inline-flex")}>
             <Link href="/docs/installation">Get started</Link>
           </Button>
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="secondary" size="icon" className="lg:hidden" aria-label="Menu">
-                <MenuIcon />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              className="gap-0 overflow-y-auto p-0 outline-none"
-              /* Focus the panel, not whichever link happens to mount first, so the menu opens at the top. */
-              onOpenAutoFocus={(e) => {
-                e.preventDefault();
-                (e.currentTarget as HTMLElement).focus();
-              }}
-            >
-              <SheetHeader className="border-b border-line px-5 py-[18px]">
-                <SheetTitle>Menu</SheetTitle>
-                <SheetDescription className="sr-only">Pages on this site.</SheetDescription>
-              </SheetHeader>
-              {/* Any link in the menu closes it, and so does a button that opens something else. */}
-              <div
-                onClick={(e) => {
-                  if ((e.target as HTMLElement).closest("a, [data-closes-menu]")) setOpen(false);
-                }}
-              >
-                <ul className={cn("grid gap-0.5 p-3", menu && "grid-cols-2")}>
-                  {PAGES.map((p) => {
-                    const on = isOn(path, p);
-                    return (
-                      <li key={p.href}>
-                        <Link
-                          href={p.href}
-                          aria-current={on ? "page" : undefined}
-                          className={cn(
-                            "flex h-10 items-center rounded-lg px-3 text-[15px] text-ink-2 hover:bg-hover hover:text-ink focus-ring",
-                            on && "bg-raised text-ink shadow-raised",
-                          )}
-                        >
-                          {p.label}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {menu}
-                <div className="border-t border-line p-4 sm:hidden">
-                  <Button asChild size="lg" className="w-full">
-                    <Link href="/docs/installation">Get started</Link>
-                  </Button>
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+          <Button
+            variant="secondary"
+            size="icon"
+            className="lg:hidden"
+            aria-label="Menu"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onPointerEnter={want}
+            onFocus={want}
+            onClick={(e) => {
+              /* Safari does not focus a button that is pressed, and closing the menu gives the focus back to it. */
+              e.currentTarget.focus();
+              want();
+              setOpen(true);
+            }}
+          >
+            <MenuIcon />
+          </Button>
+          {Menu && (
+            <Menu open={open} onOpenChange={setOpen} pages={PAGES.map((p) => ({ ...p, on: isOn(path, p) }))}>
+              {menu}
+            </Menu>
+          )}
         </div>
       </div>
     </header>

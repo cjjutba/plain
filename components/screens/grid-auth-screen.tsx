@@ -4,7 +4,7 @@ import "@fontsource-variable/inter-tight"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -107,20 +107,12 @@ function GridAuthScreen({
   supportEmail?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
   /* A provider button is working, or the form beside them is. The other one waits. */
   const [away, setAway] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-
-  function go(next: GridAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   function sent(to: string, why: LinkReason) {
     setEmail(to)
@@ -171,6 +163,7 @@ function GridAuthScreen({
           onPending={setBusy}
           focus={moved}
           defaultEmail={email}
+          onTyped={setEmail}
           submit="Sign in"
           onAccount={async (details) => {
             const message = problemIn(await actions.onSignIn(details))
@@ -204,6 +197,7 @@ function GridAuthScreen({
           onPending={setBusy}
           focus={moved}
           defaultEmail={email}
+          onTyped={setEmail}
           submit="Create account"
           onAccount={async (details) => {
             const message = problemIn(await actions.onSignUp(details))
@@ -232,7 +226,7 @@ function GridAuthScreen({
         {supportEmail && (
           <p className="mt-4 text-center text-[14px] leading-5 text-ink-2">
             No access to that email? Write to{" "}
-            <a href={`mailto:${supportEmail}`} className={cn(link, "text-brand")}>
+            <a href={`mailto:${supportEmail}`} className={cn(link, "text-brand underline underline-offset-2")}>
               {supportEmail}
             </a>
           </p>
@@ -254,7 +248,7 @@ function GridAuthScreen({
         >
           Check your email
         </Title>
-        <Resend onResend={() => actions.onSendLink(email, reason)} />
+        <Resend justSent={moved} onResend={() => actions.onSendLink(email, reason)} />
         {toSignIn}
       </>
     ),
@@ -326,31 +320,6 @@ function GridAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. `onPending` tells the buttons beside the form to wait. */
-function useCall(onPending?: (pending: boolean) => void) {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    onPending?.(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    onPending?.(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
-
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
   field.value = field.value.trim()
@@ -365,6 +334,7 @@ function AccountForm({
   onPending,
   focus,
   defaultEmail,
+  onTyped,
   submit,
   onAccount,
   onForgot,
@@ -375,6 +345,8 @@ function AccountForm({
   onPending: (pending: boolean) => void
   focus: boolean
   defaultEmail: string
+  /** Called when they leave the field, so the other steps start with what is in it. */
+  onTyped: (email: string) => void
   submit: string
   onAccount: (details: { email: string; password: string }) => Answer
   onForgot?: (email: string) => void
@@ -419,6 +391,7 @@ function AccountForm({
           setEmailError("")
           if (event.target.value) setOpen(true)
         }}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
       <div
         inert={!open}
@@ -539,32 +512,25 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
   )
 }
 
-function Resend({ onResend }: { onResend: () => Answer }) {
-  const { pending, error, call } = useCall()
-  const [wait, setWait] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+/** `justSent` starts the wait at once, when the step opened because an email was sent. */
+function Resend({ justSent, onResend }: { justSent: boolean; onResend: () => Answer }) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
   return (
     <div className="mt-6">
       <Button
         variant="outline"
         size="lg"
-        className={cn(square, "h-12 w-full text-base")}
-        disabled={wait > 0 || pending}
-        onClick={async () => {
-          if (!(await call(onResend))) setWait(RESEND_AFTER)
-        }}
+        className={cn(square, "h-12 w-full text-base tabular-nums aria-disabled:pointer-events-none aria-disabled:text-ink-3 aria-disabled:opacity-100")}
+        /* Not `disabled`, which would drop the focus while it waits. */
+        aria-disabled={off}
+        onClick={send}
       >
         {pending && <Spinner />}
-        {wait > 0 ? `Send it again in ${wait}s` : "Send it again"}
+        {left > 0 ? `Send it again in ${left}s` : "Send it again"}
       </Button>
       <span role="status" className="sr-only">
-        {wait > 0 && "Email sent"}
+        {sent && "Email sent"}
       </span>
       <Problem className="mt-2">{error}</Problem>
     </div>
