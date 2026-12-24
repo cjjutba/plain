@@ -54,6 +54,22 @@ test("a search field in a dialog still honours a prevented Escape", async () => 
   expect(input().value).toBe("ada");
 });
 
+test("a dialog that prevents Escape itself keeps the text of the search field too", async () => {
+  const user = userEvent.setup();
+  render(
+    <Dialog defaultOpen>
+      <DialogContent onEscapeKeyDown={(event) => event.preventDefault()}>
+        <DialogTitle>Add people</DialogTitle>
+        <DialogDescription>Find them by name.</DialogDescription>
+        <SearchField aria-label="Search" />
+      </DialogContent>
+    </Dialog>,
+  );
+  await user.type(input(), "ada{Escape}");
+  expect(screen.queryByRole("dialog")).not.toBeNull();
+  expect(input().value).toBe("ada");
+});
+
 test("Escape closes a dialog when its search field cannot be cleared", async () => {
   const user = userEvent.setup();
   render(<InDialog><SearchField aria-label="Search" defaultValue="ada" readOnly /></InDialog>);
