@@ -289,8 +289,8 @@ the same rules, plus a few of its own:
   beside the list, after 350ms. It is a picture: `inert`, hidden from screen
   readers, one frame at a time, and never on touch, on the phone or when the
   visitor saves data. Leaving, scrolling and Escape close it.
-- A card on the components page is one link. Its preview is inert there; the
-  live preview is on the component's own page.
+- A card on the components page has the component in it, ready to use. The rest
+  of the card is one link to the component's page.
 - A list shows blocks and screens as pictures, so it stays quick. A free one has a
   small "Try it" button in the corner of its picture, always visible, which
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
