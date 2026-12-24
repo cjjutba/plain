@@ -1,4 +1,6 @@
 import type { AppWindowIcon } from "@/components/icons/app-window";
+import { GitPullRequestIcon } from "@/components/icons/git-pull-request";
+import { ImageIcon } from "@/components/icons/image";
 import { KeyIcon } from "@/components/icons/key";
 import { MessageIcon } from "@/components/icons/message";
 import type { ProFlow, ProProduct } from "@/lib/pro";
@@ -24,4 +26,6 @@ type Show = {
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures" },
   "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview" },
+  "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", cover: "look-around" },
+  "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", cover: "overview" },
 };

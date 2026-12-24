@@ -94,12 +94,22 @@ function shotsOfScreen(set: string, screen: ProScreen): Shot[] {
   ];
 }
 
-/** Opens the first thing of a list. */
-const first = (link: string) => async (page: Page) => {
-  await page.locator(`a[href*="${link}"]`).filter({ visible: true }).first().click();
+/** Opens the first thing of a list, or a later one. */
+const first = (link: string, skip = 0) => async (page: Page) => {
+  await page.locator(`a[href*="${link}"]`).filter({ visible: true }).nth(skip).click();
   await page.waitForURL(`**${link}*`);
   await page.waitForTimeout(1500);
 };
+
+const press = (name: string) => (page: Page) => page.getByRole("button", { name, exact: true }).filter({ visible: true }).first().click();
+
+/** Makes a link to the open page, and goes to what someone with the link sees. */
+async function share(page: Page) {
+  await press("Share")(page);
+  await page.getByRole("button", { name: "Make a link" }).click();
+  await page.goto(await page.getByRole("dialog").locator('input[value*="/s/"]').inputValue());
+  await page.waitForTimeout(1500);
+}
 
 /* Where the screens of a product are in the app itself, when no flow starts on them. */
 const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
@@ -109,25 +119,29 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "loft-assistant-form-screen": { path: "/loft/assistants/salon/edit" },
   "loft-settings-screen": { path: "/loft?settings=general" },
   "loft-voice-screen": { path: "/loft", act: (page) => page.getByRole("button", { name: "Talk" }).filter({ visible: true }).click() },
-  "loft-shared-screen": {
-    path: "/loft/c/launch-plan",
-    act: async (page) => {
-      await page.getByRole("button", { name: "Share" }).filter({ visible: true }).first().click();
-      await page.getByRole("button", { name: "Make a link" }).click();
-      const link = page.getByRole("dialog").locator('input[value*="/s/"]');
-      await page.goto(await link.inputValue());
-      await page.waitForTimeout(1500);
-    },
-  },
+  "loft-shared-screen": { path: "/loft/c/launch-plan", act: share },
   "latch-user-screen": { path: "/latch/a/kilnbook/live/users", act: first("/live/users/") },
   "latch-organization-screen": { path: "/latch/a/kilnbook/live/organizations", act: first("/live/organizations/") },
   "latch-webhook-screen": { path: "/latch/a/kilnbook/live/webhooks", act: first("/live/webhooks/") },
   "latch-app-settings-screen": { path: "/latch/a/kilnbook/live/settings" },
   "latch-checkout-screen": { path: "/latch/checkout?plan=grow&cycle=monthly" },
   "latch-my-organizations-screen": { path: "/latch/visit/kilnbook/live/organizations" },
+  "alcove-welcome-screen": { path: "/alcove/welcome" },
+  "alcove-explore-screen": { path: "/alcove/explore" },
+  "alcove-search-screen": { path: "/alcove/search?q=chair" },
+  "alcove-shared-screen": { path: "/alcove/c/warm-kitchen", act: share },
+  "alcove-checkout-screen": { path: "/alcove/checkout?plan=plus&cycle=monthly" },
+  "weft-setup-screen": { path: "/weft/setup" },
+  "alcove-add": { path: "/alcove", act: press("Add") },
+  "alcove-share": { path: "/alcove/c/warm-kitchen", act: press("Share") },
+  /* The first one is still being read, the next one has something to say. */
+  "weft-review-running": { path: "/weft/reviews", act: first("/weft/reviews/") },
+  "weft-review-screen": { path: "/weft/reviews", act: first("/weft/reviews/", 1) },
+  "weft-repository-screen": { path: "/weft/repositories", act: first("/weft/repositories/") },
+  "weft-checkout-screen": { path: "/weft/checkout?cycle=monthly" },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen" };
+const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];

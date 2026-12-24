@@ -740,7 +740,7 @@
     {
      "id": "new-app",
      "title": "Make an app",
-     "text": "A name, the ways to sign in, and the first steps with the code.",
+     "text": "A name, the ways to sign in, and the first code.",
      "words": "create app onboarding setup quickstart",
      "parts": [
       "latch-new-app-screen",
@@ -774,7 +774,7 @@
     {
      "id": "help",
      "title": "Help one user",
-     "text": "A new password, a lost phone, a device to sign out, and what happened.",
+     "text": "A new password, a lost phone, a device to sign out.",
      "words": "user detail support reset password sessions",
      "parts": [
       "latch-user-screen",
@@ -830,7 +830,7 @@
     {
      "id": "safety",
      "title": "Keep strangers out",
-     "text": "Too many tries, thrown away emails, and a list of who never gets in.",
+     "text": "Too many tries, throwaway emails, and a list to block.",
      "words": "security block allow lock",
      "parts": [
       "latch-safety-screen",
@@ -991,7 +991,7 @@
        "name": "latch-value",
        "slug": "value",
        "title": "Value to copy",
-       "description": "A key, an id or an address, with a button that copies it.",
+       "description": "A key, an id or an address you can copy.",
        "words": "copy clipboard key secret id"
       }
      ]
@@ -1034,7 +1034,7 @@
        "name": "latch-meter",
        "slug": "meter",
        "title": "Meter",
-       "description": "How much is used. Amber at 80 percent, red when it is full.",
+       "description": "How much is used, amber near the end and red when full.",
        "words": "progress usage limit quota"
       },
       {
@@ -1070,21 +1070,21 @@
        "name": "latch-dialog",
        "slug": "dialog",
        "title": "Dialog",
-       "description": "A window over the page, and one that asks before something goes away.",
+       "description": "A window over the page, and one that asks first.",
        "words": "modal confirm popup"
       },
       {
        "name": "latch-form-dialog",
        "slug": "form-dialog",
        "title": "Form in a dialog",
-       "description": "A few fields in a window that waits, and says what went wrong.",
+       "description": "A few fields in a window, with waits and errors.",
        "words": "modal form"
       },
       {
        "name": "latch-traces",
        "slug": "traces",
        "title": "Traces",
-       "description": "Thin lines behind the sign in page, with a light that runs along them.",
+       "description": "Thin lines behind the sign in page, with a moving light.",
        "words": "background circuit lines animation"
       },
       {
@@ -1106,7 +1106,7 @@
        "name": "latch-sidebar",
        "slug": "sidebar",
        "title": "Sidebar",
-       "description": "Every page of an app in groups, with the app and test or live on top.",
+       "description": "Every page of an app in groups, with test or live.",
        "words": "navigation menu app switcher environment"
       },
       {
@@ -1120,7 +1120,7 @@
        "name": "latch-page",
        "slug": "page",
        "title": "Page",
-       "description": "The title, the way back, the main button, and room for the rest.",
+       "description": "The title, the way back and the main button.",
        "words": "layout header title"
       },
       {
@@ -1134,14 +1134,14 @@
        "name": "latch-settings",
        "slug": "settings",
        "title": "Settings",
-       "description": "Rows with a switch, a list or a text that save at once.",
+       "description": "Rows with a switch, a list or a text.",
        "words": "preferences form toggle"
       },
       {
        "name": "latch-guide",
        "slug": "guide",
        "title": "First steps",
-       "description": "Steps from an empty app to the first user, with the code to copy.",
+       "description": "Steps from an empty app to the first user.",
        "words": "onboarding checklist setup quickstart"
       }
      ]
@@ -1184,7 +1184,7 @@
        "name": "latch-look-editor",
        "slug": "look-editor",
        "title": "Look editor",
-       "description": "The colour, the logo, the corners and the words of the sign in pages.",
+       "description": "The colour, logo, corners and words of the sign in pages.",
        "words": "theme branding customize color"
       },
       {
@@ -1220,7 +1220,7 @@
        "name": "latch-user-safety",
        "slug": "user-safety",
        "title": "Password and second step",
-       "description": "A new password, and an app on the phone as the second step.",
+       "description": "A new password, and a phone app as second step.",
        "words": "two factor authenticator qr password"
       },
       {
@@ -1241,7 +1241,7 @@
        "name": "latch-organizations",
        "slug": "organizations",
        "title": "Organizations",
-       "description": "Teams or companies that share your app, and a form for a new one.",
+       "description": "Teams or companies that share your app.",
        "words": "teams workspaces tenants companies"
       },
       {
@@ -1298,7 +1298,7 @@
        "name": "latch-domains",
        "slug": "domains",
        "title": "Domains",
-       "description": "Your own address, with the records to copy and whether they are found.",
+       "description": "Your own address, with the records to copy.",
        "words": "dns cname records custom domain"
       },
       {
@@ -1370,7 +1370,7 @@
        "name": "latch-new-app-screen",
        "slug": "new-app-screen",
        "title": "New app",
-       "description": "Name it and pick how people sign in, with the page beside it.",
+       "description": "Name it and pick how people sign in.",
        "words": "create onboarding setup"
       },
       {
@@ -1461,15 +1461,1344 @@
        "name": "latch-account-screen",
        "slug": "account-screen",
        "title": "Account",
-       "description": "What an app's own user sees: their details, how they sign in, and where.",
+       "description": "What an app's own user sees: details, sign in and devices.",
        "words": "profile security settings end user"
       },
       {
        "name": "latch-my-organizations-screen",
        "slug": "my-organizations-screen",
        "title": "My organizations",
-       "description": "What an app's own user sees: their organizations and the people in them.",
+       "description": "What an app's own user sees: their organizations and people.",
        "words": "teams members end user"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "alcove",
+   "slug": "inspiration-gallery",
+   "title": "Inspiration gallery",
+   "description": "Save, collect and find pictures, alone or with friends.",
+   "href": "/alcove",
+   "cover": "alcove-feed-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "An email, a few questions about taste, then people to follow.",
+     "words": "sign up register create account onboarding interests",
+     "parts": [
+      "alcove-auth-screen",
+      "alcove-welcome-screen"
+     ],
+     "href": "/alcove/sign-in"
+    },
+    {
+     "id": "log-in",
+     "title": "Log in",
+     "text": "Email and password. A forgotten password gets a new one.",
+     "words": "sign in login auth forgot reset password",
+     "parts": [
+      "alcove-auth-screen"
+     ],
+     "href": "/alcove/sign-in"
+    },
+    {
+     "id": "look-around",
+     "title": "Look around",
+     "text": "A wall that goes on, with your interests over it.",
+     "words": "home feed discover browse infinite scroll",
+     "parts": [
+      "alcove-feed-screen",
+      "alcove-explore-screen"
+     ],
+     "href": "/alcove"
+    },
+    {
+     "id": "search",
+     "title": "Search by word or colour",
+     "text": "Type a word, pick a colour, or both.",
+     "words": "search color find palette sort",
+     "parts": [
+      "alcove-search-screen",
+      "alcove-search-bar",
+      "alcove-colour-picker"
+     ],
+     "href": "/alcove/explore"
+    },
+    {
+     "id": "picture",
+     "title": "Open a picture",
+     "text": "See it large, where it came from, and what looks like it.",
+     "words": "detail similar source download",
+     "parts": [
+      "alcove-item-screen",
+      "alcove-item-view"
+     ],
+     "href": "/alcove/i/chair-1"
+    },
+    {
+     "id": "save",
+     "title": "Save it",
+     "text": "One press to save, one more to put it in a collection.",
+     "words": "bookmark pin keep",
+     "parts": [
+      "alcove-save"
+     ],
+     "href": "/alcove"
+    },
+    {
+     "id": "add",
+     "title": "Add your own",
+     "text": "Pictures, a page from the web, or a note.",
+     "words": "upload link import",
+     "parts": [
+      "alcove-add"
+     ],
+     "href": "/alcove"
+    },
+    {
+     "id": "collect",
+     "title": "Make a collection",
+     "text": "Name it, fill it, sort it, pick several and move them.",
+     "words": "board moodboard organise bulk",
+     "parts": [
+      "alcove-collection-screen",
+      "alcove-collection",
+      "alcove-select-bar"
+     ],
+     "href": "/alcove/c/warm-kitchen"
+    },
+    {
+     "id": "share",
+     "title": "Collect together",
+     "text": "Invite people, or make a link that needs no account.",
+     "words": "invite collaborate link public",
+     "parts": [
+      "alcove-share",
+      "alcove-shared-screen"
+     ],
+     "href": "/alcove/c/warm-kitchen"
+    },
+    {
+     "id": "follow",
+     "title": "Follow people",
+     "text": "Their page, their collections, and a feed of what they save.",
+     "words": "social profile followers",
+     "parts": [
+      "alcove-profile-screen",
+      "alcove-person"
+     ],
+     "href": "/alcove/u/mira"
+    },
+    {
+     "id": "notifications",
+     "title": "Notifications",
+     "text": "See who followed and what was added, and answer an invite.",
+     "words": "activity inbox alerts",
+     "parts": [
+      "alcove-news-screen",
+      "alcove-news"
+     ],
+     "href": "/alcove/notifications"
+    },
+    {
+     "id": "your-page",
+     "title": "Your page",
+     "text": "Your collections, all you saved and what you added.",
+     "words": "profile portfolio library",
+     "parts": [
+      "alcove-profile-screen"
+     ],
+     "href": "/alcove/u/jo"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by month or year, and see it worked.",
+     "words": "pricing checkout payment upgrade",
+     "parts": [
+      "alcove-plans-screen",
+      "alcove-checkout-screen"
+     ],
+     "href": "/alcove/plans"
+    },
+    {
+     "id": "billing",
+     "title": "Billing",
+     "text": "Change the plan or card, get an invoice, or cancel.",
+     "words": "invoice subscription cancel",
+     "parts": [
+      "alcove-settings-screen",
+      "alcove-billing"
+     ],
+     "href": "/alcove/settings/billing"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "Profile, interests, look, emails, privacy and security.",
+     "words": "preferences account privacy delete export",
+     "parts": [
+      "alcove-settings-screen",
+      "alcove-settings",
+      "alcove-security"
+     ],
+     "href": "/alcove/settings/profile"
+    }
+   ],
+   "groups": [
+    {
+     "id": "basics",
+     "title": "Basics",
+     "text": "The small parts everything else is made of.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "alcove-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds and three sizes, with a waiting state.",
+       "words": "button cta primary icon loading round"
+      },
+      {
+       "name": "alcove-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick one answer or several, such as topics or sizes.",
+       "words": "toggle filter pill multi select"
+      },
+      {
+       "name": "alcove-field",
+       "slug": "field",
+       "title": "Fields",
+       "description": "One line or many, with a label, hint and error.",
+       "words": "input text form textarea email password"
+      },
+      {
+       "name": "alcove-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "A short list to pick one from.",
+       "words": "dropdown picker options"
+      },
+      {
+       "name": "alcove-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The numbers from an email or an app. Pasting fills it.",
+       "words": "otp one time password verify 2fa"
+      },
+      {
+       "name": "alcove-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "segmented switch views"
+      },
+      {
+       "name": "alcove-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "What can be done with something, behind one button.",
+       "words": "dropdown more actions context"
+      },
+      {
+       "name": "alcove-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A small form, or a question before a delete.",
+       "words": "modal confirm popup"
+      },
+      {
+       "name": "alcove-form-dialog",
+       "slug": "form-dialog",
+       "title": "Dialog with a form",
+       "description": "A dialog that sends its fields and shows what failed.",
+       "words": "modal form popup"
+      },
+      {
+       "name": "alcove-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "A line that says what happened, with a way on.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "alcove-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a place says before there is anything in it.",
+       "words": "empty state placeholder"
+      },
+      {
+       "name": "alcove-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the state of something.",
+       "words": "badge label status"
+      },
+      {
+       "name": "alcove-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture or initials, alone or a few over each other.",
+       "words": "user person profile stack"
+      },
+      {
+       "name": "alcove-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo, alone or with the name. Put yours here.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "pictures",
+     "title": "Pictures and colour",
+     "text": "What makes it a place for pictures.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "alcove-picture",
+       "slug": "picture",
+       "title": "Picture",
+       "description": "Keeps its place in its own colour while it loads.",
+       "words": "image photo placeholder lazy responsive srcset note link"
+      },
+      {
+       "name": "alcove-colours",
+       "slug": "colours",
+       "title": "Colours",
+       "description": "The colours of a picture, each a button.",
+       "words": "palette swatch color extract compare name strip"
+      }
+     ]
+    },
+    {
+     "id": "wall-and-search",
+     "title": "The wall and the search",
+     "text": "Looking around, and finding one thing again.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-wall",
+       "slug": "wall",
+       "title": "Wall of pictures",
+       "description": "Even columns that stay light with thousands of pictures.",
+       "words": "masonry grid feed gallery infinite scroll virtual pinboard keyboard"
+      },
+      {
+       "name": "alcove-search-bar",
+       "slug": "search-bar",
+       "title": "Search bar",
+       "description": "Search by word, by colour or by both.",
+       "words": "search color find recent last"
+      },
+      {
+       "name": "alcove-colour-picker",
+       "slug": "colour-picker",
+       "title": "Colour picker",
+       "description": "Any colour, by hand, by code or from a few.",
+       "words": "color wheel hex palette eyedropper"
+      },
+      {
+       "name": "alcove-topics",
+       "slug": "topics",
+       "title": "Topics",
+       "description": "Topics with a picture each, and filters over a wall.",
+       "words": "categories interests tags filters"
+      }
+     ]
+    },
+    {
+     "id": "keeping",
+     "title": "Saving and collecting",
+     "text": "From a picture someone likes to a collection they share.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-save",
+       "slug": "save",
+       "title": "Save",
+       "description": "One press saves, the next puts it in collections.",
+       "words": "bookmark pin like collection new"
+      },
+      {
+       "name": "alcove-add",
+       "slug": "add",
+       "title": "Add something",
+       "description": "Pictures, a page from the web, or a note.",
+       "words": "upload link import paste drag drop device"
+      },
+      {
+       "name": "alcove-item-view",
+       "slug": "item-view",
+       "title": "One picture",
+       "description": "The picture, its source, its colours and a private note.",
+       "words": "detail lightbox source zoom topics"
+      },
+      {
+       "name": "alcove-collection",
+       "slug": "collection",
+       "title": "Collection",
+       "description": "A card with the first pictures and their colours.",
+       "words": "board folder moodboard album dialog make change edit"
+      },
+      {
+       "name": "alcove-select-bar",
+       "slug": "select-bar",
+       "title": "Pick several",
+       "description": "What to do with the pictures that are picked.",
+       "words": "bulk actions multi select toolbar"
+      },
+      {
+       "name": "alcove-share",
+       "slug": "share",
+       "title": "Share",
+       "description": "A link anyone can open, and people who may look or add.",
+       "words": "invite members collaborate link permissions"
+      },
+      {
+       "name": "alcove-report",
+       "slug": "report",
+       "title": "Report",
+       "description": "Asks what is wrong and sends it to you.",
+       "words": "flag abuse moderation"
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "People",
+     "text": "Who saves what.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-profile",
+       "slug": "profile",
+       "title": "Profile",
+       "description": "The top of someone's page, and who follows whom.",
+       "words": "user page followers bio"
+      },
+      {
+       "name": "alcove-person",
+       "slug": "person",
+       "title": "Person",
+       "description": "Three pictures someone saved, and a follow button.",
+       "words": "user card follow suggestion"
+      },
+      {
+       "name": "alcove-news",
+       "slug": "news",
+       "title": "Notifications",
+       "description": "Who followed, who added, and invites to answer in place.",
+       "words": "activity inbox alerts"
+      }
+     ]
+    },
+    {
+     "id": "around",
+     "title": "Around every page",
+     "text": "What stays while the pages change.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-shell",
+       "slug": "shell",
+       "title": "Page frame",
+       "description": "The bars around a page, and its title with buttons.",
+       "words": "layout app shell page header"
+      },
+      {
+       "name": "alcove-top-bar",
+       "slug": "top-bar",
+       "title": "Bars",
+       "description": "The bars at the top and bottom, and the account menu.",
+       "words": "navigation navbar tab bar mobile menu phone"
+      },
+      {
+       "name": "alcove-start",
+       "slug": "start",
+       "title": "First steps",
+       "description": "The first few things to do, ticked off by themselves.",
+       "words": "onboarding checklist getting started"
+      }
+     ]
+    },
+    {
+     "id": "setting-up",
+     "title": "Settings",
+     "text": "What the settings are built from.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or text that save themselves.",
+       "words": "preferences switch options pages"
+      },
+      {
+       "name": "alcove-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "Password, second step, and signed in devices.",
+       "words": "two factor 2fa password sessions devices"
+      }
+     ]
+    },
+    {
+     "id": "paying",
+     "title": "Plans and billing",
+     "text": "From the free plan to an invoice.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "Plans side by side, by month or by year.",
+       "words": "pricing price upgrade subscription"
+      },
+      {
+       "name": "alcove-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "The card and what it costs, checked before it is sent.",
+       "words": "payment pay card credit subscribe"
+      },
+      {
+       "name": "alcove-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices, and the way to cancel.",
+       "words": "invoice subscription cancel payment"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, before they are joined to data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "alcove-auth-screen",
+       "slug": "auth-screen",
+       "title": "Log in",
+       "description": "Log in, sign up, and a new password.",
+       "words": "sign in sign up login register auth taste interests questions"
+      },
+      {
+       "name": "alcove-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome",
+       "description": "People to follow, so the first feed is not empty.",
+       "words": "onboarding first run setup new user"
+      },
+      {
+       "name": "alcove-feed-screen",
+       "slug": "feed-screen",
+       "title": "Feed",
+       "description": "The wall someone comes back to, with their interests over it.",
+       "words": "home timeline for you following"
+      },
+      {
+       "name": "alcove-explore-screen",
+       "slug": "explore-screen",
+       "title": "Explore",
+       "description": "Start with a colour, a topic, a collection or a person.",
+       "words": "discover browse trending"
+      },
+      {
+       "name": "alcove-search-screen",
+       "slug": "search-screen",
+       "title": "Search",
+       "description": "What was found, by kind, date or colour.",
+       "words": "results find color"
+      },
+      {
+       "name": "alcove-item-screen",
+       "slug": "item-screen",
+       "title": "Picture",
+       "description": "One picture, and a wall of what looks like it.",
+       "words": "detail similar related"
+      },
+      {
+       "name": "alcove-collection-screen",
+       "slug": "collection-screen",
+       "title": "Collection",
+       "description": "One collection with its colours, its people and its pictures.",
+       "words": "board moodboard folder"
+      },
+      {
+       "name": "alcove-profile-screen",
+       "slug": "profile-screen",
+       "title": "Profile",
+       "description": "Someone's collections and what they saved. Yours too.",
+       "words": "user page portfolio"
+      },
+      {
+       "name": "alcove-news-screen",
+       "slug": "news-screen",
+       "title": "Notifications",
+       "description": "What others did, by day.",
+       "words": "activity inbox alerts"
+      },
+      {
+       "name": "alcove-shared-screen",
+       "slug": "shared-screen",
+       "title": "Shared collection",
+       "description": "What someone sees who opens a shared link, without an account.",
+       "words": "public link read only share"
+      },
+      {
+       "name": "alcove-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans on a page of their own, with answers to questions.",
+       "words": "pricing upgrade subscription"
+      },
+      {
+       "name": "alcove-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Paying for a plan, up to the page that says it worked.",
+       "words": "payment card success"
+      },
+      {
+       "name": "alcove-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The settings as pages, or a list on a phone.",
+       "words": "preferences account"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "weft",
+   "slug": "code-review-app",
+   "title": "Code review app",
+   "description": "A complete AI code review product, from sign up to billing.",
+   "href": "/weft",
+   "cover": "weft-overview-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "Email and password, the code from the email, and in.",
+     "words": "sign up register create account verify",
+     "parts": [
+      "weft-setup-screen"
+     ],
+     "href": "/weft/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "A password, another service or a forgotten password.",
+     "words": "log in login sso forgot reset password company",
+     "parts": [
+      "weft-code-input",
+      "weft-field"
+     ],
+     "href": "/weft/sign-in"
+    },
+    {
+     "id": "set-up",
+     "title": "Set up",
+     "text": "Connect the code, pick repositories, invite people.",
+     "words": "onboarding connect github gitlab strict first read",
+     "parts": [
+      "weft-setup-screen",
+      "weft-setup"
+     ],
+     "href": "/weft/setup"
+    },
+    {
+     "id": "overview",
+     "title": "See what needs you",
+     "text": "Changes with a bad problem come first.",
+     "words": "dashboard home overview week numbers",
+     "parts": [
+      "weft-overview-screen",
+      "weft-to-do"
+     ],
+     "href": "/weft"
+    },
+    {
+     "id": "run",
+     "title": "Watch a review",
+     "text": "Watch it step by step, or stop it.",
+     "words": "run progress log status again",
+     "parts": [
+      "weft-review-screen",
+      "weft-run"
+     ],
+     "href": "/weft/reviews"
+    },
+    {
+     "id": "problems",
+     "title": "Work through problems",
+     "text": "Use the fix, answer back or dismiss it.",
+     "words": "comments fix suggestion reply dismiss reason coding agent",
+     "parts": [
+      "weft-review-screen",
+      "weft-finding",
+      "weft-changes"
+     ],
+     "href": "/weft/reviews"
+    },
+    {
+     "id": "find",
+     "title": "Find a review",
+     "text": "Search, filter, and review several again in one go.",
+     "words": "filter search bulk",
+     "parts": [
+      "weft-reviews-screen",
+      "weft-review-list",
+      "weft-search"
+     ],
+     "href": "/weft/reviews"
+    },
+    {
+     "id": "ask",
+     "title": "Ask about the code",
+     "text": "An answer that opens the files it names.",
+     "words": "chat question codebase ai beside",
+     "parts": [
+      "weft-ask-screen",
+      "weft-talk",
+      "weft-code-panel"
+     ],
+     "href": "/weft/ask"
+    },
+    {
+     "id": "rules",
+     "title": "Teach it your rules",
+     "text": "Write a rule, or keep one it learned.",
+     "words": "custom rules learnings style guide examples reply",
+     "parts": [
+      "weft-rules-screen",
+      "weft-rules"
+     ],
+     "href": "/weft/rules"
+    },
+    {
+     "id": "repositories",
+     "title": "Choose what it reads",
+     "text": "Add some, and set how strict each is.",
+     "words": "repository settings ignore leave alone",
+     "parts": [
+      "weft-repositories-screen",
+      "weft-repository-screen"
+     ],
+     "href": "/weft/repositories"
+    },
+    {
+     "id": "insights",
+     "title": "See if it helps",
+     "text": "What was found and fixed, as a chart or a file.",
+     "words": "analytics report export csv day kind person",
+     "parts": [
+      "weft-insights-screen",
+      "weft-numbers"
+     ],
+     "href": "/weft/insights"
+    },
+    {
+     "id": "connections",
+     "title": "Connect other tools",
+     "text": "Team chat, trackers and mail, and webhooks with a test.",
+     "words": "integrations webhooks",
+     "parts": [
+      "weft-connections-screen",
+      "weft-connections"
+     ],
+     "href": "/weft/connections"
+    },
+    {
+     "id": "keys",
+     "title": "Use it from a program",
+     "text": "Make a key, see it once, and take it back.",
+     "words": "api key token",
+     "parts": [
+      "weft-keys-screen",
+      "weft-keys"
+     ],
+     "href": "/weft/keys"
+    },
+    {
+     "id": "team",
+     "title": "Work as a team",
+     "text": "Invite people, give them roles, take them out.",
+     "words": "team members invite roles seats",
+     "parts": [
+      "weft-members",
+      "weft-settings-screen"
+     ],
+     "href": "/weft/settings/people"
+    },
+    {
+     "id": "pay",
+     "title": "Pay for a plan",
+     "text": "Compare plans, pay by card, and cancel.",
+     "words": "billing pricing checkout invoice cancel seats choose",
+     "parts": [
+      "weft-plans-screen",
+      "weft-checkout-screen",
+      "weft-billing"
+     ],
+     "href": "/weft/plans"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "Reviews, mail, password and the way out.",
+     "words": "settings security notifications account delete second step strict",
+     "parts": [
+      "weft-settings-screen",
+      "weft-settings",
+      "weft-security"
+     ],
+     "href": "/weft/settings"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Four kinds and three sizes, with a waiting state.",
+       "words": "icon button action submit loading"
+      },
+      {
+       "name": "weft-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick one answer, or as many as fit.",
+       "words": "toggle choice radio filter onboarding hint"
+      },
+      {
+       "name": "weft-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "tab switch view"
+      },
+      {
+       "name": "weft-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "What someone can do with one thing.",
+       "words": "dropdown actions more"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label and an error.",
+       "words": "input textarea text password form hint show password"
+      },
+      {
+       "name": "weft-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an app or an email, typed or pasted.",
+       "words": "otp verification two factor 2fa"
+      },
+      {
+       "name": "weft-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "weft-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list and says how much it found.",
+       "words": "search filter find count"
+      }
+     ]
+    },
+    {
+     "id": "code-display",
+     "title": "About the code",
+     "text": "How bad a problem is, and where to look.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-severity",
+       "slug": "severity",
+       "title": "Severity",
+       "description": "Four levels, each with a shape of its own.",
+       "words": "critical major minor note bug level colour"
+      },
+      {
+       "name": "weft-score",
+       "slug": "score",
+       "title": "Score",
+       "description": "Five threads that say how safe a change is to merge.",
+       "words": "rating confidence merge safe"
+      },
+      {
+       "name": "weft-place",
+       "slug": "place",
+       "title": "Place",
+       "description": "A file and its lines.",
+       "words": "path file line reference name"
+      },
+      {
+       "name": "weft-repo",
+       "slug": "repo",
+       "title": "Repository name",
+       "description": "The owner and the name, on one line.",
+       "words": "repository git"
+      },
+      {
+       "name": "weft-answer",
+       "slug": "answer",
+       "title": "Answer",
+       "description": "Text with code, lists and files that open.",
+       "words": "markdown code ai answer tables"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "The small parts around the rest.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo, alone or with the name.",
+       "words": "logo brand"
+      },
+      {
+       "name": "weft-weave",
+       "slug": "weave",
+       "title": "Weave",
+       "description": "Woven threads that move while a review runs.",
+       "words": "pattern background loading art lines"
+      },
+      {
+       "name": "weft-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "The letters of a name, in one of the colours.",
+       "words": "initials person user"
+      },
+      {
+       "name": "weft-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "A word about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "weft-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much of a limit is used.",
+       "words": "usage progress limit quota"
+      },
+      {
+       "name": "weft-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something to know, with a way to act on it.",
+       "words": "alert banner warning error"
+      },
+      {
+       "name": "weft-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What stands where nothing is yet.",
+       "words": "empty state blank"
+      },
+      {
+       "name": "weft-panel",
+       "slug": "panel",
+       "title": "Panel",
+       "description": "A box with a title and what someone can do there.",
+       "words": "card section box"
+      }
+     ]
+    },
+    {
+     "id": "dialogs",
+     "title": "Dialogs",
+     "text": "What opens over a page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A window, and one that asks if you are sure.",
+       "words": "modal confirm popup delete buttons title"
+      },
+      {
+       "name": "weft-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A window with a form, a wait and an error.",
+       "words": "modal form create fails"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "title": "Frame",
+     "text": "What is around every page.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title, the actions and the bar on a phone.",
+       "words": "layout header"
+      },
+      {
+       "name": "weft-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "The pages in groups, with the account menu.",
+       "words": "navigation menu account phone drawer"
+      },
+      {
+       "name": "weft-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Finds reviews, questions and pages from anywhere.",
+       "words": "command palette cmd k find repositories"
+      }
+     ]
+    },
+    {
+     "id": "reviews",
+     "title": "Reviews",
+     "text": "A change, and what is wrong with it.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-review-list",
+       "slug": "review-list",
+       "title": "Review list",
+       "description": "Changes with their score and open problems.",
+       "words": "pull requests table list select pick several"
+      },
+      {
+       "name": "weft-run",
+       "slug": "run",
+       "title": "Running review",
+       "description": "How far a review is, and its log.",
+       "words": "stop progress log running pipeline"
+      },
+      {
+       "name": "weft-summary",
+       "slug": "summary",
+       "title": "Summary",
+       "description": "What a change does, and how safe it is.",
+       "words": "overview walkthrough score score problems touches"
+      },
+      {
+       "name": "weft-finding",
+       "slug": "finding",
+       "title": "Problem",
+       "description": "One problem with its fix, to use or answer.",
+       "words": "comment issue suggestion fix reply review dismiss"
+      },
+      {
+       "name": "weft-changes",
+       "slug": "changes",
+       "title": "Changes",
+       "description": "The changed files, with problems under their lines.",
+       "words": "diff code side by side files list of files"
+      },
+      {
+       "name": "weft-to-do",
+       "slug": "to-do",
+       "title": "First steps",
+       "description": "What is left to set up, with what is done crossed off.",
+       "words": "checklist onboarding getting started"
+      }
+     ]
+    },
+    {
+     "id": "asking",
+     "title": "Questions",
+     "text": "Questions about the code, and where the answers come from.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-talk",
+       "slug": "talk",
+       "title": "Questions and answers",
+       "description": "A question, its answer, and the next question.",
+       "words": "chat ask ai prompt composer steps box"
+      },
+      {
+       "name": "weft-code-panel",
+       "slug": "code-panel",
+       "title": "Code panel",
+       "description": "A file beside the answer, at the lines it named.",
+       "words": "source file viewer code"
+      }
+     ]
+    },
+    {
+     "id": "shape",
+     "title": "The reviewer",
+     "text": "What it reads and what it looks for.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-setup",
+       "slug": "setup",
+       "title": "Setup steps",
+       "description": "The six steps of a new workspace.",
+       "words": "onboarding connect repository wizard host repositories strict team first read"
+      },
+      {
+       "name": "weft-repositories",
+       "slug": "repositories",
+       "title": "Repositories",
+       "description": "What is reviewed, and a window to add more.",
+       "words": "repository list add git switch"
+      },
+      {
+       "name": "weft-rules",
+       "slug": "rules",
+       "title": "Rules",
+       "description": "What to look for, and what it learned.",
+       "words": "style guide custom rules learnings examples"
+      },
+      {
+       "name": "weft-numbers",
+       "slug": "numbers",
+       "title": "Numbers",
+       "description": "Figures, bars and a band by severity.",
+       "words": "stats kpi chart metrics change trend"
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "title": "Connections",
+     "text": "Other tools, and programs of your own.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-connections",
+       "slug": "connections",
+       "title": "Connections",
+       "description": "Tools to connect, and webhooks to test.",
+       "words": "integrations webhooks apps add turn off"
+      },
+      {
+       "name": "weft-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "Keys for the API. The whole key is shown once.",
+       "words": "api keys token secret"
+      }
+     ]
+    },
+    {
+     "id": "account",
+     "title": "Workspace and money",
+     "text": "People, plans, payments and settings.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-settings",
+       "slug": "settings",
+       "title": "Settings rows",
+       "description": "Rows that save by themselves.",
+       "words": "preferences form options switch list text"
+      },
+      {
+       "name": "weft-members",
+       "slug": "members",
+       "title": "People",
+       "description": "Who is in the workspace, their roles, invites and seats.",
+       "words": "team invite roles seats"
+      },
+      {
+       "name": "weft-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans side by side, by month or by year.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "weft-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "The card, the seats and what it costs.",
+       "words": "payment card pay"
+      },
+      {
+       "name": "weft-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices and the way out.",
+       "words": "invoice cancel subscription"
+      },
+      {
+       "name": "weft-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "Password, second step and open sessions.",
+       "words": "password 2fa sessions signed in"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Reviews and questions",
+     "text": "The pages someone opens every day.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "weft-setup-screen",
+       "slug": "setup-screen",
+       "title": "Setup",
+       "description": "The steps from a new account to the first review.",
+       "words": "onboarding first run"
+      },
+      {
+       "name": "weft-overview-screen",
+       "slug": "overview-screen",
+       "title": "Overview",
+       "description": "What needs a look, and the week in numbers.",
+       "words": "dashboard home setup"
+      },
+      {
+       "name": "weft-reviews-screen",
+       "slug": "reviews-screen",
+       "title": "Reviews",
+       "description": "Every change, with search and filters.",
+       "words": "pull requests list bulk again"
+      },
+      {
+       "name": "weft-review-screen",
+       "slug": "review-screen",
+       "title": "One review",
+       "description": "One change: summary, problems and log.",
+       "words": "pull request code review diff files diff"
+      },
+      {
+       "name": "weft-ask-screen",
+       "slug": "ask-screen",
+       "title": "Ask",
+       "description": "A question, its answer and the file it names.",
+       "words": "chat codebase question code"
+      }
+     ]
+    },
+    {
+     "id": "shape-screens",
+     "title": "Rules and reach",
+     "text": "The pages that shape what the reviewer does.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "weft-rules-screen",
+       "slug": "rules-screen",
+       "title": "Rules",
+       "description": "What it looks for, and what it learned and waits to use.",
+       "words": "style guide learnings"
+      },
+      {
+       "name": "weft-repositories-screen",
+       "slug": "repositories-screen",
+       "title": "Repositories",
+       "description": "What is reviewed, and a way to add more.",
+       "words": "repository list"
+      },
+      {
+       "name": "weft-repository-screen",
+       "slug": "repository-screen",
+       "title": "One repository",
+       "description": "How strict it is, and what to leave alone.",
+       "words": "repository settings remove"
+      },
+      {
+       "name": "weft-insights-screen",
+       "slug": "insights-screen",
+       "title": "Insights",
+       "description": "What was found and fixed, by day and person.",
+       "words": "analytics report charts kind repository"
+      },
+      {
+       "name": "weft-connections-screen",
+       "slug": "connections-screen",
+       "title": "Connections",
+       "description": "Other tools and webhooks on one page.",
+       "words": "integrations"
+      },
+      {
+       "name": "weft-keys-screen",
+       "slug": "keys-screen",
+       "title": "Keys",
+       "description": "The keys, and the first call to try.",
+       "words": "api developer"
+      }
+     ]
+    },
+    {
+     "id": "money-screens",
+     "title": "Settings and money",
+     "text": "The settings, the plans and the payment.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "weft-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The settings, one page at a time.",
+       "words": "preferences account list phone"
+      },
+      {
+       "name": "weft-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans with answers to common questions.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "weft-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Pay for a plan, and see that it worked.",
+       "words": "payment pay"
       }
      ]
     }
