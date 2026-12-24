@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 const KINDS: { id: Kind; label: string }[] = [
   { id: "product", label: "Products" },
+  { id: "set", label: "Sets of screens" },
   { id: "flow", label: "Flows" },
   { id: "screen", label: "Screens" },
   { id: "block", label: "Blocks" },
