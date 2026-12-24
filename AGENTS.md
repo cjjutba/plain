@@ -163,6 +163,10 @@ when a task leaves you a choice.
   for Cloudflare. `docs/CLOUDFLARE.md` explains it. A route that runs on a server is
   named `route.server.ts`, and a new one, a redirect with a pattern or a header has
   to be added to the script too.
+- `lib/accounts.ts`, `app/(site)/(account)/` and `components/site/account/`: the pages to sign in, for the
+  account and after paying. They are off on the live site, and what they ask is answered by a server that is
+  not here. Read `docs/ACCOUNTS.md` before a change. Signing in is made of two blocks, the only ones a page
+  of the site draws, and `app/site.css` keeps their classes.
 - `lib/install.ts`: the install steps, and the file names Plain shares with
   shadcn. `lib/registry.ts`: what each registry item writes and brings.
   `lib/kit-search.ts`: the search behind the MCP server, with its aliases.

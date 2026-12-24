@@ -1,0 +1,36 @@
+# Accounts and buying
+
+The pages where people join, see their license key and land after paying: `/signin`,
+`/account`, `/welcome` and `/privacy`. The free kit never needs an account.
+
+## Off on the live site
+
+Until CJ approves selling, these pages answer 404 on the live site, and nothing links to
+them. They are built everywhere else, so tests and previews have them.
+`NEXT_PUBLIC_ACCOUNTS=1` in the build turns them on. The switch is in `lib/accounts.ts`.
+
+## Who answers
+
+This repository has the pages only. A server that is not here keeps the accounts, talks to
+the payment service and gives out the paid files. The site passes some addresses on to it,
+so its cookies belong to this site. `FORWARDED` in `lib/accounts.ts` lists them.
+
+| Where | How |
+| --- | --- |
+| Cloudflare | The `ACCOUNTS` service in `wrangler.jsonc`. That Worker has to be deployed first |
+| Your computer | `ACCOUNTS_URL=http://localhost:8788 pnpm dev`, with that server running |
+
+A new address goes in `FORWARDED` and in `run_worker_first` in `wrangler.jsonc`.
+`tests/cloudflare.test.ts` checks that they match.
+
+## Rules
+
+- A key is only in the answers of that server. Never in an address, a log or a saved page.
+- `/welcome` shows a key only in the browser that paid. Anywhere else it asks to sign in.
+- The code in an email link is after the `#`, so no server sees it, and it waits for a press.
+- After signing in only a page of this site opens (`ownPage` in `components/site/account/api.ts`).
+
+## Tests
+
+`e2e/accounts.spec.ts` walks all of it with a small stand-in for the server. It can't see
+that the real server answers the same, so try a change to an answer with both running.

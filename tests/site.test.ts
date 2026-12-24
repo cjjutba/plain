@@ -85,13 +85,16 @@ test("only the demos draw a screen or a block, and only /view draws the demos", 
   );
   expect(files.length).toBeGreaterThan(200);
   const inside = /(components|\.\.?)\/(screens|blocks|(docs\/)?(screen|block)-demos)(\/|$)/;
+  /* The window to sign in is made of two blocks, and app/site.css keeps the classes of those two. */
+  const kept = [...readFileSync("app/site.css", "utf8").matchAll(/components\/blocks\/!\(([\w|-]+)\)\.tsx/g)].flatMap(([, names]) => names.split("|"));
+  expect(kept).toEqual(["provider-buttons", "verify-code"]);
   const draws = files.filter((file) => {
     const source = readFileSync(file, "utf8");
     /* Importing a type draws nothing. */
     const typesOnly = (names: string) => /^(type\s|\{(\s*type\s+\w+,?)+\s*\}$)/.test(names.trim());
     const fixed = [...source.matchAll(/^(?:import|export)\s+((?:(?!\sfrom\s)[^;"])*?)\s+from\s+"([^"]+)"/gm)].filter(([, names]) => !typesOnly(names)).map(([, , from]) => from);
     const later = [...source.matchAll(/\bimport\(\s*"([^"]+)"/g)].map(([, from]) => from);
-    return [...fixed, ...later].some((from) => inside.test(from));
+    return [...fixed, ...later].some((from) => inside.test(from) && !kept.some((name) => from === `@/components/blocks/${name}`));
   });
   expect(draws).toEqual([]);
   expect(readFileSync("app/view/layout.tsx", "utf8")).toContain('import "@/app/globals.css";');

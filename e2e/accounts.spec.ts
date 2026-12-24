@@ -1,0 +1,247 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+import { PEOPLE, SIZES, expect, open, pick, settled, test } from "./test";
+
+/*
+ * Joining, the account and the page after paying. The account server is not in this
+ * repository, so a small one in the test answers for it, with the same words.
+ */
+const CODE = "482913";
+const KEY = "PLAIN-SAMPLE-7F3K-92QD";
+
+type Purchase = { pro: boolean; key?: string; plan: "once" | "yearly"; renewal?: { state: string; until: string }; receipts: unknown[] };
+const RECEIPT = { id: "order-1", date: "2026-12-24T09:00:00Z", amount: 7900, currency: "usd", refunded: false };
+const YEARLY: Purchase = { pro: true, key: KEY, plan: "yearly", renewal: { state: "on", until: "2027-12-24T09:00:00Z" }, receipts: [RECEIPT] };
+
+async function server(page: Page, start: { email?: string; saved?: string[]; purchase?: Purchase } = {}) {
+  const now = { email: start.email, news: false, saved: start.saved ?? [], purchase: start.purchase && { ...start.purchase }, down: false, bought: [] as unknown[], asked: [] as string[] };
+  await page.route(/\/api\/(account|auth|code|bought)\b/, async (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    const body = request.postData() ? request.postDataJSON() : {};
+    const answer = (data: unknown, status = 200) => route.fulfill({ status, json: data });
+    now.asked.push(`${request.method()} ${pathname}`);
+    if (now.down) return answer({ error: "That didn't work. Try again in a minute." }, 503);
+    if (pathname === "/api/bought") return answer(now.bought.length > 1 ? now.bought.shift() : now.bought[0]);
+    if (pathname === "/api/code") return answer({ sent: true });
+    if (pathname === "/api/auth/sign-in/email-otp") {
+      if (body.otp !== CODE) return answer({ code: "INVALID_OTP" }, 400);
+      now.email = body.email;
+      return answer({ signedIn: true });
+    }
+    if (pathname === "/api/auth/sign-in/social") return answer({ url: "/signin?google=failed" });
+    if (pathname === "/api/auth/sign-out") {
+      now.email = undefined;
+      return answer({ success: true });
+    }
+    if (!now.email) return answer({ error: "Sign in first." }, 401);
+    const what = `${request.method()} ${pathname.slice("/api/account".length)}`;
+    const name = /\/saved\/(.+)$/.exec(pathname)?.[1];
+    if (what === "GET ") return answer({ email: now.email, news: now.news, saved: now.saved, pro: !!now.purchase?.pro, bought: !!now.purchase });
+    if (what === "GET /pro") return answer({ purchase: now.purchase && { email: now.email, ...now.purchase } });
+    if (what === "PUT /news") now.news = body.on;
+    if (what === "POST /key") return answer({ key: (now.purchase!.key = "PLAIN-SAMPLE-NEW1") });
+    if (what === "POST /claim" && body.key) return answer({ error: "This key is on another account. Use the email you paid with." }, 409);
+    if (what === "POST /claim") now.purchase = { ...YEARLY };
+    if (what === "DELETE ") now.email = undefined;
+    if (name) now.saved = request.method() === "PUT" ? [name, ...now.saved.filter((one) => one !== name)] : now.saved.filter((one) => one !== name);
+    return answer({ ok: true });
+  });
+  return now;
+}
+
+/*
+ * An answer that says no is part of these tests, and a browser logs each one as an error.
+ * Safari's engine also reports a question that was still open when the page was left.
+ */
+test.afterEach(({ problems }) => {
+  const rest = problems.filter((one) => !/^(\d{3} for \S+\/api\/|The console says: Failed to load resource|The page threw: \S+\/api\/\S+ due to access control checks\.$)/.test(one));
+  problems.splice(0, problems.length, ...rest);
+});
+
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test.describe(size, () => {
+    test.use({ viewport });
+
+    test("joining with a code leads to the account, with the keyboard alone", async ({ page }) => {
+      const now = await server(page);
+      const person = PEOPLE.keyboard(page);
+      await page.goto("/account");
+      await page.waitForURL("**/signin?next=/account");
+      const email = page.getByRole("textbox", { name: "Email" });
+      await email.focus();
+      await page.keyboard.type("mara@");
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("alert").filter({ hasText: "Write a full email" })).toBeVisible();
+      await expect(email).toBeFocused();
+      await person.type(email, "mara@example.com");
+      await person.press(page.getByRole("checkbox", { name: "Email me what's new" }), "Space");
+      await person.press(page.getByRole("button", { name: "Continue with email" }));
+      await expect(page.getByRole("textbox", { name: "6 digit code" })).toBeFocused();
+      await page.keyboard.type("111111");
+      await expect(page.getByText("That code isn't right. Look at the newest email.")).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "6 digit code" })).toBeFocused();
+      await page.keyboard.type(CODE);
+      await page.waitForURL("**/account");
+      await expect(page.getByText("Nothing saved yet")).toBeVisible();
+      expect(now.news).toBe(true);
+    });
+
+    test("someone who paid sets up a project, replaces the key and finds a receipt", async ({ page }) => {
+      await server(page, { email: "mara@example.com", purchase: YEARLY });
+      await open(page, "/account");
+      await expect(page.getByRole("tab", { name: "Pro" })).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByText("24 Dec 2027")).toBeVisible();
+      await expect(page.getByText(KEY)).toHaveCount(0);
+      await page.getByRole("button", { name: "Show key" }).click();
+      await expect(page.getByText(KEY)).toBeVisible();
+      await expect(page.getByRole("link", { name: "Open the receipt of 24 Dec 2026" })).toHaveAttribute("href", "/api/account/receipt/order-1");
+
+      const setUp = page.getByRole("button", { name: "Set it up first" });
+      await setUp.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("dialog", { name: "Set up a project" }).getByText(`PLAIN_LICENSE_KEY=${KEY}`)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(setUp).toBeFocused();
+
+      await page.getByRole("button", { name: "Replace" }).click();
+      await page.getByRole("dialog", { name: "Replace your key?" }).getByRole("button", { name: "Replace key" }).click();
+      await expect(page.getByText("PLAIN-SAMPLE-NEW1")).toBeVisible();
+    });
+
+    test("nothing scrolls sideways, and a scan finds nothing", async ({ page }) => {
+      await pick(page, size === "phone" ? "light" : "dark");
+      const now = await server(page, { email: "a-long-name-that-goes-on-and-on@a-long-company-name.example.com", saved: ["screens/pill-auth-screen", "blocks/board"], purchase: YEARLY });
+      now.bought = [{ state: "ready", key: KEY, plan: "yearly", email: now.email }];
+      for (const [path, there] of [["/account", "License key"], ["/account#saved", "Pill auth"], ["/account#settings", "Delete account"], ["/welcome?checkout=1", "You're in"]]) {
+        await page.goto("about:blank");
+        await open(page, path);
+        await expect(page.getByRole("heading", { name: there })).toBeVisible();
+        await settled(page);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        expect(violations.map((one) => `${path} ${one.id}: ${one.nodes[0].target}`)).toEqual([]);
+      }
+    });
+  });
+}
+
+test("the link in the email waits for a press, and works", async ({ page }) => {
+  const now = await server(page);
+  await open(page, `/signin#email=mara%40example.com&code=${CODE}`);
+  await expect(page.getByText("mara@example.com")).toBeVisible();
+  expect(now.asked).toEqual([]);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.waitForURL("**/account");
+});
+
+test("an old link says so and sends a new one", async ({ page }) => {
+  const now = await server(page);
+  await open(page, "/signin#email=mara%40example.com&code=000000");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "This link has expired" })).toBeVisible();
+  expect(page.url()).not.toContain("code");
+  await page.getByRole("button", { name: "Send a new link" }).click();
+  await expect(page.getByText("Look in your inbox")).toBeVisible();
+  expect(now.asked.at(-1)).toBe("POST /api/code");
+});
+
+test("Google that didn't work comes back to the same choices", async ({ page }) => {
+  await server(page);
+  await open(page, "/signin");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.waitForURL("**/signin?google=failed");
+  await expect(page.getByText("Google didn't sign you in. Try again, or use your email.")).toBeVisible();
+});
+
+test("after signing in, only a page of this site opens", async ({ page }) => {
+  await server(page);
+  for (const [next, lands] of [["https://example.com/", "/account"], ["//example.com", "/account"], ["/\\example.com", "/account"], ["/pricing", "/pricing"]]) {
+    await open(page, `/signin?next=${encodeURIComponent(next)}`);
+    await page.getByRole("textbox", { name: "Email" }).fill("mara@example.com");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: "6 digit code" })).toBeFocused();
+    await page.keyboard.type(CODE);
+    await page.waitForURL((url) => url.pathname === lands);
+  }
+});
+
+test("a saved item can be removed and put back, and stays when the server fails", async ({ page }) => {
+  const now = await server(page, { email: "mara@example.com", saved: ["screens/pill-auth-screen", "blocks/board"] });
+  await open(page, "/account");
+  const pill = page.getByRole("link", { name: "Pill auth" });
+  await page.getByRole("button", { name: "Remove Pill auth" }).click();
+  await expect(pill).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(pill).toBeVisible();
+  expect(now.saved).toContain("screens/pill-auth-screen");
+  now.down = true;
+  await page.getByRole("button", { name: "Remove Pill auth" }).click();
+  await expect(page.getByText("That didn't work. Try again in a minute.")).toBeVisible();
+  await expect(pill).toBeVisible();
+});
+
+test("paid with another email: the link brings Pro here, and a key of someone else doesn't", async ({ page }) => {
+  await server(page, { email: "mara@example.com" });
+  await open(page, "/account");
+  await page.getByRole("button", { name: "Find your purchase" }).click();
+  const find = page.getByRole("dialog", { name: "Find your purchase" });
+  await find.getByRole("tab", { name: "I have the key" }).click();
+  await find.getByRole("textbox", { name: "License key" }).fill(KEY);
+  await page.keyboard.press("Enter");
+  await expect(find.getByText("This key is on another account.")).toBeVisible();
+  await find.getByRole("tab", { name: "I know the email" }).click();
+  await find.getByRole("textbox", { name: "Email you paid with" }).fill("work@example.com");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Check that inbox" })).toBeVisible();
+  await page.goto("about:blank");
+  await open(page, "/account#claim=secret");
+  await expect(page.getByText("Pro is on this account now")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Pro" })).toBeVisible();
+  expect(page.url()).not.toContain("claim");
+});
+
+test("a plan that failed, stops or ended says what to do", async ({ page }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  const cases: [state: string, pro: boolean, title: string, button: string][] = [
+    ["failed", true, "Your card was declined", "Update card"],
+    ["off", true, "You won't be charged again", "Keep renewing"],
+    ["ended", false, "Your yearly plan ended", "Renew for a year"],
+  ];
+  for (const [state, pro, title, button] of cases) {
+    now.purchase = { ...YEARLY, pro, key: pro ? KEY : undefined, renewal: { state, until: "2027-12-24T09:00:00Z" } };
+    await open(page, "/account");
+    await expect(page.getByText(title)).toBeVisible();
+    await expect(page.getByRole("button", { name: button })).toBeVisible();
+  }
+  await expect(page.getByRole("button", { name: "Copy key" })).toHaveCount(0);
+});
+
+test("deleting asks for the word, and then nothing is left", async ({ page }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  await open(page, "/account#settings");
+  await page.getByRole("button", { name: "Delete" }).click();
+  const window = page.getByRole("dialog", { name: "Delete your account?" });
+  await window.getByRole("button", { name: "Delete account" }).click();
+  await expect(window.getByText('Type the word "delete".')).toBeVisible();
+  expect(now.email).toBeDefined();
+  await page.keyboard.type("delete");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Your account is deleted" })).toBeVisible();
+  expect(now.email).toBeUndefined();
+});
+
+test("the page after paying waits for the key, and says so when the payment failed or was somewhere else", async ({ page }) => {
+  const now = await server(page);
+  now.bought = [{ state: "checking" }, { state: "ready", key: KEY, plan: "once", email: "mara@example.com" }];
+  await open(page, "/welcome?checkout=1");
+  await expect(page.getByRole("heading", { name: "Checking your payment" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You're in" })).toBeVisible();
+  await expect(page.locator("code").filter({ hasText: KEY }).first()).toBeVisible();
+  for (const [state, title] of [["failed", "The payment didn't go through"], ["elsewhere", "Your key is in your account"]]) {
+    now.bought = [{ state }];
+    await open(page, "/welcome?checkout=1");
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  }
+});
