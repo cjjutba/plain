@@ -313,4 +313,20 @@ output changes its snapshot, so check it is meant and run `pnpm test -u`.
 goes through a reviewed pull request into `main`, which Vercel builds at a
 private preview URL. Production changes only on a release, site and docs fixes
 included: the release moves the `production` branch to the released commit.
-Never push to `production` yourself. Every other branch gets a preview URL.
+Never push to `production` yourself.
+
+Vercel's free plan allows 100 deployments a day, and every project of the
+account shares them. So `vercel.json` turns previews off for `claude/` branches,
+and a push there costs nothing. A branch with any other name still gets a
+preview for each push. While you work:
+
+- Name a branch for unfinished work `claude/<topic>`.
+- Don't use a preview to check your work. Run the built site yourself, as the
+  `verify` skill says.
+- Commit as often as you like, but push finished steps, not every small fix.
+- When the pull request is ready for CJ and it changes what a page shows, give
+  that commit one preview:
+  `git push origin HEAD:refs/heads/preview/<topic>`. The link appears in the
+  pull request's checks. Push there again only when CJ needs to see a newer
+  version. No other work goes on a `preview/` branch.
+- Don't use Vercel's ignored build step for this. A build it skips still counts.

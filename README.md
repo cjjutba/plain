@@ -238,7 +238,10 @@ preview URL. The site, the registry and the MCP server at plain.cjjutba.dev
 change only on a release, which moves the `production` branch to the released
 commit.
 
-Every other branch gets a preview URL too. A preview shows its own URL in the
+`vercel.json` turns previews off for `claude/` branches, which hold unfinished
+work, because Vercel's free plan allows 100 deployments a day. Every other branch
+gets a preview URL too. A finished `claude/` branch gets one when its commit is
+pushed to `preview/<topic>`. A preview shows its own URL in the
 install commands, the markdown pages, `/llms.txt` and the MCP answers
 (`lib/site.ts`), and its `robots.txt` disallows everything.
 
