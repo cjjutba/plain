@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { SIZES, expect, open, ready, test } from "./test";
 
 /* What people come to the site for: to find a part and copy its command. */
@@ -47,7 +49,8 @@ test.describe("desktop", () => {
   test("the products page shows only products, and a card opens its product", async ({ page }) => {
     await open(page, "/products");
     const cards = page.getByRole("main").getByRole("link");
-    await expect(cards).toHaveText(["AI assistant app"]);
+    const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
+    await expect(cards).toHaveText(products.map((product) => product.title));
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
@@ -137,6 +140,20 @@ test("the filter keeps what someone picked while the page was still loading", as
   await expect(page).toHaveURL(/\?show=free$/);
   await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
   await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+});
+
+test("the filter in the address wins over what a browser puts back", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  /* A reload can bring back an older choice before the page is ready, without telling the page. */
+  await page.addInitScript(() => {
+    document.addEventListener("readystatechange", () => {
+      const old = document.querySelector<HTMLInputElement>('input[name="show-screens"][value="free"]');
+      if (old && document.readyState === "interactive") old.checked = true;
+    });
+  });
+  await open(page, "/screens?show=pro");
+  await expect(page.getByRole("main").getByRole("radio", { name: /^Pro/ })).toBeChecked();
+  await expect(page).toHaveURL(/\?show=pro$/);
 });
 
 for (const [kind, title, group, inside, href] of [
@@ -402,3 +419,140 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await page.waitForURL("**/screens/mirror-booking-screen");
   });
 }
+
+test("the home page shows a product, the screens for a job and parts that work, by keyboard", async ({ page }) => {
+  await open(page, "/");
+
+  const product = page.locator("#products");
+  const pages = product.getByRole("group", { name: /^Page of / });
+  /* Every product has pages to pick from. */
+  for (const one of await product.getByRole("group", { name: "Product to show" }).getByRole("button").all()) {
+    await one.press("Enter");
+    await expect(pages.getByRole("button")).toHaveCount(6);
+  }
+  await pages.getByRole("button").nth(1).press("Enter");
+  await expect(pages.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(product.getByRole("link", { name: "Look inside" })).toHaveAttribute("href", /^\/products\//);
+
+  const screens = page.locator("#screens");
+  await screens.getByRole("button", { name: "Booking" }).press("Enter");
+  await expect(screens.getByRole("link", { name: "See all" }).filter({ visible: true })).toHaveAttribute("href", "/screens/booking");
+  await expect(screens.getByRole("listitem").getByRole("link").filter({ visible: true })).toHaveCount(3);
+
+  /* A mouse that rests on a word picks it. One that only crosses it changes nothing, so the events come at once, with no time between them. */
+  await screens.getByRole("link", { name: "See all" }).filter({ visible: true }).hover();
+  const crossed = screens.getByRole("button", { name: "Money" });
+  await crossed.evaluate((el) => {
+    new MutationObserver(() => (el.dataset.picked = "yes")).observe(el, { attributeFilter: ["aria-pressed"] });
+    for (const clientX of [1, 2]) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX }));
+    el.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: el.closest("ul") }));
+  });
+  const rested = screens.getByRole("button", { name: "Console" });
+  await rested.hover();
+  /* A hand moves more than once. The first move after the page scrolled only says where the mouse is. */
+  const { x, y } = (await rested.boundingBox())!;
+  await page.mouse.move(x + 20, y + 10, { steps: 3 });
+  await expect(screens.getByRole("button", { pressed: true })).toHaveText(/^Console/);
+  await expect(crossed).not.toHaveAttribute("data-picked");
+
+  const parts = page.locator("#parts");
+  await parts.getByRole("textbox", { name: "Reply" }).fill("Yes, all set.");
+  await page.keyboard.press("Enter");
+  await expect(parts.getByText("Yes, all set.")).toBeVisible();
+  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
+  await expect(parts.getByText("for 13 seats")).toBeVisible();
+  await parts.getByRole("textbox", { name: "Six digit code" }).fill("204815");
+  await expect(parts.getByText("Code accepted")).toBeVisible();
+  await parts.getByRole("button", { name: "Green" }).press("Enter");
+  await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
+
+  const start = page.locator("#start");
+  await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
+  await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+});
+
+test("on a phone, a job stays under the finger when the one above it closes", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/");
+  const row = page.locator("#screens").getByRole("button", { name: "Billing" });
+  /* The section rises as it comes into view, which would count as moving. */
+  await row.scrollIntoViewIfNeeded();
+  await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
+  /* The press itself may scroll the row into view first, so where it was is read as it is pressed. */
+  await row.evaluate((el) => el.addEventListener("pointerdown", () => (el.dataset.top = String(el.getBoundingClientRect().top)), { once: true }));
+  await row.click();
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => row.evaluate((el) => Math.abs(el.getBoundingClientRect().top - Number(el.dataset.top)))).toBeLessThan(3);
+});
+
+for (const size of ["desktop", "phone"] as const)
+  test(`a screen opens from its picture and works, ${size}`, async ({ page }) => {
+    await page.setViewportSize(SIZES[size]);
+    await open(page, "/screens");
+    await page.getByRole("link", { name: "Try Pill auth", exact: true }).click();
+    await page.waitForURL("**/try/pill-auth-screen");
+    const screen = page.frameLocator("iframe");
+    await screen.getByRole("textbox", { name: "Email" }).fill("ada@example.com");
+    await expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("ada@example.com");
+    /* The window is the screen's own: nothing beside it scrolls. */
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    await page.getByRole("link", { name: "Get the code" }).click();
+    await page.waitForURL("**/screens/pill-auth-screen");
+    await page.getByRole("link", { name: "Open Pill auth in the whole window" }).click();
+    await page.waitForURL("**/try/pill-auth-screen");
+    await page.getByRole("link", { name: "All screens" }).click();
+    await page.waitForURL("**/screens");
+  });
+
+test("the address of a step opens that step, live", async ({ page }) => {
+  await open(page, "/try/sky-auth-screen?step=sign-up");
+  await expect(page.locator("iframe")).toHaveAttribute("src", /step=sign-up/);
+});
+
+test("the picture in the middle of the home page can be tried, and a name nobody has is not found", async ({ page, request }) => {
+  await open(page, "/");
+  const slide = page.getByRole("link", { name: /^Try / }).first();
+  await slide.click();
+  await page.waitForURL("**/try/*");
+  await expect(page.locator("iframe")).toBeVisible();
+  expect((await request.get("/try/nope")).status()).toBe(404);
+  expect((await request.get("/try/till-checkout-screen")).status()).toBe(404);
+});
+
+test("the bar over a screen follows it, and a change of mode keeps what was typed", async ({ page }) => {
+  await open(page, "/screens");
+  await open(page, "/try/pill-auth-screen?mode=dark");
+  const screen = page.frameLocator("iframe");
+  const dark = page.getByRole("radio", { name: "Dark mode" });
+  const light = page.getByRole("radio", { name: "Light mode" });
+  await screen.getByRole("textbox", { name: "Email" }).fill("ada@example.com");
+  await expect(dark).toBeChecked();
+  await light.click();
+  await expect(screen.locator("html")).not.toHaveClass(/dark/);
+  await expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("ada@example.com");
+  /* D on the bar, and D in the screen, change both. */
+  await light.press("d");
+  await expect(screen.locator("html")).toHaveClass(/dark/);
+  await screen.getByRole("button", { name: "Continue", exact: true }).press("d");
+  await expect(light).toBeChecked();
+  await page.goBack();
+  await page.waitForURL("**/screens");
+
+  await open(page, "/try/issues-screen");
+  await screen.getByRole("link", { name: "Inbox" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
+  await page.getByRole("link", { name: "Get the code" }).click();
+  await page.waitForURL("**/screens/inbox-screen");
+  await expect(page.locator('iframe[title$=", live"]')).toHaveCount(0);
+});
+
+for (const width of [1024, 768, 320])
+  test(`the bar over a preview fits, ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/screens/pill-auth-screen");
+    const card = page.locator('[data-slot="tabs"]').filter({ has: page.getByRole("radio", { name: "Dark mode" }) });
+    const bar = card.getByRole("radio", { name: "Dark mode" });
+    const [inner, outer] = [(await bar.boundingBox())!, (await card.boundingBox())!];
+    expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
+  });

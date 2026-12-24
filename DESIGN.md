@@ -297,6 +297,10 @@ the same rules, plus a few of its own:
   visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
+- A list shows blocks and screens as pictures, so it stays quick. A free one has a
+  small "Try it" button in the corner of its picture, always visible, which
+  opens it live in the whole window (`/try/<name>`). The rest of the card opens
+  its page. A page never runs more than one live frame.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
   768 or 390px and scaled down to fit, so its breakpoints are real. A block
   page is wider than a component page and has no "On this page".
@@ -327,8 +331,8 @@ the same rules, plus a few of its own:
 - What comes with Pro has the Pro badge, a small pill in the accent, beside its
   name: on cards, in the sidebar, in the search and on its own page. Nothing has a
   "Free" badge.
-- Products come before parts. The products page and the home page start with a
-  whole product. The products page shows products only: one large card each, with
+- Products come before parts. The products page starts with a whole product, and on
+  the home page it comes right after the row of screens. The products page shows products only: one large card each, with
   the page standing on the lower edge of a `fill` panel, then the icon, the name and
   one line. One product takes the whole row, more stand two in a row. A
   product's own page has no sidebar: the icon, the name, one line, three facts and two

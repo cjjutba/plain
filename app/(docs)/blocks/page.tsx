@@ -31,7 +31,7 @@ export default function BlocksPage() {
       <div className="mt-12 grid gap-4 xl:grid-cols-2">
         {BLOCK_CATEGORIES.flatMap((c) =>
           blocksIn(c.id).map((b) => (
-            <FrameCard key={b.name} href={`/blocks/${b.name}`} pictures={cardShots(b.name, { size: blockSize(b.thumb) })} title={b.title} label={c.label} />
+            <FrameCard key={b.name} live={b.name} href={`/blocks/${b.name}`} pictures={cardShots(b.name, { size: blockSize(b.thumb) })} title={b.title} label={c.label} />
           )),
         )}
       </div>
