@@ -1,14 +1,20 @@
 "use client";
 
-import { Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { OPEN_SEARCH } from "@/components/site/search";
+import { ChevronRightIcon } from "@/components/icons/chevron-right";
+import { ProBadge } from "@/components/site/pro-badge";
+import { ICON_PICKED, OPEN_SEARCH } from "@/components/site/search";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SearchField } from "@/components/ui/search-field";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import type { NavIndex } from "@/lib/catalog";
+import { dropFoldStyle, getFolds, getServerFolds, setFolded, subscribeFolds } from "@/lib/folds";
+import type { IconNav } from "@/lib/icons";
+import type { ProNav, ProNavGroup } from "@/lib/pro-nav";
 import { cn } from "@/lib/utils";
 
 import { usePeek, type PeekItem } from "./peek";
@@ -22,6 +28,10 @@ type Item = {
   label: string;
   /** What to show when it is pointed at. */
   peek?: PeekItem;
+  /** It comes with Plain Pro. */
+  pro?: boolean;
+  /** More words that find it. */
+  words?: string;
 };
 type Group = { id: string; label: string; items: Item[] };
 type Section = {
@@ -44,53 +54,91 @@ function without(title: string, group: string) {
   return title.toLowerCase().endsWith(end) ? title.slice(0, -end.length) : title;
 }
 
-/** The section a page is in. Icons is one page with a search of its own, so it has none. */
-function sectionAt(path: string, index: NavIndex): Section | null {
+const proGroup = (g: ProNavGroup): Group => ({
+  id: g.id,
+  label: g.label,
+  items: g.items.map((i) => ({ href: i.href, title: i.title, label: without(i.title, g.label), words: i.words, pro: true, peek: i.picture ? { src: i.picture, title: i.title, width: 1440, pro: true } : undefined })),
+});
+/** Pro comes after what is free, in a list that has both. */
+const withPro = (groups: Group[], pro: ProNavGroup[]) => [...groups, ...pro.map(proGroup)];
+const total = (groups: Group[]) => groups.reduce((n, g) => n + g.items.length, 0);
+
+/** The section a page is in. */
+function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): Section | null {
+  const product = pro.products.find((p) => under(path, p.href));
+  if (product)
+    return {
+      id: product.href,
+      title: product.title,
+      noun: "parts",
+      all: { href: product.href, title: product.title, count: product.groups.reduce((n, g) => n + g.items.length, 0) },
+      groups: product.groups.map(proGroup),
+    };
+  /* A set of Pro screens is a list of screens. */
+  if (under(path, "/products")) return sectionAt("/screens", index, pro, icons);
   if (under(path, "/components"))
     return {
       id: "components",
       title: "Components",
       noun: "components",
-      all: { href: "/components", title: "All components", count: index.count },
-      groups: index.groups.map((g) => ({
-        id: g.id,
-        label: g.label,
-        items: g.items.map((c) => ({ href: `/components/${c.name}`, name: c.name, title: c.title, label: c.title })).sort(byTitle),
-      })),
+      all: { href: "/components", title: "All components", count: index.count + total(pro.components.map(proGroup)) },
+      groups: withPro(
+        index.groups.map((g) => ({
+          id: g.id,
+          label: g.label,
+          items: g.items.map((c) => ({ href: `/components/${c.name}`, name: c.name, title: c.title, label: c.title })).sort(byTitle),
+        })),
+        pro.components,
+      ),
     };
   if (under(path, "/blocks"))
     return {
       id: "blocks",
       title: "Blocks",
       noun: "blocks",
-      all: { href: "/blocks", title: "All blocks", count: index.blocks.reduce((n, g) => n + g.items.length, 0) },
-      groups: index.blocks.map((g) => ({
-        id: g.id,
-        label: g.label,
-        items: g.items
-          .map((b) => ({ href: `/blocks/${b.name}`, name: b.name, title: b.title, label: b.title, peek: { src: `/view/${b.name}`, title: b.title, width: b.width } }))
-          .sort(byTitle),
-      })),
+      all: { href: "/blocks", title: "All blocks", count: index.blocks.reduce((n, g) => n + g.items.length, 0) + total(pro.blocks.map(proGroup)) },
+      groups: withPro(
+        index.blocks.map((g) => ({
+          id: g.id,
+          label: g.label,
+          items: g.items
+            .map((b) => ({ href: `/blocks/${b.name}`, name: b.name, title: b.title, label: b.title, peek: { src: `/view/${b.name}`, title: b.title, width: b.width } }))
+            .sort(byTitle),
+        })),
+        pro.blocks,
+      ),
     };
   if (under(path, "/screens"))
     return {
       id: "screens",
       title: "Screens",
       noun: "screens",
-      all: { href: "/screens", title: "All screens", count: index.screens.reduce((n, g) => n + g.items.length, 0) },
-      groups: index.screens.map((g) => ({
-        id: g.id,
-        label: g.label,
-        items: g.items
-          .map((s) => ({
-            href: `/screens/${s.name}`,
-            name: s.name,
-            title: s.title,
-            label: without(s.title, g.label),
-            peek: { src: `/view/${s.name}${s.mode ? `?mode=${s.mode}` : ""}`, title: s.title, width: 1280 },
-          }))
-          .sort(byTitle),
-      })),
+      all: { href: "/screens", title: "All screens", count: index.screens.reduce((n, g) => n + g.items.length, 0) + total(pro.screens.map(proGroup)) },
+      groups: withPro(
+        index.screens.map((g) => ({
+          id: g.id,
+          label: g.label,
+          items: g.items
+            .map((s) => ({
+              href: `/screens/${s.name}`,
+              name: s.name,
+              title: s.title,
+              label: without(s.title, g.label),
+              peek: { src: `/view/${s.name}${s.mode ? `?mode=${s.mode}` : ""}`, title: s.title, width: 1280 },
+            }))
+            .sort(byTitle),
+        })),
+        pro.screens,
+      ),
+    };
+  /* The icons share one page, so a link there picks the icon on it. */
+  if (under(path, "/icons"))
+    return {
+      id: "icons",
+      title: "Icons",
+      noun: "icons",
+      all: { href: "/icons", title: "All icons", count: index.icons },
+      groups: icons.map((g) => ({ id: g.id, label: g.label, items: g.items.map((i) => ({ href: `/icons#${i.name}`, title: i.title, label: i.title, words: i.words })).sort(byTitle) })),
     };
   if (under(path, "/docs") || under(path, "/design-system"))
     return {
@@ -120,7 +168,9 @@ function match(item: Item, query: string, aliases: NavAliases): Hit | null {
   /* "codeblock" is "code block". */
   if (title.join(" ").startsWith(typed) || title.join("").startsWith(asked.join(""))) return { ...item, rank: 0 };
   if (asked.every((a) => words.some((w) => w.startsWith(a)))) return { ...item, rank: 1 };
-  if (typed.length < 3 || !item.name) return null;
+  if (typed.length < 3) return null;
+  if (item.words && asked.every((a) => wordsOf(item.words!).some((w) => w.startsWith(a)))) return { ...item, rank: 30 };
+  if (!item.name) return null;
   let best: Hit | null = null;
   for (const [phrase, names] of Object.entries(aliases)) {
     const at = phrase.startsWith(typed) ? names.indexOf(item.name) : -1;
@@ -156,11 +206,20 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
   const searchAll = useRef<HTMLButtonElement>(null);
   const peek = usePeek(path);
 
+  /* What someone folds stays folded. The group you are in opens anyway, until it is folded by hand on this page. */
+  const folds = useSyncExternalStore(subscribeFolds, getFolds, getServerFolds);
+  const [foldedHere, setFoldedHere] = useState(false);
+  /* Only a press moves a group. One that was folded before is simply shut. */
+  const [pressed, setPressed] = useState(false);
+  useEffect(dropFoldStyle, []);
+
   /* A new page starts with the whole list again, so the page you are on is always in it. */
   const [seen, setSeen] = useState(path);
   if (seen !== path) {
     setSeen(path);
     setQuery("");
+    setFoldedHere(false);
+    setPressed(false);
   }
 
   const asked = wordsOf(query).length ? query.trim() : "";
@@ -169,6 +228,20 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
     [section, asked, aliases],
   );
   const best = asked ? groups[0]?.items[0] : undefined;
+  const here = section.groups.find((g) => g.items.some((i) => i.href === path))?.id;
+  const nameOf = (id: string) => `${section.id}/${id}`;
+  const isOpen = (id: string) => !!asked || (id === here ? !foldedHere : !folds.includes(nameOf(id)));
+
+  const fold = (id: string, open: boolean, group: HTMLElement | null) => {
+    setPressed(true);
+    if (id === here) setFoldedHere(!open);
+    setFolded(nameOf(id), !open);
+    /* Its name may be held at the top while its list is scrolled away. Go back to its start, or the name would leave with the list. */
+    const box = scroller.current;
+    if (open || !box || !group || menu) return;
+    const above = box.getBoundingClientRect().top - group.getBoundingClientRect().top;
+    if (above > 0) box.scrollTop -= above;
+  };
   const count = groups.reduce((n, g) => n + g.items.length, 0);
 
   /* Keep the current link in view. This moves the sidebar's own scroll, never the page. */
@@ -198,10 +271,10 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  /* The arrow keys walk from the field through the links and back. Tab still works on every link. */
+  /* The arrow keys walk from the field through the group names and the links, and back. Tab still works on all of them. */
   const onArrow = (e: React.KeyboardEvent) => {
     if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.nativeEvent.isComposing) return;
-    const stops = [input.current, ...(list.current?.querySelectorAll<HTMLElement>("a") ?? [])];
+    const stops = [input.current, ...(list.current?.querySelectorAll<HTMLElement>("a, button") ?? [])];
     const next = stops[stops.indexOf(e.target as HTMLInputElement) + (e.key === "ArrowDown" ? 1 : -1)];
     if (!stops.includes(e.target as HTMLInputElement)) return;
     e.preventDefault();
@@ -240,33 +313,53 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={path === section.all.href}>
-                  <Link href={section.all.href}>
+                  <Link href={section.all.href} onClick={() => sayIcon(section.all!.href)}>
+                    {/* The room of an arrow, so the counts stay in one line. */}
                     <span className="flex-1">{section.all.title}</span>
-                    <Count>{section.all.count}</Count>
+                    <Count className="me-5.5">{section.all.count}</Count>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           )}
           {groups.map((g, n) => (
-            <SidebarGroup key={g.id} className={cn("gap-0", (n > 0 || (section.all && !asked)) && "mt-3")}>
-              <SidebarGroupLabel id={`${id}-${g.id}`} className="sticky top-0 z-1 h-8 bg-(--side) font-medium text-ink">
-                <span className="flex-1">{g.label}</span>
-                <Count>{g.items.length}</Count>
-              </SidebarGroupLabel>
-              <SidebarMenu aria-labelledby={`${id}-${g.id}`} className="gap-0">
-                {g.items.map((i) => (
-                  <SidebarMenuItem key={i.href}>
-                    <SidebarMenuButton asChild isActive={path === i.href} className={cn(i === best && path !== i.href && "bg-hover text-ink")}>
-                      <Link href={i.href} aria-label={i.label === i.title ? undefined : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
-                        <span className="flex-1">{i.label}</span>
-                        {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroup>
+            <Collapsible key={g.id} asChild open={isOpen(g.id)}>
+              <SidebarGroup data-fold={nameOf(g.id)} data-here={g.id === here ? "" : undefined} className={cn("group/fold gap-0", (n > 0 || (section.all && !asked)) && "mt-3")}>
+                <SidebarGroupLabel className={cn("sticky top-0 z-1 h-8 bg-(--side) px-0 font-medium text-ink", menu && "h-(--nav)")}>
+                  {asked ? (
+                    <span className="flex flex-1 items-center gap-2 px-3">
+                      <span id={`${id}-${g.id}`} className="flex-1">{g.label}</span>
+                      <Count>{g.items.length}</Count>
+                    </span>
+                  ) : (
+                    <CollapsibleTrigger
+                      type="button"
+                      onClick={(e) => fold(g.id, !isOpen(g.id), e.currentTarget.closest<HTMLElement>("[data-fold]"))}
+                      className="flex h-(--nav) flex-1 cursor-pointer items-center gap-2 rounded-lg px-3 text-start transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset"
+                    >
+                      <span id={`${id}-${g.id}`} className="flex-1">{g.label}</span>
+                      <Count>{g.items.length}</Count>
+                      <ChevronRightIcon play="none" className="size-3.5 text-ink-2 transition-transform duration-(--motion-base) ease-plain group-data-[state=open]/fold:rotate-90 motion-reduce:transition-none" />
+                    </CollapsibleTrigger>
+                  )}
+                </SidebarGroupLabel>
+                <CollapsibleContent className={cn(!pressed && "animate-none!")}>
+                  <SidebarMenu aria-labelledby={`${id}-${g.id}`} className="gap-0">
+                    {g.items.map((i) => (
+                      <SidebarMenuItem key={i.href}>
+                        <SidebarMenuButton asChild isActive={path === i.href} className={cn(i === best && path !== i.href && "bg-hover text-ink")}>
+                          <Link href={i.href} onClick={() => sayIcon(i.href)} aria-label={i.label === i.title ? undefined : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
+                            <span className="flex-1">{i.label}</span>
+                            {i.pro && <ProBadge className="h-[18px] px-1.5 text-[11px] in-data-[active=true]:text-ink" />}
+                            {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </CollapsibleContent>
+              </SidebarGroup>
+            </Collapsible>
           ))}
         </nav>
         {asked && !best && (
@@ -284,18 +377,43 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
   );
 }
 
-function Count({ children }: { children: React.ReactNode }) {
-  return <span className="font-mono text-[11.5px] font-normal text-ink-2 tabular-nums">{children}</span>;
+function Count({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <span className={cn("font-mono text-[11.5px] font-normal text-ink-2 tabular-nums", className)}>{children}</span>;
 }
 
-type Props = { index: NavIndex; aliases: NavAliases; menu?: boolean };
+/* The router changes the hash without a hashchange, so a link to an icon says which one it picked. */
+function sayIcon(href: string) {
+  if (under(href.split("#")[0], "/icons")) window.dispatchEvent(new CustomEvent(ICON_PICKED, { detail: href.split("#")[1] ?? "" }));
+}
 
-function Live({ index, aliases, menu = false }: Props) {
+/** The address with the icon that is picked, which only the hash says. */
+function useIconAt(path: string) {
+  const [icon, setIcon] = useState("");
+  const on = under(path, "/icons");
+  useEffect(() => {
+    if (!on) return;
+    const read = () => setIcon(window.location.hash.slice(1));
+    const picked = (event: Event) => setIcon((event as CustomEvent<string>).detail);
+    read();
+    window.addEventListener("hashchange", read);
+    window.addEventListener(ICON_PICKED, picked);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener(ICON_PICKED, picked);
+    };
+  }, [on]);
+  return on && icon ? `${path}#${icon}` : path;
+}
+
+type Props = { index: NavIndex; pro: ProNav; icons: IconNav; aliases: NavAliases; menu?: boolean };
+
+function Live({ index, pro, icons, aliases, menu = false }: Props) {
   const path = usePathname();
-  const section = useMemo(() => sectionAt(path, index), [path, index]);
+  const at = useIconAt(path);
+  const section = useMemo(() => sectionAt(path, index, pro, icons), [path, index, pro, icons]);
   if (!section) return null;
   /* A new section starts at the top, with nothing typed. */
-  const tree = <Tree key={section.id} section={section} path={path} aliases={aliases} menu={menu} />;
+  const tree = <Tree key={section.id} section={section} path={at} aliases={aliases} menu={menu} />;
   return menu ? (
     <Sidebar role="none" className="h-auto w-full border-e-0 border-t bg-transparent [--nav:40px] [--side:var(--surface)]">
       {tree}
@@ -318,7 +436,8 @@ function Rail({ children }: { children?: React.ReactNode }) {
 /*
  * The list beside a docs page. It shows only the section you are in, because
  * the bar at the top already goes from one to the next: a filter, then every
- * page of that section under the name of its group, always open. Pointing at a
+ * page of that section under the name of its group. A press on the name folds the
+ * group, and it stays folded (`lib/folds.ts`). Pointing at a
  * block or a screen shows it. With `menu` it is the same list in the phone menu.
  */
 export function DocsSidebar(props: Props) {

@@ -7,7 +7,9 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const PRODUCTION = "https://plain.cjjutba.dev";
-const BRANCH_HOST = "plain-git-main-example.vercel.app";
+const BRANCH_HOST = "plain-git-preview-example.vercel.app";
+const MAIN_HOST = "plain-git-main-christianjeraldjutbas-projects.vercel.app";
+const STAGING = "https://plain-kit-staging.vercel.app";
 
 async function load(env: Record<string, string>) {
   for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
@@ -29,6 +31,15 @@ test("a preview uses its own branch URL and keeps crawlers out", async () => {
   expect(site.MCP_URL).toBe(`https://${BRANCH_HOST}/mcp`);
   expect(site.llms).toContain(`https://${BRANCH_HOST}/components/button.md`);
   expect(site.llms).not.toContain(PRODUCTION);
+  expect(site.robots).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+});
+
+test("staging uses its short address and keeps crawlers out", async () => {
+  const site = await load({ NEXT_PUBLIC_VERCEL_ENV: "preview", NEXT_PUBLIC_VERCEL_BRANCH_URL: MAIN_HOST });
+  expect(site.REGISTRY_URL).toBe(`${STAGING}/r/{name}.json`);
+  expect(site.MCP_URL).toBe(`${STAGING}/mcp`);
+  expect(site.llms).toContain(`${STAGING}/components/button.md`);
+  expect(site.llms).not.toContain(MAIN_HOST);
   expect(site.robots).toEqual({ rules: { userAgent: "*", disallow: "/" } });
 });
 

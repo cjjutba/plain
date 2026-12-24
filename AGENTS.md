@@ -57,8 +57,16 @@ when a task leaves you a choice.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page and the
   overview card that blocks and screens share.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
-  the showcase, and the placeholder page for Pro) and the
+  the products, the showcase and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
+- `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
+  `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
+  repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
+  the sidebar, the search and the counts read that. A new screen or product in
+  Plain Pro shows up with no page to edit.
+- `lib/library.ts`: everything there is, free and Pro, as one list. The products
+  page and the search ask for it at `/api/library`.
+- `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
 - `public/apps/owed/`: Owed, the invoice app in the showcase, as a static
   export. Never edit it here. Its source is its own project, `owed`, next to
   this one, and `pnpm ship` there builds it and copies it in. The rewrites in
@@ -68,7 +76,8 @@ when a task leaves you a choice.
   (`/design-system`) and the component pages. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
-  uses `ALIASES` from `lib/kit-search.ts`. The icons page has no sidebar. No
+  uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
+  `lib/folds.ts` keeps what someone folded. No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -99,7 +108,8 @@ when a task leaves you a choice.
 - `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
 - `lib/site.ts`: the site URL, used for the registry URL, the MCP URL and
-  metadata. On a Vercel preview it is the preview's own branch URL, so never
+  metadata. On staging it is the short staging address, and on any other Vercel
+  preview the preview's own branch URL, so never
   write plain.cjjutba.dev by hand in a page, a tool or a markdown answer.
 - `lib/mcp.ts` and `app/mcp/route.ts`: the MCP server at `/mcp`. Tool names
   and descriptions are in `lib/mcp-tools.ts`, client setup in
@@ -212,8 +222,15 @@ when a task leaves you a choice.
   comes from an `@fontsource-variable` package, imported in the screen's file
   and listed under `dependencies`, so it never touches the app's own font.
   Set `mode` in `lib/screens.ts` to the mode its preview starts in.
-- Blocks and screens are free. Don't put one behind Pro. Pro will be complete
-  starter apps.
+- Every component, block and screen in this repository is free. Don't put one
+  behind Pro.
+- Never put anything from Plain Pro here but its names, descriptions, search
+  words and pictures: no source, props, usage, registry file or compiled code, on
+  any branch. This repository is public. `tests/pro.test.ts` checks the files.
+- Everything from Pro has `ProBadge` wherever it is listed or shown. What is
+  free has no badge and no "Free" label.
+- A Pro preview is a picture on the public site. It is live only when Plain Pro
+  runs on the same computer (`pnpm dev:pro`).
 - A new docs or design system page is a folder under `app/(docs)/` plus one
   line in `DOC_PAGES` or `DESIGN_PAGES`. Its title, sidebar link, search
   result and previous and next links come from that line.
@@ -248,7 +265,8 @@ when a task leaves you a choice.
   libraries.dev Pro). MIT sources like shadcn may be adapted.
 - The showcase lists real apps only. Say which ones we made. Don't add a
   made-up app, customer or quote.
-- Pro has no price or licence yet. Don't add one to the site.
+- The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
+  the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
 

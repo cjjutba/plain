@@ -263,7 +263,7 @@ the same rules, plus a few of its own:
   them. Sections are set apart by space alone. The only borders on a
   marketing page belong to cards and controls.
 - Docs, design system and component pages are full width: the nav on top, a
-  264px sidebar on `canvas`, and the content. The icons page has no sidebar. There is no breadcrumb.
+  264px sidebar on `canvas`, and the content. A press on the name of a group folds it, and it stays folded. There is no breadcrumb.
   Component pages add "On this page" from 1280px up. Docs and design system
   pages have none and centre the column. Design system pages list tokens as rows: a small picture of the value, its
   name and class, what it is for, and the value. A component page runs:
@@ -273,13 +273,13 @@ the same rules, plus a few of its own:
   example on `page`, and its code folded under a Code button. Keys sit in
   `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the sidebar moves into the menu
   sheet, under the page links, with 40px rows. Here the bar and the sidebar keep their hairlines.
-- The sidebar lists only the section you are in: Components, Blocks, Screens,
-  or Docs with Design system. The nav moves between sections. Groups are always
+- The sidebar lists only the section you are in: Components, Blocks, Screens, a
+  product, or Docs with Design system. The nav moves between sections. Groups are always
   open and A to Z inside, and a group's label stays at the top while its list
   scrolls, with its count on the right. Rows are 28px, 26px in compact. A title
   drops the word its group already says, so "Pill auth" is "Pill" under Auth,
-  and keeps the full name for screen readers. No row icons, tree lines, badges
-  or arrows to open and close.
+  and keeps the full name for screen readers. What is from Pro comes after what is
+  free and has its badge. No row icons, tree lines, other badges or arrows to open and close.
 - The field at the top of the sidebar filters that section, and `/` goes to it.
   It also knows the names people use elsewhere ("modal" finds Dialog), and
   shows the word that matched on the right. Enter opens the first result. With
@@ -306,10 +306,19 @@ the same rules, plus a few of its own:
   `ink-2`, in one sentence run.
 - No textures. A component preview sits on plain `page`, so nothing competes
   with the component. No gradients, glows, grids, dots or blurred blobs.
-- Live components, not screenshots. Every preview on the site is the real
+- Live components, not screenshots. Every preview of something free is the real
   component and responds to the mode and density switches. No mock
   app windows. A whole app only shows up as one of the screens the kit ships,
   live and with working links.
+- Plain Pro is the exception: it shows as pictures, because a live preview would
+  send its code to everyone. A picture is AVIF, follows the site's mode or keeps
+  the mode of a screen with its own look, and is never touched up. On a phone it is
+  the page at phone width.
+- What comes with Pro has the Pro badge, a small pill in the accent, beside its
+  name: on cards, in the sidebar, in the search and on its own page. Nothing has a
+  "Free" badge.
+- Products come before parts. The products page and the home page start with a
+  whole product, then the sets, then what is free.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Motion does four jobs. A section fades up 16px the first time it scrolls

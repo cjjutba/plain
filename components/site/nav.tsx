@@ -18,11 +18,11 @@ import { Search } from "./search";
 type Page = { href: string; label: string; /** Another section that counts as this page. */ also?: string };
 
 export const PAGES: Page[] = [
-  { href: "/components", label: "Components" },
-  { href: "/blocks", label: "Blocks" },
+  { href: "/products", label: "Products" },
   { href: "/screens", label: "Screens" },
+  { href: "/blocks", label: "Blocks" },
+  { href: "/components", label: "Components" },
   { href: "/icons", label: "Icons" },
-  { href: "/showcase", label: "Showcase" },
   { href: "/pro", label: "Pro" },
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs", also: "/design-system" },

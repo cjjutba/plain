@@ -8,6 +8,9 @@ protect.
 
 - **A developer building a web app** with React, Tailwind and shadcn. They
   install a part, own the file and change it.
+- **Someone building their own product alone.** They want the sign up, the
+  billing and the settings to exist already, so they can work on their idea. Pro
+  is for them.
 - **A coding agent working for that developer.** It finds parts through the MCP
   server, `/llms.txt` and the `.md` pages, and copies what it reads.
 
@@ -26,8 +29,11 @@ When two of these pull apart, the higher one wins.
 
 ## What we decided
 
-- Components, blocks and screens are free and MIT. Pro will be complete starter
-  apps, and has no price, licence or date yet.
+- The components, blocks and screens in this repository are free and MIT. Pro is
+  whole products, sets of screens and a starter app, in a private repository. It
+  has one price, in `lib/pricing.ts`, and no licence or date yet.
+- The site shows products first, then their parts. People look for a finished
+  thing, or for one piece by what it does.
 - The kit is white and black with one blue accent. An app changes it through
   `--brand`. The main button stays ink.
 - The site has no accounts, no database and no user content.

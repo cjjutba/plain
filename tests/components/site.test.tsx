@@ -135,7 +135,7 @@ test("picking an icon in the site search shows it on a page that is already on /
   );
   expect(document.body.textContent).toContain("@plain/icon-lock");
   fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-  await user.type(await screen.findByPlaceholderText(/^Search docs/), "icon star");
+  await user.type(await screen.findByPlaceholderText(/^Search products/), "icon star");
   await user.click(await screen.findByRole("option", { name: "Star" }));
   expect(window.location.hash).toBe("#star");
   expect(document.body.textContent).toContain("@plain/icon-star");
@@ -150,7 +150,7 @@ test("letters typed before the search dialog has loaded go into its field, and n
   );
   fireEvent.keyDown(window, { key: "k", ctrlKey: true });
   for (const key of ["d", "a", "x", "Backspace"]) fireEvent.keyDown(document.body, { key });
-  expect(((await screen.findByPlaceholderText(/^Search docs/)) as HTMLInputElement).value).toBe("da");
+  expect(((await screen.findByPlaceholderText(/^Search products/)) as HTMLInputElement).value).toBe("da");
   expect(getLook().mode).toBe("dark");
 });
 

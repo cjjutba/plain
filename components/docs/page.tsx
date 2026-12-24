@@ -17,6 +17,8 @@ type Step = { href: string; title: string; text?: string };
  */
 export function DocShell({
   title,
+  badge,
+  above,
   text,
   top,
   sections,
@@ -27,6 +29,10 @@ export function DocShell({
   markdown,
 }: {
   title: string;
+  /** Beside the title. */
+  badge?: React.ReactNode;
+  /** A small line over the title. */
+  above?: React.ReactNode;
   text: string;
   /** Content between the intro and the first section. It has no heading. With `toc`, it is listed as Preview. */
   top?: React.ReactNode;
@@ -44,7 +50,11 @@ export function DocShell({
     <div className={cn("mx-auto flex w-full gap-14 px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12", wide ? "max-w-[1376px]" : toc ? "max-w-[1120px]" : "max-w-[864px]")}>
       <article className="min-w-0 flex-1">
         <div className="max-w-[760px]">
-          <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{title}</h1>
+          {above && <p className="mb-2 text-[14px] text-ink-2">{above}</p>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{title}</h1>
+            {badge}
+          </div>
           <p className="mt-3.5 max-w-[60ch] text-[16.5px] leading-relaxed text-ink-2">{text}</p>
         </div>
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Grab } from "@/components/site/grab";
+import { FOLD_SCRIPT } from "@/lib/folds";
 import { LOOK_SCRIPT } from "@/lib/look";
 import { SITE_URL } from "@/lib/site";
 import { FONTS } from "./fonts";
@@ -11,8 +12,8 @@ import "./globals.css";
  */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Plain: white and black UI for web apps", template: "%s · Plain" },
-  description: "White and black React components on Radix with one accent colour, with one token file for colour, size and shape. Installed with the shadcn CLI.",
+  title: { default: "Plain: whole products for React", template: "%s · Plain" },
+  description: "Whole products, screens and components for React, as code you own. The kit is free and installs with the shadcn CLI.",
   alternates: { canonical: "./" },
   openGraph: { type: "website", siteName: "Plain", locale: "en", url: "./" },
   twitter: { card: "summary_large_image" },
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         {/* Puts the saved look on <html> before the first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT + ";" + FOLD_SCRIPT }} />
         {/* Sections fade in with script. Without it they are simply there. */}
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
