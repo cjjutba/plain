@@ -21,8 +21,9 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit -p .",
     "check:consistency": "tsx scripts/check-consistency.ts",
+    "check:size": "tsx scripts/check-size.ts",
     "test": "vitest run",
-    "check": "pnpm lint && pnpm typecheck && pnpm check:consistency && pnpm test && pnpm build",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:consistency && pnpm test && pnpm build && pnpm check:size",
     "registry:build": "shadcn build",
     "release": "node --no-warnings scripts/release.ts",
     "test:install": "tsx scripts/e2e-install.ts"

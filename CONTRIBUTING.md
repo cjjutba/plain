@@ -41,8 +41,9 @@ pnpm dev   # http://localhost:3000
 | `pnpm test` | Tests for the MCP server, the tokens, the site, the components and the release script (vitest) |
 | `pnpm registry:build` | Rebuilds `public/r/` from `registry.json` |
 | `pnpm build` | Runs `registry:build`, then builds the site |
+| `pnpm check:size` | Checks how much JavaScript each page downloads, after a build. [docs/TARGETS.md](docs/TARGETS.md) has the limits |
 | `pnpm test:install` | Installs Plain into a fresh Next app, the way a user would, and builds it |
-| `pnpm check` | All of the above in order: lint, typecheck, check:consistency, test, build. Not `test:install`, which takes minutes and runs in CI |
+| `pnpm check` | All of the above in order: lint, typecheck, check:consistency, test, build, check:size. Not `test:install`, which takes minutes and runs in CI |
 
 Run `pnpm check` before you open a pull request. CI runs the same steps on
 every pull request and fails if the build changes a committed file. The usual
@@ -61,6 +62,8 @@ A change to an MCP tool's arguments or output changes its snapshot in
   lives, what each new piece needs and the checks before a change is done. It
   is written for coding agents, and it is the same list people follow. If this
   file and AGENTS.md disagree, AGENTS.md wins.
+- [docs/PRODUCT.md](docs/PRODUCT.md) says who Plain is for and what matters
+  most, and [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) what we protect.
 - [README.md](README.md) has the repo layout and the site's routes.
 
 ## Adding things
@@ -83,7 +86,7 @@ fails if you miss a place.
 - **A screen** is one file in `components/screens/`, named `<name>-screen`
   and built from blocks. It needs an item in `registry.json`, an entry in
   `lib/screens.ts` and a demo in `components/docs/screen-demos/`.
-  Screens follow patterns real products share, never one product's page.
+  Each screen is studied from one real product, without its brand.
   Read or write the file for its category in `docs/research/` first.
 - **An icon** is Plain's own drawing, never from an icon package. Draw it on a
   16 grid with a 1.5 line, in both styles, with a motion of at most 600ms that
