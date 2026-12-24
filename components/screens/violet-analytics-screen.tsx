@@ -1404,7 +1404,7 @@ function scopeOf(events: AnalyticsEvent[], users: AnalyticsUser[], info: EventIn
 const eventWord = (scope: Scope, name: string) => scope.events.find((e) => e.name === name)?.label ?? name
 const propertyOf = (scope: Scope, name: string): PropertyItem => scope.properties.find((p) => p.name === name) ?? { name, label: name, description: "", type: "text", group: "Event", prefix: "", examples: [] }
 const eventsWord = (scope: Scope, steps: ReportStep[]) => steps.map((s) => eventWord(scope, s.event)).join(" or ")
-const MEASURES: Record<Measure, string> = { uniques: "Uniques", total: "Total events", "per-user": "Events per person", sum: "Sum", average: "Average", median: "Median", min: "Lowest", max: "Highest" }
+const MEASURES: Record<Measure, string> = { uniques: "Different people", total: "Total events", "per-user": "Events per person", sum: "Sum", average: "Average", median: "Median", min: "Lowest", max: "Highest" }
 const NEEDS: Measure[] = ["sum", "average", "median", "min", "max"]
 function metricWord(scope: Scope, metric: ReportMetric) {
   if (metric.name) return metric.name
@@ -1437,7 +1437,7 @@ function EventMark({ tone = "violet", empty }: { tone?: "violet" | "coral" | "te
   )
 }
 const KINDS: { value: ReportKind; label: string; hint: string; ink: string }[] = [
-  { value: "insights", label: "Insights", hint: "How much and how often, over time", ink: "var(--violet)" },
+  { value: "insights", label: "Over time", hint: "How much and how often", ink: "var(--violet)" },
   { value: "funnel", label: "Funnel", hint: "How many get from one step to the next", ink: "var(--coral)" },
   { value: "retention", label: "Retention", hint: "How many come back, and when", ink: "var(--teal)" },
 ]
@@ -3250,7 +3250,7 @@ function ReportPage(props: ReportPageProps) {
           <h1 className="flex min-w-0 flex-[0_1_auto]">
             {canName ? <Rename value={report.name} placeholder="Untitled" label="Name of the report" onSave={(name) => name && edit({ name })} className="-ms-1 max-w-[calc(100%+4px)]" /> : <span className="truncate">{report.name || "Untitled"}</span>}
           </h1>
-          {canName ? <Rename value={report.description ?? ""} placeholder="+ Add description" label="Description" onSave={(description) => edit({ description: description || undefined })} className="ms-1.5 min-w-20 flex-[0_2_auto] font-normal text-ink-2 max-lg:hidden" /> : report.description && <p className="ms-2.5 min-w-20 flex-[0_2_auto] truncate font-normal text-ink-2 max-lg:hidden">{report.description}</p>}
+          {canName ? <Rename value={report.description ?? ""} placeholder="+ Say what it is for" label="Description" onSave={(description) => edit({ description: description || undefined })} className="ms-1.5 min-w-20 flex-[0_2_auto] font-normal text-ink-2 max-lg:hidden" /> : report.description && <p className="ms-2.5 min-w-20 flex-[0_2_auto] truncate font-normal text-ink-2 max-lg:hidden">{report.description}</p>}
           {busy && <Spinner className="ms-2 size-3.5 text-ink-2" />}
         </nav>
         <div className="flex shrink-0 items-center gap-1">
@@ -3285,7 +3285,7 @@ function ReportPage(props: ReportPageProps) {
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
               )}
-              {props.onSaveAs && !isNew && <DropdownMenuItem className={cn(item, "min-[1000px]:hidden")} onSelect={props.onSaveAs}><PlusIcon play="none" className="size-4" />Save as new</DropdownMenuItem>}
+              {props.onSaveAs && !isNew && <DropdownMenuItem className={cn(item, "min-[1000px]:hidden")} onSelect={props.onSaveAs}><PlusIcon play="none" className="size-4" />Save a copy</DropdownMenuItem>}
               {props.onDelete && !isNew && (
                 <>
                   <DropdownMenuSeparator className="mx-0 my-1.5" />
@@ -3296,7 +3296,7 @@ function ReportPage(props: ReportPageProps) {
           </DropdownMenu>
           <span aria-hidden="true" className="me-3 h-6 border-s border-line max-md:hidden" />
           <button type="button" onClick={props.onClose} className="me-2 h-8 rounded-[5px] px-3 text-[13px] font-medium focus-ring hover:bg-(--row-over) max-md:hidden">Close</button>
-          {props.onSaveAs && !isNew && <button type="button" onClick={props.onSaveAs} className={cn(button, "me-2 max-[999px]:hidden")}>Save as new</button>}
+          {props.onSaveAs && !isNew && <button type="button" onClick={props.onSaveAs} className={cn(button, "me-2 max-[999px]:hidden")}>Save a copy</button>}
           {props.onSave && (
             <button type="button" onClick={props.onSave} disabled={!dirty || saving} className={cn(strong, "min-w-24 max-md:min-w-16 max-md:px-3", !dirty && "bg-[color-mix(in_srgb,var(--brand)_16%,var(--page))] text-(--violet)")}>
               {saving ? <Spinner className="size-4" /> : dirty ? "Save" : <><CheckIcon play="none" className="size-4 max-md:hidden" />Saved</>}
@@ -3702,7 +3702,7 @@ function BoardPage({ board, reports, notes, project, onOpen, onHome, onMenu, onC
           {onChange ? <Rename value={board.name} placeholder="Untitled board" label="Name of the board" onSave={(name) => name && onChange({ name })} className="-ms-1 max-w-[calc(100%+4px)]" /> : board.name}
         </h1>
         <div className="mt-1.5 flex text-[13px]">
-          {onChange ? <Rename value={board.description ?? ""} placeholder="+ Add description" label="Description" onSave={(description) => onChange({ description: description || undefined })} className="-ms-1 max-w-[calc(100%+4px)] min-w-40 text-ink-2" /> : <p className="text-ink-2">{board.description}</p>}
+          {onChange ? <Rename value={board.description ?? ""} placeholder="+ Say what it is for" label="Description" onSave={(description) => onChange({ description: description || undefined })} className="-ms-1 max-w-[calc(100%+4px)] min-w-40 text-ink-2" /> : <p className="text-ink-2">{board.description}</p>}
         </div>
         <span role="status" className="sr-only">{said}</span>
         <div ref={grid} className="mt-6 grid grid-cols-12 items-start gap-5 max-md:gap-3">
@@ -4403,7 +4403,7 @@ export function VioletAnalyticsScreen({
   people = NONE,
   me = { name: "You" },
   project = "Your project",
-  projectNote = "All project data",
+  projectNote = "Everything we track",
   projects = NONE,
   onProjectChange,
   onSignOut,

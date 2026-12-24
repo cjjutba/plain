@@ -694,7 +694,7 @@ export function StoneFilesScreen({
     void attempt(() => onSectionsChange?.(next), "Try again.").then((done) => {
       if (done.ok) return
       setSections(before)
-      say({ text: `Quick access was not saved. ${done.message}`, bad: true })
+      say({ text: `Your pinned files were not saved. ${done.message}`, bad: true })
     })
   }
 
@@ -1164,7 +1164,7 @@ export function StoneFilesScreen({
           <Sheet open={more} onOpenChange={setMore}>
             <SheetContent side="left" data-density="comfortable" onOpenAutoFocus={focusWindow} className={cn(look, "w-[300px] gap-0 bg-canvas p-0!")}>
               <SheetTitle className="sr-only">Places</SheetTitle>
-              <SheetDescription className="sr-only">Folders, quick access and storage</SheetDescription>
+              <SheetDescription className="sr-only">Folders, pinned files and storage</SheetDescription>
               {sidebar}
             </SheetContent>
           </Sheet>
@@ -1190,7 +1190,7 @@ export function StoneFilesScreen({
             />
           )}
           <Snack note={note} onClose={() => setNote(null)} />
-          {drag && <Ghost items={drag.ids.flatMap((id) => byId.get(id) ?? [])} ghost={pointer.ghost} over={drag.over ? (drag.over.startsWith("section:") ? "Add to quick access" : `Move to ${placeName(drag.over === "root" ? undefined : drag.over)}`) : null} />}
+          {drag && <Ghost items={drag.ids.flatMap((id) => byId.get(id) ?? [])} ghost={pointer.ghost} over={drag.over ? (drag.over.startsWith("section:") ? "Add to pinned" : `Move to ${placeName(drag.over === "root" ? undefined : drag.over)}`) : null} />}
 
           <FileMenu menu={menu} onClose={() => setMenu(null)} back={back} sections={sections} onSections={onSectionsChange ? keep : undefined} />
           <Windows open={open} onClose={() => setOpen(null)} back={back} workspace={workspace} sections={sections} onSections={keep} onInvite={onInvite} linkTo={linkTo} onCreate={create} time={time} place={here} />
@@ -1487,8 +1487,8 @@ function Rail({
       </div>
       <div className="mt-auto flex flex-col items-center text-ink-2 [&_button]:size-10 [&_button]:text-ink-2 [&_button]:hover:text-ink">
         {onInstallApp && (
-          <Tip text="Get the desktop app" side="right">
-            <button type="button" aria-label="Get the desktop app" className={icon} onClick={onInstallApp}>
+          <Tip text="Put it on your computer" side="right">
+            <button type="button" aria-label="Put it on your computer" className={icon} onClick={onInstallApp}>
               <MonitorIcon size={18} />
             </button>
           </Tip>
@@ -1724,7 +1724,7 @@ function Sidebar({
           ))}
         </nav>
         <div className="mt-4 flex h-9 items-center justify-between ps-[18px] pe-3">
-          <h2 className="text-[12px] font-semibold">Quick access</h2>
+          <h2 className="text-[12px] font-semibold">Pinned</h2>
           {onSections && (
             <Tip text="Add a section">
               <button
@@ -1806,7 +1806,7 @@ function Sidebar({
                     )}
                   </div>
                 ))}
-                {!list.length && <p className="px-[18px] pt-0.5 pb-3 text-ink-2">{group.id ? "Drag important items here." : "Star a file to keep it here."}</p>}
+                {!list.length && <p className="px-[18px] pt-0.5 pb-3 text-ink-2">{group.id ? "Nothing here yet. Drop a file on it." : "Star a file to keep it here."}</p>}
               </Fold>
             </section>
           )
@@ -2225,8 +2225,8 @@ function Heading({
               <Faces ids={access} close={!folder} />
               {folder
                 ? can.update && (
-                    <Tip text="Who has access">
-                      <button type="button" aria-label={`Who has access to ${folder.name}, ${access.length} people`} className={cn(icon, "-ms-0.5 rounded-[38%] bg-fill")} onClick={() => acts.window({ name: "share", id: folder.id })}>
+                    <Tip text="Who can open it">
+                      <button type="button" aria-label={`Who can open ${folder.name}, ${access.length} people`} className={cn(icon, "-ms-0.5 rounded-[38%] bg-fill")} onClick={() => acts.window({ name: "share", id: folder.id })}>
                         <UsersIcon size={17} />
                       </button>
                     </Tip>
@@ -2274,9 +2274,9 @@ function Suggested({ ids, show, onShow }: { ids: string[]; show: boolean; onShow
   }
   if (!items.length) return null
   return (
-    <section aria-label="Suggested for you" className={show ? "pb-[42px] max-md:pb-6" : "pb-5"}>
+    <section aria-label="You may need these" className={show ? "pb-[42px] max-md:pb-6" : "pb-5"}>
       <div className="flex h-6 items-center gap-2">
-        <h2 className="font-semibold text-ink-2">Suggested for you</h2>
+        <h2 className="font-semibold text-ink-2">You may need these</h2>
         <Tip text={show ? "Hide these" : "Show these"}>
           <button type="button" aria-label="Suggested files" aria-pressed={show} onClick={() => onShow(!show)} className={cn(icon, "size-7 text-ink-2")}>
             {show ? <EyeIcon size={17} /> : <EyeOffIcon size={17} />}
@@ -2534,7 +2534,7 @@ const COLUMNS: [StoneFilesColumn, string][] = [
   ["type", "Type"],
   ["ending", "Extension"],
   ["size", "Size"],
-  ["access", "Who can access"],
+  ["access", "Who can open it"],
 ]
 const WIDTHS: Record<StoneFilesColumn, string> = { modified: "176fr", type: "136fr", ending: "126fr", size: "146fr", access: "166fr" }
 
@@ -2722,7 +2722,7 @@ const Tile = React.memo(function Tile(props: RowProps) {
   const folder = item.kind === "folder"
   const stack = folder ? shown(inside(item.id), kit) : NOTHING
   const count = folder ? inside(item.id).length : 0
-  const about = folder ? `${item.folder === "member" ? "Member folder" : item.folder === "team" ? "Team folder" : "Folder"} • ${count} ${count === 1 ? "item" : "items"}` : `${ending(item).toUpperCase()} • ${item.kind === "link" ? item.href : item.length ? clock(item.length) : sizeOf(item.size ?? 0)}`
+  const about = folder ? `${item.folder === "member" ? "Own folder" : item.folder === "team" ? "Team folder" : "Folder"} • ${count} ${count === 1 ? "item" : "items"}` : `${ending(item).toUpperCase()} • ${item.kind === "link" ? item.href : item.length ? clock(item.length) : sizeOf(item.size ?? 0)}`
   return (
     <div {...rowProps(props, kit)} className={cn("group/tile relative min-w-0 rounded-[2px] focus-ring", lifted && "opacity-45")}>
       <div role="gridcell" className={cn(press, "@container/tile relative flex aspect-square items-center justify-center bg-fill p-4 group-hover/tile:bg-hover", on && "bg-pick shadow-[-3px_0_0_var(--pick-line)] group-hover/tile:bg-pick rtl:shadow-[3px_0_0_var(--pick-line)]", "group-data-over/tile:bg-pick group-data-over/tile:shadow-[inset_0_0_0_3px_var(--pick-line)]")}>
@@ -2934,7 +2934,7 @@ function DropHere({ over, upload, onFolder, onLink }: { over: boolean; upload?: 
       )}
       {(onFolder || onLink) && (
         <div className="mt-16 max-md:mt-9">
-          <p className="mb-3 text-ink-2">Other ways to get started</p>
+          <p className="mb-3 text-ink-2">Or start with</p>
           <div className="flex flex-wrap justify-center gap-3">
             {onFolder && (
               <button type="button" className={cn(quiet, "h-12 rounded-[12px] font-normal")} onClick={onFolder}>
@@ -2959,7 +2959,7 @@ const Landing = ({ name }: { name: string }) => (
   <div aria-hidden className="pointer-events-none absolute inset-0 z-20 border-2 border-(--pick-line) bg-(--pick-line)/8 duration-200 animate-in fade-in-0">
     <p className={cn(wide, "absolute inset-x-0 bottom-10 mx-auto flex h-12 w-fit max-w-[80%] items-center gap-2.5 rounded-full bg-(--night) px-5 text-[15px] text-(--night-ink) shadow-(--elev-pop)")}>
       <UploadIcon size={18} />
-      <span className="truncate">Drop to upload to {name}</span>
+      <span className="truncate">Let go to add to {name}</span>
     </p>
   </div>
 )
@@ -3268,7 +3268,7 @@ function Details({ ids, tab, onTab, activity }: { ids: string[]; tab: "info" | "
                   {when(one.modified)}
                   <span className="block text-ink-2">by {who(one.by).replace("You", "you")}</span>
                 </dd>
-                <dt>Who can access</dt>
+                <dt>Who can open it</dt>
                 <dd>{accessOf(one).length > 1 ? accessOf(one).map((access) => who(access.person)).join(", ") : "Only you"}</dd>
               </>
             )}
@@ -3555,8 +3555,8 @@ function FilePage({
             <span className="flex items-center max-lg:hidden">
               <Faces ids={access} close={false} />
               {can.update && (
-                <Tip text="Who has access">
-                  <button type="button" aria-label="Who has access" className={cn(icon, "-ms-1 rounded-[38%] bg-fill")} onClick={() => acts.window({ name: "share", id: item.id })}>
+                <Tip text="Who can open it">
+                  <button type="button" aria-label="Who can open it" className={cn(icon, "-ms-1 rounded-[38%] bg-fill")} onClick={() => acts.window({ name: "share", id: item.id })}>
                     <UsersIcon size={17} />
                   </button>
                 </Tip>
@@ -4610,7 +4610,7 @@ function Windows({
               <PlaceWindow
                 mode="pick"
                 ids={sections.find((section) => section.id === now.section)?.items ?? NOTHING}
-                title={`Add to ${sections.find((section) => section.id === now.section)?.name ?? "quick access"}`}
+                title={`Add to ${sections.find((section) => section.id === now.section)?.name ?? "pinned"}`}
                 onPick={(id) => onSections(sections.map((section) => (section.id === now.section ? { ...section, items: [...new Set([...section.items, id])] } : section)))}
                 onClose={onClose}
                 onCreate={onCreate}
@@ -5042,7 +5042,7 @@ function ShareWindow({ item, first, onClose, workspace, linkTo }: { item: StoneF
       </div>
       {step === "people" || !chips.length ? (
         <>
-          <p className="mt-9 text-[12px] leading-4 text-ink-2">Who has access</p>
+          <p className="mt-9 text-[12px] leading-4 text-ink-2">Who can open it</p>
           <ul className="mt-2 -mx-1 max-h-[228px] flex-1 overflow-y-auto px-1">
             {!access.length && <li className="py-4 text-ink-2">Only you.</li>}
             {access.map((one) => {
@@ -5145,7 +5145,7 @@ function InviteWindow({ onInvite, onClose, workspace }: { onInvite?: StoneFilesS
   )
 }
 
-/** Goes through the folders to choose one, or a file for quick access. The keyboard way to do what dragging does. */
+/** Goes through the folders to choose one, or a file to pin. The keyboard way to do what dragging does. */
 function PlaceWindow({ mode, ids, title, start, onPick, onClose, onCreate, time }: { mode: "move" | "copy" | "pick"; ids: string[]; title?: string; start?: string; onPick?: (id: string) => void; onClose: () => void; onCreate: (made: StoneFilesItem[], text: string) => Promise<boolean>; time: () => string }) {
   const { inside, path, byId, accessOf, me, people, acts, can } = useKit()
   const [at, setAt] = React.useState<string | undefined>(() => {

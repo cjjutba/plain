@@ -250,7 +250,7 @@ export const REPORTS: AnalyticsReport[] = [
 export const BOARDS: AnalyticsBoard[] = [
   {
     id: "core",
-    name: "Core numbers",
+    name: "Monday numbers",
     description: "What we look at every Monday",
     pinned: true,
     starred: true,

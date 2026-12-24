@@ -15,7 +15,7 @@ import { Asked, later, useViews, useWide } from "./shared";
 const VIEWS = [
   { value: "main", label: "Inbox" },
   { value: "note", label: "Note for the team" },
-  { value: "macros", label: "Macros" },
+  { value: "macros", label: "Ready answers" },
   { value: "send", label: "Send and more" },
   { value: "commands", label: "Commands" },
   { value: "assistant", label: "Assistant" },

@@ -10,9 +10,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { installCommand } from "@/lib/agent";
 import { findBlock, type Block } from "@/lib/blocks";
 import { findComponent } from "@/lib/catalog";
-import { NOT_THEIRS, type Screen } from "@/lib/screens";
+import type { Screen } from "@/lib/screens";
 
-type Item = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props" | "height"> & Pick<Screen, "mode" | "source">;
+type Item = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props" | "height"> & Pick<Screen, "mode">;
 
 /* "Avatar, Button and Card", each one a link to its page. */
 function Parts({ names }: { names: string[] }) {
@@ -116,19 +116,6 @@ export function BuiltPage<T extends Item>({
         },
         { id: "usage", title: "Usage", body: <Snippet code={item.usage} /> },
         { id: "notes", title: "Good to know", body: <List items={item.notes} /> },
-        ...(item.source
-          ? [
-              {
-                id: "source",
-                title: "Studied from",
-                body: (
-                  <p>
-                    <A href={item.source.href}>{item.source.name}</A>. {item.source.text} {NOT_THEIRS}
-                  </p>
-                ),
-              },
-            ]
-          : []),
         {
           id: "props",
           title: "Props",

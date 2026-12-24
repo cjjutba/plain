@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "lime-onboarding-screen",
   "title": "Lime onboarding",
-  "description": "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens. Studied from Wise.",
+  "description": "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens.",
   "dependencies": [
     "@fontsource-variable/inter@^5",
     "@fontsource-variable/mona-sans@^5"

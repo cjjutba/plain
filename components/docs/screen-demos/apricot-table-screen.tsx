@@ -18,7 +18,7 @@ const VIEWS = [
   { value: "orders", label: "420 orders" },
   { value: "find", label: "Find in the view" },
   { value: "empty", label: "Nothing yet" },
-  { value: "start", label: "A new base" },
+  { value: "start", label: "A new workbook" },
   { value: "loading", label: "Loading" },
   { value: "error", label: "Did not load" },
 ];
@@ -50,23 +50,23 @@ function ApricotTableScreenDemo() {
         tables={TABLES}
         people={PEOPLE}
         me="jo"
-        baseName="Acme Ceramics Winter Collection"
+        workbookName="Acme Ceramics Winter Collection"
         today={TODAY}
         sections={[
           { label: "Data", href: "#", current: true },
-          { label: "Automations", href: "/automations" },
-          { label: "Interfaces", href: "/interfaces" },
+          { label: "Rules", href: "/rules" },
+          { label: "Pages", href: "/pages" },
           { label: "Forms", href: "/forms" },
         ]}
         plan={{ label: "Trial: 12 days left", href: "/plans" }}
-        launch={{ label: "Launch", href: "/apps/studio" }}
+        launch={{ label: "Open the app", href: "/apps/studio" }}
         accountLinks={[
           { label: "Account", href: "/settings" },
           { label: "Plans and billing", href: "/plans" },
         ]}
         notes={NOTES}
         renderFile={drawFile}
-        hrefFor={({ table, view, record }) => `/bases/ceramics/${table}/${view}${record ? `/${record}` : ""}`}
+        hrefFor={({ table, view, record }) => `/workbooks/ceramics/${table}/${view}${record ? `/${record}` : ""}`}
         onNavigate={go}
         onRetry={() => later()}
         onUpdateRecords={async () => {
@@ -82,10 +82,10 @@ function ApricotTableScreenDemo() {
         onCreateTable={() => later()}
         onRenameTable={() => later()}
         onDeleteTable={() => later()}
-        /* Renaming the base fails on purpose, to show a save that goes back. */
-        onRenameBase={async () => {
+        /* Renaming the workbook fails on purpose, to show a save that goes back. */
+        onRenameWorkbook={async () => {
           await later();
-          return { error: "Only the owner can rename this base." };
+          return { error: "Only the owner can rename this workbook." };
         }}
         onComment={async () => {
           await later();

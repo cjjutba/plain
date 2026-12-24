@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "grid-auth-screen",
   "title": "Grid auth",
-  "description": "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link. Studied from Render.",
+  "description": "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link.",
   "dependencies": [
     "@fontsource-variable/inter-tight@^5"
   ],

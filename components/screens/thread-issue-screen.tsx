@@ -420,7 +420,7 @@ const DeskContext = React.createContext<Desk | null>(null)
 const useDesk = () => React.useContext(DeskContext)!
 
 const NONE: never[] = []
-const OPEN = "is:issue state:open"
+const OPEN = "state:open"
 
 export function ThreadIssueScreen({
   items,
@@ -1140,7 +1140,7 @@ function SearchDialog({ open, onOpenChange, tabs, onKeys }: { open: boolean; onO
         <CommandEmpty>Nothing matches that. Try fewer words.</CommandEmpty>
         {text.trim() && (
           <CommandGroup heading="In the list">
-            <CommandItem value={`all ${text}`} forceMount className={row} onSelect={() => run(() => act.go("list", { query: `is:issue ${text.trim()}` }))}>
+            <CommandItem value={`all ${text}`} forceMount className={row} onSelect={() => run(() => act.go("list", { query: text.trim() }))}>
               <SearchIcon play="none" />
               <span className="min-w-0 truncate">See every issue with “{text.trim()}”</span>
             </CommandItem>
@@ -1579,7 +1579,7 @@ const CommentBox = React.memo(function CommentBox({ issue, comment, target, onQu
             )}
             {can.create && (
               <DropdownMenuItem className={menuItem} onSelect={() => onRefer(said.body, comment ? id : "")}>
-                <OpenMark /> Reference in new issue
+                <OpenMark /> Start an issue from this
               </DropdownMenuItem>
             )}
             {canEdit && (
@@ -1623,7 +1623,7 @@ const CommentBox = React.memo(function CommentBox({ issue, comment, target, onQu
       </header>
       {!folded && (
         <div className="p-4">
-          {said.body.trim() ? <Markdown text={said.body} onChange={canEdit ? (body) => void save(body, false) : undefined} /> : <p className="text-ink-2 italic">No description provided.</p>}
+          {said.body.trim() ? <Markdown text={said.body} onChange={canEdit ? (body) => void save(body, false) : undefined} /> : <p className="text-ink-2 italic">There is no description.</p>}
           <div className={cn("flex flex-wrap items-center gap-2", comment ? "mt-3" : "mt-6", !said.reactions && !can.react && !(can.edit && !comment) && "hidden")}>
             <Reactions reactions={said.reactions} onReact={can.react ? (r) => act.react(issue.id, comment?.id ?? null, r) : undefined} />
             {!comment && !issue.subIssues?.length && (can.create || can.edit) && <AddSub issue={issue} className="ms-auto" />}
@@ -2024,7 +2024,7 @@ function SubIssues({ issue }: { issue: ThreadIssue }) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent collisionPadding={8} align="end" sideOffset={4} data-density="comfortable" className={menu}>
                           <DropdownMenuItem className={menuItem} onSelect={() => void act.update(s.id, s.state === "open" ? { state: "closed", reason: "completed" } : { state: "open", reason: undefined, duplicateOf: undefined })}>
-                            {s.state === "open" ? <DoneMark /> : <OpenMark />} {s.state === "open" ? "Close as completed" : "Reopen"}
+                            {s.state === "open" ? <DoneMark /> : <OpenMark />} {s.state === "open" ? "Close, it is done" : "Reopen"}
                           </DropdownMenuItem>
                           <DropdownMenuItem className={menuItem} disabled={n === 0} onSelect={() => move(s.id, n - 1)}>
                             <ArrowUpIcon play="none" /> Move up
@@ -2165,9 +2165,9 @@ function AddSub({ issue, className }: { issue: ThreadIssue; className?: string }
 /* The comment at the end, and the buttons that close the issue */
 
 const REASONS: { id: ThreadCloseReason; name: string; text: string; button: string }[] = [
-  { id: "completed", name: "Close as completed", text: "Done, closed, fixed, resolved", button: "Close issue" },
-  { id: "not-planned", name: "Close as not planned", text: "Won’t fix, can’t repeat it, stale", button: "Close as not planned" },
-  { id: "duplicate", name: "Close as duplicate", text: "Duplicate of another issue", button: "Close as duplicate" },
+  { id: "completed", name: "Close, it is done", text: "The work is finished", button: "Close issue" },
+  { id: "not-planned", name: "Close, we will not do it", text: "It does not fit, or we can’t make it happen", button: "Close, we will not do it" },
+  { id: "duplicate", name: "Close as a double", text: "Duplicate of another issue", button: "Close as a double" },
 ]
 
 function Reply({ issue, writer }: { issue: ThreadIssue; writer: React.Ref<EditorHandle> }) {
@@ -2221,7 +2221,7 @@ function Reply({ issue, writer }: { issue: ThreadIssue; writer: React.Ref<Editor
         ref={writer}
         label="Comment"
         start={drafts.get(issue.id) ?? ""}
-        placeholder="Use markdown to format your comment"
+        placeholder="Say what you think. Markdown works here"
         preview={panel === "preview" && !round}
         autoFocus={round > 0}
         onText={(text) => (text ? drafts.set(issue.id, text) : drafts.delete(issue.id))}
@@ -2248,7 +2248,7 @@ function Reply({ issue, writer }: { issue: ThreadIssue; writer: React.Ref<Editor
                   <Btn className="min-w-0 rounded-e-none" onClick={() => void turn(text)}>
                     <span className="flex max-sm:hidden">{reopen ? <OpenMark className="text-(--go-ink)" /> : reason.id === "completed" ? <DoneMark className="text-(--done-ink)" /> : <StopMark className="text-ink-2" />}</span>
                     <span className="truncate">
-                      {reopen ? (text.trim() ? "Reopen with comment" : "Reopen issue") : reason.id === "duplicate" && twin ? `Close as duplicate of #${desk.issue(twin)?.number}` : reason.id === "completed" && text.trim() ? "Close with comment" : reason.button}
+                      {reopen ? (text.trim() ? "Reopen with comment" : "Reopen issue") : reason.id === "duplicate" && twin ? `Close as a double of #${desk.issue(twin)?.number}` : reason.id === "completed" && text.trim() ? "Close with comment" : reason.button}
                     </span>
                   </Btn>
                   <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -2463,7 +2463,7 @@ function Fields({ values, exclude, onChange }: { values: ThreadIssueChanges; exc
             <Picker
               open={peopleOpen}
               onOpenChange={setPeopleOpen}
-              title="Assign up to 10 people to this issue"
+              title="Who works on this? Up to 10 people"
               label="Filter assignees"
               multi
               max={10}
@@ -2509,7 +2509,7 @@ function Fields({ values, exclude, onChange }: { values: ThreadIssueChanges; exc
             <Picker
               open={labelsOpen}
               onOpenChange={setLabelsOpen}
-              title="Apply labels to this issue"
+              title="Labels for this issue"
               label="Filter labels"
               multi
               options={labels.map((l) => ({ id: l.id, words: `${l.name} ${l.description ?? ""}`, lead: <span className="mt-[3px] size-3.5 shrink-0 self-start rounded-full" style={{ background: l.color }} />, text: l.name, below: l.description }))}
@@ -2816,7 +2816,7 @@ function Development({ issue }: { issue: ThreadIssue }) {
           Create a branch
         </button>
       )}
-      {!can.edit && !own.length && !issue.branch && "No branches or pull requests"}
+      {!can.edit && !own.length && !issue.branch && "No code for this yet"}
       {branch && (
         <BranchDialog
           issue={issue}
@@ -2841,7 +2841,7 @@ function BranchDialog({ issue, onClose }: { issue: ThreadIssue; onClose: () => v
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent data-density="comfortable" aria-describedby={undefined} showCloseButton={false} className={cn(dialog, "sm:max-w-[480px]")}>
-        <DialogTop title={made ? "Get the branch" : "Create a branch for this issue"} />
+        <DialogTop title={made ? "Get the branch" : "Start a branch"} />
         {made ? (
           <div className="p-4">
             <p>Run this in the folder of the project.</p>
@@ -3397,7 +3397,7 @@ function Editor({
   const hint = onUpload && (
     <button type="button" onClick={() => files.current?.click()} className={cn("flex min-w-0 items-center gap-1 rounded-[6px] px-2 py-1 text-[12px] text-ink-2 hover:bg-hover focus-ring", tap)}>
       {busy ? <Spinner className="size-4" /> : <PaperclipIcon play="none" className="shrink-0" />}
-      <span className="truncate">{busy ? `Uploading ${busy === 1 ? "a file" : `${busy} files`}…` : "Paste, drop, or click to add files"}</span>
+      <span className="truncate">{busy ? `Uploading ${busy === 1 ? "a file" : `${busy} files`}…` : "Add files, or drop them here"}</span>
     </button>
   )
 
@@ -4108,7 +4108,7 @@ function IssueForm({ page = false, start, parent, onCancel, onMade }: { page?: b
         </p>
       )}
       <div className="mt-4 mb-1 font-semibold">Add a description</div>
-      <Editor key={round} label="Description" start={body} placeholder="Type your description here…" minHeight={page ? 438 : 180} onText={setBody} onSend={() => void send()} />
+      <Editor key={round} label="Description" start={body} placeholder="What happens, and what should happen?" minHeight={page ? 438 : 180} onText={setBody} onSend={() => void send()} />
       {!page && (
         <div className="mt-4 text-[12px] leading-[18px]">
           <Fields values={set} onChange={(c) => setSet((s) => ({ ...s, ...c }))} />
@@ -4260,7 +4260,7 @@ function IssueList({ query, onQuery }: { query: string; onQuery: (query: string)
     heading.current?.focus({ preventScroll: true })
   }
   const byAuthor = useStable((login: string) => ask(setFilter(query, ["author"], [login])))
-  const setState = (value: "open" | "closed") => ask(`is:issue state:${value} ${setFilter(query, ["state", "is"], [])}`.trim())
+  const setState = (value: "open" | "closed") => ask(`state:${value} ${setFilter(query, ["state", "is"], [])}`.trim())
 
   const choose = useStable((id: string, range: boolean) => {
     const next = new Set(chosen)
@@ -4318,12 +4318,12 @@ function IssueList({ query, onQuery }: { query: string; onQuery: (query: string)
     ["Issues", OPEN, <OpenMark key="i" />],
     ...(me
       ? [
-          ["Assigned to me", "is:issue state:open assignee:@me", <UsersIcon key="i" play="none" />],
-          ["Created by me", "is:issue state:open author:@me", <SmileIcon key="i" play="none" />],
-          ["Mentioned", "is:issue state:open mentions:@me", <AtSignIcon key="i" play="none" />],
+          ["Assigned to me", "state:open assignee:@me", <UsersIcon key="i" play="none" />],
+          ["Created by me", "state:open author:@me", <SmileIcon key="i" play="none" />],
+          ["Mentioned", "state:open mentions:@me", <AtSignIcon key="i" play="none" />],
         ]
       : []),
-    ["Recent activity", "is:issue sort:updated-desc", <ClockIcon key="i" play="none" />],
+    ["Recent activity", "sort:updated-desc", <ClockIcon key="i" play="none" />],
   ] as [name: string, query: string, icon: React.ReactNode][]
   const view = views.find((v) => v[1] === query)
   const plain = query.trim() === OPEN

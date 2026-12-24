@@ -62,7 +62,7 @@ function CharcoalTimelineScreenDemo() {
         unread
         links={{ home: "/home", tasks: "/my-tasks", inbox: "/inbox", reports: "/reports", goals: "/goals" }}
         accountHref="/account"
-        trial={{ name: "Free trial", daysLeft: 10, days: 14, label: "Add billing info", href: "/billing" }}
+        trial={{ name: "Free trial", daysLeft: 10, days: 14, label: "Choose a plan", href: "/billing" }}
         onNavigate={go}
         onProjectOpen={(id) => go(`/projects/${id}`)}
         onTaskCreate={async (task) => {

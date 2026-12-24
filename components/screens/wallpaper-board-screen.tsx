@@ -1847,7 +1847,7 @@ function AddList({ first, onAdd }: { first: boolean; onAdd: (title: string) => v
     return (
       <button type="button" onClick={() => setOpen(true)} className="flex h-11 w-[272px] cursor-pointer items-center gap-2.5 rounded-[12px] bg-(--glass) px-3 text-start font-medium text-(--on-bar) backdrop-blur-[2px] transition-colors duration-100 focus-ring [--focus:var(--on-bar)] hover:bg-(--glass-hover) [&_svg]:size-4">
         <PlusIcon play="none" />
-        {first ? "Add a list" : "Add another list"}
+        {first ? "Add a list" : "One more list"}
       </button>
     )
   return (
@@ -1864,7 +1864,7 @@ function AddList({ first, onAdd }: { first: boolean; onAdd: (title: string) => v
       onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
       className="w-[272px] rounded-[12px] bg-(--tray) p-2 shadow-(--elev-card)"
     >
-      <input ref={input} autoFocus aria-label="Name of the list" placeholder="Enter a list name" value={title} onChange={(event) => setTitle(event.target.value)} className={cn(field, "h-8 font-medium max-md:h-10")} />
+      <input ref={input} autoFocus aria-label="Name of the list" placeholder="What goes in it?" value={title} onChange={(event) => setTitle(event.target.value)} className={cn(field, "h-8 font-medium max-md:h-10")} />
       <div className="mt-2 flex items-center gap-1">
         <button type="submit" className={mainButton}>
           Add list
@@ -2056,7 +2056,7 @@ function InsertHere({ onPress }: { onPress: () => void }) {
 }
 
 /** Write a title, press Enter, write the next one. */
-function Composer({ onAdd, onClose, placeholder = "Enter a title or paste a link" }: { onAdd: (title: string) => void; onClose: (back?: boolean) => void; placeholder?: string }) {
+function Composer({ onAdd, onClose, placeholder = "Name it, or paste a link" }: { onAdd: (title: string) => void; onClose: (back?: boolean) => void; placeholder?: string }) {
   const [title, setTitle] = React.useState("")
   const input = React.useRef<HTMLTextAreaElement>(null)
   const box = React.useRef<HTMLFormElement>(null)
@@ -2301,7 +2301,7 @@ function Switcher({ panes, lead, onPane, onBoards }: { panes: WallpaperBoardPane
   const item = "relative flex h-8 cursor-pointer items-center gap-2 rounded-[8px] px-3 text-[14px] font-medium text-ink-2 transition-colors duration-100 focus-ring hover:bg-fill max-md:h-11 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-0.5 max-md:px-1 max-md:text-[11px] max-md:leading-4 [&_svg]:size-4"
   const places = [
     { id: "inbox", name: "Inbox", Icon: InboxIcon },
-    { id: "planner", name: "Planner", Icon: CalendarIcon },
+    { id: "planner", name: "My day", Icon: CalendarIcon },
     { id: "board", name: "Board", Icon: KanbanIcon },
   ] as const
   return (
@@ -2325,7 +2325,7 @@ function Switcher({ panes, lead, onPane, onBoards }: { panes: WallpaperBoardPane
       <span aria-hidden className="h-6 w-px bg-line" />
       <button type="button" onClick={onBoards} className={item}>
         <LayersIcon play="none" />
-        <span className="max-md:hidden">Switch boards</span>
+        <span className="max-md:hidden">Go to a board</span>
         <span className="md:hidden">Boards</span>
       </button>
     </nav>
@@ -3553,7 +3553,7 @@ function CardWindow({ card, onClose, onReturn, row, onOpen, onNavigate, children
                       <span className="inline-flex h-8 items-center gap-2 rounded-[6px] bg-fill ps-3 pe-1">
                         {sayDay(card.plan.start, now)}, {sayTime(card.plan.start)}
                         {can.edit && (
-                          <button type="button" aria-label="Take it out of the planner" onClick={() => acts.current.patch(card.id, { plan: undefined }, "Free the time")} className={cn(iconButton, "size-6 max-md:size-8")}>
+                          <button type="button" aria-label="Take it out of my day" onClick={() => acts.current.patch(card.id, { plan: undefined }, "Free the time")} className={cn(iconButton, "size-6 max-md:size-8")}>
                             <XIcon play="none" />
                           </button>
                         )}
@@ -4196,7 +4196,7 @@ function InboxPane({ cards, drag, hole, roving, compose, className }: { cards: W
       {can.create && (
         <div className="shrink-0 px-2 pb-2">
           {open ? (
-            <Composer placeholder="What is on your mind?" onAdd={(title) => acts.current.create(INBOX, title, cards[0]?.id ?? null)} onClose={() => setOpen(false)} />
+            <Composer placeholder="Something to remember" onAdd={(title) => acts.current.create(INBOX, title, cards[0]?.id ?? null)} onClose={() => setOpen(false)} />
           ) : (
             <button type="button" onClick={() => setOpen(true)} className="h-9 w-full cursor-pointer rounded-[8px] bg-(--tile) px-3 text-start text-ink-2 shadow-(--elev-card) focus-ring hover:outline-2 hover:outline-(--focus) max-md:h-11">
               Add a card
@@ -4220,14 +4220,14 @@ function PlannerPane({ events, cards, slot, className }: { events: PlannerEvent[
   React.useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = HOUR * 8 - 12
   }, [today])
-  if (!day) return <section aria-label="Planner" className={cn(pane, "bg-page md:w-[402px]", className)} />
+  if (!day) return <section aria-label="My day" className={cn(pane, "bg-page md:w-[402px]", className)} />
   const first = addDays(day, -weekday(day))
   const days = Array.from({ length: 7 }, (_, n) => addDays(first, n))
   const planned = cards.filter((card) => card.plan && !card.archived)
   const spot = (start: string, minutes: number) => ({ top: (minutesOf(start) / 60) * HOUR + 1, height: Math.max(18, (minutes / 60) * HOUR - 2) })
   const columns = "grid grid-cols-[52px_repeat(7,minmax(0,1fr))]"
   return (
-    <section aria-label="Planner" className={cn(pane, "bg-page shadow-(--elev-card) md:w-[402px]", className)}>
+    <section aria-label="My day" className={cn(pane, "bg-page shadow-(--elev-card) md:w-[402px]", className)}>
       <div className="flex h-14 shrink-0 items-center gap-1 ps-4 pe-2">
         <h2 className="flex min-w-0 flex-1 items-center gap-2 truncate font-semibold">
           <CalendarIcon play="none" className="size-4 shrink-0 text-ink-2" />
@@ -4408,7 +4408,7 @@ function BoardsWindow({ open, onOpenChange, boards, current, wallpapers, onBoard
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <Win showCloseButton={false} aria-describedby={undefined} className="h-[681px] overflow-hidden p-0 sm:max-w-[610px] md:mb-12">
-        <DialogTitle className="sr-only">Switch boards</DialogTitle>
+        <DialogTitle className="sr-only">Go to a board</DialogTitle>
         <div className="flex shrink-0 items-center gap-1 px-6 pt-6 max-md:px-4 max-md:pt-4">
           <div className="relative flex-1">
             <SearchIcon play="none" className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-ink-2 max-md:top-3.5" />
@@ -4496,7 +4496,7 @@ const KEYS: { name: string; rows: [string, string][] }[] = [
       ["X", "Clear all filters"],
       [";", "Names on the labels"],
       ["/", "Search"],
-      ["B", "Switch boards"],
+      ["B", "Go to a board"],
       ["W", "Menu of the board"],
       ["Z", "Undo"],
       ["Shift + Z", "Do it again"],

@@ -37,9 +37,9 @@ export function applyLook(look: Look) {
 
 /*
  * A preview can be opened in one mode, whatever the site is in:
- * /view/<name>?mode=light. A screen with a look of its own opens the way the
- * product it was studied from looks. It holds until someone picks a mode
- * inside that window.
+ * /view/<name>?mode=light. A screen with a look of its own opens in the
+ * mode lib/screens.ts gives it. It holds until someone picks a mode inside
+ * that window.
  */
 let pinned: Mode | null = null;
 

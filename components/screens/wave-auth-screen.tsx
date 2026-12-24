@@ -177,7 +177,7 @@ function WaveAuthScreen({
 
   const createLine = (
     <>
-      New to {appName}?{" "}
+      No {appName} account yet?{" "}
       <button type="button" className={cn(link, "text-[13px]")} onClick={() => go("sign-up")}>
         Create account
       </button>
@@ -298,7 +298,7 @@ function WaveAuthScreen({
               { label: "Backup code", icon: <CheckIcon />, run: async () => go("backup-code") },
             ]}
           />
-          {back("Return to sign in", "log-in")}
+          {back("Back to sign in", "log-in")}
         </>
       ),
     }),
@@ -397,7 +397,7 @@ function WaveAuthScreen({
               go("sent")
             }}
           />
-          {back("Return to sign in", "log-in")}
+          {back("Back to sign in", "log-in")}
         </>
       ),
     }),
@@ -409,7 +409,7 @@ function WaveAuthScreen({
             If there is an account for <Strong>{email || "that address"}</Strong>, a link to set a new password is on its way.
           </Lead>
           <Resend label="Send it again" justSent={moved} onResend={() => actions.onSendLink(email, "reset")} />
-          {back("Return to sign in", "log-in")}
+          {back("Back to sign in", "log-in")}
         </>
       ),
     }),
@@ -432,7 +432,7 @@ function WaveAuthScreen({
     changed: () => ({
       body: (
         <>
-          <Title focus={moved}>You have successfully changed your password</Title>
+          <Title focus={moved}>Your new password is set</Title>
           <Button size="lg" className={cn(primary, "mt-6")} onClick={done}>
             Continue to {appName}
           </Button>
@@ -689,7 +689,7 @@ function LogIn({
               className="size-3.5 rounded-[4px] border-(--edge) data-[state=checked]:border-brand [&_svg]:size-2.5"
             />
             <label htmlFor={`${id}-remember`} className="text-(--strong)">
-              Remember me on this device
+              Keep me signed in here
             </label>
           </div>
         </Fold>

@@ -243,6 +243,18 @@ try {
   fail("changelog", (error as Error).message);
 }
 
+/* References: what a screen was measured on is private, so nothing here credits a product for a look. A line break or a comment star can sit between the words. */
+const CREDIT = /\bstudied[\s*]+from\b|\binspired[\s*]+by\b|\bmodelled[\s*]+(?:on|after)\b|\bdocs\/research\b/i;
+const TEXT = /\.(?:tsx?|mjs|css|md|json|html)$/;
+for (const place of ["app", "components", "content", "docs", "lib", "registry", "tests", ".changes", ".claude", ".github", "registry.json", ...readdirSync(root).filter((f) => f.endsWith(".md") && f !== "CODE_OF_CONDUCT.md")]) {
+  if (!existsSync(join(root, place))) continue;
+  const files = TEXT.test(place) ? [place] : readdirSync(join(root, place), { recursive: true, encoding: "utf8" }).filter((f) => TEXT.test(f)).map((f) => `${place}/${f}`);
+  for (const file of files) {
+    const found = read(file).match(CREDIT)?.[0];
+    if (found) fail("references", `${file} says "${found.replace(/[\s*]+/g, " ")}". Keep what a screen was measured on in the private files`);
+  }
+}
+
 /* README: the component count it states by hand. */
 const readmeCount = read("README.md").match(/\*\*(\d+) components\.\*\*/)?.[1];
 if (readmeCount && Number(readmeCount) !== componentNames.length)

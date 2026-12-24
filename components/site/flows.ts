@@ -15,7 +15,7 @@ export type Flow = {
   /** "Pill auth" without the "auth", because every flow on the page is one. */
   title: string;
   description: string;
-  /** The mode the product it was studied from is in. */
+  /** The mode it is shown in first. */
   mode: Mode;
   /** The ids of its steps, in order. */
   steps: string[];
@@ -51,8 +51,7 @@ function read(screen: Screen): Flow {
   return {
     name: screen.name,
     title: screen.title.replace(/ auth$/, ""),
-    /* The product it was studied from is credited on the flow's own page, in full. */
-    description: screen.description.replace(/ Studied from [^.]+\.$/, ""),
+    description: screen.description,
     mode: screen.mode ?? "dark",
     steps: steps ?? [],
     lines: code.trimEnd().split("\n").length,

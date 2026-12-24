@@ -221,7 +221,7 @@ function CircuitAuthScreen({
     "log-in": () => (
       <>
         {brand}
-        <Title sub="Welcome back! Please sign in to continue">{`Sign in to ${appName}`}</Title>
+        <Title sub="Good to see you. Sign in to pick up where you left off">{`Sign in to ${appName}`}</Title>
         <Entry
           focus={moved}
           providers={actions.onProvider ? providers : []}
@@ -263,14 +263,14 @@ function CircuitAuthScreen({
             done()
           }}
         />
-        {under("Use another method", () => go("methods"))}
+        {under("Try another way", () => go("methods"))}
       </>
     ),
     methods: () => (
       <>
         {brand}
         <Title focus={moved} sub="Trouble getting in? Any of these will sign you in.">
-          Use another method
+          Try another way
         </Title>
         <div className="mt-8">{methods}</div>
         {under("Back", () => go(email ? "password" : "log-in"))}
@@ -281,7 +281,7 @@ function CircuitAuthScreen({
         {brand}
         <Title focus={moved}>Forgot password?</Title>
         <ResetStart onReset={() => sendCode("reset", "reset-code")} />
-        <Divider className="my-6">Or, sign in with another method</Divider>
+        <Divider className="my-6">Or get in another way</Divider>
         {methods}
         {under("Back", () => go("password"))}
       </>
@@ -299,7 +299,7 @@ function CircuitAuthScreen({
           Check your email
         </Title>
         {code("log-in", done)}
-        {under("Use another method", () => go("methods"))}
+        {under("Try another way", () => go("methods"))}
       </>
     ),
     passkey: () => (
@@ -310,13 +310,13 @@ function CircuitAuthScreen({
         </Title>
         <PasskeyStep
           onPasskey={async () => {
-            if (!actions.onPasskey) return "Passkeys can't be checked here. Use another method."
+            if (!actions.onPasskey) return "Passkeys can't be checked here. Try another way."
             const message = problemIn(await actions.onPasskey())
             if (message) return message
             done()
           }}
         />
-        {email ? under("Use another method", () => go("methods")) : under("Back", () => go("log-in"))}
+        {email ? under("Try another way", () => go("methods")) : under("Back", () => go("log-in"))}
       </>
     ),
     "sign-up": () => (
@@ -748,7 +748,7 @@ function NewPassword({
       <div className="mt-6 flex items-center gap-2">
         <Checkbox id={id} className={cn("size-3.5 rounded-[3px] border-(--edge)", ring)} checked={signOut} onCheckedChange={(checked) => setSignOut(checked === true)} />
         <label htmlFor={id} className="font-medium">
-          Sign out of all other devices
+          Sign out everywhere else
         </label>
       </div>
       <Submit pending={pending} arrow={false}>

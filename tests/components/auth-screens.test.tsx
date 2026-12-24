@@ -41,7 +41,7 @@ const FLOWS: Flow[] = [
   { name: "wave", Screen: WaveAuthScreen, logIn: "log-in", onLogIn: "onLogIn", sent: "sent", onResend: "onSendLink", resend: /send it again/i, leave: /create/i },
   { name: "sky", Screen: SkyAuthScreen, logIn: "password", onLogIn: "onLogIn", sent: "reset-sent", onResend: "onSendLink", resend: /send it again/i, leave: /create an account/i },
   { name: "gallery", Screen: GalleryAuthScreen, logIn: "log-in", onLogIn: "onLogIn", sent: "sent", onResend: "onSendLink", resend: /send it again/i, leave: /sign up/i },
-  { name: "circuit", Screen: CircuitAuthScreen, logIn: "password", onLogIn: "onLogIn", sent: "reset-code", onResend: "onSendCode", resend: /resend/i, leave: /another method/i },
+  { name: "circuit", Screen: CircuitAuthScreen, logIn: "password", onLogIn: "onLogIn", sent: "reset-code", onResend: "onSendCode", resend: /resend/i, leave: /another way/i },
   { name: "lattice", Screen: LatticeAuthScreen, logIn: "log-in", onLogIn: "onLogIn", password: "Enter password", sent: "sent", onResend: "onSendLink", resend: /send it again/i, leave: /sign up|create/i },
   { name: "dialog", Screen: DialogAuthScreen, logIn: "password", onLogIn: "onPassword", sent: "reset-code", onResend: "onSendReset", resend: /resend/i, leave: /change|another|back/i },
   { name: "lilac", Screen: LilacAuthScreen, logIn: "log-in", onLogIn: "onLogIn", sent: "reset-sent", onResend: "onSendLink", resend: /send (it|the email) again/i, leave: /forgot/i },

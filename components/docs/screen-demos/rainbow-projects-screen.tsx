@@ -18,7 +18,7 @@ import { board, columns, groups, items, NOW, people, views } from "../samples/ra
 import { Asked, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
-  { value: "main", label: "Main table" },
+  { value: "main", label: "All tasks" },
   { value: "item", label: "An open item" },
   { value: "status", label: "The label picker" },
   { value: "filter", label: "The filter" },
@@ -103,8 +103,8 @@ function RainbowProjectsScreenDemo() {
           { id: "van", label: "Van and storage", href: "/projects" },
         ]}
         actions={[
-          { id: "integrate", label: "Integrate", href: "/settings", icon: <PuzzleIcon play="none" /> },
-          { id: "automate", label: "Automate", href: "/settings", icon: <ZapIcon play="none" /> },
+          { id: "connect", label: "Connect", href: "/settings", icon: <PuzzleIcon play="none" /> },
+          { id: "rules", label: "Rules", href: "/settings", icon: <ZapIcon play="none" /> },
         ]}
         onNavigate={(href) => href !== "#" && toast(`Your app goes to ${href} here`)}
         onSignOut={() => toast("Signed out")}

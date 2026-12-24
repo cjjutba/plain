@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "neon-onboarding-screen",
   "title": "Neon onboarding",
-  "description": "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready. Studied from Suno.",
+  "description": "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready.",
   "dependencies": [
     "@fontsource-variable/inter-tight@^5",
     "@fontsource-variable/noto-serif-display@^5"
