@@ -15,7 +15,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui
 import { ICONS, ICON_CATEGORIES, ICON_PIXELS, ICON_STYLE, ICON_STYLES, findIcon, searchIcons, type IconItem, type IconName } from "@/lib/icons";
 
 import type { Outline } from "./icon-outlines";
-import { useIconStyle } from "./icon-style";
+import { IconStyleSync, useIconStyle } from "./icon-style";
 
 /* The default style comes with the page. The code of the icons, which has every style, comes when someone reaches for another. */
 const loadDrawings = () => import("./icon-drawings").then((m) => m.DRAWINGS);
@@ -61,6 +61,7 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
 
   return (
     <DrawingsContext value={drawings}>
+      <IconStyleSync />
       <div className="mt-8 flex flex-wrap items-center gap-2.5" onPointerEnter={wantFull} onFocus={wantFull}>
         <SearchField value={query} onValueChange={setQuery} placeholder="Search icons" aria-label="Search icons" className="w-full sm:w-64" />
         <Seg label="Style" value={style} onChange={setStyle} options={ICON_STYLES.map((s) => ({ value: s.id, label: s.label }))} />

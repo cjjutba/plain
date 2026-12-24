@@ -115,6 +115,19 @@ test("an icon in the sidebar opens its page, where the style goes for the previe
   await page.reload();
   await ready(page);
   await expect(page.getByRole("radio", { name: "Solid" })).toBeChecked();
+
+  /* A page that was open before follows the address too, and not what was picked on it then. */
+  await page.getByRole("radio", { name: "Outline" }).click();
+  await page.getByRole("link", { name: "All icons" }).click();
+  await page.waitForURL("**/icons");
+  await page.getByRole("button", { name: "Solid" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Lock", exact: true }).click();
+  await page.waitForURL("**/icons/lock?style=solid");
+  await expect(page.getByRole("radio", { name: "Solid" })).toBeChecked();
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Solid" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "All icons" }).click();
+  await expect(page.getByRole("button", { name: "Outline" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the old address of an icon goes to its page, and one that does not exist is not found", async ({ page }) => {

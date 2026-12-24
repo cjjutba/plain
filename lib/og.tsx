@@ -40,7 +40,7 @@ export function ogImage({ kind, title, text, foot, drawings = [] }: { kind: stri
             <div style={{ display: "flex", marginBottom: 26 }}>
               {drawings.map((svg) => (
                 // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-                <img key={svg} width={104} height={104} style={{ marginRight: 32 }} src={`data:image/svg+xml,${encodeURIComponent(svg.replaceAll("currentColor", INK))}`} />
+                <img key={svg} width={96} height={96} style={{ marginRight: 32 }} src={`data:image/svg+xml,${encodeURIComponent(svg.replaceAll("currentColor", INK))}`} />
               ))}
             </div>
           )}

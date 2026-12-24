@@ -24,7 +24,8 @@ import { getLook, setLook } from "@/lib/look";
 import { CONTENT_ID } from "@/lib/site";
 
 /* Next changes the address with pushState, which fires no hashchange. */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (href: string) => window.history.pushState(null, "", href) }) }));
+const NO_PARAMS = new URLSearchParams();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (href: string) => window.history.pushState(null, "", href) }), useSearchParams: () => NO_PARAMS }));
 
 beforeEach(() => act(() => setLook({ mode: "dark" })));
 

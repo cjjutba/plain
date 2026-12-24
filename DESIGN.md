@@ -275,12 +275,12 @@ the same rules, plus a few of its own:
   `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the sidebar moves into the menu
   sheet, under the page links, with 40px rows. Here the bar and the sidebar keep their hairlines.
 - The sidebar lists only the section you are in: Components, Blocks, Screens, Icons, a
-  product, or Docs with Design system. The nav moves between sections. Groups are always
-  open and A to Z inside, and a group's label stays at the top while its list
+  product, or Docs with Design system. The nav moves between sections. Groups are
+  A to Z inside and fold with a press on their name, which is remembered, and a group's label stays at the top while its list
   scrolls, with its count on the right. Rows are 28px, 26px in compact. A title
   drops the word its group already says, so "Pill auth" is "Pill" under Auth,
   and keeps the full name for screen readers. What is from Pro comes after what is
-  free and has its badge. No row icons, tree lines, other badges or arrows to open and close.
+  free and has its badge. No row icons, tree lines or other badges.
 - The field at the top of the sidebar filters that section, and `/` goes to it.
   It also knows the names people use elsewhere ("modal" finds Dialog), and
   shows the word that matched on the right. Enter opens the first result. With
