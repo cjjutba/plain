@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
-import { Board, cardBelow, moveCard, placeOf, type BoardColumn } from "@/components/blocks/board"
+import { Board, moveCard, placeOf, type BoardColumn } from "@/components/blocks/board"
 import { Comments, type CommentEntry, type SentComment } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
 import { issueCode, STATUS, type Issue, type Status } from "@/components/blocks/issue-table"
@@ -85,11 +85,17 @@ function BoardScreen({
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const { items: issues, change, current, idNow, keyOf, made } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
+  const { items: issues, change, current, idNow, keyOf } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
   const [comments, setComments] = useFollowed(defaultComments)
   const [openId, setOpenId] = React.useState(defaultOpenId)
   const [query, setQuery] = React.useState("")
   const [who, setWho] = React.useState<string[]>([])
+
+  /* A move or a new status can wait for older ones, and then your newest callback gets it. */
+  const latest = React.useRef({ onMove, onUpdate })
+  React.useLayoutEffect(() => {
+    latest.current = { onMove, onUpdate }
+  })
 
   const people = [...new Set([...issues.map((i) => i.assignee), me])].sort()
   const needle = query.trim().toLowerCase()
@@ -101,22 +107,30 @@ function BoardScreen({
 
   async function move(id: string, column: string, before: string | null) {
     const all = current()
-    const title = all.find((i) => i.id === id)?.title ?? id
+    const issue = all.find((i) => i.id === id)
+    const title = issue?.title ?? id
     const place = placeOf(all.map(toCard), id, column, before)
     const failed = await change({
       ids: [id],
-      moves: true,
       after: before ? [before] : [],
-      apply: (list, now, moved) => moveIssue(list, now(id), column as Status, place(list.map(toCard), now, moved)),
-      save:
-        onMove &&
-        ((now) => onMove(now(id), column as Status, cardBelow(made().map(toCard), now(id), column, before && now(before)))),
+      /* Your server gets the moves of a column in the order they were made. */
+      queues: issue ? [issue.status, column] : [column],
+      apply: (list, now) => moveIssue(list, now(id), column as Status, place(list.map(toCard), now)),
+      save: onMove && ((now, made) => latest.current.onMove?.(now(id), column as Status, place(made().map(toCard), now))),
     })
     if (failed && !failed.replaced) toast.error(`${title} was not moved`, { description: failed.error })
   }
 
-  const update = (id: string, values: Partial<Issue>) =>
-    change({ ids: [id], apply: patchItems<Issue>([id], { ...values, updated: localDay() }), save: onUpdate && ((now) => onUpdate(now(id), values)) })
+  function update(id: string, values: Partial<Issue>) {
+    const from = current().find((i) => i.id === id)?.status
+    return change({
+      ids: [id],
+      /* A new status takes it to another column, so it waits its turn there like a move. */
+      queues: from && values.status ? [from, values.status] : undefined,
+      apply: patchItems<Issue>([id], { ...values, updated: localDay() }),
+      save: onUpdate && ((now) => latest.current.onUpdate?.(now(id), values)),
+    })
+  }
 
   function add(column: string, title: string) {
     const draft = { title, status: column as Status, assignee: me }
