@@ -53,6 +53,28 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
   });
 
+  test("the tabs of a product work with the keyboard, and Back comes to the one that was open", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app");
+    const tab = (name: RegExp) => page.getByRole("tab", { name });
+    await expect(tab(/^Preview/)).toHaveAttribute("aria-selected", "true");
+    await tab(/^Preview/).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Flows/)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Screens/)).toBeFocused();
+    await page.waitForURL("**/products/ai-assistant-app#screens");
+    await page.getByRole("tabpanel", { name: /^Screens/ }).getByRole("link", { name: /^Checkout/ }).click();
+    await page.waitForURL("**/products/ai-assistant-app/checkout-screen");
+    await page.goBack();
+    await expect(tab(/^Screens/)).toHaveAttribute("aria-selected", "true");
+    /* The first tab has the bare address. */
+    await tab(/^Preview/).click();
+    await expect(page).toHaveURL(/\/products\/ai-assistant-app$/);
+    await page.reload();
+    await ready(page);
+    await expect(tab(/^Preview/)).toHaveAttribute("aria-selected", "true");
+  });
+
   test("the old address of a set of screens opens its group", async ({ page }) => {
     await page.goto("/products/booking");
     await page.waitForURL("**/screens#booking");
