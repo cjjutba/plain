@@ -285,8 +285,9 @@ when a task leaves you a choice.
 - Never copy code from paid kits (Kobra, uiarc Pro, transitions.dev Pro,
   libraries.dev Pro). MIT sources like shadcn may be adapted.
 - The site shows real apps only. Don't add a made-up app, customer or quote.
-- The AI assistant app is the one product in Pro. The sets are screens, not
-  products, so don't count them as products or promise a server with them.
+- The products in Pro are the ones in `lib/showcase.ts`. Only a finished one is
+  added. The sets are screens, not products, so don't count them as products or
+  promise a server with them.
 - The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en

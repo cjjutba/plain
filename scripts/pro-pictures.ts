@@ -52,7 +52,7 @@ type Shot = {
   act?: (page: Page) => Promise<unknown>;
   /** How long the page needs to settle. */
   wait?: number;
-  signIn?: ProProduct;
+  signIn?: boolean;
   /** Only this part of the page, in pixels, at twice the size. */
   clip?: { x: number; y: number; width: number; height: number };
 };
@@ -94,6 +94,13 @@ function shotsOfScreen(set: string, screen: ProScreen): Shot[] {
   ];
 }
 
+/** Opens the first thing of a list. */
+const first = (link: string) => async (page: Page) => {
+  await page.locator(`a[href*="${link}"]`).filter({ visible: true }).first().click();
+  await page.waitForURL(`**${link}*`);
+  await page.waitForTimeout(1500);
+};
+
 /* Where the screens of a product are in the app itself, when no flow starts on them. */
 const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "loft-chat-screen": { path: "/loft/c/launch-plan" },
@@ -112,16 +119,22 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
       await page.waitForTimeout(1500);
     },
   },
+  "latch-user-screen": { path: "/latch/a/kilnbook/live/users", act: first("/live/users/") },
+  "latch-organization-screen": { path: "/latch/a/kilnbook/live/organizations", act: first("/live/organizations/") },
+  "latch-webhook-screen": { path: "/latch/a/kilnbook/live/webhooks", act: first("/live/webhooks/") },
+  "latch-app-settings-screen": { path: "/latch/a/kilnbook/live/settings" },
+  "latch-checkout-screen": { path: "/latch/checkout?plan=grow&cycle=monthly" },
+  "latch-my-organizations-screen": { path: "/latch/visit/kilnbook/live/organizations" },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen" };
+const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];
   const everyLook = (file: string, place: Pick<Shot, "path" | "act">, name: string): Shot[] => [
-    { file: `${file}-light`, of: [name, ...of], mode: "light", signIn: product, ...place },
-    { file: `${file}-dark`, of: [name, ...of], mode: "dark", signIn: product, ...place },
-    { file: `${file}-phone`, of: [name, ...of], mode: "light", phone: true, signIn: product, ...place },
+    { file: `${file}-light`, of: [name, ...of], mode: "light", signIn: true, ...place },
+    { file: `${file}-dark`, of: [name, ...of], mode: "dark", signIn: true, ...place },
+    { file: `${file}-phone`, of: [name, ...of], mode: "light", phone: true, signIn: true, ...place },
   ];
   const flows = product.flows.flatMap((flow) => {
     const name = `${product.name}-flow-${flow.id}`;
@@ -141,6 +154,36 @@ function shotsOfProduct(product: ProProduct): Shot[] {
   return [...flows, ...parts];
 }
 
+/* The least a part takes up, and the room around it. Plain Pro shows a small part in the middle of a wide box, and a card would make it tiny. */
+const LEAST = { width: 480, height: 200 };
+const ROOM = 40;
+
+/** The part without the empty sides of its box, in the middle of the picture. */
+async function cutOut(shot: Buffer) {
+  const { data, info: whole } = await sharp(shot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number) => (y * whole.width + x) * whole.channels;
+  /* The box has a thin edge and round corners of its own, and those are not the part. */
+  const edge = Math.round(3 * SCALE);
+  const corner = Math.round(24 * SCALE);
+  const ground = at(whole.width >> 1, edge);
+  let [x0, y0, x1, y1] = [whole.width, whole.height, 0, 0];
+  for (let y = edge; y < whole.height - edge; y++) {
+    const skip = y < corner || y >= whole.height - corner ? corner : edge;
+    for (let x = skip; x < whole.width - skip; x++) {
+      if ([0, 1, 2].every((c) => Math.abs(data[at(x, y) + c] - data[ground + c]) < 6)) continue;
+      [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+    }
+  }
+  if (x1 < x0) [x0, y0, x1, y1] = [0, 0, whole.width - 1, whole.height - 1];
+  const side = (all: number, start: number, length: number, least: number) => {
+    const size = Math.min(all, Math.round(Math.max(length + 2 * ROOM * SCALE, least * SCALE)));
+    return [Math.round(Math.max(0, Math.min(all - size, start + length / 2 - size / 2))), size];
+  };
+  const [left, width] = side(whole.width, x0, x1 - x0 + 1, LEAST.width);
+  const [top, height] = side(whole.height, y0, y1 - y0 + 1, LEAST.height);
+  return { png: await sharp(shot).extract({ left, top, width, height }).toBuffer(), width: width / SCALE, height: height / SCALE };
+}
+
 async function take(browser: Browser, shot: Shot) {
   const context: BrowserContext = await browser.newContext({ viewport: shot.phone ? PHONE : shot.clip ? CLOSE : WIDE, deviceScaleFactor: shot.phone || shot.clip ? 2 : SCALE, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
   try {
@@ -148,12 +191,12 @@ async function take(browser: Browser, shot: Shot) {
     const page = await context.newPage();
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
-    if (shot.signIn && !/sign-in/.test(shot.path)) {
-      await page.goto(`${URL}${shot.signIn.href}/sign-in`);
-      await page.getByRole("button", { name: /Google/ }).first().click();
-      await page.waitForURL(`**${shot.signIn.href}`);
-    }
-    await page.goto(URL + shot.path);
+    if (shot.signIn) {
+      /* Plain Pro's own preview page signs the right person in for every product, then goes on. */
+      await page.goto(`${URL}/preview?${new URLSearchParams({ mode: shot.mode, to: shot.path })}`);
+      await page.waitForURL((url) => url.pathname !== "/preview");
+      await page.waitForLoadState();
+    } else await page.goto(URL + shot.path);
     await page.evaluate(() => document.fonts.ready.then(() => {}));
     await page.waitForTimeout(shot.wait ?? 1800);
     const element = await shot.act?.(page);
@@ -163,11 +206,14 @@ async function take(browser: Browser, shot: Shot) {
       if (!document.querySelector("[role=dialog], [role=menu], [role=listbox]")) (document.activeElement as HTMLElement | null)?.blur();
     });
     const box = element && typeof element === "object" && "screenshot" in element ? (element as ReturnType<Page["locator"]>) : null;
-    const whole = await (box ?? page).screenshot();
-    /* Cut from the whole page: the browser draws a blur wrong when it is asked for a part. */
-    const { x: left, y: top, width: across, height: down } = shot.clip ?? { x: 0, y: 0, width: 0, height: 0 };
-    const png = shot.clip ? await sharp(whole).extract({ left: left * 2, top: top * 2, width: across * 2, height: down * 2 }).toBuffer() : whole;
-    const { width, height } = box ? (await box.boundingBox())! : (shot.clip ?? page.viewportSize()!);
+    const { png, width, height } = await (async () => {
+      if (box) return cutOut(await box.screenshot());
+      const whole = await page.screenshot();
+      if (!shot.clip) return { png: whole, ...page.viewportSize()! };
+      /* Cut from the whole page: the browser draws a blur wrong when it is asked for a part. */
+      const { x, y, width, height } = shot.clip;
+      return { png: await sharp(whole).extract({ left: x * 2, top: y * 2, width: width * 2, height: height * 2 }).toBuffer(), width, height };
+    })();
     if (problems.length) throw new Error(problems[0]);
     const { size } = await sharp(png).avif({ quality: 50, effort: 3 }).toFile(join(FOLDER, `${shot.file}.avif`));
     taken.add(join(FOLDER, `${shot.file}.avif`));
