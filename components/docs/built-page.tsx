@@ -79,7 +79,12 @@ export function BuiltPage<T extends Item>({
             <>
               <InstallCommand items={`@plain/${name}`} />
               <p>
-                It writes <Code>{info.file}</Code> and the token file. It brings <Parts names={[...blocks, ...components]} />.{" "}
+                It writes <Code>{info.file}</Code> and the token file.{" "}
+                {info.parts.length > 0 && (
+                  <>
+                    It brings <Parts names={[...blocks, ...components]} />.{" "}
+                  </>
+                )}
                 New to Plain? <A href="/docs/installation">Add the registry first</A>.
               </p>
             </>

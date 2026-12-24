@@ -152,6 +152,7 @@ async function Content({ params }: Props) {
       body: (
         <List
           items={[
+            info.motion,
             "It plays once when its button, link or menu item is hovered, tapped or focused.",
             <>
               To choose the moment yourself, set <Code>play=&quot;none&quot;</Code> and call <Code>play()</Code> on its ref.
