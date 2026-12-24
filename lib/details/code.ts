@@ -189,7 +189,7 @@ export const DETAILS: Record<string, Details> = {
       ["Control Space", "Opens the suggestions."],
       ["Arrow Up / Arrow Down", "In the menu, moves to the row above or below."],
       ["Enter / Tab", "In the menu, puts the row in."],
-      ["Escape", "Closes the menu."],
+      ["Escape", "Closes the menu. In a dialog, it closes the menu or lets Tab leave, and the next one closes the dialog."],
     ],
     a11y: [
       "The field is a textarea, so a screen reader reads and edits it as one. The coloured layer and the line numbers are hidden from it.",

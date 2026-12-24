@@ -77,9 +77,12 @@ when a task leaves you a choice.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
   the sidebar, the search and the counts read that. A new screen or product in
-  Plain Pro shows up with no page to edit.
-- `lib/library.ts`: everything there is, free and Pro, as one list. The products
-  page and the search ask for it at `/api/library`.
+  Plain Pro shows up with no page to edit, but a product needs its line in
+  `lib/showcase.ts`.
+- `lib/library.ts`: everything there is, free and Pro, as one list. The
+  search asks for it at `/api/library`.
+- `lib/showcase.ts`: the icon, the line and the picture each product has on the
+  products page. Its first lines say how to add a product.
 - `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.
@@ -87,8 +90,7 @@ when a task leaves you a choice.
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.
 - `public/shots/`: pictures of the free screens and the blocks. The home page, the
-  overviews, the products page and its search show these, never a live frame: each
-  frame is a whole page to load. After a change to how one looks, or a new one, run
+  overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
   (`/design-system`) and the component pages. Full width, with a
