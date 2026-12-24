@@ -7,6 +7,7 @@ import { Heading, PageHeader } from "@/components/site/frame";
 import { PricingCards } from "@/components/site/pricing";
 import { SetGrid } from "@/components/site/products";
 import { Section } from "@/components/site/section";
+import { Skills } from "@/components/site/skills";
 import { Tour } from "@/components/site/tour";
 import { Button } from "@/components/ui/button";
 import { PRICE } from "@/lib/pricing";
@@ -64,6 +65,10 @@ export default function ProPage() {
       <Section>
         <Heading title="Screens for the hard parts." detail={`${PRO_SETS.length} sets with ${PRO_COUNT.views.toLocaleString("en")} pages and states between them.`} />
         <SetGrid className="mt-10" />
+      </Section>
+
+      <Section id="skills">
+        <Skills />
       </Section>
 
       <Section id="price">
