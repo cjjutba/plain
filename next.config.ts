@@ -14,10 +14,12 @@ const nextConfig: NextConfig = {
     "/components/*": ["./components/ui/**/*", "./components/docs/examples/**/*"],
     "/blocks/*": ["./components/blocks/**/*"],
     "/screens/*": ["./components/screens/**/*"],
+    "/icons/*": ["./components/icons/**/*"],
     "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./lib/*.ts", "./registry/plain/tokens.css"],
     "/api/markdown/*": ["./components/ui/**/*"],
     "/api/markdown/blocks/*": ["./components/blocks/**/*"],
     "/api/markdown/screens/*": ["./components/screens/**/*"],
+    "/api/markdown/icons/*": ["./components/icons/**/*"],
     "/llms.txt": ["./registry/plain/tokens.css"],
   },
   /*
@@ -37,7 +39,7 @@ const nextConfig: NextConfig = {
         ],
       },
       /* The page is the one to index, not its markdown copy. */
-      ...["components", "blocks", "screens"].map((section) => ({
+      ...["components", "blocks", "screens", "icons"].map((section) => ({
         source: `/${section}/:name([a-z0-9-]+).md`,
         headers: [{ key: "Link", value: `<${SITE_URL}/${section}/:name>; rel="canonical"` }],
       })),
@@ -49,6 +51,7 @@ const nextConfig: NextConfig = {
       { source: "/components/:name([a-z0-9-]+).md", destination: "/api/markdown/:name" },
       { source: "/blocks/:name([a-z0-9-]+).md", destination: "/api/markdown/blocks/:name" },
       { source: "/screens/:name([a-z0-9-]+).md", destination: "/api/markdown/screens/:name" },
+      { source: "/icons/:name([a-z0-9-]+).md", destination: "/api/markdown/icons/:name" },
       /* Owed, the showcase app: a static export in public/apps/owed. */
       { source: "/apps/owed", destination: "/apps/owed/index.html" },
       { source: "/apps/owed/:page([a-z]+)", destination: "/apps/owed/:page.html" },

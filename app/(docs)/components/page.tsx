@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
 import { PreviewCard } from "@/components/docs/preview-card";
+import { Jump } from "@/components/docs/pro-page";
+import { ProParts } from "@/components/docs/pro-parts";
 import { Command, RegistryFirst } from "@/components/site/copy";
 import { CATEGORIES, COUNT, byCategory } from "@/lib/catalog";
+import { PRO_PRODUCTS, partsOfKind } from "@/lib/pro";
 
 export const metadata: Metadata = {
   title: "Components",
@@ -25,18 +28,12 @@ export default function ComponentsPage() {
         </div>
       </header>
 
-      <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-1.5">
-        {CATEGORIES.map((c) => (
-          <a
-            key={c.id}
-            href={`#${c.id}`}
-            className="inline-flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring"
-          >
-            {c.label}
-            <span className="font-mono text-[11.5px] text-ink-2 tabular-nums">{byCategory(c.id).length}</span>
-          </a>
-        ))}
-      </nav>
+      <Jump
+        items={[
+          ...CATEGORIES.map((c) => ({ href: `#${c.id}`, label: c.label, count: byCategory(c.id).length })),
+          ...PRO_PRODUCTS.map((product) => ({ href: `#${product.slug}`, label: product.title, count: partsOfKind(product, "component").length, pro: true })),
+        ]}
+      />
 
       {CATEGORIES.map((c, group) => (
         <section key={c.id} aria-labelledby={c.id} className="mt-14">
@@ -53,6 +50,7 @@ export default function ComponentsPage() {
           </div>
         </section>
       ))}
+      <ProParts kind="component" />
     </div>
   );
 }

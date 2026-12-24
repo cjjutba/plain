@@ -47,6 +47,9 @@ export const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
 /** The Plain items one item asks for by name. */
 export const partsOf = (name: string) => (ITEMS.get(name)?.registryDependencies ?? []).filter((d) => d.startsWith("@plain/")).map((d) => d.slice("@plain/".length));
 
+/** Everything that asks for an item by name. The bundle of all icons is not a use of one. */
+export const usersOf = (name: string) => [...ITEMS.values()].filter((i) => i.name !== "icons" && i.registryDependencies?.includes(`@plain/${name}`)).map((i) => i.name);
+
 /** Every item that lands when these are added: themselves, then all they bring. */
 export function landing(names: string[]) {
   const all = new Set<string>();

@@ -14,6 +14,7 @@ export const metadata: Metadata = docMeta("/docs");
 
 const START = [
   { href: "/docs/installation", title: "Installation", text: "Add the registry, then pull in components by name." },
+  { href: "/products", title: "Products", text: "Whole products and sets of screens, with a search over everything." },
   { href: "/components", title: "Components", text: `All ${COUNT}, live, with their code.` },
   { href: "/blocks", title: "Blocks", text: "Parts of an app, built from the components." },
   { href: "/screens", title: "Screens", text: "Whole pages, built from the blocks." },
@@ -75,6 +76,10 @@ export default function Page() {
                 <>
                   <strong className="font-medium text-ink">{BLOCK_COUNT} blocks and {SCREEN_COUNT} screens.</strong> <A href="/blocks">Blocks</A> are parts of an app, and{" "}
                   <A href="/screens">screens</A> are whole pages made of them.
+                </>,
+                <>
+                  <strong className="font-medium text-ink">Plain Pro, if you want more.</strong> Whole products, more sets of screens and a starter app, for one{" "}
+                  <A href="/pricing">price</A>. It has a Pro badge wherever you meet it. Everything else is free.
                 </>,
                 <>
                   <strong className="font-medium text-ink">Two densities.</strong> Comfortable is the default. One attribute on <Code>html</Code>{" "}

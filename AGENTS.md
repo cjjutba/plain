@@ -48,21 +48,35 @@ when a task leaves you a choice.
   frame in `icon.tsx` and `icon-frame.tsx`. `lib/icons.ts` lists them with the words people search
   for, `components/docs/icon-drawings.ts` maps each name to its drawing for
   `/icons`, and each is an `icon-<name>` item in `registry.json`. `icons` is
-  the item that brings all of them.
-- `components/docs/icon-outlines.ts`: the outline of every icon as data, sent
-  with `/icons`. The code of the icons loads when someone reaches for one.
+  the item that brings all of them. Each icon has a page at `/icons/<name>`,
+  built from the same list.
+- `ICON_STYLES` in `lib/icons.ts`: the styles every icon is drawn in. The pickers,
+  the pages, the SVG files and the MCP server read it. A new style is a line
+  there, a value in `IconVariant` in `icon.tsx`, and a drawing in every icon.
+- `lib/icon-svg.ts`: an icon as an SVG file, taken from its component.
+- `components/docs/icon-outlines.ts`: the drawing of an icon as data. `/icons` sends
+  every outline this way. The code of the icons loads when someone reaches for
+  another style.
 - `lib/mark.ts`: the Plain mark as paths. `components/site/logo.tsx` draws it
   (`Logo`, and `PlainMark` alone) and so does `lib/og.tsx`. `app/icon.svg`,
   `app/favicon.ico` and `app/apple-icon.png` are the same drawing, so change them
   together.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
-  parts. The layouts of the pages that show some use it. `/icons`, the docs and
+  parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page and the
   overview card that blocks and screens share.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
-  the showcase, and the placeholder page for Pro) and the
+  the products, the showcase and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
+- `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
+  `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
+  repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
+  the sidebar, the search and the counts read that. A new screen or product in
+  Plain Pro shows up with no page to edit.
+- `lib/library.ts`: everything there is, free and Pro, as one list. The products
+  page and the search ask for it at `/api/library`.
+- `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
 - `public/apps/owed/`: Owed, the invoice app in the showcase, as a static
   export. Never edit it here. Its source is its own project, `owed`, next to
   this one, and `pnpm ship` there builds it and copies it in. The rewrites in
@@ -72,7 +86,8 @@ when a task leaves you a choice.
   (`/design-system`) and the component pages. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
-  uses `ALIASES` from `lib/kit-search.ts`. The icons page has no sidebar. No
+  uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
+  `lib/folds.ts` keeps what someone folded. No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -217,8 +232,15 @@ when a task leaves you a choice.
   comes from an `@fontsource-variable` package, imported in the screen's file
   and listed under `dependencies`, so it never touches the app's own font.
   Set `mode` in `lib/screens.ts` to the mode its preview starts in.
-- Blocks and screens are free. Don't put one behind Pro. Pro will be complete
-  starter apps.
+- Every component, block and screen in this repository is free. Don't put one
+  behind Pro.
+- Never put anything from Plain Pro here but its names, descriptions, search
+  words and pictures: no source, props, usage, registry file or compiled code, on
+  any branch. This repository is public. `tests/pro.test.ts` checks the files.
+- Everything from Pro has `ProBadge` wherever it is listed or shown. What is
+  free has no badge and no "Free" label.
+- A Pro preview is a picture on the public site. It is live only when Plain Pro
+  runs on the same computer (`pnpm dev:pro`).
 - A new docs or design system page is a folder under `app/(docs)/` plus one
   line in `DOC_PAGES` or `DESIGN_PAGES`. Its title, sidebar link, search
   result and previous and next links come from that line.
@@ -253,7 +275,8 @@ when a task leaves you a choice.
   libraries.dev Pro). MIT sources like shadcn may be adapted.
 - The showcase lists real apps only. Say which ones we made. Don't add a
   made-up app, customer or quote.
-- Pro has no price or licence yet. Don't add one to the site.
+- The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
+  the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
 

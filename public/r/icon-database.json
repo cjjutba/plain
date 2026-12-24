@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-database",
+  "title": "Database icon",
+  "description": "The lid lifts off the stack, the middle follows, and both drop back.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/database.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The lid lifts off the stack, the middle follows, and both drop back. */\nconst motion: IconMotion = {\n  top: {\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(-1.1px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n  middle: {\n    delay: 60,\n    duration: 440,\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(-0.6px)\", offset: 0.34, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n}\n\nfunction DatabaseIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"top\" d=\"M14 3.8c0 1.45-2.7 2.5-6 2.5S2 5.25 2 3.8s2.7-2.5 6-2.5 6 1.05 6 2.5Z\" {...SOLID} />\n          <path data-part=\"middle\" d=\"M2 5.9c1.35.95 3.55 1.5 6 1.5s4.65-.55 6-1.5v2.2c0 1.45-2.7 2.5-6 2.5s-6-1.05-6-2.5Z\" {...SOLID} />\n          <path data-part=\"body\" d=\"M2 10.2c1.35.95 3.55 1.5 6 1.5s4.65-.55 6-1.5v2c0 1.45-2.7 2.5-6 2.5s-6-1.05-6-2.5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"top\" d=\"M13.25 4c0 1.1-2.35 2-5.25 2s-5.25-.9-5.25-2S5.1 2 8 2s5.25.9 5.25 2Z\" />\n          <path data-part=\"body\" d=\"M2.75 4v8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2V4\" />\n          <path data-part=\"middle\" d=\"M2.75 8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { DatabaseIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/database.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

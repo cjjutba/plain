@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-wifi",
+  "title": "Wi-Fi icon",
+  "description": "The signal climbs from the dot to the outer line.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/wifi.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The signal climbs from the dot to the outer line. */\nconst motion: IconMotion = {\n  dot: {\n    duration: 400,\n    frames: [\n      { opacity: 1 },\n      { opacity: 0.15, offset: 0.35 },\n      { opacity: 1 },\n    ],\n  },\n  near: {\n    delay: 90,\n    duration: 400,\n    frames: [\n      { opacity: 1 },\n      { opacity: 0.15, offset: 0.35 },\n      { opacity: 1 },\n    ],\n  },\n  far: {\n    delay: 180,\n    duration: 400,\n    frames: [\n      { opacity: 1 },\n      { opacity: 0.15, offset: 0.35 },\n      { opacity: 1 },\n    ],\n  },\n}\n\nfunction WifiIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"far\" d=\"M1.75 6.2a9 9 0 0 1 12.5 0\" strokeWidth={2.25} />\n          <path data-part=\"near\" d=\"M4.1 9.1a5.7 5.7 0 0 1 7.8 0\" strokeWidth={2.25} />\n          <path data-part=\"dot\" d=\"M8 11.15a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"far\" d=\"M1.75 6.2a9 9 0 0 1 12.5 0\" />\n          <path data-part=\"near\" d=\"M4.1 9.1a5.7 5.7 0 0 1 7.8 0\" />\n          <path data-part=\"dot\" d=\"M8 11.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z\" {...SOLID} />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { WifiIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wifi.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

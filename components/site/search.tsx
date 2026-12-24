@@ -12,9 +12,6 @@ import { cn } from "@/lib/utils";
 import { ModKey } from "./mod-key";
 import { useCallOff, useOnDemand } from "./on-demand";
 
-/** Sent to the window with the name of an icon picked here. A page that is already open on /icons shows it. */
-export const ICON_PICKED = "plain:icon-picked";
-
 /** Opens the search from somewhere else, with the words already typed there. */
 export const OPEN_SEARCH = "plain:open-search";
 
@@ -46,6 +43,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         want();
+        setQuery("");
         setOpen((v) => !v);
       }
     };
@@ -62,12 +60,12 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
     };
   }, [want]);
 
-  /* On a slow connection the dialog can come after the first letters. They go into the field, not to the page's own keys. */
-  const waiting = open && !Dialog;
-  useCallOff(waiting, close);
+  useCallOff(open && !Dialog, close);
+  /* The dialog can come after the first letters, and its field gets the keys a moment after that. Until then they are kept here, not lost on the page. */
   useEffect(() => {
-    if (!waiting) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
+      if (document.activeElement?.closest("[cmdk-root]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
       if (e.key === "Escape") setOpen(false);
       else if (e.key === "Backspace") setQuery((q) => q.slice(0, -1));
@@ -78,10 +76,11 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [waiting]);
+  }, [open]);
 
   const show = () => {
     want();
+    setQuery("");
     setOpen(true);
   };
 

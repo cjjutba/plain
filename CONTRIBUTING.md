@@ -89,7 +89,7 @@ fails if you miss a place.
   `lib/screens.ts` and a demo in `components/docs/screen-demos/`.
   Never name another company's product as its reference.
 - **An icon** is Plain's own drawing, never from an icon package. Draw it on a
-  16 grid with a 1.5 line, in both styles, with a motion of at most 600ms that
+  16 grid with a 1.5 line, in every style of `ICON_STYLES`, with a motion of at most 600ms that
   starts and ends at rest (DESIGN.md has the rules). Add it in four places: a file
   in `components/icons/`, `lib/icons.ts`,
   `components/docs/icon-drawings.ts` and an `icon-<name>` item in

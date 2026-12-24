@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { Snippet } from "@/components/docs/snippet";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
-import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { ChatGPTIcon, ClaudeIcon, CursorIcon, GeminiIcon, VSCodeIcon } from "@/components/site/brand-icons";
 import { Command } from "@/components/site/copy";
 import { Cta } from "@/components/site/cta";
@@ -11,24 +10,34 @@ import { Faq, type QA } from "@/components/site/faq";
 import { flows, stepLabel, type Flow } from "@/components/site/flows";
 import { Code, Heading } from "@/components/site/frame";
 import { Steps } from "@/components/site/install";
-import { LiveFrame } from "@/components/site/live-frame";
 import { Parts } from "@/components/site/parts";
+import { PricingCards } from "@/components/site/pricing";
+import { ProBadge } from "@/components/site/pro-badge";
+import { SetGrid } from "@/components/site/products";
 import { Reel } from "@/components/site/reel";
 import { Section } from "@/components/site/section";
+import { Shot } from "@/components/site/shot";
 import { Strip } from "@/components/site/strip";
+import { Tour } from "@/components/site/tour";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TOOL_COUNT } from "@/lib/mcp-tools";
+import { PRICE } from "@/lib/pricing";
+import { PRO_PRODUCTS } from "@/lib/pro";
 import { SCREENS, findScreen } from "@/lib/screens";
 import { MCP_URL } from "@/lib/site";
+import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
-  title: { absolute: "Plain: real product screens for React, with the code" },
-  description: "Whole auth flows as React code, with every step, error and wait, and the app screens behind them. Install one with the shadcn CLI and it is your file. Free.",
+  title: { absolute: "Plain: whole products for React, with the code" },
+  description: "Sign up, onboarding, the app, billing and settings as React code you own. Start from a whole product, or install a free screen with the shadcn CLI.",
 };
 
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
+
+/* What the first picture walks through: the way someone meets a product. */
+const TOUR = ["ask", "sign-up", "welcome", "projects", "pictures", "assistants", "upgrade", "team", "settings"];
 
 /* The flow in the middle at first, the one the strip walks through, and the one the code is for. */
 const START = "wave-auth-screen";
@@ -38,34 +47,59 @@ const CODE = "pill-auth-screen";
 /* What comes after the login: one large, two small. The rest are links. */
 const APP = ["overview-screen", "board-screen", "chat-screen"];
 
-function Hero({ all }: { all: Flow[] }) {
+function Hero() {
+  const [product] = PRO_PRODUCTS;
   return (
-    <section className="px-5 pt-10 pb-14 sm:px-0 sm:pt-16 sm:pb-20">
-      <div className="grid gap-x-12 gap-y-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,372px)] lg:items-end lg:px-14">
+    <section className="px-5 pt-10 pb-14 sm:px-10 sm:pt-16 sm:pb-20 lg:px-14">
+      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-end">
         <h1 className={`${enter} max-w-[11em] text-[clamp(40px,4.9vw,64px)] leading-[1] font-semibold tracking-[-0.045em] text-balance`}>
-          Real product screens you can install.
+          Everything around your idea is already built.
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
           <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink-2">
-            Start with auth: {all.length} whole flows as React code, with every step, error and wait. All free.
+            Sign up, onboarding, the app, billing and settings, as React code you own. Start from a whole product and put your idea in it.
           </p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <Button asChild size="lg">
-              <Link href="/screens">
-                Browse all screens
+              <Link href="/products">
+                See the products
                 <ArrowRightIcon />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/docs/installation">How to install</Link>
+              <Link href="/screens">Start with free screens</Link>
             </Button>
           </div>
         </div>
       </div>
       <div className={`${enter} mt-9 sm:mt-12`} style={{ animationDelay: "160ms" }}>
-        <Reel flows={all} start={Math.max(0, all.findIndex((f) => f.name === START))} />
+        <p className="mb-2 flex items-center gap-2 text-[15px] font-medium">
+          {product.title} <ProBadge />
+        </p>
+        <Tour name={product.title} stops={tourOf(product, TOUR)} />
       </div>
     </section>
+  );
+}
+
+function Sets() {
+  return (
+    <Section id="sets">
+      <Heading title="And the pages your product needs next." detail="Taking a payment, booking a time, moving money. Every step, error and wait is there." />
+      <SetGrid className="mt-10" />
+    </Section>
+  );
+}
+
+/** The free logins, running. */
+function Free({ all }: { all: Flow[] }) {
+  return (
+    <Section id="free" className="sm:px-0 lg:px-0">
+      <div className="sm:px-10 lg:px-14">
+        <Heading title="Start with the login. It costs nothing." detail={`${all.length} whole flows, each in a look of its own.`} className="mb-7" />
+      </div>
+      <Reel flows={all} start={Math.max(0, all.findIndex((f) => f.name === START))} />
+    </Section>
   );
 }
 
@@ -106,99 +140,17 @@ function YourFile() {
   );
 }
 
-const PROMISES = [
-  ["The whole flow", "From the first field to the last step, with the errors and the waits between them."],
-  ["A look of its own", "Colours, corners, type and motion that belong together, in light and in dark."],
-  ["Ready for your brand", "Every font is free to use. The brand on every screen is Plain, until you put yours there."],
-];
-
-/** One flow's colours in one mode: its page, its cards, its accent and its text. */
-function Colours({ flow }: { flow: Flow }) {
-  return (
-    <span aria-hidden className="flex gap-1.5">
-      {(["light", "dark"] as const).map((mode) => {
-        const c = flow.colours[mode];
-        return (
-          <span key={mode} className="flex h-9 overflow-hidden rounded-[10px] border border-line-strong">
-            {[c.page, c.surface, c.brand, c.ink].map((value, n) => (
-              <span key={n} className="w-5 sm:w-6" style={{ background: value }} />
-            ))}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-function Looks({ all }: { all: Flow[] }) {
-  return (
-    <Section id="looks">
-      <Heading title="Pick the look that fits your product." detail="No two flows look the same." />
-      <dl className="mt-9 grid gap-x-10 gap-y-6 md:grid-cols-3">
-        {PROMISES.map(([title, text]) => (
-          <div key={title}>
-            <dt className="text-[15.5px] font-medium">{title}</dt>
-            <dd className="mt-1 max-w-[46ch] text-[15px] leading-relaxed text-pretty text-ink-2">{text}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-14">
-        <p className="max-w-[62ch] text-[17px] leading-relaxed">The colours, the corners and the font stay in the file of the flow and change nothing else in your app.</p>
-        <ul className="-mx-3 mt-5 grid gap-x-10 gap-y-1 lg:grid-cols-2">
-          {all.map((f) => (
-            <li key={f.name}>
-              <Link
-                href={`/screens/${f.name}`}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-card p-3 transition-colors hover:bg-fill focus-ring"
-              >
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-[clamp(20px,2.2vw,26px)] leading-tight font-semibold tracking-[-0.025em]">
-                    {f.title}
-                    <ArrowUpRightIcon className="size-4 text-ink-3 transition-colors group-hover:text-ink" />
-                  </span>
-                  <span className="mt-1 block text-[14px] text-ink-2">
-                    {f.steps.length > 0 && `${f.steps.length} steps, `}
-                    {f.lines.toLocaleString("en")} lines, set in {f.font}
-                  </span>
-                </span>
-                <Colours flow={f} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Section>
-  );
-}
-
-function Shot({ name, className, width, height }: { name: string; className?: string; width: number; height: number }) {
-  const screen = findScreen(name);
-  if (!screen) return null;
-  return (
-    <div className={`group relative min-w-0 ${className ?? ""}`}>
-      <LiveFrame still src={`/view/${name}`} title={`${screen.title} preview`} width={width} height={height} className="rounded-card border border-line transition-colors group-hover:border-ink-3" />
-      <Link
-        href={`/screens/${name}`}
-        className="mt-3 flex items-center gap-1.5 text-[14.5px] font-medium outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline"
-      >
-        {screen.title}
-        <ArrowUpRightIcon className="size-3.5 text-ink-3 transition-colors group-hover:text-ink" />
-      </Link>
-    </div>
-  );
-}
-
 function RestOfTheApp() {
   const rest = SCREENS.filter((s) => s.category !== "auth" && !APP.includes(s.name));
   const [large, ...small] = APP;
   return (
     <Section id="app">
-      <Heading title="Then the pages behind the login." detail="White and black, with one accent you can change." />
+      <Heading title="Then the pages behind it." detail="White and black, with one accent you can change. Free as well." />
       <div className="mt-10 grid gap-x-5 gap-y-8 lg:grid-cols-[minmax(0,1.98fr)_minmax(0,1fr)]">
-        <Shot name={large} width={1280} height={888} />
+        <Shot name={large} height={888} />
         <div className="grid content-between gap-x-5 gap-y-8 sm:max-lg:grid-cols-2">
           {small.map((name) => (
-            <Shot key={name} name={name} width={1280} height={760} />
+            <Shot key={name} name={name} height={760} />
           ))}
         </div>
       </div>
@@ -274,7 +226,7 @@ const FAQ: QA[] = [
       </>
     ),
   },
-  { q: "Is it free?", a: "Yes. Every screen, block, component and icon on this site is free. Pro, with complete starter apps, comes later and has no price yet." },
+  { q: "Is it free?", a: `The kit is: every screen, block, component and icon without the Pro badge. Pro has the whole products and costs $${PRICE.full} once. It is not on sale yet.` },
 ];
 
 export default function Home() {
@@ -282,14 +234,19 @@ export default function Home() {
   const walk = all.find((f) => f.name === WALK) ?? all[0];
   return (
     <>
-      <Hero all={all} />
+      <Hero />
+      <Sets />
+      <Free all={all} />
       {walk && <Walk flow={walk} />}
       <YourFile />
-      <Looks all={all} />
       <RestOfTheApp />
       <Section id="parts">
         <Heading title="Take a whole screen, or one part of it." detail="Everything a screen is made of installs on its own." className="mb-12" />
         <Parts />
+      </Section>
+      <Section id="price">
+        <Heading title="The kit is free. Pro has one price." className="mb-10" />
+        <PricingCards />
       </Section>
       <Agent flow={all[0]} />
       <Section id="faq" inner="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">

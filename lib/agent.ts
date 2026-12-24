@@ -14,7 +14,9 @@ import { join } from "node:path";
 import { BLOCKS, BLOCK_CATEGORIES, blocksIn, findBlock, type Block } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES, byCategory, findComponent, type Category, type Item } from "@/lib/catalog";
 import { componentDetails } from "@/lib/details";
-import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
+import { iconSvg } from "@/lib/icon-svg";
+import { ICONS, ICON_CATEGORIES, ICON_STYLES, findIcon, iconExport, iconStyles, iconUsage, relatedIcons, type IconCategory, type IconItem } from "@/lib/icons";
+import { PRO_PRODUCTS, PRO_SETS } from "@/lib/pro";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
 import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
 import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, MISSING_PARTS, MISSING_PROPS, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
@@ -382,7 +384,10 @@ export function iconInfo(icon: IconItem) {
     component: iconExport(icon.name),
     item: `icon-${icon.name}`,
     file: `components/icons/${icon.name}.tsx`,
-    url: `${SITE_URL}/icons#${icon.name}`,
+    /** What it does when it plays. */
+    motion: findItem(`icon-${icon.name}`)!.description,
+    url: `${SITE_URL}/icons/${icon.name}`,
+    markdown: `${SITE_URL}/icons/${icon.name}.md`,
   };
 }
 
@@ -391,7 +396,7 @@ export function iconsMarkdown(icons: readonly IconItem[], title = "Plain icons")
   return (
     [
       `# ${title}`,
-      `${icons.length} ${icons.length === 1 ? "icon" : "icons"}, each in outline and solid, with motion. Install one with \`${installCommand(["icon-<name>"])}\`, or all of them with \`${installCommand(["icons"])}\`. Call get_icon with a name for its props and source.`,
+      `${icons.length} ${icons.length === 1 ? "icon" : "icons"}, each in ${iconStyles()}, with motion. Install one with \`${installCommand(["icon-<name>"])}\`, or all of them with \`${installCommand(["icons"])}\`. Call get_icon with a name for its props and source.`,
       ...ICON_CATEGORIES.map((c) => ({ c, found: icons.filter((i) => i.category === c.id) }))
         .filter((g) => g.found.length)
         .map((g) => [`## ${g.c.label}`, list(g.found.map((i) => `\`${i.name}\`: \`${iconExport(i.name)}\`, ${i.title.toLowerCase()}`))].join("\n\n")),
@@ -399,29 +404,72 @@ export function iconsMarkdown(icons: readonly IconItem[], title = "Plain icons")
   );
 }
 
+/** The props every icon takes: name, type, default, what it does. */
+export const ICON_PROPS: [string, string, string, string][] = [
+  ["variant", ICON_STYLES.map((s) => `"${s.id}"`).join(" | "), `"${ICON_STYLES[0].id}"`, ICON_STYLES.map((s) => `${s.label}: ${s.text[0].toLowerCase()}${s.text.slice(1)}`).join(" ")],
+  ["play", '"hover" | "click" | "mount" | "none"', '"hover"', "When it moves. Hover covers a pointer, a tap and keyboard focus."],
+  ["size", "number | string", "16", "The width and height. A size class wins over it. From 20 the line thins to 1.25."],
+  ["ref", "Ref<IconHandle>", "", "The svg element, with a play() method that runs the motion."],
+  ["className, aria-label", "SVG props", "", "Everything an svg takes. Without a label, screen readers skip the icon."],
+];
+
+const ICON_TRIGGER = "The whole button, link, menu item, option or tab around the icon sets it off. `data-icon-trigger` marks any other element as the trigger.";
+
 export function iconMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
   const icon = findIcon(name);
   if (!icon) return null;
   const info = iconInfo(icon);
   const out = [
     `# ${icon.title} icon`,
-    list([`Registry name: \`@plain/${info.item}\``, `Component: \`${info.component}\``, `File: \`${info.file}\``, `Page: ${info.url}`]),
+    `An animated icon, in ${iconStyles()}. ${info.motion}`,
+    list([
+      `Registry name: \`@plain/${info.item}\``,
+      `Component: \`${info.component}\``,
+      `Category: ${ICON_CATEGORIES.find((c) => c.id === icon.category)!.label}`,
+      `File: \`${info.file}\``,
+      `Page: ${info.url}`,
+    ]),
     "## Install",
     fence("bash", installCommand([info.item])),
     `The command writes \`${info.file}\` and the two files every icon shares, \`components/icons/icon.tsx\` and \`components/icons/icon-frame.tsx\`. It installs no packages.`,
     "## Usage",
-    fence("tsx", `import { ${info.component} } from "@/components/icons/${icon.name}"\n\n<${info.component} />`),
+    ...ICON_STYLES.flatMap((s) => [`${s.label}. ${s.text}`, fence("tsx", iconUsage(icon.name, s.id))]),
     "## Props",
-    list([
-      '`variant`: `"outline"` or `"solid"`. Outline by default. Solid marks the selected item.',
-      '`play`: `"hover"`, `"click"`, `"mount"` or `"none"`. Hover by default, which covers a pointer, a tap and keyboard focus. The whole button, link, menu item, option or tab around the icon sets it off. `data-icon-trigger` marks any other element as the trigger.',
-      "`size`: a number or a CSS length, 16 by default. A size class such as `size-4` wins over it.",
-      "`ref`: a handle with one method, `play()`.",
-      "Everything else an svg takes. It is hidden from screen readers unless it has an `aria-label`.",
-    ]),
+    ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...ICON_PROPS.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${d}\`` : "none"} | ${cell(w)} |`)].join("\n"),
+    ICON_TRIGGER,
+    "## SVG",
+    "The same drawings as files, without the motion.",
+    ...ICON_STYLES.flatMap((s) => [s.label, fence("svg", iconSvg(icon.name, s.id))]),
+    "## Related",
+    list(relatedIcons(icon).map((i) => `${i.title}: \`@plain/icon-${i.name}\`, ${SITE_URL}/icons/${i.name}.md`)),
   ];
   if (source) out.push("## Source", fence("tsx", read(info.file)));
   return out.join("\n\n") + "\n";
+}
+
+/** What the "open in" buttons hand over for an icon. It is short, so the link carries all of it. */
+export function iconPrompt(icon: IconItem) {
+  const info = iconInfo(icon);
+  return [
+    `Add the "${icon.title}" icon from Plain to my React project.`,
+    "",
+    `What it is: an animated icon, in ${iconStyles()}. ${info.motion}`,
+    "",
+    "1. Install it with the shadcn CLI, from the project root:",
+    `   ${installCommand([info.item])}`,
+    `   This writes ${info.file} and the two files every icon shares. It installs no packages.`,
+    `   If components.json has no "@plain" registry yet, run this first: ${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}`,
+    "",
+    "2. Use it like this:",
+    "",
+    iconUsage(icon.name).replace(/^(?=.)/gm, "   "),
+    "",
+    `3. ${ICON_STYLES.map((s) => `variant="${s.id}" is ${s.text[0].toLowerCase()}${s.text.slice(1, -1)}`).join(", ")}. It takes the text colour around it and is 16px unless size says otherwise. Give an icon-only button an aria-label. Don't add another icon package.`,
+    "",
+    `Docs: ${info.url}`,
+    `Props, SVG and source as markdown: ${info.markdown}`,
+    `Plain's MCP server has every icon, if you can connect one: ${MCP_URL}`,
+  ].join("\n");
 }
 
 /* ------------------------------------------------------------------ */
@@ -817,8 +865,11 @@ export function llmsText() {
       list(BLOCKS.map((b) => `[${b.title}](${SITE_URL}/blocks/${b.name}.md): ${b.description}`)),
       "## Screens",
       list(SCREENS.map((s) => `[${s.title}](${SITE_URL}/screens/${s.name}.md): ${s.description}`)),
+      "## Plain Pro",
+      `Paid, and not on sale yet, so none of it can be installed. [What is in it](${SITE_URL}/products), [the price](${SITE_URL}/pricing).`,
+      list([...PRO_PRODUCTS.map((p) => `[${p.title}](${SITE_URL}/products/${p.slug}): ${p.description}`), ...PRO_SETS.map((s) => `[${s.label}](${SITE_URL}/products/${s.id}): ${s.screens.length} screens. ${s.text}`)]),
       "## Icons",
-      `[Icons](${SITE_URL}/icons): ${ICONS.length} animated icons in outline and solid. Install one with \`@plain/icon-<name>\` or all of them with \`@plain/icons\`, and import it from \`@/components/icons/<name>\`.`,
+      `[Icons](${SITE_URL}/icons): ${ICONS.length} animated icons in ${iconStyles()}. Install one with \`@plain/icon-<name>\` or all of them with \`@plain/icons\`, and import it from \`@/components/icons/<name>\`. The props, SVG and source of one: ${SITE_URL}/icons/<name>.md`,
       list(ICON_CATEGORIES.map((c) => `${c.label}: ${ICONS.filter((i) => i.category === c.id).map((i) => i.name).join(", ")}`)),
     ].join("\n\n") + "\n"
   );

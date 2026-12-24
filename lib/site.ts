@@ -14,6 +14,13 @@ export const REGISTRY_URL = `${SITE_URL}/r/{name}.json`;
 /** The MCP server in app/mcp/route.ts. Streamable HTTP, no key and no sign-in. */
 export const MCP_URL = `${SITE_URL}/mcp`;
 
+/**
+ * Plain Pro running somewhere this site may show it, such as http://localhost:3001
+ * on your own computer. With it, the Pro pages show the real screens and not
+ * their pictures. `pnpm dev:pro` starts both and sets it. Never set in production.
+ */
+export const PRO_URL = process.env.NEXT_PUBLIC_PRO_URL;
+
 /** Where people can reach the maker of Plain. The showcase sends them there. */
 export const CONTACT_URL = "https://cjjutba.dev";
 

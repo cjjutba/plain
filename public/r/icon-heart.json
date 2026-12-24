@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-heart",
+  "title": "Heart icon",
+  "description": "It beats twice, the second time softer.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/heart.tsx",
+      "content": "import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It beats twice, the second time softer. */\nconst motion: IconMotion = {\n  heart: {\n    duration: 600,\n    frames: [\n      { transform: \"scale(1)\", easing: EASE_OUT },\n      { transform: \"scale(0.86)\", offset: 0.16, easing: EASE_OUT },\n      { transform: \"scale(1.12)\", offset: 0.38, easing: EASE_IN_OUT },\n      { transform: \"scale(0.94)\", offset: 0.58, easing: EASE_IN_OUT },\n      { transform: \"scale(1.05)\", offset: 0.78, easing: EASE_IN_OUT },\n      { transform: \"scale(1)\" },\n    ],\n  },\n}\n\nfunction HeartIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"heart\" d=\"M8 14.4a1 1 0 0 1-.7-.3L2.35 9.1A4.05 4.05 0 0 1 8 3.3a4.05 4.05 0 0 1 5.65 5.8L8.7 14.1a1 1 0 0 1-.7.3Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"heart\" d=\"M8 13.5 2.9 8.55a3.3 3.3 0 0 1 4.67-4.67L8 4.3l.43-.42a3.3 3.3 0 0 1 4.67 4.67Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { HeartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/heart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

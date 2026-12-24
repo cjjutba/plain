@@ -9,13 +9,13 @@ import { ModKey } from "./mod-key";
 
 const COLUMNS = [
   {
-    title: "Kit",
+    title: "Library",
     links: [
-      ["/components", "Components"],
-      ["/blocks", "Blocks"],
+      ["/products", "Products"],
       ["/screens", "Screens"],
+      ["/blocks", "Blocks"],
+      ["/components", "Components"],
       ["/icons", "Icons"],
-      ["/showcase", "Showcase"],
     ],
   },
   {
@@ -32,6 +32,7 @@ const COLUMNS = [
     links: [
       ["/pro", "Pro"],
       ["/pricing", "Pricing"],
+      ["/showcase", "Showcase"],
       ["/docs/changelog", "Changelog"],
       ["/docs/faq", "FAQ"],
     ],
@@ -45,7 +46,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
         <div className="grid gap-10 py-14 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Logo />
-            <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-2">Real product screens for React, with the code. Installed with the shadcn CLI.</p>
+            <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-2">Whole products, screens and parts for React, as code you own.</p>
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title}>

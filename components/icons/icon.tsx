@@ -14,6 +14,9 @@ import { Icon } from "@/components/icons/icon-frame"
  * would lose its fill.
  */
 
+/** The styles it is drawn in. */
+type IconVariant = "outline" | "solid"
+
 type IconPlay = "hover" | "click" | "mount" | "none"
 
 type IconMove = {
@@ -40,7 +43,7 @@ type IconHandle = SVGSVGElement & { play: () => void }
 
 type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
   /** Outline for most places. Solid for the selected item. */
-  variant?: "outline" | "solid"
+  variant?: IconVariant
   /** When it moves. "none" leaves it to `ref.current.play()`. */
   play?: IconPlay
   /** Any CSS length. A size class wins over it. */
@@ -62,4 +65,4 @@ const SPRING =
 const SOLID = { fill: "currentColor", stroke: "none", fillRule: "evenodd" } as const
 
 export { Icon, SOLID, EASE_IN, EASE_IN_OUT, EASE_OUT, SPRING }
-export type { IconProps, IconMotion, IconMove, IconHandle, IconPlay }
+export type { IconProps, IconMotion, IconMove, IconHandle, IconPlay, IconVariant }

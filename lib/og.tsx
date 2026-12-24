@@ -22,7 +22,8 @@ const BRAND = dark("--brand");
 const INK_2 = dark("--ink-2");
 const LINE = dark("--line-strong");
 
-export function ogImage({ kind, title, text, foot }: { kind: string; title: string; text: string; foot: string }) {
+/** `drawings` are svg files in currentColor, shown above the title. */
+export function ogImage({ kind, title, text, foot, drawings = [] }: { kind: string; title: string; text: string; foot: string; drawings?: string[] }) {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: PAGE, color: INK, padding: 72 }}>
@@ -37,6 +38,14 @@ export function ogImage({ kind, title, text, foot }: { kind: string; title: stri
           <div style={{ display: "flex", color: INK_2 }}>{kind}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
+          {drawings.length > 0 && (
+            <div style={{ display: "flex", marginBottom: 26 }}>
+              {drawings.map((svg) => (
+                // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+                <img key={svg} width={96} height={96} style={{ marginRight: 32 }} src={`data:image/svg+xml,${encodeURIComponent(svg.replaceAll("currentColor", INK))}`} />
+              ))}
+            </div>
+          )}
           <div style={{ display: "flex", fontSize: title.length > 24 ? 80 : 108, lineHeight: 1.04, letterSpacing: "-0.04em" }}>{title}</div>
           <div style={{ display: "flex", marginTop: 30, fontSize: 34, lineHeight: 1.4, color: INK_2, maxWidth: 980 }}>{short(text)}</div>
         </div>

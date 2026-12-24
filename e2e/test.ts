@@ -17,6 +17,8 @@ export const test = base.extend<{ problems: string[] }>({
         problems.push(`The page threw: ${error.message}`);
       });
       page.on("console", (message) => {
+        /* Firefox reports a font as failed when the reader leaves while it loads. The number means stopped by the page: a font that is missing or broken has another. */
+        if (browserName === "firefox" && /downloadable font: download failed .* status=2152398850 /.test(message.text())) return;
         if (message.type() === "error") problems.push(`The console says: ${message.text()}`);
       });
       page.on("response", (response) => {

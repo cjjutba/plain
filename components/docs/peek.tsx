@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { ProBadge } from "@/components/site/pro-badge";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,8 @@ export type PeekItem = {
   title: string;
   /** How wide the frame is laid out, before it is scaled down. */
   width: number;
+  /** For something in Pro: `src` is a picture. */
+  pro?: boolean;
 };
 
 const WIDTH = 440;
@@ -101,7 +104,8 @@ export function usePeek(path: string) {
       >
         <Frame key={shown.item.src} item={shown.item} />
         <p className="flex h-10 items-center border-t border-line px-4 font-medium">
-          <span className="truncate">{shown.item.title}</span>
+          <span className="flex-1 truncate">{shown.item.title}</span>
+          {shown.item.pro && <ProBadge />}
         </p>
       </div>,
       document.body,
@@ -117,6 +121,10 @@ function Frame({ item }: { item: PeekItem }) {
     /* inert also keeps a page that focuses its first field from taking the focus. */
     <div inert className="relative overflow-hidden bg-page" style={{ height: HEIGHT }}>
       {!ready && <Spinner className="absolute inset-0 m-auto text-ink-3" />}
+      {item.pro ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.src} alt="" onLoad={() => setReady(true)} className="block w-full" />
+      ) : (
       <iframe
         src={item.src}
         title={`${item.title} preview`}
@@ -126,6 +134,7 @@ function Frame({ item }: { item: PeekItem }) {
         className={cn("block origin-top-left border-0 transition-opacity duration-(--motion-base) motion-reduce:transition-none", !ready && "opacity-0")}
         style={{ width: item.width, height: HEIGHT / scale, scale }}
       />
+      )}
     </div>
   );
 }

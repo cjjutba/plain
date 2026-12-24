@@ -1,0 +1,110 @@
+/*
+ * What the site knows about Plain Pro. This repository is public and Plain Pro
+ * is not, so the first two tests keep its code out.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+
+import { expect, test } from "vitest";
+
+import { proxy } from "@/proxy";
+import sitemap from "@/app/sitemap";
+import { find, matchScore } from "@/lib/find";
+import { library } from "@/lib/library";
+import { PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
+import { SCREENS } from "@/lib/screens";
+import { NextRequest } from "next/server";
+
+const catalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
+
+test("the catalogue holds names and descriptions, and nothing else of Plain Pro", () => {
+  const allowed = new Set(["products", "sets", "name", "slug", "title", "description", "href", "cover", "flows", "groups", "id", "text", "words", "parts", "kind", "label", "screens", "mode", "param", "views"]);
+  const walk = (value: unknown): void => {
+    if (typeof value === "string") {
+      expect(value.length, value).toBeLessThan(400);
+      expect(value).not.toMatch(/\bimport\b.*\bfrom\b|=>|className|<\/|\{\{/);
+    } else if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object")
+      for (const [key, inner] of Object.entries(value)) {
+        expect(allowed).toContain(key);
+        walk(inner);
+      }
+  };
+  walk(catalogue);
+  expect(readdirSync("content/pro").sort()).toEqual(["catalogue.json", "pictures.json"]);
+});
+
+test("only pictures of Pro are public, and no Pro name is in the registry", () => {
+  const files = readdirSync("public/pro");
+  for (const file of files) {
+    expect(file).toMatch(/^[a-z0-9-]+\.avif$/);
+    /* Every AVIF says so in its first bytes. */
+    expect(readFileSync(`public/pro/${file}`).subarray(4, 12).toString()).toBe("ftypavif");
+  }
+  const registry = new Set(readdirSync("public/r").map((file) => file.replace(".json", "")));
+  for (const name of [...PRO_SCREENS.map((s) => s.name), ...PRO_PRODUCTS.flatMap((p) => p.groups.flatMap((g) => g.parts.map((part) => part.name)))]) {
+    expect(registry).not.toContain(name);
+    expect(existsSync(`components/screens/${name}.tsx`)).toBe(false);
+  }
+});
+
+test("everything in the catalogue has its pictures, and no picture is left over", () => {
+  const sizes: Record<string, [number, number]> = JSON.parse(readFileSync("content/pro/pictures.json", "utf8"));
+  const names = [...PRO_SCREENS.map((s) => s.name), ...PRO_PRODUCTS.flatMap((p) => piecesOf(p).map((piece) => piece.picture))];
+  for (const name of names) {
+    const { light, dark } = picturesOf(name);
+    expect(light, name).toBeDefined();
+    expect(dark, name).toBeDefined();
+  }
+  for (const screen of PRO_SCREENS) expect(picturesOf(screen.name).phone, screen.name).toBeDefined();
+  expect(readdirSync("public/pro").map((file) => file.replace(".avif", "")).sort()).toEqual(Object.keys(sizes).sort());
+  expect(readdirSync("public/pro").filter((file) => statSync(`public/pro/${file}`).size > 200_000)).toEqual([]);
+});
+
+test("names and addresses are each used once", () => {
+  const free = new Set(SCREENS.map((s) => s.name));
+  for (const screen of PRO_SCREENS) expect(free).not.toContain(screen.name);
+  const tops = [...PRO_PRODUCTS.map((p) => p.slug), ...PRO_SETS.map((s) => s.id)];
+  expect(new Set(tops).size).toBe(tops.length);
+  for (const product of PRO_PRODUCTS) {
+    const slugs = piecesOf(product).map((piece) => piece.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    const parts = new Set(product.groups.flatMap((g) => g.parts.map((part) => part.name)));
+    for (const flow of product.flows) for (const name of flow.parts) expect(parts, flow.title).toContain(name);
+    expect(parts).toContain(product.cover);
+  }
+  expect(findProduct("nope")).toBeUndefined();
+});
+
+test("every page the search leads to is one the site answers", () => {
+  const pages = new Set(sitemap().map(({ url }) => new URL(url).pathname));
+  for (const { href } of library()) {
+    expect(pages).toContain(href);
+    expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
+  }
+  for (const wrong of ["/products/nope", "/products/ai-assistant-app/nope", "/products/billing/till-checkout-screen", "/screens/nope", "/view/till-checkout-screen"])
+    expect(proxy(new NextRequest(`http://localhost${wrong}`)).status, wrong).toBe(404);
+});
+
+test("only what comes with Pro is marked as Pro", () => {
+  const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`)]);
+  for (const entry of library()) expect(entry.pro, entry.href).toBe(entry.href.startsWith("/products/") || pro.has(entry.href));
+});
+
+test("a search for one step finds it in the product and on its own", () => {
+  const first = (words: string, count: number) => find(library(), words).slice(0, count);
+  expect(find(library(), "ai assistant")[0]).toMatchObject({ kind: "product", title: "AI assistant app" });
+  expect(first("onboarding", 1)[0]).toMatchObject({ kind: "flow", from: "AI assistant app" });
+  for (const words of ["onboarding", "sign in", "Sign up", "login"]) {
+    const found = find(library(), words);
+    expect(found.some((entry) => entry.pro && entry.kind === "flow"), words).toBe(true);
+    expect(found.some((entry) => !entry.pro && entry.kind === "screen"), words).toBe(true);
+  }
+  expect(find(library(), "")).toEqual([]);
+  expect(find(library(), "zzzz")).toEqual([]);
+});
+
+test("the site search hides everything for a word that is only signs", () => {
+  expect(matchScore("Button · button Actions", "?")).toBe(0);
+  expect(matchScore("Button · button Actions", " ")).toBe(1);
+  expect(matchScore("Button · button Actions", "butt")).toBeGreaterThan(0);
+});

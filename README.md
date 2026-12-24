@@ -47,8 +47,9 @@ A few components bring one small library each: `input-otp`,
 `react-day-picker`, `vaul`, `react-resizable-panels`, `cmdk` and `sonner`.
 The data table and the carousel have none.
 
-Coming next: more screens. Plain Pro will be complete starter apps on top of
-the free kit. It has no price or licence yet.
+Plain Pro is the paid part: whole products, more sets of screens and a starter
+app, for one price. It is not on sale yet. The site shows it with pictures. Its
+code is in a private repository, and never in this one.
 
 ## Use it in a project
 
@@ -166,17 +167,35 @@ The site's pages:
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
 | `/screens` | Every screen by category, as a scaled live preview |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
-| `/icons` | Every icon by category, with search and style, size and trigger switches. Pick one for its install command, its import and its SVG |
+| `/icons` | Every icon by category, with search and style, size and trigger switches |
+| `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |
 | `/view/<name>` | One block or screen alone, for the preview frames |
 | `/mcp` | The MCP server (Streamable HTTP, stateless, read only) |
 | any other address | A 404 page with the main sections |
 | `/llms.txt` | The index for language models |
 | `/docs` | Introduction, then installation, theming, dark mode, accessibility, AI agents, the MCP server, FAQ and changelog |
 | `/design-system` | The rules and the tokens: colour, typography, spacing and density, radius, shadows, motion, icons, focus and layers |
-| `/pricing` | Free and Pro, the roadmap |
+| `/products` | Whole products first, then the sets of screens, with a search over everything free and Pro. `?q=` starts a search |
+| `/products/<name>` | One Pro product or set. Its flows, screens, blocks and components have pages under it |
+| `/pricing` | What is free, what Pro costs and what is in it |
 | `/showcase` | Apps built with Plain. The first is Owed, an invoice app, running in the page |
 | `/apps/owed` | Owed on its own: a static export in `public/apps/owed`, built from the `owed` project |
-| `/pro` | Placeholder until it ships |
+| `/pro` | What Plain Pro is: a tour of the app, the sets, the starter app and the price |
+
+### Plain Pro on the site
+
+The names, descriptions and search words of everything in Plain Pro come from
+its own lists. Nothing about it is typed into a page here.
+
+```bash
+pnpm pro:sync       # read the lists of ../plain-pro into content/pro
+pnpm pro:pictures   # take the missing pictures, with Plain Pro on port 3001
+pnpm dev:pro        # this site on port 3000 and Plain Pro on 3001, together
+```
+
+With `pnpm dev:pro` the Pro pages show the real screens in place of pictures.
+Set `PLAIN_PRO_DIR` when Plain Pro is in another folder. The public site always
+shows pictures, because a live preview would send the code to every visitor.
 
 React Grab loads in development only, from the installed package
 (`components/site/grab.tsx`).

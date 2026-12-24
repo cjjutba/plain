@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
+import { ICONS } from "@/lib/icons";
+import { PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
 
 /*
@@ -12,12 +14,15 @@ import { SCREENS } from "@/lib/screens";
 const NAMES: Record<string, Set<string>> = {
   components: new Set(COMPONENTS.map((c) => c.name)),
   blocks: new Set(BLOCKS.map((b) => b.name)),
-  screens: new Set(SCREENS.map((s) => s.name)),
+  screens: new Set([...SCREENS, ...PRO_SCREENS].map((s) => s.name)),
+  icons: new Set(ICONS.map((i) => i.name)),
+  products: new Set([...PRO_SETS.map((s) => s.id), ...PRO_PRODUCTS.flatMap((p) => [p.slug, ...piecesOf(p).map((piece) => `${p.slug}/${piece.slug}`)])]),
   view: new Set([...BLOCKS, ...SCREENS].map((i) => i.name)),
 };
 
 export function proxy(request: NextRequest) {
-  const [, section, name] = request.nextUrl.pathname.split("/");
+  const [, section, ...rest] = request.nextUrl.pathname.split("/");
+  const name = rest.join("/");
   if (name.endsWith(".md") || NAMES[section]?.has(name)) return NextResponse.next();
   return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
 }
@@ -26,7 +31,14 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/(components|blocks|screens|view)/:name",
+      source: "/(components|blocks|screens|icons|view)/:name",
+      missing: [
+        { type: "header", key: "rsc" },
+        { type: "header", key: "next-router-prefetch" },
+      ],
+    },
+    {
+      source: "/products/:path+",
       missing: [
         { type: "header", key: "rsc" },
         { type: "header", key: "next-router-prefetch" },

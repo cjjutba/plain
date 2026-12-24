@@ -1,25 +1,19 @@
 import type { Metadata } from "next";
 
 import { IconLibrary } from "@/components/docs/icon-library";
-import { OUTLINES } from "@/components/docs/icon-outlines";
+import { OUTLINES, SELECTED } from "@/components/docs/icon-outlines";
 import { A, List, Table } from "@/components/docs/page";
+import { Jump } from "@/components/docs/pro-page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
-import { ICONS } from "@/lib/icons";
+import { ICON_PROPS } from "@/lib/agent";
+import { ICONS, ICON_CATEGORIES, iconStyles } from "@/lib/icons";
 
 export const metadata: Metadata = {
   title: "Icons",
-  description: "Animated SVG icons drawn for 16px, in outline and solid. They play on hover or on click, and install with the shadcn CLI.",
+  description: `Animated SVG icons drawn for 16px, in ${iconStyles()}. They play on hover or on click, and install with the shadcn CLI.`,
 };
-
-const PROPS = [
-  ["variant", '"outline" | "solid"', '"outline"', "Outline for most places. Solid for the selected item."],
-  ["play", '"hover" | "click" | "mount" | "none"', '"hover"', "When it moves. Hover covers a pointer, a tap and keyboard focus."],
-  ["size", "number | string", "16", "The width and height. A size class wins over it. From 20 the line thins to 1.25."],
-  ["ref", "Ref<IconHandle>", "", "The svg element, with a play() method that runs the motion."],
-  ["className, aria-label", "SVG props", "", "Everything an svg takes. Without a label, screen readers skip the icon."],
-] as const;
 
 export default function IconsPage() {
   return (
@@ -28,12 +22,13 @@ export default function IconsPage() {
         <div>
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">Icons</h1>
           <p className="mt-3.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-2">
-            {ICONS.length} animated icons, drawn for 16px in outline and solid. Most have a small gap that shows the part that moves. Take one, or take them all.
+            {ICONS.length} animated icons, drawn for 16px in {iconStyles()}. Most have a small gap that shows the part that moves. Open one for its code, or take them all.
           </p>
         </div>
         <InstallCommand items="@plain/icons" />
       </header>
-      <IconLibrary outlines={OUTLINES} />
+      <Jump items={ICON_CATEGORIES.map((c) => ({ href: `#icons-${c.id}`, label: c.label, count: ICONS.filter((i) => i.category === c.id).length }))} />
+      <IconLibrary outlines={OUTLINES} selected={SELECTED} />
 
       <section aria-labelledby="using" className="mt-16 grid gap-x-10 gap-y-5 lg:grid-cols-2">
         <div className="grid min-w-0 content-start gap-4 text-[14.5px] leading-relaxed text-ink-2">
@@ -88,11 +83,11 @@ export function Example() {
         </div>
         <div className="mt-3 min-w-0 text-[14.5px] text-ink-2 lg:col-span-2">
           <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "29%", "14%", "38%"]}>
-            {PROPS.map(([prop, type, fallback, text]) => (
+            {ICON_PROPS.map(([prop, type, fallback, text]) => (
               <tr key={prop}>
                 <td className="font-mono text-[12.5px] text-ink">{prop}</td>
                 <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-3">none</span>}</td>
+                <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
                 <td>{text}</td>
               </tr>
             ))}

@@ -7,7 +7,7 @@ test.describe("desktop", () => {
 
   test("the links at the top open their pages", async ({ page }) => {
     await open(page, "/");
-    for (const name of ["Components", "Blocks", "Screens", "Icons", "Showcase", "Pro", "Pricing", "Docs"]) {
+    for (const name of ["Products", "Screens", "Blocks", "Components", "Icons", "Pro", "Pricing", "Docs"]) {
       const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
       const href = (await link.getAttribute("href"))!;
       await link.click();
@@ -30,6 +30,39 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Date picker" })).toBeVisible();
   });
 
+  test("search finds a piece of a Pro product, with its badge and its product", async ({ page }) => {
+    await open(page, "/");
+    await page.keyboard.press("ControlOrMeta+k");
+    const search = page.getByRole("dialog", { name: "Search" });
+    await page.keyboard.type("onboarding");
+    const flow = search.getByRole("option", { name: /^Onboarding Pro AI assistant app/ });
+    await expect(flow).toBeVisible();
+    /* The free ones are there too, without a badge. */
+    await expect(search.getByRole("option", { name: "Midnight onboarding", exact: true })).toBeVisible();
+    await flow.click();
+    await page.waitForURL("**/products/ai-assistant-app/flow-welcome");
+    await expect(page.getByRole("heading", { level: 1, name: /Onboarding/ })).toBeVisible();
+  });
+
+  test("the products page finds a sign in, and the address keeps the words", async ({ page }) => {
+    await open(page, "/products");
+    await expect(page.getByRole("heading", { name: "AI assistant app" })).toBeVisible();
+    await page.getByRole("searchbox", { name: "Search products" }).fill("sign in");
+    const results = page.getByRole("region", { name: "Results" });
+    await expect(results.getByRole("link", { name: /^Sign in Pro AI assistant app, Flow/ })).toBeVisible();
+    await page.getByRole("button", { name: /^Screens/ }).click();
+    await expect(results.getByRole("link", { name: /^Pill/ })).toBeVisible();
+    await page.waitForURL("**/products?q=sign%20in");
+    await page.reload();
+    await ready(page);
+    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue("sign in");
+    await expect(results).toBeVisible();
+  });
+
+  test("a wrong product address is a real 404", async ({ request }) => {
+    for (const path of ["/products/nope", "/products/ai-assistant-app/nope", "/screens/nope"]) expect((await request.get(path)).status()).toBe(404);
+  });
+
   test("the mode someone picks is still there after a reload", async ({ page }) => {
     await open(page, "/docs");
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -39,6 +72,70 @@ test.describe("desktop", () => {
     await ready(page);
     await expect(page.locator("html")).not.toHaveClass(/dark/);
   });
+});
+
+test("a group in the sidebar folds, and stays folded", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/components");
+  const list = page.getByRole("navigation", { name: "Components", exact: true });
+  const forms = list.getByRole("button", { name: /^Forms/ });
+  const checkbox = list.getByRole("link", { name: "Checkbox", exact: true });
+  await expect(forms).toHaveAttribute("aria-expanded", "true");
+  await forms.press("Enter");
+  await expect(forms).toHaveAttribute("aria-expanded", "false");
+  await expect(checkbox).toBeHidden();
+
+  await list.getByRole("link", { name: "Button", exact: true }).click();
+  await page.waitForURL("**/components/button");
+  await expect(forms).toHaveAttribute("aria-expanded", "false");
+  await page.reload();
+  await ready(page);
+  await expect(forms).toHaveAttribute("aria-expanded", "false");
+
+  /* The filter looks inside it, and the page you are on is always in sight. */
+  await page.getByLabel("Filter components").fill("checkbox");
+  await checkbox.click();
+  await page.waitForURL("**/components/checkbox");
+  await expect(checkbox).toBeVisible();
+});
+
+test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/icons");
+  const lock = page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: "Lock", exact: true });
+  await lock.click();
+  await page.waitForURL("**/icons/lock");
+  await expect(page.getByRole("heading", { level: 1, name: "Lock" })).toBeVisible();
+  await expect(lock).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("radio", { name: "Solid" }).click();
+  await expect(page).toHaveURL(/\/icons\/lock\?style=solid$/);
+  await page.getByRole("tab", { name: "Code" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Code" })).toContainText('variant="solid"');
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("radio", { name: "Solid" })).toBeChecked();
+
+  /* A page that was open before follows the address too, and not what was picked on it then. */
+  await page.getByRole("radio", { name: "Outline" }).click();
+  await page.getByRole("link", { name: "All icons" }).click();
+  await page.waitForURL("**/icons");
+  await page.getByRole("button", { name: "Solid" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Lock", exact: true }).click();
+  await page.waitForURL("**/icons/lock?style=solid");
+  await expect(page.getByRole("radio", { name: "Solid" })).toBeChecked();
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Solid" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "All icons" }).click();
+  await expect(page.getByRole("button", { name: "Outline" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the old address of an icon goes to its page, and one that does not exist is not found", async ({ page }) => {
+  await page.goto("/icons#lock");
+  await page.waitForURL("**/icons/lock");
+  expect((await page.request.get("/icons/nope")).status()).toBe(404);
+  expect((await page.request.get("/icons/nope.md")).status()).toBe(404);
+  expect(await (await page.request.get("/icons/lock.md")).text()).toContain("@plain/icon-lock");
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {

@@ -1,0 +1,7301 @@
+{
+ "products": [
+  {
+   "name": "loft",
+   "slug": "ai-assistant-app",
+   "title": "AI assistant app",
+   "description": "A complete AI product: sign up, ask and get answers with sources, keep work in projects, make pictures and assistants, and pay for a plan.",
+   "href": "/loft",
+   "cover": "loft-chat-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "Email, name and password, the code from the email, and in.",
+     "words": "sign up register create account auth verify email",
+     "parts": [
+      "loft-auth-screen"
+     ],
+     "href": "/loft/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "Email and password, or one of two providers. A forgotten password gets a new one.",
+     "words": "sign in login auth forgot reset password",
+     "parts": [
+      "loft-auth-screen"
+     ],
+     "href": "/loft/sign-in"
+    },
+    {
+     "id": "welcome",
+     "title": "Onboarding",
+     "text": "Two questions, so the first answers fit.",
+     "words": "onboarding welcome first run setup",
+     "parts": [
+      "loft-welcome-screen"
+     ],
+     "href": "/loft/welcome"
+    },
+    {
+     "id": "ask",
+     "title": "Ask and read",
+     "text": "Write, attach, stop, ask again, change a question, open the sources or the answer as a page.",
+     "words": "chat workspace conversation prompt ai message",
+     "parts": [
+      "loft-home-screen",
+      "loft-chat-screen"
+     ],
+     "href": "/loft"
+    },
+    {
+     "id": "talk",
+     "title": "Talk",
+     "text": "Say it instead of writing it. What was said stays in the chat.",
+     "words": "voice speech talk",
+     "parts": [
+      "loft-voice-screen",
+      "loft-chat-screen"
+     ],
+     "href": "/loft"
+    },
+    {
+     "id": "find",
+     "title": "Find it again",
+     "text": "All chats, search, pin, rename and archive.",
+     "words": "search history archive pin",
+     "parts": [
+      "loft-chats-screen",
+      "loft-search",
+      "loft-archive"
+     ],
+     "href": "/loft/chats"
+    },
+    {
+     "id": "share",
+     "title": "Share a chat",
+     "text": "Make a link, open it as a stranger, and turn it off.",
+     "words": "share public link",
+     "parts": [
+      "loft-shared-screen",
+      "loft-share"
+     ],
+     "href": "/loft/chats"
+    },
+    {
+     "id": "projects",
+     "title": "Projects",
+     "text": "Keep chats and files about one thing together.",
+     "words": "project folder files organize",
+     "parts": [
+      "loft-projects-screen",
+      "loft-project-screen"
+     ],
+     "href": "/loft/projects"
+    },
+    {
+     "id": "library",
+     "title": "Library",
+     "text": "Every file and picture in one place.",
+     "words": "files images library upload",
+     "parts": [
+      "loft-library-screen"
+     ],
+     "href": "/loft/library"
+    },
+    {
+     "id": "pictures",
+     "title": "Make pictures",
+     "text": "Say what it should show, pick a style, keep it.",
+     "words": "image generation picture ai",
+     "parts": [
+      "loft-images-screen"
+     ],
+     "href": "/loft/images"
+    },
+    {
+     "id": "assistants",
+     "title": "Assistants",
+     "text": "Find one, start with it, or make your own.",
+     "words": "assistant bot custom directory create",
+     "parts": [
+      "loft-assistants-screen",
+      "loft-assistant-form-screen",
+      "loft-home-screen"
+     ],
+     "href": "/loft/assistants"
+    },
+    {
+     "id": "scheduled",
+     "title": "Schedule a task",
+     "text": "Let it ask by itself, every day or once.",
+     "words": "schedule task reminder automation",
+     "parts": [
+      "loft-scheduled-screen"
+     ],
+     "href": "/loft/scheduled"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, and see that it worked.",
+     "words": "billing pricing upgrade checkout payment subscribe",
+     "parts": [
+      "loft-plans-screen",
+      "loft-checkout-screen"
+     ],
+     "href": "/loft/plans"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "Look, answers, memory, notifications, connected apps, data and security.",
+     "words": "settings preferences account profile security",
+     "parts": [
+      "loft-settings",
+      "loft-settings-screen",
+      "loft-memories",
+      "loft-apps",
+      "loft-security",
+      "loft-archive"
+     ],
+     "href": "/loft?settings=general"
+    },
+    {
+     "id": "team",
+     "title": "Team",
+     "text": "Invite people, give them roles, take them out.",
+     "words": "team members invite roles workspace seats",
+     "parts": [
+      "loft-members",
+      "loft-settings-screen"
+     ],
+     "href": "/loft?settings=people"
+    },
+    {
+     "id": "billing",
+     "title": "Billing",
+     "text": "The plan, the card, invoices, and how to cancel.",
+     "words": "billing invoice cancel subscription plan",
+     "parts": [
+      "loft-billing",
+      "loft-settings-screen",
+      "loft-usage"
+     ],
+     "href": "/loft?settings=billing"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "loft-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds and three sizes, a waiting state, and an icon button that says its name.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "loft-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick any number of answers, or exactly one.",
+       "words": "toggle choice radio filter onboarding"
+      },
+      {
+       "name": "loft-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "tab switch view"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "loft-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error. A password can be shown.",
+       "words": "input textarea text password form"
+      },
+      {
+       "name": "loft-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an email, typed or pasted.",
+       "words": "otp verification two factor 2fa sign in"
+      },
+      {
+       "name": "loft-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "loft-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "loft-answer",
+       "slug": "answer",
+       "title": "Answer",
+       "description": "An answer as a document: headings, lists, tables, code, links and numbered sources.",
+       "words": "markdown message chat ai response"
+      },
+      {
+       "name": "loft-source",
+       "slug": "source",
+       "title": "Source",
+       "description": "The number in a sentence that says where it is from.",
+       "words": "citation reference footnote"
+      },
+      {
+       "name": "loft-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button when there is something to do.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "loft-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used. Amber at 80 percent, red when it is full.",
+       "words": "progress usage limit quota"
+      },
+      {
+       "name": "loft-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "loft-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture of a person, or their initials.",
+       "words": "profile user photo"
+      },
+      {
+       "name": "loft-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "loft-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "overlays",
+     "title": "Menus and dialogs",
+     "text": "What opens over the page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "loft-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, a second menu beside the first, or one of a set with a line under each name.",
+       "words": "dropdown context actions"
+      },
+      {
+       "name": "loft-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A dialog with a title and buttons, and one that asks before something is gone for good.",
+       "words": "modal confirm delete popup"
+      },
+      {
+       "name": "loft-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A dialog with a form in it. It waits, says what went wrong, and closes when it worked.",
+       "words": "modal form create edit"
+      }
+     ]
+    },
+    {
+     "id": "getting-in",
+     "title": "Getting in",
+     "text": "The first minute.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "loft-sign-in-form",
+       "slug": "sign-in-form",
+       "title": "Sign in form",
+       "description": "Email, password, a new account, the code and a new password, in one column.",
+       "words": "sign in sign up login register auth password reset forgot verify email google github"
+      }
+     ]
+    },
+    {
+     "id": "asking",
+     "title": "Asking and reading",
+     "text": "The heart of the product.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "loft-composer",
+       "slug": "composer",
+       "title": "Composer",
+       "description": "Where someone writes: files, the way of working, talk, send and stop.",
+       "words": "message box prompt input chat ai upload attach"
+      },
+      {
+       "name": "loft-thread",
+       "slug": "thread",
+       "title": "Thread",
+       "description": "Questions with the answers under them, steps, sources, retry and edit.",
+       "words": "chat conversation messages ai streaming"
+      },
+      {
+       "name": "loft-top-bar",
+       "slug": "top-bar",
+       "title": "Top bar",
+       "description": "The model, what the chat belongs to, and room for buttons.",
+       "words": "header model picker"
+      },
+      {
+       "name": "loft-sources",
+       "slug": "sources",
+       "title": "Sources",
+       "description": "What an answer leans on, in a panel beside it.",
+       "words": "citations references panel"
+      },
+      {
+       "name": "loft-document",
+       "slug": "document",
+       "title": "Document",
+       "description": "An answer as a page to read, write in, copy and download.",
+       "words": "canvas editor markdown writing page"
+      },
+      {
+       "name": "loft-feedback",
+       "slug": "feedback",
+       "title": "Feedback",
+       "description": "Asks what was wrong with an answer.",
+       "words": "rating thumbs report"
+      },
+      {
+       "name": "loft-start",
+       "slug": "start",
+       "title": "Start",
+       "description": "Ways to begin, and ready questions for each.",
+       "words": "suggestions prompts ideas empty home"
+      },
+      {
+       "name": "loft-share",
+       "slug": "share",
+       "title": "Share",
+       "description": "Makes a link to a chat, brings it up to date, and turns it off.",
+       "words": "share link public copy"
+      }
+     ]
+    },
+    {
+     "id": "making",
+     "title": "Making and keeping",
+     "text": "What people build up over time.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "loft-project",
+       "slug": "project",
+       "title": "Project",
+       "description": "A project in a list, and the dialog that makes or changes one.",
+       "words": "project folder create instructions"
+      },
+      {
+       "name": "loft-files",
+       "slug": "files",
+       "title": "Files",
+       "description": "Files with a place to add more, by picking or dropping.",
+       "words": "upload file library documents drop"
+      },
+      {
+       "name": "loft-images",
+       "slug": "images",
+       "title": "Pictures",
+       "description": "The form that asks for a picture, the pictures, and one shown large.",
+       "words": "image generation gallery ai art"
+      },
+      {
+       "name": "loft-assistants",
+       "slug": "assistants",
+       "title": "Assistants",
+       "description": "A card, a picture and the details of an assistant.",
+       "words": "custom bot agent directory store"
+      },
+      {
+       "name": "loft-scheduled",
+       "slug": "scheduled",
+       "title": "Scheduled",
+       "description": "A task that repeats, with the next time it runs, and the dialog that sets it.",
+       "words": "schedule cron reminder task repeat automation"
+      }
+     ]
+    },
+    {
+     "id": "moving",
+     "title": "Moving around",
+     "text": "Finding the way back.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "loft-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "Pages, projects and chats, with the account menu at its foot. It folds to icons, and slides in on a phone.",
+       "words": "navigation nav menu drawer account"
+      },
+      {
+       "name": "loft-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "A page beside the sidebar: its title, one button and what is on it.",
+       "words": "layout header title"
+      },
+      {
+       "name": "loft-chat-row",
+       "slug": "chat-row",
+       "title": "Chat row",
+       "description": "One chat in a list, with a menu to share, rename, move, pin, archive and delete.",
+       "words": "history list conversation item"
+      },
+      {
+       "name": "loft-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Finds a chat by what was said in it, and jumps to any page. Opens with ⌘K.",
+       "words": "command palette find shortcut"
+      }
+     ]
+    },
+    {
+     "id": "setting-up",
+     "title": "Settings",
+     "text": "What the settings are built from.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "loft-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "The list of pages, and rows with a switch, a list or text that save on their own.",
+       "words": "preferences switch options"
+      },
+      {
+       "name": "loft-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in, their roles, invites and seats.",
+       "words": "team people invite roles seats admin"
+      },
+      {
+       "name": "loft-usage",
+       "slug": "usage",
+       "title": "Usage",
+       "description": "The plan and how much of it is used.",
+       "words": "limits quota meter storage"
+      },
+      {
+       "name": "loft-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, a second step, and the devices that are signed in.",
+       "words": "two factor 2fa password sessions devices"
+      },
+      {
+       "name": "loft-apps",
+       "slug": "apps",
+       "title": "Connected apps",
+       "description": "Other apps the answers may read from.",
+       "words": "integrations connections connect oauth"
+      },
+      {
+       "name": "loft-memories",
+       "slug": "memories",
+       "title": "Memories",
+       "description": "What it remembers between chats: add to it, or make it forget.",
+       "words": "memory personalization custom instructions"
+      },
+      {
+       "name": "loft-archive",
+       "slug": "archive",
+       "title": "Archive",
+       "description": "A list in a dialog, to bring things back or clear them out.",
+       "words": "archived restore shared links delete"
+      }
+     ]
+    },
+    {
+     "id": "paying",
+     "title": "Plans and billing",
+     "text": "From the free plan to an invoice.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "loft-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "Plans side by side, by month or by year.",
+       "words": "pricing price upgrade subscription billing"
+      },
+      {
+       "name": "loft-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "The card, the seats and what it costs, checked before it is sent.",
+       "words": "payment pay card credit billing subscribe"
+      },
+      {
+       "name": "loft-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices, and the way to cancel.",
+       "words": "invoice subscription cancel payment"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, before they are joined to data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "loft-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in",
+       "description": "The whole way in: sign in, a new account, the code and a new password.",
+       "words": "sign in sign up login register auth"
+      },
+      {
+       "name": "loft-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome",
+       "description": "Two questions after a new account.",
+       "words": "onboarding first run setup new user"
+      },
+      {
+       "name": "loft-home-screen",
+       "slug": "home-screen",
+       "title": "New chat",
+       "description": "A greeting, the box to write in, and ways to start.",
+       "words": "home workspace dashboard ai start"
+      },
+      {
+       "name": "loft-chat-screen",
+       "slug": "chat-screen",
+       "title": "Chat",
+       "description": "One chat, with its sources or an answer as a page beside it.",
+       "words": "conversation workspace ai messages"
+      },
+      {
+       "name": "loft-chats-screen",
+       "slug": "chats-screen",
+       "title": "All chats",
+       "description": "Every chat by day, with a search.",
+       "words": "history list search"
+      },
+      {
+       "name": "loft-voice-screen",
+       "slug": "voice-screen",
+       "title": "Talk",
+       "description": "Talking instead of writing, over the whole window.",
+       "words": "voice speech microphone call"
+      },
+      {
+       "name": "loft-projects-screen",
+       "slug": "projects-screen",
+       "title": "Projects",
+       "description": "Every project, the last one used first.",
+       "words": "projects folders list"
+      },
+      {
+       "name": "loft-project-screen",
+       "slug": "project-screen",
+       "title": "Project",
+       "description": "One project with its chats and files.",
+       "words": "project detail files chats"
+      },
+      {
+       "name": "loft-library-screen",
+       "slug": "library-screen",
+       "title": "Library",
+       "description": "Every file and picture from all chats.",
+       "words": "files images gallery documents"
+      },
+      {
+       "name": "loft-images-screen",
+       "slug": "images-screen",
+       "title": "Pictures",
+       "description": "Ask for a picture, and keep every one.",
+       "words": "image generation ai art gallery"
+      },
+      {
+       "name": "loft-assistants-screen",
+       "slug": "assistants-screen",
+       "title": "Assistants",
+       "description": "Assistants by what they are for.",
+       "words": "directory store marketplace bots explore"
+      },
+      {
+       "name": "loft-assistant-form-screen",
+       "slug": "assistant-form-screen",
+       "title": "Make an assistant",
+       "description": "The form that makes an assistant, with how it will look.",
+       "words": "create custom bot builder edit"
+      },
+      {
+       "name": "loft-scheduled-screen",
+       "slug": "scheduled-screen",
+       "title": "Scheduled",
+       "description": "What asks by itself, with a few to start from.",
+       "words": "schedule tasks automation reminders"
+      },
+      {
+       "name": "loft-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans on a page of their own.",
+       "words": "pricing upgrade subscription billing"
+      },
+      {
+       "name": "loft-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Paying for a plan, up to the page that says it worked.",
+       "words": "payment card success billing"
+      },
+      {
+       "name": "loft-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The settings over the page. On a phone the list is a page of its own.",
+       "words": "preferences dialog account"
+      },
+      {
+       "name": "loft-shared-screen",
+       "slug": "shared-screen",
+       "title": "Shared chat",
+       "description": "What someone sees who opens a shared link, without an account.",
+       "words": "public link read only share"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "id": "billing",
+   "label": "Billing and upgrades",
+   "text": "Paying, changing the plan, watching what it costs, and leaving.",
+   "cover": "brick-checkout-screen",
+   "screens": [
+    {
+     "name": "claret-checkout-screen",
+     "title": "Claret checkout",
+     "description": "Upgrading on one page in two halves: the plan, seats and total stay editable at the left while you pay at the right, then the app, its plan settings, seats and invoices.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "home",
+       "label": "Home on Free"
+      },
+      {
+       "id": "compare",
+       "label": "Compare plans"
+      },
+      {
+       "id": "declined",
+       "label": "Card declined"
+      },
+      {
+       "id": "lost",
+       "label": "Connection lost"
+      },
+      {
+       "id": "done",
+       "label": "All set"
+      },
+      {
+       "id": "plan",
+       "label": "Plan settings"
+      },
+      {
+       "id": "payment",
+       "label": "Saved cards"
+      },
+      {
+       "id": "seats",
+       "label": "Change seats"
+      },
+      {
+       "id": "invoices",
+       "label": "Invoices"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel plan"
+      },
+      {
+       "id": "empty",
+       "label": "No invoices yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Could not load"
+      }
+     ]
+    },
+    {
+     "name": "till-checkout-screen",
+     "title": "Till checkout",
+     "description": "A one page checkout for a shop: contact, delivery or pick up, shipping methods, payment, discount codes and a tip, then the thank you and order status pages.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "filled",
+       "label": "Filled in"
+      },
+      {
+       "id": "errors",
+       "label": "Fields to fix"
+      },
+      {
+       "id": "pickup",
+       "label": "Pick up"
+      },
+      {
+       "id": "codes",
+       "label": "Codes and tip"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "sold-out",
+       "label": "Sold out"
+      },
+      {
+       "id": "unreachable",
+       "label": "Out of reach"
+      },
+      {
+       "id": "thanks",
+       "label": "Thank you"
+      },
+      {
+       "id": "status",
+       "label": "Order status"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "failed",
+       "label": "Didn't load"
+      },
+      {
+       "id": "empty",
+       "label": "Empty cart"
+      }
+     ]
+    },
+    {
+     "name": "onyx-credits-screen",
+     "title": "Onyx credits",
+     "description": "Prepaid credits inside the app: a balance on a black card, buying more, automatic top up, codes, plans in a side sheet and usage by day.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "paid",
+       "label": "On a paid plan"
+      },
+      {
+       "id": "usage",
+       "label": "Usage by day"
+      },
+      {
+       "id": "buy",
+       "label": "Buy credits"
+      },
+      {
+       "id": "auto",
+       "label": "Automatic top up"
+      },
+      {
+       "id": "redeem",
+       "label": "Redeem a code"
+      },
+      {
+       "id": "plans",
+       "label": "Plans"
+      },
+      {
+       "id": "compare",
+       "label": "Compare plans"
+      },
+      {
+       "id": "activate",
+       "label": "Activate a plan"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel the plan"
+      },
+      {
+       "id": "out",
+       "label": "Out of credits"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Could not load"
+      }
+     ]
+    },
+    {
+     "name": "popup-membership-screen",
+     "title": "Popup membership",
+     "description": "A membership popup on your own site: tiers, sign up, checkout, the account, plan changes, cancelling, gifts, one-off support and email settings.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "closed",
+       "label": "Page and button"
+      },
+      {
+       "id": "offer",
+       "label": "Offer"
+      },
+      {
+       "id": "checkout",
+       "label": "Checkout"
+      },
+      {
+       "id": "account",
+       "label": "Account"
+      },
+      {
+       "id": "ending",
+       "label": "Cancelled, ending"
+      },
+      {
+       "id": "late",
+       "label": "Payment failed"
+      },
+      {
+       "id": "plans",
+       "label": "Change plan"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "emails",
+       "label": "Email settings"
+      },
+      {
+       "id": "gift",
+       "label": "Gift"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "grape-upgrade-screen",
+     "title": "Grape upgrade",
+     "description": "Upgrading a team: a locked feature, three plans, a checkout with a live estimate, and a billing page with history, people and downgrade.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "plans",
+       "label": "Plan window"
+      },
+      {
+       "id": "app",
+       "label": "App with offer"
+      },
+      {
+       "id": "gate",
+       "label": "Locked feature"
+      },
+      {
+       "id": "checkout",
+       "label": "Checkout"
+      },
+      {
+       "id": "declined",
+       "label": "Card declined"
+      },
+      {
+       "id": "done",
+       "label": "Purchase done"
+      },
+      {
+       "id": "billing",
+       "label": "Billing"
+      },
+      {
+       "id": "history",
+       "label": "History"
+      },
+      {
+       "id": "invoice",
+       "label": "Receipt"
+      },
+      {
+       "id": "people",
+       "label": "People"
+      },
+      {
+       "id": "downgrade",
+       "label": "Downgrade"
+      },
+      {
+       "id": "free",
+       "label": "Nothing billed yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "frost-billing-screen",
+     "title": "Frost billing",
+     "description": "Plans in a row with a pager, and all of billing in one tall window over the frosted page: checkout, yearly, upgrade, downgrade, cancel, invoices and details.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "free",
+       "label": "Free plan"
+      },
+      {
+       "id": "billing",
+       "label": "Billing window"
+      },
+      {
+       "id": "checkout",
+       "label": "Upgrade"
+      },
+      {
+       "id": "switch",
+       "label": "Switch to yearly"
+      },
+      {
+       "id": "downgrade",
+       "label": "Downgrade"
+      },
+      {
+       "id": "sure",
+       "label": "Cancel: what ends"
+      },
+      {
+       "id": "offer",
+       "label": "Cancel: the offer"
+      },
+      {
+       "id": "ended",
+       "label": "Cancelled"
+      },
+      {
+       "id": "out",
+       "label": "Credits used up"
+      },
+      {
+       "id": "invoices",
+       "label": "Invoices"
+      },
+      {
+       "id": "late",
+       "label": "Late payment"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "cinema-cancel-screen",
+     "title": "Cinema cancel",
+     "description": "The subscription pages of a service for films and plays: the plan, changing it, the card, payments, a pause, cancelling and coming back, and a payment that failed.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "details",
+       "label": "Subscription details"
+      },
+      {
+       "id": "account",
+       "label": "Account"
+      },
+      {
+       "id": "plans",
+       "label": "Change plan"
+      },
+      {
+       "id": "review",
+       "label": "Review a change"
+      },
+      {
+       "id": "payment",
+       "label": "Payment method"
+      },
+      {
+       "id": "history",
+       "label": "Payment history"
+      },
+      {
+       "id": "pause",
+       "label": "Pause"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "failed",
+       "label": "Payment failed"
+      },
+      {
+       "id": "ended",
+       "label": "Access ended"
+      },
+      {
+       "id": "empty",
+       "label": "No plan"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "hairline-membership-screen",
+     "title": "Hairline membership",
+     "description": "The membership pages of a studio: plans and class packs, checkout, credits, receipts, a freeze, cancelling and starting again.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "account",
+       "label": "Account"
+      },
+      {
+       "id": "choose",
+       "label": "Choose a membership"
+      },
+      {
+       "id": "pay",
+       "label": "Pay"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "ending",
+       "label": "Ending"
+      },
+      {
+       "id": "frozen",
+       "label": "Frozen"
+      },
+      {
+       "id": "billing",
+       "label": "Billing"
+      },
+      {
+       "id": "receipt",
+       "label": "Receipt"
+      },
+      {
+       "id": "ended",
+       "label": "Ended"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "meter-usage-screen",
+     "title": "Meter usage",
+     "description": "Billing by use for a workspace: what was used against each limit, a chart by day, plans with a size to pick, checkout, ways to pay, invoices, a payment that failed and cancelling.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "usage",
+       "label": "Usage"
+      },
+      {
+       "id": "near",
+       "label": "Near the limit"
+      },
+      {
+       "id": "past",
+       "label": "Past the limit"
+      },
+      {
+       "id": "billing",
+       "label": "Billing"
+      },
+      {
+       "id": "failed",
+       "label": "Payment failed"
+      },
+      {
+       "id": "plans",
+       "label": "Plans"
+      },
+      {
+       "id": "checkout",
+       "label": "Change plan"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "ending",
+       "label": "Ending"
+      },
+      {
+       "id": "empty",
+       "label": "Free plan"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "sand-estimate-screen",
+     "title": "Sand estimate",
+     "description": "Prices by use from first look to invoice: a calculator with a slider and price steps for each product, the month so far with what it will come to, caps, a card, a bill that was not paid and the invoice.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "estimate",
+       "label": "Estimate"
+      },
+      {
+       "id": "month",
+       "label": "This month"
+      },
+      {
+       "id": "free",
+       "label": "No card yet"
+      },
+      {
+       "id": "capped",
+       "label": "Cap reached"
+      },
+      {
+       "id": "unpaid",
+       "label": "Bill not paid"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "invoice",
+       "label": "Invoice"
+      },
+      {
+       "id": "new",
+       "label": "First day"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "pebble-plan-screen",
+     "title": "Pebble plan",
+     "description": "The account pages of a tool with a plan and use on demand: overview with a year of days, changing plan, every text and its cost, a spending limit with alerts, people in the team, invoices, a payment that failed and cancelling.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "overview",
+       "label": "Overview"
+      },
+      {
+       "id": "adjust",
+       "label": "Adjust plan"
+      },
+      {
+       "id": "pay",
+       "label": "Move to a plan"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "usage",
+       "label": "Usage"
+      },
+      {
+       "id": "spending",
+       "label": "Spending"
+      },
+      {
+       "id": "limit",
+       "label": "Limit reached"
+      },
+      {
+       "id": "members",
+       "label": "A team"
+      },
+      {
+       "id": "billing",
+       "label": "Billing"
+      },
+      {
+       "id": "failed",
+       "label": "Payment failed"
+      },
+      {
+       "id": "ending",
+       "label": "Ending"
+      },
+      {
+       "id": "free",
+       "label": "First day"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "almanac-trial-screen",
+     "title": "Almanac trial",
+     "description": "Starting a free trial for a team: how many people, the name and address of the space, billing with a tax ID and a coupon, a welcome, and the subscription page with the days that are left, cancelling and going on.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "team",
+       "label": "Team"
+      },
+      {
+       "id": "space",
+       "label": "Name and address"
+      },
+      {
+       "id": "billing",
+       "label": "Billing"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "welcome",
+       "label": "Welcome"
+      },
+      {
+       "id": "trial",
+       "label": "On trial"
+      },
+      {
+       "id": "last",
+       "label": "Three days left"
+      },
+      {
+       "id": "active",
+       "label": "Paying"
+      },
+      {
+       "id": "ending",
+       "label": "Cancelled"
+      },
+      {
+       "id": "ended",
+       "label": "Ended"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "glacier-checkout-screen",
+     "title": "Glacier checkout",
+     "description": "A hosted page that sells one product: a fixed price, by seat, pay what you want, free or by use, with a trial, a discount, your own questions and tax. Then a page that waits, a page with the key and the files, and a customer page for orders, subscriptions and invoices.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "once",
+       "label": "Bought once"
+      },
+      {
+       "id": "trial",
+       "label": "Trial and discount"
+      },
+      {
+       "id": "seats",
+       "label": "By seat"
+      },
+      {
+       "id": "open",
+       "label": "Pay what you want"
+      },
+      {
+       "id": "free",
+       "label": "Free"
+      },
+      {
+       "id": "usage",
+       "label": "By use"
+      },
+      {
+       "id": "company",
+       "label": "Company"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "waiting",
+       "label": "Waiting"
+      },
+      {
+       "id": "done",
+       "label": "Done"
+      },
+      {
+       "id": "customer",
+       "label": "Customer page"
+      },
+      {
+       "id": "trouble",
+       "label": "Bill not paid"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "brick-checkout-screen",
+     "title": "Brick checkout",
+     "description": "A shop for files and memberships in boxes with black lines: a cart with prices people choose, discount codes, a tip and a gift, an offer before the card is charged, a receipt that says what worked, a library with stars, and a membership to change or cancel.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "cart",
+       "label": "Cart"
+      },
+      {
+       "id": "codes",
+       "label": "Codes and a tip"
+      },
+      {
+       "id": "sold",
+       "label": "One sold out"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "receipt",
+       "label": "Receipt"
+      },
+      {
+       "id": "partly",
+       "label": "One part failed"
+      },
+      {
+       "id": "library",
+       "label": "Library"
+      },
+      {
+       "id": "membership",
+       "label": "Membership"
+      },
+      {
+       "id": "ending",
+       "label": "Cancelled"
+      },
+      {
+       "id": "ended",
+       "label": "Ended"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "stitch-checkout-screen",
+     "title": "Stitch checkout",
+     "description": "The checkout of a clothes shop in four steps on one page: contact, delivery or pick up, payment with gift cards, and review. A finished step folds to one line with Edit, the bag stays beside it with sizes and a promo code, and a placed order can become an account.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "guest",
+       "label": "Guest"
+      },
+      {
+       "id": "delivery",
+       "label": "Delivery"
+      },
+      {
+       "id": "pickup",
+       "label": "Pick up"
+      },
+      {
+       "id": "payment",
+       "label": "Payment"
+      },
+      {
+       "id": "gift",
+       "label": "Paid with gift cards"
+      },
+      {
+       "id": "review",
+       "label": "Review"
+      },
+      {
+       "id": "account",
+       "label": "Signed in"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "refused",
+       "label": "Address refused"
+      },
+      {
+       "id": "placed",
+       "label": "Order placed"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "vellum-upgrade-screen",
+     "title": "Vellum upgrade",
+     "description": "Upgrading an AI app from inside the work: a long task stops when the credits run out, plans with a menu of credits open over the chat, and the task goes on by itself once it is paid. With credits to buy once, what used them, a team side, locked models and an invitation.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "stopped",
+       "label": "Out of credits"
+      },
+      {
+       "id": "plans",
+       "label": "Plans"
+      },
+      {
+       "id": "team",
+       "label": "Plans for a team"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "buy",
+       "label": "Buy once"
+      },
+      {
+       "id": "credits",
+       "label": "Credits"
+      },
+      {
+       "id": "invite",
+       "label": "Invite a friend"
+      },
+      {
+       "id": "done",
+       "label": "Task done"
+      },
+      {
+       "id": "studio",
+       "label": "On Studio"
+      },
+      {
+       "id": "change",
+       "label": "Change a plan"
+      },
+      {
+       "id": "smaller",
+       "label": "A smaller plan waits"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "booking",
+   "label": "Booking",
+   "text": "Finding a time, a seat or a room, paying for it, and changing it later.",
+   "cover": "mirror-booking-screen",
+   "screens": [
+    {
+     "name": "slot-booking-screen",
+     "title": "Slot booking",
+     "description": "Book a meeting in one card that grows: a month, then the times of a day, then a short form and a receipt, with a week and columns for people who want to see more.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Month"
+      },
+      {
+       "id": "times",
+       "label": "A day and its times"
+      },
+      {
+       "id": "week",
+       "label": "Week"
+      },
+      {
+       "id": "columns",
+       "label": "Side by side"
+      },
+      {
+       "id": "details",
+       "label": "Your details"
+      },
+      {
+       "id": "taken",
+       "label": "The time is taken"
+      },
+      {
+       "id": "ran-out",
+       "label": "The hold ran out"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "pending",
+       "label": "Waiting for approval"
+      },
+      {
+       "id": "change",
+       "label": "Change the time"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "meetings",
+       "label": "All meetings"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing free"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "cover-booking-screen",
+     "title": "Cover booking",
+     "description": "The page of one event, in colours and a title font that come from the event: pick a ticket, answer the host's questions, pay, then going, waiting for the host or on the waiting list, with a ticket code, a change and a refund.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Event"
+      },
+      {
+       "id": "register",
+       "label": "Host's questions"
+      },
+      {
+       "id": "pay",
+       "label": "Payment"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "taken",
+       "label": "Ticket just gone"
+      },
+      {
+       "id": "hold",
+       "label": "Hold ran out"
+      },
+      {
+       "id": "going",
+       "label": "Going"
+      },
+      {
+       "id": "ticket",
+       "label": "Ticket code"
+      },
+      {
+       "id": "change",
+       "label": "Change it"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel it"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "pending",
+       "label": "Waiting for host"
+      },
+      {
+       "id": "sold-out",
+       "label": "Sold out"
+      },
+      {
+       "id": "several",
+       "label": "Several tickets"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "overlay-booking-screen",
+     "title": "Overlay booking",
+     "description": "Book a meeting on a week, with your own calendar laid over the open times so a clash shows before you pick. Click for a block, drag it to move it, pull it for another length, and fill in the form beside it.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Week with your calendar"
+      },
+      {
+       "id": "off",
+       "label": "Week on its own"
+      },
+      {
+       "id": "connect",
+       "label": "Connect a calendar"
+      },
+      {
+       "id": "form",
+       "label": "Your details"
+      },
+      {
+       "id": "clash",
+       "label": "A clash"
+      },
+      {
+       "id": "taken",
+       "label": "The time is taken"
+      },
+      {
+       "id": "nothing",
+       "label": "A week with nothing open"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "waiting",
+       "label": "Waiting for a yes"
+      },
+      {
+       "id": "change",
+       "label": "Move it"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "late",
+       "label": "Too late to change"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing open at all"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "coach-booking-screen",
+     "title": "Coach booking",
+     "description": "Train tickets from the search to the ticket: a day of trains with earlier and later ones, ticket types, a drawn coach to pick seats in, then another train or a refund.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Search"
+      },
+      {
+       "id": "trains",
+       "label": "Trains"
+      },
+      {
+       "id": "seats",
+       "label": "Seats"
+      },
+      {
+       "id": "taken",
+       "label": "Seat taken"
+      },
+      {
+       "id": "checkout",
+       "label": "Travellers and pay"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "expired",
+       "label": "Time ran out"
+      },
+      {
+       "id": "booked",
+       "label": "Tickets"
+      },
+      {
+       "id": "stopped",
+       "label": "Cancelled train"
+      },
+      {
+       "id": "missed",
+       "label": "Missed change"
+      },
+      {
+       "id": "change",
+       "label": "Change the train"
+      },
+      {
+       "id": "refund",
+       "label": "Refund"
+      },
+      {
+       "id": "refunded",
+       "label": "Refunded"
+      },
+      {
+       "id": "empty",
+       "label": "Full day"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "atrium-booking-screen",
+     "title": "Atrium booking",
+     "description": "Find a place to stay with photo cards beside a map of prices, open it, pick dates, pay or send a request, then change the trip or cancel it with the refund said first.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Search"
+      },
+      {
+       "id": "dates",
+       "label": "Search, picking dates"
+      },
+      {
+       "id": "listing",
+       "label": "A home"
+      },
+      {
+       "id": "clash",
+       "label": "Dates that are taken"
+      },
+      {
+       "id": "pay",
+       "label": "Pay"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "gone",
+       "label": "Taken while paying"
+      },
+      {
+       "id": "pending",
+       "label": "Request sent"
+      },
+      {
+       "id": "trips",
+       "label": "Trips"
+      },
+      {
+       "id": "trip",
+       "label": "A trip"
+      },
+      {
+       "id": "change",
+       "label": "Change a trip"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel a trip"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled trip"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing free"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "mirror-booking-screen",
+     "title": "Mirror booking",
+     "description": "A salon page that works as a price list. Pick services with options, who does them, a day and a time, pay a deposit, then move or cancel the appointment. A full day has a waiting list.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "services",
+       "label": "Services"
+      },
+      {
+       "id": "professional",
+       "label": "Person"
+      },
+      {
+       "id": "time",
+       "label": "Time"
+      },
+      {
+       "id": "taken",
+       "label": "Time taken"
+      },
+      {
+       "id": "full",
+       "label": "Full day"
+      },
+      {
+       "id": "waitlist",
+       "label": "Waitlist"
+      },
+      {
+       "id": "confirm",
+       "label": "Confirm"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "ran-out",
+       "label": "Time ran out"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "reschedule",
+       "label": "Reschedule"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "empty",
+       "label": "No services"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "fold-booking-screen",
+     "title": "Fold booking",
+     "description": "Books a meeting on a white card where the picked time splits in two and its other half is the next step, with a card step for a paid one.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Pick a time"
+      },
+      {
+       "id": "month",
+       "label": "Pick a day"
+      },
+      {
+       "id": "group",
+       "label": "A group meeting"
+      },
+      {
+       "id": "events",
+       "label": "All meetings"
+      },
+      {
+       "id": "route",
+       "label": "Which meeting fits"
+      },
+      {
+       "id": "details",
+       "label": "Your details"
+      },
+      {
+       "id": "pay",
+       "label": "Payment"
+      },
+      {
+       "id": "declined",
+       "label": "The card is refused"
+      },
+      {
+       "id": "taken",
+       "label": "The time is taken"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "change",
+       "label": "Move the meeting"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing free"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "confetti-booking-screen",
+     "title": "Confetti booking",
+     "description": "A party invite you type on: eight themes that fill the page, things that drift over it, seven title fonts and three big round answers. It covers sharing it, answering with extra people, a guest list, a waiting list, a text to everyone, a changed answer and calling it off.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Make it"
+      },
+      {
+       "id": "theme",
+       "label": "Pick a theme"
+      },
+      {
+       "id": "date",
+       "label": "Pick a date"
+      },
+      {
+       "id": "share",
+       "label": "Live, share it"
+      },
+      {
+       "id": "guest",
+       "label": "What a guest gets"
+      },
+      {
+       "id": "answer",
+       "label": "Say yes"
+      },
+      {
+       "id": "going",
+       "label": "I'm in"
+      },
+      {
+       "id": "change",
+       "label": "Change your answer"
+      },
+      {
+       "id": "full",
+       "label": "Full"
+      },
+      {
+       "id": "waiting",
+       "label": "In line"
+      },
+      {
+       "id": "host",
+       "label": "Host's page"
+      },
+      {
+       "id": "text",
+       "label": "Write to everybody"
+      },
+      {
+       "id": "off",
+       "label": "Call it off"
+      },
+      {
+       "id": "called-off",
+       "label": "Called off"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "supper-booking-screen",
+     "title": "Supper booking",
+     "description": "A restaurant from its page to the table. Guests, a day and a time, a room or the counter, a set menu for each guest, then a deposit that is explained before the card. A full night has a bell for a cancelled table.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "table",
+       "label": "Choose a table"
+      },
+      {
+       "id": "taken",
+       "label": "Table taken"
+      },
+      {
+       "id": "full",
+       "label": "Full night"
+      },
+      {
+       "id": "waitlist",
+       "label": "Waiting list"
+      },
+      {
+       "id": "menus",
+       "label": "Menus"
+      },
+      {
+       "id": "details",
+       "label": "Details"
+      },
+      {
+       "id": "ran-out",
+       "label": "Time ran out"
+      },
+      {
+       "id": "pay",
+       "label": "Deposit"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "change",
+       "label": "Change"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel late"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "fares-booking-screen",
+     "title": "Fares booking",
+     "description": "Flights from the search to the trip: rows that open in place, a bar that says if the price is low, a grid of dates, then fares, passengers, bags, seats, payment, a change and a cancel.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "results",
+       "label": "Results"
+      },
+      {
+       "id": "open",
+       "label": "Flight opened"
+      },
+      {
+       "id": "dates",
+       "label": "Days side by side"
+      },
+      {
+       "id": "options",
+       "label": "Who sells it"
+      },
+      {
+       "id": "expired",
+       "label": "Price ran out"
+      },
+      {
+       "id": "seats",
+       "label": "Seats"
+      },
+      {
+       "id": "pay",
+       "label": "Card refused"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "change",
+       "label": "Change a flight"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel the trip"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "tracked",
+       "label": "Watched prices"
+      },
+      {
+       "id": "empty",
+       "label": "No flights"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "band-booking-screen",
+     "title": "Band booking",
+     "description": "Search hotels, compare them in a dense list with filters and scores, pick rooms from a table with a running total, pay in three steps, then change the dates or cancel.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "start",
+       "label": "Start page"
+      },
+      {
+       "id": "hotel",
+       "label": "Hotel"
+      },
+      {
+       "id": "rooms",
+       "label": "Table of rooms"
+      },
+      {
+       "id": "details",
+       "label": "Your details"
+      },
+      {
+       "id": "pay",
+       "label": "Pay"
+      },
+      {
+       "id": "gone",
+       "label": "Room gone"
+      },
+      {
+       "id": "price",
+       "label": "Price changed"
+      },
+      {
+       "id": "timeout",
+       "label": "Payment timed out"
+      },
+      {
+       "id": "held",
+       "label": "Hold ran out"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "change",
+       "label": "Change the dates"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel, with a fee"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "full",
+       "label": "Nothing free"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "arena-booking-screen",
+     "title": "Arena booking",
+     "description": "Tickets for a theatre, with every seat drawn beside the list of what is for sale. Point at one and the other lights up, see the stage from a seat, hold it, pay, then send, swap, sell or give back the tickets.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Map and list"
+      },
+      {
+       "id": "seat",
+       "label": "A listing"
+      },
+      {
+       "id": "filters",
+       "label": "All filters"
+      },
+      {
+       "id": "none",
+       "label": "Nothing fits"
+      },
+      {
+       "id": "taken",
+       "label": "Seats just taken"
+      },
+      {
+       "id": "details",
+       "label": "Your details"
+      },
+      {
+       "id": "pay",
+       "label": "Payment"
+      },
+      {
+       "id": "refused",
+       "label": "Card refused"
+      },
+      {
+       "id": "ranout",
+       "label": "Hold ran out"
+      },
+      {
+       "id": "ticket",
+       "label": "Your tickets"
+      },
+      {
+       "id": "swap",
+       "label": "Swap seats"
+      },
+      {
+       "id": "giveback",
+       "label": "Give back"
+      },
+      {
+       "id": "returned",
+       "label": "Given back"
+      },
+      {
+       "id": "moved",
+       "label": "Night moved"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "indigo-booking-screen",
+     "title": "Indigo booking",
+     "description": "Hire a car from the person who owns it. A list beside a map, a car page with a trip card, a checkout with cover plans you can go without, and a trip you can change or cancel.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "car",
+       "label": "Car"
+      },
+      {
+       "id": "taken",
+       "label": "Days taken"
+      },
+      {
+       "id": "checkout",
+       "label": "Checkout"
+      },
+      {
+       "id": "protection",
+       "label": "Cover"
+      },
+      {
+       "id": "declined",
+       "label": "Plan declined"
+      },
+      {
+       "id": "young",
+       "label": "Driver too young"
+      },
+      {
+       "id": "refused",
+       "label": "Card refused"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "trip",
+       "label": "Trip"
+      },
+      {
+       "id": "change",
+       "label": "Change trip"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel trip"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "empty",
+       "label": "No cars"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "asphalt-booking-screen",
+     "title": "Asphalt booking",
+     "description": "Book a ride on a map of a city drawn in code: places with stops between, now or later, the cars with their prices, then the driver on the way, the trip, the rating and the receipt.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "when",
+       "label": "Leave later"
+      },
+      {
+       "id": "rides",
+       "label": "Which car"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "old",
+       "label": "Prices ran out"
+      },
+      {
+       "id": "empty",
+       "label": "No cars near"
+      },
+      {
+       "id": "finding",
+       "label": "Finding a driver"
+      },
+      {
+       "id": "coming",
+       "label": "Driver on the way"
+      },
+      {
+       "id": "riding",
+       "label": "On the trip"
+      },
+      {
+       "id": "done",
+       "label": "Stars and a tip"
+      },
+      {
+       "id": "reserved",
+       "label": "Booked ahead"
+      },
+      {
+       "id": "change",
+       "label": "Change the time"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel, with the fee"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "The map did not load"
+      }
+     ]
+    },
+    {
+     "name": "pager-booking-screen",
+     "title": "Pager booking",
+     "description": "A studio's timetable, one day at a time, paid in credits. A row checks its place, says the rules, then turns into your place while the credits go down. With a plan of the room, a waiting list, late cancels, credit packs and ratings.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "info",
+       "label": "Studio"
+      },
+      {
+       "id": "spot",
+       "label": "Pick a bike"
+      },
+      {
+       "id": "reserve",
+       "label": "Book"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "rows",
+       "label": "Reserved, waiting, gone"
+      },
+      {
+       "id": "full",
+       "label": "Full day"
+      },
+      {
+       "id": "upcoming",
+       "label": "Coming up"
+      },
+      {
+       "id": "change",
+       "label": "Change class"
+      },
+      {
+       "id": "cancel",
+       "label": "Late cancel"
+      },
+      {
+       "id": "credits",
+       "label": "Get credits"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "rate",
+       "label": "Rate a class"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing booked"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "ballot-booking-screen",
+     "title": "Ballot booking",
+     "description": "Finding a time with a group: everybody marks each date yes, maybe or no, and the host picks one and tells them.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Vote"
+      },
+      {
+       "id": "table",
+       "label": "Vote in the table"
+      },
+      {
+       "id": "details",
+       "label": "Your details"
+      },
+      {
+       "id": "gone",
+       "label": "A time is gone"
+      },
+      {
+       "id": "thanks",
+       "label": "Vote saved"
+      },
+      {
+       "id": "change",
+       "label": "Change your vote"
+      },
+      {
+       "id": "closed",
+       "label": "Voting closed"
+      },
+      {
+       "id": "empty",
+       "label": "New poll, no votes"
+      },
+      {
+       "id": "results",
+       "label": "Results"
+      },
+      {
+       "id": "notify",
+       "label": "Pick the date"
+      },
+      {
+       "id": "settled",
+       "label": "Date set"
+      },
+      {
+       "id": "call-off",
+       "label": "Call it off"
+      },
+      {
+       "id": "cancelled",
+       "label": "Called off"
+      },
+      {
+       "id": "create",
+       "label": "Make a poll"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "courts-booking-screen",
+     "title": "Courts booking",
+     "description": "A grid of courts by half hours. Press free time for the lengths and prices, pay it all or split it, and get a door code. Join an open game by level, invite players, move the booking or cancel it.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "taken",
+       "label": "Court taken"
+      },
+      {
+       "id": "full",
+       "label": "Full day"
+      },
+      {
+       "id": "matches",
+       "label": "Games to join"
+      },
+      {
+       "id": "checkout",
+       "label": "Checkout"
+      },
+      {
+       "id": "join",
+       "label": "Join a game"
+      },
+      {
+       "id": "declined",
+       "label": "Card refused"
+      },
+      {
+       "id": "ran-out",
+       "label": "Time ran out"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "waiting",
+       "label": "Waiting for a yes"
+      },
+      {
+       "id": "change",
+       "label": "Move it"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "empty",
+       "label": "No courts"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "buttercup-booking-screen",
+     "title": "Buttercup booking",
+     "description": "Find a doctor and book a visit. Say what you need, where and which plan you have, compare doctors by the days they are free next to a map, check the insurance, book, then fill in the forms, move the visit or ask for an earlier time.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Search"
+      },
+      {
+       "id": "results",
+       "label": "Doctors"
+      },
+      {
+       "id": "doctor",
+       "label": "One doctor"
+      },
+      {
+       "id": "visit",
+       "label": "The visit"
+      },
+      {
+       "id": "details",
+       "label": "Details"
+      },
+      {
+       "id": "review",
+       "label": "Check it"
+      },
+      {
+       "id": "taken",
+       "label": "Time taken"
+      },
+      {
+       "id": "booked",
+       "label": "Booked"
+      },
+      {
+       "id": "appointment",
+       "label": "Your visit"
+      },
+      {
+       "id": "forms",
+       "label": "Forms"
+      },
+      {
+       "id": "move",
+       "label": "Move it"
+      },
+      {
+       "id": "earlier",
+       "label": "Earlier time"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel"
+      },
+      {
+       "id": "cancelled",
+       "label": "Cancelled"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "money",
+   "label": "Money",
+   "text": "Holding it, sending it, investing it and keeping the books.",
+   "cover": "cobalt-stocks-screen",
+   "screens": [
+    {
+     "name": "ledger-bank-screen",
+     "title": "Ledger bank",
+     "description": "A bank for a small company: the balance over a soft chart, a dense table of transactions, a careful way to send money, and cards with limits.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Home"
+      },
+      {
+       "id": "transactions",
+       "label": "Transactions"
+      },
+      {
+       "id": "open",
+       "label": "One transaction"
+      },
+      {
+       "id": "filters",
+       "label": "Filters"
+      },
+      {
+       "id": "selected",
+       "label": "Some selected"
+      },
+      {
+       "id": "send",
+       "label": "Send money"
+      },
+      {
+       "id": "review",
+       "label": "Review a payment"
+      },
+      {
+       "id": "approval",
+       "label": "Needs a second person"
+      },
+      {
+       "id": "cards",
+       "label": "Cards"
+      },
+      {
+       "id": "card",
+       "label": "One card"
+      },
+      {
+       "id": "new-card",
+       "label": "New card"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "lime-transfer-screen",
+     "title": "Lime transfer",
+     "description": "Send money to another country: type what you send or what they get, see the rate and the fee, check their bank details, approve it, and follow it until it arrives.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "amount",
+       "label": "How much"
+      },
+      {
+       "id": "home",
+       "label": "Home"
+      },
+      {
+       "id": "recipient",
+       "label": "Who gets it"
+      },
+      {
+       "id": "bank",
+       "label": "New bank details"
+      },
+      {
+       "id": "review",
+       "label": "Check"
+      },
+      {
+       "id": "approve",
+       "label": "Approve"
+      },
+      {
+       "id": "sent",
+       "label": "Sent"
+      },
+      {
+       "id": "receipt",
+       "label": "Receipt"
+      },
+      {
+       "id": "held",
+       "label": "Held for a check"
+      },
+      {
+       "id": "returned",
+       "label": "Sent back"
+      },
+      {
+       "id": "transfers",
+       "label": "Past transfers"
+      },
+      {
+       "id": "scheduled",
+       "label": "Scheduled"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      }
+     ]
+    },
+    {
+     "name": "passport-check-screen",
+     "title": "Passport check",
+     "description": "Checks who somebody is, one small card at a time: the country, the document, a photo of each side with live hints, a selfie from three sides, and how it ended. A QR code moves it to a phone.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "country",
+       "label": "Country"
+      },
+      {
+       "id": "document",
+       "label": "Document"
+      },
+      {
+       "id": "front",
+       "label": "Photo of a card"
+      },
+      {
+       "id": "camera",
+       "label": "Camera"
+      },
+      {
+       "id": "review",
+       "label": "Look at the photo"
+      },
+      {
+       "id": "selfie",
+       "label": "Selfie"
+      },
+      {
+       "id": "phone",
+       "label": "Continue on a phone"
+      },
+      {
+       "id": "following",
+       "label": "Following the phone"
+      },
+      {
+       "id": "checking",
+       "label": "Checking"
+      },
+      {
+       "id": "passed",
+       "label": "Passed"
+      },
+      {
+       "id": "expired",
+       "label": "Expired"
+      },
+      {
+       "id": "blurred",
+       "label": "Blurred"
+      },
+      {
+       "id": "mismatch",
+       "label": "Does not match"
+      },
+      {
+       "id": "reviewing",
+       "label": "A person looks at it"
+      },
+      {
+       "id": "attempts",
+       "label": "Tried too often"
+      },
+      {
+       "id": "blocked",
+       "label": "Camera not allowed"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      }
+     ]
+    },
+    {
+     "name": "petal-swap-screen",
+     "title": "Petal swap",
+     "description": "Swap one token for another in a single card, set a limit order, or send. With token search, settings, a price chart, a review that follows the price, and a wallet panel.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "quote",
+       "label": "A price"
+      },
+      {
+       "id": "tokens",
+       "label": "Token search"
+      },
+      {
+       "id": "settings",
+       "label": "Settings"
+      },
+      {
+       "id": "impact",
+       "label": "High price impact"
+      },
+      {
+       "id": "review",
+       "label": "Check it"
+      },
+      {
+       "id": "changed",
+       "label": "Price changed"
+      },
+      {
+       "id": "sent",
+       "label": "Swapped"
+      },
+      {
+       "id": "failed",
+       "label": "Failed"
+      },
+      {
+       "id": "limit",
+       "label": "At a price"
+      },
+      {
+       "id": "send",
+       "label": "Send"
+      },
+      {
+       "id": "wallet",
+       "label": "Wallet"
+      },
+      {
+       "id": "chart",
+       "label": "Chart"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "iris-invest-screen",
+     "title": "Iris invest",
+     "description": "Invest in coins: what it is all worth over time, coins to look through, a page for each, and an order box that stays at the side. Buy, sell or swap, once or every month, with a price that is held while somebody decides.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Home"
+      },
+      {
+       "id": "explore",
+       "label": "Coins"
+      },
+      {
+       "id": "coin",
+       "label": "One coin"
+      },
+      {
+       "id": "sell",
+       "label": "Sell"
+      },
+      {
+       "id": "convert",
+       "label": "Swap"
+      },
+      {
+       "id": "activity",
+       "label": "History"
+      },
+      {
+       "id": "empty",
+       "label": "First time"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "midnight-business-screen",
+     "title": "Midnight business",
+     "description": "The money of a company: accounts in several currencies, transfers that wait for a second person, a new transfer with a check of the name, cards with limits, bills beside their file, and exchange with a rate that is held.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Home"
+      },
+      {
+       "id": "transfers",
+       "label": "Transfers"
+      },
+      {
+       "id": "transfer",
+       "label": "One transfer"
+      },
+      {
+       "id": "send",
+       "label": "Pay someone"
+      },
+      {
+       "id": "cards",
+       "label": "Cards"
+      },
+      {
+       "id": "card",
+       "label": "One card"
+      },
+      {
+       "id": "new-card",
+       "label": "Make a card"
+      },
+      {
+       "id": "bills",
+       "label": "Bills"
+      },
+      {
+       "id": "bill",
+       "label": "One bill"
+      },
+      {
+       "id": "exchange",
+       "label": "Change money"
+      },
+      {
+       "id": "empty",
+       "label": "First time"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "tide-trading-screen",
+     "title": "Tide trading",
+     "description": "A trading desk: a candle chart to zoom and move, a live order book and trades, market, limit and stop orders with leverage, and positions with a live gain or loss. It fits one window, and becomes tabs on a phone.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Trading"
+      },
+      {
+       "id": "orders",
+       "label": "Open orders"
+      },
+      {
+       "id": "fills",
+       "label": "History"
+      },
+      {
+       "id": "balance",
+       "label": "Balance"
+      },
+      {
+       "id": "small",
+       "label": "A cheap coin"
+      },
+      {
+       "id": "empty",
+       "label": "First time"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "cobalt-stocks-screen",
+     "title": "Cobalt stocks",
+     "description": "Buy and sell shares: what somebody owns, one stock with a live chart, its numbers and news, and an order ticket with a review. Market, limit and stop orders that wait and can be cancelled.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "One stock"
+      },
+      {
+       "id": "owned",
+       "label": "A stock you own"
+      },
+      {
+       "id": "review",
+       "label": "Review"
+      },
+      {
+       "id": "sell",
+       "label": "Selling"
+      },
+      {
+       "id": "short",
+       "label": "Not enough cash"
+      },
+      {
+       "id": "closed",
+       "label": "Market closed"
+      },
+      {
+       "id": "orders",
+       "label": "Orders"
+      },
+      {
+       "id": "list",
+       "label": "Phone list"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing owned"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "dusk-budget-screen",
+     "title": "Dusk budget",
+     "description": "One person's money: what is left this month against a steady pace, new transactions to look at, categories with budgets, what comes back every month, and accounts. Details open beside the list.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "This month"
+      },
+      {
+       "id": "transactions",
+       "label": "Transactions"
+      },
+      {
+       "id": "one",
+       "label": "One transaction"
+      },
+      {
+       "id": "categories",
+       "label": "Categories"
+      },
+      {
+       "id": "category",
+       "label": "One category"
+      },
+      {
+       "id": "recurring",
+       "label": "Repeats"
+      },
+      {
+       "id": "accounts",
+       "label": "Accounts"
+      },
+      {
+       "id": "account",
+       "label": "One account"
+      },
+      {
+       "id": "empty",
+       "label": "First time"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "oat-expenses-screen",
+     "title": "Oat expenses",
+     "description": "Expenses of a team: a receipt that reads itself, by hand, by a drive or split between people, reports that go to someone for a yes, house rules that say what is wrong before anyone has to ask, and paying people back.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Home"
+      },
+      {
+       "id": "expenses",
+       "label": "Expenses"
+      },
+      {
+       "id": "one",
+       "label": "One expense"
+      },
+      {
+       "id": "new",
+       "label": "New expense"
+      },
+      {
+       "id": "reports",
+       "label": "Reports"
+      },
+      {
+       "id": "report",
+       "label": "Your report"
+      },
+      {
+       "id": "approve",
+       "label": "A report to approve"
+      },
+      {
+       "id": "pay",
+       "label": "A report to pay"
+      },
+      {
+       "id": "policy",
+       "label": "House rules"
+      },
+      {
+       "id": "empty",
+       "label": "First time"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "indigo-payments-screen",
+     "title": "Indigo payments",
+     "description": "What a shop sees of its money: sales today against yesterday with reports to arrange, every payment with its fees and its story, refunds, disputes, payouts, links that take a payment, and a practice mode.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Home"
+      },
+      {
+       "id": "payments",
+       "label": "Payments"
+      },
+      {
+       "id": "payment",
+       "label": "One payment"
+      },
+      {
+       "id": "disputed",
+       "label": "Disputed"
+      },
+      {
+       "id": "failed",
+       "label": "Failed"
+      },
+      {
+       "id": "held",
+       "label": "Set aside"
+      },
+      {
+       "id": "balance",
+       "label": "Balance"
+      },
+      {
+       "id": "links",
+       "label": "Links"
+      },
+      {
+       "id": "new-link",
+       "label": "New link"
+      },
+      {
+       "id": "empty",
+       "label": "First time"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "ember-wealth-screen",
+     "title": "Ember wealth",
+     "description": "A household's money seen from far away: net worth over time, cash flow as a drawing from income to spending, a budget with what is left moving on, goals, and a forecast that runs for decades and is worked out again with every change.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Home"
+      },
+      {
+       "id": "accounts",
+       "label": "Accounts"
+      },
+      {
+       "id": "account",
+       "label": "One account"
+      },
+      {
+       "id": "transactions",
+       "label": "Transactions"
+      },
+      {
+       "id": "flow",
+       "label": "In and out"
+      },
+      {
+       "id": "budget",
+       "label": "Budget"
+      },
+      {
+       "id": "goals",
+       "label": "Saving for"
+      },
+      {
+       "id": "forecast",
+       "label": "Years ahead"
+      },
+      {
+       "id": "empty",
+       "label": "First time"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "harbor-books-screen",
+     "title": "Harbor books",
+     "description": "The books of a small company. What the bank says is matched with what the books say, one pair at a time, with suggestions, new entries, transfers, splits and rules. With invoices, bills, and profit and loss.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Match with the bank"
+      },
+      {
+       "id": "home",
+       "label": "Home"
+      },
+      {
+       "id": "invoices",
+       "label": "Invoices"
+      },
+      {
+       "id": "invoice",
+       "label": "One invoice"
+      },
+      {
+       "id": "draft",
+       "label": "Writing an invoice"
+      },
+      {
+       "id": "bills",
+       "label": "Bills"
+      },
+      {
+       "id": "profit",
+       "label": "Profit and loss"
+      },
+      {
+       "id": "rules",
+       "label": "Rules"
+      },
+      {
+       "id": "matched",
+       "label": "All matched"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "applications",
+   "label": "Applications",
+   "text": "Long forms that end in a decision: loans, tax, visas and insurance.",
+   "cover": "wharf-visa-screen",
+   "screens": [
+    {
+     "name": "docket-tax-screen",
+     "title": "Docket tax",
+     "description": "File a tax return in US dollars from a checklist: one question to a page, loops for jobs and children, review, sign, send, and fix a return that was sent back.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "home",
+       "label": "Home, nothing started"
+      },
+      {
+       "id": "stopped",
+       "label": "We can't prepare it"
+      },
+      {
+       "id": "checklist",
+       "label": "Your steps"
+      },
+      {
+       "id": "name",
+       "label": "About you"
+      },
+      {
+       "id": "address",
+       "label": "Address lookup"
+      },
+      {
+       "id": "children",
+       "label": "Children"
+      },
+      {
+       "id": "jobs",
+       "label": "Jobs"
+      },
+      {
+       "id": "job",
+       "label": "Add a job"
+      },
+      {
+       "id": "section",
+       "label": "A finished section"
+      },
+      {
+       "id": "amount",
+       "label": "Amount"
+      },
+      {
+       "id": "review",
+       "label": "Look over your answers"
+      },
+      {
+       "id": "sign",
+       "label": "Sign"
+      },
+      {
+       "id": "submit",
+       "label": "Send, connection drops"
+      },
+      {
+       "id": "sent",
+       "label": "Sent"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "rejected",
+       "label": "Sent back"
+      },
+      {
+       "id": "fix",
+       "label": "Fix and send again"
+      },
+      {
+       "id": "accepted",
+       "label": "Accepted"
+      },
+      {
+       "id": "closed",
+       "label": "Filing closed"
+      },
+      {
+       "id": "unsaved",
+       "label": "Saving fails, change the amount"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "broken",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "meter-tax-screen",
+     "title": "Meter tax",
+     "description": "A tax return as a friendly interview: a refund counter that rolls, picture cards, a pay slip read from a photo, a gap check, signing and a refund tracker.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "ready",
+       "label": "Before you start"
+      },
+      {
+       "id": "cannot",
+       "label": "Can’t do this return"
+      },
+      {
+       "id": "life",
+       "label": "Your year"
+      },
+      {
+       "id": "name",
+       "label": "About you"
+      },
+      {
+       "id": "status",
+       "label": "Filing status"
+      },
+      {
+       "id": "dependants",
+       "label": "Dependants"
+      },
+      {
+       "id": "slips",
+       "label": "Pay slips"
+      },
+      {
+       "id": "slip",
+       "label": "Check what was read"
+      },
+      {
+       "id": "amount",
+       "label": "An amount"
+      },
+      {
+       "id": "deductions",
+       "label": "Deductions"
+      },
+      {
+       "id": "payout",
+       "label": "Your money"
+      },
+      {
+       "id": "check",
+       "label": "Gaps found"
+      },
+      {
+       "id": "review",
+       "label": "Review"
+      },
+      {
+       "id": "sign",
+       "label": "Sign and file"
+      },
+      {
+       "id": "filed",
+       "label": "Filed"
+      },
+      {
+       "id": "track",
+       "label": "Refund tracker"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "changed",
+       "label": "Amount changed"
+      },
+      {
+       "id": "rejected",
+       "label": "Sent back"
+      },
+      {
+       "id": "save",
+       "label": "Save fails"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Load failed"
+      }
+     ]
+    },
+    {
+     "name": "census-visa-screen",
+     "title": "Census visa",
+     "description": "A visa application from the first question to the decision: eligibility, a task list of one question a page, documents, a last look at the answers, payment and status.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "start",
+       "label": "Start page"
+      },
+      {
+       "id": "eligibility",
+       "label": "Can I apply"
+      },
+      {
+       "id": "no",
+       "label": "You cannot apply"
+      },
+      {
+       "id": "before",
+       "label": "Before you start"
+      },
+      {
+       "id": "return",
+       "label": "Continue a saved one"
+      },
+      {
+       "id": "tasks",
+       "label": "Task list"
+      },
+      {
+       "id": "errors",
+       "label": "A question with errors"
+      },
+      {
+       "id": "address",
+       "label": "Find an address"
+      },
+      {
+       "id": "trips",
+       "label": "Add another visit"
+      },
+      {
+       "id": "documents",
+       "label": "Documents"
+      },
+      {
+       "id": "check",
+       "label": "Look it over"
+      },
+      {
+       "id": "declare",
+       "label": "Before it goes"
+      },
+      {
+       "id": "pay",
+       "label": "Pay"
+      },
+      {
+       "id": "unknown",
+       "label": "No answer after sending"
+      },
+      {
+       "id": "sent",
+       "label": "Sent"
+      },
+      {
+       "id": "review",
+       "label": "In review"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "granted",
+       "label": "Granted with conditions"
+      },
+      {
+       "id": "refused",
+       "label": "Refused"
+      },
+      {
+       "id": "save-failed",
+       "label": "A save that fails"
+      },
+      {
+       "id": "timeout",
+       "label": "About to time out"
+      },
+      {
+       "id": "loading",
+       "label": "Loading and load error"
+      }
+     ]
+    },
+    {
+     "name": "wharf-visa-screen",
+     "title": "Wharf visa",
+     "description": "A visa sold like a trip: a poster with a ticket, a passport that fills the form, travellers as cards, a photo check, and the visa followed day by day.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "visa",
+       "label": "Visa page"
+      },
+      {
+       "id": "dates",
+       "label": "Travel dates"
+      },
+      {
+       "id": "cant",
+       "label": "Can't apply"
+      },
+      {
+       "id": "travellers",
+       "label": "Travellers"
+      },
+      {
+       "id": "passport",
+       "label": "Scan passport"
+      },
+      {
+       "id": "check",
+       "label": "Check details"
+      },
+      {
+       "id": "photo",
+       "label": "Photo"
+      },
+      {
+       "id": "photo-refused",
+       "label": "Photo refused"
+      },
+      {
+       "id": "questions",
+       "label": "Questions"
+      },
+      {
+       "id": "documents",
+       "label": "Documents"
+      },
+      {
+       "id": "review",
+       "label": "Check and sign"
+      },
+      {
+       "id": "pay",
+       "label": "Pay"
+      },
+      {
+       "id": "sent",
+       "label": "Sent"
+      },
+      {
+       "id": "tracking",
+       "label": "Tracking"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "late",
+       "label": "Late"
+      },
+      {
+       "id": "approved",
+       "label": "Approved"
+      },
+      {
+       "id": "conditions",
+       "label": "Conditions"
+      },
+      {
+       "id": "refused",
+       "label": "Refused"
+      },
+      {
+       "id": "save-failed",
+       "label": "Save failed"
+      },
+      {
+       "id": "error",
+       "label": "Load failed"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      }
+     ]
+    },
+    {
+     "name": "tern-visa-screen",
+     "title": "Tern visa",
+     "description": "A travel document bought like a checkout: passport and document, trip dates, travellers, speed and extras with an order summary that adds up, then the order with what is missing, the decision and the finished document.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "start",
+       "label": "Which document"
+      },
+      {
+       "id": "not-needed",
+       "label": "Nothing needed"
+      },
+      {
+       "id": "trip",
+       "label": "Trip dates"
+      },
+      {
+       "id": "details",
+       "label": "Who is travelling"
+      },
+      {
+       "id": "passport",
+       "label": "Passport runs out early"
+      },
+      {
+       "id": "contact",
+       "label": "Contact"
+      },
+      {
+       "id": "travellers",
+       "label": "Travellers"
+      },
+      {
+       "id": "speed",
+       "label": "Speed"
+      },
+      {
+       "id": "extras",
+       "label": "Extras"
+      },
+      {
+       "id": "review",
+       "label": "Review"
+      },
+      {
+       "id": "pay",
+       "label": "Payment"
+      },
+      {
+       "id": "sent",
+       "label": "Order placed"
+      },
+      {
+       "id": "order",
+       "label": "Still missing"
+      },
+      {
+       "id": "renew",
+       "label": "New passport needed"
+      },
+      {
+       "id": "checking",
+       "label": "Being checked"
+      },
+      {
+       "id": "approved",
+       "label": "Approved"
+      },
+      {
+       "id": "conditions",
+       "label": "Approved with conditions"
+      },
+      {
+       "id": "refused",
+       "label": "Refused"
+      },
+      {
+       "id": "save-failed",
+       "label": "Save fails"
+      },
+      {
+       "id": "send-lost",
+       "label": "No answer to payment"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "load-error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "bubble-insurance-screen",
+     "title": "Bubble insurance",
+     "description": "Home insurance asked as a conversation, one typed question at a time, to a price you shape, a signature, payment, the policy and a short claim.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "hello",
+       "label": "Hello"
+      },
+      {
+       "id": "cover",
+       "label": "What to cover"
+      },
+      {
+       "id": "name",
+       "label": "Name"
+      },
+      {
+       "id": "address",
+       "label": "Address"
+      },
+      {
+       "id": "map",
+       "label": "The spot"
+      },
+      {
+       "id": "living",
+       "label": "Who lives there"
+      },
+      {
+       "id": "quote",
+       "label": "Your price"
+      },
+      {
+       "id": "check",
+       "label": "Check answers"
+      },
+      {
+       "id": "promise",
+       "label": "Sign"
+      },
+      {
+       "id": "pay",
+       "label": "Pay"
+      },
+      {
+       "id": "covered",
+       "label": "Covered"
+      },
+      {
+       "id": "review",
+       "label": "In review"
+      },
+      {
+       "id": "need",
+       "label": "One more thing"
+      },
+      {
+       "id": "conditions",
+       "label": "Yes, with a condition"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "sorry",
+       "label": "Kind end"
+      },
+      {
+       "id": "claim",
+       "label": "Claim"
+      },
+      {
+       "id": "claim-promise",
+       "label": "Confirm a claim"
+      },
+      {
+       "id": "claim-paid",
+       "label": "Claim paid"
+      },
+      {
+       "id": "save-failed",
+       "label": "Save failed"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "quoteboard-insurance-screen",
+     "title": "Quoteboard insurance",
+     "description": "Income cover from the first question to the decision: a short survey, live quotes to filter and compare, then the application, documents, signature and every outcome.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "basics",
+       "label": "The basics"
+      },
+      {
+       "id": "health",
+       "label": "Health"
+      },
+      {
+       "id": "household",
+       "label": "Household"
+      },
+      {
+       "id": "quotes",
+       "label": "Quotes"
+      },
+      {
+       "id": "compare",
+       "label": "Side by side"
+      },
+      {
+       "id": "details",
+       "label": "Your details"
+      },
+      {
+       "id": "history",
+       "label": "Health history"
+      },
+      {
+       "id": "call",
+       "label": "Book a call"
+      },
+      {
+       "id": "documents",
+       "label": "Documents"
+      },
+      {
+       "id": "review",
+       "label": "Check answers"
+      },
+      {
+       "id": "sign",
+       "label": "Sign and send"
+      },
+      {
+       "id": "sent",
+       "label": "Sent"
+      },
+      {
+       "id": "in-review",
+       "label": "In review"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "approved",
+       "label": "Approved"
+      },
+      {
+       "id": "changed",
+       "label": "Higher price"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "not-eligible",
+       "label": "No cover"
+      },
+      {
+       "id": "welcome",
+       "label": "Coming back"
+      },
+      {
+       "id": "save-fails",
+       "label": "Save fails"
+      },
+      {
+       "id": "load-error",
+       "label": "Did not load"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      }
+     ]
+    },
+    {
+     "name": "fern-insurance-screen",
+     "title": "Fern insurance",
+     "description": "A life insurance application from the first question to the policy: goals, health with follow ups, a price that follows two sliders, who gets the money, signing, paying and the answer.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "goals",
+       "label": "Goals"
+      },
+      {
+       "id": "dependents",
+       "label": "Who relies on you"
+      },
+      {
+       "id": "prompted",
+       "label": "Why now"
+      },
+      {
+       "id": "birth",
+       "label": "Date of birth"
+      },
+      {
+       "id": "zip",
+       "label": "Postal code"
+      },
+      {
+       "id": "name",
+       "label": "Name"
+      },
+      {
+       "id": "health",
+       "label": "Health, with follow ups"
+      },
+      {
+       "id": "offer",
+       "label": "Your price"
+      },
+      {
+       "id": "people",
+       "label": "Who gets the money"
+      },
+      {
+       "id": "review",
+       "label": "Read your answers back"
+      },
+      {
+       "id": "sign",
+       "label": "Sign"
+      },
+      {
+       "id": "pay",
+       "label": "Pay"
+      },
+      {
+       "id": "approved",
+       "label": "Covered"
+      },
+      {
+       "id": "waiting",
+       "label": "A person is looking"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "changed",
+       "label": "New price"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "stopped",
+       "label": "Not right now"
+      },
+      {
+       "id": "welcome",
+       "label": "Welcome back"
+      },
+      {
+       "id": "failed",
+       "label": "Saving fails"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Couldn't load"
+      }
+     ]
+    },
+    {
+     "name": "thistle-loan-screen",
+     "title": "Thistle loan",
+     "description": "A personal loan from the calculator to the money: an eligibility form with address history, check your answers, a soft check, a quote with every payment, proof of income, signing and what happens after.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "calculator",
+       "label": "Calculator"
+      },
+      {
+       "id": "before",
+       "label": "Before you start"
+      },
+      {
+       "id": "not-eligible",
+       "label": "Cannot apply"
+      },
+      {
+       "id": "resume",
+       "label": "Welcome back"
+      },
+      {
+       "id": "details",
+       "label": "The form"
+      },
+      {
+       "id": "check",
+       "label": "Check your answers"
+      },
+      {
+       "id": "checking",
+       "label": "Soft check"
+      },
+      {
+       "id": "offer",
+       "label": "Your quote"
+      },
+      {
+       "id": "smaller",
+       "label": "Smaller offer"
+      },
+      {
+       "id": "referred",
+       "label": "Sent to a person"
+      },
+      {
+       "id": "declined",
+       "label": "Refused"
+      },
+      {
+       "id": "expired",
+       "label": "Quote ran out"
+      },
+      {
+       "id": "proof",
+       "label": "Proof of income"
+      },
+      {
+       "id": "agreement",
+       "label": "Agreement"
+      },
+      {
+       "id": "sent",
+       "label": "Money sent"
+      },
+      {
+       "id": "review",
+       "label": "In review"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "save-failed",
+       "label": "Save fails"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "prism-loan-screen",
+     "title": "Prism loan",
+     "description": "A loan against a home from the first question to the money: a rate check, an offer you shape, proof, checks, signing, a notary time and the days to cancel.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "start",
+       "label": "Start"
+      },
+      {
+       "id": "property",
+       "label": "The home"
+      },
+      {
+       "id": "stop",
+       "label": "Home for sale"
+      },
+      {
+       "id": "home",
+       "label": "Home value"
+      },
+      {
+       "id": "loans",
+       "label": "What you owe"
+      },
+      {
+       "id": "owners",
+       "label": "Other owners"
+      },
+      {
+       "id": "income",
+       "label": "Income"
+      },
+      {
+       "id": "review",
+       "label": "Read it back"
+      },
+      {
+       "id": "offer",
+       "label": "Shape the offer"
+      },
+      {
+       "id": "low",
+       "label": "Value too low"
+      },
+      {
+       "id": "bank",
+       "label": "Bank or documents"
+      },
+      {
+       "id": "checks",
+       "label": "Checks"
+      },
+      {
+       "id": "paper",
+       "label": "Title problem"
+      },
+      {
+       "id": "documents",
+       "label": "Read and sign"
+      },
+      {
+       "id": "notary",
+       "label": "Notary time"
+      },
+      {
+       "id": "submit",
+       "label": "Send"
+      },
+      {
+       "id": "status",
+       "label": "In review"
+      },
+      {
+       "id": "more",
+       "label": "One more thing"
+      },
+      {
+       "id": "cooling",
+       "label": "Days to cancel"
+      },
+      {
+       "id": "funding",
+       "label": "Money on its way"
+      },
+      {
+       "id": "refused",
+       "label": "Refused"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "hearth-mortgage-screen",
+     "title": "Hearth mortgage",
+     "description": "A home loan from the first question to the keys: a short funnel, a borrowing range that arrives in a letter, deals ranked by what they really cost, documents for two people and a winding timeline.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "start",
+       "label": "Start"
+      },
+      {
+       "id": "stage",
+       "label": "How far along"
+      },
+      {
+       "id": "about",
+       "label": "About you"
+      },
+      {
+       "id": "home",
+       "label": "The home"
+      },
+      {
+       "id": "money",
+       "label": "Deposit"
+      },
+      {
+       "id": "income",
+       "label": "Income"
+      },
+      {
+       "id": "outgoings",
+       "label": "Payments"
+      },
+      {
+       "id": "invite",
+       "label": "Waiting for the other person"
+      },
+      {
+       "id": "borrow",
+       "label": "How much"
+      },
+      {
+       "id": "letter",
+       "label": "Borrowing letter"
+      },
+      {
+       "id": "deals",
+       "label": "Deals"
+      },
+      {
+       "id": "documents",
+       "label": "Documents"
+      },
+      {
+       "id": "check",
+       "label": "Check and send"
+      },
+      {
+       "id": "sent",
+       "label": "One step for you"
+      },
+      {
+       "id": "offer",
+       "label": "Offer"
+      },
+      {
+       "id": "complete",
+       "label": "Keys"
+      },
+      {
+       "id": "declined",
+       "label": "A lender says no"
+      },
+      {
+       "id": "savefail",
+       "label": "A save that fails, type to see"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "loaderror",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "inkwell-signing-screen",
+     "title": "Inkwell signing",
+     "description": "A signing desk for the papers at the end of an application: documents, signers, fields placed on the page, then the signer's side and the finished copy with its trail.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "documents",
+       "label": "Choose the papers"
+      },
+      {
+       "id": "signers",
+       "label": "Who signs"
+      },
+      {
+       "id": "fields",
+       "label": "Mark the pages"
+      },
+      {
+       "id": "selected",
+       "label": "A field selected"
+      },
+      {
+       "id": "check",
+       "label": "Someone has nothing to sign"
+      },
+      {
+       "id": "review",
+       "label": "Look over and send"
+      },
+      {
+       "id": "unknown",
+       "label": "Sent or not?"
+      },
+      {
+       "id": "sent",
+       "label": "Sent, sign yours"
+      },
+      {
+       "id": "agree",
+       "label": "Agree to sign"
+      },
+      {
+       "id": "sign",
+       "label": "Signing"
+      },
+      {
+       "id": "signature",
+       "label": "Add a signature"
+      },
+      {
+       "id": "finish",
+       "label": "Finish"
+      },
+      {
+       "id": "decline",
+       "label": "Decline"
+      },
+      {
+       "id": "reassign",
+       "label": "Ask someone else to sign"
+      },
+      {
+       "id": "waiting",
+       "label": "Waiting for others"
+      },
+      {
+       "id": "done",
+       "label": "Finished copy"
+      },
+      {
+       "id": "declined",
+       "label": "Declined"
+      },
+      {
+       "id": "failed",
+       "label": "Could not save"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "studio",
+   "label": "AI studios",
+   "text": "Making pictures, clips, songs and voices with a model.",
+   "cover": "vibe-images-screen",
+   "screens": [
+    {
+     "name": "feed-images-screen",
+     "title": "Feed images",
+     "description": "Make pictures from words with the prompt bar at the top: four to a row in a feed, a large view to rework and enlarge, an editor, a library to sort and look boards.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "settings",
+       "label": "Settings"
+      },
+      {
+       "id": "pictures",
+       "label": "Pictures in the bar"
+      },
+      {
+       "id": "open",
+       "label": "Open picture"
+      },
+      {
+       "id": "explore",
+       "label": "Ideas"
+      },
+      {
+       "id": "organize",
+       "label": "Library"
+      },
+      {
+       "id": "select",
+       "label": "Selected"
+      },
+      {
+       "id": "edit",
+       "label": "Touch up"
+      },
+      {
+       "id": "taste",
+       "label": "Taste"
+      },
+      {
+       "id": "boards",
+       "label": "Look boards"
+      },
+      {
+       "id": "board",
+       "label": "One look board"
+      },
+      {
+       "id": "stopped",
+       "label": "Refused and failed"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "tracks-songs-screen",
+     "title": "Tracks songs",
+     "description": "Songs from a few words or from your own lyrics, two for every press, with a library, projects and a player that stays along the bottom.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "custom",
+       "label": "Detailed"
+      },
+      {
+       "id": "extend",
+       "label": "Continue a song"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "details",
+       "label": "Song details"
+      },
+      {
+       "id": "lyrics",
+       "label": "Lyrics that follow"
+      },
+      {
+       "id": "queue",
+       "label": "Queue"
+      },
+      {
+       "id": "song",
+       "label": "Song page"
+      },
+      {
+       "id": "library",
+       "label": "Library"
+      },
+      {
+       "id": "bin",
+       "label": "Bin"
+      },
+      {
+       "id": "failed",
+       "label": "One of two failed"
+      },
+      {
+       "id": "refused",
+       "label": "Words refused"
+      },
+      {
+       "id": "credits",
+       "label": "Out of credits"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "camera-video-screen",
+     "title": "Camera video",
+     "description": "A video studio with pictures for subjects, camera, staging and grade, a prompt that takes @names, and a wall of clips with drafts, waits and a player.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Wall"
+      },
+      {
+       "id": "start",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "references",
+       "label": "Subjects"
+      },
+      {
+       "id": "new-element",
+       "label": "New subject"
+      },
+      {
+       "id": "camera",
+       "label": "Lens and depth"
+      },
+      {
+       "id": "movement",
+       "label": "Moves"
+      },
+      {
+       "id": "scene",
+       "label": "Staging"
+      },
+      {
+       "id": "color",
+       "label": "Grade"
+      },
+      {
+       "id": "mention",
+       "label": "Names after @"
+      },
+      {
+       "id": "model",
+       "label": "Models"
+      },
+      {
+       "id": "waiting",
+       "label": "Being made"
+      },
+      {
+       "id": "clip",
+       "label": "Clip open"
+      },
+      {
+       "id": "problems",
+       "label": "Failed and refused"
+      },
+      {
+       "id": "credits",
+       "label": "Out of credits"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "verse-music-screen",
+     "title": "Verse music",
+     "description": "Write a song with a model as a page of text in named sections. Change a line, a length or the order, and only that part is made again and paid for.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "A song"
+      },
+      {
+       "id": "changed",
+       "label": "Changed, not made yet"
+      },
+      {
+       "id": "section",
+       "label": "Length of a section"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "compare",
+       "label": "Two versions"
+      },
+      {
+       "id": "download",
+       "label": "Download"
+      },
+      {
+       "id": "plan",
+       "label": "A plan, before you pay"
+      },
+      {
+       "id": "explore",
+       "label": "First page"
+      },
+      {
+       "id": "sounds",
+       "label": "Sounds"
+      },
+      {
+       "id": "history",
+       "label": "My songs"
+      },
+      {
+       "id": "saved",
+       "label": "Saved"
+      },
+      {
+       "id": "refused",
+       "label": "Refused words"
+      },
+      {
+       "id": "credits",
+       "label": "Out of credits"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "script-editor-screen",
+     "title": "Script editor",
+     "description": "Edit a recording by its words: remove a word and its sound goes, the timeline closes up and the picture follows. With a tidy up for filler words and silences, pictures and clips from a prompt, captions, layouts, import and export.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "captions",
+       "label": "Captions"
+      },
+      {
+       "id": "generate",
+       "label": "Generate"
+      },
+      {
+       "id": "models",
+       "label": "Models and costs"
+      },
+      {
+       "id": "fillers",
+       "label": "Filler words"
+      },
+      {
+       "id": "gaps",
+       "label": "Long silences"
+      },
+      {
+       "id": "select",
+       "label": "Words selected"
+      },
+      {
+       "id": "find",
+       "label": "Find"
+      },
+      {
+       "id": "scenes",
+       "label": "Storyboard"
+      },
+      {
+       "id": "layouts",
+       "label": "Layouts"
+      },
+      {
+       "id": "media",
+       "label": "Media"
+      },
+      {
+       "id": "export",
+       "label": "Export"
+      },
+      {
+       "id": "import",
+       "label": "New script"
+      },
+      {
+       "id": "transcribing",
+       "label": "Transcribing"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "bloom-session-screen",
+     "title": "Bloom session",
+     "description": "Say what you want, and each prompt becomes a run in a session: pictures, clips and sounds that you can start from, change with words, make similar ones of, or keep in folders.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "A session"
+      },
+      {
+       "id": "home",
+       "label": "Home"
+      },
+      {
+       "id": "video",
+       "label": "Video, two frames"
+      },
+      {
+       "id": "models",
+       "label": "Choosing a model"
+      },
+      {
+       "id": "presets",
+       "label": "Choosing a direction"
+      },
+      {
+       "id": "details",
+       "label": "One result"
+      },
+      {
+       "id": "viewer",
+       "label": "Full view"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "trouble",
+       "label": "Failed and refused"
+      },
+      {
+       "id": "low",
+       "label": "Low on credits"
+      },
+      {
+       "id": "sessions",
+       "label": "All sessions"
+      },
+      {
+       "id": "files",
+       "label": "Files and folders"
+      },
+      {
+       "id": "selected",
+       "label": "Many chosen"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "vibe-images-screen",
+     "title": "Vibe images",
+     "description": "Make pictures and short clips from words: styles picked by eye in a card at the side, batches with their prompt, and an endless page that makes more while you scroll.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "endless",
+       "label": "Endless pictures"
+      },
+      {
+       "id": "styles",
+       "label": "Style picker"
+      },
+      {
+       "id": "batches",
+       "label": "Batches"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "failed",
+       "label": "Refused and failed"
+      },
+      {
+       "id": "models",
+       "label": "Model picker"
+      },
+      {
+       "id": "recipes",
+       "label": "Recipes"
+      },
+      {
+       "id": "open",
+       "label": "One picture"
+      },
+      {
+       "id": "larger",
+       "label": "Make larger"
+      },
+      {
+       "id": "library",
+       "label": "Library"
+      },
+      {
+       "id": "collections",
+       "label": "Collections"
+      },
+      {
+       "id": "tokens",
+       "label": "Out of tokens"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "nodes-canvas-screen",
+     "title": "Nodes canvas",
+     "description": "A black canvas where words, pictures, clips and sound are nodes, a line carries one into the next, and the last node is a small film.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "picked",
+       "label": "A picture chosen"
+      },
+      {
+       "id": "new",
+       "label": "A new picture"
+      },
+      {
+       "id": "add",
+       "label": "Add a node"
+      },
+      {
+       "id": "next",
+       "label": "The next node"
+      },
+      {
+       "id": "all",
+       "label": "The whole flow"
+      },
+      {
+       "id": "many",
+       "label": "Several chosen"
+      },
+      {
+       "id": "running",
+       "label": "Everything runs"
+      },
+      {
+       "id": "failed",
+       "label": "One failed"
+      },
+      {
+       "id": "film",
+       "label": "Film"
+      },
+      {
+       "id": "find",
+       "label": "Find a node"
+      },
+      {
+       "id": "recipes",
+       "label": "Recipes"
+      },
+      {
+       "id": "credits",
+       "label": "Out of credits"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "artboard-design-screen",
+     "title": "Artboard design",
+     "description": "Make pictures and vectors on a free canvas: frames, styles, colours, edits to a part, bigger edges, mockups, layers, export and a chat that changes what you choose.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "uploaded",
+       "label": "An uploaded picture"
+      },
+      {
+       "id": "making",
+       "label": "Making four"
+      },
+      {
+       "id": "chat",
+       "label": "Chat"
+      },
+      {
+       "id": "area",
+       "label": "Edit an area"
+      },
+      {
+       "id": "remix",
+       "label": "Remix"
+      },
+      {
+       "id": "variations",
+       "label": "Variations"
+      },
+      {
+       "id": "expand",
+       "label": "Expand or crop"
+      },
+      {
+       "id": "recolour",
+       "label": "Recolour a vector"
+      },
+      {
+       "id": "styles",
+       "label": "Styles"
+      },
+      {
+       "id": "new-style",
+       "label": "New style"
+      },
+      {
+       "id": "objects",
+       "label": "On an object"
+      },
+      {
+       "id": "layers",
+       "label": "Layers"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "clips-editor-screen",
+     "title": "Clips editor",
+     "description": "A video editor in the browser: a rail of panels, the picture on a stage, and a timeline where you trim, split and move clips, with subtitles, fixes made by a model and an export that shows how far it is.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "tracks",
+       "label": "Words, pictures and music"
+      },
+      {
+       "id": "tools",
+       "label": "Fixes"
+      },
+      {
+       "id": "image",
+       "label": "Edit a picture"
+      },
+      {
+       "id": "filters",
+       "label": "Filters"
+      },
+      {
+       "id": "subtitles",
+       "label": "Make subtitles"
+      },
+      {
+       "id": "lines",
+       "label": "Subtitles by line"
+      },
+      {
+       "id": "styles",
+       "label": "Subtitle styles"
+      },
+      {
+       "id": "generate",
+       "label": "Make a film"
+      },
+      {
+       "id": "script",
+       "label": "Voice"
+      },
+      {
+       "id": "export",
+       "label": "Export"
+      },
+      {
+       "id": "rendering",
+       "label": "Being made"
+      },
+      {
+       "id": "done",
+       "label": "Finished film"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "reel-footage-screen",
+     "title": "Reel footage",
+     "description": "A film maker's shelf: make a shot, find the finished footage and songs that fit it, and put them in a strip you can watch back to back.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Ideas"
+      },
+      {
+       "id": "session",
+       "label": "A session"
+      },
+      {
+       "id": "fits",
+       "label": "What fits a shot"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "voice",
+       "label": "Voices"
+      },
+      {
+       "id": "script",
+       "label": "A script"
+      },
+      {
+       "id": "home",
+       "label": "Home"
+      },
+      {
+       "id": "songs",
+       "label": "Songs"
+      },
+      {
+       "id": "footage",
+       "label": "Footage"
+      },
+      {
+       "id": "nothing",
+       "label": "Nothing matches"
+      },
+      {
+       "id": "collection",
+       "label": "A collection"
+      },
+      {
+       "id": "licence",
+       "label": "A licence"
+      },
+      {
+       "id": "project",
+       "label": "A project"
+      },
+      {
+       "id": "share",
+       "label": "Sharing"
+      },
+      {
+       "id": "limits",
+       "label": "Out of credits"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      }
+     ]
+    },
+    {
+     "name": "sketch-live-screen",
+     "title": "Sketch live",
+     "description": "Paint on the left and the finished picture follows on the right, with no button to press. Shapes, a brush, an eraser and pictures on layers, words, a style and a strength, a camera or a screen as the source, and a history.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "selected",
+       "label": "A layer chosen"
+      },
+      {
+       "id": "color",
+       "label": "Brush colour"
+      },
+      {
+       "id": "layers",
+       "label": "Layers"
+      },
+      {
+       "id": "style",
+       "label": "Styles"
+      },
+      {
+       "id": "model",
+       "label": "Models"
+      },
+      {
+       "id": "history",
+       "label": "History"
+      },
+      {
+       "id": "over",
+       "label": "Sketch on the picture"
+      },
+      {
+       "id": "swapped",
+       "label": "Sides swapped"
+      },
+      {
+       "id": "words",
+       "label": "Only words"
+      },
+      {
+       "id": "camera",
+       "label": "Camera"
+      },
+      {
+       "id": "full",
+       "label": "Full screen"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "refused",
+       "label": "Words refused"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "voice-speech-screen",
+     "title": "Voice speech",
+     "description": "Turn text into speech: a quiet page to write on, voices to explore, design from words or copy from a recording, two people in one talk, and a player that follows the words.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing written yet"
+      },
+      {
+       "id": "dialogue",
+       "label": "Two people talk"
+      },
+      {
+       "id": "history",
+       "label": "History"
+      },
+      {
+       "id": "picker",
+       "label": "Pick a voice"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "long",
+       "label": "Text too long"
+      },
+      {
+       "id": "broke",
+       "label": "Out of credits"
+      },
+      {
+       "id": "voices",
+       "label": "Explore voices"
+      },
+      {
+       "id": "results",
+       "label": "Voices found"
+      },
+      {
+       "id": "mine",
+       "label": "My voices"
+      },
+      {
+       "id": "voice",
+       "label": "One voice"
+      },
+      {
+       "id": "design",
+       "label": "Design a voice"
+      },
+      {
+       "id": "copy",
+       "label": "Copy a voice"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "slides-deck-screen",
+     "title": "Slides deck",
+     "description": "A deck maker: a few words become an outline you can edit, the slides build one by one, and an editor rearranges, rewrites, themes, presents and exports them.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "cover",
+       "label": "First slide"
+      },
+      {
+       "id": "object",
+       "label": "An object picked"
+      },
+      {
+       "id": "slides",
+       "label": "All slides"
+      },
+      {
+       "id": "media",
+       "label": "Pictures"
+      },
+      {
+       "id": "remix",
+       "label": "Rearrange"
+      },
+      {
+       "id": "theme",
+       "label": "Themes"
+      },
+      {
+       "id": "background",
+       "label": "Background"
+      },
+      {
+       "id": "share",
+       "label": "Share"
+      },
+      {
+       "id": "comments",
+       "label": "Comments"
+      },
+      {
+       "id": "start",
+       "label": "Start"
+      },
+      {
+       "id": "storyline",
+       "label": "Outline"
+      },
+      {
+       "id": "present",
+       "label": "Presenting"
+      },
+      {
+       "id": "empty",
+       "label": "Blank deck"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not open"
+      }
+     ]
+    },
+    {
+     "name": "presets-effects-screen",
+     "title": "Presets effects",
+     "description": "A wall of ready effects with a form beside it: pick one, add a picture or a clip, set it up, then compare before and after under one line. With a history, a community page, assets, credits and a poster maker.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "preset",
+       "label": "One effect, large"
+      },
+      {
+       "id": "settings",
+       "label": "Another effect"
+      },
+      {
+       "id": "how",
+       "label": "Guide"
+      },
+      {
+       "id": "community",
+       "label": "Community"
+      },
+      {
+       "id": "history",
+       "label": "Results"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "result",
+       "label": "Before and after"
+      },
+      {
+       "id": "assets",
+       "label": "Assets"
+      },
+      {
+       "id": "credits",
+       "label": "Credits run out"
+      },
+      {
+       "id": "posters",
+       "label": "Posters"
+      },
+      {
+       "id": "poster",
+       "label": "Poster maker"
+      },
+      {
+       "id": "search",
+       "label": "Nothing found"
+      },
+      {
+       "id": "new",
+       "label": "First visit"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "atelier-product-screen",
+     "title": "Atelier product",
+     "description": "A studio for pictures of products: a shelf of tools at the left, the picture in the middle, the form of the chosen tool at the right and every version in a strip below, with a feed, notes, batches and shop sizes.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "result",
+       "label": "A result"
+      },
+      {
+       "id": "compare",
+       "label": "Compare"
+      },
+      {
+       "id": "part",
+       "label": "One part"
+      },
+      {
+       "id": "notes",
+       "label": "Notes"
+      },
+      {
+       "id": "crop",
+       "label": "Crop"
+      },
+      {
+       "id": "batch",
+       "label": "Batch of six"
+      },
+      {
+       "id": "making",
+       "label": "Being made"
+      },
+      {
+       "id": "feed",
+       "label": "Feed"
+      },
+      {
+       "id": "chosen",
+       "label": "Chosen in the feed"
+      },
+      {
+       "id": "products",
+       "label": "Products"
+      },
+      {
+       "id": "download",
+       "label": "Download set"
+      },
+      {
+       "id": "share",
+       "label": "Share"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Not loaded"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "console",
+   "label": "Developer console",
+   "text": "Shipping code, watching it run, and the data behind it.",
+   "cover": "strata-deploy-screen",
+   "screens": [
+    {
+     "name": "strata-deploy-screen",
+     "title": "Strata deploy",
+     "description": "A hosting console: deployments with build logs that stream and fail, make live and roll back, variables with .env paste, domains waiting on DNS and live request logs.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "overview",
+       "label": "Project"
+      },
+      {
+       "id": "deployments",
+       "label": "Deployments"
+      },
+      {
+       "id": "deployment",
+       "label": "A deployment"
+      },
+      {
+       "id": "building",
+       "label": "Building"
+      },
+      {
+       "id": "failed",
+       "label": "Failed build"
+      },
+      {
+       "id": "promote",
+       "label": "Make live"
+      },
+      {
+       "id": "rollback",
+       "label": "Roll back"
+      },
+      {
+       "id": "rolled",
+       "label": "Rolled back"
+      },
+      {
+       "id": "logs",
+       "label": "Request logs"
+      },
+      {
+       "id": "request",
+       "label": "One request"
+      },
+      {
+       "id": "env",
+       "label": "Variables"
+      },
+      {
+       "id": "domains",
+       "label": "Domains"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "error",
+       "label": "Could not load"
+      }
+     ]
+    },
+    {
+     "name": "patch-review-screen",
+     "title": "Patch review",
+     "description": "One pull request from the first read to the merge: the discussion, commits, checks with their logs, and the changed files with line comments, suggested fixes and a review to send.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "files",
+       "label": "Changes"
+      },
+      {
+       "id": "split",
+       "label": "Split diff"
+      },
+      {
+       "id": "comment",
+       "label": "Comment on a line"
+      },
+      {
+       "id": "review",
+       "label": "Send a review"
+      },
+      {
+       "id": "checks",
+       "label": "Failed check"
+      },
+      {
+       "id": "commits",
+       "label": "Commits"
+      },
+      {
+       "id": "ready",
+       "label": "Ready to merge"
+      },
+      {
+       "id": "confirm",
+       "label": "Confirm the merge"
+      },
+      {
+       "id": "merged",
+       "label": "Merged"
+      },
+      {
+       "id": "draft",
+       "label": "Draft"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "yard-canvas-screen",
+     "title": "Yard canvas",
+     "description": "A project as a map: service cards on a canvas you pan and zoom, arrows between them, a sheet for deployments, variables and metrics, and changes that wait until you deploy them together.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "service",
+       "label": "A service"
+      },
+      {
+       "id": "variables",
+       "label": "Variables"
+      },
+      {
+       "id": "raw",
+       "label": "Edit as text"
+      },
+      {
+       "id": "failed",
+       "label": "A failed build"
+      },
+      {
+       "id": "staged",
+       "label": "Waiting changes"
+      },
+      {
+       "id": "create",
+       "label": "Add a service"
+      },
+      {
+       "id": "metrics",
+       "label": "Metrics"
+      },
+      {
+       "id": "health",
+       "label": "Health"
+      },
+      {
+       "id": "logs",
+       "label": "Logs"
+      },
+      {
+       "id": "settings",
+       "label": "Project settings"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "conveyor-build-screen",
+     "title": "Conveyor build",
+     "description": "A build console: builds grouped by branch, then one build as a step tree, table, graph and time chart, with the log of each step, retry, cancel, rebuild and a step that waits for a person.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "pipeline",
+       "label": "Pipeline"
+      },
+      {
+       "id": "build",
+       "label": "Failed build"
+      },
+      {
+       "id": "log",
+       "label": "Step log"
+      },
+      {
+       "id": "running",
+       "label": "Running build"
+      },
+      {
+       "id": "canvas",
+       "label": "Map"
+      },
+      {
+       "id": "waterfall",
+       "label": "Time chart"
+      },
+      {
+       "id": "table",
+       "label": "Table"
+      },
+      {
+       "id": "summary",
+       "label": "Summary"
+      },
+      {
+       "id": "annotations",
+       "label": "Reports"
+      },
+      {
+       "id": "unblock",
+       "label": "Let through"
+      },
+      {
+       "id": "new",
+       "label": "Start a build"
+      },
+      {
+       "id": "empty",
+       "label": "No builds"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "gilt-schema-screen",
+     "title": "Gilt schema",
+     "description": "Database changes handled like code: branches, a change request with its SQL diff, a queue, progress for each table, a switch over that waits for you, time to undo, and slow queries.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Change request"
+      },
+      {
+       "id": "options",
+       "label": "Deploy options"
+      },
+      {
+       "id": "schema",
+       "label": "What changes"
+      },
+      {
+       "id": "running",
+       "label": "Deploying"
+      },
+      {
+       "id": "cutover",
+       "label": "Waiting to apply"
+      },
+      {
+       "id": "revert",
+       "label": "Time to revert"
+      },
+      {
+       "id": "requests",
+       "label": "All change requests"
+      },
+      {
+       "id": "branches",
+       "label": "Branches"
+      },
+      {
+       "id": "branch",
+       "label": "One branch"
+      },
+      {
+       "id": "new",
+       "label": "New branch"
+      },
+      {
+       "id": "insights",
+       "label": "Query speed"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Could not load"
+      }
+     ]
+    },
+    {
+     "name": "levers-flags-screen",
+     "title": "Levers flags",
+     "description": "Feature flags across environments: targeting read top to bottom, rollouts in steps with a guard, review before saving and the history of every change.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "flag",
+       "label": "Targeting"
+      },
+      {
+       "id": "editing",
+       "label": "Editing a rule"
+      },
+      {
+       "id": "rolled-back",
+       "label": "Rolled back"
+      },
+      {
+       "id": "review",
+       "label": "Check and save"
+      },
+      {
+       "id": "variations",
+       "label": "Variations"
+      },
+      {
+       "id": "create",
+       "label": "Create a flag"
+      },
+      {
+       "id": "filters",
+       "label": "Filters"
+      },
+      {
+       "id": "selection",
+       "label": "Selected flags"
+      },
+      {
+       "id": "history",
+       "label": "What changed"
+      },
+      {
+       "id": "rollouts",
+       "label": "Rollouts"
+      },
+      {
+       "id": "empty",
+       "label": "No flags yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "frames-errors-screen",
+     "title": "Frames errors",
+     "description": "A feed of errors with a trend in each row, and one error with its graph, stack trace, steps before it and activity: resolve, archive, assign, merge, save views and set alerts.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "issue",
+       "label": "One issue"
+      },
+      {
+       "id": "resolve",
+       "label": "Resolve menu"
+      },
+      {
+       "id": "assignee",
+       "label": "Assignee menu"
+      },
+      {
+       "id": "tags",
+       "label": "All tags"
+      },
+      {
+       "id": "selected",
+       "label": "Several chosen"
+      },
+      {
+       "id": "save-view",
+       "label": "Save a view"
+      },
+      {
+       "id": "views",
+       "label": "All views"
+      },
+      {
+       "id": "alerts",
+       "label": "Alert rules"
+      },
+      {
+       "id": "new-alert",
+       "label": "New alert"
+      },
+      {
+       "id": "no-match",
+       "label": "Nothing matches"
+      },
+      {
+       "id": "empty",
+       "label": "No errors yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "facet-logs-screen",
+     "title": "Facet logs",
+     "description": "A log screen: a search made of tokens, fields that count, a chart you drag across to zoom, patterns, groups, one log in a side panel, live view and alerts from a search.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "panel",
+       "label": "One log open"
+      },
+      {
+       "id": "suggest",
+       "label": "Search suggestions"
+      },
+      {
+       "id": "options",
+       "label": "Display options"
+      },
+      {
+       "id": "series",
+       "label": "Grouped over time"
+      },
+      {
+       "id": "toplist",
+       "label": "Top list"
+      },
+      {
+       "id": "patterns",
+       "label": "Same shape"
+      },
+      {
+       "id": "live",
+       "label": "Live view"
+      },
+      {
+       "id": "views",
+       "label": "Saved views"
+      },
+      {
+       "id": "alert",
+       "label": "New alert"
+      },
+      {
+       "id": "nothing",
+       "label": "Nothing matches"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "ember-dashboard-screen",
+     "title": "Ember dashboard",
+     "description": "A monitoring console: a grid of chart panels under one time range, layout editing, a panel editor, a query page and alert rules with silences.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Dashboard"
+      },
+      {
+       "id": "view",
+       "label": "One panel large"
+      },
+      {
+       "id": "menu",
+       "label": "Panel menu"
+      },
+      {
+       "id": "time",
+       "label": "Time picker"
+      },
+      {
+       "id": "edit",
+       "label": "Edit the layout"
+      },
+      {
+       "id": "editor",
+       "label": "Panel editor"
+      },
+      {
+       "id": "inspect",
+       "label": "Look inside"
+      },
+      {
+       "id": "explore",
+       "label": "Try a metric query"
+      },
+      {
+       "id": "logs",
+       "label": "Try a log query"
+      },
+      {
+       "id": "alerts",
+       "label": "Alert rules"
+      },
+      {
+       "id": "silence",
+       "label": "Silence a rule"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "heat-trace-screen",
+     "title": "Heat trace",
+     "description": "Query traced events, box part of a heat map of request times, compare it with the rest, and open a trace as a waterfall of spans.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "box",
+       "label": "Your box"
+      },
+      {
+       "id": "compare",
+       "label": "Compare"
+      },
+      {
+       "id": "value",
+       "label": "Value menu"
+      },
+      {
+       "id": "builder",
+       "label": "Build a query"
+      },
+      {
+       "id": "grouped",
+       "label": "Grouped result"
+      },
+      {
+       "id": "traces",
+       "label": "Traces"
+      },
+      {
+       "id": "trace",
+       "label": "Trace"
+      },
+      {
+       "id": "errors",
+       "label": "Trace errors"
+      },
+      {
+       "id": "history",
+       "label": "History"
+      },
+      {
+       "id": "time",
+       "label": "Time range"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing matches"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "flare-incident-screen",
+     "title": "Flare incident",
+     "description": "Run an incident from the first page to the write-up: start, lead, update, page someone, resolve and follow up, with on-call schedules and alerts.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Incident"
+      },
+      {
+       "id": "update",
+       "label": "Post an update"
+      },
+      {
+       "id": "declare",
+       "label": "Start an incident"
+      },
+      {
+       "id": "escalate",
+       "label": "Page someone"
+      },
+      {
+       "id": "post",
+       "label": "Afterwards"
+      },
+      {
+       "id": "write-up",
+       "label": "Write-up"
+      },
+      {
+       "id": "incidents",
+       "label": "All incidents"
+      },
+      {
+       "id": "home",
+       "label": "Home"
+      },
+      {
+       "id": "follow-ups",
+       "label": "Follow-ups"
+      },
+      {
+       "id": "schedule",
+       "label": "Schedule"
+      },
+      {
+       "id": "alerts",
+       "label": "Alerts"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Failed to load"
+      }
+     ]
+    },
+    {
+     "name": "scrub-traces-screen",
+     "title": "Scrub traces",
+     "description": "A console for calls to AI models: a time strip you drag to zoom, a table of traces, each one as a tree, thread or timeline, hand scoring, test runs you can compare, and example sets.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Logs"
+      },
+      {
+       "id": "trace",
+       "label": "One trace"
+      },
+      {
+       "id": "timeline",
+       "label": "Trace timeline"
+      },
+      {
+       "id": "filter",
+       "label": "Add a filter"
+      },
+      {
+       "id": "display",
+       "label": "Display menu"
+      },
+      {
+       "id": "selection",
+       "label": "Rows selected"
+      },
+      {
+       "id": "review",
+       "label": "Review queue"
+      },
+      {
+       "id": "experiments",
+       "label": "Test runs"
+      },
+      {
+       "id": "compare",
+       "label": "Compare two runs"
+      },
+      {
+       "id": "dataset",
+       "label": "Example set row"
+      },
+      {
+       "id": "create",
+       "label": "New test run"
+      },
+      {
+       "id": "empty",
+       "label": "No traces yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Could not load"
+      }
+     ]
+    },
+    {
+     "name": "receiver-webhooks-screen",
+     "title": "Receiver webhooks",
+     "description": "A webhook inspector: test addresses, requests arriving, one request with its headers, query, body and signature, passing on with retries, samples and comparing two.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "forward",
+       "label": "Passing on, trying again"
+      },
+      {
+       "id": "off",
+       "label": "Turned off"
+      },
+      {
+       "id": "localhost",
+       "label": "Send to this computer"
+      },
+      {
+       "id": "compare",
+       "label": "Compare two"
+      },
+      {
+       "id": "samples",
+       "label": "Samples"
+      },
+      {
+       "id": "answer",
+       "label": "What it answers"
+      },
+      {
+       "id": "nothing",
+       "label": "Nothing matches"
+      },
+      {
+       "id": "waiting",
+       "label": "Waiting for a request"
+      },
+      {
+       "id": "delete",
+       "label": "Delete an address"
+      },
+      {
+       "id": "empty",
+       "label": "No address yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Error"
+      }
+     ]
+    },
+    {
+     "name": "hatch-workbench-screen",
+     "title": "Hatch workbench",
+     "description": "A developer console that slides up over your app: request charts, webhook receivers and deliveries, events, API logs, health, a look up tool and a command line that builds requests.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Events"
+      },
+      {
+       "id": "overview",
+       "label": "Summary"
+      },
+      {
+       "id": "webhooks",
+       "label": "Receivers"
+      },
+      {
+       "id": "destination",
+       "label": "Failing receiver"
+      },
+      {
+       "id": "adding",
+       "label": "Add receiver"
+      },
+      {
+       "id": "logs",
+       "label": "Failed request"
+      },
+      {
+       "id": "health",
+       "label": "Problems"
+      },
+      {
+       "id": "inspector",
+       "label": "Look up"
+      },
+      {
+       "id": "shell",
+       "label": "Command line"
+      },
+      {
+       "id": "docked",
+       "label": "Docked"
+      },
+      {
+       "id": "closed",
+       "label": "Closed"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "cells-tables-screen",
+     "title": "Cells tables",
+     "description": "A database console: a list of tables, a typed grid with pending edits, a row form, a SQL editor over its results, and a tree of branches.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "filter",
+       "label": "Filtering"
+      },
+      {
+       "id": "pending",
+       "label": "Unsaved edits"
+      },
+      {
+       "id": "menu",
+       "label": "Rows picked"
+      },
+      {
+       "id": "structure",
+       "label": "Structure"
+      },
+      {
+       "id": "sql",
+       "label": "SQL editor"
+      },
+      {
+       "id": "confirm",
+       "label": "Delete with no where"
+      },
+      {
+       "id": "branches",
+       "label": "Branches"
+      },
+      {
+       "id": "create",
+       "label": "New branch"
+      },
+      {
+       "id": "compare",
+       "label": "Compare schemas"
+      },
+      {
+       "id": "restore",
+       "label": "Restore"
+      },
+      {
+       "id": "empty",
+       "label": "Empty"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Load failed"
+      }
+     ]
+    },
+    {
+     "name": "emerald-database-screen",
+     "title": "Emerald database",
+     "description": "A hosted database console: project home, tables, schema map, users, access policies, functions, logs and API keys.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "editor",
+       "label": "Tables"
+      },
+      {
+       "id": "home",
+       "label": "Overview"
+      },
+      {
+       "id": "insert",
+       "label": "Add a row"
+      },
+      {
+       "id": "new-table",
+       "label": "New table"
+      },
+      {
+       "id": "schema",
+       "label": "Schema map"
+      },
+      {
+       "id": "users",
+       "label": "Users"
+      },
+      {
+       "id": "user",
+       "label": "One user"
+      },
+      {
+       "id": "policies",
+       "label": "Access policies"
+      },
+      {
+       "id": "functions",
+       "label": "Functions"
+      },
+      {
+       "id": "logs",
+       "label": "Logs"
+      },
+      {
+       "id": "keys",
+       "label": "API keys"
+      },
+      {
+       "id": "empty",
+       "label": "New project"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "probe-request-screen",
+     "title": "Probe request",
+     "description": "A client for trying an API: request tabs, variables lit inside the address, params, body and authorization, the answer as a tree, and collections, environments, history and code at the side.",
+     "mode": "dark",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "start",
+       "label": "Before sending"
+      },
+      {
+       "id": "body",
+       "label": "Body and tabs"
+      },
+      {
+       "id": "auth",
+       "label": "Authorization"
+      },
+      {
+       "id": "environment",
+       "label": "Environment menu"
+      },
+      {
+       "id": "history",
+       "label": "History"
+      },
+      {
+       "id": "code",
+       "label": "Code"
+      },
+      {
+       "id": "search",
+       "label": "Search"
+      },
+      {
+       "id": "shortcuts",
+       "label": "Shortcuts"
+      },
+      {
+       "id": "curl",
+       "label": "Paste cURL"
+      },
+      {
+       "id": "settings",
+       "label": "Settings"
+      },
+      {
+       "id": "empty",
+       "label": "Nothing yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Did not load"
+      }
+     ]
+    },
+    {
+     "name": "ivory-playground-screen",
+     "title": "Ivory playground",
+     "description": "A console for a model API: a prompt editor with a live run, compare and versions, request logs, usage and budget, API keys and rate limits.",
+     "mode": "light",
+     "param": "view",
+     "views": [
+      {
+       "id": "main",
+       "label": "Main"
+      },
+      {
+       "id": "run",
+       "label": "After a run"
+      },
+      {
+       "id": "compare",
+       "label": "Compare"
+      },
+      {
+       "id": "versions",
+       "label": "Versions"
+      },
+      {
+       "id": "code",
+       "label": "Use in code"
+      },
+      {
+       "id": "logs",
+       "label": "Logs"
+      },
+      {
+       "id": "log",
+       "label": "One log"
+      },
+      {
+       "id": "usage",
+       "label": "Usage"
+      },
+      {
+       "id": "keys",
+       "label": "API keys"
+      },
+      {
+       "id": "create-key",
+       "label": "Create a key"
+      },
+      {
+       "id": "limits",
+       "label": "Limits"
+      },
+      {
+       "id": "empty",
+       "label": "No prompts yet"
+      },
+      {
+       "id": "loading",
+       "label": "Loading"
+      },
+      {
+       "id": "error",
+       "label": "Could not load"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

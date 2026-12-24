@@ -17,7 +17,7 @@ import { describe, expect, test } from "vitest";
 import { GET, OPTIONS, POST } from "@/app/mcp/route";
 import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
-import { ICONS } from "@/lib/icons";
+import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { JSON_TOOLS, PROMPT, RESOURCES, TOOLS } from "@/lib/mcp-tools";
 import { SCREENS } from "@/lib/screens";
@@ -406,6 +406,7 @@ describe("icons", () => {
       const text = textOf(await ok("get_icon", { name }));
       expect(text).toContain("BellIcon");
       expect(text).toContain("@plain/icon-bell");
+      for (const style of ICON_STYLES) expect(text).toContain(`${style.label}\n\n\`\`\`svg\n<svg`);
     }
     expect(await failed("get_icon", { name: "nope" })).toContain('No icon named "nope"');
   });
