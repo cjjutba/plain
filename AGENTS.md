@@ -22,7 +22,8 @@ Plain is a black and white UI kit (tokens, components, blocks and screens)
 shipped as a shadcn registry and built on Radix. This repo is the registry and the public site at https://plain.cjjutba.dev.
 
 Read `DESIGN.md` before building or restyling anything. `README.md` has the
-repo layout and commands.
+repo layout and commands. `docs/PRODUCT.md` says who Plain is for and what wins
+when a task leaves you a choice.
 
 ## Where things live
 
@@ -115,6 +116,10 @@ repo layout and commands.
   the measurements of each product a screen was studied from.
   Read it before you add a screen there, and write one before you start a new
   category. Study the live products. No screenshots in the repo.
+- `docs/THREAT-MODEL.md`: what we protect and what we accept. Read it before a
+  change to `/mcp`, a workflow or a script, and before you harden anything.
+- `docs/TARGETS.md`: the numbers we work towards, and how to measure them.
+- `REVIEW.md`: what a code review here looks for.
 - `docs/reference/kit-presets.html`: the preset page where the look was chosen.
 
 ## Rules
@@ -239,6 +244,17 @@ repo layout and commands.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
 
+## Skills
+
+The steps for work that comes back often are in `.claude/skills/<name>/SKILL.md`.
+Read the one that fits before you start.
+
+- `new-screen`: make a screen, from studying a product to the pull request.
+- `kit-review`: look for bugs in parts that already ship.
+- `verify`: check your own change. Run it every time.
+- `land`: merge a branch and clean up, only when CJ asks.
+- `release`: release Plain, only when CJ asks.
+
 ## Change notes and releases
 
 - A change to what people get (the site, the registry or the MCP server) adds a
@@ -264,15 +280,16 @@ changed. It runs the same checks as `pnpm check`, but lint, typecheck,
 consistency and tests at the same time, so don't run `pnpm check` as well.
 
 ```bash
-pnpm check   # lint, typecheck, check:consistency, test, build
+pnpm check   # lint, typecheck, check:consistency, test, build, check:size
 ```
 
 `pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
 clone. `pnpm check:consistency` (`scripts/check-consistency.ts`) fails when
 the lists above disagree: registry.json, public/r, the catalog, blocks,
 screens, demos, details, examples, the four icon places, the design tokens
-and the version. CI runs the same steps and fails if the build changes a committed
-file, so commit `public/r/` after `pnpm registry:build`.
+and the version. `pnpm check:size` fails when a page downloads more JavaScript
+than its limit, and needs a build first. CI runs the same steps and fails if the
+build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with

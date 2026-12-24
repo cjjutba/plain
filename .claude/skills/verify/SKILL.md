@@ -17,10 +17,10 @@ If more than one fits, do them all.
 
 | What changed | Steps |
 | --- | --- |
-| Only `.md` files nothing imports, or `.claude/` | Read it again. Check that each path, command and link in it exists. Then step 5 |
-| Only `tests/`, `scripts/` or `.github/` | 2, and run the script you changed. Then step 5 |
-| `components/`, `registry/`, `app/`, `content/`, `lib/`, `public/`, config or packages | 2, 3, 4, 5 |
-| `lib/mcp*.ts`, `lib/agent.ts`, `lib/kit-search.ts`, `app/mcp/` or what a tool prints | 2, 3, the MCP part of 4, 5 |
+| Only `.md` files nothing imports, or `.claude/` | Read it again. Check that each path, command and link in it exists. Then step 6 |
+| Only `tests/`, `scripts/` or `.github/` | 2, and run the script you changed. Then 5 and 6 |
+| `components/`, `registry/`, `app/`, `content/`, `lib/`, `public/`, config or packages | 2, 3, 4, 5, 6 |
+| `lib/mcp*.ts`, `lib/agent.ts`, `lib/kit-search.ts`, `app/mcp/` or what a tool prints | 2, 3, the MCP part of 4, 5, 6 |
 
 ## 2. Check and build
 
@@ -36,6 +36,7 @@ for part in lint typecheck check:consistency test; do
 done
 wait
 pnpm build > "$logs/build.log" 2>&1; echo "build: exit $?"
+pnpm check:size > "$logs/size.log" 2>&1; echo "size: exit $?"
 echo "$logs"
 git status --short
 ```
@@ -112,12 +113,22 @@ and focus, and failing callbacks. For anything smaller, do it yourself.
 
 Fix what you find, then run step 2 again and the part of step 4 that failed.
 
-## 5. Finish
+## 5. Review it
+
+Skip this if you changed only `.md` files or `.claude/`. Otherwise run the
+`code-review` skill at `medium` on your branch, once, when the checks pass and
+before you open the pull request. It follows `REVIEW.md`. If your agent has no such
+skill, read the whole diff against `REVIEW.md` yourself.
+
+Check each finding against the code. Fix the real ones, then run step 2 again and
+the part of step 4 they touch. Don't review again unless a fix was large.
+
+## 6. Finish
 
 - Stop your server: `lsof -tiTCP:$port -sTCP:LISTEN | xargs kill`. Put back any
   demo you changed to test.
 - If people who use Plain will notice the change, it has a note in
   `.changes/unreleased/`.
-- Say what you ran and what it showed: the result of each check, the pages and
+- Say what you ran and what it showed: the result of each check and the review, the pages and
   looks you opened, what you tried and what you fixed. If it didn't build or
   start, give the error. If you skipped a step, say which and why.
