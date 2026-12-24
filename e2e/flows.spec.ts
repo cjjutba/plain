@@ -115,13 +115,7 @@ async function work(page: Page, { press, type }: Person) {
   const undo = page.getByRole("button", { name: "Undo" });
   await press(undo);
   await expect(row).toContainText("Open");
-  /*
-   * A known bug: for a fifth of a second after someone presses Undo, a new
-   * message with the same id goes away with the old one, and its Undo too. Take
-   * this line out when it is fixed (docs/BROWSER-TESTS.md).
-   */
-  await expect(undo).toHaveCount(0);
-
+  /* Straight on, while the message with that Undo is still leaving. The next one uses the same id, and has to stay. */
   await expect(row.getByRole("checkbox")).not.toBeChecked();
   await press(row.getByRole("checkbox"), "Space");
   await press(button(page, "Delete"));

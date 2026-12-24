@@ -18,11 +18,8 @@ const LEFT_OUT = ["label-content-name-mismatch", "target-size"];
 
 /** What we know about and have not fixed. The test fails when an entry is no longer needed, so the list only gets shorter. */
 const KNOWN: Record<string, string[]> = {
-  /* A list or a grid has buttons between its rows, which a screen reader may leave out. */
-  "rainbow-projects-screen": ["aria-required-children"],
-  "apricot-table-screen": ["aria-required-children"],
-  /* The same, and links by colour alone, which is part of the look. */
-  "plum-chat-screen": ["aria-required-children", "link-in-text-block"],
+  /* Links by colour alone, which is part of the look. */
+  "plum-chat-screen": ["link-in-text-block"],
   "midnight-onboarding-screen": ["link-in-text-block"],
 };
 

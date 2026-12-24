@@ -74,8 +74,5 @@ turn the check green.
 
 ## Known bugs
 
-- **An Undo that disappears.** When someone presses Undo and does the next thing
-  within a fifth of a second, the new message goes away with the old one. The toast
-  library removes the old message by its id, and both have the same one. The issue
-  table and other parts that reuse an id have this. The issues flow waits for the old
-  message to go because of it.
+None that the flows step around. `KNOWN` in `accessibility.spec.ts` lists what the scan
+found and we left as it is.
