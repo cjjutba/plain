@@ -189,14 +189,16 @@ const TRAVEL = 1000
  * the history inside a frame, where Back belongs to the page around it.
  */
 export function useFlow<Step extends string>(first: Step, onStepChange?: (step: Step) => void, { history = true, about, start = first, name: id = "flow" }: FlowOptions<Step> = {}) {
-  const [at, setAt] = React.useState({ step: first, moved: false, visit: 0 })
+  const [at, setAt] = React.useState({ step: first, moved: false, visit: 0, entry: 0 })
   const props = React.useRef({ first, onStepChange, history, about, start })
   const flow = React.useRef({
     at,
     /* The last one `onStepChange` was told. */
     told: at as typeof at | undefined,
     /* The steps Back and Forward can reach, and the one they are on. */
-    trail: [{ step: first, about }],
+    trail: [{ step: first, about, id: 0 }],
+    /* How many entries there have been, which gives each its `id`. */
+    count: 0,
     index: 0,
     /* Where the browser is. It is behind `index` until the step is written, and ahead until it has gone back. */
     browser: 0,
@@ -216,9 +218,12 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
     now.trail = now.trail.map((entry, n) => (n <= now.index ? { ...entry, about } : entry))
   })
 
-  function show(step: Step, moved = true) {
-    flow.current.at = { step, moved, visit: flow.current.at.visit + 1 }
-    setAt(flow.current.at)
+  /** Shows the step of the trail that `index` is on. */
+  function show(moved = true) {
+    const now = flow.current
+    const { step, id: entry } = now.trail[now.index]
+    now.at = { step, moved, visit: now.at.visit + 1, entry }
+    setAt(now.at)
   }
 
   function write(how: "pushState" | "replaceState") {
@@ -280,7 +285,7 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
     if (now.at !== at) {
       if (how !== "close") return
       /* They left while it was checked, and it worked, so it is finished all the same. */
-      const place = now.trail.findIndex((entry) => entry.step === at.step && same(entry.about, about))
+      const place = now.trail.findIndex((entry) => entry.id === at.entry)
       if (place < 0) return
       if (place > now.index) {
         now.trail = now.trail.slice(0, place)
@@ -288,6 +293,8 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
       }
       if (place < now.index) {
         close(place)
+        /* The browser goes to an older entry, so an address with the step in it has to be told again. */
+        now.told = undefined
         return settle()
       }
       /* They went away and came back to it, so they go on. */
@@ -296,14 +303,14 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
     const behind = now.trail.slice(0, now.index + 1).findIndex((entry) => entry.step === step)
     if (how === "close") {
       close(now.index)
-      now.trail = [{ step, about }]
+      now.trail = [{ step, about, id: ++now.count }]
       now.index = 0
     } else if (behind >= 0) now.index = behind
     else {
-      now.trail = [...now.trail.slice(0, now.index + 1), { step, about }]
+      now.trail = [...now.trail.slice(0, now.index + 1), { step, about, id: ++now.count }]
       now.index++
     }
-    show(step)
+    show()
     settle()
   }
 
@@ -317,15 +324,17 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
     if (now.ended) {
       const step = now.closed ? props.current.start : props.current.first
       now.ended = false
-      now.closed = false
-      now.trail = [{ step, about: props.current.about }]
+      now.trail = [{ step, about: props.current.about, id: ++now.count }]
       now.index = 0
-      show(step, false)
+      show(false)
     }
     const [load, place] = read(window.history.state) ?? ["", 0]
     now.browser = place
     if (load && load === now.load && place < now.trail.length) {
-      if (place !== now.index) show(now.trail[(now.index = place)].step)
+      if (place !== now.index) {
+        now.index = place
+        show()
+      }
     } else {
       /* An entry from before a reload, or a new one. What was typed is gone, so the flow goes on from here and nothing is behind it. */
       now.trail = [now.trail[now.index]]
@@ -352,6 +361,8 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
     }
     const [load, place] = entry
     now.browser = place
+    /* An entry from before a reload may have the address of another step. */
+    if (load !== now.load) now.told = undefined
     if (!ours && load === now.load && place !== now.index) {
       /* A field saves what is in it when it is left, and Back does not leave it. */
       const field = document.activeElement
@@ -359,7 +370,7 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
       const next = now.trail[place]
       if (next && (place < now.index || same(next.about, props.current.about))) {
         now.index = place
-        show(next.step)
+        show()
         return settle()
       }
       if (field instanceof HTMLElement) field.focus()
@@ -392,7 +403,7 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
     }
   }, [])
 
-  return { ...at, go, end }
+  return { step: at.step, moved: at.moved, visit: at.visit, go, end }
 }
 
 /**

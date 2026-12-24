@@ -268,6 +268,33 @@ test("Back while the password is checked frees the form for another email", asyn
   expect(screen.queryByLabelText("Code")).toBeNull()
 })
 
+test("a workspace that was made while they went back is not asked for again", async () => {
+  const user = userEvent.setup()
+  let answer: () => void = () => {}
+  show(FLOWS[9], { defaultStep: "company", onWorkspace: () => new Promise<void>((done) => (answer = done)) })
+  await settled()
+  await user.type(screen.getByLabelText("Company name"), "Acme{Enter}")
+  await user.type(await screen.findByLabelText("Short name"), "acme{Enter}")
+  await back()
+  await act(async () => answer())
+  await forward()
+  expect(screen.queryByLabelText("Short name")).toBeNull()
+  expect(screen.getByLabelText("Company name")).toBeTruthy()
+})
+
+test("a password is not kept for another email", async () => {
+  const user = userEvent.setup()
+  show(FLOWS[4], { defaultStep: "log-in" })
+  await settled()
+  await user.click(screen.getByRole("button", { name: "Continue" }))
+  await waitFor(() => expect(screen.getByRole("button", { name: "Log in" })).toBeTruthy())
+  await user.type(screen.getByLabelText("Password"), "secret one")
+  await back()
+  expect(document.activeElement).toBe(screen.getByLabelText("Email"))
+  await forward()
+  expect(screen.getByLabelText<HTMLInputElement>("Password").value).toBe("")
+})
+
 test("an error from a step they left does not show on another", async () => {
   const user = userEvent.setup()
   let answer: (value: unknown) => void = () => {}
@@ -371,10 +398,27 @@ describe("the hooks", () => {
     const { result } = renderHook(() => useFlow<Step>("a", undefined, { start: "d" }))
     await settled()
     act(() => result.current.go("b", "close"))
-    act(() => result.current.end())
-    act(() => void window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })))
+    /* Every time, and not only the first. */
+    for (let times = 0; times < 2; times++) {
+      act(() => result.current.end())
+      act(() => void window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })))
+      await settled()
+      expect(result.current).toMatchObject({ step: "d", moved: false })
+    }
+  })
+
+  test("useFlow keeps the address right on an entry from before a reload", async () => {
+    window.history.replaceState(null, "", "?step=a")
+    const before = await start()
+    act(() => before.result.current.go("b"))
+    /* A router that replaces the address drops what the flow wrote. */
+    window.history.replaceState(null, "", "?step=b")
+    before.unmount()
+    renderHook(() => useFlow<Step>("b", (step) => window.history.replaceState(null, "", `?step=${step}`)))
     await settled()
-    expect(result.current).toMatchObject({ step: "d", moved: false })
+    await back()
+    expect(window.location.search).toBe("?step=b")
+    window.history.replaceState(null, "", "/")
   })
 
   test("useFlow does not open a step again that was finished while they went back", async () => {
@@ -403,13 +447,15 @@ describe("the hooks", () => {
   })
 
   test("useFlow takes a finished step away from behind", async () => {
-    const { result } = await start()
+    const { result } = renderHook(() => useFlow<Step>("a", (step) => window.history.replaceState(null, "", `?step=${step}`)))
+    await settled()
     act(() => result.current.go("b"))
     const late = result.current.go
     act(() => result.current.go("c"))
     act(() => late("d", "close"))
     await settled()
     expect(result.current.step).toBe("c")
+    expect(window.location.search).toBe("?step=c")
     act(() => result.current.go("d"))
     await back()
     expect(result.current.step).toBe("c")

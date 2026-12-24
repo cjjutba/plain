@@ -625,11 +625,13 @@ function EntryForm({
   const passwordField = React.useRef<HTMLInputElement>(null)
   const was = React.useRef(open)
   const waiting = away || passkey.pending
+  /* A password is for the email it was typed with, and is not kept after Back. */
+  if (!open && password) setPassword("")
 
   /* Back from another page starts on the email. Sliding open starts on the password. */
   React.useEffect(() => {
     if (open && (moved || !was.current)) passwordField.current?.focus()
-    else if (!open && moved && !was.current) emailField.current?.focus()
+    else if (!open && moved) emailField.current?.focus()
     was.current = open
   }, [open, moved])
 
