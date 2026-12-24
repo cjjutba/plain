@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckIcon } from "@/components/icons/check"
@@ -191,26 +191,18 @@ function GalleryAuthScreen({
   className?: string
 }) {
   /* `step` is where they are going, `view` what is drawn until it has faded out. */
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [view, setView] = React.useState(defaultStep)
   const [email, setEmail] = React.useState(defaultEmail)
   const [password, setPassword] = React.useState("")
   const [profile, setProfile] = React.useState({ name: "", age: "" })
   const [picked, setPicked] = React.useState<string[]>([])
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
 
   React.useEffect(() => {
     if (view === step) return
     const timer = setTimeout(() => setView(step), lessMotion() ? 0 : SWAP_AFTER)
     return () => clearTimeout(timer)
   }, [view, step])
-
-  function go(next: GalleryAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   const help = contactHref && (
     <p className="mt-3 text-center text-[14px] leading-5 tracking-[-0.02em] text-ink-3">
@@ -239,6 +231,7 @@ function GalleryAuthScreen({
         <LogInForm
           focus={moved}
           defaultEmail={email}
+          onTyped={setEmail}
           onForgot={(typed) => {
             setEmail(typed)
             go("reset")
@@ -275,6 +268,7 @@ function GalleryAuthScreen({
           autoComplete="username"
           defaultValue={email}
           check={checkEmail}
+          onBlur={(event) => setEmail(event.target.value.trim())}
           onValue={async (typed) => {
             setEmail(typed)
             go("create-password")
@@ -311,6 +305,8 @@ function GalleryAuthScreen({
             setPassword(typed)
             const message = problemIn(await actions.onSignUp({ email, password: typed }))
             if (message) return message
+            /* The account is made, and nothing needs it any more. */
+            setPassword("")
             go("name")
           }}
         />
@@ -420,7 +416,7 @@ function GalleryAuthScreen({
         >
           Check your inbox
         </Title>
-        <Resend onResend={() => actions.onSendLink(email)} />
+        <Resend justSent={moved} onResend={() => actions.onSendLink(email)} />
         {help}
       </>
     ),
@@ -609,29 +605,6 @@ function Pictures({ set, images, captions }: { set: number; images: GalleryImage
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
-
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function checkEmail(value: string) {
@@ -647,11 +620,14 @@ function checkPassword(value: string) {
 function LogInForm({
   focus,
   defaultEmail,
+  onTyped,
   onForgot,
   onLogIn,
 }: {
   focus: boolean
   defaultEmail: string
+  /** Called when they leave the field, so the other steps start with what is in it. */
+  onTyped: (email: string) => void
   onForgot: (email: string) => void
   onLogIn: GalleryAuthActions["onLogIn"]
 }) {
@@ -692,6 +668,7 @@ function LogInForm({
           setWrong({ ...wrong, email: undefined })
           setError("")
         }}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
       <div className="mt-3">
         <Field
@@ -843,31 +820,23 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
   )
 }
 
-function Resend({ onResend }: { onResend: () => Answer }) {
-  const { pending, error, call } = useCall()
-  const [wait, setWait] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+/** `justSent` starts the wait at once, when the step opened because an email was sent. */
+function Resend({ justSent, onResend }: { justSent: boolean; onResend: () => Answer }) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
   return (
     <div className="mt-6">
       <Pill
-        ready={!wait}
+        ready={left === 0}
         pending={pending}
         /* Not `disabled`, which would drop the focus while it counts. */
-        aria-disabled={wait > 0 || pending || undefined}
-        onClick={async () => {
-          if (!wait && !(await call(onResend))) setWait(RESEND_AFTER)
-        }}
+        aria-disabled={off || undefined}
+        onClick={send}
       >
-        {wait > 0 ? `Send it again in ${wait}s` : "Send it again"}
+        {left > 0 ? `Send it again in ${left}s` : "Send it again"}
       </Pill>
       <span role="status" className="sr-only">
-        {wait > 0 && "Email sent"}
+        {sent && "Email sent"}
       </span>
       <Problem>{error}</Problem>
     </div>

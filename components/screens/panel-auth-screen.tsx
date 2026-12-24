@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
@@ -160,19 +160,11 @@ function PanelAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
   /* A provider button is working, so the form waits. */
   const [away, setAway] = React.useState(false)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-
-  function go(next: PanelAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   function sent(to: string, why: LinkReason) {
     setEmail(to)
@@ -212,6 +204,7 @@ function PanelAuthScreen({
           defaultEmail={email}
           submit="Continue with email"
           className={actions.onProvider ? "mt-4" : undefined}
+          onTyped={setEmail}
           onEmail={async (typed) => {
             setEmail(typed)
             go("password")
@@ -247,7 +240,7 @@ function PanelAuthScreen({
       <>
         <Title text="Enter your work email to log in on your company's own page.">Log in with SSO</Title>
         {/* It ends on another site, so there is no onDone. */}
-        <EmailForm focus={moved} defaultEmail={email} submit="Continue with SSO" onEmail={async (typed) => actions.onSso?.(typed)} />
+        <EmailForm focus={moved} defaultEmail={email} submit="Continue with SSO" onTyped={setEmail} onEmail={async (typed) => actions.onSso?.(typed)} />
         {under("Log in without SSO", "log-in")}
       </>
     ),
@@ -274,6 +267,7 @@ function PanelAuthScreen({
         choices={choices}
         termsHref={termsHref}
         privacyHref={privacyHref}
+        onTyped={setEmail}
         onAccount={async (details) => {
           const message = problemIn(await actions.onSignUp(details))
           if (message) return message
@@ -295,7 +289,7 @@ function PanelAuthScreen({
         >
           Check your email
         </Title>
-        <Resend onResend={() => actions.onSendLink(email, reason)} />
+        <Resend justSent={moved} onResend={() => actions.onSendLink(email, reason)} />
         {under("Back to log in", "log-in")}
       </>
     ),
@@ -306,6 +300,7 @@ function PanelAuthScreen({
           focus={moved}
           defaultEmail={email}
           submit="Send the link"
+          onTyped={setEmail}
           onEmail={async (typed) => {
             const message = problemIn(await actions.onSendLink(typed, "reset"))
             if (message) return message
@@ -405,29 +400,6 @@ function PanelAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
-
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
   field.value = field.value.trim()
@@ -441,6 +413,7 @@ function EmailForm({
   defaultEmail,
   submit,
   className,
+  onTyped,
   onEmail,
 }: {
   away?: boolean
@@ -448,6 +421,8 @@ function EmailForm({
   defaultEmail: string
   submit: string
   className?: string
+  /** Called when they leave the field, so the other steps start with what is in it. */
+  onTyped: (email: string) => void
   onEmail: (email: string) => Answer
 }) {
   const { pending, error, setError, call } = useCall()
@@ -478,6 +453,7 @@ function EmailForm({
         autoFocus={focus}
         error={error}
         onChange={() => setError("")}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
       <Submit pending={pending} waiting={away}>{submit}</Submit>
     </form>
@@ -551,6 +527,7 @@ function SignUpForm({
   choices,
   termsHref,
   privacyHref,
+  onTyped,
   onAccount,
 }: {
   focus: boolean
@@ -558,6 +535,7 @@ function SignUpForm({
   choices: Choice[]
   termsHref: string
   privacyHref: string
+  onTyped: (email: string) => void
   onAccount: PanelAuthActions["onSignUp"]
 }) {
   const { pending, error, setError, call } = useCall()
@@ -607,6 +585,7 @@ function SignUpForm({
           setWrong({ ...wrong, email: "" })
           setError("")
         }}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
       <div className="mt-4">
         <PasswordField
@@ -693,32 +672,25 @@ function SignUpForm({
   )
 }
 
-function Resend({ onResend }: { onResend: () => Answer }) {
-  const { pending, error, call } = useCall()
-  const [wait, setWait] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+/** `justSent` starts the wait at once, when the step opened because an email was sent. */
+function Resend({ justSent, onResend }: { justSent: boolean; onResend: () => Answer }) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
   return (
     <div className="mt-8">
       <Button
         variant="outline"
         size="lg"
-        className={cn(button, "text-ink-2")}
-        disabled={wait > 0 || pending}
-        onClick={async () => {
-          if (!(await call(onResend))) setWait(RESEND_AFTER)
-        }}
+        className={cn(button, "text-ink-2 tabular-nums aria-disabled:pointer-events-none aria-disabled:text-ink-3 aria-disabled:opacity-100")}
+        /* Not `disabled`, which would drop the focus while it waits. */
+        aria-disabled={off}
+        onClick={send}
       >
         {pending && <Spinner />}
-        {wait > 0 ? `Send it again in ${wait}s` : "Send it again"}
+        {left > 0 ? `Send it again in ${left}s` : "Send it again"}
       </Button>
       <span role="status" className="sr-only">
-        {wait > 0 && "Email sent"}
+        {sent && "Email sent"}
       </span>
       <Problem>{error}</Problem>
     </div>

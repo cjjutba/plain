@@ -7,7 +7,7 @@ import "@fontsource-variable/source-serif-4/opsz-italic.css"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -48,7 +48,7 @@ const serif = "[font-family:'Source_Serif_4_Variable',Georgia,serif]"
 /* The second kind of page is set in another face. */
 const sheetType = "[font-family:'Inter_Variable',system-ui,sans-serif] tracking-normal"
 const ease = "ease-[cubic-bezier(0.4,0,0.2,1)]!"
-const ring = "outline-none focus-visible:ring-[1.5px] focus-visible:ring-(--halo)"
+const ring = "outline-(--halo) focus-visible:outline-2 focus-visible:outline-offset-1"
 const solid = cn(
   "w-full rounded-[12px]! text-[16px] duration-200",
   ease,
@@ -60,7 +60,7 @@ const soft = cn(
   ease,
   ring
 )
-const textLink = cn("cursor-pointer rounded-[6px] disabled:cursor-default disabled:no-underline", ring)
+const textLink = cn("cursor-pointer rounded-[6px] aria-disabled:cursor-default aria-disabled:no-underline", ring)
 
 /** The shortest password that is accepted. Your server has to check it too. */
 const MIN_PASSWORD = 8
@@ -185,7 +185,8 @@ function DialogAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const flow = useFlow(defaultStep, onStepChange)
+  const { step, moved } = flow
   const [email, setEmail] = React.useState(defaultEmail)
   const [details, setDetails] = React.useState<SignUpDetails>({ firstName: "", lastName: "", email: defaultEmail, country: countries[0]?.value ?? "" })
   const [methods, setMethods] = React.useState(defaultMethods)
@@ -195,15 +196,13 @@ function DialogAuthScreen({
   /* A provider button is working, or the form beside them is. The other one waits. */
   const [away, setAway] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-  const call = useCall()
+  const shared = useCall()
 
   function go(next: DialogAuthStep) {
-    setMoved(true)
-    call.setError("")
-    setStep(next)
-    onStepChange?.(next)
+    /* This call belongs to the screen and not to a step, so it starts over with each one. */
+    shared.setError("")
+    shared.free()
+    flow.go(next)
   }
 
   /* A second step, when the account asks for one. */
@@ -309,6 +308,10 @@ function DialogAuthScreen({
           onPending={setBusy}
           focus={moved}
           defaultEmail={email}
+          onTyped={(typed) => {
+            setEmail(typed)
+            setDetails((now) => ({ ...now, email: typed }))
+          }}
           onEmail={async (typed) => {
             const message = problemIn(await actions.onEmail?.(typed))
             if (message) return message
@@ -350,15 +353,17 @@ function DialogAuthScreen({
             <button
               type="button"
               className={cn(textLink, "font-medium text-(--link) hover:underline")}
-              disabled={call.pending}
+              /* Not `disabled`, which would drop the focus while it sends. */
+              aria-disabled={shared.pending}
               onClick={async () => {
-                if (!(await call.run(() => actions.onSendReset(email)))) go("reset-code")
+                if (shared.pending) return
+                if (!(await shared.call(() => actions.onSendReset(email)))) go("reset-code")
               }}
             >
               Reset password
             </button>
           </p>
-          <Problem className="mt-2 text-center">{call.error}</Problem>
+          <Problem className="mt-2 text-center">{shared.error}</Problem>
         </>
       )
     }
@@ -376,20 +381,20 @@ function DialogAuthScreen({
                 key={id}
                 size="lg"
                 className={cn("h-12 w-full rounded-[12px]! bg-(--quiet) text-[16px] text-ink duration-200 hover:bg-(--sand) active:bg-(--sand-press)", ease, ring)}
-                aria-disabled={call.pending}
+                aria-disabled={shared.pending}
                 onClick={async () => {
-                  if (call.pending) return
+                  if (shared.pending) return
                   setMethod(id)
                   if (id === "app") return go("app-code")
-                  if (!(await call.run(() => actions.onSendCode(email, id)))) go("email-code")
+                  if (!(await shared.call(() => actions.onSendCode(email, id)))) go("email-code")
                 }}
               >
-                {call.pending && method === id && <Spinner />}
+                {shared.pending && method === id && <Spinner />}
                 {names[id]}
               </Button>
             ))}
           </div>
-          <Problem className="mt-2 text-center">{call.error}</Problem>
+          <Problem className="mt-2 text-center">{shared.error}</Problem>
         </>
       )
     }
@@ -427,7 +432,7 @@ function DialogAuthScreen({
             </p>
           ) : (
             <>
-              <Resend onResend={() => actions.onSendCode(email, by)} />
+              <Resend justSent={moved} onResend={() => actions.onSendCode(email, by)} />
               <p className="mt-2 text-center leading-6">
                 <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go("method")}>
                   Choose another method
@@ -453,7 +458,7 @@ function DialogAuthScreen({
               go("set-password")
             }}
           />
-          <Resend onResend={() => actions.onSignUp({ ...details, email })} />
+          <Resend justSent={moved} onResend={() => actions.onSignUp({ ...details, email })} />
           <p className="mt-2 text-center leading-6">
             <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go("sign-up")}>
               Use another email
@@ -493,7 +498,7 @@ function DialogAuthScreen({
               go("new-password")
             }}
           />
-          <Resend onResend={() => actions.onSendReset(email)} />
+          <Resend justSent={moved} onResend={() => actions.onSendReset(email)} />
           <p className="mt-2 text-center leading-6">
             <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go("password")}>
               Back to password
@@ -584,31 +589,6 @@ function DialogAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. `onPending` tells the buttons beside the form to wait. */
-function useCall(onPending?: (pending: boolean) => void) {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function run(work: () => Answer) {
-    if (pending) return "busy"
-    setPending(true)
-    onPending?.(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    onPending?.(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, run }
-}
-
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
   field.value = field.value.trim()
@@ -621,6 +601,7 @@ function EmailForm({
   onPending,
   focus,
   defaultEmail,
+  onTyped,
   onEmail,
 }: {
   /** A provider button is working. */
@@ -628,9 +609,11 @@ function EmailForm({
   onPending: (pending: boolean) => void
   focus: boolean
   defaultEmail: string
+  /** Called when they leave the field, so the other steps start with what is in it. */
+  onTyped: (email: string) => void
   onEmail: (email: string) => Answer
 }) {
-  const call = useCall(onPending)
+  const form = useCall(onPending)
   const input = React.useRef<HTMLInputElement>(null)
 
   return (
@@ -641,10 +624,10 @@ function EmailForm({
       onSubmit={async (event) => {
         event.preventDefault()
         const field = input.current
-        if (call.pending || away || !field) return
+        if (form.pending || away || !field) return
         const wrong = checkEmail(field)
-        if (wrong) call.setError(wrong)
-        else if (!(await call.run(() => onEmail(field.value)))) return
+        if (wrong) form.setError(wrong)
+        else if (!(await form.call(() => onEmail(field.value)))) return
         field.focus()
       }}
     >
@@ -657,10 +640,11 @@ function EmailForm({
         placeholder="name@company.com"
         defaultValue={defaultEmail}
         autoFocus={focus}
-        error={call.error}
-        onChange={() => call.setError("")}
+        error={form.error}
+        onChange={() => form.setError("")}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
-      <Submit pending={call.pending} waiting={away} className="mt-8 h-10">
+      <Submit pending={form.pending} waiting={away} className="mt-8 h-10">
         Sign in with email
       </Submit>
     </form>
@@ -688,11 +672,11 @@ function SignUpForm({
   privacyHref: string
   onSignUp: (details: SignUpDetails) => Answer
 }) {
-  const call = useCall(onPending)
+  const form = useCall(onPending)
   const [value, setValue] = React.useState(details)
   const [agreed, setAgreed] = React.useState(false)
   const [wrong, setWrong] = React.useState<{ firstName?: string; lastName?: string; email?: string; agreed?: string }>({})
-  const form = React.useRef<HTMLFormElement>(null)
+  const element = React.useRef<HTMLFormElement>(null)
   const countryId = React.useId()
   const agreeId = React.useId()
   const ready = value.firstName.trim() && value.lastName.trim() && value.email.trim()
@@ -700,19 +684,19 @@ function SignUpForm({
   function set(key: keyof SignUpDetails, next: string) {
     setValue((current) => ({ ...current, [key]: next }))
     setWrong((current) => ({ ...current, [key]: undefined }))
-    call.setError("")
+    form.setError("")
   }
 
   return (
     <form
       method="post"
-      ref={form}
+      ref={element}
       noValidate
       className="mt-4 grid gap-4"
       onSubmit={async (event) => {
         event.preventDefault()
-        if (call.pending || away) return
-        const field = (name: string) => form.current!.elements.namedItem(name) as HTMLInputElement
+        if (form.pending || away) return
+        const field = (name: string) => element.current!.elements.namedItem(name) as HTMLInputElement
         const next = {
           firstName: value.firstName.trim() ? undefined : "Enter your first name",
           lastName: value.lastName.trim() ? undefined : "Enter your last name",
@@ -724,7 +708,7 @@ function SignUpForm({
         if (next.lastName) return field("lastName").focus()
         if (next.email) return field("email").focus()
         if (next.agreed) return document.getElementById(agreeId)?.focus()
-        await call.run(() => onSignUp({ ...value, firstName: value.firstName.trim(), lastName: value.lastName.trim(), email: value.email.trim() }))
+        await form.call(() => onSignUp({ ...value, firstName: value.firstName.trim(), lastName: value.lastName.trim(), email: value.email.trim() }))
       }}
     >
       <div className="grid grid-cols-2 items-start gap-4">
@@ -755,7 +739,7 @@ function SignUpForm({
         autoComplete="email"
         placeholder="name@company.com"
         value={value.email}
-        error={wrong.email || call.error}
+        error={wrong.email || form.error}
         hint="You can use any email. With a work address, the people you work with can find you and invite you to what they already use."
         onChange={(event) => set("email", event.target.value)}
       />
@@ -766,7 +750,7 @@ function SignUpForm({
         <Select value={value.country} onValueChange={(next) => set("country", next)}>
           <SelectTrigger
             id={countryId}
-            className="mt-1 w-full rounded-[12px]! text-base data-[size=default]:h-10! focus-visible:ring-[1.5px] focus-visible:ring-(--halo) sm:text-[14px]"
+            className="mt-1 w-full rounded-[12px]! text-base data-[size=default]:h-10! outline-(--halo) focus-visible:outline-2 focus-visible:outline-offset-1 sm:text-[14px]"
           >
             <SelectValue />
           </SelectTrigger>
@@ -786,7 +770,7 @@ function SignUpForm({
             checked={agreed}
             aria-invalid={wrong.agreed ? true : undefined}
             aria-describedby={wrong.agreed ? `${agreeId}-error` : undefined}
-            className="mt-2 rounded-full! border-line focus-visible:ring-[1.5px] focus-visible:ring-(--halo)"
+            className="mt-2 rounded-full! border-line outline-(--halo) focus-visible:outline-2 focus-visible:outline-offset-1"
             onCheckedChange={(next) => {
               setAgreed(next === true)
               setWrong((current) => ({ ...current, agreed: undefined }))
@@ -808,7 +792,7 @@ function SignUpForm({
           {wrong.agreed}
         </Problem>
       </div>
-      <Submit pending={call.pending} waiting={away} ready={!!ready} className="h-10">
+      <Submit pending={form.pending} waiting={away} ready={!!ready} className="h-10">
         Join for free
       </Submit>
     </form>
@@ -828,7 +812,7 @@ function ProfileForm({
   teamSizes: string[]
   onProfile: (profile: Profile) => Answer
 }) {
-  const call = useCall()
+  const form = useCall()
   const [value, setValue] = React.useState<Profile>({ workspace: "", field: "", teamSize: "", role: "" })
   const [wrong, setWrong] = React.useState<{ workspace?: string; field?: string }>({})
   const name = React.useRef<HTMLInputElement>(null)
@@ -839,11 +823,11 @@ function ProfileForm({
   function set(key: keyof Profile, next: string) {
     setValue((current) => ({ ...current, [key]: next }))
     setWrong((current) => ({ ...current, [key]: undefined }))
-    call.setError("")
+    form.setError("")
   }
 
   const trigger =
-    "mt-1.5 w-full rounded-[12px]! text-base data-[size=default]:h-10! focus-visible:ring-[1.5px] focus-visible:ring-(--halo) sm:text-[14px]"
+    "mt-1.5 w-full rounded-[12px]! text-base data-[size=default]:h-10! outline-(--halo) focus-visible:outline-2 focus-visible:outline-offset-1 sm:text-[14px]"
 
   return (
     <form
@@ -852,7 +836,7 @@ function ProfileForm({
       className="mt-4 grid gap-4"
       onSubmit={async (event) => {
         event.preventDefault()
-        if (call.pending) return
+        if (form.pending) return
         const next = {
           workspace: value.workspace.trim() ? undefined : "Enter a name for your workspace",
           field: value.field ? undefined : "Choose your kind of work",
@@ -860,7 +844,7 @@ function ProfileForm({
         setWrong(next)
         if (next.workspace) return name.current?.focus()
         if (next.field) return document.getElementById(fieldId)?.focus()
-        await call.run(() => onProfile({ ...value, workspace: value.workspace.trim() }))
+        await form.call(() => onProfile({ ...value, workspace: value.workspace.trim() }))
       }}
     >
       <CardField
@@ -916,7 +900,7 @@ function ProfileForm({
               key={size}
               className={cn(
                 "flex h-[30px] cursor-pointer items-center rounded-[10px] border border-line px-2.5 text-[12px] font-medium transition-colors duration-200 hover:bg-(--sand-hover)",
-                "has-checked:border-brand has-checked:bg-(--sand) has-focus-visible:ring-[1.5px] has-focus-visible:ring-(--halo)"
+                "has-checked:border-brand has-checked:bg-(--sand) outline-(--halo) has-focus-visible:outline-2 has-focus-visible:outline-offset-1"
               )}
             >
               <input type="radio" name="size" value={size} checked={value.teamSize === size} onChange={() => set("teamSize", size)} className="sr-only" />
@@ -942,8 +926,8 @@ function ProfileForm({
           </SelectContent>
         </Select>
       </div>
-      <Problem>{call.error}</Problem>
-      <Submit pending={call.pending} ready={!!(value.workspace.trim() && value.field)} className="mt-3 h-10">
+      <Problem>{form.error}</Problem>
+      <Submit pending={form.pending} ready={!!(value.workspace.trim() && value.field)} className="mt-3 h-10">
         Finish setup
       </Submit>
     </form>
@@ -951,7 +935,7 @@ function ProfileForm({
 }
 
 function PasswordForm({ focus, email, onPassword }: { focus: boolean; email: string; onPassword: (password: string) => Answer }) {
-  const call = useCall()
+  const form = useCall()
   const input = React.useRef<HTMLInputElement>(null)
 
   return (
@@ -961,17 +945,17 @@ function PasswordForm({ focus, email, onPassword }: { focus: boolean; email: str
       className="mt-6"
       onSubmit={async (event) => {
         event.preventDefault()
-        if (call.pending) return
+        if (form.pending) return
         const password = input.current?.value ?? ""
-        if (!password) call.setError("Enter your password")
-        else if (!(await call.run(() => onPassword(password)))) return
+        if (!password) form.setError("Enter your password")
+        else if (!(await form.call(() => onPassword(password)))) return
         input.current?.focus()
       }}
     >
       {/* Tells a password manager which account this is for. */}
       <input type="text" name="email" autoComplete="username" value={email} readOnly hidden />
-      <PasswordField ref={input} label="Password" autoComplete="current-password" autoFocus={focus} error={call.error} onChange={() => call.setError("")} />
-      <Submit pending={call.pending} className="mt-4 h-12">
+      <PasswordField ref={input} label="Password" autoComplete="current-password" autoFocus={focus} error={form.error} onChange={() => form.setError("")} />
+      <Submit pending={form.pending} className="mt-4 h-12">
         Continue
       </Submit>
     </form>
@@ -979,7 +963,7 @@ function PasswordForm({ focus, email, onPassword }: { focus: boolean; email: str
 }
 
 function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: string; onPassword: (password: string) => Answer }) {
-  const call = useCall()
+  const form = useCall()
   const [wrong, setWrong] = React.useState<{ first?: string; second?: string }>({})
   const first = React.useRef<HTMLInputElement>(null)
   const second = React.useRef<HTMLInputElement>(null)
@@ -991,7 +975,7 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
       className="mt-6"
       onSubmit={async (event) => {
         event.preventDefault()
-        if (call.pending) return
+        if (form.pending) return
         const password = first.current?.value ?? ""
         const again = second.current?.value ?? ""
         const next = {
@@ -1001,7 +985,7 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
         setWrong(next)
         if (next.first) return first.current?.focus()
         if (next.second) return second.current?.focus()
-        if (await call.run(() => onPassword(password))) first.current?.focus()
+        if (await form.call(() => onPassword(password))) first.current?.focus()
       }}
     >
       <input type="text" name="email" autoComplete="username" value={email} readOnly hidden />
@@ -1010,16 +994,16 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
         label="Password"
         autoComplete="new-password"
         autoFocus={focus}
-        error={wrong.first || call.error}
+        error={wrong.first || form.error}
         onChange={() => {
           setWrong({})
-          call.setError("")
+          form.setError("")
         }}
       />
       <div className="mt-4">
         <PasswordField ref={second} label="Confirm password" autoComplete="new-password" error={wrong.second} onChange={() => setWrong({})} />
       </div>
-      <Submit pending={call.pending} className="mt-4 h-12">
+      <Submit pending={form.pending} className="mt-4 h-12">
         Continue
       </Submit>
     </form>
@@ -1037,7 +1021,7 @@ function CodeForm({
   submit?: string
   onCode: (code: string) => Answer
 }) {
-  const call = useCall()
+  const form = useCall()
   const input = React.useRef<HTMLInputElement>(null)
 
   return (
@@ -1047,11 +1031,11 @@ function CodeForm({
       className="mt-6"
       onSubmit={async (event) => {
         event.preventDefault()
-        if (call.pending) return
-        const code = input.current?.value.replace(/\s/g, "") ?? ""
-        if (!code) call.setError("Enter the code")
-        else if (!new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code)) call.setError(`The code is ${CODE_LENGTH} digits`)
-        else if (!(await call.run(() => onCode(code)))) return
+        if (form.pending) return
+        const code = input.current?.value.replace(/[\s-]/g, "") ?? ""
+        if (!code) form.setError("Enter the code")
+        else if (!new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code)) form.setError(`The code is ${CODE_LENGTH} digits`)
+        else if (!(await form.call(() => onCode(code)))) return
         input.current?.focus()
       }}
     >
@@ -1062,25 +1046,19 @@ function CodeForm({
         inputMode="numeric"
         autoComplete="one-time-code"
         autoFocus={focus}
-        error={call.error}
-        onChange={() => call.setError("")}
+        error={form.error}
+        onChange={() => form.setError("")}
       />
-      <Submit pending={call.pending} className="mt-4 h-12">
+      <Submit pending={form.pending} className="mt-4 h-12">
         {submit}
       </Submit>
     </form>
   )
 }
 
-function Resend({ onResend }: { onResend: () => Answer }) {
-  const call = useCall()
-  const [wait, setWait] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+/** `justSent` starts the wait at once, when the step opened because an email was sent. */
+function Resend({ justSent, onResend }: { justSent: boolean; onResend: () => Answer }) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
   return (
     <div className="mt-6 text-center leading-6">
@@ -1089,19 +1067,16 @@ function Resend({ onResend }: { onResend: () => Answer }) {
         <button
           type="button"
           className={cn(textLink, "font-medium text-(--link) tabular-nums hover:underline aria-disabled:cursor-default aria-disabled:text-ink-2 aria-disabled:no-underline")}
-          aria-disabled={wait > 0 || call.pending}
-          onClick={async () => {
-            if (wait > 0) return
-            if (!(await call.run(onResend))) setWait(RESEND_AFTER)
-          }}
+          aria-disabled={off}
+          onClick={send}
         >
-          {call.pending ? "Sending" : wait > 0 ? `Resend in ${wait}s` : "Resend code"}
+          {pending ? "Sending" : left > 0 ? `Resend in ${left}s` : "Resend code"}
         </button>
       </p>
       <span role="status" className="sr-only">
-        {wait > 0 && "Code sent"}
+        {sent && "Code sent"}
       </span>
-      <Problem className="mt-2">{call.error}</Problem>
+      <Problem className="mt-2">{error}</Problem>
     </div>
   )
 }

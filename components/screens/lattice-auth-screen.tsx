@@ -5,7 +5,7 @@ import "@fontsource-variable/dm-sans"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -128,19 +128,11 @@ function LatticeAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
   const [changed, setChanged] = React.useState(false)
   /* One of the provider buttons is working. */
   const [away, setAway] = React.useState(false)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-
-  function go(next: LatticeAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   const split = SPLIT.includes(step)
 
@@ -328,7 +320,7 @@ function LatticeAuthScreen({
           its way.
         </p>
         <div className="mt-6">
-          <Resend label="Send it again" className={cn(main)} onResend={() => actions.onSendLink(email)} />
+          <Resend label="Send it again" className={main} justSent={moved} onResend={() => actions.onSendLink(email)} />
         </div>
         {backToLogIn}
       </>
@@ -419,29 +411,6 @@ function LatticeAuthScreen({
 }
 
 /* ---- The forms ---- */
-
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
 
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
@@ -751,21 +720,15 @@ function CodeForm({ focus, onVerify, onResend }: { focus: boolean; onVerify: (co
         </Submit>
       </form>
       <div className="mt-3">
-        <Resend label="Send a new code" className={other} onResend={onResend} />
+        <Resend label="Send a new code" className={other} justSent={focus} onResend={onResend} />
       </div>
     </>
   )
 }
 
-function Resend({ label, className, onResend }: { label: string; className: string; onResend: () => Answer }) {
-  const { pending, error, call } = useCall()
-  const [wait, setWait] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+/** `justSent` starts the wait at once, when the step opened because an email was sent. */
+function Resend({ label, className, justSent, onResend }: { label: string; className: string; justSent: boolean; onResend: () => Answer }) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
   return (
     <>
@@ -773,17 +736,16 @@ function Resend({ label, className, onResend }: { label: string; className: stri
         type="button"
         variant="outline"
         size="lg"
-        className={className}
-        disabled={wait > 0 || pending}
-        onClick={async () => {
-          if (!(await call(onResend))) setWait(RESEND_AFTER)
-        }}
+        className={cn(className, "tabular-nums aria-disabled:pointer-events-none aria-disabled:opacity-30")}
+        /* Not `disabled`, which would drop the focus while it waits. */
+        aria-disabled={off}
+        onClick={send}
       >
         {pending && <Spinner />}
-        {wait > 0 ? `${label} in ${wait}s` : label}
+        {left > 0 ? `${label} in ${left}s` : label}
       </Button>
       <span role="status" className="sr-only">
-        {wait > 0 && "Email sent"}
+        {sent && "Email sent"}
       </span>
       <Problem className="mt-2">{error}</Problem>
     </>
@@ -860,7 +822,7 @@ function Field({
           className={cn(
             /* 16px on a phone, or iOS zooms in on the field. */
             "block h-9 w-full min-w-0 appearance-none rounded-[4px] border border-line bg-field px-3 text-base text-ink transition-colors placeholder:text-ink-3 hover:bg-hover sm:h-10 lg:h-11",
-            "outline-none focus:border-ink aria-invalid:border-danger aria-invalid:focus:shadow-[0_0_0_1px_var(--danger)]",
+            "outline-none focus:border-ink focus:shadow-[0_0_0_1px_var(--ink)] aria-invalid:border-danger aria-invalid:focus:shadow-[0_0_0_1px_var(--danger)]",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_40px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
             attached && "rounded-b-none",
@@ -1113,44 +1075,80 @@ function ease(t: number) {
 
 type Paint = { strands: string[]; tile: string; dots: string; mark: string }
 
-function draw(ctx: CanvasRenderingContext2D, height: number, time: number, paint: Paint) {
-  const slide = (time / 1000) * DRIFT
+/* How far the strings slide before they are drawn again, and the room beside the column for the width of a line. */
+const STRETCH = 64
+const HALF = RADIUS + 2
 
+/** The strings from `top` to `bottom`, as they are after sliding this far. */
+function drawStrings(ctx: CanvasRenderingContext2D, top: number, bottom: number, slide: number, colours: string[]) {
   /* One path for each colour, in front of the column and behind it. */
-  const paths = paint.strands.map(() => [new Path2D(), new Path2D()])
+  const paths = colours.map(() => [new Path2D(), new Path2D()])
   for (let hand = 0; hand < 2; hand++) {
     const way = hand ? -1 : 1
     for (let n = 0; n < STRANDS; n++) {
       const colour = n % 5 === 0 ? 0 : n % 2 ? 1 : 2
       const radius = RADIUS - (n % 3)
-      let before = 0
+      let before = -1
       let x = 0
-      let y = -6
-      let was = -1
-      for (; y <= height + 6; y += 6) {
+      for (let y = top; y <= bottom; y += 6) {
         const angle = (way * TAU * (y - slide)) / PITCH[hand] + (TAU * n) / STRANDS + hand * 0.4
         const next = radius * Math.sin(angle)
         const side = Math.cos(angle) > 0 ? 0 : 1
-        if (was >= 0) {
+        if (y > top) {
           const path = paths[colour][side]
-          if (side !== before || was === 0) path.moveTo(x, y - 6)
+          if (side !== before || y === top + 6) path.moveTo(x, y - 6)
           path.lineTo(next, y)
         }
         before = side
         x = next
-        was++
       }
     }
   }
   ctx.lineWidth = 1.2
   paths.forEach((sides, colour) => {
-    ctx.strokeStyle = paint.strands[colour]
+    ctx.strokeStyle = colours[colour]
     for (const side of [1, 0]) {
       ctx.globalAlpha = side ? 0.55 : 1
       ctx.stroke(sides[side])
     }
   })
+  ctx.globalAlpha = 1
+}
 
+/**
+ * All the strings slide down together, so they are drawn once on a strip a
+ * little taller than the column, and a frame only copies it lower. The strip
+ * is drawn again when it has slid its length, and when a colour or the size is new.
+ */
+function strings() {
+  const strip = document.createElement("canvas")
+  const ctx = strip.getContext("2d")
+  let key = ""
+  let from = 0
+  let left = 0
+  let above = 0
+
+  return (on: CanvasRenderingContext2D, height: number, scale: number, time: number, paint: Paint) => {
+    if (!ctx) return
+    const slide = (time / 1000) * DRIFT
+    const top = -STRETCH - 6
+    const now = `${scale} ${paint.strands}`
+    if (now !== key || slide < from || slide - from > STRETCH) {
+      key = now
+      from = slide
+      /* Whole pixels on the left and above, or the copy is softer than the drawing. */
+      left = Math.ceil(HALF * scale)
+      above = Math.ceil(-top * scale)
+      strip.width = left * 2
+      strip.height = above + Math.ceil((height + 6) * scale)
+      ctx.setTransform(scale, 0, 0, scale, left, above)
+      drawStrings(ctx, top, height + 6, slide, paint.strands)
+    }
+    on.drawImage(strip, -left / scale, slide - from - above / scale, strip.width / scale, strip.height / scale)
+  }
+}
+
+function draw(ctx: CanvasRenderingContext2D, time: number, paint: Paint) {
   /* Where the marker is. */
   const leg = Math.floor(time / MOVE)
   const to = ROUTE[leg % ROUTE.length]
@@ -1215,6 +1213,7 @@ function Lattice({ caption }: { caption: string | null }) {
     let read = 0
     let seen = false
     let paint: Paint
+    const drawColumn = strings()
 
     function colours() {
       const style = getComputedStyle(element!)
@@ -1235,7 +1234,8 @@ function Lattice({ caption }: { caption: string | null }) {
       ctx!.setTransform(1, 0, 0, 1, 0, 0)
       ctx!.clearRect(0, 0, element!.width, element!.height)
       ctx!.setTransform(ratio * scale, 0, 0, ratio * scale, (width / 2) * ratio, 0)
-      draw(ctx!, 900, time, paint)
+      drawColumn(ctx!, 900, ratio * scale, time, paint)
+      draw(ctx!, time, paint)
     }
 
     function tick(now: number) {
