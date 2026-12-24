@@ -4,10 +4,10 @@ import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { Button } from "@/components/ui/button";
 
 const PLACES = [
-  { href: "/components", title: "Components", text: "Buttons, fields, menus, tables." },
-  { href: "/blocks", title: "Blocks", text: "Parts of an app." },
-  { href: "/screens", title: "Screens", text: "Whole pages." },
-  { href: "/docs", title: "Docs", text: "Installation, theming, agents." },
+  { href: "/components", title: "Components" },
+  { href: "/blocks", title: "Blocks" },
+  { href: "/screens", title: "Screens" },
+  { href: "/docs", title: "Docs" },
 ];
 
 /** A page that could not be shown: what happened, one way on, and the main sections. */
@@ -30,10 +30,7 @@ export function Message({ code, title, text, action }: { code?: string; title: s
               href={p.href}
               className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
             >
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14.5px] font-medium text-ink">{p.title}</span>
-                <span className="mt-0.5 block text-[13px] text-ink-2">{p.text}</span>
-              </span>
+              <span className="min-w-0 flex-1 text-[14.5px] font-medium text-ink">{p.title}</span>
               <ArrowRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
             </Link>
           </li>
@@ -48,7 +45,7 @@ export function NotFoundMessage() {
     <Message
       code="404"
       title="There is no page here."
-      text="The address may have a typo, or the page has moved. Every component, block and screen is one step from here."
+      text="The address may have a typo, or the page has moved."
     />
   );
 }

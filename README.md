@@ -162,7 +162,7 @@ The site's pages:
 | Route | What it shows |
 | --- | --- |
 | `/` | Home: what Plain is, screens from the kit and from Pro, how to install it, and the price |
-| `/components` | Every component as a live preview card, grouped by category |
+| `/components` | Every component on a card you can use it in, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
 | `/blocks` | Every block as a picture, grouped by category |
