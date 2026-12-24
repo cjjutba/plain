@@ -61,6 +61,8 @@ const nextConfig: NextConfig = {
       /* The single sign in and sign up pages became whole flows. */
       { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens#auth", permanent: true },
       { source: "/screens/:name(sign-in-screen|email-sign-in-screen|split-sign-in-screen|sign-up-screen|forgot-password-screen|check-email-screen)", destination: "/screens#auth", permanent: true },
+      /* The seven black and white workspace pages made way for screens studied from real products. */
+      { source: "/screens/:name(overview-screen|inbox-screen|issues-screen|issue-detail-screen|board-screen|projects-screen|calendar-screen)", destination: "/screens#workspace", permanent: true },
       { source: "/docs/colour", destination: "/design-system/colour", permanent: true },
       { source: "/docs/typography", destination: "/design-system/typography", permanent: true },
       { source: "/docs/density-and-accents", destination: "/design-system/spacing", permanent: true },

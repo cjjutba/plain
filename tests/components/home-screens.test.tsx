@@ -4,26 +4,17 @@ import { expect, test, vi } from "vitest";
 
 import { AskScreen } from "@/components/screens/ask-screen";
 import { ChatScreen } from "@/components/screens/chat-screen";
-import { OverviewScreen } from "@/components/screens/overview-screen";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const wrapper = TooltipProvider;
 const MADE_UP = /Jo Rivera|Maya|Acme|Northwind|PLN-|INV-/;
 
 test("with no data the screens make nothing up", () => {
-  for (const page of [<AskScreen key="1" onSend={() => {}} />, <ChatScreen key="2" onSend={() => {}} />, <OverviewScreen key="3" />]) {
+  for (const page of [<AskScreen key="1" onSend={() => {}} />, <ChatScreen key="2" onSend={() => {}} />]) {
     const { unmount } = render(page, { wrapper });
     expect(document.body.textContent).not.toMatch(MADE_UP);
     unmount();
   }
-});
-
-test("the overview has a bell and a checklist once it gets them", () => {
-  const { rerender } = render(<OverviewScreen />, { wrapper });
-  expect(screen.queryByRole("button", { name: /Notifications/ })).toBeNull();
-  expect(screen.queryByText(/workspace is set up|Set up your workspace/i)).toBeNull();
-  rerender(<OverviewScreen notifications={{}} />);
-  expect(screen.getByRole("button", { name: "Notifications" })).toBeTruthy();
 });
 
 test("a refused approval stays open in a chat", async () => {
