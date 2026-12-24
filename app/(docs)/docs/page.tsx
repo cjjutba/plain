@@ -104,23 +104,20 @@ export default function Page() {
           id: "how",
           title: "How the pieces fit",
           body: (
-            <>
-              <p>Three layers, and you can change any of them.</p>
-              <List
-                items={[
-                  <>
-                    <A href="https://www.radix-ui.com/primitives">Radix</A> handles focus, keyboard and screen reader behaviour for menus, dialogs,
-                    selects and tabs. <A href="https://base-ui.com">Base UI</A> does the same for the four parts Radix does not have: combobox,
-                    autocomplete, number field and meter.
-                  </>,
-                  <>
-                    The token file sets the look. Components read tokens through Tailwind names such as <Code>bg-fill</Code> and{" "}
-                    <Code>text-ink-2</Code>, and hold no raw colour. Your own values go in your CSS, as <A href="/docs/theming">Theming</A> shows.
-                  </>,
-                  <>The component files are yours. Edit a variant, rename a prop or delete what you don&apos;t use.</>,
-                ]}
-              />
-            </>
+            <List
+              items={[
+                <>
+                  <A href="https://www.radix-ui.com/primitives">Radix</A> handles focus, keyboard and screen reader behaviour for menus, dialogs,
+                  selects and tabs. <A href="https://base-ui.com">Base UI</A> does the same for the four parts Radix does not have: combobox,
+                  autocomplete, number field and meter.
+                </>,
+                <>
+                  The token file sets the look. Components read tokens through Tailwind names such as <Code>bg-fill</Code> and{" "}
+                  <Code>text-ink-2</Code>, and hold no raw colour. Your own values go in your CSS, as <A href="/docs/theming">Theming</A> shows.
+                </>,
+                <>The component files are yours. Edit a variant, rename a prop or delete what you don&apos;t use.</>,
+              ]}
+            />
           ),
         },
         {

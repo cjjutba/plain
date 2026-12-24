@@ -73,7 +73,6 @@ export default function Page() {
           title: "What to ask",
           body: (
             <>
-              <p>The server tells the agent when to use it, so you can ask in plain words.</p>
               <List items={ASK} />
             </>
           ),
@@ -84,7 +83,7 @@ export default function Page() {
           body: (
             <>
               <p>
-                Every tool only reads. Each call returns markdown, and these {JSON_TOOLS.length} also return the same data as JSON:{" "}
+                Every tool answers in markdown. These {JSON_TOOLS.length} also return JSON:{" "}
                 {JSON_TOOLS.map((name, i) => (
                   <Fragment key={name}>
                     {i > 0 && (i === JSON_TOOLS.length - 1 ? " and " : ", ")}
