@@ -13,11 +13,10 @@ import { cn } from "@/lib/utils";
 type Page = { id: string; title: string; pictures: Pictures };
 export type StageProduct = { slug: string; title: string; line: string; href: string; icon: React.ReactNode; pages: Page[] };
 
-const FADE = "animate-in duration-300 fade-in motion-reduce:animate-none";
-
 /**
  * One product at a time: its name, a few of its pages to pick from, and the page in a window with the
  * phone in front. With more than one, a row of their icons picks the product.
+ * The pictures change at once: Chromium can leave one this large dim when a fade ends.
  */
 export function Stage({ products }: { products: StageProduct[] }) {
   const [open, setOpen] = useState(0);
@@ -75,12 +74,12 @@ export function Stage({ products }: { products: StageProduct[] }) {
         </div>
         <div className="relative h-[430px] overflow-hidden sm:h-[520px] lg:h-[580px]">
           <div className="absolute top-12 left-6 w-[1040px] overflow-hidden rounded-tl-[16px] border border-line-strong bg-page shadow-pop max-sm:hidden">
-            <div key={`${product.slug}-${page.id}`} className={FADE}>
+            <div key={`${product.slug}-${page.id}`}>
               <ProPicture pictures={{ light: page.pictures.light, dark: page.pictures.dark }} alt={`${page.title} in ${product.title}`} sizes="1040px" />
             </div>
           </div>
           <div className="absolute w-[236px] overflow-hidden rounded-t-[30px] border-[5px] border-b-0 border-ink bg-page shadow-pop max-sm:inset-x-0 max-sm:top-2 max-sm:mx-auto max-sm:w-[270px] sm:right-8 sm:bottom-0 dark:border-line-strong">
-            <div key={`${product.slug}-${page.id}`} className={cn("sm:h-[400px]", FADE)}>
+            <div key={`${product.slug}-${page.id}`} className="sm:h-[400px]">
               <ProPicture pictures={{ light: page.pictures.phone }} alt={`${page.title} on a phone`} />
             </div>
           </div>

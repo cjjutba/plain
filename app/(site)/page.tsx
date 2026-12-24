@@ -42,7 +42,7 @@ import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf, type ProProduct } from "@/lib/pro";
 import { SCREEN_COUNT, findScreen, screensIn, type ScreenCategory } from "@/lib/screens";
 import { blockSize, cardShots, shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
@@ -99,13 +99,19 @@ const JOBS = PICKS.map(({ id, title, screens }): Job => {
   };
 });
 
+/* The pages that tell what a product is. Any other product shows its cover and the first ones it has. */
+const PAGES: Record<string, string[]> = {
+  "ai-assistant-app": ["pictures", "ask", "welcome", "upgrade", "team", "billing"],
+};
+const pagesOf = (product: ProProduct) => PAGES[product.slug] ?? [...new Set([SHOWCASE[product.slug].cover, ...product.flows.map((flow) => flow.id)])].slice(0, 6);
+
 const PRODUCTS = PRO_PRODUCTS.map((product) => ({
   slug: product.slug,
   title: product.title,
   line: SHOWCASE[product.slug].line,
   href: `/products/${product.slug}`,
   icon: <ProductIcon slug={product.slug} className="size-12" />,
-  pages: tourOf(product, ["pictures", "ask", "welcome", "upgrade", "team", "billing"]),
+  pages: tourOf(product, pagesOf(product)),
 }));
 
 const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];

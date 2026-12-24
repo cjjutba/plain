@@ -14,7 +14,7 @@ export type Job = { id: string; title: string; count: number; href: string; pro?
 /* Three phones that stand on the lower edge, the middle one higher. */
 function Phones({ job, className }: { job: Job; className?: string }) {
   return (
-    <ul key={job.id} className={cn("flex animate-in items-start gap-3 duration-300 fade-in motion-reduce:animate-none sm:gap-5", className)}>
+    <ul key={job.id} className={cn("flex items-start gap-3 sm:gap-5", className)}>
       {job.screens.map((screen, n) => (
         <li key={screen.name} className={cn("group/phone relative min-w-0 flex-1 overflow-hidden rounded-[18px] border border-line bg-page shadow-pop transition-[translate] duration-(--motion-slow) ease-plain hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:rounded-[22px]", n !== 1 && "mt-6 sm:mt-12")}>
           {/* eslint-disable-next-line @next/next/no-img-element -- already small, and in the right size */}

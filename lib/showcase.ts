@@ -1,4 +1,5 @@
 import type { AppWindowIcon } from "@/components/icons/app-window";
+import { KeyIcon } from "@/components/icons/key";
 import { MessageIcon } from "@/components/icons/message";
 import type { ProFlow, ProProduct } from "@/lib/pro";
 
@@ -22,4 +23,5 @@ type Show = {
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures" },
+  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview" },
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { PreviewCard } from "@/components/docs/preview-card";
-import { Jump } from "@/components/docs/pro-page";
+import { Jump } from "@/components/docs/jump";
 import { ProParts } from "@/components/docs/pro-parts";
 import { Command, RegistryFirst } from "@/components/site/copy";
 import { CATEGORIES, COUNT, byCategory } from "@/lib/catalog";

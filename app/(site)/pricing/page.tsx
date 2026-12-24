@@ -27,7 +27,7 @@ const FREE_FOR: Record<string, string> = {
 const NEEDS: { need: string; free?: string; pro?: string }[] = [
   { need: "Sign up, sign in, a forgotten password", free: "Whole flows in several looks", pro: "In the look of the app it belongs to" },
   { need: "Onboarding", free: "Whole flows in several looks", pro: "In the look of the app it belongs to" },
-  { need: "The pages behind the login", free: "Workspace screens you connect yourself", pro: "A whole AI assistant app, every page in one look" },
+  { need: "The pages behind the login", free: "Workspace screens you connect yourself", pro: "Whole apps, every page in one look" },
   ...PRO_SETS.map((set) => ({ need: set.label, free: FREE_FOR[set.id], pro: `${set.screens.length} screens. ${set.text}` })),
   { need: "Help for your AI agent", free: "An MCP server, so it can look up every part", pro: "Four skills to design, build and test pages" },
   { need: "The server: accounts, a database, payments, emails", free: "You connect your own", pro: "You connect your own" },
