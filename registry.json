@@ -553,6 +553,129 @@
       ]
     },
     {
+      "name": "data-grid",
+      "type": "registry:ui",
+      "title": "Data grid",
+      "description": "A spreadsheet of typed cells you edit in place, with ranges, copy and paste, pending changes and thousands of rows.",
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/checkbox",
+        "@plain/context-menu",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/skeleton",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-chevron-down",
+        "@plain/icon-copy",
+        "@plain/icon-expand",
+        "@plain/icon-undo"
+      ],
+      "files": [
+        {
+          "path": "components/ui/data-grid.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "json-tree",
+      "type": "registry:ui",
+      "title": "JSON tree",
+      "description": "A JSON value as a tree that folds, searches, copies a value or its path, and tells you which one was picked.",
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/input",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-copy",
+        "@plain/icon-search"
+      ],
+      "files": [
+        {
+          "path": "components/ui/json-tree.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-editor",
+      "type": "registry:ui",
+      "title": "Code editor",
+      "description": "A small editor for a query, a body or a config: coloured code, line numbers, suggestions and marks under what is wrong.",
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/popover",
+        "@plain/block-utils",
+        "@plain/code-tokens"
+      ],
+      "files": [
+        {
+          "path": "components/ui/code-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "diff-view",
+      "type": "registry:ui",
+      "title": "Diff view",
+      "description": "The changes in one file, unified or in two columns, with folded context, coloured code and room for comments between the lines.",
+      "registryDependencies": [
+        "@plain/tokens",
+        "@plain/code-tokens",
+        "@plain/copy-button",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-plus",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/diff-view.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "log-view",
+      "type": "registry:ui",
+      "title": "Log view",
+      "description": "A log that streams in: levels, times, folding groups, search marks and lines you can pick. It stays quick with ten thousand lines.",
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/button",
+        "@plain/copy-button",
+        "@plain/input",
+        "@plain/spinner",
+        "@plain/icon-arrow-down",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-dashed",
+        "@plain/icon-circle-x",
+        "@plain/icon-minus",
+        "@plain/icon-search",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/ui/log-view.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "command",
       "type": "registry:ui",
       "title": "Command menu",
@@ -1341,6 +1464,19 @@
         {
           "path": "components/ui/composer.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-tokens",
+      "type": "registry:lib",
+      "title": "Code tokens",
+      "description": "Splits code into coloured tokens, line by line, for the editor, the diff and the log.",
+      "files": [
+        {
+          "path": "lib/code-tokens.ts",
+          "type": "registry:lib",
+          "target": "@lib/code-tokens.ts"
         }
       ]
     },

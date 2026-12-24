@@ -5,7 +5,7 @@ import type { ComponentType } from "react";
 
 /*
  * The live examples, one download per component, so a component page gets its
- * own examples and not the other 65. This file is a client component for the
+ * own examples and not the others. This file is a client component for the
  * same reason: a server page that imports them gets all of them.
  */
 type Module = Record<string, ComponentType>;
@@ -31,6 +31,11 @@ const EXAMPLES: Record<string, ComponentType<{ id: string }>> = {
   carousel: dynamic(() => import("./examples/carousel").then(pick)),
   checkbox: dynamic(() => import("./examples/checkbox").then(pick)),
   "code-block": dynamic(() => import("./examples/code-block").then(pick)),
+  "log-view": dynamic(() => import("./examples/log-view").then(pick)),
+  "diff-view": dynamic(() => import("./examples/diff-view").then(pick)),
+  "code-editor": dynamic(() => import("./examples/code-editor").then(pick)),
+  "json-tree": dynamic(() => import("./examples/json-tree").then(pick)),
+  "data-grid": dynamic(() => import("./examples/data-grid").then(pick)),
   collapsible: dynamic(() => import("./examples/collapsible").then(pick)),
   combobox: dynamic(() => import("./examples/combobox").then(pick)),
   command: dynamic(() => import("./examples/command").then(pick)),
