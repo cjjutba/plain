@@ -114,7 +114,7 @@ const look = [
   "dark:[--ink:#d1d2d3] dark:[--ink-2:#ababad] dark:[--ink-3:#9a9b9e] dark:[--strong:#ffffff] dark:[--line:#35373b] dark:[--line-soft:#2b2d31] dark:[--line-strong:#565856] dark:[--line-field:#7d7e81] dark:[--edge:#7d7e81] dark:[--dim:#7f8083]",
   "dark:[--link:#4ab1e8] dark:[--pick:#1264a3] dark:[--mark:#f2557f] dark:[--danger:#f2557f] dark:[--danger-ink:#ff7a9d] dark:[--ok:#2bac76] dark:[--ok-ink:#4fd39c]",
   "dark:[--chip:#1c3a4b] dark:[--chip-me:#433713] dark:[--mine:#0b4c75] dark:[--react:#2c2f33] dark:[--react-2:#26292d] dark:[--kept:#15303f] dark:[--edit:#3a3220] dark:[--live:#12382b] dark:[--code-ink:#ff8fac] dark:[--menu:#222529]",
-  "[--brand:var(--link)] [--brand-ink:#ffffff] [--focus:var(--link)] [--elev-card:none] [--elev-pop:0_0_0_1px_rgb(29_28_29/0.13),0_5px_20px_rgb(0_0_0/0.12)] dark:[--elev-pop:0_0_0_1px_rgb(255_255_255/0.13),0_8px_24px_rgb(0_0_0/0.5)] [--motion-press:1]",
+  "[--brand:var(--link)] [--brand-ink:#ffffff] dark:[--brand-ink:#0b2230] [--focus:var(--link)] [--elev-card:none] [--elev-pop:0_0_0_1px_rgb(29_28_29/0.13),0_5px_20px_rgb(0_0_0/0.12)] dark:[--elev-pop:0_0_0_1px_rgb(255_255_255/0.13),0_8px_24px_rgb(0_0_0/0.5)] [--motion-press:1]",
   "[--gold:#b87d0e] [--night:#1d1c1d] [--mark-ink-dark:#1a1d21] [--leave:#d0184f] [--leave-over:#b51443]",
   "dark:[--gold:#ecb22e]",
 ]
