@@ -158,6 +158,7 @@ function LilacAuthScreen({
   qr,
   backupCodes = [],
   onStepChange,
+  history = true,
   homeHref = "/",
   passkeyHelpHref = "#",
   guideHref = "#",
@@ -183,6 +184,8 @@ function LilacAuthScreen({
   backupCodes?: string[]
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: LilacAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   /** How to set a passkey up. */
   passkeyHelpHref?: string
@@ -194,19 +197,25 @@ function LilacAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
   const [name, setName] = React.useState({ firstName: "", lastName: "" })
   const [company, setCompany] = React.useState("")
+  const [handle, setHandle] = React.useState("")
   const [trust, setTrust] = React.useState(false)
   const [toast, setToast] = React.useState("")
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, name.firstName, name.lastName, company, handle], start: "log-in", name: "lilac-auth" })
+
+  function done() {
+    end()
+    actions.onDone?.()
+  }
 
   /** After a check that worked: ask for the next thing, or they are in. */
-  function after(answer: Awaited<LogInAnswer>) {
+  function after(answer: Awaited<LogInAnswer>, how?: "close") {
     const message = problemIn(answer)
     if (message) return message
-    if (answer && typeof answer === "object" && "next" in answer) go(answer.next)
-    else actions.onDone?.()
+    if (answer && typeof answer === "object" && "next" in answer) go(answer.next, how)
+    else done()
   }
 
   const title = (children: string, under?: React.ReactNode, focus = false) => (
@@ -259,7 +268,7 @@ function LilacAuthScreen({
           (async () => {
             const message = problemIn(await actions.onPasskey?.())
             if (message) return message
-            actions.onDone?.()
+            done()
           })
         }
       />
@@ -271,7 +280,7 @@ function LilacAuthScreen({
           focus={moved}
           submit="Log in"
           under={trustBox}
-          onCode={async (code) => after(await actions.onCode(code, trust))}
+          onCode={async (code) => after(await actions.onCode(code, trust), "close")}
         />
         <div className="mt-6 grid gap-1">
           {other("Use a backup code instead", "backup-code")}
@@ -283,7 +292,7 @@ function LilacAuthScreen({
     "backup-code": () => (
       <>
         {title("Backup code", "Enter one of the single use codes you saved.")}
-        <BackupForm focus={moved} under={trustBox} onCode={async (code) => after(await actions.onBackupCode(code))} />
+        <BackupForm focus={moved} under={trustBox} onCode={async (code) => after(await actions.onBackupCode(code), "close")} />
         <div className="mt-6 grid gap-1">
           {other("Use a 2FA code instead", "two-factor")}
           {actions.onPasskey && other("Use a passkey instead", "passkey")}
@@ -302,7 +311,7 @@ function LilacAuthScreen({
             if (!actions.onPasskey) return "Passkeys can't be checked here. Use a 2FA code instead."
             const message = problemIn(await actions.onPasskey())
             if (message) return message
-            actions.onDone?.()
+            done()
           }}
         />
         <div className="mt-6 grid gap-1">{other("Use a 2FA code instead", "two-factor")}</div>
@@ -324,7 +333,7 @@ function LilacAuthScreen({
           onAct={async () => {
             const message = problemIn(await actions.onCheckLink("device", trust))
             if (message) return message
-            actions.onDone?.()
+            done()
           }}
         />
         <Resend justSent={moved} onResend={() => actions.onSendLink(email, "device")} />
@@ -340,6 +349,7 @@ function LilacAuthScreen({
         <ResetForm
           focus={moved}
           defaultEmail={email}
+          onTyped={setEmail}
           onEmail={async (typed) => {
             const message = problemIn(await actions.onSendLink(typed, "reset"))
             if (message) return message
@@ -377,7 +387,7 @@ function LilacAuthScreen({
           onPassword={async (password) => {
             const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
-            go("password-changed")
+            go("password-changed", "close")
           }}
         />
       </>
@@ -385,7 +395,7 @@ function LilacAuthScreen({
     "password-changed": () => (
       <>
         {title("Password changed", "You can log in with your new password now.", true)}
-        <button type="button" className={cn(primary, wide)} onClick={() => go("log-in")}>
+        <button type="button" className={cn(primary, wide)} onClick={() => go("log-in", "close")}>
           Log in
         </button>
       </>
@@ -396,6 +406,7 @@ function LilacAuthScreen({
         <NameForm
           focus={moved}
           value={name}
+          onTyped={setName}
           onName={(typed) => {
             setName(typed)
             go("sign-up-password")
@@ -410,6 +421,7 @@ function LilacAuthScreen({
           focus={moved}
           defaultEmail={email}
           min={minPassword}
+          onTyped={setEmail}
           termsHref={termsHref}
           privacyHref={privacyHref}
           onAccount={async (details) => {
@@ -436,7 +448,7 @@ function LilacAuthScreen({
           onAct={async () => {
             const message = problemIn(await actions.onCheckLink("email", false))
             if (message) return message
-            go("email-verified")
+            go("email-verified", "close")
           }}
         />
         <Resend justSent={moved} onResend={() => actions.onSendLink(email, "email")} />
@@ -447,7 +459,7 @@ function LilacAuthScreen({
       <>
         {title("Email verified", undefined, true)}
         <p className="mb-10 text-[14px] leading-5 text-(--body)">Thanks. Your address is confirmed, and you can carry on setting up.</p>
-        <button type="button" className={cn(secondary, wide, "text-(--link)")} onClick={() => go("company")}>
+        <button type="button" className={cn(secondary, wide, "text-(--link)")} onClick={() => go("company", "close")}>
           Continue
         </button>
       </>
@@ -461,6 +473,7 @@ function LilacAuthScreen({
           placeholder="The name people know you by"
           autoComplete="organization"
           defaultValue={company}
+          onTyped={setCompany}
           missing="Enter your company's name"
           note="By going on, you say that you may agree to this for your company."
           onValue={async (value) => {
@@ -480,10 +493,12 @@ function LilacAuthScreen({
           missing="Enter a short name"
           hint="Numbers, letters and dashes only."
           pattern={/^[a-z0-9-]+$/i}
+          defaultValue={handle}
+          onTyped={setHandle}
           onValue={async (handle) => {
             const message = problemIn(await actions.onWorkspace({ company, handle }))
             if (message) return message
-            go("set-up-code")
+            go("set-up-code", "close")
           }}
         />
         {back("Back", "company")}
@@ -498,7 +513,7 @@ function LilacAuthScreen({
         onCode={async (code) => {
           const message = problemIn(await actions.onSetUpCode(code))
           if (message) return message
-          go("backup-codes")
+          go("backup-codes", "close")
         }}
       />
     ),
@@ -508,18 +523,18 @@ function LilacAuthScreen({
         appName={appName}
         codes={backupCodes}
         skin={cn(look, "text-ink")}
-        onDone={() => go(actions.onAddPasskey ? "add-passkey" : "done")}
+        onDone={() => go(actions.onAddPasskey ? "add-passkey" : "done", "close")}
       />
     ),
     "add-passkey": () => (
       <AddPasskey
         focus={moved}
         passkeyHelpHref={passkeyHelpHref}
-        onSkip={() => go("done")}
+        onSkip={() => go("done", "close")}
         onAdd={async () => {
           const message = problemIn(await actions.onAddPasskey?.())
           if (message) return message
-          go("done")
+          go("done", "close")
           setToast("Passkey added")
         }}
       />
@@ -527,7 +542,7 @@ function LilacAuthScreen({
     done: () => (
       <>
         {title("You are all set", `Your ${appName} account is ready. You can invite your team from the settings.`, true)}
-        <button type="button" className={cn(primary, wide)} onClick={() => actions.onDone?.()}>
+        <button type="button" className={cn(primary, wide)} onClick={done}>
           Go to your dashboard
         </button>
       </>
@@ -735,7 +750,18 @@ function checkEmail(field: HTMLInputElement) {
   return ""
 }
 
-function ResetForm({ focus, defaultEmail, onEmail }: { focus: boolean; defaultEmail: string; onEmail: (email: string) => Answer }) {
+function ResetForm({
+  focus,
+  defaultEmail,
+  onTyped,
+  onEmail,
+}: {
+  focus: boolean
+  defaultEmail: string
+  /** Called when they leave the field, so it is there when they come back. */
+  onTyped: (email: string) => void
+  onEmail: (email: string) => Answer
+}) {
   const [email, setEmail] = React.useState(defaultEmail)
   const { pending, error, setError, call } = useCall()
   const field = React.useRef<HTMLInputElement>(null)
@@ -762,6 +788,7 @@ function ResetForm({ focus, defaultEmail, onEmail }: { focus: boolean; defaultEm
         autoFocus={focus}
         value={email}
         error={error}
+        onBlur={() => onTyped(email.trim())}
         onChange={(event) => {
           setEmail(event.target.value)
           setError("")
@@ -777,10 +804,13 @@ function ResetForm({ focus, defaultEmail, onEmail }: { focus: boolean; defaultEm
 function NameForm({
   focus,
   value,
+  onTyped,
   onName,
 }: {
   focus: boolean
   value: { firstName: string; lastName: string }
+  /** Called when they leave a field, so it is there when they come back. */
+  onTyped: (name: { firstName: string; lastName: string }) => void
   onName: (name: { firstName: string; lastName: string }) => void
 }) {
   const [name, setName] = React.useState(value)
@@ -792,6 +822,7 @@ function NameForm({
     <form
       method="post"
       noValidate
+      onBlur={() => onTyped(name)}
       onSubmit={(event) => {
         event.preventDefault()
         const typed = { firstName: name.firstName.trim(), lastName: name.lastName.trim() }
@@ -845,6 +876,7 @@ function AccountForm({
   min,
   termsHref,
   privacyHref,
+  onTyped,
   onAccount,
 }: {
   focus: boolean
@@ -852,6 +884,7 @@ function AccountForm({
   min: number
   termsHref: string
   privacyHref: string
+  onTyped: (email: string) => void
   onAccount: (details: { email: string; password: string }) => Answer
 }) {
   const [email, setEmail] = React.useState(defaultEmail)
@@ -891,6 +924,7 @@ function AccountForm({
           setWrong({ ...wrong, email: "" })
           setError("")
         }}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
       <div className="mt-4">
         <Password
@@ -975,6 +1009,7 @@ function OneField({
   defaultValue = "",
   placeholder,
   autoComplete,
+  onTyped,
   onValue,
 }: {
   focus: boolean
@@ -986,6 +1021,8 @@ function OneField({
   defaultValue?: string
   placeholder?: string
   autoComplete: string
+  /** Called when they leave the field, so it is there when they come back. */
+  onTyped: (value: string) => void
   onValue: (value: string) => Answer
 }) {
   const [value, setValue] = React.useState(defaultValue)
@@ -1022,6 +1059,7 @@ function OneField({
           setValue(event.target.value)
           setError("")
         }}
+        onBlur={() => onTyped(value)}
       />
       <Submit pending={pending} dim={!value.trim() || Boolean(error)} className="mt-8">
         Next

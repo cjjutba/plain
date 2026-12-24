@@ -87,6 +87,7 @@ function PillAuthScreen({
   defaultEmail = "",
   defaultReason = defaultStep === "code" ? "sign-up" : "log-in",
   onStepChange,
+  history = true,
   homeHref = "/",
   termsHref = "/terms",
   privacyHref = "/privacy",
@@ -105,14 +106,21 @@ function PillAuthScreen({
   defaultReason?: CodeReason
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: PillAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   termsHref?: string
   privacyHref?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email, start: "log-in", name: "pill-auth" })
+
+  function done() {
+    end()
+    actions.onDone?.()
+  }
 
   async function sendCode(to: string, why: CodeReason) {
     const message = problemIn(await actions.onSendCode(to, why))
@@ -122,8 +130,8 @@ function PillAuthScreen({
   }
 
   function finishSignUp() {
-    if (actions.onProfile) go("profile")
-    else actions.onDone?.()
+    if (actions.onProfile) go("profile", "close")
+    else done()
   }
 
   const provider = actions.onProvider && {
@@ -131,7 +139,7 @@ function PillAuthScreen({
     onProvider: async (id: Provider) => {
       const message = problemIn(await actions.onProvider?.(id))
       if (message) return message
-      actions.onDone?.()
+      done()
     },
   }
 
@@ -175,7 +183,7 @@ function PillAuthScreen({
         onPassword={async (password) => {
           const message = problemIn(await actions.onLogIn({ email, password }))
           if (message) return message
-          actions.onDone?.()
+          done()
         }}
       />
     ),
@@ -203,9 +211,9 @@ function PillAuthScreen({
         onCode={async (code) => {
           const message = problemIn(await actions.onCheckCode(code, email, reason))
           if (message) return message
-          if (reason === "reset") go("new-password")
+          if (reason === "reset") go("new-password", "close")
           else if (reason === "sign-up") finishSignUp()
-          else actions.onDone?.()
+          else done()
         }}
       />
     ),
@@ -217,7 +225,7 @@ function PillAuthScreen({
         onProfile={async (profile) => {
           const message = problemIn(await actions.onProfile?.(profile))
           if (message) return message
-          actions.onDone?.()
+          done()
         }}
       />
     ),
@@ -229,7 +237,7 @@ function PillAuthScreen({
         onPassword={async (password) => {
           const message = problemIn(await actions.onNewPassword(password, email))
           if (message) return message
-          go("changed")
+          go("changed", "close")
         }}
       />
     ),
@@ -239,7 +247,7 @@ function PillAuthScreen({
         <Title focus={moved} text="You can log in with your new password now.">
           Password changed
         </Title>
-        <Button size="lg" className={pill} onClick={() => go("log-in")}>
+        <Button size="lg" className={pill} onClick={() => go("log-in", "close")}>
           Log in
         </Button>
       </div>

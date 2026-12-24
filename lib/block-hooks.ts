@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { attempt, type ActionError } from "@/lib/block-utils"
 
@@ -105,10 +106,24 @@ export function useTellPending(locked: boolean, onPendingChange?: (pending: bool
  * show, "" when it worked, or undefined when a call was running already. After
  * it worked the form stays `pending`, so nobody can send twice while the next
  * page loads. Call `free` when the same form goes on to something else.
+ *
+ * A form that stays on the page from step to step passes the `visit` of
+ * `useFlow`. It then starts over with each step, and an answer to what was sent
+ * on another one changes nothing.
  */
-export function useCall(onPendingChange?: (pending: boolean) => void) {
+export function useCall(onPendingChange?: (pending: boolean) => void, visit = 0) {
   const { busy, start, finish, fail, free } = useBusy()
   const [error, setError] = React.useState("")
+  const [seen, setSeen] = React.useState(visit)
+  const latest = React.useRef(visit)
+  if (seen !== visit) {
+    setSeen(visit)
+    setError("")
+    fail()
+  }
+  React.useLayoutEffect(() => {
+    latest.current = visit
+  })
   const pending = busy !== null
   useTellPending(pending, onPendingChange)
 
@@ -117,6 +132,7 @@ export function useCall(onPendingChange?: (pending: boolean) => void) {
     start("send")
     setError("")
     const message = await ask(work, "Something went wrong. Try again.")
+    if (latest.current !== visit) return message
     setError(message)
     if (message) fail()
     else finish()
@@ -126,23 +142,268 @@ export function useCall(onPendingChange?: (pending: boolean) => void) {
   return { pending, done: busy === "done", error, setError, call, free }
 }
 
+/** What `useFlow` can be told besides the first step. */
+export type FlowOptions<Step extends string = string> = {
+  /** Puts each step in the browser's history, so Back goes one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
+  /** What the steps ahead were opened with, such as the email, or a list of all that was typed. When it is another one, Forward does not open them. */
+  about?: unknown
+  /** Where someone who comes back after the end starts, when the first step was finished. Such as "log-in". */
+  start?: Step
+  /** Tells the flows of one page apart in the history. Each needs its own. */
+  name?: string
+}
+
+/* Where the steps are kept in an entry of the browser's history: `{ [name]: [load, place] }`. */
+const STEPS = "blockFlow"
+
+/** Whether two values of `about` are the same, item by item for a list. */
+function same(a: unknown, b: unknown) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return Object.is(a, b)
+  return a.length === b.length && a.every((item, n) => Object.is(item, b[n]))
+}
+
+/** The browser's own name for an entry. It outlives a router that writes over the state. An older browser has none. */
+const entryKey = () => (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key
+
+/** How long to wait for the browser to go back before giving up on it. It always answers, but it does not have to. */
+const TRAVEL = 1000
+
 /**
  * The steps of a flow. `moved` is false on the first one, which leaves the
  * focus alone. A `go` counts only from the step it was made on: an answer that
  * comes after someone went elsewhere does not pull them away.
+ *
+ * The browser's Back and Forward go through the steps too, on the same address.
+ * - `go(step)` to a step that is behind goes back to it. Any other is a new one.
+ * - `go(step, "close")` is for when what is behind is finished, such as a code
+ *   that was used. Back then leaves the flow. It counts even when they went
+ *   back while the code was checked: the step is then not opened again.
+ * - Call `end` just before the app takes over. Someone who comes back later
+ *   starts on the first step, and not on the last one.
+ * - `visit` is another number each time a step shows.
+ *
+ * It writes beside what a router keeps in the history, and never changes the
+ * address. `onStepChange` is called once the entry of the step is there, so an
+ * app that wants the step in the address can replace it then. It stays out of
+ * the history inside a frame, where Back belongs to the page around it.
  */
-export function useFlow<Step extends string>(first: Step, onStepChange?: (step: Step) => void) {
-  const [at, setAt] = React.useState({ step: first, moved: false })
-  const now = React.useRef(at)
+export function useFlow<Step extends string>(first: Step, onStepChange?: (step: Step) => void, { history = true, about, start = first, name: id = "flow" }: FlowOptions<Step> = {}) {
+  const [at, setAt] = React.useState({ step: first, moved: false, visit: 0, entry: 0 })
+  const props = React.useRef({ first, onStepChange, history, about, start })
+  const flow = React.useRef({
+    at,
+    /* The last one `onStepChange` was told. */
+    told: at as typeof at | undefined,
+    /* The steps Back and Forward can reach, and the one they are on. */
+    trail: [{ step: first, about, id: 0 }],
+    /* How many entries there have been, which gives each its `id`. */
+    count: 0,
+    index: 0,
+    /* Where the browser is. It is behind `index` until the step is written, and ahead until it has gone back. */
+    browser: 0,
+    keys: [] as (string | undefined)[],
+    travel: undefined as ReturnType<typeof setTimeout> | undefined,
+    ended: false,
+    /* The first step was finished. */
+    closed: false,
+    /* Tells the entries of this load from the ones a reload left. */
+    load: "",
+  })
 
-  function go(step: Step) {
-    if (now.current !== at) return
-    now.current = { step, moved: true }
-    setAt(now.current)
-    onStepChange?.(step)
+  React.useLayoutEffect(() => {
+    props.current = { first, onStepChange, history, about, start }
+    /* The steps up to here follow what is typed. The ones ahead keep what they were opened for. */
+    const now = flow.current
+    now.trail = now.trail.map((entry, n) => (n <= now.index ? { ...entry, about } : entry))
+  })
+
+  /** Shows the step of the trail that `index` is on. */
+  function show(moved = true) {
+    const now = flow.current
+    const { step, id: entry } = now.trail[now.index]
+    now.at = { step, moved, visit: now.at.visit + 1, entry }
+    setAt(now.at)
   }
 
-  return { ...at, go }
+  function write(how: "pushState" | "replaceState") {
+    const now = flow.current
+    now.load ||= Math.random().toString(36).slice(2)
+    const state = window.history.state
+    window.history[how]({ ...state, [STEPS]: { ...state?.[STEPS], [id]: [now.load, now.browser] } }, "")
+    if (how === "pushState") now.keys.length = now.browser
+    now.keys[now.browser] = entryKey()
+  }
+
+  /** The load and the place of the entry the browser is on, or nothing for an entry of someone else. */
+  function read(state: unknown): [string, number] | undefined {
+    const now = flow.current
+    const entry = (state as { [STEPS]?: Record<string, [string, number]> } | null)?.[STEPS]?.[id]
+    if (entry) return entry
+    const key = entryKey()
+    const place = key ? now.keys.indexOf(key) : -1
+    return place < 0 ? undefined : [now.load, place]
+  }
+
+  /** Brings the browser's history to where the flow is, and then says which step that is. */
+  function settle() {
+    const now = flow.current
+    if (now.travel) return
+    const on = props.current.history && window.self === window.top
+    if (on && now.browser > now.index) {
+      now.travel = setTimeout(() => {
+        now.travel = undefined
+        now.browser = now.index
+        settle()
+      }, TRAVEL)
+      window.history.go(now.index - now.browser)
+      return
+    }
+    while (on && now.browser < now.index) {
+      /* A router may have written over the entry since. */
+      write("replaceState")
+      now.browser++
+      write("pushState")
+    }
+    if (now.told === now.at) return
+    now.told = now.at
+    props.current.onStepChange?.(now.at.step)
+    /* It may have replaced the address, and the state with it. */
+    if (on && now.load && !window.history.state?.[STEPS]?.[id]) write("replaceState")
+  }
+
+  /** Takes the steps up to this place away. */
+  function close(place: number) {
+    const now = flow.current
+    now.closed ||= now.trail.slice(0, place + 1).some((entry) => entry.step === props.current.first)
+    now.trail = now.trail.slice(place + 1)
+    now.index -= place + 1
+  }
+
+  function go(step: Step, how?: "close") {
+    const now = flow.current
+    if (now.at !== at) {
+      if (how !== "close") return
+      /* They left while it was checked, and it worked, so it is finished all the same. */
+      const place = now.trail.findIndex((entry) => entry.id === at.entry)
+      if (place < 0) return
+      if (place > now.index) {
+        now.trail = now.trail.slice(0, place)
+        return
+      }
+      if (place < now.index) {
+        close(place)
+        /* The browser goes to an older entry, so an address with the step in it has to be told again. */
+        now.told = undefined
+        return settle()
+      }
+      /* They went away and came back to it, so they go on. */
+    }
+    now.ended = false
+    const behind = now.trail.slice(0, now.index + 1).findIndex((entry) => entry.step === step)
+    if (how === "close") {
+      close(now.index)
+      now.trail = [{ step, about, id: ++now.count }]
+      now.index = 0
+    } else if (behind >= 0) now.index = behind
+    else {
+      now.trail = [...now.trail.slice(0, now.index + 1), { step, about, id: ++now.count }]
+      now.index++
+    }
+    show()
+    settle()
+  }
+
+  /** The flow is over, and the app opens its own page. */
+  function end() {
+    flow.current.ended = true
+  }
+
+  function arrive() {
+    const now = flow.current
+    if (now.ended) {
+      const step = now.closed ? props.current.start : props.current.first
+      now.ended = false
+      now.trail = [{ step, about: props.current.about, id: ++now.count }]
+      now.index = 0
+      show(false)
+    }
+    const [load, place] = read(window.history.state) ?? ["", 0]
+    now.browser = place
+    if (load && load === now.load && place < now.trail.length) {
+      if (place !== now.index) {
+        now.index = place
+        show()
+      }
+    } else {
+      /* An entry from before a reload, or a new one. What was typed is gone, so the flow goes on from here and nothing is behind it. */
+      now.trail = [now.trail[now.index]]
+      now.index = 0
+      /* The browser goes to another entry, so an address with the step in it has to be told again. */
+      if (place) now.told = undefined
+    }
+    settle()
+  }
+
+  function travelled(event: PopStateEvent) {
+    const now = flow.current
+    const ours = now.travel !== undefined
+    clearTimeout(now.travel)
+    now.travel = undefined
+    const entry = read(event.state)
+    if (!entry) {
+      /* Someone else's entry, such as a link to a part of the page. */
+      if (ours) {
+        now.browser = now.index
+        settle()
+      }
+      return
+    }
+    const [load, place] = entry
+    now.browser = place
+    /* An entry from before a reload may have the address of another step. */
+    if (load !== now.load) now.told = undefined
+    if (!ours && load === now.load && place !== now.index) {
+      /* A field saves what is in it when it is left, and Back does not leave it. */
+      const field = document.activeElement
+      if (field instanceof HTMLElement && field !== document.body) flushSync(() => field.blur())
+      const next = now.trail[place]
+      if (next && (place < now.index || same(next.about, props.current.about))) {
+        now.index = place
+        show()
+        return settle()
+      }
+      if (field instanceof HTMLElement) field.focus()
+    }
+    /* Not a step to open again, so the browser goes back to the one that shows. */
+    settle()
+  }
+
+  /* `useEffectEvent` would do this, but React has it only since 19.2. */
+  const latest = React.useRef({ arrive, travelled })
+  React.useLayoutEffect(() => {
+    latest.current = { arrive, travelled }
+  })
+
+  React.useEffect(() => {
+    /* After this turn, because in development an effect runs twice and it would go back twice. */
+    const timer = setTimeout(() => latest.current.arrive())
+    /* The browser kept the page as it was, and shows it again. */
+    const back = (event: PageTransitionEvent) => event.persisted && latest.current.arrive()
+    const pop = (event: PopStateEvent) => latest.current.travelled(event)
+    const now = flow.current
+    window.addEventListener("popstate", pop)
+    window.addEventListener("pageshow", back)
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(now.travel)
+      now.travel = undefined
+      window.removeEventListener("popstate", pop)
+      window.removeEventListener("pageshow", back)
+    }
+  }, [])
+
+  return { step: at.step, moved: at.moved, visit: at.visit, go, end }
 }
 
 /**
