@@ -5,11 +5,9 @@ import { SIZES, expect, open, pick, settled, test } from "./test";
 
 /*
  * Scans for what a machine can see: roles, names, labels and contrast, against
- * WCAG 2.2 A and AA. It reads the page and not the browser, so one engine is
- * enough. It can't tell if a page makes sense to someone who only hears it.
+ * WCAG 2.2 A and AA, in Chromium only. It can't tell if a page makes sense to
+ * someone who only hears it.
  */
-test.skip(({ browserName }) => browserName !== "chromium", "One engine is enough");
-
 /*
  * Left out everywhere. The first is still an experiment in axe, and takes the
  * initials in an avatar for a label. The second asks 24px of every small part
