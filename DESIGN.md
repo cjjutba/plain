@@ -293,8 +293,8 @@ the same rules, plus a few of its own:
   beside the list, after 350ms. It is a picture: `inert`, hidden from screen
   readers, one frame at a time, and never on touch, on the phone or when the
   visitor saves data. Leaving, scrolling and Escape close it.
-- A card on the components page is one link. Its preview is inert there; the
-  live preview is on the component's own page.
+- A card on the components page has the component in it, ready to use. The rest
+  of the card is one link to the component's page.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
   768 or 390px and scaled down to fit, so its breakpoints are real. A block
   page is wider than a component page and has no "On this page".
@@ -326,7 +326,11 @@ the same rules, plus a few of its own:
   name: on cards, in the sidebar, in the search and on its own page. Nothing has a
   "Free" badge.
 - Products come before parts. The products page and the home page start with a
-  whole product. The products page shows products only. A set of Pro screens is a
+  whole product. The products page shows products only: one large card each, with
+  the page standing on the lower edge of a `fill` panel, then the icon, the name and
+  one line. One product takes the whole row, more stand two in a row. A
+  product's own page has no sidebar: the icon, the name, one line, three facts and two
+  buttons, then tabs with the preview first. The pages of its parts have the sidebar. A set of Pro screens is a
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.

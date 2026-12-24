@@ -618,6 +618,10 @@
         {
           "path": "components/ui/code-editor.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },
