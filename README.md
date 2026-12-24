@@ -160,7 +160,7 @@ The site's pages:
 | Route | What it shows |
 | --- | --- |
 | `/` | Home: hero, live component cards, light and dark side by side, the token file, install |
-| `/components` | Every component as a live preview card, grouped by category |
+| `/components` | Every component on a card you can use it in, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
 | `/blocks` | Every block as a scaled live preview, grouped by category |
