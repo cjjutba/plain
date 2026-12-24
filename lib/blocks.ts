@@ -181,7 +181,7 @@ export function ProjectHeader() {
       ["current", "string", "", "The href of the open view."],
       ["onNavigate", "(href: string) => void", "", "Called on a link click, in place of the browser's own navigation."],
     ],
-    height: 420,
+    height: 720,
     thumb: 1000,
   },
   {
@@ -286,7 +286,7 @@ export function Bell({ items }: { items: Notice[] }) {
       ["defaultOpen", "boolean", "false", "Start with the list open."],
     ],
     height: 620,
-    thumb: 760,
+    thumb: 640,
   },
   {
     name: "verify-code",
@@ -337,7 +337,7 @@ export function VerifyPage({ email }: { email: string }) {
       ["bare", "boolean", "false", "No card around it, for a page that is only this."],
     ],
     height: 460,
-    thumb: 720,
+    thumb: 560,
   },
   {
     name: "provider-buttons",
@@ -699,7 +699,7 @@ export function NewWorkspacePage() {
       ["domain", "string", "", "Shown before the address, such as \"acme.app/\"."],
     ],
     height: 600,
-    thumb: 900,
+    thumb: 720,
   },
   {
     name: "setup-checklist",
@@ -1098,7 +1098,7 @@ export function NewChat({ onMade }: { onMade: (id: string) => void }) {
       ["placeholder", "string", "\"Ask anything\"", "The text in the empty box."],
     ],
     height: 420,
-    thumb: 820,
+    thumb: 740,
   },
   {
     name: "chat-thread",
@@ -1198,7 +1198,7 @@ export function Work({ steps, seconds }: { steps: AgentStep[]; seconds?: number 
       ["seconds", "number | null", "", "How long it took. Shown once it is done."],
     ],
     height: 420,
-    thumb: 620,
+    thumb: 480,
   },
   {
     name: "approval-card",
