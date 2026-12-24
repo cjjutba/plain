@@ -52,7 +52,7 @@ const main = cn(
 const other = cn(
   box,
   ring,
-  "h-10 w-full gap-4 border-line bg-fill px-6 text-[14px] font-normal text-ink shadow-none hover:border-ink-3 hover:bg-[color-mix(in_srgb,var(--fill),var(--ink)_6%)] focus-visible:ring-0 disabled:opacity-30 has-[>svg:first-child]:ps-6"
+  "h-10 w-full gap-4 border-line bg-fill px-6 text-[14px] font-normal text-ink shadow-none hover:border-ink-3 hover:bg-[color-mix(in_srgb,var(--fill),var(--ink)_6%)] focus-visible:ring-0 disabled:opacity-30 aria-disabled:opacity-30 has-[>svg:first-child]:ps-6"
 )
 
 /** The shortest password that is accepted. Your server has to check it too. */
