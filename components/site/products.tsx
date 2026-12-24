@@ -13,7 +13,7 @@ export function ProductFeature({ product, facts }: { product: ProProduct; facts:
   return (
     <article>
       <Link href={home} tabIndex={-1} aria-hidden className="block overflow-hidden rounded-card border border-line shadow-card transition-colors hover:border-line-strong">
-        <ProPicture pictures={picturesOf(product.cover)} alt="" />
+        <ProPicture pictures={picturesOf(product.cover)} sizes="(min-width: 1200px) 1088px, calc(100vw - 40px)" alt="" />
       </Link>
       <div className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <div>
@@ -53,7 +53,7 @@ export function SetGrid({ className }: { className?: string }) {
         return (
           <li key={set.id} className="group relative min-w-0">
             <div className="overflow-hidden rounded-card border border-line transition-colors group-hover:border-ink-3">
-              <ProPicture pictures={picturesOf(cover.name)} mode={cover.mode} alt="" />
+              <ProPicture pictures={picturesOf(cover.name)} mode={cover.mode} sizes="(min-width: 1024px) 352px, (min-width: 640px) 50vw, calc(100vw - 40px)" alt="" />
             </div>
             <h3 className="mt-3.5 flex items-center gap-2 text-[16px] font-medium">
               <Link href={`/products/${set.id}`} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">

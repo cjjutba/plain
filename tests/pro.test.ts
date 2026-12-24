@@ -10,7 +10,7 @@ import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
 import { find, matchScore } from "@/lib/find";
 import { library } from "@/lib/library";
-import { PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
+import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
 import { NextRequest } from "next/server";
 
@@ -56,7 +56,9 @@ test("everything in the catalogue has its pictures, and no picture is left over"
     expect(dark, name).toBeDefined();
   }
   for (const screen of PRO_SCREENS) expect(picturesOf(screen.name).phone, screen.name).toBeDefined();
-  expect(readdirSync("public/pro").map((file) => file.replace(".avif", "")).sort()).toEqual(Object.keys(sizes).sort());
+  const small = Object.keys(sizes).filter((file) => hasSmall(file, sizes[file][0])).map((file) => `${file}-small`);
+  expect(small.length).toBeGreaterThan(200);
+  expect(readdirSync("public/pro").map((file) => file.replace(".avif", "")).sort()).toEqual([...Object.keys(sizes), ...small].sort());
   expect(readdirSync("public/pro").filter((file) => statSync(`public/pro/${file}`).size > 200_000)).toEqual([]);
 });
 
