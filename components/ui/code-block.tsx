@@ -48,7 +48,7 @@ function CodeBlock({
           <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} failedLabel={failedLabel} />
         </div>
       ) : (
-        <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} failedLabel={failedLabel} className="absolute end-1.5 top-1.5 z-10 bg-surface" />
+        <CopyButton value={code} label={copyLabel} copiedLabel={copiedLabel} failedLabel={failedLabel} className="absolute top-1.5 right-1.5 z-10 bg-surface" />
       )}
       {html ? (
         <div
