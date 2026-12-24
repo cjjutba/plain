@@ -11,7 +11,7 @@ function HowToGet() {
   return (
     <>
       <p>
-        This comes with <A href="/pro">Plain Pro</A>: every product and set, with their code, for ${PRICE.full} once. You own the files, the same as with the free kit.
+        This comes with <A href="/pro">Plain Pro</A>: every product and set, with their code, for ${PRICE.full} once or ${PRICE.yearly} a year. You own the files, the same as with the free kit.
       </p>
       <p>
         Pro is not on sale yet, so there is no command to copy here. <A href="/pricing">The price and what is in it</A> are on the pricing page.

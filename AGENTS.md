@@ -80,7 +80,9 @@ when a task leaves you a choice.
   Plain Pro shows up with no page to edit.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The products
   page and the search ask for it at `/api/library`.
-- `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
+- `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
+  decides both. `components/site/pricing.tsx` has the price cards and the table, and
+  `components/site/inside.tsx` the cards on the pricing page that people can use.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.

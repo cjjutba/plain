@@ -30,8 +30,9 @@ When two of these pull apart, the higher one wins.
 ## What we decided
 
 - The components, blocks and screens in this repository are free and MIT. Pro is
-  a whole AI assistant app and sets of screens, in a private repository. It has
-  one price, in `lib/pricing.ts`, and no licence or date yet.
+  a whole AI assistant app and sets of screens, in a private repository. It is
+  paid once or yearly. The prices are in `lib/pricing.ts`, and it has no licence or
+  date yet.
 - The site shows the product first, then its parts. People look for a finished
   thing, or for one piece by what it does.
 - The kit is white and black with one blue accent. An app changes it through

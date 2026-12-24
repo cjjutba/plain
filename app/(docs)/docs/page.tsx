@@ -85,8 +85,8 @@ export default function Page() {
                   move when they are used. See the <A href="/icons">icons page</A>.
                 </>,
                 <>
-                  <strong className="font-medium text-ink">Plain Pro, if you want more.</strong> A whole AI assistant app and more sets of screens, for one{" "}
-                  <A href="/pricing">price</A>. It has a Pro badge wherever you meet it. Everything else is free.
+                  <strong className="font-medium text-ink">Plain Pro, if you want more.</strong> A whole AI assistant app and more sets of screens, paid{" "}
+                  <A href="/pricing">once or yearly</A>. It has a Pro badge wherever you meet it. Everything else is free.
                 </>,
                 <>
                   <strong className="font-medium text-ink">Two densities.</strong> Comfortable is the default. One attribute on <Code>html</Code>{" "}

@@ -252,7 +252,7 @@ const FAQ: QA[] = [
       </>
     ),
   },
-  { q: "Is it free?", a: `The kit is: every screen, block, component and icon without the Pro badge. Pro has a whole AI assistant app and more sets of screens, and costs $${PRICE.full} once. It is not on sale yet.` },
+  { q: "Is it free?", a: `The kit is: every screen, block, component and icon without the Pro badge. Pro has a whole AI assistant app and more sets of screens, and costs $${PRICE.full} once or $${PRICE.yearly} a year. It is not on sale yet.` },
 ];
 
 export default function Home() {
@@ -271,7 +271,7 @@ export default function Home() {
         <Parts />
       </Section>
       <Section id="price">
-        <Heading title="The kit is free. Pro has one price." className="mb-10" />
+        <Heading title="The kit is free. Pay for Pro once, or yearly." className="mb-10" />
         <PricingCards />
       </Section>
       <Agent flow={all[0]} />

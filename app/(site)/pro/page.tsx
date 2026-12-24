@@ -16,7 +16,7 @@ import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
   title: "Plain Pro",
-  description: `A whole AI assistant app as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once. Look inside every page before it goes on sale.`,
+  description: `A whole AI assistant app as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once or $${PRICE.yearly} a year. Look inside every page before it goes on sale.`,
 };
 
 const GET = [
@@ -37,7 +37,7 @@ export default function ProPage() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="#price">${PRICE.full} once</Link>
+            <Link href="#price">See the prices</Link>
           </Button>
         </div>
       </PageHeader>
@@ -72,7 +72,7 @@ export default function ProPage() {
       </Section>
 
       <Section id="price">
-        <Heading title="One price for all of it." className="mb-10" />
+        <Heading title="Pay once, or yearly." className="mb-10" />
         <PricingCards />
       </Section>
     </>

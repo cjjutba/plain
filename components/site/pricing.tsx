@@ -8,7 +8,7 @@ import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MARK } from "@/lib/mark";
-import { PRICE } from "@/lib/pricing";
+import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_COUNT, PRO_PRODUCTS } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ const PRO = [
 
 function Plan({ name, was, price, per, note, points, children, className, checks = "text-ink-2" }: { name: React.ReactNode; /** The price after this one, crossed out. */ was?: number; price: number; per?: string; note: string; points: string[]; children: React.ReactNode; className?: string; checks?: string }) {
   return (
-    <li className={cn("relative flex flex-col overflow-hidden rounded-[28px] border p-7 lg:min-h-[500px]", className)}>
+    <li className={cn("relative flex flex-col overflow-hidden rounded-composer border p-7 lg:min-h-[500px]", className)}>
       <h2 className="flex h-7 items-center gap-2 text-[17px] font-semibold">{name}</h2>
       <p className="mt-6 flex h-[60px] items-baseline gap-2.5 tabular-nums">
         {was && (
@@ -63,7 +63,20 @@ export function PricingCards() {
         </Button>
         <p className="mt-3.5 text-center text-[13.5px] text-ink-2">No account needed</p>
       </Plan>
-      <Plan name={<>Pro, once <span className="rounded-pill border border-current px-2.5 py-0.5 text-[12.5px] font-medium">First {PRICE.earlyBuyers} buyers</span></>} was={PRICE.full} price={PRICE.early} per="once" note={`Then $${PRICE.full}. Nothing renews.`} points={[...PRO, "Every future update"]} checks="text-brand-ink" className="light isolate border-transparent bg-brand text-brand-ink [--focus:var(--brand-ink)]!">
+      <Plan
+        name={
+          <>
+            Pro, once <span className="rounded-pill border border-current px-2.5 py-0.5 text-[12.5px] font-medium">First {PRICE.earlyBuyers} buyers</span>
+          </>
+        }
+        was={PRICE.full}
+        price={PRICE.early}
+        per="once"
+        note={`Then $${PRICE.full}. Nothing renews.`}
+        points={[...PRO, "Every future update"]}
+        checks="text-brand-ink"
+        className="light isolate border-transparent bg-brand text-brand-ink [--focus:var(--brand-ink)]!"
+      >
         <svg viewBox="0 0 32 32" aria-hidden className="absolute -right-24 -bottom-10 -z-1 size-[380px] fill-brand-ink opacity-[0.07]">
           <path d={MARK.body} />
           <path d={MARK.stone} />
@@ -74,13 +87,13 @@ export function PricingCards() {
             <ArrowRightIcon />
           </Link>
         </Button>
-        <p className="mt-3.5 text-center text-[13.5px]">Not on sale yet</p>
+        {!ON_SALE && <p className="mt-3.5 text-center text-[13.5px]">Not on sale yet</p>}
       </Plan>
       <Plan name="Pro, yearly" price={PRICE.yearly} per="/ year" note="Renews each year." points={["Everything in Pro", "New products while it runs", "Updates while it runs", "Keep the code if you stop"]} className="border-line">
         <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
           <Link href="/pro">Look inside Pro</Link>
         </Button>
-        <p className="mt-3.5 text-center text-[13.5px] text-ink-2">Not on sale yet</p>
+        {!ON_SALE && <p className="mt-3.5 text-center text-[13.5px] text-ink-2">Not on sale yet</p>}
       </Plan>
     </ul>
   );
