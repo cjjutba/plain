@@ -115,8 +115,7 @@ when a task leaves you a choice.
   components, or a page would download every demo.
 - `.changes/unreleased/`: a note for each change since the last release, and
   `content/releases/`: a file for each release. `lib/releases.ts` reads both for
-  the changelog page. The versions before 1.0 are fixed text in
-  `components/docs/changelog-history.tsx`.
+  the changelog page.
 - `docs/research/`: what real products do, one file per category of screen, with
   the measurements of each product a screen was studied from.
   Read it before you add a screen there, and write one before you start a new
@@ -271,6 +270,8 @@ Read the one that fits before you start.
   check fails without one.
 - If your change undoes one whose note is still waiting, edit or delete that
   note.
+- There is no release yet, so the version is 0.0.0. Don't name a version, past or
+  coming, on the site, in the docs, in a note or in a pull request.
 - Never change the version in `package.json` or `lib/site.ts`, or add a file to
   `content/releases/`. Only a release does.
 - Start a release only when CJ asks for one. Then follow

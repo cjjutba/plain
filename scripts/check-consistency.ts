@@ -15,9 +15,8 @@ import { COLOUR_GROUPS, DENSITY, DURATIONS, EASINGS, SHADOWS } from "@/lib/desig
 import { exampleSource } from "@/lib/examples";
 import { ICONS } from "@/lib/icons";
 import { SCREENS } from "@/lib/screens";
-import { readNotes, readReleases } from "@/lib/releases";
+import { UNRELEASED, readNotes, readReleases } from "@/lib/releases";
 import { KIT_VERSION } from "@/lib/site";
-import { HISTORY } from "@/components/docs/changelog-history";
 import { EXAMPLES } from "@/components/docs/examples";
 
 type RegistryItem = {
@@ -233,13 +232,13 @@ for (const { token, light, dark } of COLOUR_GROUPS.flatMap((g) => g.tokens)) {
 for (const { href } of [...DOC_PAGES, ...DESIGN_PAGES])
   if (!existsSync(join(root, "app/(docs)", href, "page.tsx"))) fail("pages", `${href} is listed but app/(docs)${href}/page.tsx does not exist`);
 
-/* Version: package.json, KIT_VERSION and the newest changelog entry are the same version. Reading the notes and releases checks each file. */
+/* Version: package.json, KIT_VERSION and the newest release are the same version, or 0.0.0 before the first one. Reading the notes and releases checks each file. */
 const pkgVersion: string = JSON.parse(read("package.json")).version;
 if (pkgVersion !== KIT_VERSION) fail("version", `package.json has ${pkgVersion} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
 try {
   readNotes();
-  const latest = [...readReleases(), ...HISTORY][0].version;
-  if (latest !== KIT_VERSION) fail("version", `the newest changelog entry is ${latest} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
+  const latest = readReleases()[0]?.version ?? UNRELEASED;
+  if (latest !== KIT_VERSION) fail("version", `the newest release is ${latest} but lib/site.ts KIT_VERSION is ${KIT_VERSION}`);
 } catch (error) {
   fail("changelog", (error as Error).message);
 }

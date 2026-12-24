@@ -13,6 +13,9 @@ import { join } from "node:path";
 export const NOTES_DIR = ".changes/unreleased";
 export const RELEASES_DIR = "content/releases";
 
+/** What package.json and lib/site.ts say until there is a release. */
+export const UNRELEASED = "0.0.0";
+
 /** The note types, in the order they are listed, with the heading each gets. Internal notes are never published. */
 export const NOTE_TYPES = { breaking: "Breaking", new: "New", improved: "Improved", fixed: "Fixed", internal: "Internal" } as const;
 export type NoteType = keyof typeof NOTE_TYPES;
@@ -121,6 +124,12 @@ export function parseRelease(source: string, version: string, file: string): Rel
   if (!release.notes.length) throw new Error(`${file}: it has no notes`);
   return release;
 }
+
+/**
+ * The notes people read. The first release has nothing before it to compare
+ * with, so it lists only what is new.
+ */
+export const published = <T extends Note>(notes: T[], first: boolean) => notes.filter((n) => (first ? n.type === "new" : n.type !== "internal"));
 
 const markdownIn = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : []);
 

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
-import { HISTORY } from "@/components/docs/changelog-history";
 import { DocPage, docMeta } from "@/components/docs/doc";
 import { A, List } from "@/components/docs/page";
 import { Code } from "@/components/site/frame";
 import { REPO_URL } from "@/lib/install";
-import { NOTE_TYPES, readNotes, readReleases, type Note, type Release } from "@/lib/releases";
+import { NOTE_TYPES, published, readNotes, readReleases, type Note, type Release } from "@/lib/releases";
 
 export const metadata: Metadata = docMeta("/docs/changelog");
 
@@ -69,8 +68,9 @@ function Items({ items }: { items: Release["items"] }) {
 const day = (date: string) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export default function Page() {
+  const releases = readReleases();
   /* Only staging has these. A release empties the folder, so the live site never shows them. */
-  const waiting = readNotes().filter((note) => note.type !== "internal");
+  const waiting = published(readNotes(), releases.length === 0);
 
   return (
     <DocPage
@@ -90,7 +90,7 @@ export default function Page() {
               },
             ]
           : []),
-        ...readReleases().map(({ version, date, title, intro, notes, items }) => ({
+        ...releases.map(({ version, date, title, intro, notes, items }) => ({
           id: `v${version.replaceAll(".", "-")}`,
           title: `${version}, ${day(date)}`,
           body: (
@@ -106,7 +106,6 @@ export default function Page() {
             </>
           ),
         })),
-        ...HISTORY,
       ]}
     />
   );
