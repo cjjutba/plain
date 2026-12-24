@@ -239,6 +239,17 @@ repo layout and commands.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
 
+## Skills
+
+The steps for work that comes back often are in `.claude/skills/<name>/SKILL.md`.
+Read the one that fits before you start.
+
+- `new-screen`: make a screen, from studying a product to the pull request.
+- `kit-review`: look for bugs in parts that already ship.
+- `verify`: check your own change. Run it every time.
+- `land`: merge a branch and clean up, only when CJ asks.
+- `release`: release Plain, only when CJ asks.
+
 ## Change notes and releases
 
 - A change to what people get (the site, the registry or the MCP server) adds a
