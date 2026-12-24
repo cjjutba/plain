@@ -1,7 +1,8 @@
 name: Nightly install
 
 # Installs Plain the way a user would, from the live site and with the newest
-# shadcn, so upstream drift shows up before a user reports it. A failure opens
+# shadcn, so upstream drift shows up before a user reports it. One job runs on
+# Windows, for the file paths and imports only. A failure opens
 # one issue labelled nightly-install, or comments on the open one; a pass
 # closes it. The live site follows the production branch, so those jobs install
 # the items it serves. A pull request that changes this file or the test runs the same
@@ -26,7 +27,7 @@ permissions:
 jobs:
   install:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -48,6 +49,12 @@ jobs:
             template: next
             registry: ""
             shadcn: latest
+          - name: Next app on Windows, files and imports only
+            os: windows-latest
+            template: next
+            registry: ""
+            shadcn: local
+            flags: --quick
     steps:
       - uses: actions/checkout@v7
 
@@ -61,7 +68,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Install test
-        run: pnpm test:install --template "${{ matrix.template }}" --shadcn "${{ matrix.shadcn }}"
+        run: pnpm test:install --template "${{ matrix.template }}" --shadcn "${{ matrix.shadcn }}" ${{ matrix.flags }}
         env:
           PLAIN_E2E_DIR: ${{ runner.temp }}/plain-e2e
           PLAIN_REGISTRY: ${{ matrix.registry }}
@@ -104,7 +111,7 @@ jobs:
           fi
           body="The nightly install test failed ($RESULT): $RUN_URL
 
-          It installs every Plain item into a fresh app four ways: a Next app and a Vite app from the live site, a Vite app from this commit's registry, and a Next app with shadcn@latest against this commit's registry. The run's job names say which one broke, and each failed job uploads its fixture and logs as an artifact."
+          It installs every Plain item into a fresh app five ways: a Next app and a Vite app from the live site, a Vite app from this commit's registry, a Next app with shadcn@latest against this commit's registry, and a Next app on Windows from this commit's registry, where it checks only the files and imports. The run's job names say which one broke, and each failed job uploads its fixture and logs as an artifact."
           if [ -n "$open" ]; then
             gh issue comment "$open" --body "Still failing ($RESULT): $RUN_URL"
           else
