@@ -37,7 +37,8 @@ const ROW = {
  * The other ways in, one button each. "stack" writes the whole sentence and
  * "row" puts two or three short ones side by side. The button that was pressed spins,
  * the rest wait, and a message shows under them when it fails. After it worked
- * they stay locked while the next page loads.
+ * they stay locked while the next page loads. The pressed one is aria-disabled
+ * and not disabled, because a disabled button loses the keyboard focus.
  */
 function ProviderButtons({
   providers = ["google", "github"],
@@ -93,8 +94,10 @@ function ProviderButtons({
     []
   )
 
+  const off = disabled || locked
+
   async function choose(provider: Provider) {
-    if (busy) return
+    if (off) return
     setChosen(provider)
     start("send")
     setError("")
@@ -118,7 +121,8 @@ function ProviderButtons({
               size="lg"
               className={buttonClassName}
               aria-label={label}
-              disabled={disabled || busy !== null}
+              disabled={off && chosen !== id}
+              aria-disabled={(off && chosen === id) || undefined}
               onClick={() => choose(id)}
             >
               {busy && chosen === id ? busy === "done" ? <CheckIcon aria-hidden play="mount" /> : <Spinner /> : provider.icon}

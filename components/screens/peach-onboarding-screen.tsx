@@ -429,8 +429,6 @@ function PeachOnboardingScreen({
   const company = answers.company.trim()
   const left = providers.filter((one) => !answers.connected.some((account) => account.provider === one))
 
-  /* The account they asked to connect last. */
-  const asked = React.useRef<Provider | null>(null)
   /* A new number for each save and each change of step, so an answer that comes late is dropped. */
   const run = React.useRef(0)
   React.useEffect(
@@ -545,16 +543,7 @@ function PeachOnboardingScreen({
     } else onward()
   }
 
-  /** The buttons are off while one waits, so their group holds the focus and gives it back when it failed. */
-  function hold(busy: boolean) {
-    setProblems({})
-    const group = scene.current?.querySelector<HTMLElement>("[data-pieces]")
-    if (busy) group?.focus({ preventScroll: true })
-    else if (group && document.activeElement === group) group.querySelectorAll("button")[left.findIndex((one) => one === asked.current)]?.focus()
-  }
-
   async function connect(provider: Provider) {
-    asked.current = provider
     const mine = (run.current += 1)
     const answer = await attempt(() => actions.onConnect?.(provider), "That did not connect. Try again.")
     /* Skipped or gone while the provider's page was open. */
@@ -812,15 +801,15 @@ function PeachOnboardingScreen({
                     </p>
                   ))}
                   {left.length > 0 && (
-                    <div data-pieces role="group" aria-label="Accounts to connect" tabIndex={-1} className="w-full outline-none">
+                    <div data-pieces role="group" aria-label="Accounts to connect" className="w-full">
                       <ProviderButtons
                         key={left.length}
                         providers={left}
                         verb="Connect with"
                         onProvider={connect}
-                        onPendingChange={hold}
+                        onPendingChange={() => setProblems({})}
                         className="gap-3 [&>div]:gap-5"
-                        buttonClassName="h-[60px] w-full border-0 bg-surface text-[15px] text-ink shadow-(--lift) hover:bg-[color-mix(in_srgb,var(--surface),var(--ink)_4%)] disabled:opacity-100 md:text-[13px]"
+                        buttonClassName="h-[60px] w-full border-0 bg-surface text-[15px] text-ink shadow-(--lift) hover:bg-[color-mix(in_srgb,var(--surface),var(--ink)_4%)] disabled:opacity-100 aria-disabled:opacity-100 md:text-[13px]"
                       />
                     </div>
                   )}

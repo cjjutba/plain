@@ -148,8 +148,8 @@ Next app, serves the freshly built `public/r/` on 127.0.0.1, adds a few items on
 their own to see that each brings what it imports, then adds every item and
 checks the files, the npm dependencies, the imports, a typecheck and a production
 build with the tokens wired in. `--quick` stops before the typecheck, which is
-what a third job does on Windows. Add `--keep` or `--dir <path>` to look at the
-app afterwards.
+what the nightly install run does on Windows. Add `--keep` or `--dir <path>` to
+look at the app afterwards.
 
 The site's pages:
 

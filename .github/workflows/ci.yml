@@ -93,32 +93,3 @@ jobs:
             !${{ runner.temp }}/plain-e2e/**/.next
           include-hidden-files: true
           retention-days: 7
-
-  install-windows:
-    name: Install on Windows, files and imports only
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Install test
-        run: pnpm test:install --quick
-        env:
-          PLAIN_E2E_DIR: ${{ runner.temp }}/plain-e2e
-
-      - name: Upload the logs
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: plain-e2e-windows
-          path: ${{ runner.temp }}/plain-e2e/logs
-          retention-days: 7

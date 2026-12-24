@@ -340,8 +340,6 @@ function PreviewOnboardingScreen({
   const [pictures, setPictures] = React.useState<{ photo?: string; companyLogo?: string }>({})
   const [problems, setProblems] = React.useState<Record<string, string>>({})
   const [pending, setPending] = React.useState(false)
-  /* The button of the account that is connecting. It is off until the app answers. */
-  const connecting = React.useRef<HTMLElement | null>(null)
   /* The field with the focus. The drawing lifts out the part it fills. */
   const [at, setAt] = React.useState("")
   /* 1 forwards and -1 backwards. 0 on the first step, which leaves the focus alone. */
@@ -761,20 +759,10 @@ function PreviewOnboardingScreen({
               buttonClassName={cn(primary, "border-transparent shadow-none has-[>svg:first-child]:ps-3 [&>svg[aria-hidden]]:size-4 [&>svg[aria-hidden]]:rounded-[4px] [&>svg[aria-hidden]]:bg-white [&>svg[aria-hidden]]:p-0.5")}
               verb="Connect"
               providers={providers}
-              onPendingChange={(busy) => {
-                setPending(busy)
-                if (busy) return
-                /* It did not connect, and the focus goes back to where it was. */
-                connecting.current?.focus()
-                connecting.current = null
-              }}
+              onPendingChange={setPending}
               onProvider={async (provider) => {
-                /* The title keeps the focus while the buttons are off. */
-                if (document.activeElement instanceof HTMLButtonElement) connecting.current = document.activeElement
-                root.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true })
                 const answer = await attempt(() => actions.onConnect?.(provider, answers.sharing), "That account did not connect. Try again.")
                 if (!answer.ok) return answer.message
-                connecting.current = null
                 set({ connected: provider })
                 go("customize")
               }}

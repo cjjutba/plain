@@ -814,8 +814,6 @@ function TeamForm({
             buttonClassName="h-7 gap-1.5 rounded-[4px] border-0 bg-transparent px-0 text-[13px] font-[650] text-(--link) hover:bg-transparent hover:underline has-[>svg:first-child]:ps-0 [&_svg]:size-[18px]! aria-disabled:opacity-60"
             onProvider={async () => {
               setError("")
-              /* The button is off while they pick, so the focus waits in the box. */
-              input.current?.focus()
               setPicking(true)
               const answer = await attempt(onContacts, "Your contacts did not open. Try again.")
               /* They skipped this step while their contacts were open. */
