@@ -165,9 +165,9 @@ The site's pages:
 | `/components` | Every component as a live preview card, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
-| `/blocks` | Every block with a preview, grouped by category |
+| `/blocks` | Every block as a picture, grouped by category |
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
-| `/screens` | Every screen with a preview, grouped by category |
+| `/screens` | Every screen as a picture, by category |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches |
 | `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |

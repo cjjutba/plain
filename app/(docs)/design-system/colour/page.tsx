@@ -14,7 +14,7 @@ export default function Page() {
       href="/design-system/colour"
       top={
         <p className="text-[14px] leading-relaxed text-ink-2">
-          Each square shows the token in the mode this site is in now. The light and dark values are on the right.
+          The squares follow the mode this site is in.
         </p>
       }
       sections={[
