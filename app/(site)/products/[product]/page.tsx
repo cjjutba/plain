@@ -103,7 +103,7 @@ function Flows({ product }: { product: ProProduct }) {
   return (
     <div className={GRID}>
       {product.flows.map((flow) => (
-        <ProCard key={flow.id} href={`/products/${product.slug}/${flowSlug(flow)}`} title={flow.title} description={flow.text} pictures={picturesOf(`${product.name}-flow-${flow.id}`)} />
+        <ProCard key={flow.id} href={`/products/${product.slug}/${flowSlug(flow)}`} title={flow.title} pictures={picturesOf(`${product.name}-flow-${flow.id}`)} />
       ))}
     </div>
   );
@@ -119,7 +119,7 @@ function Parts({ product, kind }: { product: ProProduct; kind: ProGroup["kind"] 
           {groups.length > 1 && <h2 className="mb-4 text-[19px] font-semibold tracking-[-0.015em]">{group.title}</h2>}
           <div className={GRID}>
             {group.parts.map((part) => (
-              <ProCard key={part.name} part={kind !== "screen"} href={`/products/${product.slug}/${part.slug}`} title={part.title} description={part.description} pictures={picturesOf(part.name)} />
+              <ProCard key={part.name} part={kind !== "screen"} href={`/products/${product.slug}/${part.slug}`} title={part.title} pictures={picturesOf(part.name)} />
             ))}
           </div>
         </section>

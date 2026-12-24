@@ -25,7 +25,7 @@ import { SCREENS } from "@/lib/screens";
 const OUT = "content/pro/catalogue.json";
 
 /* What Plain Pro has in its own lists. Only the fields read here are named. */
-type TheirScreen = Pick<ProScreen, "name" | "title" | "description" | "mode"> & { category: string };
+type TheirScreen = Pick<ProScreen, "name" | "title" | "description" | "summary" | "mode"> & { category: string };
 type TheirPart = Pick<ProPart, "name" | "title" | "description" | "words">;
 type TheirProduct = {
   name: string;
@@ -76,7 +76,7 @@ async function setsOf(folder: string): Promise<ProSet[]> {
   const free = new Set(SCREENS.map((screen) => screen.name));
   const pro = (theirs.SCREENS ?? []).filter((screen) => !free.has(screen.name));
   return (theirs.SCREEN_CATEGORIES ?? []).flatMap(({ id, label, text }) => {
-    const screens = pro.filter((screen) => screen.category === id).map(({ name, title, description, mode }) => ({ name, title, description, mode: mode ?? ("light" as const), ...views(folder, name) }));
+    const screens = pro.filter((screen) => screen.category === id).map(({ name, title, description, summary, mode }) => ({ name, title, description, summary, mode: mode ?? ("light" as const), ...views(folder, name) }));
     const cover = screens.some((screen) => screen.name === SET_COVERS[id]) ? SET_COVERS[id] : screens[0]?.name;
     return cover ? [{ id, label, text, cover, screens }] : [];
   });
