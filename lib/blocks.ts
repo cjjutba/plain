@@ -915,6 +915,7 @@ export function SprintBoard({ columns, cards }: { columns: BoardColumn[]; cards:
       "The cards are one list, and its order is the order on the board. onMove tells you the column and the card below, so you can save one position and not the whole list.",
       "If onMove throws or answers { error }, that card goes back and a message says so, which needs a Toaster at the root. Other moves stay, and an old failure never undoes a newer move.",
       "A new card shows right away. The card onAdd answers takes its place, so later moves use your id. Without onAdd there is no plus.",
+      "Moves in the same column are saved one after the other, in the order they were made, so your server ends with the order on the board. A slow save holds up the next one in its column, not what shows.",
       "Without onMove the cards stay where they are. To save the whole list yourself, pass only onChange. It turns moving and adding on.",
       "On a touch screen, hold a card for a moment to pick it up. A swipe still scrolls. Escape drops it where it was.",
       "From the keyboard, Alt and an arrow key moves the card that has the focus. The menu on each card has the same moves, and a screen reader hears where it went.",

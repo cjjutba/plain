@@ -133,7 +133,7 @@ test("the columns sit right under the title of the page", () => {
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Now", "Next", "Later"]);
 });
 
-test("a move above a card that has left the column since is saved above the next one", async () => {
+test("a move above a card that leaves the column after it is saved above that card, and first", async () => {
   const saves: (() => void)[] = [];
   const onMove = vi.fn<(id: string, column: string, before: string | null) => Promise<void>>(() => new Promise<void>((yes) => saves.push(yes)));
   const cards = ["One", "Two", "Three"].map((title) => ({ id: title, column: "a", title }));
@@ -143,8 +143,7 @@ test("a move above a card that has left the column since is saved above the next
   press("One", "ArrowRight");
   for (let n = 0; n < 3; n++) await act(async () => saves.forEach((save) => save()));
   expect(column("Now").getAllByRole("button", { name: /^(Two|Three)$/ }).map((card) => card.textContent)).toEqual(["Three", "Two"]);
-  const last = onMove.mock.calls.filter(([id]) => id === "Three").at(-1);
-  expect(last).toEqual(["Three", "a", "Two"]);
+  expect(onMove.mock.calls).toEqual([["Three", "a", "Two"], ["Three", "a", "One"], ["One", "b", null]]);
 });
 
 test("a move is never saved above a card that your server has not made yet", async () => {
@@ -162,7 +161,7 @@ test("a move is never saved above a card that your server has not made yet", asy
   press("Fresh", "ArrowDown");
   for (let n = 0; n < 4; n++) await act(async () => saves.forEach((save) => save()));
   const moves = onMove.mock.calls.filter(([id]) => id === "Two");
-  expect(moves).toEqual([["Two", "a", "One"], ["Two", "b", null], ["Two", "a", null]]);
+  expect(moves).toEqual([["Two", "a", "One"], ["Two", "b", null], ["Two", "a", "One"]]);
 });
 
 test("with your own cards, a card stays in place when the one below it leaves the column", async () => {
@@ -237,14 +236,13 @@ test.each(MOVED)("with your own cards moved %s, two quick moves in one column st
   }
 });
 
-test.each([0, 1])("a newer move that fails goes back to where the older one left the cards (save %i answers first)", async (first) => {
+test("a newer move that fails goes back to where the older one left the cards", async () => {
   const saves: { yes: () => void; no: (why: Error) => void }[] = [];
   render(<Board columns={COLUMNS} defaultCards={inNow(["One", "Two", "Three", "Four"])} onMove={() => new Promise<void>((yes, no) => saves.push({ yes, no }))} />);
   press("Three", "ArrowUp");
   press("Two", "ArrowDown");
   expect(order("Now")).toEqual(["One", "Three", "Four", "Two"]);
-  const answers = [() => saves[0].yes(), () => saves[1].no(new Error("500"))];
-  await act(async () => answers[first]());
-  await act(async () => answers[1 - first]());
+  await act(async () => saves[0].yes());
+  await act(async () => saves[1].no(new Error("500")));
   expect(order("Now")).toEqual(["One", "Three", "Two", "Four"]);
 });

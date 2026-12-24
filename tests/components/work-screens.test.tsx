@@ -236,7 +236,7 @@ test("moving a second card while the first is saved keeps both in their place", 
   }
 });
 
-test("new data that already has two quick moves in it does not play them twice on the board screen", async () => {
+test("new data that already has a move in it does not play it twice on the board screen", async () => {
   const saves: (() => void)[] = [];
   const list = (titles: string) => [...titles].map((title) => ({ ...ISSUES[0], id: title, title }));
   const board = (titles: string) => <BoardScreen defaultIssues={list(titles)} onMove={() => new Promise<void>((yes) => saves.push(yes))} />;
@@ -245,10 +245,32 @@ test("new data that already has two quick moves in it does not play them twice o
   fireEvent.keyDown(screen.getByRole("button", { name: "C" }), { key: "ArrowUp", altKey: true });
   fireEvent.keyDown(screen.getByRole("button", { name: "B" }), { key: "ArrowDown", altKey: true });
   expect(open()).toBe("ACDB");
-  rerender(board("ACDB"));
-  expect(open()).toBe("ACDB");
-  for (const save of saves) {
-    await act(async () => save());
+  /* The server has the first move, then both, each time before its answer is back. */
+  for (const server of ["ACBD", "ACDB"]) {
+    rerender(board(server));
+    expect(open()).toBe("ACDB");
+    await act(async () => saves.shift()!());
     expect(open()).toBe("ACDB");
   }
+});
+
+test("a new status from the panel is saved after the moves in that column", async () => {
+  const user = userEvent.setup();
+  const sent: string[] = [];
+  let save!: () => void;
+  const issues = ["A", "B", "C"].map((title) => ({ ...ISSUES[0], id: title, title }));
+  render(
+    <BoardScreen
+      defaultIssues={issues}
+      defaultOpenId="B"
+      onMove={(id, status, before) => (sent.push(`${id} ${status} ${before}`), new Promise<void>((yes) => (save = yes)))}
+      onUpdate={(id, values) => void sent.push(`${id} ${values.status}`)}
+    />,
+  );
+  fireEvent.keyDown(screen.getByRole("button", { name: "C" }), { key: "ArrowUp", altKey: true });
+  await user.click(screen.getByRole("combobox", { name: "Status" }));
+  await user.click(await screen.findByRole("option", { name: "Done" }));
+  expect(sent).toEqual(["C open B"]);
+  await act(async () => save());
+  expect(sent).toEqual(["C open B", "B done"]);
 });
