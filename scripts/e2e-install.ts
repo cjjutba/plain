@@ -19,7 +19,7 @@
  *                   [--shadcn local|latest] [--dir <path>] [--keep] [--quick]
  *
  * --quick stops after the file, dependency and import checks: no typecheck and
- * no build. CI uses it on Windows, where only the paths can differ.
+ * no build. The nightly run uses it on Windows, where only the paths can differ.
  */
 import { spawn } from "node:child_process";
 import { cpSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
