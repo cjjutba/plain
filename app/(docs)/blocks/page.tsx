@@ -4,6 +4,7 @@ import { FrameCard } from "@/components/docs/frame-card";
 import { ProParts } from "@/components/docs/pro-parts";
 import { Command, RegistryFirst } from "@/components/site/copy";
 import { BLOCK_CATEGORIES, blocksIn } from "@/lib/blocks";
+import { blockSize, cardShots } from "@/lib/shots";
 
 export const metadata: Metadata = {
   title: "Blocks",
@@ -30,7 +31,7 @@ export default function BlocksPage() {
       <div className="mt-12 grid gap-4 xl:grid-cols-2">
         {BLOCK_CATEGORIES.flatMap((c) =>
           blocksIn(c.id).map((b) => (
-            <FrameCard key={b.name} href={`/blocks/${b.name}`} name={b.name} title={b.title} label={c.label} description={b.description} width={b.thumb} />
+            <FrameCard key={b.name} href={`/blocks/${b.name}`} pictures={cardShots(b.name, { size: blockSize(b.thumb) })} title={b.title} label={c.label} description={b.description} />
           )),
         )}
       </div>

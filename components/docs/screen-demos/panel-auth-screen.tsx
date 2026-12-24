@@ -1,6 +1,7 @@
 "use client";
 
 import { PanelAuthScreen, type PanelAuthStep } from "@/components/screens/panel-auth-screen";
+import { PlainMark } from "@/components/site/logo";
 
 import { Asked, later, useSteps } from "./shared";
 
@@ -22,7 +23,7 @@ function PanelAuthDemo() {
     <>
       <PanelAuthScreen
         key={picked}
-        logo={<span className="size-[1em] rounded-[0.28em] bg-ink" />}
+        logo={<PlainMark className="size-[1.15em]" />}
         defaultStep={from}
         defaultEmail={from === "password" || from === "sent" || from === "new-password" ? "jo@plain.dev" : ""}
         onStepChange={setAt}

@@ -2,4 +2,4 @@
 type: internal
 ---
 
-A card with a picture from Plain Pro loads a smaller copy of it.
+A card with a picture loads a smaller copy of it.

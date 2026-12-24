@@ -11,7 +11,7 @@ function Img({ picture, alt, eager, sizes, className }: { picture: Picture; alt:
 }
 
 /**
- * A picture of something in Plain Pro. It follows the site's light or dark
+ * A picture of something in Plain Pro, or of a free screen or block. It follows the site's light or dark
  * mode, or stays in `mode` for a screen with a look of its own. `sizes` says how
  * wide it is on the page, so a card downloads the small copy.
  */

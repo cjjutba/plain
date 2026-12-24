@@ -24,13 +24,13 @@ const KINDS: { id: Kind; label: string }[] = [
   { id: "component", label: "Components" },
 ];
 const IDEAS = ["onboarding", "sign in", "checkout", "chat", "team", "calendar"];
-/** Cards at a time. A free one is a live window, so a long list would run too many. */
+/** Cards at a time. */
 const PAGE = 12;
 
 function Result({ entry }: { entry: Entry }) {
   const from = [entry.from, entry.kind === "flow" && "Flow"].filter(Boolean).join(", ");
-  if (entry.pictures) return <ProCard href={entry.href} title={entry.title} description={entry.text} from={from} pictures={entry.pictures} mode={entry.mode} part={entry.kind === "block" || entry.kind === "component"} />;
-  if (entry.frame) return <FrameCard href={entry.href} name={entry.frame.name} title={entry.title} label={from} description={entry.text} width={entry.frame.width} mode={entry.mode} />;
+  if (entry.pictures && entry.pro) return <ProCard href={entry.href} title={entry.title} description={entry.text} from={from} pictures={entry.pictures} mode={entry.mode} part={entry.kind === "block" || entry.kind === "component"} />;
+  if (entry.pictures) return <FrameCard href={entry.href} pictures={entry.pictures} title={entry.title} label={from} description={entry.text} mode={entry.mode} />;
   return (
     <Link href={entry.href} className="group flex items-center gap-3 self-start rounded-card border border-line bg-surface px-4 py-3.5 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring">
       <span className="min-w-0 flex-1">

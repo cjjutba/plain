@@ -1,6 +1,7 @@
 "use client";
 
 import { WaveAuthScreen, type WaveAuthStep } from "@/components/screens/wave-auth-screen";
+import { PlainMark } from "@/components/site/logo";
 
 import { Asked, checkCode, later, useSteps } from "./shared";
 
@@ -29,7 +30,7 @@ function WaveAuthDemo() {
     <>
       <WaveAuthScreen
         key={picked}
-        logo={<span className="size-[0.8em] rounded-[0.24em] bg-current" />}
+        logo={<PlainMark className="size-[1em]" />}
         defaultStep={from}
         defaultEmail={KNOWN.includes(from) ? "jo@plain.dev" : ""}
         onStepChange={setAt}
