@@ -67,6 +67,8 @@ const nextConfig: NextConfig = {
       /* The showcase had one app, which is gone. */
       { source: "/showcase", destination: "/products", permanent: false },
       { source: "/apps/:path*", destination: "/products", permanent: false },
+      /* Each set of Pro screens is a group on the screens page, like the free ones. */
+      { source: "/products/:set(billing|booking|money|applications|studio|console)", destination: "/screens#:set", permanent: true },
       { source: "/blocks/filter-table", destination: "/blocks/issue-table", permanent: true },
       /* The single sign in and sign up pages became whole flows. */
       { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens#auth", permanent: true },
