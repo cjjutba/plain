@@ -1,0 +1,84 @@
+/*
+ * Takes the pictures of the free screens that the site shows, from this site
+ * running on this computer. It takes the ones that are missing.
+ *
+ *   pnpm screen:pictures                    the missing ones, from localhost:3000
+ *   pnpm screen:pictures wave-auth-screen   these again, after a change to how they look
+ *   pnpm screen:pictures --url http://localhost:4000
+ */
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+
+import { chromium } from "@playwright/test";
+import sharp from "sharp";
+
+import type { Mode } from "@/lib/look";
+import { SCREENS, type Screen } from "@/lib/screens";
+import { SHOT_SIZES, shotFile, shotModes } from "@/lib/shots";
+
+const FOLDER = "public/shots";
+const AT_ONCE = 4;
+
+const args = process.argv.slice(2);
+const at = args.indexOf("--url");
+const URL = at < 0 ? "http://localhost:3000" : args.splice(at, 2)[1];
+const asked = new Set(args);
+
+/* The menu that picks a step is not part of the screen, and neither are the tools of the dev server. */
+const HIDE = '[data-react-grab], nextjs-portal, div:has(> [aria-label="View to show"]), div:has(> [aria-label="Step to show"]) { display: none !important }';
+
+type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; mode: Mode; size: keyof typeof SHOT_SIZES };
+
+const shotsOfScreen = ({ name, mode }: Screen): Shot[] =>
+  shotModes(mode).flatMap((look) => (["wide", "phone"] as const).map((size) => ({ of: name, file: join("public", shotFile(name, look, size)), path: `/view/${name}?mode=${look}`, mode: look, size })));
+
+const all = SCREENS.flatMap(shotsOfScreen);
+
+async function run() {
+  mkdirSync(FOLDER, { recursive: true });
+  const queue = all.filter((shot) => (asked.size ? asked.has(shot.of) : !existsSync(shot.file)));
+  console.log(`${queue.length} of ${all.length} pictures to take`);
+  const browser = await chromium.launch();
+  const failed: string[] = [];
+  const take = async ({ file, path, size }: Shot) => {
+    const context = await browser.newContext({ viewport: SHOT_SIZES[size], deviceScaleFactor: size === "phone" ? 2 : 1.4, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
+    try {
+      const page = await context.newPage();
+      const problems: string[] = [];
+      page.on("pageerror", (error) => problems.push(error.message));
+      page.on("response", (response) => {
+        if (response.status() >= 400) problems.push(`${response.status()} for ${response.url()}`);
+      });
+      await page.goto(URL + path);
+      await page.evaluate(() => document.fonts.ready.then(() => {}));
+      await page.waitForTimeout(1800);
+      await page.addStyleTag({ content: HIDE });
+      await page.evaluate(() => {
+        if (!document.querySelector("[role=dialog]")) (document.activeElement as HTMLElement | null)?.blur();
+      });
+      const png = await page.screenshot();
+      if (problems.length) throw new Error(problems[0]);
+      const picture = await sharp(png).avif({ quality: 50, effort: 3 }).toBuffer();
+      /* One colour from edge to edge packs into almost nothing. */
+      if (picture.length < 2500) throw new Error("the page is empty");
+      writeFileSync(file, picture);
+    } finally {
+      await context.close();
+    }
+  };
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let shot = queue.shift(); shot; shot = queue.shift()) await take(shot).catch((error: Error) => failed.push(`${shot!.file}: ${error.message.split("\n")[0]}`));
+    }),
+  );
+  await browser.close();
+  /* A screen that is gone takes its pictures with it. */
+  const known = new Set(all.map((shot) => basename(shot.file)));
+  for (const file of readdirSync(FOLDER)) if (!known.has(file)) rmSync(join(FOLDER, file));
+  if (failed.length) {
+    console.error(failed.join("\n"));
+    process.exitCode = 1;
+  }
+}
+
+void run();

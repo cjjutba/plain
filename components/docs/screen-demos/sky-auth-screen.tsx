@@ -1,6 +1,7 @@
 "use client";
 
 import { SkyAuthScreen, type SkyAuthStep } from "@/components/screens/sky-auth-screen";
+import { PlainMark } from "@/components/site/logo";
 
 import { Asked, checkCode, later, useSteps } from "./shared";
 
@@ -27,7 +28,7 @@ function SkyAuthDemo() {
     <>
       <SkyAuthScreen
         key={picked}
-        logo={<span className="size-[1em] rounded-[0.28em] bg-ink" />}
+        logo={<PlainMark className="size-[1.15em]" />}
         defaultStep={from}
         defaultEmail={WITH_EMAIL.includes(from) ? "jo@plain.dev" : ""}
         onStepChange={setAt}
