@@ -340,7 +340,11 @@ export function LogInPage() {
     <SkyAuthScreen
       appName="Acme"
       supportHref="/contact"
-      onLogIn={(details) => post("/api/log-in", details, "That email and password don't match")}
+      onLogIn={async (details) => {
+        const response = await fetch("/api/log-in", { method: "POST", body: JSON.stringify(details) })
+        if (!response.ok) return "That email and password don't match"
+        if ((await response.json()).twoStep) return { twoStep: true }
+      }}
       onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
       onSendLink={(email, reason) => post("/api/send-link", { email, reason }, "The email could not be sent. Try again.")}
       onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
@@ -590,9 +594,48 @@ export function LogInPage() {
     category: "auth",
     description:
       "Log in, sign up and first set up in a rounded card over your app, blurred and dimmed, then plain cards for the password, second step, codes and reset.",
-    usage:
-      "Use it for a product people keep open all day, where the way in should feel like part of the app. Pass your own app through backdrop, or keep the drawing. Start it on \"sign-up\" from your sign up page.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { DialogAuthScreen } from "@/components/screens/dialog-auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+/* Your server answers { verify: ["app"] } when it wants a second step. */
+async function postPassword(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+  const { verify }: { verify?: ("app" | "email" | "sms")[] } = await response.json()
+  if (verify) return { verify }
+}
+
+export function LogInPage() {
+  const router = useRouter()
+
+  return (
+    <DialogAuthScreen
+      appName="Acme"
+      onPassword={(details) => postPassword("/api/log-in", details, "Incorrect email address or password")}
+      onSendCode={(email, method) => post("/api/send-code", { email, method }, "The code could not be sent. Try again.")}
+      onSecondStep={(code, method) => post("/api/second-step", { code, method }, "That code is wrong or too old.")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onVerify={(email, code) => post("/api/verify-email", { email, code }, "That code is wrong or too old.")}
+      onSetPassword={(password) => post("/api/password", { password }, "The password was not saved. Try again.")}
+      onProfile={(profile) => post("/api/profile", profile, "That was not saved. Try again.")}
+      onSendReset={(email) => post("/api/send-reset", { email }, "The code could not be sent. Try again.")}
+      onCheckReset={(email, code) => post("/api/check-reset", { email, code }, "That code is wrong or too old.")}
+      onNewPassword={(password) => postPassword("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
     notes: [
+      "Use it for a product people keep open all day, where the way in should feel like part of the app. Pass your own app through backdrop, or keep the drawing.",
+      "Start it on \"sign-up\" from your sign up page, with defaultStep.",
       "Every callback returns nothing when it worked, or a message to show.",
       "Return { verify: [\"app\", \"email\"] } from onPassword to ask for a second step.",
       "The login and the reset never say whether an account exists. Your server has to do the same.",
@@ -1545,7 +1588,7 @@ export function SetupPage({ email }: { email: string }) {
       ["providers", "Provider[]", "[\"google\", \"microsoft\"]", "Which accounts can be connected, in order."],
       ["promises", "PeachOnboardingPromise[]", "four lines", "icon and text for each line about their email. Only say what is true of your app."],
       ["capturePoints", "string[]", "two lines", "Under the drawing of the extension."],
-      ["plan, trialDays", "string, number", "\"Premium\", 14", "What the trial is for, and how long it lasts."],
+      ["plan, trialDays", "string, number", "\"Team\", 14", "What the trial is for, and how long it lasts."],
       ["features", "PeachOnboardingFeature[]", "six", "icon, title and text for each thing in the plan."],
       ["signOutHref", "string", "\"/sign-out\"", "The log out link in the corner."],
       ["defaultStep", "PeachOnboardingStep", "\"welcome\"", "Where it starts: welcome, name, company, goal, connect, capture, invite, trial or ready."],
@@ -2513,7 +2556,6 @@ export function IssuesPage({ issues, inbox, people, me }: { issues: FocusIssue[]
     description: "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one.",
     usage: `"use client"
 
-import * as React from "react"
 import { useRouter } from "next/navigation"
 
 import { ThreadIssueScreen, type ThreadIssue, type ThreadLabel, type ThreadPerson } from "@/components/screens/thread-issue-screen"

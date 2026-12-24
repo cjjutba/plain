@@ -124,7 +124,7 @@ export function SearchDialog({ index, open, onOpenChange, query, onQueryChange, 
         </CommandGroup>
         <CommandGroup heading="Design system">
           {index.design.map((p) => (
-            <CommandItem key={p.href} value={`${p.title} · design system`} onSelect={() => go(p.href)}>
+            <CommandItem key={p.href} value={`${p.title} · design system`} keywords={p.words?.split(" ")} onSelect={() => go(p.href)}>
               <SwatchBookIcon />
               {p.title}
             </CommandItem>
