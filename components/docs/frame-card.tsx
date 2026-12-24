@@ -28,10 +28,14 @@ export function FrameCard({
   /** The mode the picture is in, for a screen with a look of its own. Left out, it follows the site. */
   mode?: Mode;
 }) {
+  /* A narrow block stands in the middle at its own size when the card is wider. */
+  const width = (pictures.light ?? pictures.dark)?.width;
   return (
     <div className="group/card relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-colors hover:border-line-strong">
       <div className="aspect-[1/0.62] overflow-hidden bg-page">
-        <ProPicture pictures={pictures} mode={mode} alt="" />
+        <div className="mx-auto" style={{ maxWidth: width }}>
+          <ProPicture pictures={pictures} mode={mode} alt="" />
+        </div>
       </div>
       <Link
         href={href}

@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { flows } from "@/components/site/flows";
@@ -27,6 +27,11 @@ const asked = new Set(args);
 
 /* The menu that picks a step is not part of the screen, and neither are the tools of the dev server. */
 const HIDE = '[data-react-grab], nextjs-portal, div:has(> [aria-label="View to show"]), div:has(> [aria-label="Step to show"]) { display: none !important }';
+
+/* What plays when it opens is taken at its end, which this gets to. */
+const READY: Record<string, (page: Page) => Promise<unknown>> = {
+  "agent-steps": (page) => page.getByRole("button", { name: /^Worked for/ }).click(),
+};
 
 type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; size: { width: number; height: number }; /** Pixels in the picture for each one of the page. */ scale: number };
 
@@ -49,7 +54,7 @@ async function run() {
   console.log(`${queue.length} of ${all.length} pictures to take`);
   const browser = await chromium.launch();
   const failed: string[] = [];
-  const take = async ({ file, path, size, scale }: Shot) => {
+  const take = async ({ of, file, path, size, scale }: Shot) => {
     const context = await browser.newContext({ viewport: size, deviceScaleFactor: scale, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
     try {
       const page = await context.newPage();
@@ -61,6 +66,8 @@ async function run() {
       await page.goto(URL + path);
       await page.evaluate(() => document.fonts.ready.then(() => {}));
       await page.waitForTimeout(1800);
+      await READY[of]?.(page);
+      if (READY[of]) await page.waitForTimeout(800);
       await page.addStyleTag({ content: HIDE });
       await page.evaluate(() => {
         if (!document.querySelector("[role=dialog]")) (document.activeElement as HTMLElement | null)?.blur();

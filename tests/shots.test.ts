@@ -11,6 +11,17 @@ import { BLOCKS } from "@/lib/blocks";
 import { SCREENS } from "@/lib/screens";
 import { WALK, blockSize, cardShots, shotFile, shotModes, stepFile } from "@/lib/shots";
 
+test("only the page of a thing and the sidebar run it live", () => {
+  const live = ["app", "components"].flatMap((folder) =>
+    readdirSync(folder, { recursive: true, encoding: "utf8" })
+      .map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
+      .filter((file) => file.endsWith(".tsx") && !file.startsWith("components/screens/") && /<iframe|<BlockFrame/.test(readFileSync(file, "utf8"))),
+  );
+  /* Each frame is a whole page to load and run. The last two are the demo of the showcase app. */
+  const known = ["components/docs/block-frame.tsx", "components/docs/peek.tsx", "components/docs/pro-stage.tsx", "components/docs/stage.tsx", "components/site/starter.tsx", "app/(site)/showcase/page.tsx"];
+  expect(live.filter((file) => !known.includes(file))).toEqual([]);
+});
+
 test("every free screen, block and step on a page has its picture, and no picture is left over", () => {
   const steps = flows().find((flow) => flow.name === WALK)!.steps;
   expect(steps.length).toBeGreaterThan(3);
