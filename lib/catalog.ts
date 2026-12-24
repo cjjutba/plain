@@ -1855,6 +1855,345 @@ export function Install() {
     ],
   },
   {
+    name: "log-view",
+    title: "Log view",
+    category: "display",
+    description: "A log that streams in: levels, times, folding groups, search marks and lines you can pick. It stays quick with ten thousand lines.",
+    usage: `import { LogView, type LogLine } from "@/components/ui/log-view"
+
+export function BuildLog({ lines, running }: { lines: LogLine[]; running: boolean }) {
+  return (
+    <LogView
+      className="h-96"
+      aria-label="Build log"
+      lines={lines}
+      waiting={running}
+      defaultFollow
+      searchable
+      onSelectedChange={(picked) => history.replaceState(null, "", picked ? \`#\${picked.from},\${picked.to}\` : " ")}
+    />
+  )
+}`,
+    notes: [
+      "A line is { id, text, time?, level?, source?, group?, number? }. level is debug, info, ok, warn or error. A time that is a string shows as it is; a number or a Date shows as UTC.",
+      "Append to lines to stream. Keep the old line objects, so only the new ones are read.",
+      "Give it a height: --log-height (360px by default) or a height class. Only the lines in view are drawn.",
+      "ANSI colour codes in text are read, all other escape codes are dropped, and nothing is set as HTML. A colour does not carry over to the next line.",
+      "The browser's own find only sees the drawn lines. Use query or searchable.",
+      "Size variables: --log-height, --log-fs, --log-row, --log-pad, --log-gap, --log-font, --log-number-w, --log-time-w, --log-source-w, --log-radius.",
+      "Box variables: --log-bg (keep it opaque), --log-ink, --log-muted, --log-line, --log-head-bg, --log-hover, --log-picked-fill, --log-picked-bar.",
+      "Level and group variables: --log-debug-ink, --log-ok-ink, --log-warn-fill, --log-warn-ink, --log-error-fill, --log-error-ink, --log-cause-fill, --log-cause-bar, --log-group-fill, --log-group-ink.",
+      "Search variables: --log-mark-fill, --log-mark-ink, --log-match-fill, --log-match-ink.",
+      "ANSI variables: --log-ansi-black, red, green, yellow, blue, magenta, cyan and white, and the same with bright- before the colour. Red, green and yellow follow danger, ok and warn; the rest are greys.",
+      "parseAnsi(text) is exported too. It gives { plain, segments }.",
+    ],
+    props: [
+      ["lines", "LogLine[]", "", "The log, oldest first."],
+      ["groups", "{ id, title, state?, duration?, defaultOpen? }[]", "", "Folding sections. A line joins one with group. state is waiting, running, ok, warn, error or skipped."],
+      ["openGroups, defaultOpenGroups, onOpenGroupsChange", "string[], string[], (ids) => void", "each group's defaultOpen, or open", "Which groups are open."],
+      ["follow, defaultFollow, onFollowChange", "boolean, boolean, (follow) => void", "off", "Stays at the end as lines arrive. Scrolling up stops it and offers Jump to latest."],
+      ["wrap", "boolean", "false", "Long lines wrap. Without it they scroll sideways."],
+      ["numbers", "boolean", "true", "Line numbers."],
+      ["times", "boolean", "true", "The time column, when any line has a time."],
+      ["sources", "boolean", "true", "The source column, when any line has a source."],
+      ["formatTime", "(time: number | Date) => string", "UTC 09:41:07.204", "How a number or Date shows."],
+      ["query, defaultQuery, onQueryChange", "string, string, (query) => void", '""', "Marks every match, ignoring case."],
+      ["searchable", "boolean", "false", "A find box with a count and next and previous."],
+      ["match, defaultMatch, onMatchChange", "number, number, (index) => void", "0", "The current match, counted from 0. It wraps around. Typing in the find box goes back to 0."],
+      ["onMatchesChange", "(count: number) => void", "", "How many matches there are, for your own find box."],
+      ["selectable", "boolean", "true", "Lines can be picked."],
+      ["selected, defaultSelected, onSelectedChange", "{ from, to } | null, same, (selected, lines) => void", "null", "The picked line or range, as line ids."],
+      ["copyText", "(lines) => string", "time, source and text", "What a copy puts on the clipboard."],
+      ["cause", "string", "", "The id of the line that caused a failure. It is marked strongest."],
+      ["revealLine", "string", "", "Scrolls to this line and opens its group each time the id changes."],
+      ["renderStart", "(line) => ReactNode", "", "Before the text of a line, such as a badge."],
+      ["renderEnd", "(line) => ReactNode", "", "At the end of a line. It stays in view when the log scrolls sideways."],
+      ["renderText", "(line, text) => ReactNode", "", "Wraps or replaces the drawn text. text keeps the colours and marks."],
+      ["renderGroup", "(group, { open, count }) => ReactNode", "", "Draws a group's header after the chevron."],
+      ["header, footer", "ReactNode", "", "A bar above and below the lines."],
+      ["selectionActions", "(lines, selected) => ReactNode", "", "More buttons in the bar over a pick, such as Copy link."],
+      ["empty", "ReactNode", '"No lines yet."', "Shown with no lines."],
+      ["waiting", "boolean", "false", "More is coming: a spinner in place of the empty text, or under the last line."],
+      ["labels", "Partial<LogViewLabels>", "English", "The words it says itself."],
+    ],
+  },
+  {
+    name: "diff-view",
+    title: "Diff view",
+    category: "display",
+    description: "The changes in one file, unified or in two columns, with folded context, coloured code and room for comments between the lines.",
+    usage: `"use client"
+
+import * as React from "react"
+
+import { DiffView, type DiffRange } from "@/components/ui/diff-view"
+
+export function Change({ before, after }: { before: string; after: string }) {
+  const [picked, setPicked] = React.useState<DiffRange | null>(null)
+
+  return (
+    <DiffView
+      name="src/limits.ts"
+      oldText={before}
+      newText={after}
+      wrap
+      selection={picked}
+      onSelectionChange={setPicked}
+      onComment={(range) => console.log(range.side, range.start, range.end, range.lines)}
+    />
+  )
+}`,
+    notes: [
+      "Give it patch (a unified diff of one file), or oldText and newText, or a file from parsePatch or diffTexts. A patch opens its folded lines only when oldText or newText comes with it.",
+      "Also exported: parsePatch, splitPatch for a patch of many files, diffTexts, and diffStats, which counts added and removed lines for a file list. The file is a client module, so call them from client code.",
+      "An annotation sits under its side and line, line 0 above the first line. It is drawn only while its line is, so one inside folded lines shows once they are opened.",
+      "Only the rows near the window are in the page, in chunks of 40. The browser's find and a mouse selection across a long stretch see only those. Use query and match to search, and the keyboard to copy a long range.",
+      "Split always wraps and draws unified when the diff is narrower than splitFrom. Colours are worked out by lib/code-tokens, which colours code and does not parse it.",
+      "Variables, all with a token as fallback: --diff-bg, --diff-line, --diff-radius, --diff-font, --diff-font-size, --diff-line-height, --diff-tab-size, --diff-gutter-width, --diff-gutter-bg, --diff-gutter-ink, --diff-add-bg, --diff-add-gutter-bg, --diff-add-word-bg, --diff-add-ink, --diff-del-bg, --diff-del-gutter-bg, --diff-del-word-bg, --diff-del-ink, --diff-empty-bg, --diff-hunk-bg, --diff-hunk-ink, --diff-selected-bg, --diff-selected-gutter-bg, --diff-match-bg, --diff-comment-bg, --diff-comment-ink, --diff-note-bg, --diff-note-width, --diff-header-bg, --diff-header-height, --diff-header-top, --diff-header-font-size, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name and --code-punctuation.",
+    ],
+    props: [
+      ["patch", "string", "", "A unified diff of one file."],
+      ["oldText", "string", "", "The old file, to compare with newText or to open a patch's folded lines."],
+      ["newText", "string", "", "The new file."],
+      ["file", "DiffFile", "", "A file already read by parsePatch or diffTexts."],
+      ["name", "string", "", "The path in the header. A patch brings its own."],
+      ["oldName", "string", "", "The old path of a renamed file."],
+      ["language", "CodeLanguage", "", "For the code colours. It follows the file name when left out."],
+      ["view", "\"unified\" | \"split\"", "\"unified\"", "One column or two."],
+      ["splitFrom", "number", "560", "Narrower than this many pixels, split is drawn unified. 0 keeps split."],
+      ["wrap", "boolean", "false", "Wraps long lines in unified. Split always wraps."],
+      ["lineNumbers", "boolean", "true", "The number columns."],
+      ["context", "number", "3", "Unchanged lines kept around a change when two texts are compared."],
+      ["expandStep", "number", "20", "Lines opened by one press on an arrow of a folded gap."],
+      ["annotations", "DiffAnnotation[]", "", "id, side, line and content, drawn under the line."],
+      ["onComment", "(range: DiffCommentRange) => void", "", "Called with side, start, end and lines once a number or the plus button is pressed or dragged, or on Enter. Left out, there is no comment button."],
+      ["selection", "DiffRange | null", "", "The picked lines, when you control them."],
+      ["defaultSelection", "DiffRange | null", "null", "The picked lines at first."],
+      ["onSelectionChange", "(range: DiffRange | null) => void", "", "Called when the picked lines change."],
+      ["scrollTo", "{ side, line } | null", "", "Brings a line into view each time the object changes."],
+      ["query", "string", "\"\"", "Marks every place this text shows."],
+      ["match", "number", "", "The matching line to show, from 0."],
+      ["onMatchesChange", "(lines: number) => void", "", "Called with how many drawn or closed lines match. Folded lines are not searched."],
+      ["renderLineStart", "(line: DiffLine, side: DiffSide) => ReactNode", "", "Drawn before the code of a line."],
+      ["renderLineEnd", "(line: DiffLine, side: DiffSide) => ReactNode", "", "Drawn after the code of a line."],
+      ["header", "ReactNode | false", "", "Your own header, or false for none."],
+      ["headerStart", "ReactNode", "", "Drawn before the path."],
+      ["headerActions", "ReactNode", "", "Drawn at the end of the header, such as a viewed box."],
+      ["stickyHeader", "boolean", "true", "The header stays at --diff-header-top while the page scrolls."],
+      ["collapsed", "boolean", "", "Whether the file is folded, when you control it."],
+      ["defaultCollapsed", "boolean", "false", "Folded at first."],
+      ["onCollapsedChange", "(collapsed: boolean) => void", "", "Called when the file is folded or unfolded."],
+      ["maxHeight", "number | string", "", "Gives the diff its own scroller. Without it the page scrolls."],
+      ["maxLines", "number", "3000", "A diff with more lines waits for a press on Show diff."],
+      ["binary", "boolean", "", "Shows the binary file note."],
+      ["labels", "Partial<DiffLabels>", "DIFF_LABELS", "Every built in word."],
+      ["className", "string", "", "Goes to the outer element."],
+    ],
+  },
+  {
+    name: "code-editor",
+    title: "Code editor",
+    category: "display",
+    description: "A small editor for a query, a body or a config: coloured code, line numbers, suggestions and marks under what is wrong.",
+    usage: `"use client"
+
+import { useState } from "react"
+
+import { CodeEditor } from "@/components/ui/code-editor"
+
+export function Query() {
+  const [query, setQuery] = useState("select * from orders limit 20;")
+
+  return (
+    <CodeEditor
+      language="sql"
+      label="Query"
+      value={query}
+      onValueChange={setQuery}
+      onRun={async ({ value, selection }) => {
+        const response = await fetch("/api/query", { method: "POST", body: selection || value })
+        if (!response.ok) return { error: "The query did not run." }
+      }}
+    />
+  )
+}`,
+    notes: [
+      "A real textarea lies over the coloured text, so undo, selection, IME and the screen reader are the browser's own. Spellcheck is off.",
+      "Give it a height to make it fill a box. Without one it grows with its text, up to --code-editor-max-height.",
+      "Languages: sql, json, js (also ts and tsx), bash, html, css, yaml, python and text. The colouring comes from the small tokenizer in lib/code-tokens.ts, which does not parse, so problems come from you as marks.",
+      "Past 300 lines only the lines in view are drawn. With wrap every line is drawn, so keep wrapped text short.",
+      "It does not fold, find and replace, or edit with several carets. The browser's find does not scroll to text inside it.",
+      "Colour variables: --code-editor-bg, --code-editor-border, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name, --code-punctuation, --code-caret, --code-selection, --code-current-line, --code-line-number, --code-line-number-current, --code-bracket, --code-variable, --code-variable-fill, --code-mark-danger, --code-mark-warn, --code-mark-info.",
+      "Size variables: --code-editor-font, --code-editor-font-size, --code-editor-line-height, --code-editor-padding-x, --code-editor-padding-y, --code-editor-gutter, --code-editor-max-height, --code-editor-radius. On phones the text is never under 16px.",
+      "Change type and spacing through the variables only. A class that restyles one of the two layers puts them out of line.",
+      "The suggestion menu is drawn at the end of the page, outside the editor, so dress it with menuClassName.",
+    ],
+    props: [
+      ["value, defaultValue", "string", '""', "The text, controlled or not."],
+      ["onValueChange", "(value: string) => void", "", "Called with each change."],
+      ["language", "CodeLanguage", '"text"', "Which colouring, indent and comment rules to use."],
+      ["label", "string", '"Code"', "The name a screen reader hears, when nothing else names the field."],
+      ["lineNumbers", "boolean", "true", "Numbers at the side. Pressing one picks its line."],
+      ["startLine", "number", "1", "The number of the first line."],
+      ["wrap", "boolean", "false", "Wraps long lines instead of scrolling sideways."],
+      ["singleLine", "boolean", "false", "One line, for an address. Enter runs or submits the form, Tab moves on, and line breaks are dropped."],
+      ["readOnly, disabled", "boolean", "false", "As on a textarea. Neither one takes the Tab key."],
+      ["placeholder", "string", "", "Shown while the text is empty."],
+      ["minLines", "number", "3", "The least height, in lines."],
+      ["tabSize", "number", "2", "Spaces for one level of indent."],
+      ["autoClose", "boolean", "true, false for text", "Closes brackets and quotes."],
+      ["marks", "{ from, to, message, tone? }[]", "", "Problems, counted in characters from the start. A wavy line, a coloured line number and the message under the text. tone is danger, warn or info."],
+      ["showMessages", "boolean", "true", "Lists the messages of the marks."],
+      ["highlight", "(line, lineNumber) => { from, to, tone?, className? }[]", "", "Lights parts of a line. highlightVariables(isKnown) does {{name}}."],
+      ["lineClassName", "(lineNumber) => string | undefined", "", "A class for one line, such as a tint for the statement that ran. Never one that changes its size."],
+      ["suggestions", "(context) => CodeSuggestion[] | Promise<CodeSuggestion[]>", "", "Rows for the menu at the caret. context has value, position, word, before and explicit. You filter."],
+      ["onRun", "({ value, selection, start, end }) => SaveAnswer | Promise<SaveAnswer>", "", "Control or Command with Enter. Answer { error } to show why it failed."],
+      ["onSelectionChange", "({ start, end, line, column }) => void", "", "For a status line."],
+      ["header, footer", "ReactNode", "", "Rows above and below the text."],
+      ["menuClassName", "string", "", "A class on the suggestion menu."],
+      ["escapeHint, suggestionsLabel, messagesLabel, runFailedLabel", "string", "English", "The built in words."],
+      ["lineLabel", "(line, column) => string", '"Line 3, column 5"', "Where a problem is."],
+      ["ref and textarea props", "", "", "name, id, onKeyDown, aria-describedby and the rest go to the textarea. ref is the textarea. className and style go to the outer box."],
+    ],
+  },
+  {
+    name: "json-tree",
+    title: "JSON tree",
+    category: "display",
+    description: "A JSON value as a tree that folds, searches, copies a value or its path, and tells you which one was picked.",
+    usage: `"use client"
+
+import { JsonTree } from "@/components/ui/json-tree"
+
+export function Body() {
+  const event = { id: "evt_demo_1", type: "order.paid", data: { amount: 4800, currency: "usd" } }
+
+  return <JsonTree value={event} defaultOpen={2} search onSelectedChange={(path) => console.log(path)} />
+}`,
+    notes: [
+      "Give it the value, not the text. Parse first, and show your own error when the text is not JSON.",
+      "Only the rows in view are drawn. The tree scrolls inside itself, 26rem tall at most. Set --json-height to give it a set height, or --json-max-height: none to let it grow, which draws every row.",
+      "Paths read $.items[0].name, and $[\"content-type\"] for a key that is not a plain name. jsonPaths(value, depth) lists the paths to open, and jsonText(value) is what Copy value writes.",
+      "compare marks what differs from an older value. Objects are matched by key and arrays by position, so an item added in the middle of a list reads as changes after it.",
+      "Size: --json-row, --json-font-size, --json-font, --json-indent, --json-padding, --json-height, --json-max-height.",
+      "Text: --json-ink, --json-key, --json-string, --json-number, --json-boolean, --json-null, --json-punctuation, --json-summary, --json-link. Key, string, number, boolean, null and punctuation fall back to --code-* first.",
+      "Fills: --json-hover, --json-selected-fill, --json-match-fill, --json-match-current-fill, --json-added-fill, --json-removed-fill, --json-changed-fill, --json-guide, --json-actions.",
+      "Compare marks: --json-added, --json-removed, --json-changed.",
+      "Parts: data-slot json-tree, -bar, -search, -count, -view, -row, -toggle, -key, -value, -summary, -date, -more, -end, -actions and -empty. A row also has data-type, data-change and data-current.",
+    ],
+    props: [
+      ["value", "unknown", "", "Any value. Date, Map, Set, bigint, undefined and a value that holds itself show too."],
+      ["compare", "unknown", "", "The older value. Added, removed and changed rows are marked and the way to them is open."],
+      ["changesOnly", "boolean", "false", "With compare, leave out what is the same."],
+      ["defaultOpen", "number | boolean", "1", "How many levels start open. true opens all."],
+      ["expanded, onExpandedChange", "string[], (paths) => void", "", "The open paths, when you control them. onExpandedChange is also called when you don't."],
+      ["hideRoot", "boolean", "false", "The keys of the value with no row around them."],
+      ["selected, defaultSelected", "string | null, string", "", "The picked path. A path set from outside is opened and scrolled to."],
+      ["onSelectedChange", "(path, node) => void", "", "Another row was picked."],
+      ["onActivate", "(node) => void", "", "A click or Enter on a row, every time."],
+      ["search", "boolean", "false", "The search field, with a count, next and previous."],
+      ["query, defaultQuery, onQueryChange", "string, string, (query) => void", '""', "What is searched for. Matches are opened and marked."],
+      ["maxString", "number", "90", "Longer strings, and ones with line breaks, are cut short with a button for the rest."],
+      ["copy", "boolean", "true", "Buttons and keys that copy a value or its path."],
+      ["formatPath", "(node) => string", "node.path", "What Copy path writes."],
+      ["actions", "JsonAction[]", "", "Your buttons on a row: { id, label, icon?, show?(node), onSelect(node) }."],
+      ["renderValue", "(node, value) => ReactNode", "", "Draw a value your way. value is what the tree would draw."],
+      ["renderEnd", "(node) => ReactNode", "", "Something at the end of a row."],
+      ["bar", "ReactNode", "", "Your controls in the bar, beside Open all and Close all."],
+      ["empty", "ReactNode", '"Nothing to show."', "When there is no row. With changesOnly and no difference it says No differences."],
+      ["label", "string", '"JSON"', "What the tree is called."],
+      ["labels", "Partial<JsonTreeLabels>", "English", "Every word the tree says."],
+      ["className and div props", "", "", "Go to the outer element. onClick, onKeyDown and onFocus run first, and preventDefault stops the tree's own."],
+    ],
+  },
+  {
+    name: "data-grid",
+    title: "Data grid",
+    category: "display",
+    description: "A spreadsheet of typed cells you edit in place, with ranges, copy and paste, pending changes and thousands of rows.",
+    usage: `"use client"
+
+import { useState } from "react"
+
+import { DataGrid, type GridChanges, type GridColumn } from "@/components/ui/data-grid"
+
+type User = { id: string; name: string; age: number | null; admin: boolean }
+
+const columns: GridColumn<User>[] = [
+  { id: "name", type: "text", width: 200 },
+  { id: "age", type: "number", typeLabel: "int4", nullable: true },
+  { id: "admin", type: "boolean", typeLabel: "bool" },
+]
+
+export function Users({ rows }: { rows: User[] }) {
+  const [changes, setChanges] = useState<GridChanges>({})
+
+  return <DataGrid aria-label="Users" columns={columns} rows={rows} rowId={(r) => r.id} changes={changes} onChangesChange={setChanges} selectable />
+}`,
+    notes: [
+      "A column's own editor gets value, typed, commit and cancel. Give something inside it autoFocus, so the keyboard reaches it.",
+      "It never sorts, filters or saves. Pass the rows as they should be shown. onSortChange tells you which header was pressed.",
+      "Without onSave, edits wait in changes, a map of row id to column id to value. Save them yourself, then set changes to {}. With onSave each edit is sent at once, and one that fails goes back with its message.",
+      "Only the rows in view are drawn, so every row has the same height. Columns are all drawn. Keep the columns array the same between renders, at the top of a file or in useMemo, so rows do not draw again.",
+      "The box is at most 32rem tall and scrolls. To fill a parent, set className=\"h-full [--grid-max-height:none]\". Without a height limit every row is drawn.",
+      "The browser's own find only sees rows in view. Use query to mark matches and findInGrid with activeCell to step through them.",
+      "countChanges(changes) counts the changed cells. findInGrid(rows, columns, rowId, query, changes) lists the cells that hold a text.",
+      "A column is { id, header, name, type, typeLabel, icon, width, minWidth, options, editable, nullable, sortable, align, value, cell, editor, parse, action }. type is text, number, boolean, date, json, enum, uuid or array.",
+      "Sizes: --grid-row (a row, --row), --grid-head (the header), --grid-max-height (32rem), --grid-font (--fs-ui), --grid-font-family, --grid-head-font (12px), --grid-pad (10px), --grid-gutter (44px, 68px with a row button), --grid-radius (0).",
+      "Colours: --grid-bg, --grid-head-bg, --grid-ink, --grid-head-ink, --grid-type-ink, --grid-line, --grid-row-hover, --grid-row-selected, --grid-row-active, --grid-range-fill, --grid-active, --grid-null-ink, --grid-number-ink, --grid-boolean-ink.",
+      "State colours: --grid-pending-fill, --grid-pending-mark, --grid-added-fill, --grid-deleted-fill, --grid-deleted-ink, --grid-error, --grid-match-fill. Each falls back to a Plain token.",
+    ],
+    props: [
+      ["columns", "GridColumn<R>[]", "", "The columns, in order."],
+      ["rows", "R[]", "", "The rows, as they should be shown."],
+      ["rowId", "(row: R) => string", "", "A stable id for each row."],
+      ["changes", "GridChanges", "", "Values not saved yet, by row id and column id, when you control them."],
+      ["defaultChanges", "GridChanges", "{}", "The pending values it starts with."],
+      ["onChangesChange", "(changes: GridChanges) => void", "", "Called on every edit, paste, clear and undo."],
+      ["onSave", "(edits: GridEdit[]) => unknown", "", "Saves at once instead of keeping changes. May be async. Throw or answer { error } to put the cells back."],
+      ["added", "string[]", "[]", "Ids of rows that are new, shaded."],
+      ["deleted", "string[]", "[]", "Ids of rows to be deleted, struck through and locked."],
+      ["errors", "Record<string, Record<string, string>>", "", "A message by row and column. The cell is outlined."],
+      ["readOnly", "boolean", "false", "Cells can be selected and copied but not changed."],
+      ["activeCell", "GridCell | null", "", "The cell with the cursor, when you control it. The grid scrolls to it."],
+      ["defaultActiveCell", "GridCell | null", "null", "The cell it starts on."],
+      ["onActiveCellChange", "(cell: GridCell) => void", "", "Called when the cursor moves."],
+      ["onSelectionChange", "(selection: GridSelection) => void", "", "The row ids and column ids of the range."],
+      ["selectable", "boolean", "false", "Adds a tick column."],
+      ["selected", "string[]", "", "The ticked row ids, when you control them."],
+      ["defaultSelected", "string[]", "[]", "The rows that start ticked."],
+      ["onSelectedChange", "(ids: string[]) => void", "", "Called with the ticked row ids."],
+      ["onDeleteRows", "(ids: string[]) => void", "", "Delete on the tick column: the ticked rows, or that row."],
+      ["onRowOpen", "(rowId: string) => void", "", "Adds a button that opens a row."],
+      ["rowStart", "(row: R, rowId: string) => ReactNode", "", "More for the first, stuck column."],
+      ["rowEnd", "(row: R, rowId: string) => ReactNode", "", "A last column, drawn per row."],
+      ["headerEnd", "ReactNode", "", "The header of that last column, such as an Add column button."],
+      ["endWidth", "number", "56", "Its width in pixels."],
+      ["sort", "GridSort", "", "{ columnId, direction } or null, when you control it."],
+      ["defaultSort", "GridSort", "null", "The sort mark it starts with."],
+      ["onSortChange", "(sort: GridSort) => void", "", "Makes headers sortable. Cycles ascending, descending, off."],
+      ["widths", "Record<string, number>", "", "Column widths in pixels, when you control them."],
+      ["defaultWidths", "Record<string, number>", "", "The widths it starts with."],
+      ["onWidthsChange", "(widths: Record<string, number>) => void", "", "Called after a resize."],
+      ["order", "string[]", "", "Column ids in order, when you control it."],
+      ["defaultOrder", "string[]", "", "The order it starts with."],
+      ["onOrderChange", "(order: string[]) => void", "", "Called after a column moves."],
+      ["resizable", "boolean", "true", "Drag a header edge to resize."],
+      ["reorderable", "boolean", "true", "Drag a header to move its column."],
+      ["pinned", "number", "1", "Columns that stay at the start while the rest scroll."],
+      ["showTypes", "boolean", "true", "The type beside each name."],
+      ["columnMenu", "(columnId: string) => ReactNode", "", "DropdownMenu items for a header."],
+      ["cellMenu", "(info: GridMenuInfo) => ReactNode", "", "More ContextMenu items for a cell."],
+      ["query", "string", "\"\"", "Marks the cells that hold this text."],
+      ["loading", "boolean", "false", "Draws placeholder rows after the rows."],
+      ["loadingRows", "number", "8", "How many."],
+      ["empty", "ReactNode", "\"No rows.\"", "Shown with no rows."],
+      ["footer", "ReactNode | (info: GridFooterInfo) => ReactNode", "", "Under the grid. The function gets rows, pending, ticked and selection."],
+      ["labels", "Partial<GridLabels>", "", "The words it says, for another language."],
+      ["aria-label", "string", "", "The name of the grid."],
+    ],
+  },
+  {
     name: "skeleton",
     title: "Skeleton",
     category: "display",
