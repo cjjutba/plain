@@ -187,7 +187,7 @@ function SkyAuthScreen({
   className?: string
 }) {
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
+  const { step, moved, visit, go, end } = useFlow(defaultStep, onStepChange, { history, about: email, start: "log-in", name: "sky-auth" })
   const [picked, setPicked] = React.useState(regions[0]?.value ?? "")
   const [about, setAbout] = React.useState<"region" | "team" | null>(null)
   /* What had focus when the dialog opened, so it goes back there. */
@@ -282,6 +282,7 @@ function SkyAuthScreen({
                 away={away}
                 onPending={setBusy}
                 moved={moved}
+                visit={visit}
                 email={email}
                 setEmail={setEmail}
                 before={regionField}
@@ -334,6 +335,7 @@ function SkyAuthScreen({
                 away={away}
                 onPending={setBusy}
                 moved={moved}
+                visit={visit}
                 email={email}
                 setEmail={setEmail}
                 before={regionField}
@@ -585,6 +587,7 @@ function EntryForm({
   away,
   onPending,
   moved,
+  visit,
   email,
   setEmail,
   before,
@@ -602,6 +605,7 @@ function EntryForm({
   away: boolean
   onPending: (pending: boolean) => void
   moved: boolean
+  visit: number
   email: string
   setEmail: (email: string) => void
   before: React.ReactNode
@@ -613,8 +617,8 @@ function EntryForm({
   onPasskey?: () => Answer
   onPassword: (password: string) => Answer
 }) {
-  const { pending, error, setError, call, free } = useCall(onPending)
-  const passkey = useCall(onPending)
+  const { pending, error, setError, call, free } = useCall(onPending, visit)
+  const passkey = useCall(onPending, visit)
   const [wrongEmail, setWrongEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const emailField = React.useRef<HTMLInputElement>(null)

@@ -198,17 +198,14 @@ function DialogAuthScreen({
   /* A provider button is working, or the form beside them is. The other one waits. */
   const [away, setAway] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
-  const shared = useCall()
-  const { step, moved, go, end } = useFlow(
-    defaultStep,
-    (next: DialogAuthStep) => {
-      /* This call belongs to the screen and not to a step, so it starts over with each one. */
-      shared.setError("")
-      shared.free()
-      onStepChange?.(next)
-    },
-    { history, about: email }
-  )
+  const { step, moved, visit, go, end } = useFlow(defaultStep, onStepChange, {
+    history,
+    about: [email, ...Object.values(details), agreed, method],
+    start: "log-in",
+    name: "dialog-auth",
+  })
+  /* This call belongs to the screen and not to a step, so it starts over with each one. */
+  const shared = useCall(undefined, visit)
 
   function done() {
     end()

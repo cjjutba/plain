@@ -228,6 +228,59 @@ test("what was typed is there after Back, without leaving the field first", asyn
   expect(screen.getByLabelText<HTMLInputElement>(/First name/).value).toBe("Ada")
 })
 
+test("Forward does not take an answer past its check", async () => {
+  const user = userEvent.setup()
+  show(FLOWS[5], { defaultStep: "name" })
+  await settled()
+  await user.type(screen.getByLabelText("Name"), "Ada{Enter}")
+  await waitFor(() => expect(screen.getByText("How old are you?")).toBeTruthy())
+  await back()
+  await user.clear(await screen.findByLabelText("Name"))
+  await forward()
+  expect(screen.getByLabelText("Name")).toBeTruthy()
+  expect(screen.queryByText("How old are you?")).toBeNull()
+})
+
+test("Back before the step has faded out gives a form that works", async () => {
+  const user = userEvent.setup()
+  show(FLOWS[5], { defaultStep: "sign-up" })
+  await settled()
+  await user.click(screen.getByRole("button", { name: /next/i }))
+  await back()
+  await act(() => new Promise<void>((done) => setTimeout(done, 500)))
+  await user.click(screen.getByRole("button", { name: /next/i }))
+  await waitFor(() => expect(screen.getByText("Choose a password")).toBeTruthy())
+})
+
+test("Back while the password is checked frees the form for another email", async () => {
+  const user = userEvent.setup()
+  let answer: (value: unknown) => void = () => {}
+  show(FLOWS[4], { defaultStep: "log-in", onLogIn: () => new Promise((done) => (answer = done)) })
+  await settled()
+  await user.click(screen.getByRole("button", { name: "Continue" }))
+  await waitFor(() => expect(screen.getByRole("button", { name: "Log in" })).toBeTruthy())
+  await user.type(screen.getByLabelText("Password"), "correct horse{Enter}")
+  expect(screen.getByLabelText<HTMLInputElement>("Email").readOnly).toBe(true)
+  await back()
+  expect(screen.getByLabelText<HTMLInputElement>("Email").readOnly).toBe(false)
+  await act(async () => answer({ twoStep: true }))
+  expect(screen.getByLabelText<HTMLInputElement>("Email").readOnly).toBe(false)
+  expect(screen.queryByLabelText("Code")).toBeNull()
+})
+
+test("an error from a step they left does not show on another", async () => {
+  const user = userEvent.setup()
+  let answer: (value: unknown) => void = () => {}
+  show(FLOWS[8], { defaultStep: "password", onPassword: () => ({ verify: ["app", "email"] }), onSendCode: () => new Promise((done) => (answer = done)) })
+  await settled()
+  await user.type(passwordOf(FLOWS[8]), "correct horse{Enter}")
+  await user.click(await screen.findByRole("button", { name: "Email" }))
+  await back()
+  await act(async () => answer("Could not send it."))
+  expect(passwordOf(FLOWS[8])).toBeTruthy()
+  expect(screen.queryByText("Could not send it.")).toBeNull()
+})
+
 describe("the hooks", () => {
   type Step = "a" | "b" | "c" | "d"
   const start = async (props?: Parameters<typeof useFlow<Step>>[2]) => {
@@ -312,6 +365,90 @@ describe("the hooks", () => {
     act(() => result.current.go("c"))
     await back()
     expect(result.current.step).toBe("a")
+  })
+
+  test("useFlow after the end starts on a safe step when the first one was finished", async () => {
+    const { result } = renderHook(() => useFlow<Step>("a", undefined, { start: "d" }))
+    await settled()
+    act(() => result.current.go("b", "close"))
+    act(() => result.current.end())
+    act(() => void window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })))
+    await settled()
+    expect(result.current).toMatchObject({ step: "d", moved: false })
+  })
+
+  test("useFlow does not open a step again that was finished while they went back", async () => {
+    const { result } = await start()
+    act(() => result.current.go("b"))
+    const late = result.current.go
+    await back()
+    act(() => late("c", "close"))
+    expect(result.current.step).toBe("a")
+    await forward()
+    expect(result.current.step).toBe("a")
+    act(() => result.current.go("d"))
+    await back()
+    expect(result.current.step).toBe("a")
+  })
+
+  test("useFlow goes on from a finished step they went away from and came back to", async () => {
+    const { result } = await start()
+    act(() => result.current.go("b"))
+    const late = result.current.go
+    await back()
+    await forward()
+    expect(result.current.step).toBe("b")
+    act(() => late("c", "close"))
+    expect(result.current.step).toBe("c")
+  })
+
+  test("useFlow takes a finished step away from behind", async () => {
+    const { result } = await start()
+    act(() => result.current.go("b"))
+    const late = result.current.go
+    act(() => result.current.go("c"))
+    act(() => late("d", "close"))
+    await settled()
+    expect(result.current.step).toBe("c")
+    act(() => result.current.go("d"))
+    await back()
+    expect(result.current.step).toBe("c")
+  })
+
+  test("useFlow refuses Forward when any answer in the list changed", async () => {
+    const { result, rerender } = renderHook(({ name }) => useFlow<Step>("a", undefined, { about: ["ada", name] }), { initialProps: { name: "Ada" } })
+    await settled()
+    act(() => result.current.go("b"))
+    await back()
+    rerender({ name: "Ada" })
+    await forward()
+    expect(result.current.step).toBe("b")
+    await back()
+    rerender({ name: "" })
+    await forward()
+    expect(result.current.step).toBe("a")
+  })
+
+  test("useFlow tells the step again when a reload moves to another entry", async () => {
+    const before = await start()
+    act(() => before.result.current.go("b"))
+    before.unmount()
+    const told = vi.fn()
+    const { result } = renderHook(() => useFlow<Step>("b", told))
+    await settled()
+    expect(result.current.step).toBe("b")
+    expect(told.mock.calls).toEqual([["b"]])
+  })
+
+  test("useCall starts over with each visit, and a late answer changes nothing", async () => {
+    let answer: (message: string) => void = () => {}
+    const { result, rerender } = renderHook(({ visit }) => useCall(undefined, visit), { initialProps: { visit: 0 } })
+    act(() => void result.current.call(() => new Promise<string>((done) => (answer = done))))
+    expect(result.current.pending).toBe(true)
+    rerender({ visit: 1 })
+    expect(result.current.pending).toBe(false)
+    await act(async () => answer("No."))
+    expect(result.current).toMatchObject({ pending: false, error: "" })
   })
 
   test("useCall locks until it is freed, and tells when it leaves", async () => {

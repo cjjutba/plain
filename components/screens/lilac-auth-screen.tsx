@@ -198,12 +198,12 @@ function LilacAuthScreen({
   className?: string
 }) {
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
   const [name, setName] = React.useState({ firstName: "", lastName: "" })
   const [company, setCompany] = React.useState("")
   const [handle, setHandle] = React.useState("")
   const [trust, setTrust] = React.useState(false)
   const [toast, setToast] = React.useState("")
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, name.firstName, name.lastName, company, handle], start: "log-in", name: "lilac-auth" })
 
   function done() {
     end()

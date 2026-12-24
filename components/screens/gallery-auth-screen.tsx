@@ -193,13 +193,13 @@ function GalleryAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  /* `step` is where they are going, `view` what is drawn until it has faded out. */
-  const [view, setView] = React.useState(defaultStep)
+  /* `step` is where they are going, `drawn` what shows until it has faded out. */
+  const [drawn, setDrawn] = React.useState({ step: defaultStep, visit: 0 })
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
   const [password, setPassword] = React.useState("")
   const [profile, setProfile] = React.useState({ name: "", age: "" })
   const [picked, setPicked] = React.useState<string[]>([])
+  const { step, moved, visit, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, profile.name, profile.age], start: "log-in", name: "gallery-auth" })
 
   function done() {
     end()
@@ -207,10 +207,10 @@ function GalleryAuthScreen({
   }
 
   React.useEffect(() => {
-    if (view === step) return
-    const timer = setTimeout(() => setView(step), lessMotion() ? 0 : SWAP_AFTER)
+    if (drawn.visit === visit) return
+    const timer = setTimeout(() => setDrawn({ step, visit }), lessMotion() ? 0 : SWAP_AFTER)
     return () => clearTimeout(timer)
-  }, [view, step])
+  }, [drawn, step, visit])
 
   const help = contactHref && (
     <p className="mt-3 text-center text-[14px] leading-5 tracking-[-0.02em] text-ink-3">
@@ -457,7 +457,8 @@ function GalleryAuthScreen({
     ),
   }
 
-  const leaving = view !== step
+  const view = drawn.step
+  const leaving = drawn.visit !== visit
   const back = BACK[view]
   const tall = view === "interests"
 
@@ -491,8 +492,8 @@ function GalleryAuthScreen({
               leaving && "opacity-0"
             )}
           >
-            {/* Keyed, so two steps never share a field. */}
-            <React.Fragment key={view}>{steps[view]()}</React.Fragment>
+            {/* Keyed, so two steps never share a field, and a step they come back to starts over. */}
+            <React.Fragment key={drawn.visit}>{steps[view]()}</React.Fragment>
           </div>
         </main>
 

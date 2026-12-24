@@ -132,7 +132,7 @@ function LatticeAuthScreen({
   className?: string
 }) {
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email, start: "log-in", name: "lattice-auth" })
   const [changed, setChanged] = React.useState(false)
   /* One of the provider buttons is working. */
   const [away, setAway] = React.useState(false)

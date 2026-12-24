@@ -153,7 +153,7 @@ function CircuitAuthScreen({
   className?: string
 }) {
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email, start: "log-in", name: "circuit-auth" })
 
   function done() {
     end()

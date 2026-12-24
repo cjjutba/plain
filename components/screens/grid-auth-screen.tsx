@@ -112,7 +112,7 @@ function GridAuthScreen({
 }) {
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email, start: "sign-in", name: "grid-auth" })
   /* A provider button is working, or the form beside them is. The other one waits. */
   const [away, setAway] = React.useState(false)
   const [busy, setBusy] = React.useState(false)

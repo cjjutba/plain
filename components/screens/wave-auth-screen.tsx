@@ -164,11 +164,11 @@ function WaveAuthScreen({
   className?: string
 }) {
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
   /* What was typed on the way, for when they come back to it. */
   const [remember, setRemember] = React.useState(true)
   const [backupEmail, setBackupEmail] = React.useState("")
   const [person, setPerson] = React.useState({ name: "", country: "United States", updates: false })
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, backupEmail, person.name, person.country, person.updates], start: "log-in", name: "wave-auth" })
 
   function done() {
     end()

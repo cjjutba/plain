@@ -168,7 +168,7 @@ function PanelAuthScreen({
   const [agreed, setAgreed] = React.useState(false)
   const [picked, setPicked] = React.useState<string[]>([])
   const [email, setEmail] = React.useState(defaultEmail)
-  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, agreed, ...picked], start: "log-in", name: "panel-auth" })
   /* A provider button is working, so the form waits. */
   const [away, setAway] = React.useState(false)
 
