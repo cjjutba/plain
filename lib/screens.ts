@@ -343,7 +343,11 @@ export function LogInPage() {
     <SkyAuthScreen
       appName="Acme"
       supportHref="/contact"
-      onLogIn={(details) => post("/api/log-in", details, "That email and password don't match")}
+      onLogIn={async (details) => {
+        const response = await fetch("/api/log-in", { method: "POST", body: JSON.stringify(details) })
+        if (!response.ok) return "That email and password don't match"
+        if ((await response.json()).twoStep) return { twoStep: true }
+      }}
       onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
       onSendLink={(email, reason) => post("/api/send-link", { email, reason }, "The email could not be sent. Try again.")}
       onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
@@ -604,13 +608,21 @@ async function post(url: string, body: object, problem: string) {
   if (!response.ok) return problem
 }
 
+/* Your server answers { verify: ["app"] } when it wants a second step. */
+async function postPassword(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+  const { verify }: { verify?: ("app" | "email" | "sms")[] } = await response.json()
+  if (verify) return { verify }
+}
+
 export function LogInPage() {
   const router = useRouter()
 
   return (
     <DialogAuthScreen
       appName="Acme"
-      onPassword={(details) => post("/api/log-in", details, "Incorrect email address or password")}
+      onPassword={(details) => postPassword("/api/log-in", details, "Incorrect email address or password")}
       onSendCode={(email, method) => post("/api/send-code", { email, method }, "The code could not be sent. Try again.")}
       onSecondStep={(code, method) => post("/api/second-step", { code, method }, "That code is wrong or too old.")}
       onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
@@ -619,7 +631,7 @@ export function LogInPage() {
       onProfile={(profile) => post("/api/profile", profile, "That was not saved. Try again.")}
       onSendReset={(email) => post("/api/send-reset", { email }, "The code could not be sent. Try again.")}
       onCheckReset={(email, code) => post("/api/check-reset", { email, code }, "That code is wrong or too old.")}
-      onNewPassword={(password) => post("/api/new-password", { password }, "The password was not changed. Try again.")}
+      onNewPassword={(password) => postPassword("/api/new-password", { password }, "The password was not changed. Try again.")}
       onDone={() => router.push("/overview")}
     />
   )
