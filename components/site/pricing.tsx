@@ -8,20 +8,22 @@ import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { PRO_COUNT, PRO_PRODUCTS } from "@/lib/pro";
+import { PRO_COUNT, PRO_PRODUCTS, PRO_SETS } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";
 
 const FREE = [
-  `${SCREEN_COUNT} screens`,
+  `${SCREEN_COUNT} screens, with whole sign in and onboarding flows`,
   `${BLOCK_COUNT} blocks and ${COUNT} components`,
   `${ICONS.length} animated icons`,
-  "An MCP server for your AI agent",
+  "Light, dark and two densities from one token file",
+  "An MCP server for your coding agent",
 ];
 
 const PRO = [
-  ...PRO_PRODUCTS.map((product) => `The whole ${product.title.replace(/^[A-Z][a-z]/, (start) => start.toLowerCase())}`),
-  `${PRO_COUNT.screens} screens, ${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components`,
-  "The code, as files you own",
+  ...PRO_PRODUCTS.map((product) => `The whole ${product.title.replace(/^[A-Z][a-z]/, (start) => start.toLowerCase())}, from sign up to settings`),
+  `${PRO_COUNT.screens} screens, ${PRO_SETS.length} sets of them included`,
+  `${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components in the look of the app`,
+  "The code of all of it, as files you own",
   "Four skills for your AI agent",
 ];
 
@@ -44,7 +46,7 @@ export function PricingCards() {
       <div className="flex flex-col rounded-card border border-line bg-surface p-7 shadow-card">
         <h2 className="flex h-6 items-center text-[17px] font-semibold">Plain</h2>
         <p className="mt-6 text-[48px] leading-none font-semibold tracking-[-0.03em] tabular-nums">$0</p>
-        <p className="mt-2 text-ink-2">Everything without the Pro badge.</p>
+        <p className="mt-2 text-ink-2">Everything on this site without the Pro badge.</p>
         <Points items={FREE} />
         <div className="mt-auto flex flex-wrap gap-2 pt-8">
           <Button asChild size="lg">
@@ -67,7 +69,7 @@ export function PricingCards() {
           <span className="text-[16px] text-ink-2">once</span>
         </p>
         <p className="mt-2 text-ink-2">
-          <span className="text-ink">${PRICE.early}</span> for the first {PRICE.earlyBuyers} buyers
+          <span className="text-ink">${PRICE.early}</span> for the first {PRICE.earlyBuyers} buyers. No subscription.
         </p>
         <Points items={PRO} />
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-8">
