@@ -1,6 +1,6 @@
 # Plain
 
-A black and white UI kit for web apps. Tokens and components built on Radix,
+A white and black UI kit for web apps, with one accent colour. Tokens and components built on Radix,
 installed with the shadcn CLI, restyled with a few CSS variables.
 
 Live at https://plain.cjjutba.dev. Open source under the MIT license, and
@@ -9,8 +9,8 @@ contributions are welcome: see [Contributing](#contributing).
 ## What's in it
 
 - **Tokens.** One file, `registry/plain/tokens.css`, holds every colour (light
-  and dark), radius and density size, plus `--brand`, an accent slot that is
-  ink until you set it.
+  and dark), radius and density size, plus `--brand`, the accent, blue
+  until you set your own.
 - **66 components.** Actions: button, button group, copy button, toggle,
   toggle group, kbd. Forms: field, input, textarea, label, select, checkbox,
   radio group, switch, slider, number field, input OTP, input group, search
@@ -90,10 +90,10 @@ import and leave `styles/plain.css` alone, so you can take a newer one later:
 ```css
 :root,
 .light {
-  --brand: #2563eb;
+  --brand: #7a35e0;
 }
 .dark {
-  --brand: #5b8cff;
+  --brand: #b18cff;
 }
 :root:root {
   --radius: 6px; /* twice, to win over the one shadcn init writes */

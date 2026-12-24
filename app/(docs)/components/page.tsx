@@ -6,7 +6,7 @@ import { CATEGORIES, COUNT, byCategory } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Components",
-  description: `${COUNT} black and white React components. Open one for its live preview, code, props and install command.`,
+  description: `${COUNT} React components, white and black with one accent colour. Open one for its live preview, code, props and install command.`,
 };
 
 export default function ComponentsPage() {

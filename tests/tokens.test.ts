@@ -54,6 +54,12 @@ for (const [mode, block] of Object.entries(MODES)) {
     expect(contrast("#ffffff", c("danger-fill")), "white on the solid red button").toBeGreaterThanOrEqual(4.5);
   });
 
+  test(`${mode}: the accent is 4.5 to 1 as text, on its own tint and under its own text`, () => {
+    for (const surface of ["page", "canvas", "surface", "fill", "hover", "raised", "field"]) expect(contrast(c("brand"), c(surface)), `brand on ${surface}`).toBeGreaterThanOrEqual(4.5);
+    for (const surface of ["page", "surface"]) expect(contrast(c("brand"), over(c("brand"), 0.12, c(surface))), `brand on its tint on ${surface}`).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c("brand-ink"), c("brand")), "brand-ink on brand").toBeGreaterThanOrEqual(4.5);
+  });
+
   test(`${mode}: marks, control edges and the focus outline are 3 to 1`, () => {
     for (const mark of ["ok", "warn", "danger", "edge", "switch-off", "focus"])
       for (const surface of ["page", "surface"]) expect(contrast(c(mark), c(surface)), `${mark} on ${surface}`).toBeGreaterThanOrEqual(3);

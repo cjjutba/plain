@@ -135,7 +135,7 @@ function PageHeader({
               href={tab.href}
               onClick={(event) => followLink(event, tab.href, onNavigate)}
               aria-current={current === tab.href ? "page" : undefined}
-              className="flex items-center gap-1.5 rounded-t-sm border-b-2 border-transparent pt-1 pb-2.5 font-medium whitespace-nowrap text-ink-2 transition-colors duration-(--motion-base) ease-plain focus-ring-inset hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink"
+              className="flex items-center gap-1.5 rounded-t-sm border-b-2 border-transparent pt-1 pb-2.5 font-medium whitespace-nowrap text-ink-2 transition-colors duration-(--motion-base) ease-plain focus-ring-inset hover:text-ink aria-[current=page]:border-brand aria-[current=page]:text-ink"
             >
               {tab.label}
               {tab.count !== undefined && (

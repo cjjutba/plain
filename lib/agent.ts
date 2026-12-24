@@ -464,7 +464,7 @@ export function setupMarkdown() {
   return (
     [
       "# Set up Plain in a project",
-      "Plain is a black and white React UI kit. It ships as a shadcn registry, so the CLI copies each component into the repo as a file the project owns. There is no package to import from.",
+      "Plain is a white and black React UI kit with one accent colour. It ships as a shadcn registry, so the CLI copies each component into the repo as a file the project owns. There is no package to import from.",
       "## Before you start",
       list([
         "React 19",
@@ -569,12 +569,12 @@ export function rulesMarkdown() {
       ]),
       "## Colour",
       list([
-        "The interface is black and white. The main button is `bg-ink text-page`, which flips in dark mode.",
+        "The interface is white and black. The main button is `bg-ink text-page`, which flips in dark mode.",
         "Colour means state. `ok` is done, `warn` needs attention, `danger` is destructive or wrong. A normal state is grey.",
         "Each state has two values. `bg-ok`, `bg-warn`, `bg-danger` and `border-danger` are for dots, tints, bars and borders. `text-ok-ink`, `text-warn-ink` and `text-danger-ink` are for words and icons, and pass 4.5 to 1.",
         "`bg-danger-fill` with white text is the solid red button.",
         "Label dots on badges are the only decorative colour.",
-        "`brand` is one optional accent, ink by default. It marks the focus outline, links, switches, checkboxes, progress and the selected row. It never fills a button.",
+        "`brand` is the one accent, blue until the project sets its own. It marks the focus outline, links, switches, checkboxes, progress, the selected row, the open tab and today. It never fills a button.",
       ]),
       "## Surfaces",
       list([
@@ -727,7 +727,7 @@ const NOTES: Record<string, string> = {
   "--danger-ink": "errors and destructive actions, as words and icons",
   "--fs-ui": "interface text",
   "--switch-off": "switch track when off",
-  "--brand": "the accent, ink until you set it",
+  "--brand": "the accent, blue until you set your own",
   "--elev-card": "cards and outline buttons",
   "--elev-float": "the composer",
   "--overlay": "the dim behind a dialog",
@@ -782,7 +782,7 @@ export function tokensMarkdown({ css = false }: { css?: boolean } = {}) {
     list([
       "`dark` class: dark values, and `color-scheme`. `light` class: light values inside a dark page.",
       '`data-density="compact"`: the compact sizes, on `<html>` or any container.',
-      "`--brand`: the accent. Ink by default. Give `.dark` a brighter value.",
+      "`--brand`: the accent. Blue by default. Give `.dark` a brighter value.",
     ]),
     "## shadcn names",
     "The file also maps Plain tokens onto the variables shadcn uses (`--background`, `--primary`, `--border`, `--ring` and the rest), so shadcn components already in the project pick up the same look.",
@@ -802,7 +802,7 @@ export function llmsText() {
   return (
     [
       "# Plain",
-      "> Plain is a black and white React UI kit: one token file and a set of components built on Radix, with Base UI for the four parts Radix does not have. It ships as a shadcn registry, so the CLI copies each component into your repo as a file you own.",
+      "> Plain is a white and black React UI kit with one accent colour: one token file and a set of components built on Radix, with Base UI for the four parts Radix does not have. It ships as a shadcn registry, so the CLI copies each component into your repo as a file you own.",
       [
         `- Install: run \`${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}\` once, then \`${installCommand(["button"])}\`, then import styles/plain.css last in the global stylesheet. The steps, and the shadcn files it replaces: ${SITE_URL}/docs/installation`,
         `- MCP server: ${MCP_URL} (Streamable HTTP, no key). It can search the components, list the blocks and the screens, return the props, usage and source of any of them, find an icon, and give the install command.`,

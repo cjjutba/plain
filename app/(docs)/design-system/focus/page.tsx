@@ -25,7 +25,7 @@ export default function Page() {
             <>
               <p>
                 Everything you can reach with Tab shows where focus is, with the same mark: a solid 2px outline. Press Tab now to step through
-                the controls below. Its colour is <Code>--focus</Code>, which follows the accent, so it is ink until you{" "}
+                the controls below. Its colour is <Code>--focus</Code>, which follows the accent, so it is blue until you{" "}
                 <A href="/docs/theming#accent">set your own</A>.
               </p>
               <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-5 shadow-card">

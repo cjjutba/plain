@@ -49,11 +49,12 @@
   --danger-ink: #c4262c;
   --danger-fill: #c9343a; /* the solid red button, with white text */
 
-  /* accent: the one colour that is yours. It marks focus, links, progress,
-     the selected row and switches, and never fills a button. It is ink until
-     you give it a value here and a brighter one under .dark. */
-  --brand: var(--ink);
-  --brand-ink: var(--page); /* text on the accent */
+  /* accent: the one colour that is not grey or a state. It marks focus, links,
+     progress, switches, the selected row, the open tab and today, and never
+     fills a button. For a colour of your own, set it under .light and a
+     brighter one under .dark. */
+  --brand: #1d4fdb;
+  --brand-ink: #ffffff; /* text on the accent */
   --focus: var(--brand); /* the 2px focus outline */
 
   /* depth */
@@ -95,8 +96,8 @@
   --danger-ink: var(--danger);
   --danger-fill: #c9343a;
 
-  --brand: var(--ink);
-  --brand-ink: var(--page);
+  --brand: #6f9bff;
+  --brand-ink: #0a0a0a;
   --focus: var(--brand);
 
   --elev-card: 0 0 #0000;

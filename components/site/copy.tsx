@@ -26,7 +26,7 @@ export function RegistryFirst({ className }: { className?: string }) {
   return (
     <p className={cn("text-[13px] text-ink-2", className)}>
       New to Plain?{" "}
-      <Link href="/docs/installation" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring">
+      <Link href="/docs/installation" className="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand focus-ring">
         Add the registry first
       </Link>
       .
