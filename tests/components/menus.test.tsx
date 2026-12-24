@@ -13,6 +13,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarRadioGroup, MenubarRadioItem, MenubarTrigger } from "@/components/ui/menubar";
 import {
@@ -23,8 +24,43 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
+import { followLink } from "@/lib/block-utils";
 
 const item = (name: string) => screen.getByRole("menuitem", { name });
+
+describe("DropdownMenu", () => {
+  function Account({ onNavigate, onSelect }: { onNavigate?: (href: string) => void; onSelect?: (event: Event) => void }) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger>Account</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem asChild onSelect={onSelect}>
+            <a href="#plans" onClick={(event) => followLink(event, "#plans", onNavigate)}>Plans</a>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
+  it.each(["mouse", "keyboard"])("closes when a link in it goes to the router, by %s", async (by) => {
+    const onNavigate = vi.fn();
+    render(<Account onNavigate={onNavigate} />);
+    await userEvent.click(screen.getByRole("button", { name: "Account" }));
+    if (by === "mouse") await userEvent.click(item("Plans"));
+    else await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(onNavigate.mock.calls).toEqual([["#plans"]]);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
+  it("stays open when onSelect asks for it, and the link still works", async () => {
+    const onNavigate = vi.fn();
+    render(<Account onNavigate={onNavigate} onSelect={(event) => event.preventDefault()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Account" }));
+    await userEvent.click(item("Plans"));
+    expect(onNavigate).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).not.toBeNull();
+  });
+});
 
 describe("ContextMenu", () => {
   function File({ onOpen, onDelete }: { onOpen?: () => void; onDelete?: () => void }) {
