@@ -51,6 +51,10 @@ when a task leaves you a choice.
   the item that brings all of them.
 - `components/docs/icon-outlines.ts`: the outline of every icon as data, sent
   with `/icons`. The code of the icons loads when someone reaches for one.
+- `lib/mark.ts`: the Plain mark as paths. `components/site/logo.tsx` draws it
+  (`Logo`, and `PlainMark` alone) and so does `lib/og.tsx`. `app/icon.svg`,
+  `app/favicon.ico` and `app/apple-icon.png` are the same drawing, so change them
+  together.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. `/icons`, the docs and
   the design system have none, so they stay lighter.
