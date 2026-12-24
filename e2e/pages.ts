@@ -25,6 +25,7 @@ export const SITE: Opened[] = [
   "/components/data-table",
   "/blocks",
   "/blocks/board",
+  "/blocks/data",
   "/screens",
   "/screens/pill-auth-screen",
   "/screens/auth",

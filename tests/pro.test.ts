@@ -9,6 +9,7 @@ import { expect, test } from "vitest";
 import nextConfig from "@/next.config";
 import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
+import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { matchScore } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
@@ -97,9 +98,12 @@ test("the old address of every set goes to its group on the screens page", async
   expect(rules).toEqual([{ source: `/products/:set(${PRO_SETS.map((s) => s.id).join("|")})`, destination: "/screens/:set", permanent: true }]);
 });
 
-test("a group of screens never has the name of one, and every group has a page", () => {
-  const groups = [...SCREEN_CATEGORIES, ...PRO_SETS].map(({ id }) => `/screens/${id}`);
-  const taken = [...SCREENS, ...PRO_SCREENS].map(({ name }) => `/screens/${name}`);
+test("a group of screens or blocks never has the name of one, and every group has a page", () => {
+  const groups = [
+    ...[...SCREEN_CATEGORIES, ...PRO_SETS].map(({ id }) => `/screens/${id}`),
+    ...[...BLOCK_CATEGORIES.map(({ id }) => id), ...PRO_PRODUCTS.map(({ slug }) => slug)].map((id) => `/blocks/${id}`),
+  ];
+  const taken = [...[...SCREENS, ...PRO_SCREENS].map(({ name }) => `/screens/${name}`), ...BLOCKS.map(({ name }) => `/blocks/${name}`)];
   expect(new Set([...groups, ...taken]).size).toBe(groups.length + taken.length);
   for (const href of groups) expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
 });

@@ -158,6 +158,7 @@ test("the filter in the address wins over what a browser puts back", async ({ pa
 
 for (const [kind, title, group, inside, href] of [
   ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
+  ["blocks", "Blocks", "AI assistant app", "Composer Pro", "/blocks/ai-assistant-app"],
 ]) {
   test(`the ${kind} page shows only what is free or only Pro, and a group opens its page`, async ({ page }) => {
     await page.setViewportSize(SIZES.desktop);
