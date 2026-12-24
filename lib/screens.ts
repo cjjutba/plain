@@ -762,6 +762,1233 @@ export function LogInPage() {
     },
   },
   {
+    name: "preview-onboarding-screen",
+    title: "Preview onboarding",
+    category: "onboarding",
+    description: "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed. Studied from Attio.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PreviewOnboardingScreen } from "@/components/screens/preview-onboarding-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error: problem }
+}
+
+export function OnboardingPage({ email }: { email: string }) {
+  const router = useRouter()
+
+  return (
+    <PreviewOnboardingScreen
+      appName="Acme"
+      email={email}
+      handlePrefix="app.acme.com/"
+      onProfile={({ firstName, lastName, updates }) => post("/api/profile", { firstName, lastName, updates }, "Your profile was not saved. Try again.")}
+      onCheckHandle={(handle) => post("/api/handle", { handle }, "That handle is taken. Try another one.")}
+      onWorkspace={({ company, handle, country }) => post("/api/workspace", { company, handle, country }, "The workspace was not saved. Try again.")}
+      onConnect={(provider, sharing) => post("/api/connect", { provider, sharing }, "That account did not connect. Try again.")}
+      onInvite={(invites) => post("/api/invites", { invites }, "The invites were not sent. Try again.")}
+      onSetup={() => post("/api/workspace/setup", {}, "Your workspace could not be made. Try again.")}
+      onTrial={() => post("/api/trial", {}, "The trial did not start. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has the whole flow: profile, workspace, connected account, what it is for, invites, the wait, the trial and a last page. Each has its errors and waits, and going back keeps the answers.",
+      "The drawing is code, with no images. It lifts out the part being filled in: their name at the bottom of the menu, the company at the top, the lists they get, and the people they invite.",
+      "At the end the drawing opens to the whole window and its grey bars turn into words while onSetup runs. If onSetup fails, a message and a button to try again take the place of the wait.",
+      "On a tablet the drawing is a strip over the form. On a phone it is gone and the form stands alone. The end fills the window on all of them.",
+      "A callback may be async. It fails by throwing or by answering { error }, and the message shows on the step with the answers kept.",
+      "photo and companyLogo come as files. JSON leaves files out, so send them with FormData or upload them first.",
+      "onConnect has to answer once the account is connected, so open the provider's page in a popup. For a full page redirect, come back with defaultStep and defaultAnswers.",
+      "Connect Google and Connect Microsoft come from provider-buttons. The logos sit on a small white tile, because their colours are hard to see on blue.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, and Inter. It changes nothing outside this screen.",
+      "The check of a handle here is only about its letters. Your server has to check it too, and every address that is invited.",
+    ],
+    props: [
+      ["onProfile", "(answers: { firstName: string; lastName: string; photo: File | null; updates: boolean }) => SaveAnswer", "", "Save the first step. photo is a File or null."],
+      ["onCheckHandle", "(handle: string) => SaveAnswer", "", "Runs before onWorkspace. Answer { error } when the handle is taken, and it shows under the handle."],
+      ["onWorkspace", "(answers: { company: string; companyLogo: File | null; handle: string; country: string; heardFrom: string }) => SaveAnswer", "", "Save the second step."],
+      ["onConnect", "(provider: Provider, sharing: string) => SaveAnswer", "", "Connect the account, and answer when that is done. sharing is the id of the choice."],
+      ["onCustomize", "(answers: { use: string; work: string; team: string }) => SaveAnswer", "", "Save what they use it for. team is only filled in when they picked Other."],
+      ["onInvite", "(invites: Invite[]) => SaveAnswer", "", "Send the invites. Each has an email and a role. It does not run when they skip."],
+      ["onSetup", "(answers: PreviewOnboardingAnswers) => SaveAnswer", "", "Make the workspace. The drawing fills in while this runs."],
+      ["onTrial", "() => SaveAnswer", "", "Start the trial."],
+      ["onDone", "(answers: PreviewOnboardingAnswers) => void", "", "The workspace is ready. Go to the app."],
+      ["email", "string", "", "The address of the account. It shows and cannot be changed."],
+      ["handlePrefix", "string", "\"app.plain.dev/\"", "Comes before the handle, as the address of the workspace."],
+      ["countries", "string[]", "a sample list", "For the billing country."],
+      ["providers", "Provider[]", "[\"google\", \"microsoft\"]", "Which accounts can be connected, in order."],
+      ["sharing", "Sharing[]", "two choices", "id, title and text for who sees what of a connected inbox. The first one starts chosen."],
+      ["uses", "Use[]", "nine samples", "label, work and lists for each thing it can be used for. work is the second question, lists are what the workspace starts with. Other is added at the end."],
+      ["roles", "string[]", "[\"Member\", \"Admin\"]", "For the people they invite. The first one is chosen."],
+      ["words", "PreviewWords", "sample words", "The words in the drawing: sources for the two pills on the connect step, and the rest in place of the bars at the end."],
+      ["plan", "string", "\"Team\"", "The plan the trial is for."],
+      ["trialDays", "number", "14", "Pass 0 to leave the trial out."],
+      ["defaultStep", "PreviewOnboardingStep", "\"profile\"", "Where it starts: profile, workspace, sync, sync-check, customize, invite, setup, trial or done."],
+      ["defaultAnswers", "Partial<PreviewOnboardingAnswers>", "", "Answers you have already. Pass them when it starts on a later step."],
+      ["onStepChange", "(step: PreviewOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name at the top and in the text."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["owner", "string", "appName", "Who owns the product, in the line at the bottom."],
+      ["homeHref, privacyHref, termsHref, supportHref, signOutHref", "string", "a path of that name", "Where the links go."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Attio's onboarding",
+      href: "https://attio.com",
+      text: "The steps, the layout, the sizes and the drawing follow captures of its onboarding from 2024, because that part is behind an account. Its public site and sign up page were read live in December 2026 for the type, the dark colours and the times of its moves. The words, the wait, the last page, what the drawing does with a name, a list or an invite, and most of the motion are ours.",
+    },
+  },
+  {
+    name: "focus-onboarding-screen",
+    title: "Focus onboarding",
+    category: "onboarding",
+    description: "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates. Studied from Linear.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { FocusOnboardingScreen } from "@/components/screens/focus-onboarding-screen"
+
+async function post(url: string, body: object, error: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error }
+}
+
+export function WelcomePage({ email }: { email: string }) {
+  const router = useRouter()
+
+  return (
+    <FocusOnboardingScreen
+      appName="Acme"
+      email={email}
+      urlPrefix="acme.com/"
+      onLogOut={() => router.push("/log-out")}
+      onWorkspace={(workspace) => post("/api/workspaces", workspace, "That address is taken. Try another one.")}
+      onSetUp={(workspace) => post("/api/workspaces/set-up", workspace, "Your workspace is not ready yet.")}
+      onThemeChange={(theme) => document.documentElement.classList.toggle("dark", theme === "dark")}
+      onConnect={() => post("/api/github", {}, "GitHub was not connected. Try again.")}
+      onInvite={(emails) => post("/api/invites", { emails }, "The invites were not sent. Try again.")}
+      onUpdates={(ids) => post("/api/updates", { ids }, "That was not saved. Try again.")}
+      onDone={() => router.push("/issues")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all eleven steps, with their errors and waits. It starts where the account exists already, so put it behind your sign up.",
+      "Picking a style changes this screen at once and calls onThemeChange. It never touches the html element. Change the mode of your app in that callback. Until they pick, the screen has the mode of your page.",
+      "The command menu is the real one from the kit. Command K or Ctrl K opens it, and so does a tap on the keys. Letters filter, the arrow keys move, Enter runs, and Escape clears the text and then closes. Nothing is saved by the actions in it, because there is no issue yet. The one that changes the style works.",
+      "The seven dots go back, and forward again as far as they have been. Every answer is kept. The current dot is darker than the ones behind it, and those are darker than the ones ahead.",
+      "GitHub sends people away and back. When they return, render the screen with defaultStep set to connect and defaultAnswers with connected set to true.",
+      "Leave out onSetUp, onConnect or onInvite and that step is gone, with its dot. The same goes for the updates, with an empty list and no follow.",
+      "The address follows the name until they write their own. It takes small letters, numbers and single dashes. Your server has to check it too, and the message it answers shows under the address.",
+      "The words about GitHub, the regions and the emails are samples. Change them to what your app does before you ship it, the one about reading code first of all.",
+      "It has a look of its own, in two lists at the top of the file: light has every colour, dark the ones that differ. It changes nothing outside this screen. The font is Inter with its optical sizes, and it loads with the screen.",
+    ],
+    props: [
+      ["onWorkspace", "(workspace: { name: string; url: string; region: string }) => SaveAnswer", "", "Make the workspace. Answer { error } when the address is taken."],
+      ["onSetUp", "(workspace: { name: string; url: string; region: string }) => SaveAnswer", "", "Fill the new workspace. The screen waits for it and shows Try again when it fails. Without it there is no such step."],
+      ["onThemeChange", "(theme: \"light\" | \"dark\") => void", "", "Called on every pick, in the style step and in the command menu. Change the mode of your app here."],
+      ["onConnect", "() => SaveAnswer", "", "Connect the code host. Without it there is no such step."],
+      ["onInvite", "(emails: string[]) => SaveAnswer", "", "Send the invites. The addresses are checked, in small letters and with no doubles. Without it there is no such step."],
+      ["onUpdates", "(ids: string[]) => SaveAnswer", "", "Save which emails they want."],
+      ["onDone", "(answers: FocusOnboardingAnswers) => SaveAnswer", "", "Finished. Gets every answer: workspace, theme, command, connected, invited and updates. Go to the app."],
+      ["appName", "string", "\"Plain\"", "Used in the titles and the sentences."],
+      ["logo", "ReactNode", "a plain shape", "Your mark, as an svg that fills its box and takes the text colour."],
+      ["intro", "string", "a sample line", "Under the welcome."],
+      ["email", "string", "", "Who is logged in, at the top of the first step."],
+      ["onLogOut", "() => void", "", "Shows Log out at the top of the first step."],
+      ["urlPrefix", "string", "\"example.com/\"", "Before the address of the workspace."],
+      ["regions", "{ value: string; label: string }[]", "United States, European Union", "Where the data can be stored. Pass an empty list to leave it out."],
+      ["regionHelp", "ReactNode", "a sample line", "What the question mark opens."],
+      ["commands", "FocusOnboardingCommand[]", "five samples", "id, label, icon, shortcut and keywords for each action in the menu. The screen adds one that changes the style."],
+      ["host", "FocusOnboardingHost", "GitHub", "name, logo and points for the connect step."],
+      ["updates", "{ id: string; title: string; text: string }[]", "two samples", "One switch for each. All of them start off."],
+      ["follow", "{ title: string; text: string; link: string; href: string; icon?: ReactNode }", "", "One more row on the updates step, with a link that opens in a new tab."],
+      ["tips", "FocusOnboardingTip[]", "three samples", "title, text and icon for the cells on the last step."],
+      ["defaultStep", "FocusOnboardingStep", "\"workspace\"", "Where it starts: workspace, setting-up, welcome, style, command, command-try, command-done, connect, invite, updates or ready."],
+      ["defaultAnswers", "Partial<FocusOnboardingAnswers>", "", "What is known already, such as the name of the company."],
+      ["onStepChange", "(step: FocusOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Linear",
+      href: "https://linear.app",
+      text: "Studied in December 2026. The onboarding is behind an account, so the steps, the layout, the sizes and the light colours are from captures of it. The way a step changes, the opening of the command menu, the buttons and the dark colours were read live on the public pages, its sign up page among them. The words, the mark and the drawings are ours. So are the errors, the dark version of each step, the choice that changes the screen at once, the keys that sink and the dots that go back.",
+    },
+  },
+  {
+    name: "paper-onboarding-screen",
+    title: "Paper onboarding",
+    category: "onboarding",
+    description: "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app. Studied from Notion.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PaperOnboardingScreen } from "@/components/screens/paper-onboarding-screen"
+
+async function save(step: string, body: object, problem: string) {
+  const response = await fetch(\`/api/setup/\${step}\`, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error: problem }
+}
+
+export function SetupPage() {
+  const router = useRouter()
+
+  return (
+    <PaperOnboardingScreen
+      appName="Acme"
+      domain="acme.com"
+      onWorkspace={(workspace) => save("workspace", workspace, "That name is taken. Try another one.")}
+      onInvite={(invite) => save("invite", invite, "The invites were not sent. Try again.")}
+      onPlan={(plan) => save("plan", { plan }, "The plan was not saved. Try again.")}
+      onFinish={(answers) => save("finish", { ...answers, photo: undefined }, "We could not finish. Try again.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all eight steps, with their errors, waits and last message. It starts where the account already exists.",
+      "What they pick on the second step decides the rest. A team names a workspace, invites people and sees the trial. Someone on their own says who is with them and what they want to keep. A school goes straight to the interests. Each entry in uses lists its own steps.",
+      "Every step has a callback, and each one may be async. Throw, or answer an object with an error, and the step stays with what they typed and says why. All the answers come back in one object at the end.",
+      "Card details go to onPlan and nowhere else. They are not in the answers and are gone when the step is. In a real app pass your payment provider's own fields as cardFields, so no card number reaches your code.",
+      "The small print of the trial is in the trial prop. Write what your own billing does, and leave the step out with trial set to null.",
+      "The people are drawings in code, with no images. They take six colours from the top of the file, so they turn to chalk lines in dark mode. Pass art on a use or a company card to use your own.",
+      "The one in the corner waves a small flag on each new step and shows from 1024px up. The juggler beside the interests does too, and one of the things in the air jumps for each box that is ticked. All of it stands still for someone who asked for less motion.",
+      "Going on without an answer is never blocked in silence. The button is pale, and pressing it says what is missing and goes to the field.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, and small corners. It changes nothing outside this screen. The font is the one of the device, so there is nothing to load.",
+    ],
+    props: [
+      ["onDone", "(answers: PaperOnboardingAnswers) => void", "", "All is saved and the last message was shown. Go to the app."],
+      ["onFinish", "(answers: PaperOnboardingAnswers) => SaveAnswer", "", "The last save, with everything they answered. It waits for this before it says all is set."],
+      ["onProfile", "(profile: { name: string; photo: File | null; news: boolean }) => SaveAnswer", "", "Save the name and the photo. news is true when they ticked the box."],
+      ["onUse", "(use: string) => SaveAnswer", "", "Called with the value of the card they picked."],
+      ["onCompany", "(company: string) => SaveAnswer", "", "Called with others or alone, or the value of your own card."],
+      ["onInterests", "(interests: string[]) => SaveAnswer", "", "The values they ticked. Empty when they skipped it."],
+      ["onWorkspace", "(workspace: { name: string; icon: string }) => SaveAnswer", "", "Make the workspace. The page is covered while it runs. An error shows under the name. icon is empty when they kept the letter."],
+      ["onInvite", "(invite: { emails: string[]; openToDomain: boolean }) => SaveAnswer", "", "Send the invites. emails may be empty."],
+      ["onInviteLink", "() => string | Promise<string>", "", "Answers the link to copy. Without it there is no link button."],
+      ["onPlan", "(plan: \"trial\" | \"free\", payment?: PaperPayment) => SaveAnswer", "", "Start the trial or stay free. payment comes with the trial only."],
+      ["onGetApp", "() => SaveAnswer", "", "Start the download. Without it the step about the app is left out."],
+      ["onCancel", "() => void", "", "Shows Cancel at the top."],
+      ["onStepChange", "(step: PaperOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["defaultStep", "PaperOnboardingStep", "\"profile\"", "Where it starts: profile, use, company, interests, workspace, invite, plan or app."],
+      ["defaultAnswers", "Partial<PaperOnboardingAnswers>", "", "What you know already, such as their name."],
+      ["uses", "PaperUse[]", "three samples", "value, title, text, art and steps for each card on the second step."],
+      ["companies", "PaperCompany[]", "two samples", "value, title, text and art. With invite set, the step for invites comes too."],
+      ["interests", "PaperInterest[]", "fourteen samples", "value, label and icon for each box."],
+      ["workspaceIcons", "PaperWorkspaceIcon[]", "nine icons", "value, label and icon for each choice beside the first letter."],
+      ["trial", "PaperTrial | null", "a sample trial", "The name of the plan, the days, the price after them, the name of the free plan and the small print. Pass null to leave the step out."],
+      ["cardFields", "ReactNode", "", "Your payment provider's own fields, in place of the card fields."],
+      ["countries", "string[]", "thirteen samples", "The countries a card can be from."],
+      ["domain", "string", "", "Their company's domain, such as acme.com. With it they can let everyone there join."],
+      ["appPoints", "{ text: string; icon?: ReactNode }[]", "three samples", "The list on the step about the app."],
+      ["termsHref, privacyHref", "string", "", "Links under the profile. Without them there is no line about the terms."],
+      ["languages", "{ value: string; label: string }[]", "", "Shows the language menu."],
+      ["language, onLanguageChange", "string, (language: string) => void", "", "The language that is picked, and what to do with a new one."],
+      ["appName", "string", "\"Plain\"", "The name in the titles."],
+      ["logo", "ReactNode", "", "Your mark, at the top of the first step and on the step about the app."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Notion's onboarding",
+      href: "https://www.notion.com/signup",
+      text: "The steps, the layout, the sizes, the spacing and the light colours follow captures of its onboarding from 2024 to 2026. Only the sign up page was read live, in December 2026, and the button colours and the spinner follow it. The words, the drawings, the motion, the invoice choice and the dark colours are ours.",
+    },
+  },
+  {
+    name: "plum-onboarding-screen",
+    title: "Plum onboarding",
+    category: "onboarding",
+    description: "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel. Studied from Slack.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PlumOnboardingScreen } from "@/components/screens/plum-onboarding-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error: problem }
+}
+
+export function SetUpPage({ email, domain }: { email: string; domain: string }) {
+  const router = useRouter()
+
+  return (
+    <PlumOnboardingScreen
+      appName="Acme"
+      email={email}
+      domain={domain}
+      inviteLink="https://acme.com/join/8f2k"
+      pricingHref="/pricing"
+      onWorkspace={(details) => post("/api/workspace", details, "There is a workspace with that name. Try another one.")}
+      onProfile={({ name, photo }) => {
+        const body = new FormData()
+        body.set("name", name)
+        if (photo) body.set("photo", photo)
+        return fetch("/api/profile", { method: "POST", body }).then((response) => {
+          if (!response.ok) return { error: "Your name was not saved. Try again." }
+        })
+      }}
+      onInvite={(emails) => post("/api/invites", { emails }, "The invitations were not sent. Try again.")}
+      onProject={(details) => post("/api/channels", details, "The channel was not made. Try again.")}
+      onPlan={(plan) => post("/api/plan", { plan }, "The plan was not saved. Try again.")}
+      onChangeEmail={() => router.push("/sign-up")}
+      onDone={() => router.push("/")}
+    />
+  )
+}`,
+    notes: [
+      "One install has the first page, the five questions and the finished state, with their errors and waits.",
+      "The frame is part of the flow. The sidebar shows the name while they type it, then the people and the channel. It has a dim heading for each part that is still empty.",
+      "The sidebar only repeats what is in the fields, so a screen reader skips it and hears the step and its title.",
+      "A callback that saves can answer { error } with the message to show. The answers stay in the fields and focus goes back to the one to change.",
+      "onInvite does not run when they skip. Addresses that are not whole turn red in the box, and Next waits until they are fixed or gone.",
+      "Pass your own plans, and an empty list for no plan step. The prices here are samples.",
+      "Leave domain out for an address like gmail.com, or anybody with that kind of address could join.",
+      "photo is a File from their device, up to 5 MB. Check it again on your server.",
+      "After the last step the button says what is opening, and onDone runs after 1.6 seconds. A press on it runs onDone at once.",
+      "On a phone the sidebar is a strip at the top that fills in the same way.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, corners and the drawing. It changes nothing outside this screen. The font is Commissioner, installed with it.",
+    ],
+    props: [
+      ["onDone", "(answers: PlumOnboardingAnswers) => void", "", "Everything is saved. Open the app."],
+      ["onStart", "(details: { news: boolean }) => SaveAnswer", "", "They pressed the button on the first page."],
+      ["onWorkspace", "(details: { workspace: string; openToDomain: boolean }) => SaveAnswer", "", "Make the workspace. Answer { error } when the name is taken."],
+      ["onProfile", "(details: { name: string; photo: File | null }) => SaveAnswer", "", "Save who they are."],
+      ["onInvite", "(emails: string[]) => SaveAnswer", "", "Send the invitations. It does not run when they skip."],
+      ["onProject", "(details: { project: string; channel: string }) => SaveAnswer", "", "Make the first channel. channel is the name of it, such as spring-launch."],
+      ["onPlan", "(plan: string) => SaveAnswer", "", "Save the plan, or open your checkout."],
+      ["onContacts", "() => Promise<string[] | { error: string }>", "", "Lets them pick people from Google. Answer with the addresses. Without it the link is hidden."],
+      ["onChangeEmail", "() => void", "", "Go back to your sign up. Without it the box about another email is hidden."],
+      ["onStepChange", "(step: PlumOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["defaultStep", "PlumOnboardingStep", "\"welcome\"", "Where it starts: welcome, workspace, name, team, project, plan or ready."],
+      ["defaultAnswers", "Partial<PlumOnboardingAnswers>", "", "What you know already, such as a name from their Google account."],
+      ["email", "string", "", "The address they signed up with, on the first page."],
+      ["domain", "string", "", "Their company's email domain. Shows the box that lets others with it join."],
+      ["inviteLink", "string", "", "Shows the button that copies it."],
+      ["plans", "PlumPlan[]", "two samples", "id, name, badge, price, unit, was, detail, action, points and featured for each plan."],
+      ["planNote", "string", "a sample line", "The small print under the plans."],
+      ["pricingHref", "string", "", "Shows a link to your pricing page."],
+      ["intro", "string", "a sample line", "Under the title of the first page."],
+      ["newsLabel", "ReactNode", "a sample line", "The box about email on the first page. Pass null to leave it out."],
+      ["appName", "string", "\"Plain\"", "The name on the first page and in the titles."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["contactHref", "string", "", "Shows Contact us on the first page."],
+      ["termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+      ["className", "string", "", "Classes for the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Slack's workspace setup",
+      href: "https://slack.com/get-started",
+      text: "The steps, the layout, the sizes and the light colours follow captures of its onboarding. The colours of the fields, the focus ring and the button times come from its public sign up pages, read in December 2026. The setup itself needs an account, so we did not see it live. The words, the drawing, the dark colours, the phone layout, the finished state and the times of the steps and the sidebar are ours.",
+    },
+  },
+  {
+    name: "chunky-onboarding-screen",
+    title: "Chunky onboarding",
+    category: "onboarding",
+    description: "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready. Studied from Duolingo.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { ChunkyOnboardingScreen, type ChunkyAnswers } from "@/components/screens/chunky-onboarding-screen"
+
+async function save(answers: ChunkyAnswers) {
+  const response = await fetch("/api/onboarding", { method: "POST", body: JSON.stringify(answers) })
+  if (!response.ok) return { error: "Your answer was not saved. Try again." }
+}
+
+export function WelcomePage() {
+  const router = useRouter()
+
+  return (
+    <ChunkyOnboardingScreen
+      appName="Acme"
+      guideName="Pip"
+      onAnswer={save}
+      onReminders={async () => {
+        if ((await Notification.requestPermission()) !== "granted") return { error: "Your browser said no. Choose Not now to go on." }
+      }}
+      onFinish={save}
+      onDone={(answers) => router.push(\`/learn/\${answers.subject}\`)}
+    />
+  )
+}`,
+    notes: [
+      "One install has all twelve steps: what to learn, a hello, seven steps that count in the bar, the wait while it saves, and the last page.",
+      "The guide is an axolotl drawn in code. It blinks, breathes and looks around, jumps when you pick an answer, holds out a microphone when it asks, stacks books while your app saves, and cheers at the end. Its colours are --skin, --gill and --belly at the top of the file.",
+      "In every text, {subject}, {app} and {guide} are filled in. Put stars around a part of a reply to colour it, such as Seven days of that is *70 minutes*.",
+      "An answer without a reply leaves the question in the bubble. A goal without one says how many minutes that makes in a week.",
+      "The reminder step asks before the browser does. Allow calls onReminders when they go on, so ask for the permission there. Going on without an answer counts as Not now.",
+      "A callback may be async. The screen waits for it, and shows the message when it throws or answers { error }. The answers stay. When onFinish fails, the button turns into Try again and the back arrow comes back.",
+      "Everything they answered comes back in one object, after each question and at the end. A question they have not reached is null.",
+      "The subjects come with a drawing each. Pass art with your own, any element of about 80 by 60 pixels.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. The font is Baloo 2, and it installs with the screen.",
+      "For someone who asked for less motion the guide stands still and the pages change at once. Nothing moves while the screen is scrolled away.",
+    ],
+    props: [
+      ["onAnswer", "(answers: ChunkyAnswers, step: ChunkyOnboardingStep) => SaveAnswer", "", "Called after each question, before the next one comes. step is the one they just answered. Return nothing when it worked, or { error } with the message to show."],
+      ["onReminders", "() => SaveAnswer", "", "They chose Allow and went on. Ask the browser for the permission here."],
+      ["onFinish", "(answers: ChunkyAnswers) => SaveAnswer", "", "Make the course. The guide stacks books until this is done."],
+      ["onDone", "(answers: ChunkyAnswers) => void", "", "The button on the last page. Go to the first lesson."],
+      ["subjects", "ChunkySubject[]", "twelve samples", "value, label, detail, lang and art for each tile on the first page. detail is the name in its own language, and lang says which one that is."],
+      ["sources, reasons, levels, starts", "ChunkyChoice[]", "samples", "value, label, detail, reply and art for each answer. A level without art gets a flower with more petals for each step up."],
+      ["promises", "ChunkyPromise[]", "three samples", "title, text and art for each line of what they will get."],
+      ["goals", "ChunkyGoal[]", "5, 10, 15 and 20 minutes", "minutes, label and reply for each daily goal."],
+      ["lines", "Partial<Record<ChunkyOnboardingStep, string>>", "", "Other words for the title or the bubble of any step."],
+      ["guideName", "string", "\"Pip\"", "What the guide calls itself."],
+      ["languages", "{ value: string; label: string }[]", "", "Shows the language menu on the first page, from 1100px."],
+      ["language, onLanguageChange", "string, (language: string) => void", "", "The language that is picked, and what to do with a new one."],
+      ["defaultStep", "ChunkyOnboardingStep", "\"subject\"", "Where it starts: subject, hello, ready, source, reason, level, promise, goal, reminder, start, saving or done."],
+      ["defaultAnswers", "Partial<ChunkyAnswers>", "", "What you know already, or what they answered before they left."],
+      ["onStepChange", "(step: ChunkyOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name on the first page and in the questions."],
+      ["logo", "ReactNode", "", "Your mark, before the name on the first page."],
+      ["homeHref", "string", "\"/\"", "Where the name on the first page goes."],
+      ["className", "string", "", "Classes for the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Duolingo's welcome steps",
+      href: "https://www.duolingo.com/register",
+      text: "The order, the layout, the sizes, the spacing and the motion between pages follow the live steps, which are open without an account, read in December 2026. Captures of its onboarding filled in the rest. The guide, all drawings, the words, the pink, the dark colours, the page that saves and the last page are ours.",
+    },
+  },
+  {
+    name: "rail-onboarding-screen",
+    title: "Rail onboarding",
+    category: "onboarding",
+    description:
+      "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering. Studied from Airbnb.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { RailOnboardingScreen, type RailAnswers } from "@/components/screens/rail-onboarding-screen"
+
+async function save(url: string, answers: RailAnswers) {
+  const response = await fetch(url, { method: "PUT", body: JSON.stringify(answers) })
+  if (!response.ok) return { error: "That was not saved. Try again." }
+}
+
+async function upload(file: File) {
+  const response = await fetch("/api/photos", { method: "POST", body: file })
+  if (!response.ok) return { error: "The photo was not saved. Try again." }
+  const { url } = await response.json()
+  return url as string
+}
+
+export function NewListingPage({ name, draft }: { name: string; draft?: Partial<RailAnswers> }) {
+  const router = useRouter()
+
+  return (
+    <RailOnboardingScreen
+      appName="Acme"
+      personName={name}
+      defaultAnswers={draft}
+      onSave={(answers) => save("/api/listing/draft", answers)}
+      onUpload={upload}
+      onSubmit={(answers) => save("/api/listing", answers)}
+      onExit={(answers) => save("/api/listing/draft", answers)}
+      onDone={() => router.push("/listings")}
+    />
+  )
+}`,
+    notes: [
+      "One install has the whole flow: the service, six chapters, the last look and the page after it is sent, with every dialog, error and wait.",
+      "All answers are one object. onSave gets it on every Next, so a draft can go on later through defaultAnswers and defaultStep. An offering that is only half done is in it as draft, and they go on with it.",
+      "A photo shows at once from the file on the device. onUpload runs when they press Add, once for each file. Answer the address where you stored it. Without onUpload the address only works until the page closes, so read the file from photos in onSubmit.",
+      "When a photo is removed, an offering that used it takes the cover. Sending is held back, with a line that names the chapter, when something they gave earlier is gone.",
+      "Put what people sell on your site in services. Each one has a drawing, the words for the questions, and the types an offering can have. The ten that come with it are code, with no images. The prices in them are examples, so write your own.",
+      "A chapter in the rail opens again once they have been there. From the last page it leads straight back to the last page.",
+      "Next looks off while something is missing, and still answers: it says what is missing and puts the focus there.",
+      "The map is a drawing. It does not look up an address, so check the place on your server.",
+      "The page after it is sent says that somebody reads the listing first. Change those lines in the file when you do not do that.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. The font, Wix Madefor Display, comes with the install.",
+      "On a phone the rail lies above the sheet, and the dialogs come from the bottom. For someone who asked for less motion the steps only fade.",
+    ],
+    props: [
+      ["onSave", "(answers: RailAnswers, step: RailOnboardingStep) => SaveAnswer", "", "Runs on every Next with everything so far. Throw or answer { error } to stay on the step with a message."],
+      ["onUpload", "(file: File) => Promise<string | void | { error: string }>", "", "Stores one photo and answers its address. A photo that fails stays in the dialog."],
+      ["onSubmit", "(answers: RailAnswers) => SaveAnswer", "", "Sends the listing in."],
+      ["onExit", "(answers: RailAnswers) => SaveAnswer", "", "Keeps a draft. Without it there is no Save and exit."],
+      ["onDone", "(answers: RailAnswers) => void", "", "The button on the last page. Go to your app."],
+      ["personName", "string", "", "Whose account it is. The first letter is their tile, and the name is on the card at the end."],
+      ["services", "RailService[]", "ten samples", "id, label, role, field, example, art and kinds for each one."],
+      ["qualifications", "RailQualification[]", "three samples", "The questions about their background. Mark one optional to let them pass it."],
+      ["tips", "Partial<Record<RailOnboardingStep, string[]>>", "a few for seven steps", "What Get tips shows. A step without tips has no button."],
+      ["units", "string[]", "[\"session\", \"hour\", \"person\"]", "What a price is for."],
+      ["currency", "string", "\"USD\"", "The code of the currency. Prices are whole numbers."],
+      ["distanceUnit, maxRadius", "string, number", "\"mi\", 50", "The unit and the end of the slider for the area."],
+      ["minPhotos, minOfferings", "number", "5, 1", "How many they need before they can go on."],
+      ["maxPhotoSize", "number", "10000000", "In bytes. A larger file is refused with a message."],
+      ["samplePhotos", "RailPhoto[]", "", "Shows Use samples in the photo dialog, for a demo."],
+      ["defaultAnswers", "Partial<RailAnswers>", "", "A draft to go on with."],
+      ["defaultStep", "RailOnboardingStep", "\"service\"", "Where it starts."],
+      ["onStepChange", "(step: RailOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "Read out for the mark, and named in the terms."],
+      ["logo", "ReactNode", "a ring", "Your mark. It takes the colour of the text."],
+      ["homeHref, termsHref, rulesHref, cancellationHref, privacyHref", "string", "a path of that name", "Where the links go."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Airbnb's flow for people who offer a service",
+      href: "https://www.airbnb.com/host/services",
+      text: "The steps, the layout, the sizes, the spacing and the light colours are from captures of its onboarding, because the flow opens after a login. The corners, the buttons, the fields, the dialog and the speeds are from its public pages, read in December 2026. The words, the drawings, the dark colours, the price step, the dialogs for the area and the address, and the page after it is sent are ours.",
+    },
+  },
+  {
+    name: "deck-onboarding-screen",
+    title: "Deck onboarding",
+    category: "onboarding",
+    description: "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan. Studied from Shopify.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { DeckOnboardingScreen } from "@/components/screens/deck-onboarding-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error: problem }
+}
+
+export function WelcomePage() {
+  const router = useRouter()
+
+  return (
+    <DeckOnboardingScreen
+      appName="Acme"
+      trialEnds="January 11"
+      onAnswers={(answers) => post("/api/setup", answers, "Your answers were not saved. Try again.")}
+      onStoreName={(name) => post("/api/store", { name }, "That name is taken. Try another one.")}
+      onPlan={(plan) => post("/api/plan", plan, "The plan was not started. Try again.")}
+      onTask={(id) => {
+        router.push(\`/setup/\${id}\`)
+        return false
+      }}
+      onTaskDone={(id, done) => post("/api/setup/tasks", { id, done }, "That was not saved. Try again.")}
+      onNavigate={(href) => router.push(href)}
+      onDone={() => router.push("/")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all eight steps: the three questions, the wait after them, the setup guide, the box for the name, the plans and the last page. Each question is a step of its own, named by its id.",
+      "Pass questions to ask your own. Two or more cards wait behind the first one, and it works with any number. An option with alone set, such as I will see later, clears the others.",
+      "The guide is made from the answers. Pass guide to write yours: it gets the answers and returns groups of tasks. Keep the ids store-name and plan if you want the box for the name and the plans.",
+      "The button of a task calls onTask. Send people to your own page there and return false, so the task stays open until it is done. Any other answer ticks it.",
+      "For someone who comes back, save what onAnswers, onStoreName, onPlan and onTaskDone give you, and pass it in defaultAnswers with defaultStep set to guide.",
+      "onDone runs from the last page and from the card under the guide, so a person can leave before all of it is done. It gets every answer, and the ids of the tasks that are done.",
+      "The plans and their prices are samples. Pass your own, in the smallest unit of the currency, or an empty list for an app with no plans. The trial card goes with them.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, corners and shadows. It changes nothing outside this screen. The font is Inter, from a package that installs with it.",
+      "The sidebar, the search and the bell stand for the app they are about to use. Give it your own links in nav and channels. The search box only shows when you pass onSearch.",
+      "For someone who asked for less motion, the cards change with a short fade and the light stands still.",
+    ],
+    props: [
+      ["onAnswers", "(answers: { picks: Record<string, string[]>; skipped: boolean }) => SaveAnswer", "", "The last question is answered, or they skipped them. Return { error } with a message when it was not saved."],
+      ["onStoreName", "(name: string) => SaveAnswer", "", "Save the name of the store. Return { error } when it is taken."],
+      ["onPlan", "(plan: { id: string; yearly: boolean }) => SaveAnswer", "", "Start the plan, or open your checkout."],
+      ["onTask", "(id: string, which: \"action\" | \"second\") => SaveAnswer", "", "The button of a task was pressed. The task is ticked after it, unless it returns false."],
+      ["onTaskDone", "(id: string, done: boolean) => SaveAnswer", "", "The circle before a task was pressed."],
+      ["onDone", "(answers: DeckOnboardingAnswers) => void", "", "Setup is over, finished or not. Go to the app."],
+      ["questions", "DeckOnboardingQuestion[]", "three samples", "id, title, text, many and options for each card. An option has id, label, text, icon and alone."],
+      ["guide", "(picks: Record<string, string[]>) => DeckOnboardingGroup[]", "a sample guide", "The groups of the setup guide, made from the answers. A task has id, title, text, action, second and art."],
+      ["plans", "DeckOnboardingPlan[]", "three samples", "id, name, text, monthly, yearly and features for each plan. Pass an empty list to leave them out."],
+      ["currency", "string", "\"USD\"", "The currency of the plans."],
+      ["trialEnds", "string", "", "The day the trial ends, in words."],
+      ["helpHref", "string", "", "Shows Learn more after the text of each task."],
+      ["nav, channels", "DeckOnboardingLink[]", "sample links", "The two lists in the sidebar: label, href and icon."],
+      ["settingsHref", "string", "\"/settings\"", "The link at the bottom of the sidebar."],
+      ["onNavigate", "(href: string) => void", "", "Hands the links to your router. Without it they load a page."],
+      ["onSearch", "() => void", "", "Shows the search box, and its shortcut calls it too."],
+      ["onNotifications", "() => void", "", "Shows the bell."],
+      ["defaultStep", "DeckOnboardingStep", "the first question", "Where it starts: the id of a question, guide, name, plan or done."],
+      ["defaultAnswers", "Partial<DeckOnboardingAnswers>", "", "What you know already: picks, skipped, storeName, plan and done."],
+      ["onStepChange", "(step: DeckOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name in the bar."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["className", "string", "", "For the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Shopify's first questions and setup guide",
+      href: "https://www.shopify.com/pricing",
+      text: "The frame, the deck, the setup guide, the sizes and the light colours follow captures of its onboarding. The public pages and the public styles of its design system were read live in December 2026, with no account made, so its motion was not seen. The words, the drawings, the way the cards move, the plans, the last page and the dark colours are ours.",
+    },
+  },
+  {
+    name: "lime-onboarding-screen",
+    title: "Lime onboarding",
+    category: "onboarding",
+    description: "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens. Studied from Wise.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { LimeOnboardingScreen } from "@/components/screens/lime-onboarding-screen"
+
+async function post(url: string, body: object, error: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error }
+}
+
+export function OpenAccountPage() {
+  const router = useRouter()
+
+  return (
+    <LimeOnboardingScreen
+      appName="Acme"
+      onSave={(answers) => post("/api/onboarding", answers, "Your answers were not saved. Try again.")}
+      onSendCode={(phone, channel) => post("/api/phone/send", { phone, channel }, "The code could not be sent. Try again.")}
+      onCheckCode={(code, phone) => post("/api/phone/check", { code, phone }, "That code is wrong.")}
+      onSearchAddress={async (query, country) => {
+        const response = await fetch("/api/addresses?" + new URLSearchParams({ query, country }))
+        if (!response.ok) throw new Error("No answer")
+        return response.json()
+      }}
+      onOpen={(answers) => post("/api/account", answers, "Your account could not be opened. Your answers are kept.")}
+      onNext={() => router.push("/add-money")}
+      onDone={() => router.push("/overview")}
+      onClose={() => router.push("/")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all thirteen steps, with their errors and waits. It starts where the account exists, so there is no login and no password in it.",
+      "Every answer comes back in one object. onSave gets it after each step that asks something, onOpen and onDone get all of it. To let somebody go on later, keep it and pass it back as defaultAnswers with defaultStep.",
+      "The date of birth has to be a real date, not in the future, at most 120 years ago and at least minAge years ago. Phone numbers and postcodes are checked by the rules of the country. Your server has to check all of it again.",
+      "The countries are a sample: a flag, a dialling code, the length of a phone number, an example of a postcode and the pattern it has to match. Give a country regions to ask for a state too. Mark one unavailable to show it without letting anybody pick it.",
+      "features can be a function of the country, so the list says what is true there. Don't promise something you can't do in a country.",
+      "Without onSearchAddress they type the address into the form. Without onOpen there is no waiting page.",
+      "Another code can be sent after 30 seconds. Count that on your server too. A number that was proved is not asked for again in the same visit.",
+      "It has a look of its own, set at the top of the file: colours for light, for dark and for the two deep green pages. It changes nothing outside this screen. Inter and Mona Sans install with it.",
+      "The pictures are drawn in the file, with no images: a key, a lock, two speech bubbles, a person and a shop, each cut from stacked sheets of coloured paper. Change the rows of colours beside them, or pass art with your own account types.",
+      "For less motion nothing slides, floats or fans out. Steps only fade.",
+    ],
+    props: [
+      ["onSendCode", "(phone: LimeOnboardingAnswers[\"phone\"], channel: string) => SaveAnswer", "", "Send a code. It also runs when they ask for another one or pick another way. Answer { error } or throw to show a message."],
+      ["onCheckCode", "(code: string, phone: LimeOnboardingAnswers[\"phone\"]) => SaveAnswer", "", "Check the six digits. Answer { error } when they are wrong."],
+      ["onSave", "(answers: LimeOnboardingAnswers, step: LimeOnboardingStep) => SaveAnswer", "", "Save as they go. Called with all the answers so far when a step that asks something is done."],
+      ["onSearchAddress", "(query: string, country: string) => Promise<LimeAddress[]> | LimeAddress[]", "", "Look an address up while they type, from three letters. Leave it out to go straight to the form."],
+      ["onOpen", "(answers: LimeOnboardingAnswers) => SaveAnswer", "", "Open the account. The waiting page stays until it answers. Leave it out to go straight to the last page."],
+      ["onDone", "(answers: LimeOnboardingAnswers) => void", "", "The button on the last page. Go to the app."],
+      ["onNext", "(answers: LimeOnboardingAnswers) => void", "", "The row on the last page. Leave it out to hide the row."],
+      ["onClose", "(answers: LimeOnboardingAnswers) => void", "", "The cross at the top. Leave it out to hide the cross."],
+      ["accountTypes", "LimeAccountType[]", "personal and business", "id, title, text and art for each card. art fills a box of 96 by 84."],
+      ["countries", "LimeCountry[]", "22 samples", "Where people can live, and whose dialling codes they can pick."],
+      ["features", "LimeFeature[] | ((country: LimeCountry) => LimeFeature[])", "five samples", "What they can do there: id, icon, title, text and a link."],
+      ["channels", "LimeChannel[]", "text, call and email", "The ways to get a code. The first is used until they pick another."],
+      ["occupations", "string[]", "16 samples", "The answers to what they do for work."],
+      ["accountNote, phoneNote", "ReactNode", "a sample line", "The small print under the account types and under the phone number."],
+      ["minAge", "number", "18", "The youngest somebody can be, in years."],
+      ["nextTitle, nextText", "string", "a sample line", "The words of the row on the last page."],
+      ["defaultStep", "LimeOnboardingStep", "\"confirmed\"", "Where it starts: confirmed, account-type, country, features, phone, code, method, about, address, address-form, occupation, opening or done."],
+      ["defaultAnswers", "Partial<LimeOnboardingAnswers>", "", "Answers from an earlier visit."],
+      ["onStepChange", "(step: LimeOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name at the top and in the texts."],
+      ["logo", "ReactNode", "", "Your mark, before the name. On a phone it stands alone."],
+      ["homeHref, helpHref, policyHref, countriesHref, securityHref, termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Wise's account opening",
+      href: "https://wise.com/register",
+      text: "The colours, the type, the fields, the buttons and the header follow the public sign up page and the styles it loads, read signed out in December 2026. The steps after it need an account, so their order, layout and sizes come from captures of its onboarding. The words, the drawings, the waiting page, the dark colours and most of the motion are ours.",
+    },
+  },
+  {
+    name: "tiles-onboarding-screen",
+    title: "Tiles onboarding",
+    category: "onboarding",
+    description: "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent. Studied from ElevenLabs.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { TilesOnboardingScreen } from "@/components/screens/tiles-onboarding-screen"
+
+async function post(url: string, body: object, error: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error }
+}
+
+export function WelcomePage() {
+  const router = useRouter()
+
+  return (
+    <TilesOnboardingScreen
+      appName="Acme"
+      onSave={(answers, step) => post("/api/onboarding", { answers, step }, "That was not saved. Try again.")}
+      onPlan={(plan, yearly) => post("/api/plan", { plan, yearly }, "That plan could not be started. Try again.")}
+      onSetup={(answers) => post("/api/workspace", answers, "The setup stopped before it was done. Try again.")}
+      onCreateAgent={(agent) => post("/api/agents", agent, "The agent was not made. Try again.")}
+      onDone={() => router.push("/home")}
+      plansHref="/pricing"
+      termsHref="/terms/sharing"
+    />
+  )
+}`,
+    notes: [
+      "One install has all thirteen steps, with their errors and waits. It starts where the account exists, so there is no login in it.",
+      "The side they pick decides the rest. A side that ends with \"tour\" also asks what they want to make, then shows a tour and asks about sharing. A side that ends with \"agent\" sets up a first agent in three steps, and the cross leaves that for later.",
+      "Every answer comes back in one object. onSave gets it after each question, onSetup and onDone get all of it. A skipped question is null. To let somebody go on later, keep it and pass it back as defaultAnswers with defaultStep.",
+      "A press on a tile with one answer goes to the next question. With the keyboard the arrows only choose, and Continue or Enter goes on.",
+      "The plans, their prices and the offer are samples. Put your own in, or pass an empty list to leave the step out. Prices are in the smallest unit of the currency.",
+      "They have to say they are of age before they go on. Your server has to check that too.",
+      "The ten drawings and the pictures are SVG in the file, with no images. Give your own uses an art of 144 by 100. A gradient square is a base colour and a few soft spots.",
+      "The app behind the last steps is a drawing. It shows their name, the side they picked and what they chose, and a screen reader skips it.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. Inter and Mona Sans install with it.",
+      "For less motion the drawings, the gradients and the wall of pictures stay still. Steps only fade.",
+    ],
+    props: [
+      ["onSave", "(answers: TilesOnboardingAnswers, step: TilesOnboardingStep) => SaveAnswer", "", "Save as they go. Called after each question with everything so far. The next step waits for it. Answer { error } or throw to show a message."],
+      ["onPlan", "(plan: string, yearly: boolean) => SaveAnswer", "", "Start the plan, or open the checkout. It does not run when they skip."],
+      ["onSetup", "(answers: TilesOnboardingAnswers) => SaveAnswer", "", "Make the workspace. The waiting page stays until it answers. Leave it out to have no waiting page."],
+      ["onCreateAgent", "(agent: TilesOnboardingAgent) => SaveAnswer", "", "Make the first agent, with its type, use, name, goal and textOnly."],
+      ["onDone", "(answers: TilesOnboardingAnswers) => void", "", "The button on the last page. Go to the app."],
+      ["platforms", "TilesOnboardingPlatform[]", "Studio and Agents", "The sides of your product: value, label, text, glow, features and how it ends. The first starts chosen."],
+      ["languages", "{ value: string; label: string }[]", "nine samples", "The languages they can pick. The first starts chosen."],
+      ["sources", "TilesOnboardingOption[]", "15 samples", "How they heard of you: value, label and icon. A \"\\n\" in a label breaks the line."],
+      ["roles", "TilesOnboardingOption[]", "eight samples", "Who they are."],
+      ["uses", "TilesOnboardingOption[]", "ten samples", "What they can make. art is the drawing on the tile, icon stands beside the name later."],
+      ["plans", "TilesOnboardingPlan[]", "six samples", "The plans. price null means they have to ask. firstMonth strikes the price through. Pass an empty list to leave the step out."],
+      ["currency", "string", "\"USD\"", "The currency of the prices."],
+      ["yearlyNote", "string", "\"2 months on us\"", "Beside the switch to pay by the year. The switch shows when a plan has a yearly price."],
+      ["planNote", "{ title: string; text: string } | null", "a sample", "The note under the plans. Pass null to leave it out."],
+      ["points", "{ text: string; icon: ReactNode }[]", "three samples", "The lines of the tour."],
+      ["agentTypes", "TilesOnboardingAgentType[]", "three samples", "The kinds of agent. chat shows how one talks. Without it the kind is a plain row."],
+      ["agentUses", "TilesOnboardingOption[]", "seven samples", "What an agent can help with."],
+      ["plansHref", "string", "", "Shows a link to all your plans."],
+      ["termsHref", "string", "\"/terms\"", "The terms for sharing work."],
+      ["defaultStep", "TilesOnboardingStep", "\"platform\"", "Where it starts: platform, about, source, role, uses, plan, setup, tour, sharing, agent-type, agent-use, agent or done."],
+      ["defaultAnswers", "Partial<TilesOnboardingAnswers>", "", "Answers from an earlier visit."],
+      ["onStepChange", "(step: TilesOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "Your name, in the titles and in the app at the end."],
+      ["logo", "ReactNode", "", "Your mark, in the app at the end."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "ElevenLabs's onboarding",
+      href: "https://elevenlabs.io/app/sign-up",
+      text: "The buttons, the fields, their hover and focus and the way a step slides in follow the public sign up page and the styles it loads, read signed out in December 2026. The steps need an account, so their order, layout and sizes come from captures of its onboarding. The words, the drawings, the waiting page, the last page, the dark colours and the motion of the tiles are ours.",
+    },
+  },
+  {
+    name: "mosaic-onboarding-screen",
+    title: "Mosaic onboarding",
+    category: "onboarding",
+    description: "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match. Studied from Pinterest.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { MosaicOnboardingScreen, type MosaicAnswers, type MosaicInterest } from "@/components/screens/mosaic-onboarding-screen"
+
+async function save(answers: MosaicAnswers) {
+  const response = await fetch("/api/onboarding", { method: "POST", body: JSON.stringify(answers) })
+  if (!response.ok) return { error: "Your answer was not saved. Try again." }
+}
+
+export function WelcomePage({ email, interests, wall }: { email: string; interests: MosaicInterest[]; wall: string[] }) {
+  const router = useRouter()
+
+  return (
+    <MosaicOnboardingScreen
+      appName="Acme"
+      email={email}
+      interests={interests} // { value: "cats", label: "Cats", picture: "/cats.jpg", more: ["/cats-2.jpg"] }
+      wall={wall}
+      onAnswer={save}
+      onFinish={save}
+      onDone={() => router.push("/")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all seven steps: the name, the gender, a page for your own words, the country and the language, the interests, the wait while the feed is made, and the last page.",
+      "The pictures are yours. A picture is an image address, or any element that fills its box. An interest has one for its tile and more for the wall. Without pictures there are blocks of colour. The ones in the demo are drawn, and they are not installed.",
+      "A picked interest puts its other pictures on the wall, beside the card first. Pass behind to show your own page there.",
+      "In every text, {app}, {name} and {interests} are filled in. {interests} is the first two that were picked, in small letters.",
+      "A click on a gender answer goes on by itself. With the arrow keys you walk past the other answers first, so a button to go on comes in then.",
+      "A callback may be async. The screen waits for it, and shows the message when it throws or answers { error }. The answers stay. A name or own words that your server refuses gets the message under the field. When onFinish fails, there is a button to try again and a way back.",
+      "Everything they answered comes back in one object, after each page and at the end. A question they skipped is null.",
+      "The last page lets go of the wall: the card and the dark over it go away, then onDone is called. The wait lasts 2.8 seconds or as long as onFinish takes, whichever is longer.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. The font is Instrument Sans, and it installs with the screen. Text on the grey button is darker than in the product, so it is easy to read.",
+      "On a phone the card is a sheet at the bottom with the wall above it. For someone who asked for less motion the pages change at once, the pictures stand still and the last page shows all its lines.",
+    ],
+    props: [
+      ["interests", "MosaicInterest[]", "fifteen samples", "value, label, picture and more for each tile. more are pictures of it for the wall."],
+      ["wall", "MosaicPicture[]", "[]", "What the wall shows before anything is picked. The first nine are the easiest to see. About 28 fill a large window."],
+      ["onAnswer", "(answers: MosaicAnswers, step: MosaicOnboardingStep) => SaveAnswer", "", "Called after each page, before the next one comes. step is the one they just answered. Return nothing when it worked, or { error } with the message to show."],
+      ["onFinish", "(answers: MosaicAnswers) => SaveAnswer", "", "Make the feed. The pictures turn until this is done."],
+      ["onDone", "(answers: MosaicAnswers) => void", "", "The card is gone and the wall is free. Open the feed."],
+      ["pickAtLeast", "number", "3", "How many interests they have to pick. The button counts down to it."],
+      ["identities", "MosaicIdentity[]", "three samples", "value and label for each gender answer. own opens a page to answer in your own words."],
+      ["countries, languages", "MosaicOption[]", "full lists", "value and label for each line of the two lists."],
+      ["texts", "Partial<Record<MosaicOnboardingStep, MosaicText>>", "", "Other words for the title and the text of any page but the last. A new line in a title is kept."],
+      ["closing", "string[]", "three lines", "What the last page says, one line after another."],
+      ["email", "string", "", "Shown under the name, so they see which account this is."],
+      ["switchHref", "string", "", "For someone who has another account. The line is there only with this."],
+      ["behind", "ReactNode", "", "Your own page behind the card, instead of the wall."],
+      ["defaultStep", "MosaicOnboardingStep", "\"name\"", "Where it starts: name, identify, describe, place, interests, tuning or ready."],
+      ["defaultAnswers", "Partial<MosaicAnswers>", "", "What you know already, or what they answered before they left."],
+      ["onStepChange", "(step: MosaicOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name in the texts."],
+      ["logo", "ReactNode", "", "Your mark, at the top of the bar behind the card. 24px."],
+      ["className", "string", "", "Classes for the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Pinterest",
+      href: "https://www.pinterest.com/",
+      text: "The home page and the box to sign up were read live in December 2026: the type, the colours, the fields and the buttons. The questions need an account, so their layout is from captures of its onboarding. The words, the drawn pictures, the dark mode, the phone layout, the page for your own words and most of the motion are ours.",
+    },
+  },
+  {
+    name: "peach-onboarding-screen",
+    title: "Peach onboarding",
+    category: "onboarding",
+    description: "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step. Studied from folk.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PeachOnboardingScreen } from "@/components/screens/peach-onboarding-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error: problem }
+}
+
+export function SetupPage({ email }: { email: string }) {
+  const router = useRouter()
+
+  return (
+    <PeachOnboardingScreen
+      appName="Acme"
+      email={email}
+      onName={(name) => post("/api/me", name, "Your name was not saved. Try again.")}
+      onCompany={(company) => post("/api/company", company, "Your company was not saved. Try again.")}
+      onGoal={(goal) => post("/api/goal", { goal }, "That did not save. Try again.")}
+      onConnect={(provider) => post("/api/connect", { provider }, "That did not connect. Try again.")}
+      onExtension={() => void window.open("/extension")}
+      onInvite={(emails) => post("/api/invites", { emails }, "The invites were not sent. Try again.")}
+      onTrial={() => post("/api/trial", {}, "The trial did not start. Try again.")}
+      onSetup={(answers) => post("/api/setup", answers, "We could not finish the setup. Try again.")}
+      onDone={() => router.push("/contacts")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all nine steps: welcome, name, company, first goal, connect email, browser extension, invites, trial and the setup itself, with their errors and waits. It starts after the account is made.",
+      "Leave out onConnect, onExtension or onTrial and that step is gone, with its dot.",
+      "The goal they choose carries on. Its noun ends the titles of the next steps, its group is the first list in the app picture, and its columns are the stages.",
+      "onConnect can answer { email }, and the step then shows which account was connected. They can connect one of each provider.",
+      "onSetup starts when the last step opens. The lines tick at their own pace and the last one waits for your answer, so a slow server shows as a wait. When it fails, the button turns into Try again and the answers are kept.",
+      "The move between two steps takes 0.62 seconds. Change MOVE and EASE at the top of the file. To let a new part of yours join in, give it data-piece. Someone who asked for less motion gets the next step at once.",
+      "The app picture is code, with no images. It names nobody but the person who is signing up and their company.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, and one colour with its shadow for each kind of step. It changes nothing outside this screen. It brings two free fonts, Instrument Sans and Inter.",
+      "On a phone the panel moves under the words, and the button stays below it.",
+    ],
+    props: [
+      ["onName", "(name: { firstName: string; lastName: string }) => SaveAnswer", "", "Save the name. Throw or answer { error } to show a message and stay."],
+      ["onCompany", "(company: { company: string; companyType: string; companySize: string; seats: string }) => SaveAnswer", "", "Save the company."],
+      ["onGoal", "(goal: string) => SaveAnswer", "", "Save the id of the goal."],
+      ["onConnect", "(provider: Provider) => SaveAnswer", "", "Open the provider's page. Answer { email } to show which account it was. Without it there is no such step."],
+      ["onExtension", "() => SaveAnswer", "", "Open the page of your browser extension. Without it there is no such step."],
+      ["onInvite", "(emails: string[]) => SaveAnswer", "", "Send the invites. It only gets the rows with an address, each one once."],
+      ["onTrial", "() => SaveAnswer", "", "Start the trial. Without it there is no such step."],
+      ["onSetup", "(answers: PeachOnboardingAnswers) => SaveAnswer", "", "Make the workspace. The last step waits for it."],
+      ["onDone", "(answers: PeachOnboardingAnswers) => void", "", "Everything they answered, when they press the last button. Go to the app."],
+      ["appName", "string", "\"Plain\"", "The name in the titles and on the extension."],
+      ["logo", "ReactNode", "a check", "Your mark, on the card of the extension in the drawing."],
+      ["email", "string", "\"\"", "The address the account was made with. It cannot be invited."],
+      ["benefits", "string[]", "five lines", "The list under the welcome."],
+      ["companyTypes, companySizes, seats", "string[]", "eight, five and five", "The choices in the three menus."],
+      ["goals", "PeachOnboardingGoal[]", "six goals", "id, label, noun, group and two columns for each choice."],
+      ["providers", "Provider[]", "[\"google\", \"microsoft\"]", "Which accounts can be connected, in order."],
+      ["promises", "PeachOnboardingPromise[]", "four lines", "icon and text for each line about their email. Only say what is true of your app."],
+      ["capturePoints", "string[]", "two lines", "Under the drawing of the extension."],
+      ["plan, trialDays", "string, number", "\"Premium\", 14", "What the trial is for, and how long it lasts."],
+      ["features", "PeachOnboardingFeature[]", "six", "icon, title and text for each thing in the plan."],
+      ["signOutHref", "string", "\"/sign-out\"", "The log out link in the corner."],
+      ["defaultStep", "PeachOnboardingStep", "\"welcome\"", "Where it starts: welcome, name, company, goal, connect, capture, invite, trial or ready."],
+      ["defaultAnswers", "Partial<PeachOnboardingAnswers>", "", "Answers you have already, to go on from a later step."],
+      ["onStepChange", "(step: PeachOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["className", "string", "", "For the outer element."],
+    ],
+    height: 760,
+    mode: "light",
+    source: {
+      name: "folk",
+      href: "https://www.folk.app",
+      text: "Studied from folk's onboarding. The start page of the app was read live in December 2026, in light and dark, with its fields, buttons and colours. The steps after it need an account, so their order, sizes and colours come from captures of its onboarding. The invite step, the setup with its app picture, the dark colours of the panel and the move between two steps are ours, as are all the words and drawings.",
+    },
+  },
+  {
+    name: "slides-onboarding-screen",
+    title: "Slides onboarding",
+    category: "onboarding",
+    description: "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck. Studied from Chronicle.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { SlidesOnboardingScreen } from "@/components/screens/slides-onboarding-screen"
+
+async function save(step: string, body: object, problem: string) {
+  const response = await fetch(\`/api/setup/\${step}\`, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error: problem }
+}
+
+export function SetupPage() {
+  const router = useRouter()
+
+  return (
+    <SlidesOnboardingScreen
+      appName="Acme"
+      onWorkspace={(name) => save("workspace", { name }, "That name is taken. Try another one.")}
+      onPlan={(plan) => save("plan", plan, "The plan was not saved. Try again.")}
+      onSetup={(answers) => save("finish", answers, "We could not finish setting up. Try again.")}
+      onDone={() => router.push("/decks")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all seven steps, with their errors, waits and last page. It starts where the account already exists.",
+      "The slides on the right are drawn in code and stand in CSS 3D, with no images and no 3D library. They carry the name of the workspace as it is typed.",
+      "The panel answers each step. The row stands by the name, the editor by the team, a pick in the third step turns the editor to a slide of that kind, and the title of the first deck is written on its cover. The row runs fast while things are set up, and the finished deck is dealt at the end.",
+      "The row stops when it is out of sight. For someone who asked for less motion the slides stand still and each step only fades.",
+      "Every step has a callback, and each one may be async. Throw, or answer an object with an error, and the step stays with what they typed and says why.",
+      "onSetup runs by itself while the wait is shown. When it fails, the page says why and offers to try again or go back.",
+      "The plans and their prices are samples. Pass your own in plans, in the smallest unit of the currency. The yearly switch is only there when a plan has a yearly price, and it works out the saving itself.",
+      "onPlan gets the plan, the seats and whether they pay for a year. Skip does not call it. Take the payment in your own checkout.",
+      "Only the workspace name, the role, the size, one kind and how the deck begins are asked for. Where they heard of you can stay empty.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, the colours of the slides, and three fonts that install with it. It changes nothing outside this screen.",
+    ],
+    props: [
+      ["onDone", "(answers: SlidesOnboardingAnswers) => void", "", "They pressed the last button. Open the app."],
+      ["onSetup", "(answers: SlidesOnboardingAnswers) => SaveAnswer", "", "Runs while the wait is shown, with every answer. The last step comes when it is done."],
+      ["onWorkspace", "(name: string) => SaveAnswer", "", "Make the workspace, or say the name is taken. An error shows under the name."],
+      ["onTeam", "(team: { role: string; size: string; source: string; sourceOther: string }) => SaveAnswer", "", "Save the role, the size and where they heard of you. source is other when they typed their own words, which are in sourceOther."],
+      ["onKinds", "(kinds: { kinds: string[]; kindOther: string }) => SaveAnswer", "", "Save what they will make."],
+      ["onPlan", "(plan: { plan: string; seats: number; yearly: boolean }) => SaveAnswer", "", "They picked a plan. Skip does not call this."],
+      ["onStart", "(start: { start: string; startText: string }) => SaveAnswer", "", "How the first deck begins, and what they typed for it."],
+      ["onStepChange", "(step: SlidesOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["defaultStep", "SlidesOnboardingStep", "\"workspace\"", "Where it starts: workspace, team, create, plan, start, setup or ready."],
+      ["defaultAnswers", "Partial<SlidesOnboardingAnswers>", "", "What you know already, such as the name of their company."],
+      ["roles", "SlidesOption[]", "fourteen samples", "value and label for each line of the first menu."],
+      ["sizes", "SlidesOption[]", "six samples", "value and label for each line of the second menu."],
+      ["sources", "SlidesOption[]", "seven samples", "Where they can have heard of you. Other is always added."],
+      ["kinds", "SlidesKind[]", "twelve samples", "What they can make. title and layout are the slide the editor turns to: timeline, chart, statement or grid. Other is always added."],
+      ["plans", "SlidesPlan[]", "four samples", "The plans, with prices in the smallest unit of the currency, for one seat a month. seats shows how many, and badge makes one stand out."],
+      ["enterprise", "SlidesEnterprise | null", "a sample", "The wide card under the plans, with a link. Pass null to leave it out."],
+      ["currency", "string", "\"USD\"", "The currency of the prices."],
+      ["starts", "SlidesStart[]", "four samples", "The ways to begin the first deck. field is what each asks for: line, text, url or nothing."],
+      ["setupLines", "string[]", "three samples", "What the wait says it is doing, line by line."],
+      ["tagline", "ReactNode", "a sample", "The small lines in the bottom corner, from 1024px up. Pass null to leave them out."],
+      ["appName", "string", "\"Plain\"", "The name in the titles, and on the slides until they type one."],
+      ["logo", "ReactNode", "", "Your mark, 24 by 24 at the top."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Chronicle's onboarding",
+      href: "https://chroniclehq.com",
+      text: "The first four steps, the layout, the sizes, the spacing and the light colours follow captures of its onboarding, and the first deck follows an older version of it. Only the home, pricing and sign in pages were read live, in December 2026. The words, the slides, the prices, the motion, the last two steps and the dark colours are ours.",
+    },
+  },
+  {
+    name: "coral-onboarding-screen",
+    title: "Coral onboarding",
+    category: "onboarding",
+    description: "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts. Studied from Monarch.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { CoralOnboardingScreen } from "@/components/screens/coral-onboarding-screen"
+
+async function post(url: string, body: object, error: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return { error }
+}
+
+export function SetupPage() {
+  const router = useRouter()
+
+  return (
+    <CoralOnboardingScreen
+      appName="Acme"
+      onSave={(answers) => post("/api/onboarding", answers, "Your answers were not saved. Try again.")}
+      onStartTrial={(plan) => post("/api/trial", { plan: plan.id }, "The trial could not be started. Nothing was charged.")}
+      onSearchBanks={async (query) => {
+        const response = await fetch("/api/banks?" + new URLSearchParams({ query }))
+        if (!response.ok) throw new Error("No answer")
+        return response.json()
+      }}
+      onConnect={async (bank) => {
+        /* Open the bank connector you use here, then answer with the accounts. */
+        const response = await fetch("/api/banks/" + bank.id, { method: "POST" })
+        if (!response.ok) return { error: "The bank did not answer. Try again in a minute." }
+        return response.json()
+      }}
+      onAddAccount={(account) => post("/api/accounts", account, "The account was not saved. Try again.")}
+      onBuild={(answers) => post("/api/overview", answers, "We could not get everything ready. Try again.")}
+      onExit={(answers) => post("/api/onboarding", answers, "Your answers were not saved. Try again.").then((problem) => problem ?? router.push("/"))}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all fifteen steps, with their errors and waits. It starts where the account exists, so there is no login and no password in it.",
+      "Every answer comes back in one object. onSave gets it after each step, onBuild, onExit and onDone get all of it. To let somebody go on later, keep it and pass it back as defaultAnswers with defaultStep.",
+      "Amounts are whole numbers in the smallest unit of the currency, so 125000 is $1,250. The fields read an amount the way people write it in your locale, with or without the sign.",
+      "It asks for no card and no bank login itself. Open your checkout in onStartTrial and your bank connector in onConnect. Connecting goes on when they close the dialog or leave the step.",
+      "The banks, the marks on them and the prices are made up. Pass your own, and only show a bank's logo if you may.",
+      "The goals come from the priorities that have a goal, in the order they were put in. Take one out of the priorities and its goal goes too. They can add goals of their own.",
+      "\"I don't know\" saves an empty answer and notes the step in unsure, so you can tell it from no answer. The step that puts priorities in order only shows with two or more of them.",
+      "Say what is true for you on the trial, plan and bank pages. The texts promise an email before the first payment and that you can only read accounts.",
+      "The coral of the product does not carry white text, at 2.7 to 1. Buttons, ticks and coral words are darker here, 4.6 to 1 or more, as are the lines around fields and boxes. The bright coral stays on the line under the header.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. DM Sans installs with it.",
+      "The order can be changed with a mouse, a finger on the handle, or the arrow keys on it. Enter goes on from a tick, a dot or a field.",
+      "The pictures are SVG in the file, with no images. For less motion nothing slides, rises or falls. Steps only fade.",
+    ],
+    props: [
+      ["onConnect", "(bank: CoralBank) => Promise<CoralAccount[] | ActionError> | CoralAccount[] | ActionError", "", "Connect a bank and answer with the accounts it found, or with { error }. It can take as long as it needs."],
+      ["onSearchBanks", "(query: string) => Promise<CoralBank[]> | CoralBank[]", "", "Look for a bank while they type. Leave it out to look through banks."],
+      ["onAddAccount", "(account: CoralAccount) => SaveAnswer", "", "Save an account they typed in. May answer the saved one, so your id is used."],
+      ["onRemoveAccount", "(account: CoralAccount) => SaveAnswer", "", "Take an account away. Leave it out to hide the cross on each account."],
+      ["onStartTrial", "(plan: CoralPlan) => SaveAnswer", "", "Start the trial. Open your checkout here. It runs again only when they pick another plan."],
+      ["onSave", "(answers: CoralOnboardingAnswers, step: CoralOnboardingStep) => SaveAnswer", "", "Save as they go. Called with all the answers so far when a step is done."],
+      ["onBuild", "(answers: CoralOnboardingAnswers) => SaveAnswer", "", "Prepare the app. A list of what is going on shows until it answers. Leave it out to skip that wait."],
+      ["onDone", "(answers: CoralOnboardingAnswers) => void", "", "The button on the last page. Go to the app."],
+      ["onExit", "(answers: CoralOnboardingAnswers) => SaveAnswer", "", "Save what there is and leave. Leave it out to hide the button."],
+      ["reasons", "CoralOption[]", "eight samples", "Why they came. The one with the id other asks for a few words."],
+      ["countries", "CoralCountry[]", "five samples", "Where they can live. The first is picked until they change it."],
+      ["plans", "CoralPlan[]", "a year and a month, samples", "id, per and amount. The first is picked. Pass none to leave out the trial and the price."],
+      ["trialDays", "number", "14", "How long it is free, in days."],
+      ["banks", "CoralBank[]", "six made up", "id, name, url, mark and issue. The first six show as tiles, and all of them before a search."],
+      ["accountTypes", "CoralAccountType[]", "six samples", "The kinds of account to add by hand. One that is owed counts against the total."],
+      ["priorities", "CoralPriority[]", "twelve samples", "What can matter to them. goal makes it one to save for, art fills a square of 40."],
+      ["debts, insurance", "CoralOption[]", "samples", "The rows of those two questions. The one with the id none clears the others."],
+      ["buildLines", "string[]", "four samples", "What shows while onBuild runs."],
+      ["currency", "string", "\"USD\"", "The currency of every amount."],
+      ["locale", "string", "\"en-US\"", "How amounts are written and read."],
+      ["defaultStep", "CoralOnboardingStep", "\"reasons\"", "Where it starts: reasons, you, trial, plan, connect, hello, priorities, order, connected, debt, insurance, goals, monthly, building or done."],
+      ["defaultAnswers", "Partial<CoralOnboardingAnswers>", "", "Answers from an earlier visit."],
+      ["onStepChange", "(step: CoralOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name at the top and in the texts."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Monarch's onboarding",
+      href: "https://www.monarch.com/",
+      text: "Its steps need an account, so their order, layout, sizes and colours come from captures of its onboarding, its questionnaire for advice and its goals, from the time it was coral and navy. Its public pages, read signed out in December 2026, are orange now and have another font. The words, the pictures, the sample banks, the dark colours and all of the motion between steps are ours.",
+    },
+  },
+  {
+    name: "neon-onboarding-screen",
+    title: "Neon onboarding",
+    category: "onboarding",
+    description: "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready. Studied from Suno.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { NeonOnboardingScreen } from "@/components/screens/neon-onboarding-screen"
+
+async function post(url: string, body: BodyInit, error: string) {
+  const response = await fetch(url, { method: "POST", body })
+  if (!response.ok) return { error }
+}
+
+export function WelcomePage() {
+  const router = useRouter()
+
+  return (
+    <NeonOnboardingScreen
+      appName="Acme"
+      onCheckUsername={(username) => post("/api/username", JSON.stringify({ username }), "Somebody has this one already.")}
+      onSave={({ photo, ...answers }, step) => {
+        const form = new FormData()
+        form.set("step", step)
+        form.set("answers", JSON.stringify(answers))
+        if (photo) form.set("photo", photo)
+        return post("/api/onboarding", form, "Your answers were not saved. Try again.")
+      }}
+      onSetup={(answers) => post("/api/setup", JSON.stringify({ genres: answers.genres }), "We could not get everything ready. Your answers are kept.")}
+      inviteUrl={(username) => "https://acme.com/invite/" + username}
+      onDone={() => router.push("/home")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all eight steps, with their errors and waits. It starts where the account exists, so there is no login in it.",
+      "Every answer comes back in one object. onSave gets it after each step, onSetup and onDone get all of it. To let somebody go on later, pass it back as defaultAnswers with defaultStep.",
+      "photo is a File and only lives in this visit, so upload it in onSave. Without one, pattern is a number. NeonPattern, from the same file, draws the same picture for the same number anywhere in your app.",
+      "onCheckUsername runs when they leave the field and again before they go on. A username is 3 to 24 letters, numbers or underscores. Your server has to check that and the age again.",
+      "The genres and the invite can stay as they are. The birthday, who they are, the username and the name cannot.",
+      "The plans, their prices and their features are samples. Prices are in the smallest unit of the currency. The badge with the saving is worked out from them. Pass an empty list to skip that step.",
+      "onSave runs with the plan they picked. For a paid one, open your checkout there and answer when it is done.",
+      "The invite step is only a link, so nothing is sent for them.",
+      "It has a look of its own, set at the top of the file. --glow-1 to --glow-4 are the light in the corners, --aura-1 to --aura-3 the light behind the plans, and --ember, --amber, --rose and --coral the main button. It changes nothing outside this screen. Inter Tight and Noto Serif Display install with it.",
+      "The words on the button stand on a darker pool, --label, that does not move. White on it measured 4.5 to 1 or more all through the loop. Measure again if you change those colours.",
+      "The glows are gradients under a still layer of grain. Only their position, angle and size move, and nothing is blurred while it moves. A button at the top pauses it all, and it rests while the screen is out of view.",
+      "For less motion the light and the bars stand still, and steps only fade.",
+    ],
+    props: [
+      ["onSave", "(answers: NeonOnboardingAnswers, step: NeonOnboardingStep) => SaveAnswer", "", "Save as they go. Called with all the answers so far when a step is done. Answer { error } or throw to show a message and stay."],
+      ["onCheckUsername", "(username: string) => SaveAnswer", "", "Is this username free? Answer { error } when it is not."],
+      ["onSetup", "(answers: NeonOnboardingAnswers) => SaveAnswer", "", "Get everything ready. The waiting page stays until it answers. Leave it out to skip that page."],
+      ["onDone", "(answers: NeonOnboardingAnswers) => void", "", "The button on the last page. Go to the app."],
+      ["roles", "NeonRole[]", "six samples", "The answers to who they are: id and label."],
+      ["genres", "string[]", "26 samples", "What they can pick. They can add their own too."],
+      ["plans", "NeonPlan[]", "three samples", "id, name, text, monthly, yearly, features, badge and highlight. An empty list skips the step."],
+      ["currency", "string", "\"USD\"", "The currency of the prices."],
+      ["minAge", "number", "13", "The youngest somebody can be, in years."],
+      ["inviteUrl", "(username: string) => string", "a sample address", "Makes the link they send to a friend."],
+      ["waits", "string[]", "three samples", "The lines that take turns on the waiting page."],
+      ["defaultStep", "NeonOnboardingStep", "\"birthday\"", "Where it starts: birthday, role, profile, genres, plan, invite, setup or ready."],
+      ["defaultAnswers", "Partial<Omit<NeonOnboardingAnswers, \"photo\">>", "", "Answers from an earlier visit, or a first idea for a username and a name."],
+      ["onStepChange", "(step: NeonOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["appName", "string", "\"Plain\"", "The name at the top and on the last button."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["privacyHref, homeHref", "string", "\"/privacy\", \"/\"", "Where the links go."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "dark",
+    source: {
+      name: "Suno's onboarding",
+      href: "https://suno.com",
+      text: "The colours, the type, the main button and the way its light drifts follow the public home, pricing and sign in pages and the styles they load, read signed out in December 2026. The steps need an account, so their order, layout and sizes come from captures of its onboarding, and the plans and the invite from captures of the app. The words, the pattern pictures, the waiting and last pages, the light colours and the way steps change are ours.",
+    },
+  },
+  {
+    name: "midnight-onboarding-screen",
+    title: "Midnight onboarding",
+    category: "onboarding",
+    description: "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all. Studied from Revolut Business.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { MidnightOnboardingScreen } from "@/components/screens/midnight-onboarding-screen"
+
+async function send(url: string, method: string, body: BodyInit, error: string, signal?: AbortSignal) {
+  const response = await fetch(url, { method, body, signal })
+  if (!response.ok) return { error }
+}
+
+async function find(url: string, query: string, country: string) {
+  const response = await fetch(url + "?" + new URLSearchParams({ query, country }))
+  if (!response.ok) return { error: "The search did not answer. Try again." }
+  return response.json()
+}
+
+export function ApplicationPage({ user }: { user: { name: string; email: string } }) {
+  const router = useRouter()
+
+  return (
+    <MidnightOnboardingScreen
+      appName="Acme"
+      person={user}
+      onSave={(step, application) => send("/api/application", "PUT", JSON.stringify({ step, application }), "Your answer was not saved. Try again.")}
+      onSearchCompany={(query, country) => find("/api/companies", query, country)}
+      onSearchAddress={(query, country) => find("/api/addresses", query, country)}
+      onUpload={({ document, file, signal }) => {
+        const form = new FormData()
+        form.set("document", document)
+        form.set("file", file)
+        return send("/api/files", "POST", form, "This file was not uploaded.", signal)
+      }}
+      onRemoveFile={(document, file) => send("/api/files/" + file.id, "DELETE", document, "The file could not be removed.")}
+      onSubmit={(application) => send("/api/application", "POST", JSON.stringify(application), "The application was not sent. Your answers are kept.")}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "One install has all twelve steps, the page to upload a file and the page after sending, with their errors and waits. It starts where the account exists, so there is no login in it.",
+      "Going back never loses an answer. Any row on the review opens its step, and the button there goes back to the review.",
+      "onSave runs after each step with everything answered so far. To let somebody finish another day, keep it and pass it back as defaultApplication with defaultStep. Files that are already with you come back in documents.",
+      "One function in the file, problemsOf, knows what each answer needs. The button, the messages and the marks on the review all ask it. Your server has to check everything again.",
+      "Owners can't add up to more than 100 percent. Less is fine, as small shareholders are not listed. Somebody who runs and owns the company alone is filled in from person.",
+      "Without onSearchCompany or onSearchAddress they type into the fields. Without onUpload there is no documents step, and the count says 11.",
+      "Files can be PDF, JPG or PNG up to maxFileSize. An upload goes on while they do other steps. Stop your request when signal is aborted, and call onProgress with a part from 0 to 1 if you can measure it.",
+      "The countries, legal forms, industries, amounts and documents are samples. Pass what your own rules ask for. The amounts are in the currency of the country, and it asks again when the country changes.",
+      "The flags of the 43 countries are drawn in the file, so they look the same on Windows. A country of yours takes its own in flag, on a square of 24. Without one it shows its code in the circle.",
+      "An upload that is still running holds the application back with a message, and it is stopped when the screen goes away.",
+      "It has a look of its own, set at the top of the file, light and dark. It changes nothing outside this screen. Inter installs with it.",
+      "For less motion the light stands still and steps only fade.",
+    ],
+    props: [
+      ["onSave", "(step: MidnightOnboardingStep, application: MidnightApplication) => SaveAnswer", "", "Save as they go. Called when a step is done, with all the answers so far. Answer { error } or throw to stay on the step with a message."],
+      ["onSubmit", "(application: MidnightApplication) => SaveAnswer", "", "Send the application from the review. The last page comes when it answers."],
+      ["onDone", "(application: MidnightApplication) => void", "", "The button on the last page. Go to the app."],
+      ["onSearchCompany", "(query: string, country: string) => Promise<MidnightCompanyResult[] | ActionError>", "", "Look a company up in the register. What a result knows is filled in, its address too. Leave it out to show the fields only."],
+      ["onSearchAddress", "(query: string, country: string) => Promise<MidnightAddress[] | ActionError>", "", "Look an address up while they type. Leave it out to show the fields only."],
+      ["onUpload", "(upload: MidnightUpload) => Promise<{ id?: string } | void | ActionError>", "", "Upload one file. It gets document, file, onProgress and signal. Answer an id to use yours. Leave it out to skip the documents."],
+      ["onRemoveFile", "(document: string, file: MidnightFile) => SaveAnswer", "", "Remove a file that was uploaded. It comes back with a message when this fails."],
+      ["onStepChange", "(step: MidnightOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["person", "{ name: string; email?: string }", "", "Who is signed in. The name is filled in when they own the company, and the last page says where you will write."],
+      ["defaultStep", "MidnightOnboardingStep", "\"country\"", "Where it starts: country, type, company, address, role, activity, industry, customers, volume, owners, documents, upload, review or submitted."],
+      ["defaultApplication", "Partial<MidnightApplication>", "", "Answers from an earlier visit, or a country you can guess."],
+      ["countries", "MidnightCountry[]", "43 samples", "code, name and currency. noPostcode for a country that has none, and flag for a drawing of your own."],
+      ["types", "string[]", "ten samples", "The legal forms in the list. They can write another one."],
+      ["industries", "MidnightIndustry[]", "15 samples", "value, label and words. A word that is in the description makes the industry a suggestion, four at most."],
+      ["customers", "MidnightChoice[]", "five samples", "Who the business sells to. They can pick more than one."],
+      ["volumes", "{ from: number; to?: number }[]", "five samples", "Money a month in whole units. They are scaled for currencies with a small unit, such as the yen."],
+      ["documents", "MidnightDocument[]", "three samples", "id, title, text and a link to an example. when(application) leaves one out, as the letter is for people who own nothing."],
+      ["minText", "number", "60", "The fewest characters that say what the business does."],
+      ["minShare", "number", "25", "The smallest share worth listing, in percent."],
+      ["maxFileSize", "number", "10", "The largest file, in MB."],
+      ["appName", "string", "\"Plain\"", "The name in the texts."],
+      ["logo", "ReactNode", "the first letter of the name", "Your mark, as the seal on the form on the last page."],
+      ["homeHref", "string", "\"/\"", "Where the arrow on the first step goes."],
+      ["invitedHref", "string", "", "For somebody a company invited. Leave it out to hide the link."],
+      ["termsHref, privacyHref", "string", "\"/terms\", \"/privacy\"", "The links above the first button."],
+      ["languages, language, onLanguageChange", "{ value: string; label: string }[], string, (language: string) => void", "", "The language menu on the first step. Leave languages out to hide it."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "dark",
+    source: {
+      name: "Revolut Business",
+      href: "https://www.revolut.com/business/",
+      text: "In December 2026 its public pages answered with a security check, so nothing of it was seen live. The steps, layout and sizes come from captures of its onboarding. Some colours, the drifting light and the times of the motion are values from the interface package it publishes under an open licence. No code was copied. The words, the drawings, the review, the last page and the light colours are ours, and so are parts of the search and customer steps.",
+    },
+  },
+  {
     name: "onboarding-screen",
     title: "Onboarding",
     category: "onboarding",

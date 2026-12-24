@@ -2645,6 +2645,683 @@
       ]
     },
     {
+      "name": "preview-onboarding-screen",
+      "type": "registry:block",
+      "title": "Preview onboarding",
+      "description": "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed. Studied from Attio.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/provider-buttons",
+        "@plain/alert-dialog",
+        "@plain/button",
+        "@plain/field",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-bell",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-circle-check",
+        "@plain/icon-clock",
+        "@plain/icon-eye",
+        "@plain/icon-file",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-more",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-sparkles",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-users"
+      ],
+      "files": [
+        {
+          "path": "components/screens/preview-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/preview-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "focus-onboarding-screen",
+      "type": "registry:block",
+      "title": "Focus onboarding",
+      "description": "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates. Studied from Linear.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/command",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/textarea",
+        "@plain/icon-bar-chart",
+        "@plain/icon-check",
+        "@plain/icon-circle-dot",
+        "@plain/icon-command",
+        "@plain/icon-link",
+        "@plain/icon-moon",
+        "@plain/icon-sun",
+        "@plain/icon-tag",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users"
+      ],
+      "files": [
+        {
+          "path": "components/screens/focus-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/focus-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "paper-onboarding-screen",
+      "type": "registry:block",
+      "title": "Paper onboarding",
+      "description": "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app. Studied from Notion.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/popover",
+        "@plain/spinner",
+        "@plain/icon-app-window",
+        "@plain/icon-arrow-right",
+        "@plain/icon-bell",
+        "@plain/icon-blocks",
+        "@plain/icon-book-open",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-credit-card",
+        "@plain/icon-file-text",
+        "@plain/icon-globe",
+        "@plain/icon-headphones",
+        "@plain/icon-home",
+        "@plain/icon-image",
+        "@plain/icon-kanban",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-monitor",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-receipt",
+        "@plain/icon-rocket",
+        "@plain/icon-shapes",
+        "@plain/icon-smartphone",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-sun"
+      ],
+      "files": [
+        {
+          "path": "components/screens/paper-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/paper-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "plum-onboarding-screen",
+      "type": "registry:block",
+      "title": "Plum onboarding",
+      "description": "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel. Studied from Slack.",
+      "dependencies": [
+        "@fontsource-variable/commissioner@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/spinner",
+        "@plain/icon-arrow-right",
+        "@plain/icon-check",
+        "@plain/icon-chevron-left",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-link",
+        "@plain/icon-more",
+        "@plain/icon-plus",
+        "@plain/icon-send",
+        "@plain/icon-sparkles",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/plum-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/plum-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chunky-onboarding-screen",
+      "type": "registry:block",
+      "title": "Chunky onboarding",
+      "description": "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready. Studied from Duolingo.",
+      "dependencies": [
+        "@fontsource-variable/baloo-2@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-triangle-alert"
+      ],
+      "files": [
+        {
+          "path": "components/screens/chunky-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/chunky-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rail-onboarding-screen",
+      "type": "registry:block",
+      "title": "Rail onboarding",
+      "description": "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering. Studied from Airbnb.",
+      "dependencies": [
+        "@fontsource-variable/wix-madefor-display@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/slider",
+        "@plain/icon-app-window",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-at-sign",
+        "@plain/icon-book-open",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-right",
+        "@plain/icon-clipboard",
+        "@plain/icon-clock",
+        "@plain/icon-globe",
+        "@plain/icon-graduation-cap",
+        "@plain/icon-grid",
+        "@plain/icon-headphones",
+        "@plain/icon-home",
+        "@plain/icon-image",
+        "@plain/icon-link",
+        "@plain/icon-list-checks",
+        "@plain/icon-map-pin",
+        "@plain/icon-minus",
+        "@plain/icon-monitor",
+        "@plain/icon-moon",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-service-bell",
+        "@plain/icon-settings",
+        "@plain/icon-shapes",
+        "@plain/icon-smartphone",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-sun",
+        "@plain/icon-swatch-book",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-trophy",
+        "@plain/icon-truck",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/rail-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/rail-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "deck-onboarding-screen",
+      "type": "registry:block",
+      "title": "Deck onboarding",
+      "description": "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan. Studied from Shopify.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/collapsible",
+        "@plain/dialog",
+        "@plain/input",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-bar-chart",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-check",
+        "@plain/icon-credit-card",
+        "@plain/icon-folder",
+        "@plain/icon-home",
+        "@plain/icon-inbox",
+        "@plain/icon-layout",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-monitor",
+        "@plain/icon-receipt",
+        "@plain/icon-search",
+        "@plain/icon-send",
+        "@plain/icon-settings",
+        "@plain/icon-share",
+        "@plain/icon-shirt",
+        "@plain/icon-smartphone",
+        "@plain/icon-square-pen",
+        "@plain/icon-store",
+        "@plain/icon-tag",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-truck",
+        "@plain/icon-user",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/deck-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/deck-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lime-onboarding-screen",
+      "type": "registry:block",
+      "title": "Lime onboarding",
+      "description": "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens. Studied from Wise.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5",
+        "@fontsource-variable/mona-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/autocomplete",
+        "@plain/button",
+        "@plain/command",
+        "@plain/input",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-bar-chart",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-credit-card",
+        "@plain/icon-headphones",
+        "@plain/icon-mail",
+        "@plain/icon-message-text",
+        "@plain/icon-plus",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/lime-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/lime-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tiles-onboarding-screen",
+      "type": "registry:block",
+      "title": "Tiles onboarding",
+      "description": "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent. Studied from ElevenLabs.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5",
+        "@fontsource-variable/mona-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/input",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/textarea",
+        "@plain/icon",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-blocks",
+        "@plain/icon-book-open",
+        "@plain/icon-bot",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-circle-check",
+        "@plain/icon-circle-dashed",
+        "@plain/icon-clock",
+        "@plain/icon-file-text",
+        "@plain/icon-git-branch",
+        "@plain/icon-globe",
+        "@plain/icon-graduation-cap",
+        "@plain/icon-hash",
+        "@plain/icon-image",
+        "@plain/icon-list-checks",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-play",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-smartphone",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-store",
+        "@plain/icon-terminal",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/tiles-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/tiles-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mosaic-onboarding-screen",
+      "type": "registry:block",
+      "title": "Mosaic onboarding",
+      "description": "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match. Studied from Pinterest.",
+      "dependencies": [
+        "@fontsource-variable/instrument-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/combobox",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell",
+        "@plain/icon-bookmark",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-home",
+        "@plain/icon-layout",
+        "@plain/icon-message",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-square-pen",
+        "@plain/icon-triangle-alert"
+      ],
+      "files": [
+        {
+          "path": "components/screens/mosaic-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/mosaic-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "peach-onboarding-screen",
+      "type": "registry:block",
+      "title": "Peach onboarding",
+      "description": "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step. Studied from folk.",
+      "dependencies": [
+        "@fontsource-variable/instrument-sans@^5",
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/field",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/icon-app-window",
+        "@plain/icon-bell",
+        "@plain/icon-blocks",
+        "@plain/icon-check",
+        "@plain/icon-chevron-left",
+        "@plain/icon-circle-check",
+        "@plain/icon-info",
+        "@plain/icon-kanban",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-shield",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-user",
+        "@plain/icon-users"
+      ],
+      "files": [
+        {
+          "path": "components/screens/peach-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/peach-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slides-onboarding-screen",
+      "type": "registry:block",
+      "title": "Slides onboarding",
+      "description": "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck. Studied from Chronicle.",
+      "dependencies": [
+        "@fontsource-variable/hanken-grotesk@^5",
+        "@fontsource-variable/inter@^5",
+        "@fontsource-variable/source-serif-4@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/number-field",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/icon-arrow-right",
+        "@plain/icon-check",
+        "@plain/icon-circle-alert",
+        "@plain/icon-expand",
+        "@plain/icon-panel-left",
+        "@plain/icon-redo",
+        "@plain/icon-sparkles",
+        "@plain/icon-undo",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/slides-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/slides-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "coral-onboarding-screen",
+      "type": "registry:block",
+      "title": "Coral onboarding",
+      "description": "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts. Studied from Monarch.",
+      "dependencies": [
+        "@fontsource-variable/dm-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/input",
+        "@plain/radio-group",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell",
+        "@plain/icon-check",
+        "@plain/icon-credit-card",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-landmark",
+        "@plain/icon-link",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-thumbs-down",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/coral-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/coral-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "neon-onboarding-screen",
+      "type": "registry:block",
+      "title": "Neon onboarding",
+      "description": "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready. Studied from Suno.",
+      "dependencies": [
+        "@fontsource-variable/inter-tight@^5",
+        "@fontsource-variable/noto-serif-display@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/combobox",
+        "@plain/copy-button",
+        "@plain/input",
+        "@plain/radio-group",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-check",
+        "@plain/icon-pause",
+        "@plain/icon-play",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/neon-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/neon-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "midnight-onboarding-screen",
+      "type": "registry:block",
+      "title": "Midnight onboarding",
+      "description": "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all. Studied from Revolut Business.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/popover",
+        "@plain/progress",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bar-chart",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-clock",
+        "@plain/icon-file-text",
+        "@plain/icon-globe",
+        "@plain/icon-home",
+        "@plain/icon-map-pin",
+        "@plain/icon-plus",
+        "@plain/icon-receipt",
+        "@plain/icon-search",
+        "@plain/icon-shield",
+        "@plain/icon-store",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/midnight-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/midnight-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
       "name": "onboarding-screen",
       "type": "registry:block",
       "title": "Onboarding",
@@ -3444,6 +4121,22 @@
       ]
     },
     {
+      "name": "icon-command",
+      "type": "registry:component",
+      "title": "Command icon",
+      "description": "The four loops turn by one, go a little too far and settle.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/command.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/command.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-copy",
       "type": "registry:component",
       "title": "Copy icon",
@@ -3764,6 +4457,22 @@
       ]
     },
     {
+      "name": "icon-graduation-cap",
+      "type": "registry:component",
+      "title": "Graduation cap icon",
+      "description": "The cap is thrown up and lands, and the tassel swings on after it.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/graduation-cap.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/graduation-cap.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-grid",
       "type": "registry:component",
       "title": "Grid icon",
@@ -3796,6 +4505,22 @@
       ]
     },
     {
+      "name": "icon-hash",
+      "type": "registry:component",
+      "title": "Hash icon",
+      "description": "The two bars are pulled apart and spring back, one just after the other.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/hash.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hash.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-headphones",
       "type": "registry:component",
       "title": "Headphones icon",
@@ -3824,6 +4549,22 @@
           "path": "components/icons/home.tsx",
           "type": "registry:component",
           "target": "@components/icons/home.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-image",
+      "type": "registry:component",
+      "title": "Image icon",
+      "description": "The sun dips towards the hill and springs back up.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/image.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/image.tsx"
         }
       ]
     },
@@ -3904,6 +4645,22 @@
           "path": "components/icons/key.tsx",
           "type": "registry:component",
           "target": "@components/icons/key.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-landmark",
+      "type": "registry:component",
+      "title": "Landmark icon",
+      "description": "The roof is lifted off its columns and drops back, and the columns give a little.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/landmark.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/landmark.tsx"
         }
       ]
     },
@@ -4064,6 +4821,22 @@
           "path": "components/icons/mail.tsx",
           "type": "registry:component",
           "target": "@components/icons/mail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-map-pin",
+      "type": "registry:component",
+      "title": "Map pin icon",
+      "description": "The pin is picked up, drops onto its spot and bounces once.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/map-pin.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map-pin.tsx"
         }
       ]
     },
@@ -4468,6 +5241,22 @@
       ]
     },
     {
+      "name": "icon-service-bell",
+      "type": "registry:component",
+      "title": "Service bell icon",
+      "description": "The button is pressed and springs up, and the sound goes out from the dome.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/service-bell.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/service-bell.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-settings",
       "type": "registry:component",
       "title": "Settings icon",
@@ -4528,6 +5317,22 @@
           "path": "components/icons/shield.tsx",
           "type": "registry:component",
           "target": "@components/icons/shield.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-shirt",
+      "type": "registry:component",
+      "title": "Shirt icon",
+      "description": "The print is lifted off and stamped on the front again, and the shirt gives.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/shirt.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shirt.tsx"
         }
       ]
     },
@@ -4628,6 +5433,22 @@
       ]
     },
     {
+      "name": "icon-store",
+      "type": "registry:component",
+      "title": "Store icon",
+      "description": "The awning is rolled up, drops open and bounces once.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/store.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/store.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-sun",
       "type": "registry:component",
       "title": "Sun icon",
@@ -4708,6 +5529,38 @@
       ]
     },
     {
+      "name": "icon-thumbs-down",
+      "type": "registry:component",
+      "title": "Thumbs down icon",
+      "description": "The hand draws back, tips down from the wrist and springs home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/thumbs-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/thumbs-down.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-thumbs-up",
+      "type": "registry:component",
+      "title": "Thumbs up icon",
+      "description": "The hand draws back, tips up from the wrist and springs home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/thumbs-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/thumbs-up.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-trash",
       "type": "registry:component",
       "title": "Trash icon",
@@ -4736,6 +5589,22 @@
           "path": "components/icons/triangle-alert.tsx",
           "type": "registry:component",
           "target": "@components/icons/triangle-alert.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-trophy",
+      "type": "registry:component",
+      "title": "Trophy icon",
+      "description": "The cup is raised, tips to one side and comes back down onto its foot.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/trophy.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trophy.tsx"
         }
       ]
     },
@@ -4929,6 +5798,7 @@
         "@plain/icon-clock",
         "@plain/icon-cloud-alert",
         "@plain/icon-columns",
+        "@plain/icon-command",
         "@plain/icon-copy",
         "@plain/icon-corner-down-left",
         "@plain/icon-credit-card",
@@ -4949,15 +5819,19 @@
         "@plain/icon-git-commit",
         "@plain/icon-git-pull-request",
         "@plain/icon-globe",
+        "@plain/icon-graduation-cap",
         "@plain/icon-grid",
         "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
         "@plain/icon-headphones",
         "@plain/icon-home",
+        "@plain/icon-image",
         "@plain/icon-inbox",
         "@plain/icon-info",
         "@plain/icon-italic",
         "@plain/icon-kanban",
         "@plain/icon-key",
+        "@plain/icon-landmark",
         "@plain/icon-layout",
         "@plain/icon-link",
         "@plain/icon-list",
@@ -4968,6 +5842,7 @@
         "@plain/icon-lock",
         "@plain/icon-log-out",
         "@plain/icon-mail",
+        "@plain/icon-map-pin",
         "@plain/icon-menu",
         "@plain/icon-message",
         "@plain/icon-message-text",
@@ -4993,23 +5868,29 @@
         "@plain/icon-rows",
         "@plain/icon-search",
         "@plain/icon-send",
+        "@plain/icon-service-bell",
         "@plain/icon-settings",
         "@plain/icon-shapes",
         "@plain/icon-share",
         "@plain/icon-shield",
+        "@plain/icon-shirt",
         "@plain/icon-sliders",
         "@plain/icon-smartphone",
         "@plain/icon-sparkles",
         "@plain/icon-square",
         "@plain/icon-square-pen",
         "@plain/icon-star",
+        "@plain/icon-store",
         "@plain/icon-sun",
         "@plain/icon-swatch-book",
         "@plain/icon-tablet",
         "@plain/icon-tag",
         "@plain/icon-terminal",
+        "@plain/icon-thumbs-down",
+        "@plain/icon-thumbs-up",
         "@plain/icon-trash",
         "@plain/icon-triangle-alert",
+        "@plain/icon-trophy",
         "@plain/icon-truck",
         "@plain/icon-underline",
         "@plain/icon-undo",
