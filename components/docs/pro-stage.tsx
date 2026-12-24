@@ -25,12 +25,20 @@ function useProRunning() {
     if (!PRO_URL) return;
     let here = true;
     /* The answer can't be read from another address. That there is one is enough. */
-    const ask = () => fetch(`${PRO_URL}/robots.txt`, { mode: "no-cors", cache: "no-store" }).then(() => here && setRunning(true), () => here && setRunning(false));
+    const ask = () =>
+      fetch(`${PRO_URL}/robots.txt`, { mode: "no-cors", cache: "no-store" }).then(
+        (answer) => here && setRunning(answer.ok || answer.type === "opaque"),
+        () => here && setRunning(false),
+      );
     void ask();
-    /* It may start after the page did. */
+    const stop = () => {
+      here = false;
+    };
+    if (PRO_URL.startsWith("/")) return stop;
+    /* On your own computer it may start after the page did. */
     const again = window.setInterval(ask, 5000);
     return () => {
-      here = false;
+      stop();
       window.clearInterval(again);
     };
   }, []);
@@ -40,7 +48,8 @@ function useProRunning() {
 /**
  * The preview of something in Plain Pro. The public site shows pictures of it,
  * because a live preview would send its code to every visitor. When Plain Pro
- * runs on the same computer (pnpm dev:pro), the real thing is in the frame.
+ * runs on the same computer (pnpm dev:pro), or behind staging (lib/pro-live.ts),
+ * the real thing is in the frame.
  */
 export function ProStage({
   title,

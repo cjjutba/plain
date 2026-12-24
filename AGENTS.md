@@ -78,6 +78,10 @@ when a task leaves you a choice.
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
   the sidebar, the search and the counts read that. A new screen or product in
   Plain Pro shows up with no page to edit.
+- `lib/pro-live.ts` and `app/pro-live/`: on staging only, the way to a private,
+  running copy of Plain Pro, so its previews are live for who may open staging. It
+  answers 404 everywhere else, and when staging itself is open to strangers. The
+  settings are on Vercel for the `main` branch alone. Never set them elsewhere.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The products
   page and the search ask for it at `/api/library`.
 - `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
@@ -251,7 +255,7 @@ when a task leaves you a choice.
 - Everything from Pro has `ProBadge` wherever it is listed or shown. What is
   free has no badge and no "Free" label.
 - A Pro preview is a picture on the public site. It is live only when Plain Pro
-  runs on the same computer (`pnpm dev:pro`).
+  runs on the same computer (`pnpm dev:pro`), and on staging behind CJ's sign in.
 - A new docs or design system page is a folder under `app/(docs)/` plus one
   line in `DOC_PAGES` or `DESIGN_PAGES`. Its title, sidebar link, search
   result and previous and next links come from that line.

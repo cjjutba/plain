@@ -6,11 +6,14 @@
  * LOOK_SCRIPT runs in <head> before the first paint, so a saved light mode
  * never flashes dark first.
  */
+import { PRO_URL } from "./site";
+
 export type Mode = "light" | "dark";
 export type Density = "comfortable" | "compact";
 export type Look = { mode: Mode; density: Density };
 
-export const LOOK_KEY = "plain-look";
+/* On staging, Plain Pro runs on the same address and saves its own look under "plain-look". Two names keep a preview from changing the site. */
+export const LOOK_KEY = PRO_URL?.startsWith("/") ? "plain-site-look" : "plain-look";
 export const DEFAULT_LOOK: Look = { mode: "dark", density: "comfortable" };
 
 const MODES: Mode[] = ["light", "dark"];

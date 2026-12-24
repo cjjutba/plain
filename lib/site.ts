@@ -17,7 +17,8 @@ export const MCP_URL = `${SITE_URL}/mcp`;
 /**
  * Plain Pro running somewhere this site may show it, such as http://localhost:3001
  * on your own computer. With it, the Pro pages show the real screens and not
- * their pictures. `pnpm dev:pro` starts both and sets it. Never set in production.
+ * their pictures. `pnpm dev:pro` starts both and sets it. On staging it is "/pro-live", which
+ * lib/pro-live.ts answers. Never set in production.
  */
 export const PRO_URL = process.env.NEXT_PUBLIC_PRO_URL;
 

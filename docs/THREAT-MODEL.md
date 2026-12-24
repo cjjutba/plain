@@ -24,6 +24,9 @@ nor hardens a public page as if it held secrets. To report a problem, see
    them.
 4. **The site staying up.** An outage is annoying, not dangerous.
 
+5. **Plain Pro on staging.** `/pro-live` hands on pages of a private project to
+   who may open staging. Its compiled code must never reach anyone else.
+
 ## Who might attack it
 
 - Someone with a pull request that hides code in a registry file, a script, a
@@ -46,6 +49,9 @@ nor hardens a public page as if it held secrets. To report a problem, see
 - A block gives a link from the app's data to `href` as it is. React 19 stops
   `javascript:` addresses there. `onNavigate` gets the same address unchecked, so
   the app has to check it before it goes there.
+- `/pro-live` fails closed: 404 outside a preview of `main`, without its setting,
+  and when this address answers a stranger. It sends no cookie of the visitor on,
+  and nothing it answers may be kept by a shared cache.
 - CJ approves the production deploy, on GitHub.
 
 ## What we accept
