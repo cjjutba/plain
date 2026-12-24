@@ -131,11 +131,15 @@ when a task leaves you a choice.
   metadata. On staging it is the short staging address, and on any other Vercel
   preview the preview's own branch URL, so never
   write plain.cjjutba.dev by hand in a page, a tool or a markdown answer.
-- `lib/mcp.ts` and `app/mcp/route.ts`: the MCP server at `/mcp`. Tool names
+- `lib/mcp.ts` and `app/mcp/route.server.ts`: the MCP server at `/mcp`. Tool names
   and descriptions are in `lib/mcp-tools.ts`, client setup in
   `lib/mcp-clients.ts`, and the markdown every tool returns in
   `lib/agent.ts`. `/llms.txt` and `/components/<name>.md` use the same
   module.
+- `scripts/cloudflare.ts`, `cloudflare-worker.ts` and `wrangler.jsonc`: the site as files
+  for Cloudflare. `docs/CLOUDFLARE.md` explains it. A route that runs on a server is
+  named `route.server.ts`, and a new one, a redirect with a pattern or a header has
+  to be added to the script too.
 - `lib/install.ts`: the install steps, and the file names Plain shares with
   shadcn. `lib/registry.ts`: what each registry item writes and brings.
   `lib/kit-search.ts`: the search behind the MCP server, with its aliases.

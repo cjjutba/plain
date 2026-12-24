@@ -243,7 +243,7 @@ lib/agent.ts                the kit as markdown, for the MCP server, llms.txt an
 lib/mcp.ts                  the MCP server: tools, resources and the prompt
 lib/mcp-tools.ts            tool names and descriptions, shared by the server and the docs
 lib/mcp-clients.ts          setup for each MCP client, shared by the docs and the dialog
-app/mcp/route.ts            serves the MCP server at /mcp
+app/mcp/route.server.ts            serves the MCP server at /mcp
 app/sitemap.ts, robots.ts    the sitemap and robots.txt, from the catalog
 content/pro/, public/pro/   names, texts and pictures of Plain Pro (written by scripts, never by hand)
 content/releases/           one file for each release, from the first one on
@@ -281,6 +281,9 @@ install commands, the markdown pages, `/llms.txt` and the MCP answers
 
 The DNS for cjjutba.dev is at Porkbun, with a CNAME for `plain` pointing at
 Vercel.
+
+The site can also be built for Cloudflare, where every page is a file. That copy is a
+test until the domain moves: `docs/CLOUDFLARE.md`.
 
 ## Contributing
 

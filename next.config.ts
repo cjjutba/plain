@@ -2,10 +2,17 @@ import type { NextConfig } from "next";
 
 import { SITE_URL } from "./lib/site";
 
+/*
+ * On Cloudflare every page is a file, made once in the build, and only /mcp runs
+ * code. See docs/CLOUDFLARE.md. A route that runs on a server is named
+ * route.server.ts, so the static build leaves it out.
+ */
+const STATIC = process.env.PLAIN_STATIC === "1";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(STATIC
+    ? { output: "export", pageExtensions: ["tsx", "ts"], typescript: { ignoreBuildErrors: true }, experimental: { useCache: true } }
+    : { cacheComponents: true, partialPrefetching: true, pageExtensions: ["server.ts", "tsx", "ts"] }),
   /*
    * The component pages, the MCP server and the markdown routes print files
    * from disk as source, so those files have to ship with each of them.
@@ -86,6 +93,7 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      ...(STATIC && { "**/app/**/{opengraph-image,robots,sitemap}.{ts,tsx}": { loaders: ["./scripts/force-static-loader.cjs"] } }),
     },
   },
 };

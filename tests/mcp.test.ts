@@ -1,6 +1,6 @@
 /*
  * Contract tests for the MCP server at /mcp. They call the route handler in
- * app/mcp/route.ts with real HTTP requests, the way a client does, and check
+ * app/mcp/route.server.ts with real HTTP requests, the way a client does, and check
  * what clients depend on: the tool list and its schemas, the docs in
  * lib/mcp-tools.ts, the answers for known and unknown names, the resources
  * and the prompt.
@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY, PROTOCOL_VERSION_META_KEY } from "@modelcontextprotocol/server";
 import { describe, expect, test } from "vitest";
 
-import { GET, OPTIONS, POST } from "@/app/mcp/route";
+import { GET, OPTIONS, POST } from "@/app/mcp/route.server";
 import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICONS, ICON_STYLES } from "@/lib/icons";

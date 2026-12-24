@@ -1,5 +1,5 @@
 /*
- * The Plain MCP server. app/mcp/route.ts serves it over Streamable HTTP.
+ * The Plain MCP server. app/mcp/route.server.ts serves it over Streamable HTTP.
  *
  * It is read only and holds no state: every request gets a fresh server from
  * createServer(), so it runs on any number of serverless instances with no

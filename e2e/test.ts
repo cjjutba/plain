@@ -39,6 +39,8 @@ export async function ready(page: Page) {
     const parts = [...document.querySelectorAll("main, h1, button, input, textarea, a[href], [data-slot]")].filter((part) => part.checkVisibility() && !part.closest("[data-sonner-toaster]"));
     return parts.length > 0 && parts.every((part) => Object.keys(part).some((key) => key.startsWith("__reactFiber$")));
   });
+  /* The parts are there a moment before what listens for keys on the whole page. That is on once the browser has nothing left to do. */
+  await page.evaluate(() => new Promise<void>((done) => ("requestIdleCallback" in window ? requestIdleCallback(() => done()) : setTimeout(done))));
 }
 
 /** Opens the page in one mode, as someone who picked it before. */
