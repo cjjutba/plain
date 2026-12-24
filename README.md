@@ -47,8 +47,8 @@ A few components bring one small library each: `input-otp`,
 `react-day-picker`, `vaul`, `react-resizable-panels`, `cmdk` and `sonner`.
 The data table and the carousel have none.
 
-Plain Pro is the paid part: whole products, more sets of screens and a starter
-app, for one price. It is not on sale yet. The site shows it with pictures. Its
+Plain Pro is the paid part: a whole AI assistant app and more sets of
+screens, for one price. It is not on sale yet. The site shows it with pictures. Its
 code is in a private repository, and never in this one.
 
 ## Use it in a project
@@ -175,12 +175,10 @@ The site's pages:
 | `/llms.txt` | The index for language models |
 | `/docs` | Introduction, then installation, theming, dark mode, accessibility, AI agents, the MCP server, FAQ and changelog |
 | `/design-system` | The rules and the tokens: colour, typography, spacing and density, radius, shadows, motion, icons, focus and layers |
-| `/products` | Whole products first, then the sets of screens, with a search over everything free and Pro. `?q=` starts a search |
+| `/products` | The product first, then the sets of screens, with a search over everything free and Pro. `?q=` starts a search |
 | `/products/<name>` | One Pro product or set. Its flows, screens, blocks and components have pages under it |
 | `/pricing` | What is free, what Pro costs and what is in it |
-| `/showcase` | Apps built with Plain. The first is Owed, an invoice app, running in the page |
-| `/apps/owed` | Owed on its own: a static export in `public/apps/owed`, built from the `owed` project |
-| `/pro` | What Plain Pro is: a tour of the app, the sets, the starter app and the price |
+| `/pro` | What Plain Pro is: a tour of the app, the sets and the price |
 
 ### Plain Pro on the site
 
