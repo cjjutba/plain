@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "paper-docs-screen",
   "title": "Paper docs",
-  "description": "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page. Studied from Notion.",
+  "description": "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page.",
   "dependencies": [],
   "registryDependencies": [
     "utils",

@@ -86,8 +86,7 @@ fails if you miss a place.
 - **A screen** is one file in `components/screens/`, named `<name>-screen`
   and built from blocks. It needs an item in `registry.json`, an entry in
   `lib/screens.ts` and a demo in `components/docs/screen-demos/`.
-  Each screen is studied from one real product, without its brand.
-  Read or write the file for its category in `docs/research/` first.
+  Never name another company's product as its reference.
 - **An icon** is Plain's own drawing, never from an icon package. Draw it on a
   16 grid with a 1.5 line, in both styles, with a motion of at most 600ms that
   starts and ends at rest (DESIGN.md has the rules). Add it in four places: a file

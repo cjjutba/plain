@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "thread-issue-screen",
   "title": "Thread issue",
-  "description": "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one. Studied from GitHub.",
+  "description": "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one.",
   "dependencies": [],
   "registryDependencies": [
     "utils",

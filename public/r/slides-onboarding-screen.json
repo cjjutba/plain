@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "slides-onboarding-screen",
   "title": "Slides onboarding",
-  "description": "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck. Studied from Chronicle.",
+  "description": "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck.",
   "dependencies": [
     "@fontsource-variable/hanken-grotesk@^5",
     "@fontsource-variable/inter@^5",

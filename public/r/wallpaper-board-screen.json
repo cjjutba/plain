@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "wallpaper-board-screen",
   "title": "Wallpaper board",
-  "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner. Studied from Trello.",
+  "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner.",
   "dependencies": [
     "@fontsource-variable/inter@^5"
   ],

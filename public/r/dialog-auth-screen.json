@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "dialog-auth-screen",
   "title": "Dialog auth",
-  "description": "Log in, sign up and set up in a card over your blurred app, then plain cards for the password, second step, codes and reset. Studied from Heidi.",
+  "description": "Log in, sign up and set up in a card over your blurred app, then plain cards for the password, second step, codes and reset.",
   "dependencies": [
     "@fontsource-variable/figtree@^5",
     "@fontsource-variable/inter@^5",

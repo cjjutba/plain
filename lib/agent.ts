@@ -16,7 +16,7 @@ import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES, byCategory, findCompon
 import { componentDetails } from "@/lib/details";
 import { ICONS, ICON_CATEGORIES, findIcon, iconExport, type IconCategory, type IconItem } from "@/lib/icons";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
-import { NOT_THEIRS, SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
+import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
 import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, MISSING_PARTS, MISSING_PROPS, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
 import { filesOf, findItem, kindOf, packageName, packagesOf, partsOf, sourcesOf } from "@/lib/registry";
 
@@ -248,7 +248,7 @@ export function componentPrompt(item: Item) {
 
 /* A screen has everything a block has but the category, so both go through the same four functions. */
 type Kind = "block" | "screen";
-type Built = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props"> & Pick<Screen, "source">;
+type Built = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props">;
 
 function builtInfo(kind: Kind, item: Built) {
   return {
@@ -291,7 +291,6 @@ function builtMarkdown(kind: Kind, item: Built, label: string, source: boolean) 
     ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...item.props.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${cell(d)}\`` : "none"} | ${cell(w)} |`)].join("\n"),
     "## Good to know",
     list(item.notes),
-    ...(item.source ? ["## Studied from", `[${item.source.name}](${item.source.href}). ${item.source.text} ${NOT_THEIRS}`] : []),
   ];
   if (source) out.push("## Source", ...sources(item.name, "the file the CLI copies into the repo. Change it to fit the app."));
   return out.join("\n\n") + "\n";

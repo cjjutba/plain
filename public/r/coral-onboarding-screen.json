@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "coral-onboarding-screen",
   "title": "Coral onboarding",
-  "description": "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts. Studied from Monarch.",
+  "description": "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts.",
   "dependencies": [
     "@fontsource-variable/dm-sans@^5"
   ],

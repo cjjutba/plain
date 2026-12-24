@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "charcoal-timeline-screen",
   "title": "Charcoal timeline",
-  "description": "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project. Studied from Asana.",
+  "description": "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project.",
   "dependencies": [],
   "registryDependencies": [
     "utils",

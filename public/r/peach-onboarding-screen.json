@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "peach-onboarding-screen",
   "title": "Peach onboarding",
-  "description": "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step. Studied from folk.",
+  "description": "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step.",
   "dependencies": [
     "@fontsource-variable/instrument-sans@^5",
     "@fontsource-variable/inter@^5"

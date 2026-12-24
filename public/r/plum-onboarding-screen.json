@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "plum-onboarding-screen",
   "title": "Plum onboarding",
-  "description": "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel. Studied from Slack.",
+  "description": "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel.",
   "dependencies": [
     "@fontsource-variable/commissioner@^5"
   ],

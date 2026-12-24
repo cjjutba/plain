@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "midnight-onboarding-screen",
   "title": "Midnight onboarding",
-  "description": "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all. Studied from Revolut Business.",
+  "description": "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all.",
   "dependencies": [
     "@fontsource-variable/inter@^5"
   ],

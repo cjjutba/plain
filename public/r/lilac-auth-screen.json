@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "lilac-auth-screen",
   "title": "Lilac auth",
-  "description": "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name. Studied from Mercury.",
+  "description": "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name.",
   "dependencies": [
     "@fontsource-variable/instrument-sans@^5"
   ],

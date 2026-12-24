@@ -28,8 +28,8 @@ Anything else is a Nit at most. Report at most five.
   event was not prevented.
 - A slow, throwing or `{ error }` callback, a double click, and an unmount while
   it waits.
-- A screen carries no name, logo, copy or paid font of the product it was studied
-  from.
+- A screen carries no name, logo, copy or paid font of another company, and
+  nothing in the change names one as a reference.
 - A change in `public/apps/owed/` is a build shipped from the Owed project, and
   the pull request says so. Its source isn't here, so flag any other change there.
 - A test would fail without the fix.

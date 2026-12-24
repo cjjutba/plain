@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "deck-onboarding-screen",
   "title": "Deck onboarding",
-  "description": "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan. Studied from Shopify.",
+  "description": "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan.",
   "dependencies": [
     "@fontsource-variable/inter@^5"
   ],

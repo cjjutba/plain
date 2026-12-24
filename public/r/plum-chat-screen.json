@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "plum-chat-screen",
   "title": "Plum chat",
-  "description": "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls. Studied from Slack.",
+  "description": "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls.",
   "dependencies": [
     "@fontsource/lato@^5"
   ],

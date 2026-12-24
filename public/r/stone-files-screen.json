@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stone-files-screen",
   "title": "Stone files",
-  "description": "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments. Studied from Dropbox.",
+  "description": "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments.",
   "dependencies": [
     "@fontsource-variable/mona-sans@^5",
     "@fontsource-variable/public-sans@^5"

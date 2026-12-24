@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "meadow-home-screen",
   "title": "Meadow home",
-  "description": "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks. Studied from Basecamp.",
+  "description": "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks.",
   "dependencies": [
     "@fontsource-variable/public-sans@^5"
   ],

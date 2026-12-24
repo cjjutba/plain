@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sky-auth-screen",
   "title": "Sky auth",
-  "description": "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner. Studied from PostHog.",
+  "description": "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner.",
   "dependencies": [
     "@fontsource-variable/inter@^5"
   ],

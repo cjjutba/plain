@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "lattice-auth-screen",
   "title": "Lattice auth",
-  "description": "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link. Studied from Greptile.",
+  "description": "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link.",
   "dependencies": [
     "@fontsource-variable/anybody@^5",
     "@fontsource-variable/dm-sans@^5"

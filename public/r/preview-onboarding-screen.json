@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "preview-onboarding-screen",
   "title": "Preview onboarding",
-  "description": "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed. Studied from Attio.",
+  "description": "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed.",
   "dependencies": [
     "@fontsource-variable/inter@^5"
   ],

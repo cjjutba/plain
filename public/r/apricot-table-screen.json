@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "apricot-table-screen",
   "title": "Apricot table",
-  "description": "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data. Studied from Airtable.",
+  "description": "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
   "dependencies": [],
   "registryDependencies": [
     "utils",

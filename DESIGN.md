@@ -4,9 +4,9 @@ Plain is a white and black UI kit for web apps, with one accent. These rules wer
 preset page (`docs/reference/kit-presets.html`, preset "Blend"). Every value
 lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 
-They cover the components, the blocks and the site. A screen studied from one
-real product has a look of its own, set at the top of its file, and there that
-look wins over the rules on colour, shape and type below. The rules on focus,
+They cover the components, the blocks and the site. Some screens
+have a look of their own, set at the top of the file, and there that look
+wins over the rules on colour, shape and type below. The rules on focus,
 errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
 
 ## Colour
@@ -118,14 +118,12 @@ shadow, and stays in Windows high contrast.
 
 ## Auth pages
 
-What real sign in pages share is in `docs/research/auth.md`.
-
 - The form is 400px wide at most. Its inputs are 40px, the height of its
   buttons.
 - The ink button is the form's own. Providers are always `outline`.
 - A card sits on `canvas`. With no card (`bare`), the page is `page`.
-- One password box with an eye, never a second box to confirm it, unless the
-  product a screen was studied from has one.
+- One password box with an eye, never a second box to confirm it, unless a
+  screen with a look of its own has one.
 - An error shows under the thing that caused it, and focus goes there.
 
 ## Density

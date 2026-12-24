@@ -38,7 +38,7 @@ const ring = "outline-ink focus-visible:ring-0 focus-visible:outline-2 focus-vis
 const inline = cn("cursor-pointer rounded-[4px] text-ink hover:underline hover:underline-offset-2", ring)
 const quiet = cn("cursor-pointer rounded-[4px] font-medium text-ink-3 transition-colors duration-150 hover:text-ink disabled:pointer-events-none", ring)
 
-/** Times read from the product, in milliseconds. */
+/** Times, in milliseconds. */
 const SWAP_AFTER = 420
 const FOLD = 283
 const OPEN_AFTER = 546

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "linen-support-screen",
   "title": "Linen support",
-  "description": "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant. Studied from Intercom.",
+  "description": "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant.",
   "dependencies": [
     "@fontsource-variable/inter@^5"
   ],

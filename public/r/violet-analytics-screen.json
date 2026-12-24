@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "violet-analytics-screen",
   "title": "Violet analytics",
-  "description": "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange. Studied from Mixpanel.",
+  "description": "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange.",
   "dependencies": [
     "@fontsource-variable/dm-sans@^5",
     "@fontsource-variable/fira-code@^5"

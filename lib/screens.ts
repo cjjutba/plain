@@ -33,14 +33,9 @@ export type Screen = {
   props: Prop[];
   /** Height of the preview, in pixels. */
   height: number;
-  /** For a screen with a look of its own: the mode the product it was studied from is in. Its preview starts there. */
+  /** For a screen with a look of its own: the mode its preview starts in. */
   mode?: Mode;
-  /** The product it was studied from, where to see that, and what was read. */
-  source?: { name: string; href: string; text: string };
 };
-
-/** Follows every source, on the page and in the markdown. */
-export const NOT_THEIRS = "This screen is not made or approved by them, and it ships with none of their brand.";
 
 const NAVIGATE: Prop = ["onNavigate", "(href: string) => void", "", "Called on a link click, in place of the browser's own navigation."];
 const SEARCH: Prop = ["onSearch", "() => void", "", "Shows the Search item in the sidebar and runs when it is pressed."];
@@ -52,7 +47,7 @@ export const SCREENS: Screen[] = [
     name: "pill-auth-screen",
     title: "Pill auth",
     category: "auth",
-    description: "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password. Studied from OpenAI.",
+    description: "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -84,7 +79,7 @@ export function LogInPage() {
     notes: [
       "One install has all nine steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
       "It has a look of its own, set at the top of the file: colours for light and dark, and the font. It changes nothing outside this screen.",
-      "The font is Figtree, from a package that comes with the install. The product it was studied from uses a font that is not free to use.",
+      "The font is Figtree, from a package that comes with the install.",
       "Your server does the checking. Before it saves a new password, it has to know that the code for that email was right, so keep that in a session and never trust the email alone.",
       "Answer the same way for an email with no account, on a login and on a reset.",
       "Leave onProfile out and a sign up ends after the code. Leave onProvider out to hide the provider buttons.",
@@ -111,17 +106,12 @@ export function LogInPage() {
     ],
     height: 880,
     mode: "light",
-    source: {
-      name: "OpenAI Platform's login and sign up",
-      href: "https://platform.openai.com/login",
-      text: "The order of the steps, the sizes, the spacing and the light colours follow it, read in December 2026. The dark colours are ours.",
-    },
   },
   {
     name: "grid-auth-screen",
     title: "Grid auth",
     category: "auth",
-    description: "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link. Studied from Render.",
+    description: "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -153,8 +143,8 @@ export function SignInPage() {
       "One install has all seven steps, with their errors and waits. Use it on your sign up page too, with defaultStep set to sign-up.",
       "The link for a new password opens a page of yours. Render the same screen there with defaultStep set to new-password, and check the token from the link on your server before you save anything.",
       "It has a look of its own, set at the top of the file: colours for light and dark, square corners, and the font. It changes nothing outside this screen.",
-      "The font is Inter Tight, from a package that comes with the install. The product it was studied from uses a font that is not free to use.",
-      "The three steps after an email is sent are ours: check your email, the new password, and the note that it changed. The product's own could not be seen without an account.",
+      "The font is Inter Tight, from a package that comes with the install.",
+      "The three steps after an email is sent are ours: check your email, the new password, and the note that it changed.",
       "SSO asks for a work email and then leaves for the company's own page. Leave onSso out to hide it, and onProvider out to hide every button.",
       "The grid is drawn by the code, with no image. It shows from 1024px, so it never sits behind the form.",
       "Answer the same way for a wrong email and a wrong password, and for a reset for an email with no account.",
@@ -181,17 +171,12 @@ export function SignInPage() {
     ],
     height: 900,
     mode: "dark",
-    source: {
-      name: "Render's sign in, sign up and reset pages",
-      href: "https://dashboard.render.com/login",
-      text: "The sizes, the spacing, the colours in light and dark, and the first four steps follow the live pages, read in December 2026. The words, the drawing of the grid and the last three steps are ours.",
-    },
   },
   {
     name: "panel-auth-screen",
     title: "Panel auth",
     category: "auth",
-    description: "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link. Studied from Typeform.",
+    description: "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -259,17 +244,12 @@ export function LogInPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Typeform's login, SSO and sign up pages",
-      href: "https://admin.typeform.com/login",
-      text: "The layout, the sizes, the spacing, the light colours and the first steps follow the live pages, read in December 2026. The words, the drawings in the slides, the dark colours and the steps after an email are ours.",
-    },
   },
   {
     name: "wave-auth-screen",
     title: "Wave auth",
     category: "auth",
-    description: "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset. Studied from Stripe.",
+    description: "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -339,17 +319,12 @@ export function LogInPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Stripe's dashboard login, reset and register pages",
-      href: "https://dashboard.stripe.com/login",
-      text: "The layout, sizes, spacing, light colours, the SSO swap and the motion of the ribbon follow the live login, reset and register pages, read signed out in December 2026. The steps after a password or an email were not reached on the live pages. The words, the ribbon's code, the dark colours and those later steps are ours.",
-    },
   },
   {
     name: "sky-auth-screen",
     title: "Sky auth",
     category: "auth",
-    description: "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner. Studied from PostHog.",
+    description: "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -414,17 +389,12 @@ export function LogInPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "PostHog's login, sign up and reset pages",
-      href: "https://us.posthog.com/login",
-      text: "The layout, the sizes, the light colours, the typing comments, the pressed buttons and the first steps follow the live pages, read signed out in December 2026. The words, the dark colours and the steps after an account exists or an email is sent are ours.",
-    },
   },
   {
     name: "gallery-auth-screen",
     title: "Gallery auth",
     category: "auth",
-    description: "Log in and sign up beside a wall of pictures that folds and opens again at each step: one question at a time, interests, and a new password by link. Studied from Cosmos.",
+    description: "Log in and sign up beside a wall of pictures that folds and opens again at each step: one question at a time, interests, and a new password by link.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -483,17 +453,12 @@ export function LogInPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Cosmos' login, sign up and password reset pages",
-      href: "https://www.cosmos.so/login",
-      text: "The layout, the sizes, the light colours, the first steps and the way the pictures fold and open follow the live pages, read in December 2026. The words, the pictures, the floating labels, the dark colours, the phone layout and every step after the password are ours.",
-    },
   },
   {
     name: "circuit-auth-screen",
     title: "Circuit auth",
     category: "auth",
-    description: "A small card on a page where light runs along faint traces: email first, then a password, a code or a passkey, sign up and a password reset. Studied from Clerk.",
+    description: "A small card on a page where light runs along faint traces: email first, then a password, a code or a passkey, sign up and a password reset.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -553,17 +518,12 @@ export function LogInPage() {
     ],
     height: 900,
     mode: "dark",
-    source: {
-      name: "Clerk's dashboard sign in and sign up pages",
-      href: "https://dashboard.clerk.com/sign-in",
-      text: "The layout, the sizes, the colours, the first step, the sign up form and the motion follow the live pages, read signed out in December 2026. The words, the drawing of the lines and light, the highlights beside the sign up and the steps after an email are ours.",
-    },
   },
   {
     name: "lattice-auth-screen",
     title: "Lattice auth",
     category: "auth",
-    description: "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link. Studied from Greptile.",
+    description: "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -626,18 +586,13 @@ export function LogInPage() {
     ],
     height: 900,
     mode: "dark",
-    source: {
-      name: "Greptile",
-      href: "https://app.greptile.com/login",
-      text: "Its layout, sizes, colours and motion were read from the public login, sign up, SSO and forgot password pages in December 2026. The strings, the tiles, the words, the light mode and the steps after an email was sent are ours.",
-    },
   },
   {
     name: "dialog-auth-screen",
     title: "Dialog auth",
     category: "auth",
     description:
-      "Log in, sign up and first set up in a rounded card over your app, blurred and dimmed, then plain cards for the password, second step, codes and reset. Studied from Heidi.",
+      "Log in, sign up and first set up in a rounded card over your app, blurred and dimmed, then plain cards for the password, second step, codes and reset.",
     usage:
       "Use it for a product people keep open all day, where the way in should feel like part of the app. Pass your own app through backdrop, or keep the drawing. Start it on \"sign-up\" from your sign up page.",
     notes: [
@@ -682,17 +637,12 @@ export function LogInPage() {
     ],
     height: 760,
     mode: "light",
-    source: {
-      name: "Heidi",
-      href: "https://scribe.heidihealth.com/",
-      text: "Read in December 2026. The first page was measured live, signed out: its card, blur, entrance, hover, focus and email error. The log in, long sign up, set up, password, code and reset pages could not be opened signed out, and come from captures of the product. The drawings, words and dark colours are ours.",
-    },
   },
   {
     name: "lilac-auth-screen",
     title: "Lilac auth",
     category: "auth",
-    description: "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name. Studied from Mercury.",
+    description: "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -734,7 +684,7 @@ export function LogInPage() {
       "setupKey, qr and backupCodes come from your server. The screen makes no secrets and draws no QR code of its own.",
       "The links for a new password and for a new device open pages of yours. Render this screen there with defaultStep set to new-password or verify-device, and check the token on your server first.",
       "Answer the same way for a wrong email and a wrong password, and for a reset with and without an account.",
-      "Under 540px the card is gone and the page is white, as on the product.",
+      "Under 540px the card is gone and the page is white.",
       "It has a look of its own, set at the top of the file, with colours for light and dark. It uses Instrument Sans and changes nothing outside this screen.",
     ],
     props: [
@@ -765,17 +715,12 @@ export function LogInPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Mercury's login and reset pages",
-      href: "https://app.mercury.com/login",
-      text: "The sizes, the spacing, the light colours and the motion of the login and reset pages follow the live pages, read in December 2026. The two step code follows the public files of the login page and was not seen on screen. Sign up and the set up steps were not seen live. The words, the drawings and the dark colours are ours.",
-    },
   },
   {
     name: "preview-onboarding-screen",
     title: "Preview onboarding",
     category: "onboarding",
-    description: "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed. Studied from Attio.",
+    description: "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -850,17 +795,12 @@ export function OnboardingPage({ email }: { email: string }) {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Attio's onboarding",
-      href: "https://attio.com",
-      text: "The steps, the layout, the sizes and the drawing follow captures of its onboarding from 2024, because that part is behind an account. Its public site and sign up page were read live in December 2026 for the type, the dark colours and the times of its moves. The words, the wait, the last page, what the drawing does with a name, a list or an invite, and most of the motion are ours.",
-    },
   },
   {
     name: "focus-onboarding-screen",
     title: "Focus onboarding",
     category: "onboarding",
-    description: "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates. Studied from Linear.",
+    description: "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -930,17 +870,12 @@ export function WelcomePage({ email }: { email: string }) {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Linear",
-      href: "https://linear.app",
-      text: "Studied in December 2026. The onboarding is behind an account, so the steps, the layout, the sizes and the light colours are from captures of it. The way a step changes, the opening of the command menu, the buttons and the dark colours were read live on the public pages, its sign up page among them. The words, the mark and the drawings are ours. So are the errors, the dark version of each step, the choice that changes the screen at once, the keys that sink and the dots that go back.",
-    },
   },
   {
     name: "paper-onboarding-screen",
     title: "Paper onboarding",
     category: "onboarding",
-    description: "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app. Studied from Notion.",
+    description: "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1013,17 +948,12 @@ export function SetupPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Notion's onboarding",
-      href: "https://www.notion.com/signup",
-      text: "The steps, the layout, the sizes, the spacing and the light colours follow captures of its onboarding from 2024 to 2026. Only the sign up page was read live, in December 2026, and the button colours and the spinner follow it. The words, the drawings, the motion, the invoice choice and the dark colours are ours.",
-    },
   },
   {
     name: "plum-onboarding-screen",
     title: "Plum onboarding",
     category: "onboarding",
-    description: "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel. Studied from Slack.",
+    description: "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1105,17 +1035,12 @@ export function SetUpPage({ email, domain }: { email: string; domain: string }) 
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Slack's workspace setup",
-      href: "https://slack.com/get-started",
-      text: "The steps, the layout, the sizes and the light colours follow captures of its onboarding. The colours of the fields, the focus ring and the button times come from its public sign up pages, read in December 2026. The setup itself needs an account, so we did not see it live. The words, the drawing, the dark colours, the phone layout, the finished state and the times of the steps and the sidebar are ours.",
-    },
   },
   {
     name: "chunky-onboarding-screen",
     title: "Chunky onboarding",
     category: "onboarding",
-    description: "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready. Studied from Duolingo.",
+    description: "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1179,18 +1104,13 @@ export function WelcomePage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Duolingo's welcome steps",
-      href: "https://www.duolingo.com/register",
-      text: "The order, the layout, the sizes, the spacing and the motion between pages follow the live steps, which are open without an account, read in December 2026. Captures of its onboarding filled in the rest. The guide, all drawings, the words, the pink, the dark colours, the page that saves and the last page are ours.",
-    },
   },
   {
     name: "rail-onboarding-screen",
     title: "Rail onboarding",
     category: "onboarding",
     description:
-      "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering. Studied from Airbnb.",
+      "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1264,17 +1184,12 @@ export function NewListingPage({ name, draft }: { name: string; draft?: Partial<
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Airbnb's flow for people who offer a service",
-      href: "https://www.airbnb.com/host/services",
-      text: "The steps, the layout, the sizes, the spacing and the light colours are from captures of its onboarding, because the flow opens after a login. The corners, the buttons, the fields, the dialog and the speeds are from its public pages, read in December 2026. The words, the drawings, the dark colours, the price step, the dialogs for the area and the address, and the page after it is sent are ours.",
-    },
   },
   {
     name: "deck-onboarding-screen",
     title: "Deck onboarding",
     category: "onboarding",
-    description: "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan. Studied from Shopify.",
+    description: "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1346,17 +1261,12 @@ export function WelcomePage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Shopify's first questions and setup guide",
-      href: "https://www.shopify.com/pricing",
-      text: "The frame, the deck, the setup guide, the sizes and the light colours follow captures of its onboarding. The public pages and the public styles of its design system were read live in December 2026, with no account made, so its motion was not seen. The words, the drawings, the way the cards move, the plans, the last page and the dark colours are ours.",
-    },
   },
   {
     name: "lime-onboarding-screen",
     title: "Lime onboarding",
     category: "onboarding",
-    description: "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens. Studied from Wise.",
+    description: "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1429,17 +1339,12 @@ export function OpenAccountPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Wise's account opening",
-      href: "https://wise.com/register",
-      text: "The colours, the type, the fields, the buttons and the header follow the public sign up page and the styles it loads, read signed out in December 2026. The steps after it need an account, so their order, layout and sizes come from captures of its onboarding. The words, the drawings, the waiting page, the dark colours and most of the motion are ours.",
-    },
   },
   {
     name: "tiles-onboarding-screen",
     title: "Tiles onboarding",
     category: "onboarding",
-    description: "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent. Studied from ElevenLabs.",
+    description: "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1509,17 +1414,12 @@ export function WelcomePage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "ElevenLabs's onboarding",
-      href: "https://elevenlabs.io/app/sign-up",
-      text: "The buttons, the fields, their hover and focus and the way a step slides in follow the public sign up page and the styles it loads, read signed out in December 2026. The steps need an account, so their order, layout and sizes come from captures of its onboarding. The words, the drawings, the waiting page, the last page, the dark colours and the motion of the tiles are ours.",
-    },
   },
   {
     name: "mosaic-onboarding-screen",
     title: "Mosaic onboarding",
     category: "onboarding",
-    description: "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match. Studied from Pinterest.",
+    description: "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1555,7 +1455,7 @@ export function WelcomePage({ email, interests, wall }: { email: string; interes
       "A callback may be async. The screen waits for it, and shows the message when it throws or answers { error }. The answers stay. A name or own words that your server refuses gets the message under the field. When onFinish fails, there is a button to try again and a way back.",
       "Everything they answered comes back in one object, after each page and at the end. A question they skipped is null.",
       "The last page lets go of the wall: the card and the dark over it go away, then onDone is called. The wait lasts 2.8 seconds or as long as onFinish takes, whichever is longer.",
-      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. The font is Instrument Sans, and it installs with the screen. Text on the grey button is darker than in the product, so it is easy to read.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. The font is Instrument Sans, and it installs with the screen. Text on the grey button is dark, so it is easy to read.",
       "On a phone the card is a sheet at the bottom with the wall above it. For someone who asked for less motion the pages change at once, the pictures stand still and the last page shows all its lines.",
     ],
     props: [
@@ -1582,17 +1482,12 @@ export function WelcomePage({ email, interests, wall }: { email: string; interes
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Pinterest",
-      href: "https://www.pinterest.com/",
-      text: "The home page and the box to sign up were read live in December 2026: the type, the colours, the fields and the buttons. The questions need an account, so their layout is from captures of its onboarding. The words, the drawn pictures, the dark mode, the phone layout, the page for your own words and most of the motion are ours.",
-    },
   },
   {
     name: "peach-onboarding-screen",
     title: "Peach onboarding",
     category: "onboarding",
-    description: "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step. Studied from folk.",
+    description: "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1664,17 +1559,12 @@ export function SetupPage({ email }: { email: string }) {
     ],
     height: 760,
     mode: "light",
-    source: {
-      name: "folk",
-      href: "https://www.folk.app",
-      text: "Studied from folk's onboarding. The start page of the app was read live in December 2026, in light and dark, with its fields, buttons and colours. The steps after it need an account, so their order, sizes and colours come from captures of its onboarding. The invite step, the setup with its app picture, the dark colours of the panel and the move between two steps are ours, as are all the words and drawings.",
-    },
   },
   {
     name: "slides-onboarding-screen",
     title: "Slides onboarding",
     category: "onboarding",
-    description: "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck. Studied from Chronicle.",
+    description: "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1739,17 +1629,12 @@ export function SetupPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Chronicle's onboarding",
-      href: "https://chroniclehq.com",
-      text: "The first four steps, the layout, the sizes, the spacing and the light colours follow captures of its onboarding, and the first deck follows an older version of it. Only the home, pricing and sign in pages were read live, in December 2026. The words, the slides, the prices, the motion, the last two steps and the dark colours are ours.",
-    },
   },
   {
     name: "coral-onboarding-screen",
     title: "Coral onboarding",
     category: "onboarding",
-    description: "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts. Studied from Monarch.",
+    description: "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1796,7 +1681,7 @@ export function SetupPage() {
       "The goals come from the priorities that have a goal, in the order they were put in. Take one out of the priorities and its goal goes too. They can add goals of their own.",
       "\"I don't know\" saves an empty answer and notes the step in unsure, so you can tell it from no answer. The step that puts priorities in order only shows with two or more of them.",
       "Say what is true for you on the trial, plan and bank pages. The texts promise an email before the first payment and that you can only read accounts.",
-      "The coral of the product does not carry white text, at 2.7 to 1. Buttons, ticks and coral words are darker here, 4.6 to 1 or more, as are the lines around fields and boxes. The bright coral stays on the line under the header.",
+      "Bright coral does not carry white text, at 2.7 to 1. Buttons, ticks and coral words are darker, 4.6 to 1 or more, as are the lines around fields and boxes. The bright coral stays on the line under the header.",
       "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. DM Sans installs with it.",
       "The order can be changed with a mouse, a finger on the handle, or the arrow keys on it. Enter goes on from a tick, a dot or a field.",
       "The pictures are SVG in the file, with no images. For less motion nothing slides, rises or falls. Steps only fade.",
@@ -1832,17 +1717,12 @@ export function SetupPage() {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Monarch's onboarding",
-      href: "https://www.monarch.com/",
-      text: "Its steps need an account, so their order, layout, sizes and colours come from captures of its onboarding, its questionnaire for advice and its goals, from the time it was coral and navy. Its public pages, read signed out in December 2026, are orange now and have another font. The words, the pictures, the sample banks, the dark colours and all of the motion between steps are ours.",
-    },
   },
   {
     name: "neon-onboarding-screen",
     title: "Neon onboarding",
     category: "onboarding",
-    description: "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready. Studied from Suno.",
+    description: "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1911,17 +1791,12 @@ export function WelcomePage() {
     ],
     height: 900,
     mode: "dark",
-    source: {
-      name: "Suno's onboarding",
-      href: "https://suno.com",
-      text: "The colours, the type, the main button and the way its light drifts follow the public home, pricing and sign in pages and the styles they load, read signed out in December 2026. The steps need an account, so their order, layout and sizes come from captures of its onboarding, and the plans and the invite from captures of the app. The words, the pattern pictures, the waiting and last pages, the light colours and the way steps change are ours.",
-    },
   },
   {
     name: "midnight-onboarding-screen",
     title: "Midnight onboarding",
     category: "onboarding",
-    description: "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all. Studied from Revolut Business.",
+    description: "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2007,11 +1882,6 @@ export function ApplicationPage({ user }: { user: { name: string; email: string 
     ],
     height: 900,
     mode: "dark",
-    source: {
-      name: "Revolut Business",
-      href: "https://www.revolut.com/business/",
-      text: "In December 2026 its public pages answered with a security check, so nothing of it was seen live. The steps, layout and sizes come from captures of its onboarding. Some colours, the drifting light and the times of the motion are values from the interface package it publishes under an open licence. No code was copied. The words, the drawings, the review, the last page and the light colours are ours, and so are parts of the search and customer steps.",
-    },
   },
   {
     name: "onboarding-screen",
@@ -2549,7 +2419,7 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
     name: "focus-issues-screen",
     title: "Focus issues",
     category: "workspace",
-    description: "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data. Studied from Linear.",
+    description: "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2638,17 +2508,12 @@ export function IssuesPage({ issues, inbox, people, me }: { issues: FocusIssue[]
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Linear's issue list, issue page and inbox",
-      href: "https://linear.app/homepage",
-      text: "The layout, the sizes, the spacing and the colours were measured on captures of the app, light and dark. The app itself needs an account and was not opened. The font, the speed of a highlight, the focus ring and the shortcuts were read in December 2026 on the public home page and in the public docs. The words, the drawn marks, the icons, the sample data, a few darker greys and the slower motions are ours.",
-    },
   },
   {
     name: "thread-issue-screen",
     title: "Thread issue",
     category: "workspace",
-    description: "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one. Studied from GitHub.",
+    description: "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one.",
     usage: `"use client"
 
 import * as React from "react"
@@ -2743,17 +2608,12 @@ export function IssuesPage({ issues, me, people, labels, open }: Props) {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "GitHub's issue page, issue list and new issue page",
-      href: "https://github.com/primer/react/issues",
-      text: "The layout, sizes, type, colours and motion of the issue page and the list were read signed out on public repositories in December 2026, in light and dark. The controls of a person who is signed in, such as the pickers, the composer and the page for a new issue, were measured on captures of the app. The words, the sample issue, the icons, the darker edges of the fields and the parts of the phone that need an account are ours.",
-    },
   },
   {
     name: "wallpaper-board-screen",
     title: "Wallpaper board",
     category: "workspace",
-    description: "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner. Studied from Trello.",
+    description: "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2858,17 +2718,12 @@ export function BoardPage({ board, boards, lists, cards, labels, people, me }: D
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Trello's public boards, signed out",
-      href: "https://trello.com/b/nC8QJJoZ/trello-development-roadmap",
-      text: "The board bar, the lists, the cards, the labels, the badges, the card window, the filter, the board menu, the colours and the motion of what opens follow live public boards, read signed out in December 2026. The top bar, the inbox, the planner, the table, quick edit, the list menu and the board window come from captures of the app. The wallpapers, the drawings, the words, the timing of the drag and the phone layout are ours.",
-    },
   },
   {
     name: "rainbow-projects-screen",
     title: "Rainbow projects",
     category: "workspace",
-    description: "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts. Studied from monday.com.",
+    description: "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2965,17 +2820,12 @@ export function BoardPage({ me, data }: { me: string; data: Data }) {
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "monday.com's boards",
-      href: "https://monday.com/w/use-cases/ai-project-management-software",
-      text: "The colours, the type, the corners and the times of the motion were read in December 2026 from the public design system of the product. The layout, the sizes and the menus were measured from captures of the app, because a board needs an account. The dark cells, the collapsed groups, the bar for selected rows, the list behind a chart and the phone layout are ours, and so are the words and the drawings.",
-    },
   },
   {
     name: "charcoal-timeline-screen",
     title: "Charcoal timeline",
     category: "workspace",
-    description: "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project. Studied from Asana.",
+    description: "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3074,17 +2924,12 @@ export function ProjectPage({ project, projects, sections, tasks, people, me }: 
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Asana's project timeline",
-      href: "https://asana.com/features/project-management/project-views",
-      text: "The rules of the timeline, the zooms, the dependency lines, the tray for tasks with no date and the list of keys were read on Asana's public pages and help articles in December 2026, signed out. The app itself needs an account, so its layout, sizes and colours come from captures of the app. The sample project, the words, the motion, dark mode, the phone layout and most of the keys are ours.",
-    },
   },
   {
     name: "pastel-calendar-screen",
     title: "Pastel calendar",
     category: "workspace",
-    description: "A week of soft blocks with your todos beside it: drag to make, move and resize events, drop a todo on an hour, and write \"lunch fri 1pm\" in plain words. Studied from Amie.",
+    description: "A week of soft blocks with your todos beside it: drag to make, move and resize events, drop a todo on an hour, and write \"lunch fri 1pm\" in plain words.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3156,7 +3001,7 @@ export function CalendarPage({ events, todos, lists, calendars }: { events: Past
       ["defaultWindow", "PastelWindow", "", "What starts open: calendars, display, view, search, shortcuts, free-times or schedule."],
       ["defaultWords", "string", "", "What is in the bar at the bottom at the start."],
       ["weekStart", "0 | 1", "0", "0 for Sunday, 1 for Monday."],
-      ["cardPlace", "\"beside\" | \"corner\"", "\"beside\"", "Where the card of an event opens: beside its block, or in the bottom corner as the product has it."],
+      ["cardPlace", "\"beside\" | \"corner\"", "\"beside\"", "Where the card of an event opens: beside its block, or in the bottom corner."],
       ["pages", "PastelPage[]", "[]", "label, href and icon for each page of your app in the rail."],
       ["currentHref", "string", "", "Which of the pages this is."],
       ["settingsHref", "string", "", "Adds Settings to your menu."],
@@ -3180,17 +3025,12 @@ export function CalendarPage({ events, todos, lists, calendars }: { events: Past
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Amie",
-      href: "https://amie.so/calendar",
-      text: "The font, some sizes and the motion were read from the styles of the public pages in December 2026. The layout, the sizes of the week and the colours were measured from captures of the app, because the app needs an account. The card beside its block, the plain words, the free times and the phone are ours.",
-    },
   },
   {
     name: "paper-docs-screen",
     title: "Paper docs",
     category: "workspace",
-    description: "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page. Studied from Notion.",
+    description: "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3262,17 +3102,12 @@ export function DocsPage({ pages, people, teams, me }: { pages: DocPage[]; peopl
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Notion's page editor",
-      href: "https://www.notion.com/product/docs",
-      text: "The sizes, the type and the spacing of the text, lists, toggles, callouts and quotes were measured on public pages that open without an account, in December 2026. The sidebar, the menus, the comments, the history and the database follow captures of the app. The words, the drawings, the phone layout and some darker colours are ours.",
-    },
   },
   {
     name: "record-crm-screen",
     title: "Record CRM",
     category: "workspace",
-    description: "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions. Studied from Attio.",
+    description: "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3351,17 +3186,12 @@ export function CrmPage({ companies, people, deals, views, members, me }: { comp
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Attio",
-      href: "https://attio.com/help",
-      text: "The public pages and the help pages were read live in December 2026, and so was the way a card lifts and lands, on the board in the home page. The app is behind an account, so its layout, sizes and colours follow captures of the app from two of its versions. The page of a record has its details on the right, where the newest version has them on the left. The dark colours, the times of the other motion, the shortcuts in a column header and the whole phone are ours.",
-    },
   },
   {
     name: "plum-chat-screen",
     title: "Plum chat",
     category: "workspace",
-    description: "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls. Studied from Slack.",
+    description: "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3457,17 +3287,12 @@ export function ChatPage({ me, people, channels, messages, read }: { me: string;
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Slack",
-      href: "https://slack.com/help/articles/201374536-Slack-keyboard-shortcuts",
-      text: "The shortcuts and the marks for writing were read live from its public help pages, in December 2026. The layout, the sizes and the colours in light and dark follow captures of the app, which is behind an account, and the way a new message comes in follows a film of it. The words, the emoji picker's search words, the five frames beside plum, the times of the other motion and the whole phone are ours.",
-    },
   },
   {
     name: "orchid-mail-screen",
     title: "Orchid mail",
     category: "workspace",
-    description: "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty. Studied from Superhuman Mail.",
+    description: "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3545,17 +3370,12 @@ export function MailPage({ me, threads, people, labels }: { me: MailPerson; thre
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Superhuman Mail",
-      href: "https://superhuman.com/mail",
-      text: "The layout, the sizes, the colours and the dark theme follow captures of the app, which is behind an account. The way a finished row slides out was read from the film on its public page, in December 2026. The words, the drawing, the view of several selected conversations and the phone are ours.",
-    },
   },
   {
     name: "linen-support-screen",
     title: "Linen support",
     category: "workspace",
-    description: "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant. Studied from Intercom.",
+    description: "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3666,17 +3486,12 @@ export function SupportPage({ me, conversations, customers, people, teams, macro
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Intercom",
-      href: "https://www.intercom.com/helpdesk",
-      text: "The panels, sizes, colours, type and order of things come from captures of the app, because the inbox needs an account. Its public help desk page and help articles were read live in December 2026 for the motion, the shortcuts and the dark colours. The assistant's words, the dashboard, the phone design and most of the motion are ours.",
-    },
   },
   {
     name: "stone-files-screen",
     title: "Stone files",
     category: "workspace",
-    description: "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments. Studied from Dropbox.",
+    description: "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments.",
     usage: `"use client"
 
 import { StoneFilesScreen, type StoneFilesItem, type StoneFilesPerson } from "@/components/screens/stone-files-screen"
@@ -3766,17 +3581,12 @@ export function FilesPage({ files, people, me }: { files: StoneFilesItem[]; peop
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Dropbox's files page",
-      href: "https://www.dropbox.com",
-      text: "The colours, the type sizes, the round corners and the times of the motion were read on the public pages, signed out, in December 2026. Its help pages gave part of the keys. The layout and the sizes come from captures of the app, because the files page needs an account. The files, the drawings, the words, the dark colours, the phone layout and the other keys are ours.",
-    },
   },
   {
     name: "violet-analytics-screen",
     title: "Violet analytics",
     category: "workspace",
-    description: "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange. Studied from Mixpanel.",
+    description: "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3882,17 +3692,12 @@ export function AnalyticsPage({
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Mixpanel's report builder",
-      href: "https://docs.mixpanel.com/docs/reports/insights",
-      text: "The layout, the sizes and the spacing come from captures of the app and the pictures in its public help pages, read in December 2026. The app needs an account, so it was not seen live. The chart colours, the dark colours, the words and the motion are ours.",
-    },
   },
   {
     name: "apricot-table-screen",
     title: "Apricot table",
     category: "workspace",
-    description: "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data. Studied from Airtable.",
+    description: "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
     usage: `"use client"
 
 import { ApricotTableScreen, type BaseTable, type TablePerson } from "@/components/screens/apricot-table-screen"
@@ -3967,17 +3772,12 @@ export function BasePage({ tables, people, me }: { tables: BaseTable[]; people: 
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Airtable's data view, its shared views and its product catalog template",
-      href: "https://www.airtable.com/templates/product-catalog-and-orders/expZvMLT9L6c4yeBX",
-      text: "The grid, its cells, its panels and its cards follow live shared views, read signed out in December 2026. The top bar, the table tabs, the sidebar and the open record are measured from captures of the app. The data, the words, the drawings, the dark colours and the phone layout are ours.",
-    },
   },
   {
     name: "counter-orders-screen",
     title: "Counter orders",
     category: "workspace",
-    description: "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts. Studied from Shopify.",
+    description: "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts.",
     usage: `"use client"
 
 import { CounterOrdersScreen, type Order, type OrderCustomer, type OrderProduct, type OrderStaff } from "@/components/screens/counter-orders-screen"
@@ -4055,17 +3855,12 @@ export function OrdersPage({ orders, products, customers, staff, me }: { orders:
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Shopify's admin, the orders pages",
-      href: "https://www.shopify.com",
-      text: "The layout, the sizes and the light colours follow captures of the app, measured in December 2026. The admin needs an account, so nobody opened it. The times of most motion come from the public stylesheet of its design system. The dark colours, the phone layout, the keys on the list and on an order, the words, the drawings and the sample shop are ours.",
-    },
   },
   {
     name: "meadow-home-screen",
     title: "Meadow home",
     category: "workspace",
-    description: "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks. Studied from Basecamp.",
+    description: "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -4169,11 +3964,6 @@ export function HomePage(props: { me: HomePerson; people: HomePerson[]; projects
     ],
     height: 900,
     mode: "light",
-    source: {
-      name: "Basecamp",
-      href: "https://basecamp.com/features",
-      text: "Version 5, new in 2026. The sizes, the colours and the pages come from captures of the app from June 2026. The jump box at the top, the keys on Shift and the sheets for your own things come from the pictures on its help pages, read in December 2026. The app itself is behind an account and was not used. The font, the dark theme, the phone, the times of the motion and all words are ours, and the coloured top is on project cards, where the product has it on folders.",
-    },
   },
   {
     name: "ask-screen",

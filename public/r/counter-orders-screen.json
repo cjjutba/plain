@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "counter-orders-screen",
   "title": "Counter orders",
-  "description": "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts. Studied from Shopify.",
+  "description": "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts.",
   "dependencies": [
     "@fontsource-variable/inter@^5"
   ],

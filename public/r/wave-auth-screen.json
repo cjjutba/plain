@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "wave-auth-screen",
   "title": "Wave auth",
-  "description": "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset. Studied from Stripe.",
+  "description": "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset.",
   "dependencies": [
     "@fontsource-variable/hanken-grotesk@^5"
   ],

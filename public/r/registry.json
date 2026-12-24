@@ -2090,7 +2090,7 @@
       "name": "pill-auth-screen",
       "type": "registry:block",
       "title": "Pill auth",
-      "description": "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password. Studied from OpenAI.",
+      "description": "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password.",
       "dependencies": [
         "@fontsource-variable/figtree@^5"
       ],
@@ -2119,7 +2119,7 @@
       "name": "grid-auth-screen",
       "type": "registry:block",
       "title": "Grid auth",
-      "description": "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link. Studied from Render.",
+      "description": "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link.",
       "dependencies": [
         "@fontsource-variable/inter-tight@^5"
       ],
@@ -2147,7 +2147,7 @@
       "name": "panel-auth-screen",
       "type": "registry:block",
       "title": "Panel auth",
-      "description": "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link. Studied from Typeform.",
+      "description": "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -2181,7 +2181,7 @@
       "name": "wave-auth-screen",
       "type": "registry:block",
       "title": "Wave auth",
-      "description": "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset. Studied from Stripe.",
+      "description": "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset.",
       "dependencies": [
         "@fontsource-variable/hanken-grotesk@^5"
       ],
@@ -2215,7 +2215,7 @@
       "name": "sky-auth-screen",
       "type": "registry:block",
       "title": "Sky auth",
-      "description": "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner. Studied from PostHog.",
+      "description": "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -2247,7 +2247,7 @@
       "name": "gallery-auth-screen",
       "type": "registry:block",
       "title": "Gallery auth",
-      "description": "Log in and sign up beside a wall of pictures that folds and opens again at each step: one question at a time, interests, and a new password by link. Studied from Cosmos.",
+      "description": "Log in and sign up beside a wall of pictures that folds and opens again at each step: one question at a time, interests, and a new password by link.",
       "dependencies": [
         "@fontsource-variable/geist@^5"
       ],
@@ -2275,7 +2275,7 @@
       "name": "circuit-auth-screen",
       "type": "registry:block",
       "title": "Circuit auth",
-      "description": "A small card on a page where light runs along faint traces: email first, then a password, a code or a passkey, sign up and a password reset. Studied from Clerk.",
+      "description": "A small card on a page where light runs along faint traces: email first, then a password, a code or a passkey, sign up and a password reset.",
       "dependencies": [
         "@fontsource-variable/geist@^5"
       ],
@@ -2311,7 +2311,7 @@
       "name": "lattice-auth-screen",
       "type": "registry:block",
       "title": "Lattice auth",
-      "description": "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link. Studied from Greptile.",
+      "description": "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link.",
       "dependencies": [
         "@fontsource-variable/anybody@^5",
         "@fontsource-variable/dm-sans@^5"
@@ -2341,7 +2341,7 @@
       "name": "dialog-auth-screen",
       "type": "registry:block",
       "title": "Dialog auth",
-      "description": "Log in, sign up and set up in a card over your blurred app, then plain cards for the password, second step, codes and reset. Studied from Heidi.",
+      "description": "Log in, sign up and set up in a card over your blurred app, then plain cards for the password, second step, codes and reset.",
       "dependencies": [
         "@fontsource-variable/figtree@^5",
         "@fontsource-variable/inter@^5",
@@ -2372,7 +2372,7 @@
       "name": "lilac-auth-screen",
       "type": "registry:block",
       "title": "Lilac auth",
-      "description": "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name. Studied from Mercury.",
+      "description": "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name.",
       "dependencies": [
         "@fontsource-variable/instrument-sans@^5"
       ],
@@ -2465,7 +2465,7 @@
       "name": "focus-issues-screen",
       "type": "registry:block",
       "title": "Focus issues",
-      "description": "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data. Studied from Linear.",
+      "description": "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -2539,7 +2539,7 @@
       "name": "thread-issue-screen",
       "type": "registry:block",
       "title": "Thread issue",
-      "description": "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one. Studied from GitHub.",
+      "description": "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -2625,7 +2625,7 @@
       "name": "wallpaper-board-screen",
       "type": "registry:block",
       "title": "Wallpaper board",
-      "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner. Studied from Trello.",
+      "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -2700,7 +2700,7 @@
       "name": "rainbow-projects-screen",
       "type": "registry:block",
       "title": "Rainbow projects",
-      "description": "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts. Studied from monday.com.",
+      "description": "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts.",
       "dependencies": [
         "@fontsource-variable/figtree@^5",
         "@fontsource/poppins@^5"
@@ -2785,7 +2785,7 @@
       "name": "charcoal-timeline-screen",
       "type": "registry:block",
       "title": "Charcoal timeline",
-      "description": "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project. Studied from Asana.",
+      "description": "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -2917,7 +2917,7 @@
       "name": "paper-docs-screen",
       "type": "registry:block",
       "title": "Paper docs",
-      "description": "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page. Studied from Notion.",
+      "description": "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -3005,7 +3005,7 @@
       "name": "record-crm-screen",
       "type": "registry:block",
       "title": "Record CRM",
-      "description": "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions. Studied from Attio.",
+      "description": "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -3093,7 +3093,7 @@
       "name": "plum-chat-screen",
       "type": "registry:block",
       "title": "Plum chat",
-      "description": "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls. Studied from Slack.",
+      "description": "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls.",
       "dependencies": [
         "@fontsource/lato@^5"
       ],
@@ -3192,7 +3192,7 @@
       "name": "orchid-mail-screen",
       "type": "registry:block",
       "title": "Orchid mail",
-      "description": "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty. Studied from Superhuman Mail.",
+      "description": "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty.",
       "dependencies": [
         "@fontsource-variable/fira-code@^5",
         "@fontsource-variable/instrument-sans@^5"
@@ -3252,7 +3252,7 @@
       "name": "linen-support-screen",
       "type": "registry:block",
       "title": "Linen support",
-      "description": "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant. Studied from Intercom.",
+      "description": "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -3328,7 +3328,7 @@
       "name": "stone-files-screen",
       "type": "registry:block",
       "title": "Stone files",
-      "description": "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments. Studied from Dropbox.",
+      "description": "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments.",
       "dependencies": [
         "@fontsource-variable/mona-sans@^5",
         "@fontsource-variable/public-sans@^5"
@@ -3418,7 +3418,7 @@
       "name": "violet-analytics-screen",
       "type": "registry:block",
       "title": "Violet analytics",
-      "description": "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange. Studied from Mixpanel.",
+      "description": "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange.",
       "dependencies": [
         "@fontsource-variable/dm-sans@^5",
         "@fontsource-variable/fira-code@^5"
@@ -3483,7 +3483,7 @@
       "name": "apricot-table-screen",
       "type": "registry:block",
       "title": "Apricot table",
-      "description": "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data. Studied from Airtable.",
+      "description": "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -3566,7 +3566,7 @@
       "name": "counter-orders-screen",
       "type": "registry:block",
       "title": "Counter orders",
-      "description": "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts. Studied from Shopify.",
+      "description": "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -3639,7 +3639,7 @@
       "name": "meadow-home-screen",
       "type": "registry:block",
       "title": "Meadow home",
-      "description": "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks. Studied from Basecamp.",
+      "description": "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks.",
       "dependencies": [
         "@fontsource-variable/public-sans@^5"
       ],
@@ -3889,7 +3889,7 @@
       "name": "preview-onboarding-screen",
       "type": "registry:block",
       "title": "Preview onboarding",
-      "description": "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed. Studied from Attio.",
+      "description": "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -3938,7 +3938,7 @@
       "name": "focus-onboarding-screen",
       "type": "registry:block",
       "title": "Focus onboarding",
-      "description": "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates. Studied from Linear.",
+      "description": "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -3977,7 +3977,7 @@
       "name": "paper-onboarding-screen",
       "type": "registry:block",
       "title": "Paper onboarding",
-      "description": "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app. Studied from Notion.",
+      "description": "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -4030,7 +4030,7 @@
       "name": "plum-onboarding-screen",
       "type": "registry:block",
       "title": "Plum onboarding",
-      "description": "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel. Studied from Slack.",
+      "description": "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel.",
       "dependencies": [
         "@fontsource-variable/commissioner@^5"
       ],
@@ -4068,7 +4068,7 @@
       "name": "chunky-onboarding-screen",
       "type": "registry:block",
       "title": "Chunky onboarding",
-      "description": "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready. Studied from Duolingo.",
+      "description": "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready.",
       "dependencies": [
         "@fontsource-variable/baloo-2@^5"
       ],
@@ -4095,7 +4095,7 @@
       "name": "rail-onboarding-screen",
       "type": "registry:block",
       "title": "Rail onboarding",
-      "description": "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering. Studied from Airbnb.",
+      "description": "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering.",
       "dependencies": [
         "@fontsource-variable/wix-madefor-display@^5"
       ],
@@ -4164,7 +4164,7 @@
       "name": "deck-onboarding-screen",
       "type": "registry:block",
       "title": "Deck onboarding",
-      "description": "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan. Studied from Shopify.",
+      "description": "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -4225,7 +4225,7 @@
       "name": "lime-onboarding-screen",
       "type": "registry:block",
       "title": "Lime onboarding",
-      "description": "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens. Studied from Wise.",
+      "description": "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens.",
       "dependencies": [
         "@fontsource-variable/inter@^5",
         "@fontsource-variable/mona-sans@^5"
@@ -4271,7 +4271,7 @@
       "name": "tiles-onboarding-screen",
       "type": "registry:block",
       "title": "Tiles onboarding",
-      "description": "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent. Studied from ElevenLabs.",
+      "description": "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent.",
       "dependencies": [
         "@fontsource-variable/inter@^5",
         "@fontsource-variable/mona-sans@^5"
@@ -4335,7 +4335,7 @@
       "name": "mosaic-onboarding-screen",
       "type": "registry:block",
       "title": "Mosaic onboarding",
-      "description": "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match. Studied from Pinterest.",
+      "description": "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match.",
       "dependencies": [
         "@fontsource-variable/instrument-sans@^5"
       ],
@@ -4371,7 +4371,7 @@
       "name": "peach-onboarding-screen",
       "type": "registry:block",
       "title": "Peach onboarding",
-      "description": "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step. Studied from folk.",
+      "description": "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step.",
       "dependencies": [
         "@fontsource-variable/instrument-sans@^5",
         "@fontsource-variable/inter@^5"
@@ -4416,7 +4416,7 @@
       "name": "slides-onboarding-screen",
       "type": "registry:block",
       "title": "Slides onboarding",
-      "description": "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck. Studied from Chronicle.",
+      "description": "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck.",
       "dependencies": [
         "@fontsource-variable/hanken-grotesk@^5",
         "@fontsource-variable/inter@^5",
@@ -4454,7 +4454,7 @@
       "name": "coral-onboarding-screen",
       "type": "registry:block",
       "title": "Coral onboarding",
-      "description": "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts. Studied from Monarch.",
+      "description": "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts.",
       "dependencies": [
         "@fontsource-variable/dm-sans@^5"
       ],
@@ -4496,7 +4496,7 @@
       "name": "neon-onboarding-screen",
       "type": "registry:block",
       "title": "Neon onboarding",
-      "description": "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready. Studied from Suno.",
+      "description": "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready.",
       "dependencies": [
         "@fontsource-variable/inter-tight@^5",
         "@fontsource-variable/noto-serif-display@^5"
@@ -4530,7 +4530,7 @@
       "name": "midnight-onboarding-screen",
       "type": "registry:block",
       "title": "Midnight onboarding",
-      "description": "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all. Studied from Revolut Business.",
+      "description": "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],

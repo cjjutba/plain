@@ -1,6 +1,6 @@
 ---
 name: new-screen
-description: "Make a new screen for Plain, from studying one real product to a pull request. Use when CJ asks for a screen, a flow or a new category of screens."
+description: "Make a new screen for Plain, from measuring one reference to a pull request. Use when CJ asks for a screen, a flow or a new category of screens."
 argument-hint: "[product or category]"
 ---
 
@@ -21,7 +21,6 @@ Work in a worktree of your own, made from `origin/main`.
 
   ```bash
   git fetch origin
-  grep -A1 'source: {' lib/screens.ts | grep name:   # products studied so far
   for b in $(git for-each-ref --format='%(refname:short)' refs/heads refs/remotes/origin); do
     git ls-tree --name-only "$b" components/screens/ components/icons/ 2>/dev/null
   done | sort -u
@@ -32,8 +31,14 @@ Work in a worktree of your own, made from `origin/main`.
 
 ## 2. Measure it
 
-Read `docs/research/<category>.md`. If the category has no file, write one before
-you build anything.
+The notes are private. They live in the project's files, in
+`/mnt/project-files/references/plain/`, and never in this repo, which is public.
+No company or product you measured is named in the code, a comment, a note, a
+branch, a commit or the pull request. If you can't reach that folder, ask CJ
+where to put them.
+
+Read `research/<category>.md` there. If the category has no file, write one before
+you build anything. Add the screen to `which-screen-from-what.md` too.
 
 Open the live product in a browser and read computed styles, at 1280 or 1440 wide
 and at 390. Don't make an account, submit a form or get past a sign in. For steps
@@ -98,9 +103,8 @@ the page. Decide where it goes:
 | Place | What |
 | --- | --- |
 | `registry.json` | The item, with every block, component, icon and lib file it imports, and the font under `dependencies` |
-| `lib/screens.ts` | The entry with `usage`, `notes`, `props`, `height`, `mode` and `source`. A new category also goes in `ScreenCategory` and `SCREEN_CATEGORIES` |
+| `lib/screens.ts` | The entry with `usage`, `notes`, `props`, `height` and `mode`. A new category also goes in `ScreenCategory` and `SCREEN_CATEGORIES` |
 | `components/docs/screen-demos/` | The demo, and its line in `index.tsx`. For a flow, use `useSteps` from `shared.tsx`, so `?step=` opens any step. Make one answer fail on purpose |
-| `docs/research/<category>.md` | The section from step 2, true to what you built |
 | `.changes/unreleased/` | One `new` note for each screen. One for the new icons |
 | `README.md` | The Screens line, if what it says is no longer true |
 
@@ -120,11 +124,12 @@ Run the `verify` skill. For a screen, its step 4 means all of this:
   button, the demo's step picker included.
 - Put your screenshots next to the product. Fix what differs, or write it down as
   ours.
-- Search what ships for the product's name. It may stand only in the description,
-  `source`, the change note and the research.
+- Search the whole repo and your commits for the product's name. It must not be
+  there. Make the private notes true to what you built.
 
 ## 7. Hand it over
 
-Open a pull request. In it, list each screen with the product it was studied from,
-what you walked and the known limits. Don't merge it. When CJ asks for that, use the
+Open a pull request. In it, list each screen, what you walked and the known limits.
+Tell CJ in the chat, not there, which product each one was measured on. Don't merge
+it. When CJ asks for that, use the
 `land` skill.
