@@ -5,10 +5,10 @@ const motion: IconMotion = {
   hand: {
     origin: "4.5px 14px",
     frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: "rotate(5deg)", offset: 0.18, easing: EASE_IN_OUT },
-      { transform: "rotate(-13deg)", offset: 0.46, easing: SPRING },
-      { transform: "rotate(0deg)" },
+      { transform: "translate(0px, 0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translate(0px, 0px) rotate(5deg)", offset: 0.18, easing: EASE_IN_OUT },
+      { transform: "translate(0.6px, -1px) rotate(-9deg)", offset: 0.46, easing: SPRING },
+      { transform: "translate(0px, 0px) rotate(0deg)" },
     ],
   },
 }
