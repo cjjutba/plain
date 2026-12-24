@@ -103,7 +103,9 @@ to get past it.
 
    Git needs `-D` after a squash. If `git worktree remove` refuses, look at why.
    Don't use `--force`.
-3. Leave every other worktree alone. Some belong to an app such as Capy or T3 Code,
+3. If the branch had a preview, delete that branch too:
+   `git push origin --delete preview/<topic>`. Its commit is in the pull request.
+4. Leave every other worktree alone. Some belong to an app such as Capy or T3 Code,
    which manages its own, and some have work in progress. If you see some whose pull
    request is merged, list them for CJ.
 
