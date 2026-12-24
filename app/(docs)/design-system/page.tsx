@@ -140,20 +140,17 @@ export default function Page() {
           id: "rules",
           title: "The rules",
           body: (
-            <>
-              <p>Six rules decide most of what the kit looks like. Each page in this section is one of them in detail.</p>
-              <ol className="grid gap-3 sm:grid-cols-2">
-                {RULES.map(([title, text], n) => (
-                  <li key={title} className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-card">
-                    <span className="grid size-7 place-items-center rounded-full bg-fill font-mono text-[11.5px] text-ink-2 tabular-nums">
-                      {n + 1}
-                    </span>
-                    <h3 className="mt-3.5 text-[15px] font-medium text-ink">{title}</h3>
-                    <p className="mt-1 text-[14px] leading-relaxed">{text}</p>
-                  </li>
-                ))}
-              </ol>
-            </>
+            <ol className="grid gap-3 sm:grid-cols-2">
+              {RULES.map(([title, text], n) => (
+                <li key={title} className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-card">
+                  <span className="grid size-7 place-items-center rounded-full bg-fill font-mono text-[11.5px] text-ink-2 tabular-nums">
+                    {n + 1}
+                  </span>
+                  <h3 className="mt-3.5 text-[15px] font-medium text-ink">{title}</h3>
+                  <p className="mt-1 text-[14px] leading-relaxed">{text}</p>
+                </li>
+              ))}
+            </ol>
           ),
         },
         {
@@ -188,8 +185,7 @@ export default function Page() {
           body: (
             <>
               <p>
-                The {COUNT} components are built from these tokens and nothing else. Each one has a page with a live preview, its code and its
-                props.
+                All {COUNT} components are built from these tokens and nothing else.
               </p>
               <div className="grid gap-6">
                 {CATEGORIES.map((c) => (

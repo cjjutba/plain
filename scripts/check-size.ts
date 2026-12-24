@@ -14,7 +14,7 @@ import { gzipSync } from "node:zlib";
 
 const GOAL = 200;
 
-/** KB for every page under an address. The first match counts. Lower one when its pages get smaller. They are loose until the screens in progress land (docs/TARGETS.md). */
+/** KB for every page under an address. The first match counts. Lower one when its pages get smaller. docs/TARGETS.md says when to bring them closer. */
 const LIMITS: [address: string, kb: number][] = [
   ["/components/", 335],
   ["/blocks/", 275],
