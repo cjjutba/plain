@@ -11,8 +11,8 @@ import "./globals.css";
  */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Plain: black and white UI for web apps", template: "%s · Plain" },
-  description: "Black and white React components on Radix, with one token file for colour, size and shape. Installed with the shadcn CLI.",
+  title: { default: "Plain: white and black UI for web apps", template: "%s · Plain" },
+  description: "White and black React components on Radix with one accent colour, with one token file for colour, size and shape. Installed with the shadcn CLI.",
   alternates: { canonical: "./" },
   openGraph: { type: "website", siteName: "Plain", locale: "en", url: "./" },
   twitter: { card: "summary_large_image" },

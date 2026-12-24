@@ -110,25 +110,27 @@ export default function Page() {
           body: (
             <>
               <p>
-                Plain ships black and white. One token, <Code>--brand</Code>, is left for a colour of your own. It is ink until you give it a
-                value, so the kit works without one.
+                Plain is white and black with one blue accent. It is a single token, <Code>--brand</Code>. Give it another value and every part
+                that uses the accent follows. For no accent at all, set <Code>--brand</Code> to <Code>var(--ink)</Code> and{" "}
+                <Code>--brand-ink</Code> to <Code>var(--page)</Code>, in both modes.
               </p>
               <Snippet
                 name="app/globals.css"
                 lang="css"
                 code={`:root,
 .light {
-  --brand: #2563eb;      /* light mode */
+  --brand: #7a35e0;      /* light mode */
   --brand-ink: #ffffff;  /* text that sits on the accent */
 }
 
 .dark {
-  --brand: #5b8cff;      /* a brighter value keeps its weight on black */
+  --brand: #b18cff;      /* a brighter value keeps its weight on black */
+  --brand-ink: #0a0a0a;
 }`}
               />
               <List
                 items={[
-                  "It shows on the focus outline, links, switches, checkboxes, radios, sliders, progress and the selected row.",
+                  "It shows on the focus outline, links, switches, checkboxes, radios, sliders, progress, the selected row, the open tab and today in a calendar.",
                   "It never fills a button. The main action is always ink.",
                   "The light value is used for link text, so check it against white. It needs a contrast of at least 4.5 to 1.",
                 ]}

@@ -1,6 +1,6 @@
 # Contributing to Plain
 
-Thanks for helping. Plain is a black and white UI kit for web apps: tokens,
+Thanks for helping. Plain is a white and black UI kit for web apps: tokens,
 components, blocks and screens built on Radix and shipped as a shadcn
 registry. This repo is both the registry and the site at
 https://plain.cjjutba.dev, including the MCP server at `/mcp`.
@@ -100,7 +100,7 @@ A few rules that catch people out:
 
 - Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `border-line`),
   never raw hex values.
-- Plain ships black and white. Don't add colour presets.
+- Plain ships white and black with one accent, `--brand`. Don't add colour presets.
 - Radix is the primitive library. Use Base UI only for a part Radix does not
   have. Don't add a library before checking that CSS or Radix cannot do it.
 - Kit components animate with CSS only.

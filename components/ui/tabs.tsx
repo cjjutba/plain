@@ -140,7 +140,7 @@ function TabsList({
               "transition-[translate,width,height] duration-(--motion-base) ease-plain motion-reduce:transition-none",
             "group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:bg-ink",
             "group-data-[variant=segmented]/tabs-list:rounded-[9px] group-data-[variant=segmented]/tabs-list:bg-raised group-data-[variant=segmented]/tabs-list:shadow-(--elev-raised)",
-            "group-data-[variant=line]/tabs-list:bg-ink"
+            "group-data-[variant=line]/tabs-list:bg-brand"
           )}
           style={{
             translate: `${box.x}px ${line ? box.y + box.h - 2 : box.y}px`,
@@ -179,7 +179,7 @@ function TabsTrigger({
         /* segmented */
         "group-data-[variant=segmented]/tabs-list:aria-selected:bg-raised group-data-[variant=segmented]/tabs-list:aria-selected:text-ink group-data-[variant=segmented]/tabs-list:aria-selected:shadow-(--elev-raised)",
         /* line */
-        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:aria-selected:border-ink group-data-[variant=line]/tabs-list:aria-selected:text-ink",
+        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:aria-selected:border-brand group-data-[variant=line]/tabs-list:aria-selected:text-ink",
         /* once the list has placed its indicator, the indicator is the active look */
         "group-data-[measured]/tabs-list:aria-selected:bg-transparent! group-data-[measured]/tabs-list:aria-selected:shadow-none! group-data-[measured]/tabs-list:aria-selected:border-transparent!",
         triggerSizes[variant],

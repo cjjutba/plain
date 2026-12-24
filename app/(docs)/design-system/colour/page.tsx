@@ -52,14 +52,15 @@ export default function Page() {
           body: (
             <List
               items={[
-                "The interface is black and white. Colour means state.",
+                "The interface is white and black. Colour means state, or the one accent.",
                 <>
                   A state has one value for marks and one for words. Write <Code>bg-ok</Code> for a dot and <Code>text-ok-ink</Code> for text. The{" "}
                   <A href="/docs/accessibility#contrast">contrast</A> of each is listed under Accessibility.
                 </>,
                 "Label dots on badges are the only decorative colour.",
                 <>
-                  The accent is the one colour you choose. It is ink until you set it, as <A href="/docs/theming#accent">Theming</A> shows.
+                  The accent marks what is selected, linked or in progress. It is blue until you set your own, as{" "}
+                  <A href="/docs/theming#accent">Theming</A> shows.
                 </>,
                 <>
                   Light values are on <Code>:root</Code> and dark values on <Code>.dark</Code>, so the switch is one class.

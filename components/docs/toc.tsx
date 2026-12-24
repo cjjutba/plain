@@ -80,7 +80,7 @@ export function Toc({ items, markdown }: { items: TocItem[]; markdown?: string }
         {mark && (
           <li
             aria-hidden
-            className="pointer-events-none absolute top-0 -left-px w-px bg-ink transition-[translate,height] duration-(--motion-slow) ease-plain motion-reduce:transition-none"
+            className="pointer-events-none absolute top-0 -left-px w-px bg-brand transition-[translate,height] duration-(--motion-slow) ease-plain motion-reduce:transition-none"
             style={{ height: mark.height, translate: `0 ${mark.top}px` }}
           />
         )}
@@ -91,7 +91,7 @@ export function Toc({ items, markdown }: { items: TocItem[]; markdown?: string }
               onClick={(e) => toSection(e, i.id)}
               aria-current={active === i.id ? "location" : undefined}
               className={cn(
-                "block py-1.5 pl-4 text-[13.5px] text-ink-2 transition-colors hover:text-ink",
+                "block rounded-sm py-1.5 pl-4 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring",
                 active === i.id && "text-ink",
               )}
             >
