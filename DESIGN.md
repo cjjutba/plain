@@ -291,6 +291,10 @@ the same rules, plus a few of its own:
   visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page is one link. Its preview is inert there; the
   live preview is on the component's own page.
+- A list shows blocks and screens as pictures, so it stays quick. A free one has a
+  small "Try it" button in the corner of its picture, always visible, which
+  opens it live in the whole window (`/try/<name>`). The rest of the card opens
+  its page. A page never runs more than one live frame.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
   768 or 390px and scaled down to fit, so its breakpoints are real. A block
   page is wider than a component page and has no "On this page".

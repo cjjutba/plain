@@ -36,7 +36,9 @@ when a task leaves you a choice.
 - `lib/blocks.ts`: every block (category, description, usage, notes, props,
   preview height). The sidebar, search, block pages, markdown and MCP server
   read it. The live demo is in `components/docs/block-demos/`, and
-  `app/view/[name]/` shows it alone for the preview frames.
+  `app/view/[name]/` shows it alone for the preview frames. `app/try/[name]/` is
+  where people use one: that frame as large as the window, under a thin bar
+  (`components/site/try-window.tsx`).
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
@@ -66,6 +68,8 @@ when a task leaves you a choice.
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
+  The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
+  which opens it live. Put it on every new list of free pictures.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products, the showcase and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).

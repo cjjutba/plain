@@ -17,6 +17,7 @@ const NAMES: Record<string, Set<string>> = {
   screens: new Set([...SCREENS, ...PRO_SCREENS].map((s) => s.name)),
   icons: new Set(ICONS.map((i) => i.name)),
   products: new Set([...PRO_SETS.map((s) => s.id), ...PRO_PRODUCTS.flatMap((p) => [p.slug, ...piecesOf(p).map((piece) => `${p.slug}/${piece.slug}`)])]),
+  try: new Set([...BLOCKS, ...SCREENS].map((i) => i.name)),
   view: new Set([...BLOCKS, ...SCREENS].map((i) => i.name)),
 };
 
@@ -31,7 +32,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/(components|blocks|screens|icons|view)/:name",
+      source: "/(components|blocks|screens|icons|try|view)/:name",
       missing: [
         { type: "header", key: "rsc" },
         { type: "header", key: "next-router-prefetch" },

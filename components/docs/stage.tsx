@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { BracesIcon } from "@/components/icons/braces";
 import { ClipboardIcon } from "@/components/icons/clipboard";
+import { ExpandIcon } from "@/components/icons/expand";
 import { FileTextIcon } from "@/components/icons/file-text";
 import { MessageTextIcon } from "@/components/icons/message-text";
 import { MonitorIcon } from "@/components/icons/monitor";
@@ -189,6 +190,15 @@ export function Stage({
             Copy
           </CopyButton>
 
+          {frame && (
+            <Button asChild variant="ghost" size="sm" className="px-2.5">
+              <Link href={`/try/${name}`} prefetch={false} aria-label={`Open ${agent.title} in the whole window`}>
+                <ExpandIcon />
+                <span className="max-sm:hidden">Full window</span>
+              </Link>
+            </Button>
+          )}
+
           <DropdownMenu>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -243,15 +253,6 @@ export function Stage({
                 Page as markdown
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              {frame && (
-                <DropdownMenuItem asChild>
-                  <a href={view} target="_blank" rel="noopener noreferrer">
-                    <MonitorIcon />
-                    Open the preview alone
-                    <ArrowUpRightIcon className="ml-auto text-ink-3" />
-                  </a>
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem asChild>
                 <a href={agent.markdown} target="_blank" rel="noopener noreferrer">
                   <FileTextIcon />

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { ProBadge } from "./pro-badge";
 import { ScreenPicture } from "./screen-picture";
+import { TryLink } from "./try-link";
 
 /* How wide a wide picture is, the same as --slide below. */
 const SIZES = "(min-width: 1327px) 1088px, 82vw";
@@ -91,7 +92,7 @@ export function Slides({ label, slides, first = false }: { label: string; slides
           const middle = n === now;
           return (
             <li key={slide.id} className="group relative w-(--slide) shrink-0 snap-center snap-always">
-              <div className="aspect-[390/600] overflow-hidden rounded-card border border-line bg-fill sm:aspect-[1440/860]">
+              <div className="relative aspect-[390/600] overflow-hidden rounded-card border border-line bg-fill sm:aspect-[1440/860]">
                 {n <= seen &&
                   (slide.dark ? (
                     <>
@@ -102,6 +103,7 @@ export function Slides({ label, slides, first = false }: { label: string; slides
                   ) : (
                     <ScreenPicture sizes={SIZES} wide={slide.wide} phone={slide.phone} eager={first && n === 0} className="block" />
                   ))}
+                {!slide.pro && <TryLink name={slide.id} title={slide.title} className={cn("transition-opacity duration-300 ease-plain focus-visible:opacity-100 motion-reduce:transition-none", !middle && "opacity-0")} />}
               </div>
               <div className={cn("mt-4 px-1 text-center transition-opacity duration-300 ease-plain focus-within:opacity-100 motion-reduce:transition-none", !middle && "opacity-0")}>
                 <h3 className="flex items-center justify-center gap-2 text-[16px] font-medium">

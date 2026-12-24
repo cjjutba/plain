@@ -36,7 +36,11 @@ export function BlockFrame({
     if (!box.current) return;
     const watch = new ResizeObserver(([entry]) => setRoom(entry.contentRect.width));
     watch.observe(box.current);
-    return () => watch.disconnect();
+    /* Next keeps a page you left, hidden. Its frame goes, or it would load and run there. */
+    return () => {
+      watch.disconnect();
+      setRoom(0);
+    };
   }, []);
 
   const wide = width ?? (room < 640 ? 390 : 1280);
