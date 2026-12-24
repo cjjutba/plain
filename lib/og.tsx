@@ -6,6 +6,7 @@
 import { ImageResponse } from "next/og";
 
 import { COLOUR_GROUPS } from "./design-tokens";
+import { MARK } from "./mark";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -27,9 +28,10 @@ export function ogImage({ kind, title, text, foot }: { kind: string; title: stri
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: PAGE, color: INK, padding: 72 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 32 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
-            <div style={{ width: 44, height: 44, borderRadius: 13, background: BRAND, display: "flex", alignItems: "center", justifyContent: "center", marginRight: 18 }}>
-              <div style={{ width: 18, height: 18, borderRadius: 4, background: PAGE }} />
-            </div>
+            <svg width={52} height={52} viewBox="0 0 32 32" style={{ marginRight: 16 }}>
+              <path d={MARK.body} fill={INK} />
+              <path d={MARK.stone} fill={BRAND} />
+            </svg>
             Plain
           </div>
           <div style={{ display: "flex", color: INK_2 }}>{kind}</div>
