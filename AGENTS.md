@@ -40,7 +40,9 @@ when a task leaves you a choice.
 - `lib/blocks.ts`: every block (category, description, usage, notes, props,
   preview height). The sidebar, search, block pages, markdown and MCP server
   read it. The live demo is in `components/docs/block-demos/`, and
-  `app/view/[name]/` shows it alone for the preview frames.
+  `app/view/[name]/` shows it alone for the preview frames. `app/try/[name]/` is
+  where people use one: that frame as large as the window, under a thin bar
+  (`components/site/try-window.tsx`).
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
@@ -70,6 +72,8 @@ when a task leaves you a choice.
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
+  The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
+  which opens it live. Put it on every new list of free pictures.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
@@ -95,7 +99,8 @@ when a task leaves you a choice.
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
-  `lib/folds.ts` keeps what someone folded. No
+  `lib/folds.ts` keeps what someone folded. The icons have a shorter list of
+  their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -288,8 +293,9 @@ when a task leaves you a choice.
 - Never copy code from paid kits (Kobra, uiarc Pro, transitions.dev Pro,
   libraries.dev Pro). MIT sources like shadcn may be adapted.
 - The site shows real apps only. Don't add a made-up app, customer or quote.
-- The AI assistant app is the one product in Pro. The sets are screens, not
-  products, so don't count them as products or promise a server with them.
+- The products in Pro are the ones in `lib/showcase.ts`. Only a finished one is
+  added. The sets are screens, not products, so don't count them as products or
+  promise a server with them.
 - The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en

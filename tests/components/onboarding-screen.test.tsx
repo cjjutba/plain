@@ -5,6 +5,8 @@ import { expect, test, vi } from "vitest";
 import { OnboardingScreen } from "@/components/screens/onboarding-screen";
 
 vi.stubGlobal("scrollTo", () => {});
+/* The code boxes look for a password manager, with something the test browser does not have. */
+document.elementFromPoint ??= () => null;
 
 const ok = async () => {};
 const USES = [{ id: "one", title: "One thing", text: "And its text.", icon: null }];
@@ -50,4 +52,24 @@ test("an answer with an empty error counts as saved", async () => {
   render(<OnboardingScreen onCreate={async () => ({ error: "" })} uses={USES} onUse={ok} />);
   await user.type(screen.getByLabelText("Name"), "Initech{Enter}");
   expect(await screen.findByRole("heading", { name: "What will you use it for?" })).toBeTruthy();
+});
+
+test("the code from the email comes first, and the step after it is the workspace", async () => {
+  const user = userEvent.setup();
+  const onVerify = vi.fn().mockResolvedValueOnce({ error: "That code is wrong." }).mockResolvedValue(undefined);
+  const onDone = vi.fn();
+  render(<OnboardingScreen email="jo@plain.dev" onVerify={onVerify} onCreate={ok} onImport={ok} onDone={onDone} />);
+  expect(screen.getAllByRole("heading").map((h) => h.tagName)).toEqual(["H1"]);
+  expect(screen.queryByRole("button", { name: /Send/ })).toBeNull();
+  const code = screen.getByRole("textbox", { name: "6 digit code" });
+  await user.type(code, "111111");
+  await screen.findByText("That code is wrong.");
+  await user.type(code, "123456");
+  expect(await screen.findByRole("heading", { name: "Create a workspace" })).toBeTruthy();
+  await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("Step 2 of 3, Workspace"));
+  await user.type(screen.getByLabelText("Name"), "Initech{Enter}");
+  expect(await screen.findByRole("heading", { name: "Bring in your issues" })).toBeTruthy();
+  /* The step before it made the workspace, so there is no way back. */
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  expect(onVerify).toHaveBeenCalledTimes(2);
 });

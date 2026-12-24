@@ -165,12 +165,13 @@ The site's pages:
 | `/components` | Every component on a card you can use it in, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
-| `/blocks` | Every block as a picture, grouped by category |
+| `/blocks` | Every block as a picture, grouped by category, with a link to try it |
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
-| `/screens` | Every screen as a picture, by category |
+| `/screens` | Every screen by category, as a picture, with a link to try it |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches |
 | `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |
+| `/try/<name>` | One free block or screen to use, in the whole window |
 | `/view/<name>` | One block or screen alone, for the preview frames |
 | `/mcp` | The MCP server (Streamable HTTP, stateless, read only) |
 | any other address | A 404 page with the main sections |
@@ -178,7 +179,7 @@ The site's pages:
 | `/docs` | Introduction, then installation, theming, dark mode, accessibility, AI agents, the MCP server, FAQ and changelog |
 | `/design-system` | The rules and the tokens: colour, typography, spacing and density, radius, shadows, motion, icons, focus and layers |
 | `/products` | The products, each as one large card |
-| `/products/<name>` | One Pro product. Its flows, screens, blocks and components have pages under it |
+| `/products/<name>` | One product: its icon, a few facts, and a tab each for the preview, the flows, the screens, the blocks and the components. `#screens` opens a tab. Every part has a page under it |
 | `/pricing` | What is free, what Pro costs and what is in it |
 | `/pro` | What Plain Pro is: a tour of the app, the sets and the price |
 

@@ -24,6 +24,8 @@ jobs:
     name: Build the site
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      playwright: ${{ steps.playwright.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -45,19 +47,30 @@ jobs:
 
       - run: pnpm build
 
-      - run: tar --exclude=.next/cache -c .next | zstd -T0 -q -o site.tar.zst
+      # gzip, because the image below has no zstd.
+      - run: tar --exclude=.next/cache -c .next | gzip -1 > site.tar.gz
 
       - uses: actions/upload-artifact@v7
         with:
           name: site
-          path: site.tar.zst
+          path: site.tar.gz
           compression-level: 0
           retention-days: 1
+
+      # The browsers have to be the ones this version of Playwright expects.
+      - id: playwright
+        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
 
   use:
     name: ${{ matrix.browser }} ${{ matrix.part }}
     needs: build
     runs-on: ubuntu-latest
+    # Playwright's own image has the browsers and the system packages they need.
+    # Installing those on the runner took up to 20 minutes on days when Ubuntu's
+    # package server was slow.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.build.outputs.playwright }}-noble
+      options: --init --ipc=host
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -83,16 +96,20 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      # The files belong to the runner's user, and the image runs as root. Without
+      # this, git refuses to say which files changed.
+      - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
 
       - uses: actions/download-artifact@v8
         with:
           name: site
 
-      - run: tar --zstd -xf site.tar.zst
+      - run: tar -xzf site.tar.gz
 
       - name: Test
         id: test
+        env:
+          HOME: /root # Firefox only starts in a home folder that its user owns
         run: pnpm test:browsers --project=${{ matrix.browser }} --shard=${{ matrix.part }}
 
       # An agent in the cloud can read this log, and can't download the files below.
@@ -105,6 +122,8 @@ jobs:
       - name: Record what failed
         if: failure() && steps.test.outcome == 'failure'
         continue-on-error: true
+        env:
+          HOME: /root
         run: |
           cp -r test-results first-run
           pnpm test:browsers --project=${{ matrix.browser }} --last-failed --trace=on --max-failures=10 --reporter=list
