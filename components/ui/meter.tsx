@@ -14,14 +14,14 @@ function Meter({ className, ...props }: React.ComponentProps<typeof MeterPrimiti
   return (
     <MeterPrimitive.Root
       data-slot="meter"
-      className={cn("grid w-full grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2 text-[length:var(--fs-ui)]", className)}
+      className={cn("grid w-full grid-cols-[minmax(0,1fr)_fit-content(60%)] items-baseline gap-x-3 gap-y-2 text-[length:var(--fs-ui)]", className)}
       {...props}
     />
   )
 }
 
 function MeterLabel({ className, ...props }: React.ComponentProps<typeof MeterPrimitive.Label>) {
-  return <MeterPrimitive.Label data-slot="meter-label" className={cn("font-medium text-ink", className)} {...props} />
+  return <MeterPrimitive.Label data-slot="meter-label" className={cn("font-medium wrap-break-word text-ink", className)} {...props} />
 }
 
 function MeterValue({ className, ...props }: React.ComponentProps<typeof MeterPrimitive.Value>) {

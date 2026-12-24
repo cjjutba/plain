@@ -56,7 +56,7 @@ function TimelineDot({
 }
 
 function TimelineContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="timeline-content" className={cn("col-start-2 flex min-w-0 flex-col gap-1", className)} {...props} />
+  return <div data-slot="timeline-content" className={cn("col-start-2 flex min-w-0 flex-col gap-1 wrap-break-word", className)} {...props} />
 }
 
 function TimelineTitle({ className, ...props }: React.ComponentProps<"p">) {

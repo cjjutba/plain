@@ -23,7 +23,7 @@ function StatLabel({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="stat-label"
-      className={cn("flex items-center gap-1.5 text-[13px] text-ink-2 [&_svg]:size-3.5 [&_svg]:text-ink-3", className)}
+      className={cn("flex items-center gap-1.5 text-[13px] wrap-anywhere text-ink-2 [&_svg]:size-3.5 [&_svg]:text-ink-3", className)}
       {...props}
     />
   )
@@ -36,7 +36,9 @@ function StatLabel({ className, ...props }: React.ComponentProps<"p">) {
  * so it works in a server component, and the first paint is still.
  */
 function StatValue({ className, children, ...props }: React.ComponentProps<"p">) {
-  const text = typeof children === "string" || typeof children === "number" ? String(children) : null
+  const plain = typeof children === "string" || typeof children === "number" ? String(children) : null
+  /* Hebrew and Arabic words fall apart when each letter has its own box, so those print as they are. */
+  const text = plain !== null && !RIGHT_TO_LEFT.test(plain) ? plain : null
 
   return (
     <p
@@ -49,7 +51,8 @@ function StatValue({ className, children, ...props }: React.ComponentProps<"p">)
       ) : (
         <>
           <span className="sr-only">{text}</span>
-          <span aria-hidden className="inline-flex select-none">
+          {/* A number reads left to right in every language, and these boxes would follow the page. */}
+          <span aria-hidden dir="ltr" className="inline-flex select-none">
             {Array.from(text).map((char, i) => {
               /* Keyed from the right, so units stay units when the number grows. */
               const place = text.length - i
@@ -77,6 +80,8 @@ function StatValue({ className, children, ...props }: React.ComponentProps<"p">)
     </p>
   )
 }
+
+const RIGHT_TO_LEFT = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 

@@ -41,7 +41,7 @@ function EmptyStateTitle({ className, asChild = false, ...props }: React.Compone
   return (
     <Comp
       data-slot="empty-state-title"
-      className={cn("text-[15px] leading-snug font-semibold text-ink", className)}
+      className={cn("max-w-full text-[15px] leading-snug font-semibold wrap-break-word text-ink", className)}
       {...props}
     />
   )
@@ -51,7 +51,7 @@ function EmptyStateDescription({ className, ...props }: React.ComponentProps<"p"
   return (
     <p
       data-slot="empty-state-description"
-      className={cn("mt-1.5 max-w-[42ch] leading-relaxed text-pretty text-ink-2", className)}
+      className={cn("mt-1.5 max-w-[min(42ch,100%)] leading-relaxed text-pretty wrap-break-word text-ink-2", className)}
       {...props}
     />
   )

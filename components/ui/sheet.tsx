@@ -63,7 +63,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-contain border-line bg-surface p-6 text-[length:var(--fs-ui)] text-ink shadow-(--elev-pop) [--avatar-ring:var(--surface)] transition-none ease-plain outline-none data-[state=open]:animate-in data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-out data-[state=closed]:duration-(--motion-base) motion-reduce:data-[state=open]:fade-in-0 motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:[--tw-enter-translate-x:0]! motion-reduce:[--tw-enter-translate-y:0]! motion-reduce:[--tw-exit-translate-x:0]! motion-reduce:[--tw-exit-translate-y:0]!",
+          "fixed z-50 flex flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-contain border-line bg-surface p-6 text-[length:var(--fs-ui)] text-ink wrap-break-word shadow-(--elev-pop) [--avatar-ring:var(--surface)] transition-none ease-plain outline-none data-[state=open]:animate-in data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-out data-[state=closed]:duration-(--motion-base) motion-reduce:data-[state=open]:fade-in-0 motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:[--tw-enter-translate-x:0]! motion-reduce:[--tw-enter-translate-y:0]! motion-reduce:[--tw-exit-translate-x:0]! motion-reduce:[--tw-exit-translate-y:0]!",
           sides[side],
           className
         )}
