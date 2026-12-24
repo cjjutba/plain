@@ -164,6 +164,8 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
     out.push("## Props", `Plain adds no props of its own. Behaviour and props come from [${item.primitive.label}](${item.primitive.href}).`);
   }
 
+  if (item.styling) out.push("## Styling", list(item.styling));
+
   out.push("## When to use it", list(item.notes));
 
   const d = componentDetails(item.name);

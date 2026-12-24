@@ -237,6 +237,11 @@ async function Content({ params }: Props) {
             )}
             .
           </p>
+          {item.styling && (
+            <Sub title="Styling">
+              <List items={item.styling} />
+            </Sub>
+          )}
         </>
       ),
     },
