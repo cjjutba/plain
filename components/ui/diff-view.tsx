@@ -1206,6 +1206,9 @@ function DiffView({
   }
 
   function linesOf(range: DiffRange) {
+    /* The whole text also has the lines that are folded away. */
+    const all = range.side === "old" ? oldAll : newAll
+    if (all) return all.slice(range.start - 1, range.end)
     const map = places[range.side]
     const out: string[] = []
     for (let line = range.start; line <= range.end; line++) {
@@ -1217,6 +1220,14 @@ function DiffView({
 
   const comment = (range: DiffRange) => onComment?.({ ...range, lines: linesOf(range) })
   const between = (side: DiffSide, a: number, b: number): DiffRange => ({ side, start: Math.min(a, b), end: Math.max(a, b) })
+  /* From the anchor to a line. A patch alone does not hold the lines between its hunks, so there the range starts after the gap. */
+  function reach(side: DiffSide, from: number, to: number) {
+    if (side === "old" ? oldAll : newAll) return between(side, from, to)
+    const step = from < to ? -1 : 1
+    let start = to
+    while (start !== from && places[side].has(start + step)) start += step
+    return between(side, start, to)
+  }
 
   function expand(row: Extract<Row, { kind: "gap" }>, how: string) {
     if (!row.hidden) return
@@ -1230,9 +1241,9 @@ function DiffView({
 
   const dragging = React.useRef<{ side: DiffSide; anchor: number; last: number } | null>(null)
   const pointer = React.useRef("mouse")
-  const latest = React.useRef({ comment })
+  const latest = React.useRef({ comment, reach })
   React.useEffect(() => {
-    latest.current = { comment }
+    latest.current = { comment, reach }
   })
   const [drag, setDrag] = React.useState(false)
   React.useEffect(() => {
@@ -1241,7 +1252,7 @@ function DiffView({
       const at = dragging.current
       dragging.current = null
       setDrag(false)
-      if (at && event.type === "pointerup") latest.current.comment(between(at.side, at.anchor, at.last))
+      if (at && event.type === "pointerup") latest.current.comment(latest.current.reach(at.side, at.anchor, at.last))
     }
     window.addEventListener("pointerup", done)
     window.addEventListener("pointercancel", done)
@@ -1262,7 +1273,7 @@ function DiffView({
     const start = extend && anchor.current?.side === side ? anchor.current.line : line
     anchor.current = { side, line: start }
     setCursor({ index, side })
-    select(between(side, start, line))
+    select(reach(side, start, line))
     return { start, line }
   }
 
@@ -1289,7 +1300,7 @@ function DiffView({
     const line = numberOn(rows[rowAt(event.target)], at.side)
     if (line === undefined) return
     at.last = line
-    select(between(at.side, at.anchor, line))
+    select(reach(at.side, at.anchor, line))
   }
 
   function onClick(event: React.MouseEvent) {
@@ -1332,7 +1343,7 @@ function DiffView({
         const held = anchor.current ?? (numberOn(row, on) !== undefined ? { side: on, line: numberOn(row, on)! } : { side: on, line })
         anchor.current = held
         const other = numberOn(rows[next], held.side)
-        if (other !== undefined) select(between(held.side, held.line, other))
+        if (other !== undefined) select(reach(held.side, held.line, other))
       } else anchor.current = null
       go(next, event.shiftKey && anchor.current ? anchor.current.side : side)
     } else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && shownView === "split") {

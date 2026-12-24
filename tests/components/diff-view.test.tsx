@@ -131,6 +131,28 @@ describe("DiffView", () => {
     expect(onComment.mock.calls[0]![0]).toMatchObject({ start: 2, end: 2 });
   });
 
+  it("gives a comment every line of a range, also the folded ones", () => {
+    const onComment = vi.fn();
+    const old = Array.from({ length: 40 }, (_, i) => `line ${i + 1}`);
+    const next = old.map((line, i) => (i === 4 || i === 34 ? `${line} new` : line));
+    const text = (lines: string[]) => lines.join("\n") + "\n";
+    const pick = () => {
+      const at = (line: number) => [...document.querySelectorAll("[data-gutter=new]")].find((el) => el.textContent?.trim() === String(line))!;
+      fireEvent.pointerDown(at(5), { button: 0, pointerType: "mouse" });
+      fireEvent.pointerUp(window);
+      fireEvent.pointerDown(at(35), { button: 0, pointerType: "mouse", shiftKey: true });
+      fireEvent.pointerUp(window);
+      return onComment.mock.lastCall![0];
+    };
+    const { unmount } = render(<DiffView name="a.txt" oldText={text(old)} newText={text(next)} onComment={onComment} />);
+    expect(pick()).toEqual({ side: "new", start: 5, end: 35, lines: next.slice(4, 35) });
+    unmount();
+    /* The patch alone does not hold lines 9 to 31, so the range starts after them. */
+    const hunk = (from: number) => `@@ -${from},7 +${from},7 @@\n` + old.slice(from - 1, from + 6).map((line, i) => (i === 3 ? `-${line}\n+${line} new` : ` ${line}`)).join("\n");
+    render(<DiffView name="a.txt" patch={`--- a/a.txt\n+++ b/a.txt\n${hunk(2)}\n${hunk(32)}\n`} onComment={onComment} />);
+    expect(pick()).toEqual({ side: "new", start: 32, end: 35, lines: next.slice(31, 35) });
+  });
+
   it("draws a comment under its line, and on the file for line 0", () => {
     render(
       <DiffView

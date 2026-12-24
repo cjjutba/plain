@@ -190,6 +190,65 @@ describe("DataGrid", () => {
     expect(screen.queryByRole("button", { name: /undo/i })).toBeNull();
   });
 
+  it("works on the first cell that Tab reaches, with no active cell given", async () => {
+    const onChangesChange = vi.fn();
+    const onSelectionChange = vi.fn();
+    show({ onChangesChange, onSelectionChange });
+    await userEvent.tab();
+    expect(clipboard("copy")).toBe("Ada");
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    expect(onSelectionChange).toHaveBeenLastCalledWith({ rowIds: ["1"], columnIds: ["name", "age"] });
+    await userEvent.keyboard("{Delete}");
+    expect(onChangesChange).toHaveBeenLastCalledWith({ 1: { name: null, age: null } });
+  });
+
+  it("keeps the newest edit when an earlier save lands first", async () => {
+    const land: (() => void)[] = [];
+    function Saved() {
+      const [rows, setRows] = useState(people);
+      return (
+        <DataGrid
+          aria-label="People"
+          columns={columns}
+          rows={rows}
+          rowId={rowId}
+          defaultActiveCell={{ rowId: "1", columnId: "name" }}
+          onSave={(edits) =>
+            new Promise<void>((done) => {
+              land.push(() => {
+                /* The server writes names in capitals. */
+                setRows((now) => now.map((row) => (row.id === "1" ? { ...row, name: String(edits[0]!.value).toUpperCase() } : row)));
+                done();
+              });
+            })
+          }
+        />
+      );
+    }
+    render(<Saved />);
+    await userEvent.tab();
+    await userEvent.keyboard("Grace{Enter}{ArrowUp}Joan{Enter}");
+    expect(land).toHaveLength(2);
+    await act(async () => land[0]!());
+    expect(cell(1, 0).textContent).toContain("Joan");
+    await act(async () => land[1]!());
+    expect(cell(1, 0).textContent).toContain("JOAN");
+  });
+
+  it("does not take pending changes back when it is read only", async () => {
+    const onChangesChange = vi.fn();
+    const props = { onChangesChange, defaultActiveCell: { rowId: "1", columnId: "name" } };
+    const { rerender } = show(props);
+    await userEvent.tab();
+    await userEvent.keyboard("Grace{Enter}{ArrowUp}");
+    onChangesChange.mockClear();
+    rerender(<DataGrid aria-label="People" columns={columns} rows={people} rowId={rowId} {...props} readOnly />);
+    expect(screen.queryByRole("button", { name: /undo/i })).toBeNull();
+    await userEvent.keyboard("{Control>}z{/Control}{Alt>}{Backspace}{/Alt}");
+    expect(onChangesChange).not.toHaveBeenCalled();
+    expect(cell(1, 0).textContent).toContain("Grace");
+  });
+
   it("opens the menu of the cell under a long press", () => {
     vi.useFakeTimers();
     try {

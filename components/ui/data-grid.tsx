@@ -701,7 +701,7 @@ function RowInner<Row>({
               <>
                 <span aria-hidden data-slot="data-grid-pending-mark" className="absolute inset-y-0 start-0 w-0.5 bg-(--grid-pending-mark,var(--warn))" />
                 <span className="sr-only">{words.edited}</span>
-                {undoable && (
+                {undoable && column.editable !== false && (
                   <button type="button" tabIndex={-1} data-act="undo" aria-label={words.undo} className={cn(iconButton, "hidden group-hover/cell:grid group-data-[active]/cell:grid")}>
                     <UndoIcon />
                   </button>
@@ -743,6 +743,18 @@ const Row = React.memo(RowInner) as typeof RowInner
 type Spot = { r: number; c: number }
 
 type Entry = { rowId: string; columnId: string; had: boolean; value: unknown }
+
+/* Saves of one cell: `open` ones have no answer yet, `due` ones did not show up in the rows yet. */
+type Saving = Record<string, Record<string, { open: number; due: number }>>
+
+function countSaves(now: Saving, cells: GridCell[], open: number, due: number) {
+  const next = { ...now }
+  for (const { rowId, columnId } of cells) {
+    const was = next[rowId]?.[columnId] ?? { open: 0, due: 0 }
+    next[rowId] = { ...next[rowId], [columnId]: { open: Math.max(0, was.open + open), due: Math.max(0, was.due + due) } }
+  }
+  return next
+}
 
 type DataGridProps<R> = Omit<React.ComponentProps<"div">, "children" | "onSelect"> & {
   columns: GridColumn<R>[]
@@ -864,6 +876,7 @@ function DataGrid<R>({
   onCut,
   onPaste,
   onContextMenu,
+  onFocus,
   ...props
 }: DataGridProps<R>) {
   const words = React.useMemo(() => ({ ...english, ...labels }), [labels])
@@ -944,20 +957,31 @@ function DataGrid<R>({
   const [sent, setSent] = React.useState<GridChanges>({})
   /* And what the row held then, to tell when the rows have caught up. */
   const [before, setBefore] = React.useState<GridChanges>({})
+  const [saving, setSaving] = React.useState<Saving>({})
   const changes = changesProp ?? ownChanges
   const [seenRows, setSeenRows] = React.useState(rows)
   if (seenRows !== rows) {
     setSeenRows(rows)
     /* A new array is not enough: only a row whose value moved lets go of what was typed. */
-    const gone = Object.entries(sent).flatMap(([id, cells]) =>
-      Object.keys(cells).flatMap((key) => {
+    const gone: { rowId: string; columnId: string; value: unknown; drop: boolean }[] = []
+    const behind: typeof gone = []
+    for (const [id, cells] of Object.entries(sent)) {
+      for (const [key, typed] of Object.entries(cells)) {
         const r = indexOf.get(id)
         const c = columnOf.get(key)
-        const kept = r !== undefined && c !== undefined && same(valueOf(columns[c], rows[r]), before[id]?.[key])
-        return kept ? [] : [{ rowId: id, columnId: key, value: undefined, drop: true }]
-      })
-    )
+        const cell = { rowId: id, columnId: key }
+        const value = r === undefined || c === undefined ? undefined : valueOf(columns[c], rows[r])
+        if (r !== undefined && c !== undefined && same(value, before[id]?.[key])) continue
+        /* An earlier save that lands must not take away what was typed after it. */
+        const wait = saving[id]?.[key]
+        const early = !!wait && r !== undefined && c !== undefined && !same(value, typed) && wait.open > 0 && wait.due > 1
+        if (early) behind.push({ ...cell, value, drop: false })
+        else gone.push({ ...cell, value: undefined, drop: true })
+      }
+    }
     if (gone.length) setSent(patch(sent, gone))
+    if (behind.length) setBefore(patch(before, behind))
+    if (gone.length || behind.length) setSaving(countSaves(countSaves(saving, gone, 0, -Infinity), behind, 0, -1))
   }
   /* Two edits in one tick must both land, so the latest is kept in a ref too. */
   const latest = React.useRef(changes)
@@ -1015,7 +1039,9 @@ function DataGrid<R>({
     if (onSave) {
       setSent((now) => patch(now, edits.map((e) => ({ ...e, drop: false }))))
       setBefore((now) => patch(now, edits.map((e) => ({ ...e, value: valueOf(columns[columnOf.get(e.columnId)!], rows[indexOf.get(e.rowId)!]), drop: false }))))
+      setSaving((now) => countSaves(now, edits, 1, 1))
       void attempt(() => onSave(edits), words.saveFailed).then((result) => {
+        setSaving((now) => countSaves(now, edits, -1, result.ok ? 0 : -1))
         if (result.ok) return
         /* Back to the value in the rows, unless it was typed over since. */
         setSent((now) =>
@@ -1048,7 +1074,7 @@ function DataGrid<R>({
     const list = cells.flatMap(({ r, c }) => {
       const id = ids[r]
       const column = columns[c]
-      return column && base[id] && column.id in base[id] ? [{ rowId: id, columnId: column.id, value: undefined, drop: true }] : []
+      return canEdit(r, c) && base[id] && column.id in base[id] ? [{ rowId: id, columnId: column.id, value: undefined, drop: true }] : []
     })
     if (!list.length) return
     history.current.push(list.map((e) => ({ rowId: e.rowId, columnId: e.columnId, had: true, value: base[e.rowId][e.columnId] })))
@@ -1056,8 +1082,10 @@ function DataGrid<R>({
   }
 
   function undoLast() {
-    const last = history.current.pop()
-    if (last) putChanges(patch(latest.current, last.map((e) => ({ ...e, drop: !e.had }))))
+    if (readOnly) return
+    /* A row marked to be deleted since then stays as it is. */
+    const last = history.current.pop()?.filter((e) => !deletedSet.has(e.rowId))
+    if (last?.length) putChanges(patch(latest.current, last.map((e) => ({ ...e, drop: !e.had }))))
   }
 
   /* ----- the active cell and the range ----- */
@@ -1675,7 +1703,7 @@ function DataGrid<R>({
     const c = columnOf.get(menuCell.columnId)!
     const cells = area()
     const nullable = cells.some((s) => columns[s.c].nullable && canEdit(s.r, s.c))
-    const changed = !onSave && cells.some((s) => changes[ids[s.r]] && columns[s.c].id in changes[ids[s.r]])
+    const changed = !onSave && cells.some((s) => canEdit(s.r, s.c) && changes[ids[s.r]] && columns[s.c].id in changes[ids[s.r]])
     menuItems = (
       <>
         <ContextMenuItem onSelect={() => void navigator.clipboard?.writeText(copyText())}>
@@ -1746,6 +1774,13 @@ function DataGrid<R>({
         e.clipboardData.setData("text/plain", copyText())
         e.preventDefault()
         clear()
+      }}
+      onFocus={(e) => {
+        onFocus?.(e)
+        /* Tab into a grid with no active cell yet makes the focused one active, so every key works on it. */
+        if (e.defaultPrevented || at || !(e.target as Element).hasAttribute("data-c")) return
+        const spot = spotOf(e.target)
+        if (spot) go(spot.r, spot.c, false, false)
       }}
       onPaste={(e) => {
         onPaste?.(e)
@@ -1921,7 +1956,7 @@ function DataGrid<R>({
                     change={shownChanges[id]}
                     errors={errors?.[id]}
                     query={query}
-                    undoable={!onSave}
+                    undoable={!onSave && !readOnly && !deletedSet.has(ids[r])}
                     editing={editing?.rowId === id ? editing : null}
                     words={words}
                     editorDone={editorDone}
