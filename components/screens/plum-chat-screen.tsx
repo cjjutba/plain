@@ -3091,27 +3091,30 @@ function MessageList({ channel, messages, editing, jump }: Editor & { channel: C
         }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-ring-inset"
       >
-        <div ref={content} role="list" className="flex min-h-full flex-col justify-end pb-[17px] max-md:pb-2">
+        <div ref={content} className="flex min-h-full flex-col justify-end pb-[17px] max-md:pb-2">
           <Intro channel={channel} />
           {days.map((day) => (
             <section key={day.key} data-day={day.key} className="relative">
               <div className="relative z-10 pt-3" />
               <DayLine day={day.key} days={days} onGo={goTo} onEnd={toEnd} fresh={!!line && day.rows[0].message.id === line} />
-              {day.rows.map(({ message, joined }, n) => (
-                <React.Fragment key={keyOf(message)}>
-                  {message.id === line && (n ? <NewLine /> : <span data-line className="absolute top-0" />)}
-                  <Row
-                    message={message}
-                    joined={joined}
-                    thread={threads.get(message.id)}
-                    editing={editing === message.id}
-                    saved={data.saved.get(message.id)}
-                    waiting={data.waiting.get(message.id)}
-                    live={live === message.id}
-                    fresh={!opened.known.has(keyOf(message))}
-                  />
-                </React.Fragment>
-              ))}
+              {day.rows[0].message.id === line && <span data-line className="absolute top-0" />}
+              <div role="list" aria-label={chat.times.dayName(day.key, chat.now)}>
+                {day.rows.map(({ message, joined }, n) => (
+                  <React.Fragment key={keyOf(message)}>
+                    {message.id === line && n > 0 && <NewLine />}
+                    <Row
+                      message={message}
+                      joined={joined}
+                      thread={threads.get(message.id)}
+                      editing={editing === message.id}
+                      saved={data.saved.get(message.id)}
+                      waiting={data.waiting.get(message.id)}
+                      live={live === message.id}
+                      fresh={!opened.known.has(keyOf(message))}
+                    />
+                  </React.Fragment>
+                ))}
+              </div>
             </section>
           ))}
         </div>
@@ -3198,9 +3201,11 @@ function DayLine({ day, days, fresh, onGo, onEnd }: { day: string; days: Day[]; 
 
 function NewLine() {
   return (
-    <div data-line role="separator" aria-label="New messages" className="relative h-0">
+    <div data-line role="listitem" className="relative h-0">
       <span className="absolute inset-x-0 top-0 border-t border-(--mark)" />
-      <span className="absolute end-2 -top-[11px] z-[1] bg-page px-1.5 text-[13px] leading-5 font-bold text-(--danger-ink)">New</span>
+      <span className="absolute end-2 -top-[11px] z-[1] bg-page px-1.5 text-[13px] leading-5 font-bold text-(--danger-ink)">
+        New<span className="sr-only"> messages</span>
+      </span>
     </div>
   )
 }
@@ -3344,8 +3349,10 @@ function ThreadBody({ parent, channel, editing, jump, autoFocus = false, inCard 
   return (
     <>
       <div ref={scroller} {...(!inCard && { "data-area-start": true, tabIndex: 0, role: "region", "aria-label": "Replies" })} onScroll={onScroll} onKeyDown={moveInList} className={cn(!inCard && "min-h-0 overflow-y-auto overscroll-contain focus-ring-inset")}>
-        <div ref={content} role="list" className="pt-3 pb-1 [&>[role=listitem]]:px-4">
-          {row(parent)}
+        <div ref={content} className="pt-3 pb-1">
+          <div role="list" aria-label="First message" className="[&>[data-id]]:px-4">
+            {row(parent)}
+          </div>
           {replies.length > 0 && (
             <p className="my-1.5 flex items-center gap-3 px-4 text-[13px] text-ink-2">
               {!all ? (
@@ -3360,15 +3367,19 @@ function ThreadBody({ parent, channel, editing, jump, autoFocus = false, inCard 
               <span aria-hidden className="h-px flex-1 bg-line" />
             </p>
           )}
-          {shown.map((reply, n) => {
-            const before = shown[n - 1]
-            return (
-              <React.Fragment key={keyOf(reply)}>
-                {reply.id === opened.line && <NewLine />}
-                {row(reply, !!before && reply.id !== opened.line && before.from === reply.from && Date.parse(reply.at) - Date.parse(before.at) < TOGETHER * 60000)}
-              </React.Fragment>
-            )
-          })}
+          {shown.length > 0 && (
+            <div role="list" aria-label="Replies" className="[&>[data-id]]:px-4">
+              {shown.map((reply, n) => {
+                const before = shown[n - 1]
+                return (
+                  <React.Fragment key={keyOf(reply)}>
+                    {reply.id === opened.line && <NewLine />}
+                    {row(reply, !!before && reply.id !== opened.line && before.from === reply.from && Date.parse(reply.at) - Date.parse(before.at) < TOGETHER * 60000)}
+                  </React.Fragment>
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
       {chat.can.send && (

@@ -1346,6 +1346,7 @@ function BoardHead({
   const { people, can, act, person } = useDesk()
   const [renaming, setRenaming] = React.useState<string | null>(null)
   const [aboutOpen, setAboutOpen] = React.useState(false)
+  const ids = React.useId()
   const list = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     list.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" })
@@ -1452,7 +1453,9 @@ function BoardHead({
       )}
       <div className={cn("flex h-10 items-end border-b border-line", !compact && "mt-[6px] max-md:mt-0")}>
         {compact && <div className="me-5 mb-1 max-w-[38%] shrink-0 max-md:hidden">{title}</div>}
-        <div ref={list} role="tablist" aria-label="Views" onKeyDown={onKeyDown} className="-mb-px flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] max-md:-mx-1">
+        {/* Its menus sit between the tabs, and a tab list can only hold tabs. So it names its tabs, and they are drawn beside it. */}
+        <div role="tablist" aria-label="Views" aria-owns={tabs.filter((one) => !(onTabs && renaming === one.id)).map((one) => `${ids}-${one.id}`).join(" ")} className="sr-only" />
+        <div ref={list} onKeyDown={onKeyDown} className="-mb-px flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] max-md:-mx-1">
           <div className="-ms-0.5 flex items-center">
             {tabs.map((one, n) => {
               const on = one.id === tab.id
@@ -1476,6 +1479,7 @@ function BoardHead({
                       <button
                         type="button"
                         role="tab"
+                        id={`${ids}-${one.id}`}
                         aria-selected={on}
                         tabIndex={on ? 0 : -1}
                         onClick={() => onTab(one.id)}
@@ -2856,11 +2860,13 @@ const Row = React.memo(function Row({ item, cols, active, selected, editing, hot
     >
       {line && <span aria-hidden className={cn(line2, line === "top" ? "-top-0.5" : "-bottom-px")} />}
       <div role="presentation" className="sticky start-0 z-10 flex w-(--start) shrink-0 bg-page">
-        <span className="flex w-(--gutter) shrink-0 items-center justify-end pe-[9px] max-md:invisible">
-          <MoreButton label={`Options for ${item.name}`} className="group-hover/row:opacity-100" />
-        </span>
+        <span aria-hidden className="w-(--gutter) shrink-0" />
         <span aria-hidden className="w-1.5 shrink-0 bg-(--tone)" />
-        <div role="gridcell" className="flex w-(--tick) shrink-0 items-center justify-center border-e border-b border-line bg-(--at) max-md:hidden">
+        <div role="gridcell" className="relative flex w-(--tick) shrink-0 items-center justify-center border-e border-b border-line bg-(--at) max-md:hidden">
+          {/* In this cell and drawn in the gutter, since a row can only hold cells. */}
+          <span className="absolute end-full top-0 me-[15px] flex h-(--row) items-center">
+            <MoreButton label={`Options for ${item.name}`} className="group-hover/row:opacity-100" />
+          </span>
           <Tick data-cell="check" tabIndex={tab("check")} label={`Select ${item.name}`} on={selected} onChange={(event) => act.select(item.id, !selected, event.shiftKey)} />
         </div>
         <div

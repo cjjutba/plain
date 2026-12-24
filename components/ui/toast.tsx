@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Toaster as Sonner, toast, type ToasterProps } from "sonner"
+import { Toaster as Sonner, toast as sonner, type ExternalToast, type ToasterProps } from "sonner"
 
 import { CircleAlertIcon } from "@/components/icons/circle-alert"
 import { CircleCheckIcon } from "@/components/icons/circle-check"
@@ -75,5 +75,91 @@ function Toaster({ style, toastOptions, ...props }: ToasterProps) {
     />
   )
 }
+
+/*
+ * Sonner takes a toast off the page 200ms after it closes, by its id. A new
+ * toast with that id would go with it, and its Undo too. So one that is sent
+ * in that time waits until the old one is gone. After it takes one off, Sonner
+ * needs two more frames to forget the id, which is long on a slow phone.
+ */
+const LEAVES_IN = 250
+
+type Id = string | number
+const leaving = new Map<Id, { waiting: (() => void)[] }>()
+
+function settle(id: Id) {
+  const old = leaving.get(id)
+  if (!old) return
+  leaving.delete(id)
+  old.waiting.forEach((send) => send())
+}
+
+function leave(id: Id) {
+  const mine = { waiting: leaving.get(id)?.waiting ?? [] }
+  leaving.set(id, mine)
+  const end = () => {
+    /* It closed again since, or it stayed after all. */
+    if (leaving.get(id) === mine) settle(id)
+  }
+  setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(end)), LEAVES_IN)
+}
+
+/** The button of a toast, which closes the toast when it is pressed. */
+function closing(id: Id, button: ExternalToast["action"], stays: (event: React.MouseEvent) => boolean): ExternalToast["action"] {
+  if (!button || typeof button !== "object" || !("label" in button)) return button
+  return {
+    ...button,
+    onClick: (event) => {
+      leave(id)
+      button.onClick?.(event)
+      if (stays(event)) settle(id)
+    },
+  }
+}
+
+function watched(id: Id, data: ExternalToast): ExternalToast {
+  const now = sonner.getToasts().find((one) => one.id === id)
+  const { onDismiss, onAutoClose } = { ...(now && "title" in now ? now : undefined), ...data }
+  return {
+    ...data,
+    ...(data.action !== undefined && { action: closing(id, data.action, (event) => event.defaultPrevented) }),
+    ...(data.cancel !== undefined && { cancel: closing(id, data.cancel, () => data.dismissible === false) }),
+    onDismiss: (one) => {
+      leave(id)
+      onDismiss?.(one)
+    },
+    onAutoClose: (one) => {
+      leave(id)
+      onAutoClose?.(one)
+    },
+  }
+}
+
+function inTurn<Message>(show: (message: Message, data?: ExternalToast) => Id) {
+  return (message: Message, data?: ExternalToast) => {
+    const id = data?.id
+    if (id === undefined) return show(message, data)
+    const send = () => void show(message, watched(id, data!))
+    const old = leaving.get(id)
+    if (old) old.waiting.push(send)
+    else send()
+    return id
+  }
+}
+
+const toast: typeof sonner = Object.assign(inTurn(sonner), {
+  ...sonner,
+  success: inTurn(sonner.success),
+  info: inTurn(sonner.info),
+  warning: inTurn(sonner.warning),
+  error: inTurn(sonner.error),
+  message: inTurn(sonner.message),
+  loading: inTurn(sonner.loading),
+  custom: inTurn(sonner.custom),
+  dismiss: (id?: Id) => {
+    for (const [one, old] of leaving) if (id === undefined || id === one) old.waiting = []
+    return sonner.dismiss(id)
+  },
+})
 
 export { Toaster, toast }

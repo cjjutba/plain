@@ -3235,7 +3235,7 @@ function Grid({
         <PopoverAnchor asChild>
           <div
             role="columnheader"
-            aria-colindex={n + 1}
+            aria-colindex={n + 2}
             aria-sort={view.sorts?.[0]?.field === field.id ? (view.sorts[0].down ? "descending" : "ascending") : undefined}
             className={cn(
               "group/head relative flex shrink-0 gap-[3px] ps-2 pe-1.5 pt-[7px] font-medium",
@@ -3308,7 +3308,7 @@ function Grid({
             tabIndex={0}
             aria-label={`${table.name}, ${view.name}`}
             aria-rowcount={rows.length + 1}
-            aria-colcount={fields.length}
+            aria-colcount={fields.length + (can.fields ? 2 : 1)}
             aria-multiselectable
             aria-activedescendant={anchor && activeShown ? cellId(anchor) : undefined}
             className={cn("absolute inset-0 overflow-auto overscroll-none bg-canvas outline-none [overflow-anchor:none] focus-visible:shadow-none select-none", !anchor && "focus-ring-inset")}
@@ -3381,7 +3381,7 @@ function Grid({
             <div className="relative flex min-h-full flex-col" style={{ width: `max(100%, ${total + 94}px)` }}>
               <div role="row" aria-rowindex={1} className="sticky top-0 z-30 flex w-fit shrink-0 border-b border-(--line-strong) bg-page" style={{ height: head }}>
                 <div className="sticky start-0 z-20 flex bg-page">
-                  <div className="relative shrink-0" style={{ width: gutter }}>
+                  <div role="gridcell" aria-colindex={1} className="relative shrink-0" style={{ width: gutter }}>
                     <button type="button" role="checkbox" aria-checked={allChecked ? true : checked.size ? "mixed" : false} aria-label="Select every record" className={cn("absolute top-0 flex h-8 items-center justify-center focus-ring-inset", phone ? "start-0 w-12" : "start-3 w-8")} onClick={() => setChecked(allChecked ? new Set() : new Set(rows.map((row) => row.record.id)))}>
                       <Box on={allChecked ? true : checked.size ? "some" : false} />
                     </button>
@@ -3391,11 +3391,13 @@ function Grid({
                 {fields.slice(1).map((field, n) => headerCell(field, n + 1))}
                 {can.fields && (
                   <Popover open={adding || (!!form && "after" in form && form.after === null)} onOpenChange={(on) => (on ? onAdding(true) : closeForm())}>
-                    <PopoverTrigger asChild>
-                      <button type="button" data-tab aria-label="Add a field" className="flex w-[94px] shrink-0 items-center justify-center border-e border-(--rule) hover:bg-(--point) focus-ring-inset">
-                        <PlusIcon />
-                      </button>
-                    </PopoverTrigger>
+                    <div role="gridcell" aria-colindex={fields.length + 2} className="flex shrink-0">
+                      <PopoverTrigger asChild>
+                        <button type="button" data-tab aria-label="Add a field" className="flex w-[94px] shrink-0 items-center justify-center border-e border-(--rule) hover:bg-(--point) focus-ring-inset">
+                          <PlusIcon />
+                        </button>
+                      </PopoverTrigger>
+                    </div>
                     <PopoverContent aria-label="New field" align="end" sideOffset={2} data-density="compact" className={cn(pop, "w-[400px]")}>
                       <FieldForm table={table} lookup={lookup} onSave={saveField} onClose={closeForm} />
                     </PopoverContent>
@@ -3460,12 +3462,14 @@ function Grid({
 
               <div role="row" className="sticky bottom-0 z-30 flex shrink-0 border-t border-(--rule) bg-canvas" style={{ height: foot }}>
                 <div className="sticky start-0 z-10 flex bg-canvas">
-                  <p role="gridcell" className="truncate ps-2 pt-[5px] text-[11px] leading-4 text-ink" style={{ width: gutter + (summariesShown(view, fields[0]) ? 20 : (widths[0] ?? 0)) }}>
+                  <p role="gridcell" aria-colindex={1} aria-colspan={2} className="truncate ps-2 pt-[5px] text-[11px] leading-4 text-ink" style={{ width: gutter + (summariesShown(view, fields[0]) ? 20 : (widths[0] ?? 0)) }}>
                     {many && band ? `${(band.r1 - band.r0 + 1) * (band.c1 - band.c0 + 1)} cells selected` : checked.size ? `${checked.size} selected` : plural(count, itemWord(table), itemsWord(table))}
                   </p>
                 </div>
                 {fields.slice(1).map((field, n) => (
-                  <Summary key={field.id} field={field} width={widths[n + 1]} kind={view.summaries?.[field.id]} records={shown.records} lookup={lookup} onPick={(kind) => change({ summaries: withKey(view.summaries, field.id, kind) }, `Change the summary of ${field.name}`)} />
+                  <div key={field.id} role="gridcell" aria-colindex={n + 3} className="flex shrink-0">
+                    <Summary field={field} width={widths[n + 1]} kind={view.summaries?.[field.id]} records={shown.records} lookup={lookup} onPick={(kind) => change({ summaries: withKey(view.summaries, field.id, kind) }, `Change the summary of ${field.name}`)} />
+                  </div>
                 ))}
               </div>
             </div>
@@ -3636,7 +3640,7 @@ const Row = React.memo(
           key={field.id}
           id={`${gridId}-${record.id}-${field.id}`}
           role="gridcell"
-          aria-colindex={n + 1}
+          aria-colindex={n + 2}
           aria-selected={on || inside(picked, n)}
           data-cell={field.id}
           className={cn(
@@ -3673,7 +3677,7 @@ const Row = React.memo(
         style={{ top, height }}
       >
         <div className="sticky start-0 z-10 flex bg-inherit">
-          <div className={cn("relative shrink-0", checked && "bg-(--pick)")} style={{ width: gutter }}>
+          <div role="gridcell" aria-colindex={1} className={cn("relative shrink-0", checked && "bg-(--pick)")} style={{ width: gutter }}>
             {canOrder && (
               <span data-grip aria-hidden className="absolute start-0.5 top-2 hidden cursor-grab touch-none text-ink-3 group-hover/row:block pointer-coarse:hidden">
                 <GripVerticalIcon play="none" size={14} />
@@ -3713,7 +3717,7 @@ function GroupRow({ item, fields, widths, gutter, tints, view, lookup, onToggle 
   return (
     <div role="row" aria-expanded={open} className="absolute start-0 flex border-y border-(--rule) bg-canvas" style={{ top: item.top - 1, height: item.height + 1 }}>
       <div className="sticky start-0 z-10 flex bg-canvas" style={{ width: gutter + widths[0] }}>
-        <button type="button" data-tab role="gridcell" className="relative flex h-full w-full items-start text-start focus-ring-inset" onClick={() => onToggle(item.key)} aria-label={`${field.name}: ${cellText(value, field, lookup) || "empty"}, ${records.length}. ${open ? "Collapse" : "Expand"}`}>
+        <button type="button" data-tab role="gridcell" aria-colindex={1} aria-colspan={2} className="relative flex h-full w-full items-start text-start focus-ring-inset" onClick={() => onToggle(item.key)} aria-label={`${field.name}: ${cellText(value, field, lookup) || "empty"}, ${records.length}. ${open ? "Collapse" : "Expand"}`}>
           <ChevronDownIcon play="none" className={cn("absolute top-4 transition-transform duration-150 motion-reduce:transition-none", !open && "-rotate-90 rtl:rotate-90")} style={{ insetInlineStart: indent }} />
           <span className="flex min-w-0 flex-1 flex-col pt-[7px]" style={{ paddingInlineStart: indent + 24 }}>
             <span className="truncate text-[9px] leading-3 tracking-[0.9px] text-(--caps) uppercase">{field.name}</span>
@@ -3735,7 +3739,7 @@ function GroupRow({ item, fields, widths, gutter, tints, view, lookup, onToggle 
       {fields.slice(1).map((f, n) => {
         const kind = view.summaries?.[f.id]
         return (
-          <div key={f.id} role="gridcell" className={cn("flex shrink-0 items-start justify-end gap-1 border-e border-(--rule) pe-[7px] pt-[15px]", tints[n + 1] === "g" && "bg-(--group-soft)")} style={{ width: widths[n + 1] }}>
+          <div key={f.id} role="gridcell" aria-colindex={n + 3} className={cn("flex shrink-0 items-start justify-end gap-1 border-e border-(--rule) pe-[7px] pt-[15px]", tints[n + 1] === "g" && "bg-(--group-soft)")} style={{ width: widths[n + 1] }}>
             {kind && (
               <>
                 <span className="text-[11px] leading-[18px] text-ink-2">{SUMMARIES[kind].short}</span>
