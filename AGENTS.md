@@ -83,7 +83,11 @@ when a task leaves you a choice.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.
-- `public/shots/`: pictures of the free screens and the blocks. The home page, the
+- `components/site/home-*.tsx`: the parts of the home page under that row: a finished
+  product (`home-stage`), the screens for each job (`home-jobs`), free parts to try
+  (`home-play`) and the two ways to install (`home-start`). What they show is picked in
+  `app/(site)/page.tsx`. A new product in Plain Pro shows up in the first one.
+- `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system

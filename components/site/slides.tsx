@@ -15,7 +15,7 @@ import { ScreenPicture } from "./screen-picture";
 /* How wide a wide picture is, the same as --slide below. */
 const SIZES = "(min-width: 1327px) 1088px, 82vw";
 
-export type Slide = { id: string; title: string; text: string; href: string; pro?: boolean; wide: Picture; /** The same page at night, for a screen that follows the mode of the site. */ dark?: Picture; phone: Picture };
+export type Slide = { id: string; title: string; text?: string; href: string; pro?: boolean; wide: Picture; /** The same page at night, for a screen that follows the mode of the site. */ dark?: Picture; phone: Picture };
 
 /*
  * Screens in a row, one in the middle and the edges of the next ones beside it.
@@ -123,7 +123,7 @@ export function Slides({ label, slides, first = false }: { label: string; slides
                   </Link>
                   {slide.pro && <ProBadge />}
                 </h3>
-                <p className="mx-auto mt-1 max-w-[52ch] text-[14.5px] leading-relaxed text-balance text-ink-2">{slide.text}</p>
+                {slide.text && <p className="mx-auto mt-1 max-w-[52ch] text-[14.5px] leading-relaxed text-balance text-ink-2">{slide.text}</p>}
               </div>
               {/* A press on a neighbour brings it to the middle. The link under it stays for the keyboard and a screen reader. */}
               {!middle && <button type="button" tabIndex={-1} aria-hidden onClick={() => go(n)} className="absolute inset-0 z-1 cursor-pointer" />}

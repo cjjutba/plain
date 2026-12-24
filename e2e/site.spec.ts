@@ -246,3 +246,56 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await page.waitForURL("**/screens/mirror-booking-screen");
   });
 }
+
+test("the home page shows a product, the screens for a job and parts that work, by keyboard", async ({ page }) => {
+  await open(page, "/");
+
+  const product = page.locator("#products");
+  const pages = product.getByRole("group", { name: /^Page of / });
+  await pages.getByRole("button").nth(1).press("Enter");
+  await expect(pages.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(product.getByRole("link", { name: "Look inside" })).toHaveAttribute("href", /^\/products\//);
+
+  const screens = page.locator("#screens");
+  await screens.getByRole("button", { name: "Booking" }).press("Enter");
+  await expect(screens.getByRole("link", { name: "See all" }).filter({ visible: true })).toHaveAttribute("href", "/screens#booking");
+  await expect(screens.getByRole("listitem").getByRole("link").filter({ visible: true })).toHaveCount(3);
+
+  /* A mouse that crosses a word on its way to the pictures changes nothing. One that rests on it does. */
+  const showing = screens.getByRole("button", { pressed: true });
+  const pictures = screens.getByRole("link", { name: "See all" }).filter({ visible: true });
+  await screens.getByRole("button", { name: "Money" }).hover();
+  await pictures.hover();
+  await expect(showing).toHaveText(/^Booking/);
+  await screens.getByRole("button", { name: "Money" }).hover();
+  await expect(showing).toHaveText(/^Money/);
+
+  const parts = page.locator("#parts");
+  await parts.getByRole("textbox", { name: "Reply" }).fill("Yes, all set.");
+  await page.keyboard.press("Enter");
+  await expect(parts.getByText("Yes, all set.")).toBeVisible();
+  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
+  await expect(parts.getByText("for 13 seats")).toBeVisible();
+  await parts.getByRole("textbox", { name: "Six digit code" }).fill("204815");
+  await expect(parts.getByText("Code accepted")).toBeVisible();
+  await parts.getByRole("button", { name: "Green" }).press("Enter");
+  await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
+
+  const start = page.locator("#start");
+  await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
+  await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+});
+
+test("on a phone, a job stays under the finger when the one above it closes", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/");
+  const row = page.locator("#screens").getByRole("button", { name: "Billing" });
+  /* The section rises as it comes into view, which would count as moving. */
+  await row.scrollIntoViewIfNeeded();
+  await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
+  /* The press itself may scroll the row into view first, so where it was is read as it is pressed. */
+  await row.evaluate((el) => el.addEventListener("pointerdown", () => (el.dataset.top = String(el.getBoundingClientRect().top)), { once: true }));
+  await row.click();
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => row.evaluate((el) => Math.abs(el.getBoundingClientRect().top - Number(el.dataset.top)))).toBeLessThan(3);
+});

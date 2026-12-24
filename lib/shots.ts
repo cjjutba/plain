@@ -13,10 +13,6 @@ export const shotModes = (mode?: Mode): Mode[] => (mode ? [mode] : ["light", "da
 
 export const shotFile = (name: string, mode: Mode, size: keyof typeof SHOT_SIZES) => `/shots/${name}-${mode}${size === "phone" ? "-phone" : ""}.avif`;
 
-/** The flow the home page shows every step of. Each step has a picture at phone size, in the flow's own mode. */
-export const WALK = "sky-auth-screen";
-export const stepFile = (step: string) => `/shots/${WALK}--${step}.avif`;
-
 /** How large a block is on its card, and when its picture is taken: as wide as lib/blocks.ts says, in the shape of the card. */
 export const blockSize = (thumb: number) => ({ width: thumb, height: Math.round(thumb * 0.62) });
 
