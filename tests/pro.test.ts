@@ -92,6 +92,12 @@ test("only what comes with Pro is marked as Pro", () => {
   for (const entry of library()) expect(entry.pro, entry.href).toBe(entry.href.startsWith("/products/") || pro.has(entry.href));
 });
 
+test("only the products count as products, a set of screens does not", () => {
+  const titles = (kind: string) => library().filter((entry) => entry.kind === kind).map((entry) => entry.title);
+  expect(titles("product")).toEqual(PRO_PRODUCTS.map((p) => p.title));
+  expect(titles("set")).toEqual(PRO_SETS.map((s) => s.label));
+});
+
 test("a search for one step finds it in the product and on its own", () => {
   const first = (words: string, count: number) => find(library(), words).slice(0, count);
   expect(find(library(), "ai assistant")[0]).toMatchObject({ kind: "product", title: "AI assistant app" });

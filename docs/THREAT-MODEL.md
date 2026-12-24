@@ -8,9 +8,10 @@ nor hardens a public page as if it held secrets. To report a problem, see
 
 - A public site and a read only MCP server. No accounts, no cookies of ours, no
   database, no uploads. The site saves only the look, in the visitor's own
-  `localStorage`. Owed, the showcase app at `/apps/owed`, saves the invoices and
-  clients someone types into it there too, on the same origin.
+  `localStorage`.
 - A registry: files that developers and agents copy into their own apps.
+- The names, descriptions, search words and pictures of Plain Pro. Its code is in
+  a private repository.
 - A GitHub repo, where a workflow moves `production`, and Vercel deploys it.
 
 ## What matters most
@@ -22,7 +23,9 @@ nor hardens a public page as if it held secrets. To report a problem, see
 3. **What agents read.** MCP answers, `/llms.txt` and the `.md` pages end up in a
    model's context, so words that didn't come from this repo must never reach
    them.
-4. **The site staying up.** An outage is annoying, not dangerous.
+4. **The code of Plain Pro.** This repo is public and keeps its history, so Pro code
+   pushed here once can't be taken back.
+5. **The site staying up.** An outage is annoying, not dangerous.
 
 ## Who might attack it
 
@@ -35,6 +38,9 @@ nor hardens a public page as if it held secrets. To report a problem, see
 
 - A name from a request is looked up in the catalog before it picks a file. It
   never becomes part of a path.
+- Nothing from Plain Pro is here but names, descriptions, search words and pictures:
+  no source, props, usage, registry file or compiled code, on any branch.
+  `tests/pro.test.ts` checks the files.
 - `/mcp` stays read only and stateless, with its limits on body size, batches
   and time.
 - A workflow asks for the fewest permissions. A job that can write runs only
@@ -57,5 +63,4 @@ Don't report or fix these without a new reason:
 - No sign in, CSRF tokens or audit log. There is nothing to sign in to.
 - The `Content-Security-Policy` covers framing only. The page needs a small
   inline script to set the look before the first paint.
-- Any script on the site could read what someone typed into Owed. It is a demo.
 - Sample names, emails and keys in the demos. They are made up.

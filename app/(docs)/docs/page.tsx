@@ -7,6 +7,7 @@ import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { Code } from "@/components/site/frame";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
+import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { SCREEN_COUNT } from "@/lib/screens";
 import { FOUR_RULES } from "@/lib/site";
 
@@ -14,11 +15,13 @@ export const metadata: Metadata = docMeta("/docs");
 
 const START = [
   { href: "/docs/installation", title: "Installation", text: "Add the registry, then pull in components by name." },
-  { href: "/products", title: "Products", text: "Whole products and sets of screens, with a search over everything." },
+  { href: "/products", title: "Products", text: "A whole product and sets of screens, with a search over everything." },
   { href: "/components", title: "Components", text: `All ${COUNT}, live, with their code.` },
   { href: "/blocks", title: "Blocks", text: "Parts of an app, built from the components." },
   { href: "/screens", title: "Screens", text: "Whole pages, built from the blocks." },
+  { href: "/icons", title: "Icons", text: `${ICONS.length} drawings that move when they are used, in ${ICON_STYLES.length} styles.` },
   { href: "/design-system", title: "Design system", text: "The rules, and every token behind them." },
+  { href: "/docs/mcp", title: "MCP server", text: "Let your coding agent search, read and install the kit." },
 ];
 
 export default function Page() {
@@ -78,7 +81,11 @@ export default function Page() {
                   <A href="/screens">screens</A> are whole pages made of them.
                 </>,
                 <>
-                  <strong className="font-medium text-ink">Plain Pro, if you want more.</strong> Whole products, more sets of screens and a starter app, for one{" "}
+                  <strong className="font-medium text-ink">{ICONS.length} icons.</strong> Plain draws its own, in {ICON_STYLES.length} styles, and they
+                  move when they are used. See the <A href="/icons">icons page</A>.
+                </>,
+                <>
+                  <strong className="font-medium text-ink">Plain Pro, if you want more.</strong> A whole AI assistant app and more sets of screens, for one{" "}
                   <A href="/pricing">price</A>. It has a Pro badge wherever you meet it. Everything else is free.
                 </>,
                 <>
@@ -97,23 +104,20 @@ export default function Page() {
           id: "how",
           title: "How the pieces fit",
           body: (
-            <>
-              <p>Three layers, and you can change any of them.</p>
-              <List
-                items={[
-                  <>
-                    <A href="https://www.radix-ui.com/primitives">Radix</A> handles focus, keyboard and screen reader behaviour for menus, dialogs,
-                    selects and tabs. <A href="https://base-ui.com">Base UI</A> does the same for the four parts Radix does not have: combobox,
-                    autocomplete, number field and meter.
-                  </>,
-                  <>
-                    The token file sets the look. Components read tokens through Tailwind names such as <Code>bg-fill</Code> and{" "}
-                    <Code>text-ink-2</Code>, and hold no raw colour. Your own values go in your CSS, as <A href="/docs/theming">Theming</A> shows.
-                  </>,
-                  <>The component files are yours. Edit a variant, rename a prop or delete what you don&apos;t use.</>,
-                ]}
-              />
-            </>
+            <List
+              items={[
+                <>
+                  <A href="https://www.radix-ui.com/primitives">Radix</A> handles focus, keyboard and screen reader behaviour for menus, dialogs,
+                  selects and tabs. <A href="https://base-ui.com">Base UI</A> does the same for the four parts Radix does not have: combobox,
+                  autocomplete, number field and meter.
+                </>,
+                <>
+                  The token file sets the look. Components read tokens through Tailwind names such as <Code>bg-fill</Code> and{" "}
+                  <Code>text-ink-2</Code>, and hold no raw colour. Your own values go in your CSS, as <A href="/docs/theming">Theming</A> shows.
+                </>,
+                <>The component files are yours. Edit a variant, rename a prop or delete what you don&apos;t use.</>,
+              ]}
+            />
           ),
         },
         {

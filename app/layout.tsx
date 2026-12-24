@@ -4,7 +4,7 @@ import { FOLD_SCRIPT } from "@/lib/folds";
 import { LOOK_SCRIPT } from "@/lib/look";
 import { SITE_URL } from "@/lib/site";
 import { FONTS } from "./fonts";
-import "./globals.css";
+import "./site.css";
 
 /*
  * Every page inherits these. The title and the text of a shared link are the
@@ -12,8 +12,8 @@ import "./globals.css";
  */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Plain: whole products for React", template: "%s · Plain" },
-  description: "Whole products, screens and components for React, as code you own. The kit is free and installs with the shadcn CLI.",
+  title: { default: "Plain: a whole product for React", template: "%s · Plain" },
+  description: "A whole product, screens and components for React, as code you own. The kit is free and installs with the shadcn CLI.",
   alternates: { canonical: "./" },
   openGraph: { type: "website", siteName: "Plain", locale: "en", url: "./" },
   twitter: { card: "summary_large_image" },

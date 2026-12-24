@@ -35,7 +35,7 @@ type Props = {
   go: (href: string) => void;
 };
 
-const PRO_ICONS = { product: AppWindowIcon, flow: ListChecksIcon, screen: AppWindowIcon, block: BlocksIcon, component: BoxIcon };
+const PRO_ICONS = { product: AppWindowIcon, set: AppWindowIcon, flow: ListChecksIcon, screen: AppWindowIcon, block: BlocksIcon, component: BoxIcon };
 
 /** Things from Plain Pro, each with the badge and the product it belongs to. */
 function ProItems({ entries, kinds, go }: { entries: Entry[]; kinds: Kind[]; go: (href: string) => void }) {
@@ -98,12 +98,17 @@ export function SearchDialog({ index, open, onOpenChange, query, onQueryChange, 
           )}
         </CommandEmpty>
         <CommandGroup heading="Products">
-          <CommandItem value="All products · whole apps" onSelect={() => go("/products")}>
+          <CommandItem value="All products · whole app" onSelect={() => go("/products")}>
             <AppWindowIcon />
             All products
           </CommandItem>
           <ProItems entries={entries} kinds={["product"]} go={go} />
         </CommandGroup>
+        {loaded && (
+          <CommandGroup heading="Sets of screens">
+            <ProItems entries={entries} kinds={["set"]} go={go} />
+          </CommandGroup>
+        )}
         {typed && (
           <CommandGroup heading="Flows">
             <ProItems entries={entries} kinds={["flow"]} go={go} />
