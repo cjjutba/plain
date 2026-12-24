@@ -137,6 +137,7 @@ pnpm check:consistency  # registry, catalog, demos, details, icons and tokens ag
 pnpm test            # the MCP server, the tokens, the site and the components (vitest)
 pnpm build           # rebuilds public/r/, then the site
 pnpm registry:build  # only public/r/
+pnpm check:size      # JavaScript each page downloads, after a build
 pnpm check           # all of the above, the same as CI
 pnpm test:install    # installs Plain into a fresh Next app and builds it
 ```
@@ -227,6 +228,11 @@ app/sitemap.ts, robots.ts    the sitemap and robots.txt, from the catalog
 proxy.ts                    a real 404 for an unknown component, block or screen name
 DESIGN.md                   the visual rules
 AGENTS.md                   rules for coding agents (CLAUDE.md points here)
+docs/PRODUCT.md             who it is for and what matters most
+docs/THREAT-MODEL.md        what we protect and what we accept
+docs/TARGETS.md             the numbers we work towards
+docs/research/              what real products do, by category of screen
+REVIEW.md                   what a code review looks for
 docs/reference/             the preset page where the look was chosen
 ```
 
