@@ -574,8 +574,16 @@ function readWords(text: string, { now, minutes, people, lists, calendars, as }:
     const half = range[6] ?? range[3]
     until = readHour(range[4], range[5], half)
     time = readHour(range[1], range[2], range[3] ?? half)
-    /* "11 to 1pm" starts in the morning. */
-    if (time !== null && until !== null && time >= until) time -= 12 * HOUR
+    if (time !== null && until !== null && time >= until) {
+      const said = !!range[3]
+      /* "11 to 1pm" starts in the morning, and "10 to 1am" in the evening. */
+      if (!said && time - 12 * HOUR >= 0 && time - 12 * HOUR < until) time -= 12 * HOUR
+      else {
+        if (!said && range[6] && time < 12 * HOUR) time += 12 * HOUR
+        /* "10pm to 1am" ends on the next day. */
+        until = time === until ? null : until + DAY
+      }
+    }
   } else {
     const at = take("\\b(?:at )?(\\d{1,2})(?::(\\d{2}))? ?(am|pm)\\b") ?? take("\\b(?:at )?(\\d{1,2}):(\\d{2})\\b") ?? take("\\bat (\\d{1,2})\\b")
     if (at) time = readHour(at[1], at[2], at[3])
@@ -606,7 +614,7 @@ function readWords(text: string, { now, minutes, people, lists, calendars, as }:
     const together = /\bwith ([^\u0001]+)/i.exec(rest)
     for (const person of together ? people : []) {
       const first = person.name.split(" ")[0]
-      const at = new RegExp(`\\b${first}\\b`, "i").exec(together![1])
+      const at = first && new RegExp(`(?<![\\p{L}\\p{N}])${first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").exec(together![1])
       if (!at || words.guests.includes(person.id)) continue
       words.guests.push(person.id)
       mark(together!.index + 5 + at.index, first.length)

@@ -470,7 +470,7 @@ type Desk = {
   me: CrmMember
   /** The time of something that happens now. */
   stamp: () => string
-  can: Record<"create" | "update" | "remove" | "mail" | "note" | "task" | "comment" | "view", boolean>
+  can: Record<"create" | "update" | "remove" | "mail" | "note" | "dropNote" | "task" | "dropTask" | "comment" | "view", boolean>
   open: (object: CrmObject, id: string, tab?: CrmTab) => void
   start: (preset: Preset) => void
   compose: (draft?: Partial<CrmDraft>) => void
@@ -762,7 +762,7 @@ function RecordCrmScreen({
   const desk: Desk = {
     me,
     stamp,
-    can: { create: !!onCreate, update: !!onUpdate, remove: !!onDelete, mail: !!onEmailSend, note: !!onNoteSave, task: !!onTaskSave, comment: !!onCommentAdd, view: !!onViewSave },
+    can: { create: !!onCreate, update: !!onUpdate, remove: !!onDelete, mail: !!onEmailSend, note: !!onNoteSave, dropNote: !!onNoteDelete, task: !!onTaskSave, dropTask: !!onTaskDelete, comment: !!onCommentAdd, view: !!onViewSave },
     open: (kind, id, tab) => {
       setLayer(null)
       go({ page: isObject(page) ? kind : page, record: { object: kind, id }, tab })
@@ -775,7 +775,7 @@ function RecordCrmScreen({
     update: (kind, ids, next) => void update(kind, ids, next),
     remove: (kind, ids) => void remove(kind, ids),
     saveTask: (task, old) => {
-      if (old && old.done !== task.done) remember(() => void put(todos, old, task, onTaskSave, "The task did not change"))
+      if (old && old.done !== task.done) remember(() => void put(todos, { ...old, done: !!old.done }, task, onTaskSave, "The task did not change"))
       void put(todos, task, old, onTaskSave, old ? "The task did not change" : "The task was not saved")
     },
     dropTask: (task) => void drop(todos, task, onTaskDelete, onTaskSave, "task"),
@@ -4152,10 +4152,12 @@ function TaskRow({ task, today, link }: { task: CrmTask; today: string | null; l
               {who ? <Face person={who} size={20} /> : <UserIcon play="none" size={14} />}
             </button>
           )}
-          <button type="button" aria-label={`Delete ${task.text}`} onClick={() => dropTask(task)} className={cn(tiny, "opacity-0 group-hover/task:opacity-100 focus-visible:opacity-100 max-lg:opacity-100")}>
-            <TrashIcon play="none" size={14} />
-          </button>
         </>
+      )}
+      {can.dropTask && (
+        <button type="button" aria-label={`Delete ${task.text}`} onClick={() => dropTask(task)} className={cn(tiny, "opacity-0 group-hover/task:opacity-100 focus-visible:opacity-100 max-lg:opacity-100")}>
+          <TrashIcon play="none" size={14} />
+        </button>
       )}
     </li>
   )
@@ -4186,7 +4188,7 @@ function WindowBar({ icon, title, onClose, children }: { icon: React.ReactNode; 
 /** Makes a record, a task or a note, and changes a note. */
 function CreateWindow({ preset, onClose, onCreate }: { preset: Preset; onClose: () => void; onCreate: (object: CrmObject, record: CrmRecord) => void }) {
   const book = useBook()
-  const { me, stamp, saveTask, saveNote, dropNote } = useDesk()
+  const { me, can, stamp, saveTask, saveNote, dropNote } = useDesk()
   const { object, note } = preset
   const isRecord = isObject(object)
   const fields = isRecord ? FORM[object].map((id) => book.fields[object].find((f) => f.id === id)).filter((f) => !!f) : object === "tasks" ? [DUE, WHO] : NONE
@@ -4315,7 +4317,7 @@ function CreateWindow({ preset, onClose, onCreate }: { preset: Preset; onClose: 
                 Create more
               </label>
             )}
-            {note && (
+            {note && can.dropNote && (
               <button
                 type="button"
                 onClick={() => {

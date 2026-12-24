@@ -1896,7 +1896,7 @@ function useNow(now?: string) {
 }
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
 const longDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
-const dayTime = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" })
+const dayTime = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
 function ago(at: string, now: number) {
   const gone = now ? now - Date.parse(at) : Infinity
   if (gone < minute) return "just now"
@@ -6089,8 +6089,10 @@ function HistoryDialog({ page, people, now, covers, onRestore, onClose }: { page
           >
             {versions.map((one) => {
               const at = formatDate(one.at, dayTime)
-              const today = now && new Date(now).toISOString().slice(0, 10) === one.at.slice(0, 10)
-              const yesterday = now && new Date(now - 24 * 60 * minute).toISOString().slice(0, 10) === one.at.slice(0, 10)
+              /* In the time zone of the reader, like the time. */
+              const [day, before] = [new Date(now), new Date(now)]
+              before.setDate(before.getDate() - 1)
+              const [today, yesterday] = [day, before].map((other) => !!now && other.toDateString() === new Date(one.at).toDateString())
               const label = today || yesterday ? at.replace(/^[^,]*, /, today ? "Today · " : "Yesterday · ") : at.replace(", ", " · ")
               return (
                 <button key={one.id} type="button" role="radio" aria-checked={one.id === picked} tabIndex={one.id === picked ? 0 : -1} onClick={() => setPicked(one.id)} className={cn("focus-ring-inset block h-[45px] w-full cursor-pointer rounded-[6px] px-4 text-start hover:bg-hover not-first:mt-px", one.id === picked && "bg-fill")}>
@@ -7117,7 +7119,9 @@ export function PaperDocsScreen({
                   : (version) => {
                       editor.commit({ ...editor.state.doc, title: version.title, blocks: version.blocks, icon: version.icon ?? editor.state.doc.icon, cover: version.cover ?? editor.state.doc.cover })
                       setDialog(null)
-                      toast("The older version is back", { action: { label: "Undo", onClick: () => editor.travel(true) } })
+                      const restored = editor.state.doc
+                      const back = () => (editor.state.doc === restored ? editor.travel(true) : void toast("The page has changed since. Undo those changes first."))
+                      toast("The older version is back", { action: { label: "Undo", onClick: back } })
                     }
               }
             />

@@ -505,8 +505,13 @@ export function StoneFilesScreen({
   /** Changes files, says what happened with a way back, and says so when it could not be saved. */
   async function change(input: Parameters<typeof list.change>[0], failed: string, done?: Note) {
     if (done) {
-      if (done.undo) undos.current.push(done.undo)
-      say(done)
+      const { undo } = done
+      if (undo) undos.current.push(undo)
+      const back = () => {
+        undos.current = undos.current.filter((one) => one !== undo)
+        undo?.()
+      }
+      say({ ...done, undo: undo && back })
     }
     const problem = await list.change({ fallback: "Try again.", ...input })
     if (!problem) return true

@@ -557,20 +557,30 @@ function Screen({
     }
     const first = [...next.keys()]
     if (settings.shift !== "none") {
-      const queue = [...first]
-      while (queue.length) {
-        const id = queue.shift()!
+      /* Each task comes after everything it waits for, so it is moved far enough for all of them. */
+      const order: string[] = []
+      const seen = new Set<string>()
+      const visit = (id: string) => {
+        if (seen.has(id)) return
+        seen.add(id)
+        for (const waits of list) if (waits.after?.includes(id)) visit(waits.id)
+        order.unshift(id)
+      }
+      first.forEach(visit)
+      const past = new Set<string>()
+      for (const id of order) {
+        past.add(id)
         const old = byId.get(id)
         const [before, after] = [old && spanOf(old), spanNow(id)]
-        if (!before || !after) continue
+        if (!before || !after || !next.has(id)) continue
         for (const waits of list) {
-          if (!waits.after?.includes(id) || waits.done || next.has(waits.id)) continue
-          const span = spanOf(waits)
+          if (!waits.after?.includes(id) || waits.done || first.includes(waits.id) || past.has(waits.id)) continue
+          if (settings.shift === "keep" && next.has(waits.id)) continue
+          const span = spanNow(waits.id)
           if (!span) continue
           const by = settings.shift === "keep" ? after.e - before.e : after.e > span.s ? after.e + 1 - span.s : 0
           if (!by) continue
           next.set(waits.id, tidy({ start: fromDay(span.s + by), due: fromDay(span.e + by) }))
-          queue.push(waits.id)
         }
       }
     }

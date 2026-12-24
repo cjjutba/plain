@@ -678,7 +678,9 @@ function FocusIssuesScreen({
     const group = groups.find((g) => g.id === to)
     if (!group) return
     const rest = group.issues.filter((i) => !ids.includes(i.id))
-    const at = before === null ? rest.length : Math.max(0, rest.findIndex((i) => i.id === before))
+    /* Dropped on one that moves too: the first one after it that stays. */
+    const next = before === null ? undefined : group.issues.slice(group.issues.findIndex((i) => i.id === before)).find((i) => !ids.includes(i.id))
+    const at = next ? rest.indexOf(next) : rest.length
     const [above, below] = [rest[at - 1], rest[at]].map((i) => (i ? orderOf(i) : undefined))
     const low = above ?? (below ?? 0) - 1000
     const high = Math.max(below ?? low + 1000, low + 0.001)

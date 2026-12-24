@@ -407,11 +407,11 @@ function measureOf(c: Cell | undefined, measure: Measure): number | null {
 
 type Counted = Map<string, { parts: string[]; values: (number | null)[]; total: number | null }>
 /** The events a metric is about, each in its bucket. */
-function eventsFor(data: AnalyticsData, report: AnalyticsReport, metric: ReportMetric, starts: number[], stops: number[]) {
+function eventsFor(data: AnalyticsData, report: AnalyticsReport, metric: ReportMetric, from: number, starts: number[], stops: number[]) {
   const found: { event: AnalyticsEvent; slot: number }[] = []
   const keep = sieve(data, report.filters)
   const tests = metric.events.map((step) => stepTest(data, step))
-  for (let i = firstAt(data.rows, starts[0] ?? Infinity); i < data.rows.length; i++) {
+  for (let i = firstAt(data.rows, Math.max(from, starts[0] ?? Infinity)); i < data.rows.length; i++) {
     const { event, at } = data.rows[i]
     if (at >= stops[stops.length - 1]) break
     const slot = lastStart(starts, at)
@@ -419,12 +419,22 @@ function eventsFor(data: AnalyticsData, report: AnalyticsReport, metric: ReportM
     if (report.without?.weekends && weekday(at) % 6 === 0) continue
     if (tests.some((test) => test(event)) && keep(event)) found.push({ event, slot })
   }
-  return { found, split: splitter(data, report.breakdown, found.map((f) => f.event)) }
+  return found
 }
-function count(data: AnalyticsData, report: AnalyticsReport, metric: ReportMetric, starts: number[], stops: number[]): Counted {
+/** One way to split for the whole report, so a range has the same name in every metric and in the past. */
+function splitFor(data: AnalyticsData, report: AnalyticsReport, from: number, to: number) {
+  if (!report.breakdown.length) return splitter(data, [], NONE)
+  const spans = [[from, to]]
+  if (report.compare) spans.push([pastOf(from, report.compare, to - from), pastOf(to, report.compare, to - from)])
+  const keep = sieve(data, report.filters)
+  const tests = report.metrics.flatMap((m) => (m.formula === undefined ? m.events.map((step) => stepTest(data, step)) : []))
+  const events = spans.flatMap(([start, end]) => data.rows.slice(firstAt(data.rows, start), firstAt(data.rows, end)).map((row) => row.event))
+  return splitter(data, report.breakdown, events.filter((event) => tests.some((test) => test(event)) && keep(event)))
+}
+function count(data: AnalyticsData, report: AnalyticsReport, metric: ReportMetric, split: ReturnType<typeof splitter>, from: number, starts: number[], stops: number[]): Counted {
   const out: Counted = new Map()
   if (!starts.length) return out
-  const { found, split } = eventsFor(data, report, metric, starts, stops)
+  const found = eventsFor(data, report, metric, from, starts, stops)
   const cells = new Map<string, { parts: string[]; all: Cell; slots: (Cell | undefined)[] }>()
   for (const { event, slot } of found) {
     const parts = split(event)
@@ -491,8 +501,9 @@ function reckon(formula: string, letters: (number | null | undefined)[]): number
 
 /** Who is behind one point of a line, the busiest first. */
 function whoAt(data: AnalyticsData, report: AnalyticsReport, line: { metric: number; parts: string[] }, slot: number) {
-  const { starts, stop } = bucketsOf(report, data.now)
-  const { found, split } = eventsFor(data, report, report.metrics[line.metric], starts, starts.map(stop))
+  const { from, to, starts, stop } = bucketsOf(report, data.now)
+  const found = eventsFor(data, report, report.metrics[line.metric], from, starts, starts.map(stop))
+  const split = splitFor(data, report, from, to)
   const people = new Map<string, number>()
   for (const f of found) if (f.slot === slot && split(f.event).join(SEP) === line.parts.join(SEP)) people.set(f.event.user, (people.get(f.event.user) ?? 0) + 1)
   return [...people].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([id, times]) => ({ id, times }))
@@ -502,10 +513,11 @@ const pastOf = (ms: number, compare: NonNullable<AnalyticsReport["compare"]>, le
 
 function answerInsights(data: AnalyticsData, report: AnalyticsReport): InsightsAnswer {
   const { from, to, starts, stop } = bucketsOf(report, data.now)
+  const split = splitFor(data, report, from, to)
   const run = (shift: (ms: number) => number, until = Infinity) => {
     const at = starts.map(shift)
     const stops = starts.map((s) => Math.min(until, shift(stop(s))))
-    const plain = report.metrics.map((m) => (m.formula === undefined ? count(data, report, m, at, stops) : undefined))
+    const plain = report.metrics.map((m) => (m.formula === undefined ? count(data, report, m, split, shift(from), at, stops) : undefined))
     return report.metrics.map((m, i): Counted => {
       const own = plain[i]
       if (own) return own
@@ -593,7 +605,7 @@ function answerFunnel(data: AnalyticsData, report: AnalyticsReport): FunnelAnswe
   }
   const here = run(from, to)
   const past = report.compare ? run(pastOf(from, report.compare, to - from), pastOf(to, report.compare, to - from)) : undefined
-  const split = splitter(data, report.breakdown, here.map((t) => t.start.event))
+  const split = splitter(data, report.breakdown, [...here, ...(past ?? [])].map((t) => t.start.event))
   const groups = new Map<string, { parts: string[]; tries: Try[]; old: Try[] }>()
   if (!report.breakdown.length) groups.set("", { parts: [], tries: [], old: [] })
   for (const [list, name] of [[here, "tries"], [past ?? [], "old"]] as const)

@@ -514,7 +514,7 @@ export function ThreadIssueScreen({
           if (changes.blockedBy) next.blockedBy = changes.blockedBy.map(idNow)
           return next
         }),
-      save: onUpdateIssue && ((idNow) => onUpdateIssue(idNow(id), { ...changes, ...(changes.subIssues && { subIssues: changes.subIssues.map(idNow) }) }, events)),
+      save: onUpdateIssue && ((idNow) => onUpdateIssue(idNow(id), { ...changes, ...(changes.subIssues && { subIssues: changes.subIssues.map(idNow) }), ...(changes.blockedBy && { blockedBy: changes.blockedBy.map(idNow) }) }, events)),
     })
     if (problem && !problem.replaced) return failed(`#${before.number} was not changed`, problem.error)
     return !problem

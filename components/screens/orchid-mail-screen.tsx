@@ -518,7 +518,7 @@ export function OrchidMailScreen({
   }
   function remind(ids: readonly string[], when: When, noReply = false) {
     const until = when.at === "someday" ? "someday" : new Date(fromWall(when.at, zone)).toISOString()
-    act(ids, { snoozedUntil: until, snoozeIfNoReply: noReply }, when.at === "someday" ? "Kept for someday" : `Comes back ${aheadText(when.at, nowWall)}`)
+    act(ids, { folder: "inbox", snoozedUntil: until, snoozeIfNoReply: noReply }, when.at === "someday" ? "Kept for someday" : `Comes back ${aheadText(when.at, nowWall)}`)
   }
   function toggleLabel(ids: readonly string[], label: MailLabel) {
     const on = !aimed.every((thread) => thread.labels?.includes(label.id))
@@ -707,7 +707,7 @@ export function OrchidMailScreen({
         messages: thread.messages.some((other) => other.id === sent.id) ? thread.messages : [...thread.messages, sent],
         ...(from.mode === "new" && { subject: mail.subject, folder: "done" }),
         ...(alsoDone && { folder: "done" }),
-        ...(mail.remindAt && { snoozedUntil: mail.remindAt, snoozeIfNoReply: true }),
+        ...(mail.remindAt && { folder: "inbox", snoozedUntil: mail.remindAt, snoozeIfNoReply: true }),
       }
     }
     const fresh: MailThread = change({ id, subject: mail.subject, folder: "done", messages: [] })
@@ -723,7 +723,10 @@ export function OrchidMailScreen({
     const again = () => {
       if (from.threadId) setOpenedId(from.threadId)
       else setOpenedId(null)
-      setWriting({ ...from, key: newId("write"), threadId: from.threadId, start: { ...draft, sendAt: undefined } })
+      const key = newId("write")
+      const kept = draftIds.current.get(from.key)
+      if (kept) draftIds.current.set(key, kept)
+      setWriting({ ...from, key, threadId: from.threadId, start: { ...draft, sendAt: undefined } })
     }
 
     if (alsoDone && open) done([open.id])

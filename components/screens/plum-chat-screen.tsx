@@ -586,6 +586,8 @@ function PlumChatScreen(props: PlumChatScreenProps) {
   const addresses = React.useRef<string[]>([])
   const lastTyped = React.useRef(0)
   const lines = React.useRef(new Map<string, Promise<void>>())
+  /* The conversations that are being made, and if that worked. */
+  const making = React.useRef(new Map<string, Promise<boolean>>())
   React.useEffect(() => {
     const made = addresses.current
     return () => made.forEach((address) => URL.revokeObjectURL(address))
@@ -596,12 +598,14 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     [everyone, me, myStatus]
   )
 
+  const channelNow = rooms.idNow
   /* The messages with what is on its way, sorted into conversations. */
   const all = React.useMemo(() => {
     const there = new Set(list.items.flatMap((message) => (message.sentAs ? [message.id, message.sentAs] : [message.id])))
-    const waiting = outbox.filter((item) => !there.has(item.info.id)).map(({ info, at, files }): ChatMessage => ({ ...info, at, from: me, files, sentAs: info.id }))
+    const waiting = outbox.filter((item) => !there.has(item.info.id)).map(({ info, at, files }): ChatMessage => ({ ...info, channel: channelNow(info.channel), at, from: me, files, sentAs: info.id }))
     return [...list.items, ...waiting].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-  }, [list.items, outbox, me])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- channelNow only gives other answers when the rooms change
+  }, [list.items, outbox, me, rooms.items])
   const sorted = React.useMemo(() => sortMessages(all), [all])
   const waiting = React.useMemo(() => new Map(outbox.map((item) => [item.info.id, item])), [outbox])
   const readTo = React.useCallback((conversation: string) => (conversation in marks ? marks[conversation] : read[conversation]), [marks, read])
@@ -617,8 +621,9 @@ function PlumChatScreen(props: PlumChatScreenProps) {
   }, [rooms.items, sorted, readTo, me])
   const keptItems = keeps.items
   const data = React.useMemo<Data>(
-    () => ({ all, ...sorted, unread, read: readTo, saved: new Map(keptItems.map((item) => [item.id, item])), waiting, drafts, scheduled: timers.items, typing, calls, inCall, paused, line }),
-    [all, sorted, unread, readTo, keptItems, waiting, drafts, timers.items, typing, calls, inCall, paused, line]
+    () => ({ all, ...sorted, unread, read: readTo, saved: new Map(keptItems.map((item) => [item.id, item])), waiting, drafts, scheduled: timers.items.map((item) => ({ ...item, channel: channelNow(item.channel) })), typing, calls, inCall, paused, line }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- channelNow only gives other answers when the rooms change
+    [all, sorted, unread, readTo, keptItems, waiting, drafts, timers.items, rooms.items, typing, calls, inCall, paused, line]
   )
 
   const theme = THEMES.find((item) => item.id === settings.theme) ?? THEMES[0]
@@ -669,8 +674,11 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     setPane((pane) => (inPane ? { type: "thread", id: target.replyTo! } : pane?.type === "thread" && sorted.byId.get(pane.id)?.channel !== id ? null : pane))
     if (message) setJump((jump) => ({ id: message, n: (jump?.n ?? 0) + 1 }))
   }
-  async function deliver(info: SendInfo, at: string, shown: ChatFile[]) {
-    const result = await attempt(() => onSend?.(info), "Check your connection.")
+  async function deliver(typed: SendInfo, at: string, shown: ChatFile[]) {
+    /* A conversation that was just made has to be saved first, and it can get another id from your server. */
+    const made = await making.current.get(typed.channel)
+    const info = { ...typed, channel: rooms.currentId(typed.channel) }
+    const result = made === false ? { ok: false as const, message: "The conversation was not made." } : await attempt(() => onSend?.(info), "Check your connection.")
     if (!result.ok) return setOutbox((items) => items.map((item) => (item.info.id === info.id ? { ...item, failed: result.message } : item)))
     const answer = result.value as Partial<ChatMessage> | undefined
     const message: ChatMessage = { ...info, from: me, at, files: shown, sentAs: info.id, ...(answer?.id && answer) }
@@ -679,8 +687,9 @@ function PlumChatScreen(props: PlumChatScreenProps) {
   }
   /* One after the other in each conversation, so they arrive in the order they were sent. */
   function queue(info: SendInfo, at: string, shown: ChatFile[]) {
-    const before = lines.current.get(info.channel)
-    lines.current.set(info.channel, (before ?? Promise.resolve()).then(() => deliver(info, at, shown)))
+    const line = rooms.keyOf(info.channel)
+    const before = lines.current.get(line)
+    lines.current.set(line, (before ?? Promise.resolve()).then(() => deliver(info, at, shown)))
   }
   function send(info: Omit<SendInfo, "id">) {
     const full = { ...info, id: newId("message") }
@@ -703,13 +712,27 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     const made = create({ kind: "dm", people: id === me ? [] : [id], createdAt: stamp() })
     if (words) keepDraft(made, { text: words, files: [] })
   }
+  /** What was kept under the first id of a conversation goes on under the one from the server. */
+  function moveIn(from: string, to: string) {
+    if (from === to) return
+    const kept = files.current.get(from)
+    if (kept) files.current.set(to, kept)
+    files.current.delete(from)
+    const moved = <T,>(all: Record<string, T>) => (from in all ? Object.fromEntries(Object.entries(all).map(([id, value]) => [id === from ? to : id, value])) : all)
+    setDrafts(moved)
+    setMarks(moved)
+  }
   function create(values: Omit<ChatChannel, "id">) {
     const room: ChatChannel = { ...values, id: newId("channel") }
-    const save = async () => {
-      const answer = await rooms.change({ ids: [room.id], apply: addItem(room, true), save: () => onCreateChannel?.(room), creates: true })
-      if (answer) say("The conversation was not made", answer.error, () => void save())
+    const save = () => {
+      const saving = rooms.change({ ids: [room.id], apply: addItem(room, true), save: () => onCreateChannel?.(room), creates: true }).then((answer) => {
+        if (answer) say("The conversation was not made", answer.error, save)
+        else moveIn(room.id, rooms.currentId(room.id))
+        return !answer
+      })
+      making.current.set(room.id, saving)
     }
-    void save()
+    save()
     setMarks((marks) => ({ ...marks, [room.id]: null }))
     visit({ view: "home", channel: room.id })
     setPane(null)
@@ -755,7 +778,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
   }
   async function schedule(to: string, text: string, at: string) {
     const item: ChatScheduled = { id: newId("later"), channel: to, text, at }
-    const answer = await timers.change({ ids: [item.id], apply: addItem(item, true), save: () => onSchedule?.({ channel: to, text, at }), creates: true })
+    const answer = await timers.change({ ids: [item.id], apply: addItem(item, true), save: async () => ((await making.current.get(to)) === false ? { error: "The conversation was not made." } : onSchedule?.({ channel: rooms.currentId(to), text, at })), creates: true })
     if (answer) {
       say("It will not be sent later", answer.error, () => void schedule(to, text, at))
       return
@@ -765,6 +788,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
   async function unschedule(id: string) {
     const answer = await timers.change({ ids: [id], apply: dropItems([id]), save: (now) => props.onUnschedule?.(now(id)) })
     if (answer) say("It is still on the list", answer.error, () => void unschedule(id))
+    return !answer
   }
   /** Shows it, saves it and puts the old one back when that fails. */
   async function swap(apply: () => void, undo: () => void, save: () => unknown, failed: string) {
@@ -873,9 +897,12 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     sendNow: (id) => {
       const item = timers.items.find((item) => item.id === id)
       if (!item) return
-      void unschedule(id)
-      send({ channel: item.channel, text: item.text, files: [] })
-      openChannel(item.channel)
+      /* Only once it is off the list, or it would go out a second time. */
+      void unschedule(id).then((ok) => {
+        if (!ok) return
+        send({ channel: item.channel, text: item.text, files: [] })
+        openChannel(item.channel)
+      })
     },
     create: (values) => void create(values),
     update: (id, values, said) => void update(id, values, said),
@@ -6024,13 +6051,18 @@ function timesIn(timeZone?: string) {
     const words = inWords(key)
     return `${words.weekday}, ${words.date}${key.slice(0, 4) === today.slice(0, 4) ? "" : `, ${words.year}`}`
   }
-  /* In their own zone when there is one. Otherwise the clock of the computer, which is the same thing. */
-  const at = (now: number, days: number, hour: number) => {
-    const date = new Date(now + days * DAY)
-    date.setHours(hour, 0, 0, 0)
-    return date.toISOString()
+  /* In their own zone when there is one. Otherwise on the clock of the computer. */
+  const wall = new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
+  const ahead = (ms: number) => {
+    const part = Object.fromEntries(wall.formatToParts(ms).map(({ type, value }) => [type, Number(value)]))
+    return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute) - Math.floor(ms / 60000) * 60000
   }
-  const monday = (now: number) => ((8 - new Date(now).getDay()) % 7 || 7)
+  const at = (now: number, days: number, hour: number) => {
+    const [year, month, date] = day(now).split("-").map(Number)
+    const wanted = Date.UTC(year, month - 1, date + days, hour)
+    return new Date(wanted - ahead(wanted - ahead(wanted))).toISOString()
+  }
+  const monday = (now: number) => ((8 - new Date(`${day(now)}T12:00:00Z`).getUTCDay()) % 7 || 7)
   return {
     clock,
     day,
@@ -6060,7 +6092,7 @@ function timesIn(timeZone?: string) {
     /** "tomorrow at 9:00 AM". */
     soon(value: string, now: number) {
       const to = apart(day(value), day(now))
-      return `${to === 0 ? "today" : to === 1 ? "tomorrow" : to > 0 && to < 7 ? `on ${weekday(value)}` : `on ${month(value)} ${new Date(value).getDate()}`} at ${clock(value)}`
+      return `${to === 0 ? "today" : to === 1 ? "tomorrow" : to > 0 && to < 7 ? `on ${weekday(value)}` : `on ${month(value)} ${Number(day(value).slice(8))}`} at ${clock(value)}`
     },
     there: (now: number, zone: string) => {
       try {

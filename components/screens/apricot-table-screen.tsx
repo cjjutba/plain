@@ -481,19 +481,24 @@ function ApricotTableScreen({
         return run(() => onUpdateRecords?.(step.table, [...patches].map(([id, values]) => ({ id, values }))))
       }
       case "add":
-        return run(async () => {
+        return (async () => {
           const saved: (TableRecord | undefined)[] = []
           for (let from = 0; from < step.records.length; ) {
             const before = step.before?.[from] ?? null
             let to = from + 1
             while (to < step.records.length && (step.before?.[to] ?? null) === before) to++
-            const answer = await onCreateRecords?.(step.table, step.records.slice(from, to), { before })
-            if (answer && "error" in answer && answer.error) return answer
-            for (let n = from; n < to; n++) saved[n] = Array.isArray(answer) ? answer[n - from] : undefined
+            const [first, last] = [from, to]
+            const answer = await run(() => onCreateRecords?.(step.table, step.records.slice(first, last), { before }))
+            if (!answer.ok) {
+              /* All of them or none: the ones that were made already go again. */
+              if (first && onDeleteRecords) await run(() => onDeleteRecords(step.table, step.records.slice(0, first).map((r, n) => saved[n]?.id ?? r.id)))
+              return answer
+            }
+            for (let n = from; n < to; n++) saved[n] = Array.isArray(answer.value) ? answer.value[n - from] : undefined
             from = to
           }
-          return saved
-        })
+          return { ok: true, value: saved }
+        })()
       case "drop":
         return run(() => onDeleteRecords?.(step.table, step.records.map((r) => r.id)))
       case "order":
@@ -510,7 +515,8 @@ function ApricotTableScreen({
         return run(() => onRenameTable?.(step.table, step.after))
     }
   })
-  React.useEffect(() => store.listen(save, me, fixedDay), [store, save, me, fixedDay])
+  const peopleById = React.useMemo(() => new Map(people.map((p) => [p.id, p])), [people])
+  React.useEffect(() => store.listen(save, me, peopleById, fixedDay), [store, save, me, peopleById, fixedDay])
   React.useEffect(() => store.receive(tables), [store, tables])
 
   const [tableId, setTableId] = React.useState(() => defaultTable ?? tables.find((t) => t.views.some((v) => v.id === defaultView))?.id ?? tables[0]?.id ?? "")
@@ -542,7 +548,6 @@ function ApricotTableScreen({
     views: !!onViewsChange,
   }
 
-  const peopleById = React.useMemo(() => new Map(people.map((p) => [p.id, p])), [people])
   const lookup = React.useMemo(() => (table ? lookupOf(table, data.tables, peopleById) : { people: peopleById, names: {} }), [table, data.tables, peopleById])
   const rowHeight = view?.rowHeight && view.rowHeight !== "short" ? HEIGHTS[view.rowHeight] : phone ? 40 : HEIGHTS.short
   const canAdd = !!onCreateRecords
@@ -5386,6 +5391,7 @@ class BaseStore {
   private ids = new Map<string, string>()
   private gone = new Set<string>()
   private who = ""
+  private people = new Map<string, TablePerson>()
   private stamp = () => new Date().toISOString()
 
   constructor(tables: BaseTable[]) {
@@ -5404,8 +5410,9 @@ class BaseStore {
     this.listeners.forEach((run) => run())
   }
 
-  listen(save: (step: Step) => Promise<Attempt<unknown>>, who: string, now?: string) {
+  listen(save: (step: Step) => Promise<Attempt<unknown>>, who: string, people: Map<string, TablePerson>, now?: string) {
     this.save = save
+    this.people = people
     this.who = who
     this.stamp = () => (now ? `${now}T12:00:00` : new Date().toISOString())
   }
@@ -5470,7 +5477,7 @@ class BaseStore {
       if (step.kind !== "cells") continue
       const table = this.table(step.table)
       if (!table) continue
-      const look = lookupOf(table, this.state.tables, NOBODY)
+      const look = lookupOf(table, this.state.tables, this.people)
       for (const cell of step.cells) {
         const field = table.fields.find((f) => f.id === cell.field)
         if (!field) continue
@@ -5667,7 +5674,6 @@ function insertAt<T>(list: T[], items: T[], at: number[]) {
 
 /** What cells need to know about the rest of the base: people, and the names of linked records. */
 type Lookup = { people: Map<string, TablePerson>; names: Record<string, Map<string, string>> }
-const NOBODY = new Map<string, TablePerson>()
 const nameLists = new WeakMap<TableRecord[], Map<string, string>>()
 
 function namesOf(table: BaseTable) {
@@ -5807,7 +5813,8 @@ function readCell(text: string, field: TableField, look: Lookup, today: string, 
     case "currency":
     case "percent":
     case "rating": {
-      const number = Number(words.replace(/[^\d.eE+-]/g, ""))
+      /* An "e" only counts as in "1.2e6", not as in "1200 EUR". */
+      const number = Number(words.replace(/(?<!\d)e|e(?![+-]?\d)/gi, "").replace(/[^\d.eE+-]/g, ""))
       if (Number.isNaN(number) || !/\d/.test(words)) return undefined
       if (field.type === "rating") return Math.max(0, Math.min(field.max ?? 5, Math.round(number))) || null
       return number

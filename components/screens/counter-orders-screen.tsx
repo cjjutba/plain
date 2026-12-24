@@ -3623,14 +3623,22 @@ function Linked({ words: all }: { words: string }) {
 function Comment({ order: o, event: e }: { order: Order; event: OrderEvent }) {
   const shop = useShop()
   const [editing, setEditing] = React.useState(false)
+  const [saving, setSaving] = React.useState(false)
   const [sure, setSure] = React.useState(false)
   const mine = shop.canEdit && e.who === shop.me.id
   const name = mine ? shop.me.name : (nameOf(shop, e.who) ?? "Someone")
   async function save(words: string) {
     const next = { ...e, comment: words, edited: true }
-    setEditing(false)
-    if (words === e.comment) return true
-    return shop.act([o.id], { type: "comment-edit", event: next }, (x) => ({ ...x, events: x.events?.map((y) => (y.id === e.id ? next : y)) }))
+    if (words === e.comment) {
+      setEditing(false)
+      return true
+    }
+    /* The words stay in the box until they are saved. */
+    setSaving(true)
+    const saved = await shop.act([o.id], { type: "comment-edit", event: next }, (x) => ({ ...x, events: x.events?.map((y) => (y.id === e.id ? next : y)) }))
+    setSaving(false)
+    if (saved) setEditing(false)
+    return saved
   }
   return (
     <article className={cn(card, "my-2 flex gap-3 p-4 max-md:rounded-[12px]")}>
@@ -3660,7 +3668,7 @@ function Comment({ order: o, event: e }: { order: Order; event: OrderEvent }) {
             </DropdownMenu>
           )}
         </div>
-        {editing ? <Composer first={e.comment} onPost={save} onCancel={() => setEditing(false)} /> : <Linked words={e.comment ?? ""} />}
+        {editing ? <Composer first={e.comment} busy={saving} onPost={save} onCancel={() => setEditing(false)} /> : <Linked words={e.comment ?? ""} />}
       </div>
       <Window
         open={sure}

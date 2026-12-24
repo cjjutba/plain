@@ -571,11 +571,12 @@ function RainbowProjectsScreen({
     past.current = [...past.current.slice(-49), step]
     future.current = []
   }
-  function travel(back: boolean) {
+  /** One step back or forward. With `only`, that step and no newer one. */
+  function travel(back: boolean, only?: Step) {
     const [from, to] = back ? [past, future] : [future, past]
-    const step = from.current.at(-1)
+    const step = only ? from.current.find((one) => one === only) : from.current.at(-1)
     if (!step) return say(back ? "Nothing to undo." : "Nothing to redo.")
-    from.current = from.current.slice(0, -1)
+    from.current = from.current.filter((one) => one !== step)
     to.current = [...to.current, step]
     if (back) step.undo()
     else step.redo()
@@ -775,8 +776,9 @@ function RainbowProjectsScreen({
       if (panel && ids.includes(itemList.idNow(panel.id))) setPanel(null)
       void drop(ids).then((ok) => {
         if (!ok) return
-        if (onRestore || onCreate) remember({ label: `Deleted ${count(ids.length, noun)}`, undo: back, redo: () => void drop(ids) })
-        toast(`${count(ids.length, noun)} deleted`, (onRestore || onCreate) && { action: { label: "Undo", onClick: () => travel(true) } })
+        const step = { label: `Deleted ${count(ids.length, noun)}`, undo: back, redo: () => void drop(ids) }
+        if (onRestore || onCreate) remember(step)
+        toast(`${count(ids.length, noun)} deleted`, (onRestore || onCreate) && { action: { label: "Undo", onClick: () => travel(true, step) } })
       })
     },
     move: (ids, group, before) => {
@@ -846,7 +848,7 @@ function RainbowProjectsScreen({
       setWork((w) => ({ ...w, [tab.id]: { ...settings, ...changes } }))
     },
     exportRows: (ids) => {
-      const rows = (ids ? live.filter((item) => ids.includes(item.id)) : visible).map((item) => [item.name, sortedGroups.find((g) => g.id === item.group)?.name ?? "", ...shown.map((col) => wordsOf(cell(item, col), col, names))])
+      const rows = (ids ? live.filter((item) => ids.includes(item.id)) : visible).map((item) => [item.name, sortedGroups.find((g) => g.id === item.group)?.name ?? "", ...shown.map((col) => wordsOf(cell(item, col), col, names, "file"))])
       saveFile(`${boardList.items[0].name}.csv`, [["Name", "Group", ...shown.map((col) => col.name)], ...rows])
       toast(`${count(rows.length, noun)} exported`)
     },
@@ -5580,7 +5582,7 @@ function linesFor(changes: RainbowChanges, item: RainbowItem | undefined, { cols
     ...(changes.group !== undefined ? [line("group", group(item.group), group(changes.group))] : NONE),
     ...Object.entries(changes.values ?? EMPTY).flatMap(([id, value]) => {
       const col = cols.find((one) => one.id === id)
-      return col ? [line(id, wordsOf(cell(item, col), col, names), wordsOf(value as RainbowValue, col, names))] : NONE
+      return col ? [line(id, wordsOf(cell(item, col), col, names, dayOf(at.slice(0, 10))), wordsOf(value as RainbowValue, col, names, dayOf(at.slice(0, 10))))] : NONE
     }),
   ]
 }
@@ -5671,15 +5673,15 @@ function totalOf(values: RainbowValue[], kind: RainbowSummary) {
   return sum
 }
 
-/** A value in words, for the log, a copy, a search and a spreadsheet. */
-function wordsOf(value: RainbowValue, col: Col, names: Map<string, RainbowPerson> | null): string {
+/** A value in words, for the log, a copy, a search and a spreadsheet. A day far from `today` has its year, and in a file every day is written in full. */
+function wordsOf(value: RainbowValue, col: Col, names: Map<string, RainbowPerson> | null, today: number | null | "file" = null): string {
   if (value === null || value === undefined) return ""
   if (typeof value === "boolean") return value ? "Yes" : ""
   if (typeof value === "number") return numberText(value, col)
   if (Array.isArray(value)) return value.map((id) => names?.get(id)?.name ?? (names ? "" : id)).join(", ")
-  if (typeof value === "object") return rangeText(dayOf(value.from), dayOf(value.to), null)
+  if (typeof value === "object") return today === "file" ? `${isoOf(dayOf(value.from))} to ${isoOf(dayOf(value.to))}` : rangeText(dayOf(value.from), dayOf(value.to), today)
   if (col.kind === "status") return col.label.get(value)?.name ?? ""
-  return col.kind === "date" ? shortDay(dayOf(value)) : value
+  return col.kind !== "date" ? value : today === "file" ? isoOf(dayOf(value)) : dayText(dayOf(value), today)
 }
 const textOf = (item: RainbowItem, cols: Col[], names: Map<string, RainbowPerson>) => [item.name, ...cols.map((col) => wordsOf(cell(item, col), col, names))].join("\n").toLowerCase()
 
