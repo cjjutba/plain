@@ -1,6 +1,7 @@
 "use client";
 
 import { CircuitAuthScreen, type CircuitAuthStep } from "@/components/screens/circuit-auth-screen";
+import { PlainMark } from "@/components/site/logo";
 
 import { Asked, checkCode, later, useSteps } from "./shared";
 
@@ -24,7 +25,7 @@ function CircuitAuthDemo() {
     <>
       <CircuitAuthScreen
         key={picked}
-        logo={<span className="size-5 rounded-[6px] bg-ink" />}
+        logo={<PlainMark className="size-5" />}
         defaultStep={from}
         defaultEmail={from === "log-in" || from === "sign-up" ? "" : "jo@plain.dev"}
         onStepChange={setAt}

@@ -271,10 +271,14 @@ for (const [file, items] of lines)
     if (count > LINE_WORDS) fail("length", `the line of '${name}' in ${file} has ${count} words. Write a summary of at most ${LINE_WORDS}`);
   }
 
-/* README: the component count it states by hand. */
-const readmeCount = read("README.md").match(/\*\*(\d+) components\.\*\*/)?.[1];
-if (readmeCount && Number(readmeCount) !== componentNames.length)
-  fail("readme", `README.md says ${readmeCount} components but lib/catalog.ts has ${componentNames.length}`);
+/* README: the counts it states by hand. */
+for (const [kind, file, names] of [
+  ["components", "lib/catalog.ts", componentNames],
+  ["icons", "lib/icons.ts", iconNames],
+] as const) {
+  const said = read("README.md").match(new RegExp(`\\*\\*(\\d+) ${kind}\\.\\*\\*`))?.[1];
+  if (Number(said) !== names.length) fail("readme", `README.md says ${said ?? "no number of"} ${kind} but ${file} has ${names.length}`);
+}
 
 if (problems.length) {
   console.error(`Consistency check failed with ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n`);

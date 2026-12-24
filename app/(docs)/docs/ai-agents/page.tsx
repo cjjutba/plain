@@ -21,7 +21,7 @@ export default function Page() {
             <>
               <p>
                 This is the one to set up if you use a coding agent. Plain&apos;s MCP server at <Code>{MCP_URL}</Code> lets the agent search the
-                components, read their props and source, and get the install command. It has no key.
+                components, blocks, screens and icons, read their props and source, and get the install command. It has no key.
               </p>
               <Snippet name="terminal" lang="bash" code={`claude mcp add --transport http plain ${MCP_URL}`} />
               <p>
@@ -33,13 +33,13 @@ export default function Page() {
         },
         {
           id: "buttons",
-          title: "Open a component in a chat",
+          title: "Open a part in a chat",
           body: (
             <>
-              <p>The bar above every component preview hands that component to an AI tool.</p>
+              <p>Every component, block, screen and icon page has buttons that hand that part to an AI tool.</p>
               <List
                 items={[
-                  "The Claude, ChatGPT, Grok Build, Gemini and v0 buttons copy a prompt and open the tool. The prompt says what the component is, gives the install command and a usage example, lists the rules to keep, and links the docs, the markdown and the MCP server. Where the tool takes a prompt from a link, it is already in the box. Where it does not, paste it.",
+                  "The Claude, ChatGPT, Grok Build, Gemini and v0 buttons copy a prompt and open the tool. The prompt says what the part is, gives the install command and a usage example, lists the rules to keep, and links the docs, the markdown and the MCP server. Where the tool takes a prompt from a link, it is already in the box. Where it does not, paste it.",
                   "MCP opens the setup for every client.",
                   "Copy copies the example code.",
                   "The menu beside them copies the install command, the prompt or the whole page as markdown, and links the registry JSON.",
@@ -57,8 +57,12 @@ export default function Page() {
               <Sub title="The index">
                 <Snippet name="terminal" lang="bash" code={`curl ${SITE_URL}/llms.txt`} />
               </Sub>
-              <Sub title="One component, as markdown">
-                <Snippet name="terminal" lang="bash" code={`curl ${SITE_URL}/components/dialog.md`} />
+              <Sub title="One part, as markdown">
+                <Snippet
+                  name="terminal"
+                  lang="bash"
+                  code={`curl ${SITE_URL}/components/dialog.md\ncurl ${SITE_URL}/blocks/app-shell.md\ncurl ${SITE_URL}/screens/overview-screen.md\ncurl ${SITE_URL}/icons/bell.md`}
+                />
               </Sub>
               <Sub title="The registry item">
                 <Snippet name="terminal" lang="bash" code={`curl ${SITE_URL}/r/dialog.json`} />

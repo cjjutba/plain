@@ -1670,7 +1670,7 @@ export function EditorMenu() {
       "Most web apps do not need one. A few buttons and one DropdownMenu are easier to learn.",
     ],
     props: [
-      ["variant", '"default" | "danger"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
+      ["variant", '"default" | "danger" | "destructive"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
       ["inset", "boolean", "false", "On MenubarItem. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Menubar", "menubar"),
