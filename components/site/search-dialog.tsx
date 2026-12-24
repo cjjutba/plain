@@ -12,6 +12,7 @@ import { MoonIcon } from "@/components/icons/moon";
 import { ShapesIcon } from "@/components/icons/shapes";
 import { SunIcon } from "@/components/icons/sun";
 import { SwatchBookIcon } from "@/components/icons/swatch-book";
+import { Button } from "@/components/ui/button";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
 import type { NavIndex } from "@/lib/catalog";
@@ -56,7 +57,8 @@ function ProItems({ entries, kinds, go }: { entries: Entry[]; kinds: Kind[]; go:
 /** What the site search opens. search.tsx loads it when it is needed. */
 export function SearchDialog({ index, open, onOpenChange, query, onQueryChange, icons, go }: Props) {
   const { mode, setMode } = useLook();
-  const { entries = [], want } = useLibrary();
+  const { entries: loaded, failed, want } = useLibrary();
+  const entries = loaded ?? [];
   useEffect(() => {
     if (open) want();
   }, [open, want]);
@@ -66,7 +68,28 @@ export function SearchDialog({ index, open, onOpenChange, query, onQueryChange, 
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Search" filter={matchScore} description="Search the products, the screens, the blocks, the components, the icons and the docs.">
       <CommandInput value={query} onValueChange={onQueryChange} placeholder="Search products, screens, components and docs" />
       <CommandList>
-        <CommandEmpty>Nothing found.</CommandEmpty>
+        <CommandEmpty>
+          {loaded ? (
+            "Nothing found."
+          ) : failed ? (
+            <span className="inline-flex items-center gap-3">
+              Part of the list did not load.
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={(e) => {
+                  want();
+                  /* The button goes away, so the keys go back to the field. */
+                  e.currentTarget.closest("[role=dialog]")?.querySelector("input")?.focus();
+                }}
+              >
+                Try again
+              </Button>
+            </span>
+          ) : (
+            "Searching"
+          )}
+        </CommandEmpty>
         <CommandGroup heading="Products">
           <CommandItem value="All products · whole apps" onSelect={() => go("/products")}>
             <AppWindowIcon />

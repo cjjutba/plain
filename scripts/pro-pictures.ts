@@ -11,7 +11,7 @@
  * A screen gets one in each mode, one at phone width, and up to three of its
  * other views.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
@@ -94,7 +94,7 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { ask: "loft-chat-screen", talk: "loft-voice-screen", share: "loft-shared-screen", upgrade: "loft-plans-screen" };
+const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];
@@ -105,7 +105,7 @@ function shotsOfProduct(product: ProProduct): Shot[] {
   ];
   const flows = product.flows.flatMap((flow) => {
     const name = `${product.name}-flow-${flow.id}`;
-    return everyLook(name, PLACES[FLOW_PLACES[flow.id]] ?? { path: flow.href }, name);
+    return everyLook(name, PLACES[FLOW_PLACES[name]] ?? { path: flow.href }, name);
   });
   const parts = product.groups.flatMap((group) =>
     group.parts.flatMap(({ name }): Shot[] => {
@@ -170,6 +170,8 @@ async function run() {
   const known = new Set(all.map((shot) => shot.file));
   const lines = Object.keys(sizes).filter((file) => known.has(file)).sort().map((file) => ` ${JSON.stringify(file)}: [${sizes[file].join(", ")}]`);
   writeFileSync(SIZES, `{\n${lines.join(",\n")}\n}\n`);
+  /* What is gone from Plain Pro goes from here too, or it would stay public. */
+  for (const file of readdirSync(FOLDER)) if (file.endsWith(".avif") && !known.has(file.slice(0, -5))) rmSync(join(FOLDER, file));
   if (failed.length) {
     console.error(failed.join("\n"));
     process.exitCode = 1;

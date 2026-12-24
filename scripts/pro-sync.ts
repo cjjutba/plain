@@ -14,7 +14,7 @@
  * scripts/pro-pictures.ts.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import type { ProCatalogue, ProFlow, ProPart, ProProduct, ProScreen, ProSet } from "@/lib/pro";
@@ -97,19 +97,14 @@ async function productsOf(folder: string): Promise<ProProduct[]> {
   }));
 }
 
-/** Later folders add to earlier ones, for work that is still on its own branch. */
 async function sync() {
-  const folders = process.argv.slice(2).length ? process.argv.slice(2).map((folder) => resolve(folder)) : [proFolder()];
-  const catalogue: ProCatalogue = { products: [], sets: [] };
-  for (const folder of folders) {
-    if (!existsSync(join(folder, "package.json"))) throw new Error(`There is no Plain Pro in ${folder}. Give its folder: pnpm pro:sync <folder>`);
-    for (const product of await productsOf(folder)) if (!catalogue.products.some((one) => one.name === product.name)) catalogue.products.push(product);
-    for (const set of await setsOf(folder)) if (!catalogue.sets.some((one) => one.id === set.id)) catalogue.sets.push(set);
-  }
+  const folder = proFolder(process.argv[2]);
+  if (!existsSync(join(folder, "package.json"))) throw new Error(`There is no Plain Pro in ${folder}. Give its folder: pnpm pro:sync <folder>`);
+  const catalogue: ProCatalogue = { products: await productsOf(folder), sets: await setsOf(folder) };
   const order = Object.keys(SET_COVERS);
   const place = (set: ProSet) => (order.includes(set.id) ? order.indexOf(set.id) : order.length);
   catalogue.sets.sort((a, b) => place(a) - place(b));
-  if (!catalogue.sets.length || !catalogue.products.length) throw new Error(`Found ${catalogue.sets.length} sets and ${catalogue.products.length} products in ${folders.join(", ")}. Nothing was written`);
+  if (!catalogue.sets.length || !catalogue.products.length) throw new Error(`Found ${catalogue.sets.length} sets and ${catalogue.products.length} products in ${folder}. Nothing was written`);
 
   const before = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
   const after = `${JSON.stringify(catalogue, null, 1)}\n`;

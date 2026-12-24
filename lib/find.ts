@@ -36,7 +36,8 @@ export function find(entries: Entry[], query: string): Entry[] {
  */
 export function matchScore(value: string, query: string, keywords: string[] = []) {
   const asked = wordsOf(query);
-  if (!asked.length) return 1;
+  /* Only signs, such as "?", are the name of nothing. */
+  if (!asked.length) return query.trim() ? 0 : 1;
   const [name, more = ""] = value.split(" · ");
   const title = wordsOf(name);
   const has = (list: string[]) => asked.every((word) => list.some((one) => fits(one, word)));
