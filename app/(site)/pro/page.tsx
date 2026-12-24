@@ -134,10 +134,10 @@ function Sets() {
           </div>
           <div className="relative mt-5 h-[230px]">
             <div className="absolute top-0 left-6 w-[86%] overflow-hidden rounded-xl border border-line">
-              <ProPicture {...shown(BEHIND[set.id] ?? set.screens[0].name)} alt="" />
+              <ProPicture {...shown(BEHIND[set.id] ?? set.screens[0].name)} alt="" sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 82vw" />
             </div>
             <div className="absolute top-14 left-[22%] w-full overflow-hidden rounded-xl border border-line shadow-pop transition-transform duration-300 ease-plain group-hover:-translate-y-1.5 motion-reduce:transition-none">
-              <ProPicture {...shown(set.cover)} alt="" />
+              <ProPicture {...shown(set.cover)} alt="" sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 82vw" />
             </div>
           </div>
         </li>

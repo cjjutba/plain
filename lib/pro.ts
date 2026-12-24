@@ -29,7 +29,7 @@ export type ProFlow = { id: string; title: string; text: string; words: string; 
 export type ProProduct = { name: string; slug: string; title: string; description: string; href: string; /** The part whose picture stands for all of it. */ cover: string; flows: ProFlow[]; groups: ProGroup[] };
 export type ProCatalogue = { products: ProProduct[]; sets: ProSet[] };
 
-export type Picture = { src: string; width: number; height: number };
+export type Picture = { src: string; width: number; height: number; /** The addresses with their widths in pixels, when there is a small copy. */ srcSet?: string };
 /** One thing in the modes it was taken in. */
 export type Pictures = Partial<Record<Mode | "phone", Picture>>;
 
@@ -67,11 +67,21 @@ export function piecesOf(product: ProProduct) {
 }
 export type ProPiece = ReturnType<typeof piecesOf>[number];
 
+/** Pixels of a wide picture for each pixel of the page it was taken of. */
+export const SCALE = 1.4;
+/** Pixels across the small copy. It fills a card on the sharpest phones, and on a desktop screen with two pixels for one. */
+export const SMALL = 1200;
+/** Only a whole page in a mode has a small copy. The other views are never on a card. */
+export const hasSmall = (file: string, width: number) => width >= 1280 && /-(light|dark)$/.test(file);
+
 const SIZES = sizes as unknown as Record<string, [number, number]>;
 
 function picture(file: string): Picture | undefined {
   const size = SIZES[file];
-  return size && { src: `/pro/${file}.avif`, width: size[0], height: size[1] };
+  if (!size) return;
+  const src = `/pro/${file}.avif`;
+  const srcSet = hasSmall(file, size[0]) ? `/pro/${file}-small.avif ${SMALL}w, ${src} ${Math.round(size[0] * SCALE)}w` : undefined;
+  return { src, width: size[0], height: size[1], srcSet };
 }
 
 /** The pictures of a screen or a part, by its registry name. */

@@ -12,6 +12,9 @@ import { cn } from "@/lib/utils";
 import { ProBadge } from "./pro-badge";
 import { ScreenPicture } from "./screen-picture";
 
+/* How wide a wide picture is, the same as --slide below. */
+const SIZES = "(min-width: 1327px) 1088px, 82vw";
+
 export type Slide = { id: string; title: string; text: string; href: string; pro?: boolean; wide: Picture; /** The same page at night, for a screen that follows the mode of the site. */ dark?: Picture; phone: Picture };
 
 /*
@@ -104,11 +107,11 @@ export function Slides({ label, slides, first = false }: { label: string; slides
                   (slide.dark ? (
                     <>
                       {/* Dark is where the site starts, so that one is the first to load. The hidden one never does when it is lazy. */}
-                      <ScreenPicture wide={slide.dark} phone={slide.phone} eager={first && n === 0} className="hidden max-sm:block dark:block" />
-                      <ScreenPicture wide={slide.wide} className="max-sm:hidden dark:hidden" />
+                      <ScreenPicture sizes={SIZES} wide={slide.dark} phone={slide.phone} eager={first && n === 0} className="hidden max-sm:block dark:block" />
+                      <ScreenPicture sizes={SIZES} wide={slide.wide} className="max-sm:hidden dark:hidden" />
                     </>
                   ) : (
-                    <ScreenPicture wide={slide.wide} phone={slide.phone} eager={first && n === 0} className="block" />
+                    <ScreenPicture sizes={SIZES} wide={slide.wide} phone={slide.phone} eager={first && n === 0} className="block" />
                   ))}
               </div>
               <div className={cn("mt-4 px-1 text-center transition-opacity duration-300 ease-plain focus-within:opacity-100 motion-reduce:transition-none", !middle && "opacity-0")}>

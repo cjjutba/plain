@@ -80,7 +80,7 @@ export function ProJourney({ products }: { products: Journey[] }) {
                   <div key={`${one.id}-${stop.id}`} aria-hidden={!on || undefined} className={cn("absolute inset-0 transition-opacity duration-300 ease-plain motion-reduce:transition-none", !on && "opacity-0")}>
                     {/* A page made for a wide window can't be read on a phone, so a phone gets the page at its own size. */}
                     <div className="max-sm:hidden">
-                      <ProPicture pictures={stop.pictures} alt={`${stop.title} in the ${one.title}`} />
+                      <ProPicture pictures={stop.pictures} alt={`${stop.title} in the ${one.title}`} sizes="(min-width: 1024px) 900px, 100vw" />
                     </div>
                     <div className="sm:hidden">
                       <ProPicture pictures={{ light: stop.pictures.phone }} alt={`${stop.title} in the ${one.title}, on a phone`} />
