@@ -7,6 +7,7 @@ import "@fontsource-variable/inter"
 import "@fontsource-variable/source-serif-4"
 
 import { cn } from "@/lib/utils"
+import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, money, type SaveAnswer } from "@/lib/block-utils"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
 import { CheckIcon } from "@/components/icons/check"
@@ -802,13 +803,13 @@ export function SlidesOnboardingScreen({
   /* The setup failed, so the row slows down again. */
   const [stopped, setStopped] = React.useState(false)
   /* Nothing may happen after the screen is gone. */
-  const here = React.useRef(true)
-  React.useEffect(() => {
-    here.current = true
-    return () => {
-      here.current = false
-    }
-  }, [])
+  const visit = useVisit(() => {
+    setLeaving(null)
+    setBusy(false)
+  })
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
 
   const at = leaving?.to ?? step
 
@@ -816,8 +817,9 @@ export function SlidesOnboardingScreen({
     setLeaving({ to, back })
     setStopped(false)
     onStepChange?.(to)
+    const isHere = visit()
     await wait(LEAVE)
-    if (!here.current) return
+    if (!isHere()) return
     setStep(to)
     setCameBack(back)
     setMoved(true)
@@ -833,8 +835,9 @@ export function SlidesOnboardingScreen({
     change(patch)
     if (run) {
       setBusy(true)
+      const isHere = visit()
       const saved = await attempt(run, "That did not save. Check your connection and try again.")
-      if (!here.current) return
+      if (!isHere()) return
       if (!saved.ok) {
         setBusy(false)
         return saved.message
@@ -855,13 +858,13 @@ export function SlidesOnboardingScreen({
   const topic = starts.find((one) => one.value === answers.start)?.field === "line" ? answers.startText.trim() : ""
 
   const steps: Record<SlidesOnboardingStep, () => React.ReactNode> = {
-    workspace: () => <WorkspaceStep {...props} appName={appName} onWorkspace={onWorkspace} />,
+    workspace: () => <WorkspaceStep {...props} appName={appName} onWorkspace={onWorkspace && ((name) => once("workspace", name, () => onWorkspace(name)))} />,
     team: () => <TeamStep {...props} appName={appName} roles={roles} sizes={sizes} sources={sources} onTeam={onTeam} />,
     create: () => <CreateStep {...props} appName={appName} kinds={kinds} onLast={setLastKind} onKinds={onKinds} />,
-    plan: () => <PlanStep {...props} appName={appName} plans={plans} enterprise={enterprise} currency={currency} onPlan={onPlan} />,
+    plan: () => <PlanStep {...props} appName={appName} plans={plans} enterprise={enterprise} currency={currency} onPlan={onPlan && ((plan) => once("plan", JSON.stringify(plan), () => onPlan(plan)))} />,
     start: () => <StartStep {...props} starts={starts} onStart={onStart} />,
     setup: () => <SetupStep {...props} name={name} lines={setupLines} onStop={setStopped} onSetup={onSetup} />,
-    ready: () => <ReadyStep {...props} name={name} onDone={() => onDone?.(answers)} />,
+    ready: () => <ReadyStep {...props} name={name} onDone={() => handOver(() => onDone?.(answers))} />,
   }
   const wide = step === "plan"
   const tick = TICKS.indexOf(at)
@@ -1578,11 +1581,16 @@ function SetupStep({ answers, save, focus, back, name, lines, onStop, onSetup }:
     work.current = { save, run: () => onSetup?.(answers) as SaveAnswer }
   })
 
-  /* It starts by itself. The timer lets a second mount in development take over, so the work runs once. */
+  /* The setup that runs. Coming back to the page waits for it, and does not start another. */
+  const making = React.useRef<ReturnType<typeof attempt>>(undefined)
+  const failed = useLatest(() => problem !== "")
+
+  /* It starts by itself. */
   React.useEffect(() => {
+    if (failed()) return
     let live = true
     const begin = setTimeout(async () => {
-      const saved = attempt(work.current.run, "We could not finish setting up. Your answers are still here.")
+      const saved = (making.current ??= attempt(work.current.run, "We could not finish setting up. Your answers are still here."))
       for (let n = 0; n < lines.length; n++) {
         if (!live) return
         setAt(n)
@@ -1594,6 +1602,7 @@ function SetupStep({ answers, save, focus, back, name, lines, onStop, onSetup }:
       if (!live) return
       if (answer.ok) work.current.save({})
       else {
+        making.current = undefined
         setProblem(answer.message)
         onStop(true)
       }
@@ -1602,7 +1611,7 @@ function SetupStep({ answers, save, focus, back, name, lines, onStop, onSetup }:
       live = false
       clearTimeout(begin)
     }
-  }, [tries, lines.length, onStop])
+  }, [tries, lines.length, onStop, failed])
 
   const again = () => {
     onStop(false)

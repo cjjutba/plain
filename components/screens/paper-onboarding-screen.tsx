@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useBusy, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { AppWindowIcon } from "@/components/icons/app-window"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -730,8 +731,12 @@ export function PaperOnboardingScreen({
   const [leaving, setLeaving] = React.useState<{ to: PaperOnboardingStep; back: boolean } | null>(null)
   const [cameBack, setCameBack] = React.useState(false)
   const [moved, setMoved] = React.useState(false)
-  const [busy, setBusy] = React.useState(false)
-  const [cover, setCover] = React.useState<"" | "working" | "ready">("")
+  const [saving, setSaving] = React.useState(false)
+  const [covered, setCover] = React.useState<"" | "working" | "ready">("")
+  /* The app opens. The page waits under its cover, and works again when they come back. */
+  const { busy: opening, finish } = useBusy()
+  const busy = saving || opening !== null
+  const cover = opening ? "ready" : covered
   const pressed = React.useRef<Element | null>(null)
   const [picks, setPicks] = React.useState(0)
   const [answers, setAnswers] = React.useState<PaperOnboardingAnswers>(() => {
@@ -743,13 +748,15 @@ export function PaperOnboardingScreen({
   const [photo, setPhoto] = React.useState("")
   const [billing, setBilling] = React.useState<Billing>({ name: "", business: "", method: "card", email: "", country: countries.includes("United States") ? "United States" : (countries[0] ?? ""), postcode: "" })
   /* Nothing may happen after the screen is gone. */
-  const here = React.useRef(true)
-  React.useEffect(() => {
-    here.current = true
-    return () => {
-      here.current = false
-    }
-  }, [])
+  const visit = useVisit(() => {
+    setLeaving(null)
+    setSaving(false)
+    setCover("")
+  })
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
+  /* What was finished, so coming back and pressing again opens the app and does not finish twice. The photo is a file, which has no text to compare. */
+  const over = React.useRef<{ text: string; photo: unknown } | null>(null)
 
   const has = { plan: Boolean(trial), app: Boolean(onGetApp) }
   const path = pathFor(answers, uses, companies, has)
@@ -758,13 +765,14 @@ export function PaperOnboardingScreen({
   async function go(to: PaperOnboardingStep, back = false) {
     setLeaving({ to, back })
     onStepChange?.(to)
+    const isHere = visit()
     await wait(LEAVE)
-    if (!here.current) return
+    if (!isHere()) return
     setStep(to)
     setCameBack(back)
     setMoved(true)
     setLeaving(null)
-    setBusy(false)
+    setSaving(false)
     setCover("")
   }
 
@@ -782,11 +790,12 @@ export function PaperOnboardingScreen({
     const steps = pathFor(now, uses, companies, has)
     const next = steps[steps.indexOf(step) + 1]
     setAnswers(now)
-    setBusy(true)
+    setSaving(true)
     const makes = step === "workspace" && Boolean(run)
     if (makes) setCover("working")
+    const isHere = visit()
     const saved = run ? await attempt(run, "That did not save. Check your connection and try again.") : { ok: true as const }
-    if (!here.current) return
+    if (!isHere()) return
     if (saved.ok && next) {
       await go(next)
       return
@@ -794,21 +803,27 @@ export function PaperOnboardingScreen({
     let message = saved.ok ? "" : saved.message
     if (saved.ok) {
       const all = finished(now, steps)
-      if (onFinish) {
+      const answered = JSON.stringify(all)
+      if (onFinish && !(over.current?.text === answered && over.current.photo === all.photo)) {
         setCover("working")
         const done = await attempt(() => onFinish(all), "We could not finish setting up. Try again.")
-        if (!here.current) return
+        if (done.ok) over.current = { text: answered, photo: all.photo }
+        if (!isHere()) return
         if (!done.ok) message = done.message
       }
       if (!message) {
         setCover("ready")
         await wait(1100)
-        if (here.current) onDone?.(all)
+        if (!isHere()) return
+        setCover("")
+        setSaving(false)
+        finish()
+        onDone?.(all)
         return
       }
     }
     setCover("")
-    setBusy(false)
+    setSaving(false)
     return message
   }
 
@@ -822,9 +837,9 @@ export function PaperOnboardingScreen({
     use: () => <UseStep {...props} appName={appName} uses={uses} onUse={onUse} />,
     company: () => <CompanyStep {...props} companies={companies} onCompany={onCompany} />,
     interests: () => <InterestsStep {...props} interests={interests} onPick={() => setPicks(picks + 1)} onInterests={onInterests} />,
-    workspace: () => <WorkspaceStep {...props} icons={workspaceIcons} onWorkspace={onWorkspace} />,
-    invite: () => <InviteStep {...props} domain={answers.company ? undefined : domain} onInvite={onInvite} onInviteLink={onInviteLink} />,
-    plan: () => trial && <PlanStep {...props} trial={trial} billing={billing} onBilling={(patch) => setBilling({ ...billing, ...patch })} cardFields={cardFields} countries={countries} onPlan={onPlan} />,
+    workspace: () => <WorkspaceStep {...props} icons={workspaceIcons} onWorkspace={onWorkspace && ((details) => once("workspace", JSON.stringify(details), () => onWorkspace(details)))} />,
+    invite: () => <InviteStep {...props} domain={answers.company ? undefined : domain} onInvite={onInvite && ((invite) => once("invite", JSON.stringify(invite), () => onInvite(invite)))} onInviteLink={onInviteLink} />,
+    plan: () => trial && <PlanStep {...props} trial={trial} billing={billing} onBilling={(patch) => setBilling({ ...billing, ...patch })} cardFields={cardFields} countries={countries} onPlan={onPlan && ((plan, payment) => once("plan", plan, () => onPlan(plan, payment)))} />,
     app: () => <AppStep {...props} appName={appName} logo={logo} points={appPoints} onGetApp={onGetApp} />,
   }
   const juggles = step === "interests"
