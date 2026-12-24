@@ -851,6 +851,11 @@ export function StoneFilesScreen({
     }
     if ((event.key === "Delete" || event.key === "Backspace") && can.remove) {
       event.preventDefault()
+      /* The keyboard goes on from the file that takes its place. */
+      const next = rows.slice(at).find((item) => !ids.includes(item.id)) ?? rows.slice(0, at).findLast((item) => !ids.includes(item.id))
+      setCursor(next?.id ?? null)
+      if (next) focusRow(pane.current, next.id)
+      else pane.current?.focus({ preventScroll: true })
       return void remove(ids)
     }
     if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
