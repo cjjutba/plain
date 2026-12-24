@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `pnpm check` passes (lint, typecheck, check:consistency, test, build)
+- [ ] `pnpm check` passes (lint, typecheck, check:consistency, test, build, check:size)
 - [ ] `public/r/` is rebuilt with `pnpm registry:build` and committed, if the registry changed
 - [ ] A note in `.changes/unreleased/` says what changed for people who use Plain (see `.changes/README.md`), and the version is untouched
 - [ ] A new component, block, screen or icon is in every place AGENTS.md lists for it
