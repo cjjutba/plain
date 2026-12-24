@@ -4,6 +4,7 @@ import "@fontsource-variable/commissioner"
 
 import * as React from "react"
 
+import { useFileUrl, useHandOver, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, initials, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ProviderButtons } from "@/components/blocks/provider-buttons"
@@ -227,13 +228,19 @@ function PlumOnboardingScreen({
   /* Which way the last move went. Null until the first one, which leaves focus and everything on screen alone. */
   const [way, setWay] = React.useState<"next" | "back" | null>(null)
   const [leaving, setLeaving] = React.useState(false)
-  const [photoUrl, choosePhoto] = usePhotoUrl()
+  const photoUrl = useFileUrl(answers.photo)
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  React.useEffect(() => () => clearTimeout(timer.current), [])
+  useVisit(() => {
+    clearTimeout(timer.current)
+    moving.current = false
+    setLeaving(false)
+  })
   /* The answers as they are now. A save that took a second must not bring back the ones it started with. */
   const latest = React.useRef(answers)
   const moving = React.useRef(false)
-  const handedOver = React.useRef(false)
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
   const heading = React.useRef<HTMLHeadingElement>(null)
 
   const order: PlumOnboardingStep[] = plans.length ? ["workspace", "name", "team", "project", "plan"] : ["workspace", "name", "team", "project"]
@@ -282,9 +289,7 @@ function PlumOnboardingScreen({
 
   function open() {
     clearTimeout(timer.current)
-    if (handedOver.current) return
-    handedOver.current = true
-    actions.onDone?.(latest.current)
+    handOver(() => actions.onDone?.(latest.current))
   }
 
   /* The first page moves away under the frame, so its step has no question of its own. */
@@ -332,7 +337,7 @@ function PlumOnboardingScreen({
     project: "What should your first channel be about?",
     plan: "Last thing, which plan suits your team?",
   }
-  const save = { opening: done ? `Opening ${answers.workspace.trim() || appName}` : "", focus: way !== null }
+  const save = { opening: done ? `Opening ${answers.workspace.trim() || appName}` : "", focus: way !== null, onOpen: open }
 
   return (
     <div
@@ -381,7 +386,7 @@ function PlumOnboardingScreen({
             )}
           </h1>
           {page === "workspace" && (
-            <WorkspaceForm {...save} appName={appName} domain={domain} answers={answers} onChange={patch} onSave={actions.onWorkspace} onNext={goOn} />
+            <WorkspaceForm {...save} appName={appName} domain={domain} answers={answers} onChange={patch} onSave={actions.onWorkspace && ((details) => once("workspace", JSON.stringify(details), () => actions.onWorkspace?.(details)))} onNext={goOn} />
           )}
           {page === "name" && (
             <NameForm
@@ -389,10 +394,7 @@ function PlumOnboardingScreen({
               answers={answers}
               photo={photoUrl}
               onChange={patch}
-              onPhoto={(photo) => {
-                choosePhoto(photo)
-                patch({ photo })
-              }}
+              onPhoto={(photo) => patch({ photo })}
               onSave={actions.onProfile}
               onNext={goOn}
             />
@@ -405,11 +407,11 @@ function PlumOnboardingScreen({
               answers={answers}
               onChange={patch}
               onContacts={actions.onContacts}
-              onSave={actions.onInvite}
+              onSave={actions.onInvite && ((emails) => once("invite", emails.join(), () => actions.onInvite?.(emails)))}
               onNext={goOn}
             />
           )}
-          {page === "project" && <ProjectForm {...save} answers={answers} onChange={patch} onSave={actions.onProject} onNext={goOn} />}
+          {page === "project" && <ProjectForm {...save} answers={answers} onChange={patch} onSave={actions.onProject && ((details) => once("project", JSON.stringify(details), () => actions.onProject?.(details)))} onNext={goOn} />}
           {page === "plan" && (
             <Plans
               plans={plans}
@@ -417,7 +419,7 @@ function PlumOnboardingScreen({
               pricingHref={pricingHref}
               chosen={done ? answers.plan || plans[0].id : ""}
               opening={save.opening}
-              onSave={actions.onPlan}
+              onSave={actions.onPlan && ((plan) => once("plan", plan, () => actions.onPlan?.(plan)))}
               onNext={goOn}
               onOpen={open}
             />
@@ -432,44 +434,18 @@ function PlumOnboardingScreen({
 
 /** Runs one save at a time, and keeps what went wrong. */
 function useSave() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-  const here = React.useRef(false)
-  React.useEffect(() => {
-    here.current = true
-    return () => {
-      here.current = false
-    }
-  }, [])
+  const { pending, error, setError, call } = useStepCall()
 
+  /** True when it worked and they are still here to go on. */
   async function save(run: () => SaveAnswer) {
-    if (pending) return false
-    setPending(true)
-    setError("")
-    const answer = await attempt(run, "It was not saved. Try again.")
-    /* They went back in the meantime, so there is nothing to move on from. */
-    if (!here.current) return false
-    setPending(false)
-    if (!answer.ok) setError(answer.message)
-    return answer.ok
+    const message = await call(async () => {
+      const answer = await attempt(run, "It was not saved. Try again.")
+      return answer.ok ? undefined : answer.message
+    })
+    return message === undefined
   }
 
   return { pending, error, setError, save }
-}
-
-/** An address for the picture they chose, let go of when another one takes its place. */
-function usePhotoUrl() {
-  const [url, setUrl] = React.useState("")
-  const held = React.useRef("")
-  React.useEffect(() => () => URL.revokeObjectURL(held.current), [])
-
-  function choose(photo: File | null) {
-    if (held.current) URL.revokeObjectURL(held.current)
-    held.current = photo ? URL.createObjectURL(photo) : ""
-    setUrl(held.current)
-  }
-
-  return [url, choose] as const
 }
 
 type Change = Partial<PlumOnboardingAnswers> | ((now: PlumOnboardingAnswers) => Partial<PlumOnboardingAnswers>)
@@ -479,6 +455,8 @@ type FormProps<Save> = {
   focus: boolean
   /** What the button says when everything is done. */
   opening: string
+  /** Opens the app at once, when everything is done. */
+  onOpen: () => void
   answers: PlumOnboardingAnswers
   onChange: (change: Change) => void
   onSave: Save | undefined
@@ -490,12 +468,12 @@ function Next({ on, pending, opening, className, children = "Next", ...props }: 
   return (
     <Button
       type="submit"
-      aria-disabled={pending || Boolean(opening)}
+      aria-disabled={pending}
       className={cn(
         button,
         "min-w-[122px] text-white duration-[80ms]",
         on && !pending ? "bg-(--plum) hover:bg-(--plum-press)" : "bg-(--off) text-(--off-ink) hover:bg-(--off)",
-        (pending || opening) && "pointer-events-none",
+        pending && "pointer-events-none",
         className
       )}
       {...props}
@@ -562,7 +540,7 @@ function Person({ className }: { className?: string }) {
 
 function WorkspaceForm({
   focus,
-  opening,
+  opening, onOpen,
   appName,
   domain,
   answers,
@@ -580,7 +558,8 @@ function WorkspaceForm({
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
-        if (pending || opening) return
+        if (opening) return onOpen()
+        if (pending) return
         if (!workspace) setError("Type a name to go on. You can change it later.")
         else if (await save(() => onSave?.({ workspace, openToDomain: answers.openToDomain }))) return onNext({ workspace })
         input.current?.focus()
@@ -627,7 +606,7 @@ function WorkspaceForm({
 
 function NameForm({
   focus,
-  opening,
+  opening, onOpen,
   answers,
   photo,
   onChange,
@@ -648,7 +627,8 @@ function NameForm({
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
-        if (pending || opening) return
+        if (opening) return onOpen()
+        if (pending) return
         if (!name) setError("Type your name to go on.")
         else if (await save(() => onSave?.({ name, photo: answers.photo }))) return onNext({ name })
         input.current?.focus()
@@ -736,7 +716,7 @@ function NameForm({
 
 function TeamForm({
   focus,
-  opening,
+  opening, onOpen,
   domain,
   inviteLink,
   answers,
@@ -752,6 +732,7 @@ function TeamForm({
   /* Who came or went last, for somebody who can't see the box. */
   const [said, setSaid] = React.useState("")
   const [picking, setPicking] = React.useState(false)
+  useVisit(() => setPicking(false))
   const input = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
   const emails = answers.invites
@@ -791,7 +772,8 @@ function TeamForm({
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
-        if (pending || opening || picking) return
+        if (opening) return onOpen()
+        if (pending || picking) return
         const invites = add(text)
         const wrong = invites.filter((one) => !isEmail(one))
         if (!invites.length) setError("Add an email address, or skip this for now.")
@@ -941,7 +923,7 @@ function CopyLink({ value }: { value: string }) {
   )
 }
 
-function ProjectForm({ focus, opening, answers, onChange, onSave, onNext }: FormProps<PlumOnboardingActions["onProject"]>) {
+function ProjectForm({ focus, opening, onOpen, answers, onChange, onSave, onNext }: FormProps<PlumOnboardingActions["onProject"]>) {
   const { pending, error, setError, save } = useSave()
   const input = React.useRef<HTMLInputElement>(null)
   const project = answers.project.trim()
@@ -951,7 +933,8 @@ function ProjectForm({ focus, opening, answers, onChange, onSave, onNext }: Form
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
-        if (pending || opening) return
+        if (opening) return onOpen()
+        if (pending) return
         const channel = answers.channel
         if (!project) setError("Type a project, an event, or anything you talk about.")
         else if (!channel) setError("Use a letter or a number, so the channel has a name.")

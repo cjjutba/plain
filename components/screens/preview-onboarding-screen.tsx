@@ -3,6 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter/opsz.css"
 
+import { useFileUrl, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, initials, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
@@ -337,7 +338,7 @@ function PreviewOnboardingScreen({
     const given = defaultAnswers?.invites ?? []
     return [...given, ...Array.from({ length: Math.max(0, 2 - given.length) }, () => ({ email: "", role: roles[0] ?? "" }))]
   })
-  const [pictures, setPictures] = React.useState<{ photo?: string; companyLogo?: string }>({})
+  const pictures = { photo: useFileUrl(answers.photo), companyLogo: useFileUrl(answers.companyLogo) }
   const [problems, setProblems] = React.useState<Record<string, string>>({})
   const [pending, setPending] = React.useState(false)
   /* The field with the focus. The drawing lifts out the part it fills. */
@@ -355,16 +356,13 @@ function PreviewOnboardingScreen({
   const formStep: FormStep = finishing ? "invite" : step === "sync-check" ? "sync" : step
   const count = COUNTED.indexOf(formStep) + 1
 
-  const alive = React.useRef(true)
-  const urls = React.useRef<string[]>([])
-  React.useEffect(() => {
-    alive.current = true
-    const made = urls.current
-    return () => {
-      alive.current = false
-      made.forEach((url) => URL.revokeObjectURL(url))
-    }
-  }, [])
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
+  const visit = useVisit(() => {
+    setPending(false)
+    setLeaving(false)
+  })
 
   /* The first thing to fill in takes the focus, or the title where there is a choice to read first. */
   React.useEffect(() => {
@@ -377,7 +375,6 @@ function PreviewOnboardingScreen({
   }, [step])
 
   function go(next: PreviewOnboardingStep) {
-    if (!alive.current) return
     const place = (one: PreviewOnboardingStep) => [...COUNTED, "setup", "trial", "done"].indexOf(one === "sync-check" ? "sync" : one)
     if (place(next) !== place(step)) setWay(place(next) > place(step) ? 1 : -1)
     setProblems({})
@@ -406,8 +403,9 @@ function PreviewOnboardingScreen({
     if (pending) return
     setProblems({})
     setPending(true)
+    const isHere = visit()
     const answer = await attempt(run, "That did not save. Check your connection and try again.")
-    if (!alive.current) return
+    if (!isHere()) return
     setPending(false)
     if (answer.ok) next()
     else show({ [field]: answer.message })
@@ -417,15 +415,11 @@ function PreviewOnboardingScreen({
     if (!file || pending) return
     if (!PICTURE_TYPES.includes(file.type)) return show({ [field]: "Choose a PNG or a JPEG file" })
     if (file.size > PICTURE_MB * 1024 * 1024) return show({ [field]: `That file is larger than ${PICTURE_MB} MB` })
-    const url = URL.createObjectURL(file)
-    urls.current.push(url)
-    setPictures((now) => ({ ...now, [field]: url }))
     set({ [field]: file })
   }
 
   function remove(field: "photo" | "companyLogo") {
     if (pending) return
-    setPictures((now) => ({ ...now, [field]: undefined }))
     set({ [field]: null })
     /* The button that was pressed goes off, so the focus goes back to choosing one. */
     root.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus()
@@ -457,34 +451,37 @@ function PreviewOnboardingScreen({
     go("setup")
   }
 
+  /* The work that runs. Coming back to the page waits for it, and does not start another. */
+  const making = React.useRef<ReturnType<typeof attempt>>(undefined)
   /* Fills the drawing a part at a time. The last part waits for the app to say it is done. */
   async function setUp() {
     setSetupProblem("")
-    const made = attempt(() => actions.onSetup?.(answers), "Your workspace could not be made. Your answers are safe.")
+    const isHere = visit()
+    const made = (making.current ??= attempt(() => actions.onSetup?.(answers), "Your workspace could not be made. Your answers are safe."))
     for (let part = 1; part < FILLS; part++) {
       await wait(FILL_FOR)
-      if (!alive.current) return
+      if (!isHere()) return
       setFill((now) => Math.max(now, part))
     }
     const answer = await made
-    if (!alive.current) return
-    if (!answer.ok) return setSetupProblem(answer.message)
+    if (!isHere()) return
+    if (!answer.ok) {
+      making.current = undefined
+      return setSetupProblem(answer.message)
+    }
     setFill(FILLS)
     await wait(FILL_FOR * 1.5)
-    go(trialDays > 0 ? "trial" : "done")
+    if (isHere()) go(trialDays > 0 ? "trial" : "done")
   }
   function retry() {
     /* The button goes away, so the title takes the focus. */
     root.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true })
     void setUp()
   }
-  const startSetup = React.useEffectEvent(() => void setUp())
-  const started = React.useRef(false)
+  const startSetup = useLatest(() => void (setupProblem || setUp()))
   React.useEffect(() => {
-    if (step !== "setup" || started.current) return
-    started.current = true
-    startSetup()
-  }, [step])
+    if (step === "setup") startSetup()
+  }, [step, startSetup])
 
   /* ---- The parts of a form ---- */
 
@@ -637,8 +634,12 @@ function PreviewOnboardingScreen({
           if (!country) found.country = "Choose your country"
           if (show(found)) {
             void save(
-              () => actions.onCheckHandle?.(handle),
-              () => void save(() => actions.onWorkspace?.({ company: company.trim(), companyLogo, handle, country, heardFrom: heardFrom.trim() }), () => go("sync")),
+              /* Asked once. Their own workspace may have it by now. */
+              () => once("handle", handle, () => actions.onCheckHandle?.(handle)),
+              () => {
+                const details = { company: company.trim(), companyLogo, handle, country, heardFrom: heardFrom.trim() }
+                void save(() => once("workspace", [JSON.stringify(details), companyLogo], () => actions.onWorkspace?.(details)), () => go("sync"))
+              },
               "handle"
             )
           }
@@ -761,10 +762,12 @@ function PreviewOnboardingScreen({
               providers={providers}
               onPendingChange={setPending}
               onProvider={async (provider) => {
+                const isHere = visit()
                 const answer = await attempt(() => actions.onConnect?.(provider, answers.sharing), "That account did not connect. Try again.")
                 if (!answer.ok) return answer.message
-                set({ connected: provider })
-                go("customize")
+                /* It is connected, also for somebody who left the page and came back meanwhile. */
+                setAnswers((now) => ({ ...now, connected: provider }))
+                if (isHere()) go("customize")
               }}
             />
             <p role="status" className="sr-only">
@@ -830,7 +833,7 @@ function PreviewOnboardingScreen({
             if (row.email.trim() && !EMAIL.test(row.email.trim())) found[`invite-${index}`] = "That is not a whole email address"
           })
           if (!invited.length) found["invite-0"] = "Enter an email, or skip this for now"
-          if (show(found)) void save(() => actions.onInvite?.(invited), () => finish(invited))
+          if (show(found)) void save(() => once("invite", JSON.stringify(invited), () => actions.onInvite?.(invited)), () => finish(invited))
         }}
       >
         <fieldset className="mt-[31.5px]">
@@ -1068,7 +1071,7 @@ function PreviewOnboardingScreen({
                   type="button"
                   className={cn(primary, "mt-[19px] w-auto px-3")}
                   aria-disabled={pending}
-                  onClick={() => (step === "trial" ? void save(() => actions.onTrial?.(), () => go("done")) : actions.onDone?.(answers))}
+                  onClick={() => (step === "trial" ? void save(() => once("trial", true, () => actions.onTrial?.()), () => go("done")) : handOver(() => actions.onDone?.(answers)))}
                 >
                   {pending && <Spinner />}
                   {step === "trial" ? "Start trial" : `Open ${drawing.company || appName}`}
