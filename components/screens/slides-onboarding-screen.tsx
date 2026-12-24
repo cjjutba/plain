@@ -44,7 +44,7 @@ const look = [
   "dark:[--page:#080808] dark:[--stage:#141414] dark:[--surface:#1c1c1c] dark:[--field:#101010] dark:[--fill:#262626] dark:[--hover:#303030] dark:[--rest:#8a8a8a]",
   "dark:[--ink:#f0f0f0] dark:[--ink-2:#a6a6a6] dark:[--ink-3:#969696] dark:[--line:#2e2e2e] dark:[--line-field:#707070] dark:[--edge:#7a7a7a] dark:[--mark:#7d7d7d] dark:[--danger:#ff6166] dark:[--danger-ink:#ff8589]",
   "dark:[--window:#1c1c1c] dark:[--tool:#2a2a2a] dark:[--shade:rgb(0_0_0/0.5)]",
-  "[--brand:var(--ink)] [--brand-ink:var(--page)] [--switch-off:var(--edge)] [--card-radius:8px] [--elev-card:none] [--motion-press:0.98]",
+  "[--brand:var(--ink)] [--brand-ink:var(--page)] [--focus:var(--ink)] [--switch-off:var(--edge)] [--card-radius:8px] [--elev-card:none] [--motion-press:0.98]",
   "[--chalk:#ffffff] [--night:#141c3a] [--cobalt:#2d4be0] [--cream:#f6efe2] [--plum:#4b1c4a] [--sky:#aed6f4] [--teal:#0d5f63] [--butter:#ffd460] [--rose:#f59ab5]",
 ]
 

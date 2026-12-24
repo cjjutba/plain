@@ -119,7 +119,7 @@ export function Sub({ title, children }: { title: string; children: React.ReactN
 
 /** A link in running text. */
 export function A({ href, children }: { href: string; children: React.ReactNode }) {
-  const className = "text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink";
+  const className = "rounded-sm text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand focus-ring";
   return href.startsWith("/") ? (
     <Link href={href} className={className}>
       {children}
