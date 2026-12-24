@@ -34,6 +34,9 @@ server, so `scripts/cloudflare.ts` does those parts:
 - `redirects()` becomes `_redirects`. A rule Cloudflare can't say stops the build.
 - `headers()` becomes `_headers`. The rule for every path is copied. Any other rule has to
   be added to the script by hand.
+- Next writes the frame and the sidebar of each page as files next to it. Where all pages of
+  a kind have the same ones, the script keeps one in `out/parts/` and `_redirects` sends the
+  others to it. That saves about 2,800 files.
 - A page that doesn't exist answers 404 without `proxy.ts`, because there is no file.
 - Cache Components and Partial Prefetching are off, because an export doesn't
   support them.
@@ -59,7 +62,7 @@ Read on 24 December 2026. Check them again before relying on one.
 
 | What | Free | Here |
 | --- | --- | --- |
-| [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 6,500 |
+| [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 14,100: 6,500 in `public/`, mostly pictures, and 4 for each of 1,500 pages. `pnpm check:size` fails above 18,000 |
 | [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | A few minutes each |
 | Requests to `/mcp` | 100,000 a day | Files don't count |
 | Computing time for one request to `/mcp` | 10 ms | Most answers take 4 to 10 ms on a laptop, and the first one more. Watch it in the Worker's metrics |

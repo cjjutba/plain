@@ -1,11 +1,13 @@
 /* What scripts/cloudflare.ts writes for the server Cloudflare doesn't have. */
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { expect, test } from "vitest";
 
 import { FORWARDED, forwardedPath } from "@/lib/accounts";
 import nextConfig from "@/next.config";
-import { redirectLines } from "@/scripts/cloudflare";
+import { redirectLines, shareParts } from "@/scripts/cloudflare";
 
 test("a choice in a redirect is one line each, and a rest of a path is a splat", () => {
   expect(
@@ -23,6 +25,26 @@ test("a redirect Cloudflare can't say stops the build", () => {
 
 test("every redirect of the site can be said", async () => {
   expect(redirectLines(await nextConfig.redirects!()).length).toBeGreaterThan(0);
+});
+
+test("a part that every page of a kind has is kept once, and one that differs stays", () => {
+  const out = mkdtempSync(join(tmpdir(), "plain-parts-"));
+  for (let page = 0; page < 20; page++) {
+    const folder = join(out, "products", "app", `page-${page}`);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "__next._index.txt"), "the frame");
+    writeFileSync(join(folder, "__next.!KGRvY3Mp.txt"), page === 7 ? "another sidebar" : "the sidebar");
+    writeFileSync(join(folder, "__next._tree.txt"), "the same by chance");
+    writeFileSync(join(folder, "__next.!KGRvY3Mp.products.$d$product.$d$piece.__PAGE__.txt"), "the same by chance");
+  }
+  mkdirSync(join(out, "docs", "faq"), { recursive: true });
+  writeFileSync(join(out, "docs", "faq", "__next._index.txt"), "few pages");
+  const rules = shareParts(out);
+  expect(rules).toHaveLength(1);
+  const [, kept] = /^\/products\/:p0\/:p1\/__next\._index\.txt \/(parts\/\w+\.txt) 200$/.exec(rules[0])!;
+  expect(readFileSync(join(out, kept), "utf8")).toBe("the frame");
+  expect(readdirSync(join(out, "products", "app", "page-7"))).toHaveLength(3);
+  expect(existsSync(join(out, "docs", "faq", "__next._index.txt"))).toBe(true);
 });
 
 test("Cloudflare runs the Worker for the MCP server and for what is passed on, and for nothing else", () => {
