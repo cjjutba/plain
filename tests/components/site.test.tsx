@@ -2,12 +2,15 @@
  * The site's own controls: the D key, the sun and moon pair, the pause button
  * over the moving rows, the skip link and the one-demo-at-a-time loader.
  */
+import { readFileSync } from "node:fs";
+
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import { Example } from "@/components/docs/example";
 import { IconLibrary } from "@/components/docs/icon-library";
+import { OUTLINES } from "@/components/docs/icon-outlines";
 import { PreviewCard } from "@/components/docs/preview-card";
 import { ModeHotkey, ModePair } from "@/components/site/look";
 import { MarqueeBox } from "@/components/site/marquee";
@@ -127,15 +130,32 @@ test("picking an icon in the site search shows it on a page that is already on /
   render(
     <TooltipProvider>
       <Search index={navIndex()} />
-      <IconLibrary />
+      <IconLibrary outlines={OUTLINES} />
     </TooltipProvider>,
   );
   expect(document.body.textContent).toContain("@plain/icon-lock");
   fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-  await user.type(screen.getByPlaceholderText(/^Search docs/), "icon star");
+  await user.type(await screen.findByPlaceholderText(/^Search docs/), "icon star");
   await user.click(await screen.findByRole("option", { name: "Star" }));
   expect(window.location.hash).toBe("#star");
   expect(document.body.textContent).toContain("@plain/icon-star");
+});
+
+test("letters typed before the search dialog has loaded go into its field, and not to the page's own keys", async () => {
+  render(
+    <>
+      <ModeHotkey />
+      <Search index={navIndex()} />
+    </>,
+  );
+  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  for (const key of ["d", "a", "x", "Backspace"]) fireEvent.keyDown(document.body, { key });
+  expect(((await screen.findByPlaceholderText(/^Search docs/)) as HTMLInputElement).value).toBe("da");
+  expect(getLook().mode).toBe("dark");
+});
+
+test("the file icons take their values from is not a client one, or a solid part loses its fill on the server", () => {
+  expect(readFileSync("components/icons/icon.tsx", "utf8")).not.toMatch(/^["']use client["']/m);
 });
 
 test("a card on the components page keeps its link and loads its demo when it comes near", async () => {

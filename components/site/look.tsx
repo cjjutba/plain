@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { MoonIcon } from "@/components/icons/moon";
 import { SunIcon } from "@/components/icons/sun";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DEFAULT_LOOK, getLook, setLook, subscribeLook, type Density, type Mode } from "@/lib/look";
 import { cn } from "@/lib/utils";
+
+import { useOnDemand } from "./on-demand";
 
 /*
  * Every switch on the site reads and writes one store in lib/look.ts, so the
@@ -59,11 +60,15 @@ const MODE_OPTIONS = [
   { value: "dark", label: "Dark mode", icon: <MoonIcon /> },
 ] as const;
 
+const loadTip = () => import("./mode-tip").then((m) => m.ModeTip);
+
 /** Sun and moon side by side. The mode you are in is the raised one. With `value` it switches one preview and not the site. */
 export function ModePair({ className, value, onChange }: { className?: string; value?: Mode; onChange?: (mode: Mode) => void }) {
   const look = useLook();
   const mode = value ?? look.mode;
   const setMode = onChange ?? look.setMode;
+  const [Tip, want] = useOnDemand(loadTip);
+  const [tip, setTip] = useState<Mode | null>(null);
   /* A radio group is one Tab stop, and the arrow keys pick. With two, every arrow picks the other. */
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
@@ -73,28 +78,31 @@ export function ModePair({ className, value, onChange }: { className?: string; v
     e.currentTarget.querySelector<HTMLElement>(`[value="${other}"]`)?.focus();
   };
   return (
-    <div onKeyDown={onKeyDown} role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-pill bg-fill p-[3px]", className)}>
+    <div onPointerEnter={want} onFocus={want} onKeyDown={onKeyDown} role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-pill bg-fill p-[3px]", className)}>
       {MODE_OPTIONS.map((o) => (
-        <Tooltip key={o.value}>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              role="radio"
-              value={o.value}
-              tabIndex={mode === o.value ? 0 : -1}
-              aria-checked={mode === o.value}
-              aria-label={o.label}
-              onClick={() => setMode(o.value)}
-              className={cn(
-                "grid size-[26px] place-items-center rounded-pill text-ink-3 transition-colors hover:text-ink focus-ring [&_svg]:size-[15px]",
-                mode === o.value && "bg-raised text-ink shadow-raised",
-              )}
-            >
-              {o.icon}
-            </button>
-          </TooltipTrigger>
-          <TooltipContent shortcut={value ? undefined : "D"}>{o.label}</TooltipContent>
-        </Tooltip>
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          value={o.value}
+          tabIndex={mode === o.value ? 0 : -1}
+          aria-checked={mode === o.value}
+          aria-label={o.label}
+          aria-keyshortcuts={value ? undefined : "D"}
+          onFocus={(e) => e.currentTarget.matches(":focus-visible") && setTip(o.value)}
+          onBlur={() => setTip(null)}
+          onClick={() => {
+            setMode(o.value);
+            setTip(null);
+          }}
+          className={cn(
+            "relative grid size-[26px] place-items-center rounded-pill text-ink-3 transition-colors hover:text-ink focus-ring [&_svg]:size-[15px]",
+            mode === o.value && "bg-raised text-ink shadow-raised",
+          )}
+        >
+          {o.icon}
+          {Tip && <Tip label={o.label} shortcut={value ? undefined : "D"} open={tip === o.value} onOpenChange={(open) => setTip(open ? o.value : null)} />}
+        </button>
       ))}
     </div>
   );

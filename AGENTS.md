@@ -44,10 +44,15 @@ repo layout and commands.
   and the MCP server group them by it. The live demos are in `components/docs/screen-demos/` and link
   to each other through `/view/<name>`.
 - `components/icons/`: the animated icons that ship, one file each, on the
-  frame in `icon.tsx`. `lib/icons.ts` lists them with the words people search
+  frame in `icon.tsx` and `icon-frame.tsx`. `lib/icons.ts` lists them with the words people search
   for, `components/docs/icon-drawings.ts` maps each name to its drawing for
   `/icons`, and each is an `icon-<name>` item in `registry.json`. `icons` is
   the item that brings all of them.
+- `components/docs/icon-outlines.ts`: the outline of every icon as data, sent
+  with `/icons`. The code of the icons loads when someone reaches for one.
+- `components/site/kit-providers.tsx`: the tooltips and toasts around live
+  parts. The layouts of the pages that show some use it. `/icons`, the docs and
+  the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page and the
   overview card that blocks and screens share.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
@@ -221,6 +226,9 @@ repo layout and commands.
 - Client components never import from `lib/catalog.ts`. A layout or page
   calls `navIndex()` and passes the result down as props, so the long usage
   strings stay on the server.
+- The nav is on every page, so what it opens (search, phone menu, tooltips)
+  loads through `useOnDemand` in `components/site/on-demand.ts`. Don't import
+  `motion.tsx`, `section.tsx`, a dialog or a tooltip in the nav or in `frame.tsx`.
 - Site motion goes through `components/site/motion.tsx` (`motion/react`).
   Kit components animate with CSS only, so they install without it.
 - A route with a dynamic segment reads `params` inside `<Suspense>`, and so

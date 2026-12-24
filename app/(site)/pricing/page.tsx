@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 
 import { Cta } from "@/components/site/cta";
 import { Faq, type QA } from "@/components/site/faq";
-import { Heading, PageHeader, Section } from "@/components/site/frame";
+import { Heading, PageHeader } from "@/components/site/frame";
 import { PricingCards } from "@/components/site/pricing";
+import { Section } from "@/components/site/section";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { SCREEN_COUNT } from "@/lib/screens";
