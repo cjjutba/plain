@@ -56,15 +56,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/tokens", destination: "/docs/theming", permanent: true },
       { source: "/blocks/filter-table", destination: "/blocks/issue-table", permanent: true },
       /* The single sign in and sign up pages became whole flows. */
       { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens#auth", permanent: true },
       { source: "/screens/:name(sign-in-screen|email-sign-in-screen|split-sign-in-screen|sign-up-screen|forgot-password-screen|check-email-screen)", destination: "/screens#auth", permanent: true },
-      { source: "/docs/colour", destination: "/design-system/colour", permanent: true },
-      { source: "/docs/typography", destination: "/design-system/typography", permanent: true },
-      { source: "/docs/density-and-accents", destination: "/design-system/spacing", permanent: true },
-      { source: "/design-system/accents", destination: "/docs/theming#accent", permanent: true },
     ];
   },
   turbopack: {
