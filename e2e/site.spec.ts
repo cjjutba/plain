@@ -169,6 +169,24 @@ test("the menu on a phone opens a page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
 });
 
+test("a second press counts from where the row is, not from what was last drawn", async ({ page }) => {
+  await open(page, "/");
+  const row = page.getByRole("region", { name: "Screens from Plain" });
+  await row.getByRole("button", { name: "Next screen" }).click();
+  await row.getByRole("button", { name: "Next screen" }).click();
+  await expect(row.getByText(/, 3 of \d+$/)).toBeAttached();
+  /* Both presses and the scroll between them, before React draws again. */
+  await row.evaluate((el) => {
+    const list = el.querySelector("ul")!;
+    const previous = el.querySelector<HTMLButtonElement>('button[aria-label="Previous screen"]')!;
+    list.style.scrollBehavior = "auto";
+    previous.click();
+    list.dispatchEvent(new Event("scroll"));
+    previous.click();
+  });
+  await expect(row.getByText(/, 1 of \d+$/)).toBeAttached();
+});
+
 for (const [size, viewport] of Object.entries(SIZES)) {
   test(`the screens at the top of the home page go sideways, ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport);

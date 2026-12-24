@@ -24,6 +24,8 @@ export function Slides({ label, slides, first = false }: { label: string; slides
   const row = useRef<HTMLUListElement>(null);
   /* Where a press is taking it, so a second quick press counts from there. */
   const target = useRef<number | null>(null);
+  /* Where the row is. A press can come before `now` is drawn, so it reads this. */
+  const here = useRef(0);
   const [now, setNow] = useState(0);
   /* A picture stays once it was close, so going back to it does not blink. */
   const [seen, setSeen] = useState(1);
@@ -44,6 +46,7 @@ export function Slides({ label, slides, first = false }: { label: string; slides
     const [one, two] = el.children as unknown as HTMLElement[];
     const at = Math.max(0, Math.min(slides.length - 1, Math.round(el.scrollLeft / (two.offsetLeft - one.offsetLeft))));
     if (at === target.current) target.current = null;
+    here.current = at;
     setNow(at);
     setSeen((old) => Math.max(old, at + 1));
   };
@@ -59,13 +62,13 @@ export function Slides({ label, slides, first = false }: { label: string; slides
   const go = (to: number) => {
     const el = row.current;
     const at = Math.max(0, Math.min(slides.length - 1, to));
-    if (!el || at === (target.current ?? now)) return;
+    if (!el || at === (target.current ?? here.current)) return;
     const [one, two] = el.children as unknown as HTMLElement[];
     target.current = at;
     setSeen((old) => Math.max(old, at + 1));
     el.scrollTo({ left: at * (two.offsetLeft - one.offsetLeft) });
   };
-  const step = (by: number) => go((target.current ?? now) + by);
+  const step = (by: number) => go((target.current ?? here.current) + by);
 
   return (
     <div
