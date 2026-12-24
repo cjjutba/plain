@@ -1,13 +1,13 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The arrow goes out of the door. */
+/* The arrow draws back, darts out of the door and springs home. */
 const motion: IconMotion = {
   arrow: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.5px, 0px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-0.75px, 0px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(2px, 0px)", offset: 0.48, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

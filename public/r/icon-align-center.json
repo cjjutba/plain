@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-align-center",
   "title": "Align center icon",
-  "description": "The short lines settle on the middle.",
+  "description": "The short lines slide off the middle and spring back to it.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/align-center.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The short lines settle on the middle. */\nconst motion: IconMotion = {\n  mid: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"translateX(-1.75px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  low: {\n    easing: EASE_OUT,\n    delay: 50,\n    duration: 350,\n    frames: [\n      { transform: \"translateX(1px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction AlignCenterIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"top\" d=\"M2.25 4h11.5\" strokeWidth={2.25} />\n          <path data-part=\"mid\" d=\"M4.5 8h7\" strokeWidth={2.25} />\n          <path data-part=\"low\" d=\"M3.25 12h9.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"top\" d=\"M2.25 4h11.5\" />\n          <path data-part=\"mid\" d=\"M4.5 8h7\" />\n          <path data-part=\"low\" d=\"M3.25 12h9.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { AlignCenterIcon }\n",
+      "content": "import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The short lines slide off the middle and spring back to it. */\nconst motion: IconMotion = {\n  mid: {\n    frames: [\n      { transform: \"translateX(0px)\", easing: EASE_OUT },\n      { transform: \"translateX(-2px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n  low: {\n    delay: 70,\n    duration: 430,\n    frames: [\n      { transform: \"translateX(0px)\", easing: EASE_OUT },\n      { transform: \"translateX(1.5px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n}\n\nfunction AlignCenterIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"top\" d=\"M2.25 4h11.5\" strokeWidth={2.25} />\n          <path data-part=\"mid\" d=\"M4.5 8h7\" strokeWidth={2.25} />\n          <path data-part=\"low\" d=\"M3.25 12h9.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"top\" d=\"M2.25 4h11.5\" />\n          <path data-part=\"mid\" d=\"M4.5 8h7\" />\n          <path data-part=\"low\" d=\"M3.25 12h9.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { AlignCenterIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/align-center.tsx"
     }

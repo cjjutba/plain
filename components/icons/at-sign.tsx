@@ -1,12 +1,21 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The tail whips once round the letter. */
+/* The tail winds back and whips once round the letter, which ducks out of its way. */
 const motion: IconMotion = {
   tail: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(22deg)", offset: 0.2, easing: EASE_IN_OUT },
       { transform: "rotate(-360deg)" },
+    ],
+  },
+  letter: {
+    duration: 600,
+    frames: [
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.7)", offset: 0.4, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

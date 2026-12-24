@@ -1,21 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* What came in lifts, then settles into the tray. */
+/* What came in lifts and drops into the tray, which gives under it. */
 const motion: IconMotion = {
   mail: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1px)" },
-      { transform: "translateY(0.7px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.25px)", offset: 0.24, easing: EASE_IN },
+      { transform: "translateY(1px)", offset: 0.5, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   tray: {
     frames: [
-      { transform: "none" },
-      { transform: "none" },
-      { transform: "translateY(0.5px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)" },
+      { transform: "translateY(0px)", offset: 0.44, easing: EASE_OUT },
+      { transform: "translateY(0.8px)", offset: 0.6, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

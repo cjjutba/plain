@@ -1,20 +1,20 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It leans open and falls shut. The outline is one line that never closes, with the gap at the mouth. */
+/* It leans open and springs shut. The outline is one line that never closes, with the gap at the mouth. */
 const motion: IconMotion = {
   back: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-0.4px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-0.6px)", offset: 0.34, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   front: {
-    origin: "8px 14px",
+    origin: "8px 13.25px",
     frames: [
-      { transform: "none" },
-      { transform: "skewX(-9deg) scaleY(0.84)" },
-      { transform: "none" },
+      { transform: "skewX(0deg) scaleY(1)", easing: EASE_OUT },
+      { transform: "skewX(-11deg) scaleY(0.82)", offset: 0.34, easing: SPRING },
+      { transform: "skewX(0deg) scaleY(1)" },
     ],
   },
 }

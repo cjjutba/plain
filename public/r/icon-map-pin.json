@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-map-pin",
   "title": "Map pin icon",
-  "description": "It drops onto its spot.",
+  "description": "The pin is picked up, drops onto its spot and bounces once.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/map-pin.tsx",
-      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It drops onto its spot. */\nconst motion: IconMotion = {\n  pin: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(-1.5px)\" },\n      { transform: \"translateY(0.5px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  dot: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(-1.5px) scale(0.8)\" },\n      { transform: \"translateY(0.5px) scale(1.1)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction MapPinIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <path data-part=\"pin\" d=\"M8 1.25a5.4 5.4 0 0 0-5.4 5.4c0 3.05 2.7 5.9 4.45 7.65a1.35 1.35 0 0 0 1.9 0c1.75-1.75 4.45-4.6 4.45-7.65A5.4 5.4 0 0 0 8 1.25Zm0 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8Z\" {...SOLID} />\n      ) : (\n        <>\n          <path data-part=\"pin\" d=\"M8 2a4.65 4.65 0 0 0-4.65 4.65c0 2.7 2.45 5.35 4.25 7.1a.6.6 0 0 0 .8 0c1.8-1.75 4.25-4.4 4.25-7.1A4.65 4.65 0 0 0 8 2Z\" />\n          <path data-part=\"dot\" d=\"M8 5.3a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { MapPinIcon }\n",
+      "content": "import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The pin is picked up, drops onto its spot and bounces once. */\nconst motion: IconMotion = {\n  pin: {\n    origin: \"8px 14px\",\n    frames: [\n      { transform: \"translateY(0px) scaleY(1)\", easing: EASE_OUT },\n      { transform: \"translateY(-2.25px) scaleY(1)\", offset: 0.32, easing: EASE_IN },\n      { transform: \"translateY(0px) scaleY(0.92)\", offset: 0.6, easing: EASE_OUT },\n      { transform: \"translateY(-0.6px) scaleY(1)\", offset: 0.8, easing: EASE_IN },\n      { transform: \"translateY(0px) scaleY(1)\" },\n    ],\n  },\n}\n\nfunction MapPinIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <path data-part=\"pin\" d=\"M8 1.25a5.4 5.4 0 0 0-5.4 5.4c0 3.05 2.7 5.9 4.45 7.65a1.35 1.35 0 0 0 1.9 0c1.75-1.75 4.45-4.6 4.45-7.65A5.4 5.4 0 0 0 8 1.25Zm0 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8Z\" {...SOLID} />\n      ) : (\n        <g data-part=\"pin\">\n          <path d=\"M8 2a4.65 4.65 0 0 0-4.65 4.65c0 2.7 2.45 5.35 4.25 7.1a.6.6 0 0 0 .8 0c1.8-1.75 4.25-4.4 4.25-7.1A4.65 4.65 0 0 0 8 2Z\" />\n          <path d=\"M8 5.3a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z\" />\n        </g>\n      )}\n    </Icon>\n  )\n}\n\nexport { MapPinIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/map-pin.tsx"
     }

@@ -100,7 +100,18 @@ function usePortalHost(
       setContainer(node)
       openedFrom.set(node, fromRef.current)
       const done = hand(ref, node)
+      /*
+       * After a press outside, the app can keep it open to ask first. A press or
+       * a focus after that is a new step, so the first press no longer counts.
+       * These run before the one of Radix that notes a press outside.
+       */
+      const page = node.ownerDocument
+      const again = () => void (left.current = false)
+      page.addEventListener("pointerdown", again, true)
+      page.addEventListener("focusin", again, true)
       return () => {
+        page.removeEventListener("pointerdown", again, true)
+        page.removeEventListener("focusin", again, true)
         setContainer(null)
         done()
       }
@@ -114,7 +125,7 @@ function usePortalHost(
     onInteractOutside(event: OutsideEvent) {
       onInteractOutside?.(event)
       /* A modal one switches off the page under it, so a press beside it only closes it. */
-      left.current = !event.defaultPrevented && document.body.style.pointerEvents !== "none"
+      left.current = !event.defaultPrevented && !(event.target as Element).closest("[data-slot$=-overlay]") && document.body.style.pointerEvents !== "none"
     },
     onCloseAutoFocus(event: Event) {
       onCloseAutoFocus?.(event)
@@ -184,13 +195,20 @@ function useScrollStop(ref: React.Ref<HTMLDivElement> | undefined) {
 
   React.useEffect(() => {
     const el = box.current!
-    const look = () => setStop(el.scrollHeight > el.clientHeight && !el.querySelector(FOCUSABLE))
-    look()
+    /* While it has the focus it stays a stop, or the focus would be lost. */
+    const look = () => setStop((was) => (was && el === document.activeElement) || (el.scrollHeight > el.clientHeight && !el.querySelector(FOCUSABLE)))
+    /* A frame later, so the focus of the opening goes to a control first, and a radio group has its Tab stop. */
+    const first = requestAnimationFrame(look)
     const size = new ResizeObserver(look)
     const content = new MutationObserver(look)
     size.observe(el)
-    content.observe(el, { childList: true, subtree: true, characterData: true })
+    content.observe(el, { childList: true, subtree: true, characterData: true, attributeFilter: ["tabindex", "disabled"] })
+    el.addEventListener("load", look, true)
+    el.addEventListener("blur", look)
     return () => {
+      cancelAnimationFrame(first)
+      el.removeEventListener("load", look, true)
+      el.removeEventListener("blur", look)
       size.disconnect()
       content.disconnect()
     }

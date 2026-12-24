@@ -1,24 +1,9 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* Both ticks are drawn, one after the other. */
+/* Both ticks are wiped and drawn again, the second a beat after the first. */
 const motion: IconMotion = {
-  first: {
-    easing: EASE_OUT,
-    duration: 300,
-    frames: [
-      { strokeDasharray: "0 15" },
-      { strokeDasharray: "15 15" },
-    ],
-  },
-  second: {
-    easing: EASE_OUT,
-    delay: 100,
-    duration: 300,
-    frames: [
-      { strokeDasharray: "0 13" },
-      { strokeDasharray: "13 13" },
-    ],
-  },
+  first: { draw: 13, duration: 420 },
+  second: { draw: 10, delay: 110, duration: 420 },
 }
 
 function CheckCheckIcon({ variant = "outline", ...props }: IconProps) {

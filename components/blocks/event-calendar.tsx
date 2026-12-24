@@ -432,7 +432,7 @@ function EventCalendar({
             .map((d) => (
               <section key={d} aria-label={longDay(d)} className="grid gap-x-6 border-t border-line py-3 first:border-0 first:pt-0 @xl:grid-cols-[210px_minmax(0,1fr)]">
                 <h3 className="px-1 py-2 font-medium">
-                  {longDay(d)}
+                  {longDay(d)}{" "}
                   {d === today && <span className="ms-2 text-[12.5px] font-normal text-ink-2">Today</span>}
                 </h3>
                 <ul>{rows(eventsOn(events, d), d)}</ul>

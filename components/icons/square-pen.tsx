@@ -1,13 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The pen makes a short stroke on the page. */
+/* The pen makes a short stroke on the page and lifts off. */
 const motion: IconMotion = {
   pen: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.9px, 0.9px)" },
-      { transform: "translate(0.4px, -0.2px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translate(-1px, 1px) rotate(-6deg)", offset: 0.28, easing: EASE_IN_OUT },
+      { transform: "translate(0.7px, -0.3px) rotate(4deg)", offset: 0.58, easing: SPRING },
+      { transform: "translate(0px, 0px) rotate(0deg)" },
     ],
   },
 }

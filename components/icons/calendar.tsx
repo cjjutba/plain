@@ -1,22 +1,20 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The day moves along the week. */
+/* The day slides off and the next one comes in. The rings hop as the page turns. */
 const motion: IconMotion = {
   day: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "translateX(-5px)" },
-      { transform: "translateX(-5px)" },
-      { transform: "translateX(-2.5px)" },
-      { transform: "translateX(-2.5px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", opacity: 1, easing: EASE_IN },
+      { transform: "translateX(2.25px)", opacity: 0, offset: 0.32 },
+      { transform: "translateX(-2.5px)", opacity: 0, offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)", opacity: 1 },
     ],
   },
   rings: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -0.7px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1px)", offset: 0.3, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

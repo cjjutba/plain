@@ -4,6 +4,7 @@ import "@fontsource-variable/inter-tight"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -49,8 +50,8 @@ type GridAuthStep = "sign-in" | "sso" | "sign-up" | "reset" | "sent" | "new-pass
 /** What the link in an email is for. */
 type LinkReason = "sign-up" | "reset"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 type GridAuthActions = {
   /** Check the email and the password. */
@@ -109,6 +110,9 @@ function GridAuthScreen({
   const [step, setStep] = React.useState(defaultStep)
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
+  /* A provider button is working, or the form beside them is. The other one waits. */
+  const [away, setAway] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   /* The first step leaves focus alone. Every step after it takes it. */
   const [moved, setMoved] = React.useState(false)
 
@@ -138,10 +142,12 @@ function GridAuthScreen({
         key={at}
         providers={fit(providers)}
         more={fit(moreProviders)}
+        disabled={busy}
+        onPendingChange={setAway}
         onProvider={async (id) => {
           if (id === "sso") return go("sso")
           if (id === "email") return go("sign-in")
-          const message = await actions.onProvider?.(id)
+          const message = problemIn(await actions.onProvider?.(id))
           if (message) return message
           actions.onDone?.()
         }}
@@ -161,11 +167,13 @@ function GridAuthScreen({
       <>
         <Title>{`Welcome back to ${appName}`}</Title>
         <AccountForm
+          away={away}
+          onPending={setBusy}
           focus={moved}
           defaultEmail={email}
           submit="Sign in"
           onAccount={async (details) => {
-            const message = await actions.onSignIn(details)
+            const message = problemIn(await actions.onSignIn(details))
             if (message) return message
             actions.onDone?.()
           }}
@@ -182,7 +190,7 @@ function GridAuthScreen({
       <>
         <Title>{`Welcome back to ${appName}`}</Title>
         {/* It ends on another site, so there is no onDone. */}
-        <EmailForm focus={moved} label="Work email" placeholder="you@company.com" submit="Sign in with SSO" onEmail={async (typed) => actions.onSso?.(typed)} />
+        <EmailForm away={away} onPending={setBusy} focus={moved} label="Work email" placeholder="you@company.com" submit="Sign in with SSO" onEmail={async (typed) => actions.onSso?.(typed)} />
         {others("sso")}
         <Switch onClick={() => go("sign-up")}>Don&apos;t have an account?</Switch>
       </>
@@ -192,11 +200,13 @@ function GridAuthScreen({
         <Title>{`Create your ${appName} account`}</Title>
         <AccountForm
           isNew
+          away={away}
+          onPending={setBusy}
           focus={moved}
           defaultEmail={email}
           submit="Create account"
           onAccount={async (details) => {
-            const message = await actions.onSignUp(details)
+            const message = problemIn(await actions.onSignUp(details))
             if (message) return message
             sent(details.email, "sign-up")
           }}
@@ -214,7 +224,7 @@ function GridAuthScreen({
           submit="Send reset link"
           className="mt-6"
           onEmail={async (typed) => {
-            const message = await actions.onSendLink(typed, "reset")
+            const message = problemIn(await actions.onSendLink(typed, "reset"))
             if (message) return message
             sent(typed, "reset")
           }}
@@ -255,7 +265,7 @@ function GridAuthScreen({
           focus={moved}
           email={email}
           onPassword={async (password) => {
-            const message = await actions.onNewPassword(password)
+            const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
             go("changed")
           }}
@@ -316,22 +326,24 @@ function GridAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
+/** Runs one call at a time and keeps what it answered. `onPending` tells the buttons beside the form to wait. */
+function useCall(onPending?: (pending: boolean) => void) {
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
 
   async function call(work: () => Answer) {
     if (pending) return
     setPending(true)
+    onPending?.(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
     setPending(false)
+    onPending?.(false)
     if (message) setError(message)
     return message
   }
@@ -349,6 +361,8 @@ function checkEmail(field: HTMLInputElement) {
 /** An email and a password, to sign in or to sign up. A new account shows the password once the email has something in it. */
 function AccountForm({
   isNew = false,
+  away,
+  onPending,
   focus,
   defaultEmail,
   submit,
@@ -356,13 +370,16 @@ function AccountForm({
   onForgot,
 }: {
   isNew?: boolean
+  /** A provider button is working. */
+  away: boolean
+  onPending: (pending: boolean) => void
   focus: boolean
   defaultEmail: string
   submit: string
   onAccount: (details: { email: string; password: string }) => Answer
   onForgot?: (email: string) => void
 }) {
-  const { pending, error, setError, call } = useCall()
+  const { pending, error, setError, call } = useCall(onPending)
   const [emailError, setEmailError] = React.useState("")
   const [open, setOpen] = React.useState(!isNew || defaultEmail !== "")
   const email = React.useRef<HTMLInputElement>(null)
@@ -370,11 +387,12 @@ function AccountForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-8"
       onSubmit={async (event) => {
         event.preventDefault()
-        if (pending || !email.current || !password.current) return
+        if (pending || away || !email.current || !password.current) return
         const wrong = checkEmail(email.current)
         if (wrong) {
           setEmailError(wrong)
@@ -428,7 +446,7 @@ function AccountForm({
           Forgot password?
         </button>
       )}
-      <Submit pending={pending} className={onForgot ? "mt-[13px]" : open ? "mt-2" : "mt-3"}>
+      <Submit pending={pending} waiting={away} className={onForgot ? "mt-[13px]" : open ? "mt-2" : "mt-3"}>
         {submit}
       </Submit>
     </form>
@@ -436,6 +454,8 @@ function AccountForm({
 }
 
 function EmailForm({
+  away = false,
+  onPending,
   focus,
   label = "Email",
   placeholder = "you@example.com",
@@ -444,6 +464,8 @@ function EmailForm({
   className,
   onEmail,
 }: {
+  away?: boolean
+  onPending?: (pending: boolean) => void
   focus: boolean
   label?: string
   placeholder?: string
@@ -452,17 +474,18 @@ function EmailForm({
   className?: string
   onEmail: (email: string) => Answer
 }) {
-  const { pending, error, setError, call } = useCall()
+  const { pending, error, setError, call } = useCall(onPending)
   const email = React.useRef<HTMLInputElement>(null)
 
   return (
     <form
+      method="post"
       noValidate
       className={cn("mt-8", className)}
       onSubmit={async (event) => {
         event.preventDefault()
         const field = email.current
-        if (pending || !field) return
+        if (pending || away || !field) return
         const wrong = checkEmail(field)
         if (wrong) setError(wrong)
         else if (!(await call(() => onEmail(field.value)))) return
@@ -481,7 +504,7 @@ function EmailForm({
         error={error}
         onChange={() => setError("")}
       />
-      <Submit pending={pending} className={className ? "mt-6" : "mt-3"}>
+      <Submit pending={pending} waiting={away} className={className ? "mt-6" : "mt-3"}>
         {submit}
       </Submit>
     </form>
@@ -494,6 +517,7 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -659,16 +683,17 @@ function PasswordField(props: Omit<React.ComponentProps<typeof SquareField>, "en
   )
 }
 
-function Submit({ pending, className, children }: { pending: boolean; className?: string; children: React.ReactNode }) {
+function Submit({ pending, waiting = false, className, children }: { pending: boolean; waiting?: boolean; className?: string; children: React.ReactNode }) {
   return (
     <Button
       type="submit"
       size="lg"
-      aria-disabled={pending}
+      aria-disabled={pending || waiting}
       className={cn(
         square,
         "h-12 w-full text-base outline-offset-2 outline-(--focus) hover:bg-(--press) hover:text-white focus-visible:ring-0 focus-visible:outline-2",
-        pending && "pointer-events-none",
+        (pending || waiting) && "pointer-events-none",
+        waiting && "opacity-45",
         className
       )}
     >
@@ -678,7 +703,20 @@ function Submit({ pending, className, children }: { pending: boolean; className?
 }
 
 /** The other ways in. "More options" adds the rest to the same rows. */
-function Others({ providers, more, onProvider }: { providers: Provider[]; more: Provider[]; onProvider: (provider: Provider) => Answer }) {
+function Others({
+  providers,
+  more,
+  disabled,
+  onProvider,
+  onPendingChange,
+}: {
+  providers: Provider[]
+  more: Provider[]
+  /** The form over them is busy. */
+  disabled: boolean
+  onProvider: (provider: Provider) => Answer
+  onPendingChange: (pending: boolean) => void
+}) {
   const [all, setAll] = React.useState(false)
   const box = React.useRef<HTMLDivElement>(null)
 
@@ -690,6 +728,8 @@ function Others({ providers, more, onProvider }: { providers: Provider[]; more: 
         columns={providers.length < 3 ? 2 : 3}
         providers={all ? [...providers, ...more] : providers}
         onProvider={onProvider}
+        disabled={disabled}
+        onPendingChange={onPendingChange}
         buttonClassName={cn(square, "px-2 text-[14px] has-[>svg:first-child]:ps-2 outline-(--focus) focus-visible:ring-0 focus-visible:outline-2")}
       />
       {more.length > 0 && !all && (

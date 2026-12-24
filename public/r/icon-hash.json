@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-hash",
   "title": "Hash icon",
-  "description": "The two bars slide past each other and settle.",
+  "description": "The two bars are pulled apart and spring back, one just after the other.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/hash.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The two bars slide past each other and settle. */\nconst motion: IconMotion = {\n  top: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateX(1px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  bottom: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateX(-1px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction HashIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"posts\" d=\"M6.5 2.25 5 13.75M11 2.25 9.5 13.75\" strokeWidth={2.1} />\n          <path data-part=\"top\" d=\"M2.75 5.5h11\" strokeWidth={2.1} />\n          <path data-part=\"bottom\" d=\"M2.25 10.5h11\" strokeWidth={2.1} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"posts\" d=\"M6.5 2 5 14M11 2 9.5 14\" />\n          <path data-part=\"top\" d=\"M2.5 5.5H14\" />\n          <path data-part=\"bottom\" d=\"M2 10.5h11.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { HashIcon }\n",
+      "content": "import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The two bars are pulled apart and spring back, one just after the other. */\nconst motion: IconMotion = {\n  top: {\n    frames: [\n      { transform: \"translateX(0px)\", easing: EASE_OUT },\n      { transform: \"translateX(1.5px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n  bottom: {\n    delay: 60,\n    frames: [\n      { transform: \"translateX(0px)\", easing: EASE_OUT },\n      { transform: \"translateX(-1.5px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n}\n\nfunction HashIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"posts\" d=\"M6.5 2.25 5 13.75M11 2.25 9.5 13.75\" strokeWidth={2.1} />\n          <path data-part=\"top\" d=\"M2.75 5.5h11\" strokeWidth={2.1} />\n          <path data-part=\"bottom\" d=\"M2.25 10.5h11\" strokeWidth={2.1} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"posts\" d=\"M6.5 2 5 14M11 2 9.5 14\" />\n          <path data-part=\"top\" d=\"M2.5 5.5H14\" />\n          <path data-part=\"bottom\" d=\"M2 10.5h11.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { HashIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/hash.tsx"
     }

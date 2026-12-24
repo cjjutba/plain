@@ -1,13 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The sheet feeds down out of it and settles. */
+/* The sheet is pulled in and feeds back out. */
 const motion: IconMotion = {
   sheet: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1.5px)" },
-      { transform: "translateY(0.5px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-2px)", offset: 0.3, easing: EASE_IN_OUT },
+      { transform: "translateY(0.7px)", offset: 0.62, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

@@ -146,9 +146,25 @@ uses another one. Provider logos are the only exception.
   parts carry no stroke and do not overlap, so a see-through text colour stays
   even.
 - Outline is the default. Solid marks the selected item.
-- Each icon acts out its own job, once, in at most 400ms, and ends where it
-  began. It plays when its control is hovered, tapped or focused with the
-  keyboard. A play that has started always finishes.
+- Each icon acts out its own job, once, in at most 600ms. It starts at rest
+  and ends at rest, so nothing jumps on the first frame. It plays when its
+  control is hovered, tapped or focused with the keyboard. A play that has
+  started always finishes.
+- A motion has weight. A part that darts draws back first. A part that is let
+  go comes home on `SPRING`, which passes its mark by a sixth and settles. A
+  part that falls speeds up, lands and bounces once, and what it lands on gives
+  a little. Swings die down. Parts that follow each other start 60 to 80ms
+  apart.
+- A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
+  A detail that moves on its own while its parent moves sits inside a `<g>`
+  that is a part too.
+- A line that is drawn gives its length as `draw` in place of frames. The
+  frame wipes it away from its start and draws it again, with no dot left
+  behind. An icon that has just appeared is only drawn.
+- A motion is plain data. Icon files are server components, so they cannot
+  call a function from `icon.tsx`, which is a client one.
+- Don't squash a stroke until it is a hairline. Slide or turn the part
+  instead.
 - `play="none"` for an icon that turns to show open or closed, for a separator
   and for a spinner. `play="mount"` for a tick that has just appeared.
 - Nothing moves under `prefers-reduced-motion`.
@@ -245,7 +261,7 @@ the same rules, plus a few of its own:
   them. Sections are set apart by space alone. The only borders on a
   marketing page belong to cards and controls.
 - Docs, design system and component pages are full width: the nav on top, a
-  264px tree sidebar on `canvas`, and the content. There is no breadcrumb.
+  264px sidebar on `canvas`, and the content. The icons page has no sidebar. There is no breadcrumb.
   Component pages add "On this page" from 1280px up. Docs and design system
   pages have none and centre the column. Design system pages list tokens as rows: a small picture of the value, its
   name and class, what it is for, and the value. A component page runs:
@@ -253,14 +269,23 @@ the same rules, plus a few of its own:
   reference, keyboard, accessibility, motion, small screens, notes for AI,
   related, source. Each example is a card with a title, one line, the live
   example on `page`, and its code folded under a Code button. Keys sit in
-  `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the tree moves into the menu
-  sheet. Here the bar and the sidebar keep their hairlines.
-- The sidebar is one tree with six sections: Docs, Design system,
-  Components, Blocks, Screens and Icons. A section title is a link to its first page (`/docs`,
-  `/design-system`, `/components`, `/blocks`, `/screens`, `/icons`), and the arrow beside it opens and closes
-  the list. Components and Blocks list all of theirs A to Z, with no group
-  labels. Screens are grouped by category, with a small label above each group. Icons is one page, so it has no arrow. Only the section you are in starts open, and moving to another
-  one closes the rest.
+  `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the sidebar moves into the menu
+  sheet, under the page links, with 40px rows. Here the bar and the sidebar keep their hairlines.
+- The sidebar lists only the section you are in: Components, Blocks, Screens,
+  or Docs with Design system. The nav moves between sections. Groups are always
+  open and A to Z inside, and a group's label stays at the top while its list
+  scrolls, with its count on the right. Rows are 28px, 26px in compact. A title
+  drops the word its group already says, so "Pill auth" is "Pill" under Auth,
+  and keeps the full name for screen readers. No row icons, tree lines, badges
+  or arrows to open and close.
+- The field at the top of the sidebar filters that section, and `/` goes to it.
+  It also knows the names people use elsewhere ("modal" finds Dialog), and
+  shows the word that matched on the right. Enter opens the first result. With
+  no result it hands the words to the search, which covers the whole site.
+- Resting the pointer on a block or a screen in the sidebar shows it live
+  beside the list, after 350ms. It is a picture: `inert`, hidden from screen
+  readers, one frame at a time, and never on touch, on the phone or when the
+  visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page is one link. Its preview is inert there; the
   live preview is on the component's own page.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,

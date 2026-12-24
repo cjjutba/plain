@@ -1,21 +1,20 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The two bars slide past each other and settle. */
+/* The two bars are pulled apart and spring back, one just after the other. */
 const motion: IconMotion = {
   top: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translateX(1px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   bottom: {
-    easing: EASE_OUT,
+    delay: 60,
     frames: [
-      { transform: "none" },
-      { transform: "translateX(-1px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-1.5px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

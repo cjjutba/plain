@@ -1,30 +1,16 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The corner lifts as the words are written in. */
+/* The corner flicks up and the words are written in again. */
 const motion: IconMotion = {
   corner: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.8px, -0.8px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(1.1px, -1.1px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
-  first: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 5" },
-      { strokeDasharray: "5 5" },
-    ],
-  },
-  second: {
-    easing: EASE_OUT,
-    delay: 100,
-    duration: 300,
-    frames: [
-      { strokeDasharray: "0 4" },
-      { strokeDasharray: "4 4" },
-    ],
-  },
+  first: { draw: 4, duration: 400 },
+  second: { draw: 3, delay: 110, duration: 390 },
 }
 
 function FileTextIcon({ variant = "outline", ...props }: IconProps) {

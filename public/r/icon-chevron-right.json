@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-chevron-right",
   "title": "Chevron right icon",
-  "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+  "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/chevron-right.tsx",
-      "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A nudge in the direction it points. Nothing separates, so there is no gap. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(1.5px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ChevronRightIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M5.5 11.1l0-6.2c0-0.98 1.18-1.47 1.87-0.78l3.1 3.1c0.21 0.21 0.32 0.49 0.32 0.78c0 0.29-0.12 0.57-0.32 0.78l-3.1 3.1c-0.69 0.69-1.87 0.2-1.87-0.78Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M6.25 4.25 10 8l-3.75 3.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ChevronRightIcon }\n",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A nudge the way it points, and a spring back. Nothing separates, so there is no gap. */\nconst motion: IconMotion = {\n  arrow: {\n    duration: 440,\n    frames: [\n      { transform: \"translateX(0px)\", easing: EASE_OUT },\n      { transform: \"translateX(1.75px)\", offset: 0.3, easing: SPRING },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n}\n\nfunction ChevronRightIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M5.5 11.1l0-6.2c0-0.98 1.18-1.47 1.87-0.78l3.1 3.1c0.21 0.21 0.32 0.49 0.32 0.78c0 0.29-0.12 0.57-0.32 0.78l-3.1 3.1c-0.69 0.69-1.87 0.2-1.87-0.78Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M6.25 4.25 10 8l-3.75 3.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ChevronRightIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/chevron-right.tsx"
     }

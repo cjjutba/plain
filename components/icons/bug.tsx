@@ -1,13 +1,15 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The legs scuttle. */
+/* The legs scuttle, one side after the other, and the body bobs along. */
 const motion: IconMotion = {
   left: {
     origin: "5px 9.5px",
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(9deg)" },
-      { transform: "rotate(-9deg)" },
+      { transform: "rotate(12deg)", offset: 0.2 },
+      { transform: "rotate(-10deg)", offset: 0.42 },
+      { transform: "rotate(8deg)", offset: 0.64 },
+      { transform: "rotate(-4deg)", offset: 0.84 },
       { transform: "rotate(0deg)" },
     ],
   },
@@ -15,16 +17,21 @@ const motion: IconMotion = {
     origin: "11px 9.5px",
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(9deg)" },
-      { transform: "rotate(-9deg)" },
+      { transform: "rotate(12deg)", offset: 0.2 },
+      { transform: "rotate(-10deg)", offset: 0.42 },
+      { transform: "rotate(8deg)", offset: 0.64 },
+      { transform: "rotate(-4deg)", offset: 0.84 },
       { transform: "rotate(0deg)" },
     ],
   },
   body: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -0.6px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)" },
+      { transform: "translateY(-0.9px)", offset: 0.2 },
+      { transform: "translateY(0.3px)", offset: 0.42 },
+      { transform: "translateY(-0.6px)", offset: 0.64 },
+      { transform: "translateY(0.1px)", offset: 0.84 },
+      { transform: "translateY(0px)" },
     ],
   },
 }

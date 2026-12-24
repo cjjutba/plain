@@ -1,21 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The moon rocks and the star blinks. */
+/* The moon rocks back and the star goes out and comes on again. */
 const motion: IconMotion = {
   moon: {
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-14deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(-20deg)", offset: 0.36, easing: SPRING },
       { transform: "rotate(0deg)" },
     ],
   },
   star: {
     origin: "12.25px 3.75px",
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.2)" },
-      { transform: "scale(1.25)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_IN },
+      { transform: "scale(0)", offset: 0.3 },
+      { transform: "scale(0)", offset: 0.44, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

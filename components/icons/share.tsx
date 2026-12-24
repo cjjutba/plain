@@ -1,19 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* What was shared moves out to the others. */
+/* What was shared moves out to the others, and the sender kicks back. */
 const motion: IconMotion = {
   out: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.9px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.5px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateX(1.3px)", offset: 0.48, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   source: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.4px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(0.4px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateX(-0.9px)", offset: 0.48, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

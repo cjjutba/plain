@@ -44,13 +44,20 @@ type Change<T> = {
 /** Why a change was taken back. `replaced`: a newer change to the same item is on its way, so this one hardly matters. */
 export type Failed = ActionError & { replaced?: boolean }
 
-type Step<T> = { key: number; apply: Apply<T>; done: boolean }
+type Step<T> = { key: number; apply: Apply<T>; done: boolean; makes?: string[] }
 type State<T> = { source: T[]; base: T[]; steps: Step<T>[]; renamed: Record<string, string> }
 
 const NONE: never[] = []
-const sameContent = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b)
+/** Stops at the first item that differs, and only looks inside items that are not the same object. */
+const sameContent = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((item, n) => item === b[n] || JSON.stringify(item) === JSON.stringify(b[n]))
 /** Every id leads straight to the newest one, so one step is enough. */
 const idIn = (renamed: Record<string, string>) => (id: string) => (Object.hasOwn(renamed, id) ? renamed[id] : id)
+
+/** The state with the newest list in it. A list the app keeps takes the place of the old one, and so does one with other content. */
+function follow<T>(state: State<T>, source: T[], controlled: boolean): State<T> {
+  if (state.source === source) return state
+  return { ...state, source, base: controlled || !sameContent(state.source, source) ? source : state.base }
+}
 
 /**
  * `items` is the list when the app keeps it. `defaultItems` is the list when
@@ -67,10 +74,14 @@ export function useSavedList<T extends Item>({
   onChange?: (items: T[]) => void
 }) {
   const source = controlled ?? defaultItems
-  const [state, setState] = React.useState<State<T>>({ source, base: source, steps: NONE, renamed: {} })
-  const follow = (state: State<T>): State<T> =>
-    state.source === source ? state : { ...state, source, base: controlled || !sameContent(state.source, source) ? source : state.base }
-  if (state.source !== source) setState(follow(state))
+  const [kept, setState] = React.useState<State<T>>({ source, base: source, steps: NONE, renamed: {} })
+  const state = React.useMemo(() => follow(kept, source, !!controlled), [kept, source, controlled])
+  /*
+   * Only when the new list drops a saved change, so that change can't come
+   * back with an older list. Doing it for every new array never ends when the
+   * component that calls this writes its list inline.
+   */
+  if (kept.base !== kept.source && state.base === state.source) setState(state)
 
   const idNow = idIn(state.renamed)
   const items = state.steps.reduce((list, step) => step.apply(list, idNow), state.base)
@@ -84,7 +95,7 @@ export function useSavedList<T extends Item>({
   const latest = React.useRef({ onChange, controlled })
   React.useLayoutEffect(() => {
     latest.current = { onChange, controlled }
-    live.current = follow(live.current)
+    live.current = follow(live.current, source, !!controlled)
   })
   /* Kept under the first id an item had, so a change made under the server's id still finds an older one. */
   const waiting = React.useRef(new Map<string, Promise<unknown>>())
@@ -133,7 +144,7 @@ export function useSavedList<T extends Item>({
   /** Shows the change, saves it, and takes it back if that fails. Answers why, for the message. */
   async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<Failed | undefined> {
     const key = (count.current += 1)
-    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false }] })
+    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false, makes: creates ? ids : undefined }] })
     const before = [...ids, ...after].flatMap((id) => waiting.current.get(firstId(id)) ?? [])
     if (!save && !before.length) {
       settle(key, true)
@@ -175,11 +186,17 @@ export function useSavedList<T extends Item>({
     /** The id an item has today, for an id you kept from before it was saved. */
     idNow,
     /** A React key that stays the same when the server gives the item its id. */
-    keyOf: (id: string) => Object.keys(state.renamed).find((from) => state.renamed[from] === id) ?? id,
+    keyOf: firstId,
     /** The same, for code that runs later: after a save, or at the end of a drag. */
     currentId: (id: string) => idIn(live.current.renamed)(id),
     /** The list as it is now, for code that runs later. */
     current: listNow,
+    /** The same without the items that your server has not made yet, for when you need the id of a neighbour. */
+    made: () => {
+      const now = idIn(live.current.renamed)
+      const waiting = live.current.steps.flatMap((step) => (step.done ? [] : (step.makes ?? []).map(now)))
+      return listNow().filter((item) => !waiting.includes(item.id))
+    },
   }
 }
 

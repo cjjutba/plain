@@ -4,6 +4,7 @@ import "@fontsource-variable/inter"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ChevronLeftIcon } from "@/components/icons/chevron-left"
@@ -94,8 +95,8 @@ type SkyAuthStep =
   | "changed"
   | "done"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 /** What the link in an email is for. */
 type LinkReason = "verify" | "reset"
@@ -108,14 +109,14 @@ type Comment = [string, string]
 
 type SkyAuthActions = {
   /** Check the email and the password. Answer { twoStep: true } to ask for a code next. */
-  onLogIn: (details: { email: string; password: string; region?: string }) => Promise<string | { twoStep: true } | void>
+  onLogIn: (details: { email: string; password: string; region?: string }) => Promise<Said | { twoStep: true }>
   /** Make the account and email a link that confirms the address. */
   onSignUp: (details: { email: string; password: string; region?: string }) => Answer
   /** Email a link, for a new password or to send either one again. */
   onSendLink: (email: string, reason: LinkReason) => Answer
   /** Save the new password. The page that the link opens starts on this step. */
   onNewPassword: (password: string) => Answer
-  /** Check the code from their authenticator app. */
+  /** Check the code from their authenticator app. Needed when onLogIn can answer { twoStep: true }. */
   onCode?: (code: string) => Answer
   /** Send them to their company's own login page. Leave out to hide SSO. */
   onSso?: (email: string) => Answer
@@ -188,6 +189,9 @@ function SkyAuthScreen({
   const [about, setAbout] = React.useState<"region" | "team" | null>(null)
   /* What had focus when the dialog opened, so it goes back there. */
   const asked = React.useRef<Element | null>(null)
+  /* A provider button is working, or the form beside them is. The other one waits. */
+  const [away, setAway] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   /* The first step leaves focus alone. Every step after it takes it. */
   const [moved, setMoved] = React.useState(false)
   const at = region ?? picked
@@ -206,7 +210,7 @@ function SkyAuthScreen({
 
   async function provide(provider: Provider) {
     if (provider === "sso") return go("sso")
-    const message = await actions.onProvider?.(provider)
+    const message = problemIn(await actions.onProvider?.(provider))
     if (message) return message
     go("done")
   }
@@ -224,6 +228,8 @@ function SkyAuthScreen({
           buttonClassName={providerButton}
           providers={shownProviders}
           onProvider={provide}
+          disabled={busy}
+          onPendingChange={setAway}
         />
       </>
     )
@@ -273,6 +279,8 @@ function SkyAuthScreen({
               </Heading>
               <EntryForm
                 open={step === "password"}
+                away={away}
+                onPending={setBusy}
                 moved={moved}
                 email={email}
                 setEmail={setEmail}
@@ -284,8 +292,9 @@ function SkyAuthScreen({
                 onPasskey={actions.onProvider && providers.includes("passkey") ? () => provide("passkey") : undefined}
                 onPassword={async (password) => {
                   const answer = await actions.onLogIn({ email, password, region: at || undefined })
-                  if (typeof answer === "string") return answer
-                  go(answer?.twoStep ? "two-step" : "done")
+                  const message = problemIn(answer)
+                  if (message) return message
+                  go(answer && typeof answer === "object" && "twoStep" in answer && answer.twoStep ? "two-step" : "done")
                 }}
               />
               {others("or continue with")}
@@ -321,6 +330,8 @@ function SkyAuthScreen({
               <EntryForm
                 isNew
                 open={open}
+                away={away}
+                onPending={setBusy}
                 moved={moved}
                 email={email}
                 setEmail={setEmail}
@@ -330,7 +341,7 @@ function SkyAuthScreen({
                 onBack={() => go("sign-up")}
                 onPasskey={actions.onProvider && providers.includes("passkey") ? () => provide("passkey") : undefined}
                 onPassword={async (password) => {
-                  const message = await actions.onSignUp({ email, password, region: at || undefined })
+                  const message = problemIn(await actions.onSignUp({ email, password, region: at || undefined }))
                   if (message) return message
                   go("verify")
                 }}
@@ -388,7 +399,8 @@ function SkyAuthScreen({
                 maxLength={6}
                 check={(field) => (/^\d{6}$/.test(field.value) ? "" : "Enter all 6 digits")}
                 onValue={async (code) => {
-                  const message = await actions.onCode?.(code)
+                  if (!actions.onCode) return "Codes can't be checked here. Log in another way."
+                  const message = problemIn(await actions.onCode(code))
                   if (message) return message
                   go("done")
                 }}
@@ -420,7 +432,7 @@ function SkyAuthScreen({
                 submit="Continue"
                 {...EMAIL}
                 onValue={async (typed) => {
-                  const message = await actions.onSendLink(typed, "reset")
+                  const message = problemIn(await actions.onSendLink(typed, "reset"))
                   if (message) return message
                   setEmail(typed)
                   go("reset-sent")
@@ -454,7 +466,7 @@ function SkyAuthScreen({
                 moved={moved}
                 email={email}
                 onPassword={async (password) => {
-                  const message = await actions.onNewPassword(password)
+                  const message = problemIn(await actions.onNewPassword(password))
                   if (message) return message
                   go("changed")
                 }}
@@ -535,22 +547,24 @@ function SkyAuthScreen({
 
 /* ---- The forms ---- */
 
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
+/** Runs one call at a time and keeps what it answered. `onPending` tells the buttons beside the form to wait. */
+function useCall(onPending?: (pending: boolean) => void) {
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
 
   async function call(work: () => Answer) {
     if (pending) return
     setPending(true)
+    onPending?.(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
     setPending(false)
+    onPending?.(false)
     if (message) setError(message)
     return message
   }
@@ -588,6 +602,8 @@ const EMAIL = {
 function EntryForm({
   isNew = false,
   open,
+  away,
+  onPending,
   moved,
   email,
   setEmail,
@@ -602,6 +618,9 @@ function EntryForm({
 }: {
   isNew?: boolean
   open: boolean
+  /** A provider button is working. */
+  away: boolean
+  onPending: (pending: boolean) => void
   moved: boolean
   email: string
   setEmail: (email: string) => void
@@ -614,13 +633,14 @@ function EntryForm({
   onPasskey?: () => Answer
   onPassword: (password: string) => Answer
 }) {
-  const { pending, error, setError, call } = useCall()
-  const passkey = useCall()
+  const { pending, error, setError, call } = useCall(onPending)
+  const passkey = useCall(onPending)
   const [wrongEmail, setWrongEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const emailField = React.useRef<HTMLInputElement>(null)
   const passwordField = React.useRef<HTMLInputElement>(null)
   const was = React.useRef(open)
+  const waiting = away || passkey.pending
 
   /* Back from another page starts on the email. Sliding open starts on the password. */
   React.useEffect(() => {
@@ -631,12 +651,13 @@ function EntryForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-4 text-start"
       onSubmit={async (event) => {
         event.preventDefault()
         const field = emailField.current
-        if (pending || !field) return
+        if (pending || waiting || !field) return
         const wrong = checkEmail(field)
         setWrongEmail(wrong)
         setEmail(field.value)
@@ -662,6 +683,7 @@ function EntryForm({
           autoComplete="username"
           placeholder="you@company.com"
           value={email}
+          readOnly={pending}
           error={wrongEmail}
           onChange={(event) => {
             setEmail(event.target.value)
@@ -707,7 +729,7 @@ function EntryForm({
                 <Button
                   type="button"
                   variant="ghost"
-                  disabled={passkey.pending}
+                  disabled={pending || waiting}
                   className={cn(
                     "mt-2 h-[33px]! gap-2 rounded-[6px]! px-2 text-[14px] tracking-[-0.29px] text-ink transition-none hover:bg-(--tint) has-[>svg:first-child]:ps-2 [&_svg]:size-5!",
                     ring
@@ -723,7 +745,7 @@ function EntryForm({
           </div>
         </div>
       </div>
-      <Submit pending={pending}>{submit}</Submit>
+      <Submit pending={pending} waiting={waiting}>{submit}</Submit>
       {after && <div className="text-center">{after}</div>}
     </form>
   )
@@ -751,6 +773,7 @@ function OneField({
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-4 text-start"
       onSubmit={async (event) => {
@@ -780,6 +803,7 @@ function NewPassword({ moved, email, onPassword }: { moved: boolean; email: stri
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col gap-4 text-start"
       onSubmit={async (event) => {
@@ -950,9 +974,9 @@ function Strength({ password }: { password: string }) {
 }
 
 /* The spinner sits beside the words, which stay. */
-function Submit({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+function Submit({ pending, waiting = false, children }: { pending: boolean; waiting?: boolean; children: React.ReactNode }) {
   return (
-    <Button type="submit" size="lg" aria-disabled={pending} className={cn(mainButton, pending && "pointer-events-none")}>
+    <Button type="submit" size="lg" aria-disabled={pending || waiting} className={cn(mainButton, (pending || waiting) && "pointer-events-none", waiting && "opacity-45")}>
       {pending && <Spinner label="Checking" className="size-6" />}
       {children}
     </Button>

@@ -1,12 +1,13 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line is drawn across. */
+/* The line is wiped and drawn across again, and the eye squints under it. */
 const motion: IconMotion = {
-  slash: {
-    easing: EASE_OUT,
+  slash: { draw: 15 },
+  eye: {
     frames: [
-      { strokeDasharray: "0 17" },
-      { strokeDasharray: "17 17" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.78)", offset: 0.3, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
 }

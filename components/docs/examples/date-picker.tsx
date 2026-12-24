@@ -14,6 +14,8 @@ export function RequiredDate() {
 
   return (
     <form
+      /* The message below says what is missing, not the browser. */
+      noValidate
       className="grid w-full max-w-xs gap-4"
       onSubmit={(event) => {
         event.preventDefault()
@@ -31,6 +33,7 @@ export function RequiredDate() {
             setError("")
           }}
           calendar={{ disabled: isPast }}
+          required
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "task-due-error" : undefined}
         />

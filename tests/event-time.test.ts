@@ -111,6 +111,11 @@ test("a time the clock skips lands after the change, also west of UTC", () => {
   expect(toMoments({ start: "2026-03-08T02:30", end: "2026-03-08T04:30" }, "America/New_York")).toEqual({ start: "2026-03-08T07:30:00.000Z", end: "2026-03-08T08:30:00.000Z" });
 });
 
+test("an event moved to a time the clock skips keeps its length", () => {
+  const event = { start: "2026-03-07T14:00:00Z", end: "2026-03-07T16:00:00Z" };
+  expect(likeBefore(event, { start: "2026-03-08T02:30", end: "2026-03-08T04:30" }, "America/New_York")).toEqual({ start: "2026-03-08T07:30:00.000Z", end: "2026-03-08T09:30:00.000Z" });
+});
+
 test("in the hour the clock repeats, a side nobody pulled stays the moment it was", () => {
   const zone = "America/New_York";
   /* The second 1:30 AM of that night. */

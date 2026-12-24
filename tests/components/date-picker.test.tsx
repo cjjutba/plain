@@ -4,6 +4,7 @@ import * as React from "react";
 import { de, th } from "react-day-picker/locale";
 import { expect, test, vi } from "vitest";
 
+import { RequiredDate } from "@/components/docs/examples/date-picker";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 
@@ -216,4 +217,19 @@ test("a form that saves itself keeps the new date, and sends it again", async ()
   expect(field().textContent).toBe("Dec 10, 2026");
   await user.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(saves).toEqual(["2026-12-10", "2026-12-10"]));
+});
+
+test("opens on the month of the date in it, also when the calendar has a month to start on", async () => {
+  const user = userEvent.setup();
+  render(<DatePicker defaultValue={new Date(2026, 5, 9)} calendar={december} />);
+  await user.click(field());
+  expect(await screen.findByRole("grid", { name: /June 2026/ })).toBeTruthy();
+});
+
+test("the required example says what is missing when you save with no date", async () => {
+  const user = userEvent.setup();
+  render(<RequiredDate />);
+  await user.click(screen.getByRole("button", { name: "Save task" }));
+  expect(screen.getByText("Pick a due date before you save.")).toBeTruthy();
+  expect(field().getAttribute("aria-invalid")).toBe("true");
 });

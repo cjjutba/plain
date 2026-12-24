@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-x",
   "title": "Close icon",
-  "description": "A quarter turn, which leaves a cross where it was.",
+  "description": "A quarter turn that runs a little past and rocks back, which leaves a cross where it was.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/x.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A quarter turn, which leaves a cross where it was. */\nconst motion: IconMotion = {\n  cross: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(90deg)\" },\n    ],\n  },\n}\n\nfunction XIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"cross\" d=\"M4 4l8 8M12 4l-8 8\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"cross\" d=\"M4 4l8 8M12 4l-8 8\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { XIcon }\n",
+      "content": "import { EASE_IN_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A quarter turn that runs a little past and rocks back, which leaves a cross where it was. */\nconst motion: IconMotion = {\n  cross: {\n    frames: [\n      { transform: \"rotate(0deg)\", easing: EASE_IN_OUT },\n      { transform: \"rotate(102deg)\", offset: 0.55, easing: EASE_IN_OUT },\n      { transform: \"rotate(87deg)\", offset: 0.8, easing: EASE_IN_OUT },\n      { transform: \"rotate(90deg)\" },\n    ],\n  },\n}\n\nfunction XIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"cross\" d=\"M4 4l8 8M12 4l-8 8\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"cross\" d=\"M4 4l8 8M12 4l-8 8\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { XIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/x.tsx"
     }

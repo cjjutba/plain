@@ -52,11 +52,26 @@ function MenubarContent({
   alignOffset = -4,
   sideOffset = 8,
   onFocusOutside,
+  ref,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Content>) {
+  const [box, setBox] = React.useState<HTMLDivElement | null>(null)
+  React.useImperativeHandle(ref, () => box!, [box])
+
+  /* A menu you come back to while it is still fading out opens again without a mount, so it would not get the focus. */
+  React.useEffect(() => {
+    if (!box) return
+    const again = new MutationObserver(() => {
+      if (box.dataset.state === "open" && !box.contains(document.activeElement)) box.focus({ preventScroll: true })
+    })
+    again.observe(box, { attributeFilter: ["data-state"] })
+    return () => again.disconnect()
+  }, [box])
+
   return (
     <MenubarPrimitive.Portal>
       <MenubarPrimitive.Content
+        ref={setBox}
         data-slot="menubar-content"
         align={align}
         alignOffset={alignOffset}

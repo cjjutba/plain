@@ -1,26 +1,29 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The bell swings from its top and the clapper trails behind it. */
+/* The bell swings from its top and dies down. The clapper trails behind and swings wider. */
 const motion: IconMotion = {
   body: {
-    origin: "8px 1.5px",
+    origin: "8px 2px",
+    duration: 600,
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(11deg)" },
-      { transform: "rotate(-8deg)" },
-      { transform: "rotate(4deg)" },
+      { transform: "rotate(14deg)", offset: 0.16 },
+      { transform: "rotate(-11deg)", offset: 0.4 },
+      { transform: "rotate(7deg)", offset: 0.62 },
+      { transform: "rotate(-3deg)", offset: 0.82 },
       { transform: "rotate(0deg)" },
     ],
   },
   clapper: {
-    origin: "8px 1.5px",
-    delay: 40,
-    duration: 360,
+    origin: "8px 2px",
+    delay: 45,
+    duration: 555,
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(15deg)" },
-      { transform: "rotate(-11deg)" },
-      { transform: "rotate(5deg)" },
+      { transform: "rotate(20deg)", offset: 0.16 },
+      { transform: "rotate(-16deg)", offset: 0.4 },
+      { transform: "rotate(10deg)", offset: 0.62 },
+      { transform: "rotate(-4deg)", offset: 0.82 },
       { transform: "rotate(0deg)" },
     ],
   },

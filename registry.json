@@ -2093,6 +2093,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/spinner",
@@ -2121,6 +2122,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/spinner",
@@ -2146,6 +2148,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2181,6 +2184,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2214,6 +2218,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/dialog",
@@ -2245,6 +2250,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/spinner",
         "@plain/icon-arrow-left",
@@ -2272,6 +2278,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2308,6 +2315,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/input-otp",
@@ -2338,6 +2346,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/checkbox",
         "@plain/select",
@@ -2366,6 +2375,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/checkbox",
         "@plain/dialog",
         "@plain/icon-arrow-up-right",
@@ -3409,6 +3419,7 @@
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/search-field",
+        "@plain/toast",
         "@plain/icon-filter"
       ],
       "files": [
@@ -3473,7 +3484,7 @@
       "name": "icon-align-center",
       "type": "registry:component",
       "title": "Align center icon",
-      "description": "The short lines settle on the middle.",
+      "description": "The short lines slide off the middle and spring back to it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3489,7 +3500,7 @@
       "name": "icon-align-left",
       "type": "registry:component",
       "title": "Align left icon",
-      "description": "The short lines settle against the left edge.",
+      "description": "The short lines pull away from the left edge, fall back and bounce off it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3505,7 +3516,7 @@
       "name": "icon-align-right",
       "type": "registry:component",
       "title": "Align right icon",
-      "description": "The short lines settle against the right edge.",
+      "description": "The short lines pull away from the right edge, fall back and bounce off it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3521,7 +3532,7 @@
       "name": "icon-app-window",
       "type": "registry:component",
       "title": "App window icon",
-      "description": "The address is typed in.",
+      "description": "The page loads. The dot blinks and the address is typed in.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3537,7 +3548,7 @@
       "name": "icon-archive",
       "type": "registry:component",
       "title": "Archive icon",
-      "description": "The lid lifts and drops back on.",
+      "description": "The lid tips up, drops back on and the box takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3553,7 +3564,7 @@
       "name": "icon-arrow-down",
       "type": "registry:component",
       "title": "Arrow down icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3569,7 +3580,7 @@
       "name": "icon-arrow-down-right",
       "type": "registry:component",
       "title": "Arrow down right icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3585,7 +3596,7 @@
       "name": "icon-arrow-left",
       "type": "registry:component",
       "title": "Arrow left icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3601,7 +3612,7 @@
       "name": "icon-arrow-right",
       "type": "registry:component",
       "title": "Arrow right icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3617,7 +3628,7 @@
       "name": "icon-arrow-up",
       "type": "registry:component",
       "title": "Arrow up icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3633,7 +3644,7 @@
       "name": "icon-arrow-up-down",
       "type": "registry:component",
       "title": "Arrow up down icon",
-      "description": "One arrow goes up while the other goes down.",
+      "description": "One arrow darts up as the other darts down, a beat apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3649,7 +3660,7 @@
       "name": "icon-arrow-up-right",
       "type": "registry:component",
       "title": "Arrow up right icon",
-      "description": "It leaves by the corner and comes back.",
+      "description": "It draws back, darts out by the corner and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3665,7 +3676,7 @@
       "name": "icon-at-sign",
       "type": "registry:component",
       "title": "At sign icon",
-      "description": "The tail whips once round the letter.",
+      "description": "The tail winds back and whips once round the letter, which ducks out of its way.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3681,7 +3692,7 @@
       "name": "icon-bar-chart",
       "type": "registry:component",
       "title": "Bar chart icon",
-      "description": "The bars grow from the ground.",
+      "description": "The bars sink and grow back from the ground, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3697,7 +3708,7 @@
       "name": "icon-bell",
       "type": "registry:component",
       "title": "Bell icon",
-      "description": "The bell swings from its top and the clapper trails behind it.",
+      "description": "The bell swings from its top and dies down. The clapper trails behind and swings wider.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3713,7 +3724,7 @@
       "name": "icon-bell-ring",
       "type": "registry:component",
       "title": "Bell ringing icon",
-      "description": "The bell swings and the sound spreads.",
+      "description": "The bell swings and the sound pulses out with each stroke.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3729,7 +3740,7 @@
       "name": "icon-blocks",
       "type": "registry:component",
       "title": "Blocks icon",
-      "description": "The loose block drops into its corner and lifts out.",
+      "description": "The loose block lifts, clicks into its corner and lets go. The rest feels the click.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3745,7 +3756,7 @@
       "name": "icon-bold",
       "type": "registry:component",
       "title": "Bold icon",
-      "description": "The letter gets heavier.",
+      "description": "The letter swells and gets heavier, then slims back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3761,7 +3772,7 @@
       "name": "icon-book-open",
       "type": "registry:component",
       "title": "Book open icon",
-      "description": "A page turns.",
+      "description": "The right page lifts, turns to the spine and falls open again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3777,7 +3788,7 @@
       "name": "icon-bookmark",
       "type": "registry:component",
       "title": "Bookmark icon",
-      "description": "It drops into place.",
+      "description": "It lifts, drops into place and gives a little as it lands.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3793,7 +3804,7 @@
       "name": "icon-bot",
       "type": "registry:component",
       "title": "Bot icon",
-      "description": "It blinks, and the light on top hops.",
+      "description": "It blinks twice and the light on top bounces.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3809,7 +3820,7 @@
       "name": "icon-box",
       "type": "registry:component",
       "title": "Box icon",
-      "description": "The lid lifts off.",
+      "description": "The lid lifts off, drops back and the box takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3825,7 +3836,7 @@
       "name": "icon-braces",
       "type": "registry:component",
       "title": "Braces icon",
-      "description": "The braces part.",
+      "description": "The braces squeeze together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3841,7 +3852,7 @@
       "name": "icon-bug",
       "type": "registry:component",
       "title": "Bug icon",
-      "description": "The legs scuttle.",
+      "description": "The legs scuttle, one side after the other, and the body bobs along.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3857,7 +3868,7 @@
       "name": "icon-calendar",
       "type": "registry:component",
       "title": "Calendar icon",
-      "description": "The day moves along the week.",
+      "description": "The day slides off and the next one comes in. The rings hop as the page turns.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3873,7 +3884,7 @@
       "name": "icon-check",
       "type": "registry:component",
       "title": "Check icon",
-      "description": "The tick is drawn again.",
+      "description": "The tick is wiped away and drawn again, the way a hand draws it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3889,7 +3900,7 @@
       "name": "icon-check-check",
       "type": "registry:component",
       "title": "Check all icon",
-      "description": "Both ticks are drawn, one after the other.",
+      "description": "Both ticks are wiped and drawn again, the second a beat after the first.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3905,7 +3916,7 @@
       "name": "icon-chevron-down",
       "type": "registry:component",
       "title": "Chevron down icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3921,7 +3932,7 @@
       "name": "icon-chevron-left",
       "type": "registry:component",
       "title": "Chevron left icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3937,7 +3948,7 @@
       "name": "icon-chevron-right",
       "type": "registry:component",
       "title": "Chevron right icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3953,7 +3964,7 @@
       "name": "icon-chevron-up",
       "type": "registry:component",
       "title": "Chevron up icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3969,7 +3980,7 @@
       "name": "icon-chevrons-up-down",
       "type": "registry:component",
       "title": "Chevrons up down icon",
-      "description": "The two arrows part, the way a list opens from the middle.",
+      "description": "The two arrows squeeze together and spring apart, the way a list opens from the middle.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3985,7 +3996,7 @@
       "name": "icon-circle-alert",
       "type": "registry:component",
       "title": "Alert icon",
-      "description": "The mark shakes its head.",
+      "description": "The mark shakes its head, less each time.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4001,7 +4012,7 @@
       "name": "icon-circle-check",
       "type": "registry:component",
       "title": "Circle check icon",
-      "description": "The tick is drawn again.",
+      "description": "The ring takes a breath as the tick is drawn again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4017,7 +4028,7 @@
       "name": "icon-circle-dashed",
       "type": "registry:component",
       "title": "Circle dashed icon",
-      "description": "The dashes move on by one.",
+      "description": "The dashes spin on by two and rock into place.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4033,7 +4044,7 @@
       "name": "icon-circle-dot",
       "type": "registry:component",
       "title": "Circle dot icon",
-      "description": "The centre beats once.",
+      "description": "The centre beats once and the ring feels it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4049,7 +4060,7 @@
       "name": "icon-clipboard",
       "type": "registry:component",
       "title": "Clipboard icon",
-      "description": "The clip lets go and bites again.",
+      "description": "The clip lifts, bites down again and the board takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4065,7 +4076,7 @@
       "name": "icon-clock",
       "type": "registry:component",
       "title": "Clock icon",
-      "description": "The hands go once round.",
+      "description": "The hands sweep once round, run a little past the hour and tick back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4081,7 +4092,7 @@
       "name": "icon-cloud-alert",
       "type": "registry:component",
       "title": "Cloud alert icon",
-      "description": "The cloud drifts and the mark stays.",
+      "description": "The cloud drifts from side to side and the mark jumps.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4097,7 +4108,7 @@
       "name": "icon-columns",
       "type": "registry:component",
       "title": "Columns icon",
-      "description": "The dividers move apart.",
+      "description": "The dividers squeeze together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4113,7 +4124,7 @@
       "name": "icon-command",
       "type": "registry:component",
       "title": "Command icon",
-      "description": "The four loops turn by one.",
+      "description": "The four loops turn by one, go a little too far and settle.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4129,7 +4140,7 @@
       "name": "icon-copy",
       "type": "registry:component",
       "title": "Copy icon",
-      "description": "The two sheets slide apart and back together.",
+      "description": "The copy peels off the sheet behind it and they clap back together.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4145,7 +4156,7 @@
       "name": "icon-corner-down-left",
       "type": "registry:component",
       "title": "Corner down left icon",
-      "description": "The return key goes down and back up.",
+      "description": "The return key: it draws back, darts to the start of the line and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4161,7 +4172,7 @@
       "name": "icon-credit-card",
       "type": "registry:component",
       "title": "Credit card icon",
-      "description": "The card is swiped.",
+      "description": "The card is pulled back and swiped through.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4177,7 +4188,7 @@
       "name": "icon-download",
       "type": "registry:component",
       "title": "Download icon",
-      "description": "The arrow winds up, drops, and the tray gives a little under it.",
+      "description": "The arrow winds up and drops. The tray gives under it and both spring back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4193,7 +4204,7 @@
       "name": "icon-expand",
       "type": "registry:component",
       "title": "Expand icon",
-      "description": "The corners pull away from each other.",
+      "description": "The corners pinch in, then pull away from each other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4209,7 +4220,7 @@
       "name": "icon-eye",
       "type": "registry:component",
       "title": "Eye icon",
-      "description": "One blink. The upper lid comes down over the pupil.",
+      "description": "One blink. The upper lid comes down over the pupil and springs open wide.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4225,7 +4236,7 @@
       "name": "icon-eye-off",
       "type": "registry:component",
       "title": "Eye off icon",
-      "description": "The line is drawn across.",
+      "description": "The line is wiped and drawn across again, and the eye squints under it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4241,7 +4252,7 @@
       "name": "icon-file",
       "type": "registry:component",
       "title": "File icon",
-      "description": "The corner lifts.",
+      "description": "The corner flicks up and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4257,7 +4268,7 @@
       "name": "icon-file-code",
       "type": "registry:component",
       "title": "File code icon",
-      "description": "The brackets part.",
+      "description": "The corner flicks up and the brackets spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4273,7 +4284,7 @@
       "name": "icon-file-question",
       "type": "registry:component",
       "title": "File question icon",
-      "description": "The mark tilts its head.",
+      "description": "The corner flicks up and the mark tilts its head, one way and then the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4289,7 +4300,7 @@
       "name": "icon-file-text",
       "type": "registry:component",
       "title": "File text icon",
-      "description": "The corner lifts as the words are written in.",
+      "description": "The corner flicks up and the words are written in again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4305,7 +4316,7 @@
       "name": "icon-file-up",
       "type": "registry:component",
       "title": "File upload icon",
-      "description": "The arrow lifts off the page.",
+      "description": "The corner flicks up. The arrow dips and lifts off the page.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4321,7 +4332,7 @@
       "name": "icon-filter",
       "type": "registry:component",
       "title": "Filter icon",
-      "description": "Each line draws in, the widest first.",
+      "description": "Each line pinches in and springs out, the widest first, like a funnel.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4337,7 +4348,7 @@
       "name": "icon-folder",
       "type": "registry:component",
       "title": "Folder icon",
-      "description": "It leans open and falls shut. The outline is one line that never closes, with the gap at the mouth.",
+      "description": "It leans open and springs shut. The outline is one line that never closes, with the gap at the mouth.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4353,7 +4364,7 @@
       "name": "icon-folder-open",
       "type": "registry:component",
       "title": "Folder open icon",
-      "description": "It leans further open and falls back.",
+      "description": "It leans further open and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4369,7 +4380,7 @@
       "name": "icon-forward",
       "type": "registry:component",
       "title": "Forward icon",
-      "description": "It pushes on to the next person.",
+      "description": "It draws back, pushes on to the next person and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4385,7 +4396,7 @@
       "name": "icon-git-branch",
       "type": "registry:component",
       "title": "Branch icon",
-      "description": "The new branch is drawn.",
+      "description": "The branch is drawn again and its tip pops out at the end.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4401,7 +4412,7 @@
       "name": "icon-git-commit",
       "type": "registry:component",
       "title": "Commit icon",
-      "description": "The commit slides along the line.",
+      "description": "The commit draws back, slides along the line and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4417,7 +4428,7 @@
       "name": "icon-git-pull-request",
       "type": "registry:component",
       "title": "Pull request icon",
-      "description": "The change is pulled across.",
+      "description": "The change is pulled across and the branch it comes from gives a start.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4433,7 +4444,7 @@
       "name": "icon-globe",
       "type": "registry:component",
       "title": "Globe icon",
-      "description": "The globe turns: its middle line narrows and widens again.",
+      "description": "The globe turns half way round: its middle line closes to nothing and opens on the other side.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4449,7 +4460,7 @@
       "name": "icon-graduation-cap",
       "type": "registry:component",
       "title": "Graduation cap icon",
-      "description": "The board tips up and the tassel swings after it.",
+      "description": "The cap is thrown up and lands, and the tassel swings on after it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4465,7 +4476,7 @@
       "name": "icon-grid",
       "type": "registry:component",
       "title": "Grid icon",
-      "description": "The tiles spread and come back.",
+      "description": "The tiles pop one after the other, round the clock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4481,7 +4492,7 @@
       "name": "icon-grip-vertical",
       "type": "registry:component",
       "title": "Grip icon",
-      "description": "The two rows slip past each other, like something being moved.",
+      "description": "The two rows slip past each other and spring back, like something being moved.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4497,7 +4508,7 @@
       "name": "icon-hash",
       "type": "registry:component",
       "title": "Hash icon",
-      "description": "The two bars slide past each other and settle.",
+      "description": "The two bars are pulled apart and spring back, one just after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4513,7 +4524,7 @@
       "name": "icon-headphones",
       "type": "registry:component",
       "title": "Headphones icon",
-      "description": "The cups press in.",
+      "description": "The cups thump twice, in time with the beat.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4529,7 +4540,7 @@
       "name": "icon-home",
       "type": "registry:component",
       "title": "Home icon",
-      "description": "The roof lifts and settles.",
+      "description": "The roof lifts, drops back and the walls take the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4545,7 +4556,7 @@
       "name": "icon-image",
       "type": "registry:component",
       "title": "Image icon",
-      "description": "The sun rises behind the hill and settles.",
+      "description": "The sun dips towards the hill and springs back up.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4561,7 +4572,7 @@
       "name": "icon-inbox",
       "type": "registry:component",
       "title": "Inbox icon",
-      "description": "What came in lifts, then settles into the tray.",
+      "description": "What came in lifts and drops into the tray, which gives under it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4577,7 +4588,7 @@
       "name": "icon-info",
       "type": "registry:component",
       "title": "Info icon",
-      "description": "The dot hops off the stem.",
+      "description": "The dot squats, hops off the stem and lands on it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4593,7 +4604,7 @@
       "name": "icon-italic",
       "type": "registry:component",
       "title": "Italic icon",
-      "description": "It stands up straight, then leans.",
+      "description": "It stands up straight, leans too far and settles into its slant.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4609,7 +4620,7 @@
       "name": "icon-kanban",
       "type": "registry:component",
       "title": "Board icon",
-      "description": "The cards drop down their columns.",
+      "description": "The cards change length in turn, as if work moves along the board.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4625,7 +4636,7 @@
       "name": "icon-key",
       "type": "registry:component",
       "title": "Key icon",
-      "description": "It turns in the lock.",
+      "description": "It gets a grip, turns in the lock and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4641,7 +4652,7 @@
       "name": "icon-landmark",
       "type": "registry:component",
       "title": "Landmark icon",
-      "description": "A building with columns, for a bank. The roof is lifted off and set down again.",
+      "description": "The roof is lifted off its columns and drops back, and the columns give a little.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4657,7 +4668,7 @@
       "name": "icon-layout",
       "type": "registry:component",
       "title": "Layout icon",
-      "description": "The parts of the page settle into place.",
+      "description": "The parts of the page come apart and spring back into place, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4673,7 +4684,7 @@
       "name": "icon-link",
       "type": "registry:component",
       "title": "Link icon",
-      "description": "The two halves pull apart and join again.",
+      "description": "The two halves pull apart, the bar between them stretches, and they snap together.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4689,7 +4700,7 @@
       "name": "icon-list",
       "type": "registry:component",
       "title": "List icon",
-      "description": "The rows move along, one after the other.",
+      "description": "The rows slide along and spring back, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4705,7 +4716,7 @@
       "name": "icon-list-checks",
       "type": "registry:component",
       "title": "Checklist icon",
-      "description": "The ticks are drawn, top to bottom.",
+      "description": "The ticks are wiped and drawn again, top to bottom.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4721,7 +4732,7 @@
       "name": "icon-list-ordered",
       "type": "registry:component",
       "title": "Numbered list icon",
-      "description": "The rows move along, one after the other.",
+      "description": "The rows slide along and spring back, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4753,7 +4764,7 @@
       "name": "icon-locate",
       "type": "registry:component",
       "title": "Locate icon",
-      "description": "The sight closes in on the spot.",
+      "description": "The sight opens, closes in on the spot and the spot lights up.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4785,7 +4796,7 @@
       "name": "icon-log-out",
       "type": "registry:component",
       "title": "Log out icon",
-      "description": "The arrow goes out of the door.",
+      "description": "The arrow draws back, darts out of the door and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4801,7 +4812,7 @@
       "name": "icon-mail",
       "type": "registry:component",
       "title": "Mail icon",
-      "description": "The flap lifts and closes.",
+      "description": "The envelope hops and its flap lifts and snaps shut.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4817,7 +4828,7 @@
       "name": "icon-map-pin",
       "type": "registry:component",
       "title": "Map pin icon",
-      "description": "It drops onto its spot.",
+      "description": "The pin is picked up, drops onto its spot and bounces once.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4833,7 +4844,7 @@
       "name": "icon-menu",
       "type": "registry:component",
       "title": "Menu icon",
-      "description": "The lines meet and part.",
+      "description": "The lines come together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4849,7 +4860,7 @@
       "name": "icon-message",
       "type": "registry:component",
       "title": "Message icon",
-      "description": "Three dots, like someone typing.",
+      "description": "The bubble rocks on its tail and the three dots hop in turn, like someone typing.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4865,7 +4876,7 @@
       "name": "icon-message-text",
       "type": "registry:component",
       "title": "Message text icon",
-      "description": "The words are written in.",
+      "description": "The bubble rocks on its tail as the words are written in again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4881,7 +4892,7 @@
       "name": "icon-minus",
       "type": "registry:component",
       "title": "Minus icon",
-      "description": "The line draws in and lets go.",
+      "description": "The line draws in to its middle and springs back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4897,7 +4908,7 @@
       "name": "icon-monitor",
       "type": "registry:component",
       "title": "Monitor icon",
-      "description": "The screen dips on its stand.",
+      "description": "The screen dips on its stand, which spreads under the weight.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4913,7 +4924,7 @@
       "name": "icon-moon",
       "type": "registry:component",
       "title": "Moon icon",
-      "description": "The moon rocks and the star blinks.",
+      "description": "The moon rocks back and the star goes out and comes on again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4945,7 +4956,7 @@
       "name": "icon-package-check",
       "type": "registry:component",
       "title": "Package check icon",
-      "description": "The tick is drawn on the parcel.",
+      "description": "The lid lifts and drops back, and the tick is drawn on the parcel again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4961,7 +4972,7 @@
       "name": "icon-panel-left",
       "type": "registry:component",
       "title": "Sidebar icon",
-      "description": "The panel slides shut and open.",
+      "description": "The panel slides shut and springs open.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4977,7 +4988,7 @@
       "name": "icon-paperclip",
       "type": "registry:component",
       "title": "Paperclip icon",
-      "description": "It slides on to the page.",
+      "description": "It lifts off the page and slides back on.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4993,7 +5004,7 @@
       "name": "icon-pause",
       "type": "registry:component",
       "title": "Pause icon",
-      "description": "The bars press down in turn.",
+      "description": "The bars press down in turn and spring back up.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5009,7 +5020,7 @@
       "name": "icon-pencil",
       "type": "registry:component",
       "title": "Pencil icon",
-      "description": "The pencil goes along and the line appears under it.",
+      "description": "The pencil scribbles and the line is written under it again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5025,7 +5036,7 @@
       "name": "icon-pin",
       "type": "registry:component",
       "title": "Pin icon",
-      "description": "It is pressed in.",
+      "description": "It is pulled out and pressed back in.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5041,7 +5052,7 @@
       "name": "icon-play",
       "type": "registry:component",
       "title": "Play icon",
-      "description": "It leans into the start.",
+      "description": "It draws back, leans into the start and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5057,7 +5068,7 @@
       "name": "icon-plus",
       "type": "registry:component",
       "title": "Plus icon",
-      "description": "A quarter turn, which leaves a plus where it was.",
+      "description": "A quarter turn that runs a little past and rocks back, which leaves a plus where it was.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5073,7 +5084,7 @@
       "name": "icon-printer",
       "type": "registry:component",
       "title": "Printer icon",
-      "description": "The sheet feeds down out of it.",
+      "description": "The sheet is pulled in and feeds back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5089,7 +5100,7 @@
       "name": "icon-receipt",
       "type": "registry:component",
       "title": "Receipt icon",
-      "description": "It feeds out of the printer.",
+      "description": "It is pulled back into the printer and feeds out again with its lines printed.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5105,7 +5116,7 @@
       "name": "icon-redo",
       "type": "registry:component",
       "title": "Redo icon",
-      "description": "It takes one step on round the bend.",
+      "description": "It winds back and takes a step on round the bend.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5121,7 +5132,7 @@
       "name": "icon-reply",
       "type": "registry:component",
       "title": "Reply icon",
-      "description": "It pulls back towards the sender.",
+      "description": "It draws back, darts towards the sender and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5137,7 +5148,7 @@
       "name": "icon-reply-all",
       "type": "registry:component",
       "title": "Reply all icon",
-      "description": "The second arrow follows the first.",
+      "description": "Both arrows dart back towards the senders, the second a beat behind the first.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5153,7 +5164,7 @@
       "name": "icon-rocket",
       "type": "registry:component",
       "title": "Rocket icon",
-      "description": "It lifts off and lands again.",
+      "description": "It crouches, lifts off with the flame flaring, and lands again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5169,7 +5180,7 @@
       "name": "icon-rotate-ccw",
       "type": "registry:component",
       "title": "Rotate icon",
-      "description": "One full turn, back to where it began.",
+      "description": "It winds forward, then goes one full turn back to where it began.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5185,7 +5196,7 @@
       "name": "icon-rows",
       "type": "registry:component",
       "title": "Rows icon",
-      "description": "The dividers move apart.",
+      "description": "The dividers squeeze together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5201,7 +5212,7 @@
       "name": "icon-search",
       "type": "registry:component",
       "title": "Search icon",
-      "description": "The lens looks around in a small loop and the handle follows.",
+      "description": "The lens looks round in a loop and the handle trails after it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5217,7 +5228,7 @@
       "name": "icon-send",
       "type": "registry:component",
       "title": "Send icon",
-      "description": "The plane takes off and comes round again.",
+      "description": "The plane draws back, flies off out of sight and comes in again from behind.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5233,7 +5244,7 @@
       "name": "icon-service-bell",
       "type": "registry:component",
       "title": "Service bell icon",
-      "description": "The button goes down and the sound goes out.",
+      "description": "The button is pressed and springs up, and the sound goes out from the dome.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5249,7 +5260,7 @@
       "name": "icon-settings",
       "type": "registry:component",
       "title": "Settings icon",
-      "description": "The gear turns by one tooth, so it ends where it began. The hub stays put.",
+      "description": "The gear turns on by two teeth and rocks into place. The hub stays put.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5265,7 +5276,7 @@
       "name": "icon-shapes",
       "type": "registry:component",
       "title": "Shapes icon",
-      "description": "Each shape does the move that suits it.",
+      "description": "Each shape does the move that suits it: the triangle hops, the square tumbles, the circle rolls off and back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5281,7 +5292,7 @@
       "name": "icon-share",
       "type": "registry:component",
       "title": "Share icon",
-      "description": "What was shared moves out to the others.",
+      "description": "What was shared moves out to the others, and the sender kicks back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5297,7 +5308,7 @@
       "name": "icon-shield",
       "type": "registry:component",
       "title": "Shield icon",
-      "description": "It takes a knock and stands firm.",
+      "description": "It takes a knock, gives a little and stands firm.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5313,7 +5324,7 @@
       "name": "icon-shirt",
       "type": "registry:component",
       "title": "Shirt icon",
-      "description": "The print is stamped on the front.",
+      "description": "The print is lifted off and stamped on the front again, and the shirt gives.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5329,7 +5340,7 @@
       "name": "icon-sliders",
       "type": "registry:component",
       "title": "Sliders icon",
-      "description": "The two knobs slide past each other.",
+      "description": "The two knobs slide past each other and spring back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5345,7 +5356,7 @@
       "name": "icon-smartphone",
       "type": "registry:component",
       "title": "Phone icon",
-      "description": "It buzzes.",
+      "description": "It buzzes, less each time.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5361,7 +5372,7 @@
       "name": "icon-sparkles",
       "type": "registry:component",
       "title": "Sparkles icon",
-      "description": "The big star dips and the small one turns into place.",
+      "description": "The big star dips as the small one goes out, then the small one spins back on.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5377,7 +5388,7 @@
       "name": "icon-square",
       "type": "registry:component",
       "title": "Stop icon",
-      "description": "It presses in and lets go.",
+      "description": "It presses in and springs back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5393,7 +5404,7 @@
       "name": "icon-square-pen",
       "type": "registry:component",
       "title": "Compose icon",
-      "description": "The pen makes a short stroke on the page.",
+      "description": "The pen makes a short stroke on the page and lifts off.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5409,7 +5420,7 @@
       "name": "icon-star",
       "type": "registry:component",
       "title": "Star icon",
-      "description": "It turns by one point, so it ends where it began.",
+      "description": "It ducks, spins on by one point and springs back to size, so it ends where it began.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5425,7 +5436,7 @@
       "name": "icon-store",
       "type": "registry:component",
       "title": "Store icon",
-      "description": "The awning lifts and drops back for opening time.",
+      "description": "The awning is rolled up, drops open and bounces once.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5441,7 +5452,7 @@
       "name": "icon-sun",
       "type": "registry:component",
       "title": "Sun icon",
-      "description": "The rays turn by one.",
+      "description": "The rays turn on by two, run a little past and rock into place while the middle glows.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5457,7 +5468,7 @@
       "name": "icon-swatch-book",
       "type": "registry:component",
       "title": "Swatches icon",
-      "description": "The swatches fan out.",
+      "description": "The swatches fan out, one after the other, and fold back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5473,7 +5484,7 @@
       "name": "icon-tablet",
       "type": "registry:component",
       "title": "Tablet icon",
-      "description": "It tips on its side and back.",
+      "description": "It tips over on to its side and springs upright.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5489,7 +5500,7 @@
       "name": "icon-tag",
       "type": "registry:component",
       "title": "Tag icon",
-      "description": "It swings on its string.",
+      "description": "It swings on its string and dies down.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5505,7 +5516,7 @@
       "name": "icon-terminal",
       "type": "registry:component",
       "title": "Terminal icon",
-      "description": "The prompt moves and the line is typed.",
+      "description": "The prompt nudges forward and the line is typed again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5521,7 +5532,7 @@
       "name": "icon-thumbs-down",
       "type": "registry:component",
       "title": "Thumbs down icon",
-      "description": "A thumb pointing down. The hand tips down from the wrist and settles.",
+      "description": "The hand draws back, tips down from the wrist and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5537,7 +5548,7 @@
       "name": "icon-thumbs-up",
       "type": "registry:component",
       "title": "Thumbs up icon",
-      "description": "A thumb pointing up. The hand tips up from the wrist and settles.",
+      "description": "The hand draws back, tips up from the wrist and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5553,7 +5564,7 @@
       "name": "icon-trash",
       "type": "registry:component",
       "title": "Trash icon",
-      "description": "The lid tips open on its right corner and drops shut.",
+      "description": "The lid tips open on its right corner, hangs, and drops shut. The bin takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5569,7 +5580,7 @@
       "name": "icon-triangle-alert",
       "type": "registry:component",
       "title": "Warning icon",
-      "description": "The mark shakes its head.",
+      "description": "The mark shakes its head, less each time.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5585,7 +5596,7 @@
       "name": "icon-trophy",
       "type": "registry:component",
       "title": "Trophy icon",
-      "description": "The cup is lifted off its foot and put back.",
+      "description": "The cup is raised, tips to one side and comes back down onto its foot.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5601,7 +5612,7 @@
       "name": "icon-truck",
       "type": "registry:component",
       "title": "Truck icon",
-      "description": "It pulls away and the wheels follow.",
+      "description": "It rolls back, pulls away with the wheels a beat behind, and comes home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5617,7 +5628,7 @@
       "name": "icon-underline",
       "type": "registry:component",
       "title": "Underline icon",
-      "description": "The line is drawn under the letter.",
+      "description": "The letter hops and the line is drawn under it again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5633,7 +5644,7 @@
       "name": "icon-undo",
       "type": "registry:component",
       "title": "Undo icon",
-      "description": "It takes one step back round the bend.",
+      "description": "It winds forward and takes a step back round the bend.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5649,7 +5660,7 @@
       "name": "icon-upload",
       "type": "registry:component",
       "title": "Upload icon",
-      "description": "The arrow winds down, then lifts out of the tray.",
+      "description": "The arrow and the tray dip together, then the arrow lifts off and both spring back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5665,7 +5676,7 @@
       "name": "icon-user",
       "type": "registry:component",
       "title": "User icon",
-      "description": "A small nod.",
+      "description": "A nod: the head dips and the shoulders follow.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5681,7 +5692,7 @@
       "name": "icon-user-minus",
       "type": "registry:component",
       "title": "Remove user icon",
-      "description": "The minus draws in and lets go.",
+      "description": "The person nods as the minus draws in and springs back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5697,7 +5708,7 @@
       "name": "icon-user-plus",
       "type": "registry:component",
       "title": "Add user icon",
-      "description": "The plus turns as the person is added.",
+      "description": "The person nods as the plus takes a quarter turn.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5713,7 +5724,7 @@
       "name": "icon-users",
       "type": "registry:component",
       "title": "Users icon",
-      "description": "The second person steps out from behind.",
+      "description": "The second person steps out from behind and the first makes room.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -5729,7 +5740,7 @@
       "name": "icon-x",
       "type": "registry:component",
       "title": "Close icon",
-      "description": "A quarter turn, which leaves a cross where it was.",
+      "description": "A quarter turn that runs a little past and rocks back, which leaves a cross where it was.",
       "registryDependencies": [
         "@plain/icon"
       ],

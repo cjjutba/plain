@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-command",
   "title": "Command icon",
-  "description": "The four loops turn by one.",
+  "description": "The four loops turn by one, go a little too far and settle.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/command.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The four loops turn by one. */\nconst motion: IconMotion = {\n  loops: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(90deg)\" },\n    ],\n  },\n}\n\nconst LOOPS =\n  \"M5.75 4v8a1.75 1.75 0 1 1 -1.75 -1.75h8a1.75 1.75 0 1 1 -1.75 1.75v-8a1.75 1.75 0 1 1 1.75 1.75h-8A1.75 1.75 0 1 1 5.75 4Z\"\n\nfunction CommandIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? <path data-part=\"loops\" d={LOOPS} strokeWidth={2.25} /> : <path data-part=\"loops\" d={LOOPS} />}\n    </Icon>\n  )\n}\n\nexport { CommandIcon }\n",
+      "content": "import { EASE_IN_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The four loops turn by one, go a little too far and settle. */\nconst motion: IconMotion = {\n  loops: {\n    duration: 600,\n    frames: [\n      { transform: \"rotate(0deg)\", easing: EASE_IN_OUT },\n      { transform: \"rotate(102deg)\", offset: 0.55, easing: EASE_IN_OUT },\n      { transform: \"rotate(87deg)\", offset: 0.8, easing: EASE_IN_OUT },\n      { transform: \"rotate(90deg)\" },\n    ],\n  },\n}\n\nconst LOOPS =\n  \"M5.75 4v8a1.75 1.75 0 1 1 -1.75 -1.75h8a1.75 1.75 0 1 1 -1.75 1.75v-8a1.75 1.75 0 1 1 1.75 1.75h-8A1.75 1.75 0 1 1 5.75 4Z\"\n\nfunction CommandIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? <path data-part=\"loops\" d={LOOPS} strokeWidth={2.25} /> : <path data-part=\"loops\" d={LOOPS} />}\n    </Icon>\n  )\n}\n\nexport { CommandIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/command.tsx"
     }

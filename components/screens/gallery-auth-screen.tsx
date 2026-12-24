@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckIcon } from "@/components/icons/check"
@@ -60,8 +61,8 @@ type GalleryAuthStep =
   | "new-password"
   | "changed"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 /** A picture in the other half: a file, or anything drawn that fills its box. */
 type GalleryImage = { src?: string; art?: React.ReactNode; alt: string; width: number; height: number }
@@ -244,7 +245,7 @@ function GalleryAuthScreen({
           }}
           onLogIn={async (details) => {
             setEmail(details.email)
-            const message = await actions.onLogIn(details)
+            const message = problemIn(await actions.onLogIn(details))
             if (message) return message
             actions.onDone?.()
           }}
@@ -308,7 +309,7 @@ function GalleryAuthScreen({
           check={checkPassword}
           onValue={async (typed) => {
             setPassword(typed)
-            const message = await actions.onSignUp({ email, password: typed })
+            const message = problemIn(await actions.onSignUp({ email, password: typed }))
             if (message) return message
             go("name")
           }}
@@ -366,7 +367,7 @@ function GalleryAuthScreen({
         picked={picked}
         onPicked={setPicked}
         onSave={async () => {
-          const message = await actions.onProfile({ name: profile.name, age: Number(profile.age), interests: picked })
+          const message = problemIn(await actions.onProfile({ name: profile.name, age: Number(profile.age), interests: picked }))
           if (message) return message
           go("done")
         }}
@@ -396,7 +397,7 @@ function GalleryAuthScreen({
           defaultValue={email}
           check={checkEmail}
           onValue={async (typed) => {
-            const message = await actions.onSendLink(typed)
+            const message = problemIn(await actions.onSendLink(typed))
             if (message) return message
             setEmail(typed)
             go("sent")
@@ -430,7 +431,7 @@ function GalleryAuthScreen({
           focus={moved}
           email={email}
           onPassword={async (typed) => {
-            const message = await actions.onNewPassword(typed)
+            const message = problemIn(await actions.onNewPassword(typed))
             if (message) return message
             go("changed")
           }}
@@ -617,9 +618,9 @@ function useCall() {
     if (pending) return
     setPending(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
@@ -663,6 +664,7 @@ function LogInForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -747,6 +749,7 @@ function OneField({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -788,6 +791,7 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -894,6 +898,7 @@ function Interests({
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-1 flex-col"
       onSubmit={async (event) => {

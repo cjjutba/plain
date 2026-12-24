@@ -1,14 +1,14 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It takes one step on round the bend. */
+/* It winds back and takes a step on round the bend. */
 const motion: IconMotion = {
   arrow: {
-    easing: EASE_OUT,
     origin: "6.5px 9.5px",
     frames: [
-      { transform: "none" },
-      { transform: "translate(1px, 0px) rotate(14deg)" },
-      { transform: "none" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(-12deg)", offset: 0.2, easing: EASE_IN_OUT },
+      { transform: "rotate(24deg)", offset: 0.5, easing: SPRING },
+      { transform: "rotate(0deg)" },
     ],
   },
 }

@@ -1,40 +1,41 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The cards drop down their columns. */
+/* The cards change length in turn, as if work moves along the board. */
 const motion: IconMotion = {
   one: {
     origin: "8px 5.5px",
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(0.5)" },
-      { transform: "none" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.45)", offset: 0.36, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
   two: {
     origin: "8px 5.5px",
-    delay: 50,
-    duration: 350,
+    delay: 70,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(1.9)" },
-      { transform: "none" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(2)", offset: 0.36, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
   three: {
     origin: "8px 5.5px",
-    delay: 100,
-    duration: 300,
+    delay: 140,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(0.6)" },
-      { transform: "none" },
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.5)", offset: 0.36, easing: SPRING },
+      { transform: "scaleY(1)" },
     ],
   },
   whole: {
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.93)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.9)", offset: 0.3, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

@@ -4,6 +4,7 @@ import "@fontsource-variable/hanken-grotesk"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
@@ -84,8 +85,8 @@ type WaveAuthStep =
   | "new-password"
   | "changed"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 /** How they are proving it is them on the second step. */
 type CodeMethod = "app" | "text" | "backup"
@@ -99,7 +100,7 @@ type Benefit = { title: string; text: string }
 
 type WaveAuthActions = {
   /** Check the email and the password. Answer `{ twoStep: true }` to ask for a code next. */
-  onLogIn: (details: { email: string; password: string; remember: boolean }) => Promise<string | { twoStep: true } | void>
+  onLogIn: (details: { email: string; password: string; remember: boolean }) => Promise<Said | { twoStep: true }>
   /** Check the code of the second step. */
   onCode: (details: { code: string; method: CodeMethod }) => Answer
   /** Text a code to the phone on the account. Leave out to hide that way. */
@@ -201,7 +202,7 @@ function WaveAuthScreen({
         focus={moved}
         method={method}
         onCode={async (typed) => {
-          const message = await actions.onCode({ code: typed, method })
+          const message = problemIn(await actions.onCode({ code: typed, method }))
           if (message) return message
           actions.onDone?.()
         }}
@@ -244,7 +245,7 @@ function WaveAuthScreen({
           <BackupForm
             focus={moved}
             onCode={async (typed) => {
-              const message = await actions.onCode({ code: typed, method: "backup" })
+              const message = problemIn(await actions.onCode({ code: typed, method: "backup" }))
               if (message) return message
               actions.onDone?.()
             }}
@@ -267,7 +268,7 @@ function WaveAuthScreen({
                       label: "Text message",
                       icon: <MessageTextIcon />,
                       run: async () => {
-                        const message = await actions.onSendCode?.()
+                        const message = problemIn(await actions.onSendCode?.())
                         if (message) return message
                         go("text-code")
                       },
@@ -280,7 +281,7 @@ function WaveAuthScreen({
                       label: "Passkey",
                       icon: <KeyIcon />,
                       run: async () => {
-                        const message = await actions.onProvider?.("passkey")
+                        const message = problemIn(await actions.onProvider?.("passkey"))
                         if (message) return message
                         actions.onDone?.()
                       },
@@ -304,13 +305,13 @@ function WaveAuthScreen({
           onProvider={
             actions.onProvider &&
             (async (provider) => {
-              const message = await actions.onProvider?.(provider)
+              const message = problemIn(await actions.onProvider?.(provider))
               if (message) return message
               actions.onDone?.()
             })
           }
           onSignUp={async (account) => {
-            const message = await actions.onSignUp(account)
+            const message = problemIn(await actions.onSignUp(account))
             if (message) return message
             setEmail(account.email)
             go("verify")
@@ -374,7 +375,7 @@ function WaveAuthScreen({
             focus={moved}
             email={email}
             onReset={async (typed, backup) => {
-              const message = await actions.onSendLink(typed, "reset", backup)
+              const message = problemIn(await actions.onSendLink(typed, "reset", backup))
               if (message) return message
               setEmail(typed)
               go("sent")
@@ -404,7 +405,7 @@ function WaveAuthScreen({
             focus={moved}
             email={email}
             onPassword={async (password) => {
-              const message = await actions.onNewPassword(password)
+              const message = problemIn(await actions.onNewPassword(password))
               if (message) return message
               go("changed")
             }}
@@ -530,19 +531,19 @@ function useCall() {
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
 
-  async function call<T extends string | object | void>(work: () => Promise<T>) {
+  async function call(work: () => Answer) {
     if (pending) return
     setPending(true)
     setError("")
-    let answer: T | string
+    let message: string
     try {
-      answer = await work()
+      message = problemIn(await work())
     } catch {
-      answer = "Something went wrong. Try again."
+      message = "Something went wrong. Try again."
     }
     setPending(false)
-    if (typeof answer === "string") setError(answer)
-    return answer
+    if (message) setError(message)
+    return message
   }
 
   return { pending, error, setError, call }
@@ -604,6 +605,7 @@ function LogIn({
     <>
       <Title>Sign in to your account</Title>
       <form
+        method="post"
         noValidate
         className="mt-6 max-lg:mt-px"
         onSubmit={async (event) => {
@@ -627,10 +629,14 @@ function LogIn({
             setError("Enter your password.")
             return passwordField.current?.focus()
           }
-          const answer = await call(() => actions.onLogIn({ email: field.value, password, remember }))
-          if (typeof answer === "string") return passwordField.current?.focus()
-          if (answer) return onTwoStep()
-          actions.onDone?.()
+          const problem = await call(async () => {
+            const answer = await actions.onLogIn({ email: field.value, password, remember })
+            const message = problemIn(answer)
+            if (message) return message
+            if (answer && typeof answer === "object" && "twoStep" in answer && answer.twoStep) onTwoStep()
+            else actions.onDone?.()
+          })
+          if (problem) passwordField.current?.focus()
         }}
       >
         <Field
@@ -717,7 +723,7 @@ function LogIn({
                 setEmailError("")
                 if (provider === "sso") return onMode(true)
                 if (provider === "email") return onMode(false)
-                const message = await actions.onProvider?.(provider)
+                const message = problemIn(await actions.onProvider?.(provider))
                 if (message) return message
                 actions.onDone?.()
               }}
@@ -749,6 +755,7 @@ function CodeForm({ focus, method, onCode }: { focus: boolean; method: CodeMetho
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={(event) => {
@@ -803,6 +810,7 @@ function BackupForm({ focus, onCode }: { focus: boolean; onCode: (code: string) 
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -846,6 +854,7 @@ function ResetForm({ focus, email, onReset }: { focus: boolean; email: string; o
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -965,6 +974,8 @@ function SignUp({
   const [wrong, setWrong] = React.useState<{ email?: string; name?: string; password?: string }>({})
   const [filled, setFilled] = React.useState({ email: email !== "", name: false })
   const [password, setPassword] = React.useState("")
+  /* Google is working, so the form waits. */
+  const [away, setAway] = React.useState(false)
   const [updates, setUpdates] = React.useState(false)
   const emailField = React.useRef<HTMLInputElement>(null)
   const nameField = React.useRef<HTMLInputElement>(null)
@@ -980,6 +991,7 @@ function SignUp({
           providers={["google"]}
           onProvider={onProvider}
           disabled={pending}
+          onPendingChange={setAway}
           className="[&>div:first-child]:grid-cols-1"
           buttonClassName={cn(secondary, glow, "col-span-1! [&>svg]:size-4")}
         />
@@ -991,11 +1003,12 @@ function SignUp({
     <>
       <Title className="min-[1025px]:text-[26px] min-[1025px]:font-semibold">Create your {appName} account</Title>
       <form
+        method="post"
         noValidate
         className="mt-5"
         onSubmit={async (event) => {
           event.preventDefault()
-          if (pending || !emailField.current || !nameField.current) return
+          if (pending || away || !emailField.current || !nameField.current) return
           const name = nameField.current.value.trim()
           const next = {
             email: checkEmail(emailField.current),
@@ -1086,7 +1099,7 @@ function SignUp({
           </label>
         </div>
         <Problem className="mt-3">{error}</Problem>
-        <Submit pending={pending} idle={!filled.email || !filled.name || !password} className="mt-3.5 min-[1025px]:h-[38px]">
+        <Submit pending={pending} idle={away || !filled.email || !filled.name || !password} className="mt-3.5 min-[1025px]:h-[38px]">
           Create account
         </Submit>
       </form>
@@ -1110,6 +1123,7 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-[17px]"
       onSubmit={async (event) => {

@@ -1,24 +1,22 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The button goes down, and the sound goes out. */
+/* The button is pressed and springs up, and the sound goes out from the dome. */
 const motion: IconMotion = {
   button: {
-    duration: 320,
     frames: [
-      { transform: "none" },
-      { transform: "translateY(1px)" },
-      { transform: "none" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_IN },
+      { transform: "translateY(1px)", offset: 0.26, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   sound: {
-    duration: 400,
     origin: "8px 9px",
+    delay: 70,
+    duration: 530,
     frames: [
-      { transform: "none", opacity: 1 },
-      { transform: "scale(0.8)", opacity: 0 },
-      { transform: "scale(1.06)", opacity: 1 },
-      { transform: "none", opacity: 1 },
+      { transform: "scale(1)", opacity: 1, easing: EASE_IN },
+      { transform: "scale(0.82)", opacity: 0, offset: 0.24, easing: SPRING },
+      { transform: "scale(1)", opacity: 1 },
     ],
   },
 }

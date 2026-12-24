@@ -1,13 +1,15 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The plane takes off and comes round again. */
+/* The plane draws back, flies off out of sight and comes in again from behind. */
 const motion: IconMotion = {
   plane: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.5px, -1.5px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", opacity: 1, easing: EASE_OUT },
+      { transform: "translate(-0.9px, 0.9px)", opacity: 1, offset: 0.16, easing: EASE_IN },
+      { transform: "translate(4.5px, -4.5px)", opacity: 0, offset: 0.44 },
+      { transform: "translate(-3.5px, 3.5px)", opacity: 0, offset: 0.44, easing: SPRING },
+      { transform: "translate(0px, 0px)", opacity: 1 },
     ],
   },
 }

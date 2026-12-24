@@ -1,22 +1,15 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The prompt moves and the line is typed. */
+/* The prompt nudges forward and the line is typed again. */
 const motion: IconMotion = {
   prompt: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.4px)", offset: 0.3, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
-  line: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 6" },
-      { strokeDasharray: "6 6" },
-    ],
-  },
+  line: { draw: 5, delay: 80, duration: 420 },
 }
 
 function TerminalIcon({ variant = "outline", ...props }: IconProps) {

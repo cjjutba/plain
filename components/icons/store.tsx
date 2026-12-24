@@ -1,13 +1,14 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The awning lifts and drops back for opening time. */
+/* The awning is rolled up, drops open and bounces once. */
 const motion: IconMotion = {
   awning: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1px)" },
-      { transform: "translateY(0.4px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.25px)", offset: 0.36, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.66, easing: EASE_OUT },
+      { transform: "translateY(-0.35px)", offset: 0.83, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
 }

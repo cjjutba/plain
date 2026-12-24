@@ -5,6 +5,7 @@ import "@fontsource-variable/dm-sans"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -69,8 +70,8 @@ const RESEND_AFTER = 30
 
 type LatticeAuthStep = "log-in" | "sso" | "sign-up" | "verify" | "reset" | "sent" | "new-password" | "done"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 type LatticeAuthActions = {
   /** Check the email and the password. Say the same thing whichever of the two is wrong. */
@@ -160,7 +161,7 @@ function LatticeAuthScreen({
         onProvider={async (id) => {
           if (id === "sso") return go("sso")
           if (id === "email") return go("log-in")
-          const message = await actions.onProvider?.(id)
+          const message = problemIn(await actions.onProvider?.(id))
           if (message) return message
           actions.onDone?.()
         }}
@@ -200,7 +201,7 @@ function LatticeAuthScreen({
           submit="Log in"
           onForgot={() => go("reset")}
           onAccount={async (details) => {
-            const message = await actions.onLogIn(details)
+            const message = problemIn(await actions.onLogIn(details))
             if (message) return message
             actions.onDone?.()
           }}
@@ -264,8 +265,9 @@ function LatticeAuthScreen({
           away={away}
           submit={`Start using ${appName}`}
           onAccount={async (details) => {
-            const message = await actions.onSignUp(details)
+            const message = problemIn(await actions.onSignUp(details))
             if (message) return message
+            setEmail(details.email)
             go("verify")
           }}
         >
@@ -282,7 +284,7 @@ function LatticeAuthScreen({
         <CodeForm
           focus={moved}
           onVerify={async (code) => {
-            const message = await actions.onVerify(code)
+            const message = problemIn(await actions.onVerify(code))
             if (message) return message
             setChanged(false)
             go("done")
@@ -307,8 +309,9 @@ function LatticeAuthScreen({
           label="Email"
           submit="Send reset link"
           onSend={async (typed) => {
-            const message = await actions.onSendLink(typed)
+            const message = problemIn(await actions.onSendLink(typed))
             if (message) return message
+            setEmail(typed)
             go("sent")
           }}
         />
@@ -338,7 +341,7 @@ function LatticeAuthScreen({
           focus={moved}
           email={email}
           onPassword={async (password) => {
-            const message = await actions.onNewPassword(password)
+            const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
             setChanged(true)
             go("done")
@@ -426,9 +429,9 @@ function useCall() {
     if (pending) return
     setPending(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
@@ -483,6 +486,7 @@ function AccountForm({
   return (
     <>
       <form
+        method="post"
         noValidate
         className="mt-7 sm:mt-10 lg:mt-12"
         onSubmit={async (event) => {
@@ -512,6 +516,7 @@ function AccountForm({
           autoComplete="username"
           placeholder="me@example.com"
           defaultValue={typed}
+          readOnly={pending}
           autoFocus={focus}
           error={emailError}
           onChange={(event) => {
@@ -583,6 +588,7 @@ function EmailForm({
   return (
     <>
       <form
+        method="post"
         noValidate
         className={alone ? "mt-6" : "mt-7 sm:mt-10 lg:mt-12"}
         onSubmit={async (event) => {
@@ -610,6 +616,7 @@ function EmailForm({
           autoComplete="email"
           placeholder={alone ? "you@example.com" : "me@example.com"}
           defaultValue={typed}
+          readOnly={pending}
           autoFocus={focus}
           error={emailError}
           onChange={(event) => {
@@ -638,6 +645,7 @@ function NewPasswordForm({ focus, email, onPassword }: { focus: boolean; email: 
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-6"
       onSubmit={async (event) => {
@@ -695,6 +703,7 @@ function CodeForm({ focus, onVerify, onResend }: { focus: boolean; onVerify: (co
   return (
     <>
       <form
+        method="post"
         noValidate
         className="mt-7 sm:mt-10 lg:mt-12"
         onSubmit={(event) => {

@@ -1,19 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The second person steps out from behind. */
+/* The second person steps out from behind and the first makes room. */
 const motion: IconMotion = {
   back: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.1px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.5px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   front: {
+    delay: 50,
+    duration: 450,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.4px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.8px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

@@ -41,5 +41,8 @@ test("only an icon inside a control listens for the focus, because a browser mak
   render(<button><BellIcon /></button>);
   expect(heard()).toContain(screen.getByRole("button"));
   expect(heard().some((node) => node instanceof SVGElement)).toBe(false);
+  /* One that is a control itself is a Tab stop already. */
+  render(<BellIcon role="img" tabIndex={0} aria-label="Alerts" />);
+  expect(heard()).toContain(screen.getByRole("img", { name: "Alerts" }));
   listen.mockRestore();
 });

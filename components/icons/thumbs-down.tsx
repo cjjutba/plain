@@ -1,13 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The hand tips down from the wrist and settles. */
+/* The hand draws back, tips down from the wrist and springs home. */
 const motion: IconMotion = {
   hand: {
     origin: "11.5px 2px",
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-11deg)" },
-      { transform: "rotate(3deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(5deg)", offset: 0.18, easing: EASE_IN_OUT },
+      { transform: "rotate(-13deg)", offset: 0.46, easing: SPRING },
       { transform: "rotate(0deg)" },
     ],
   },

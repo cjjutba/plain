@@ -1,12 +1,13 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The globe turns: its middle line narrows and widens again. */
+/* The globe turns half way round: its middle line closes to nothing and opens on the other side. */
 const motion: IconMotion = {
   turn: {
+    duration: 600,
+    easing: EASE_IN_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.2)" },
-      { transform: "none" },
+      { transform: "scaleX(1)" },
+      { transform: "scaleX(-1)" },
     ],
   },
 }

@@ -317,6 +317,39 @@ describe("a pull request", () => {
     expect(check("release/1.0.1").error).toContain("late.md");
   });
 
+  test("a release that never went out can be withdrawn, and its notes keep their numbers", () => {
+    note("a", "fixed");
+    commit("A (#2)");
+    release(["write", "1.0.1", "A title"]);
+    const before = commit("Release 1.0.1 (#3)");
+    note("later", "new");
+    git("branch", "-f", "base", commit("Later (#4)"));
+
+    git("revert", "--no-edit", before);
+    expect(check("take-it-back").error).toContain("from 1.0.1 to 1.0.0");
+    expect(check("release/1.0.1-withdraw", { FORK: "true" }).error).toContain("from 1.0.1 to 1.0.0");
+    expect(check("release/1.0.2-withdraw").error).toContain("no release to withdraw");
+    expect(check("release/1.0.1-withdraw")).toMatchObject({ ok: true, out: expect.stringContaining("The version is 1.0.0 again") });
+    const plan = release(["plan"]).out;
+    expect(plan).toContain("a changed. (#2)");
+    expect(plan).toContain("later changed. (#4)");
+    expect(release(["due"], { BEFORE: "base" })).toMatchObject({ ok: true, out: "" });
+
+    git("tag", "v1.0.1", before);
+    expect(check("release/1.0.1-withdraw").error).toContain("is out already");
+    git("tag", "-d", "v1.0.1");
+    git("update-ref", "refs/remotes/origin/production", before);
+    expect(check("release/1.0.1-withdraw").error).toContain("is out already");
+    git("update-ref", "-d", "refs/remotes/origin/production");
+
+    for (const lost of ["a", "later"]) {
+      rmSync(join(root, `.changes/unreleased/${lost}.md`));
+      commit("Lose a note");
+      expect(check("release/1.0.1-withdraw").error).toContain(`${lost}.md`);
+      git("reset", "-q", "--hard", "HEAD~1");
+    }
+  });
+
   test("a release can't be smaller than its changes", () => {
     note("a", "fixed");
     item("rating", "rating 1");

@@ -1,13 +1,12 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The sun rises behind the hill and settles. */
+/* The sun dips towards the hill and springs back up. */
 const motion: IconMotion = {
   sun: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(1.25px)" },
-      { transform: "translateY(-0.4px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_IN },
+      { transform: "translateY(1.75px)", offset: 0.34, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

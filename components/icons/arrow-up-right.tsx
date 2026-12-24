@@ -1,13 +1,13 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It leaves by the corner and comes back. */
+/* It draws back, darts out by the corner and springs home. */
 const motion: IconMotion = {
   arrow: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.25px, -1.25px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-0.55px, 0.55px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(1.7px, -1.7px)", offset: 0.48, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

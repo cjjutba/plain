@@ -1,13 +1,17 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The cup is lifted off its foot and put back. */
+/* The cup is raised, tips to one side and comes back down onto its foot. */
 const motion: IconMotion = {
   cup: {
+    origin: "8px 10.75px",
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-1px)" },
-      { transform: "translateY(0.25px)" },
-      { transform: "none" },
+      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translateY(-1.5px) rotate(-8deg)", offset: 0.3, easing: EASE_IN_OUT },
+      { transform: "translateY(-1.5px) rotate(6deg)", offset: 0.58, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(0deg)", offset: 0.8, easing: EASE_OUT },
+      { transform: "translateY(-0.3px) rotate(0deg)", offset: 0.9, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(0deg)" },
     ],
   },
 }

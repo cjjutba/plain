@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
-import { Board, moveCard, type BoardColumn } from "@/components/blocks/board"
+import { Board, cardBelow, moveCard, type BoardColumn } from "@/components/blocks/board"
 import { Comments, type CommentEntry, type SentComment } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
 import { issueCode, STATUS, type Issue, type Status } from "@/components/blocks/issue-table"
@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SearchField } from "@/components/ui/search-field"
+import { toast } from "@/components/ui/toast"
 import { useFollowed } from "@/lib/block-hooks"
 import { addSent, attempt, localDay, newId } from "@/lib/block-utils"
 import { addItem, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
@@ -84,7 +85,7 @@ function BoardScreen({
   /** The user, the workspaces, the links and the rest of the App shell. Not needed inside an AppFrame. */
   shell?: ShellOptions
 }) {
-  const { items: issues, change, current, idNow, keyOf } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
+  const { items: issues, change, current, idNow, keyOf, made } = useSavedList<Issue>({ defaultItems: defaultIssues, onChange })
   const [comments, setComments] = useFollowed(defaultComments)
   const [openId, setOpenId] = React.useState(defaultOpenId)
   const [query, setQuery] = React.useState("")
@@ -98,19 +99,18 @@ function BoardScreen({
   const open = issues.find((i) => i.id === idNow(openId ?? ""))
   const at = walk.indexOf(open?.id ?? "")
 
-  const move = (id: string, column: string, before: string | null) =>
-    change({
+  async function move(id: string, column: string, before: string | null) {
+    const title = current().find((i) => i.id === id)?.title ?? id
+    const failed = await change({
       ids: [id],
       after: before ? [before] : [],
       apply: (list, now) => moveIssue(list, now(id), column as Status, before && now(before)),
       save:
         onMove &&
-        ((now) => {
-          /* The card below can be gone by the time this one is sent, or was never made. */
-          const below = before && now(before)
-          return onMove(now(id), column as Status, current().some((i) => i.id === below) ? below : null)
-        }),
+        ((now) => onMove(now(id), column as Status, cardBelow(made().map(toCard), now(id), column, before && now(before)))),
     })
+    if (failed && !failed.replaced) toast.error(`${title} was not moved`, { description: failed.error })
+  }
 
   const update = (id: string, values: Partial<Issue>) =>
     change({ ids: [id], apply: patchItems<Issue>([id], { ...values, updated: localDay() }), save: onUpdate && ((now) => onUpdate(now(id), values)) })
@@ -192,7 +192,8 @@ function BoardScreen({
             cards={shown.map((issue) => ({ ...toCard(issue), key: keyOf(issue.id) }))}
             openId={open?.id}
             onOpen={setOpenId}
-            onMove={onMove || onChange ? move : undefined}
+            /* It answers nothing, so the board does not play a move of its own on top of this one. */
+            onMove={onMove || onChange ? (id, column, before) => void move(id, column, before) : undefined}
             onAdd={onCreate || onChange ? add : undefined}
             className="min-h-0 flex-1 p-4 md:px-6 md:pb-6"
           />

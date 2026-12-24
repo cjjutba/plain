@@ -1,12 +1,20 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The plus turns as the person is added. */
+/* The person nods as the plus takes a quarter turn. */
 const motion: IconMotion = {
+  head: {
+    frames: [
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(0.8px)", offset: 0.3, easing: SPRING },
+      { transform: "translateY(0px)" },
+    ],
+  },
   sign: {
-    easing: EASE_OUT,
     origin: "13px 6px",
     frames: [
-      { transform: "rotate(0deg)" },
+      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
+      { transform: "rotate(102deg)", offset: 0.55, easing: EASE_IN_OUT },
+      { transform: "rotate(87deg)", offset: 0.8, easing: EASE_IN_OUT },
       { transform: "rotate(90deg)" },
     ],
   },

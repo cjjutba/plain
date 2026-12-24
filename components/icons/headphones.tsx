@@ -1,19 +1,35 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The cups press in. */
+/* The cups thump twice, in time with the beat. */
 const motion: IconMotion = {
   left: {
+    origin: "3.6px 11.25px",
     frames: [
-      { transform: "none" },
-      { transform: "translate(1px, 0px)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(1.22)", offset: 0.16 },
+      { transform: "scale(1)", offset: 0.42, easing: EASE_OUT },
+      { transform: "scale(1.14)", offset: 0.58 },
+      { transform: "scale(1)" },
     ],
   },
   right: {
+    origin: "12.4px 11.25px",
     frames: [
-      { transform: "none" },
-      { transform: "translate(-1px, 0px)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(1.22)", offset: 0.16 },
+      { transform: "scale(1)", offset: 0.42, easing: EASE_OUT },
+      { transform: "scale(1.14)", offset: 0.58 },
+      { transform: "scale(1)" },
+    ],
+  },
+  band: {
+    origin: "8px 7px",
+    frames: [
+      { transform: "scaleY(1)", easing: EASE_OUT },
+      { transform: "scaleY(0.92)", offset: 0.16 },
+      { transform: "scaleY(1)", offset: 0.42, easing: EASE_OUT },
+      { transform: "scaleY(0.95)", offset: 0.58 },
+      { transform: "scaleY(1)" },
     ],
   },
 }

@@ -1,12 +1,14 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The dashes move on by one. */
+/* The dashes spin on by two and rock into place. */
 const motion: IconMotion = {
   ring: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(60deg)" },
+      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
+      { transform: "rotate(134deg)", offset: 0.55, easing: EASE_IN_OUT },
+      { transform: "rotate(116deg)", offset: 0.8, easing: EASE_IN_OUT },
+      { transform: "rotate(120deg)" },
     ],
   },
 }
