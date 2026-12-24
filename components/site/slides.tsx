@@ -41,6 +41,13 @@ export function Slides({ label, slides, first = false }: { label: string; slides
   const rest = () => {
     target.current = null;
   };
+  /* The end of an earlier scroll can come in after a new press. Only the end at the place it was going to counts. */
+  const ended = () => {
+    const el = row.current;
+    if (!el || target.current === null) return;
+    const [one, two] = el.children as unknown as HTMLElement[];
+    if (Math.abs(el.scrollLeft - target.current * (two.offsetLeft - one.offsetLeft)) < 2) rest();
+  };
   const measure = () => {
     const el = row.current;
     if (!el) return;
@@ -89,7 +96,8 @@ export function Slides({ label, slides, first = false }: { label: string; slides
         tabIndex={0}
         aria-label={`${label}, scroll sideways`}
         onScroll={measure}
-        onScrollEnd={rest}
+        onScrollEnd={ended}
+        onFocus={rest}
         onPointerDown={rest}
         onWheel={rest}
         className="relative left-1/2 flex w-screen -translate-x-1/2 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50vw-var(--slide)/2)] pt-1 pb-3 [scrollbar-width:none] focus-ring-inset motion-reduce:scroll-auto sm:gap-6 [&::-webkit-scrollbar]:hidden"
