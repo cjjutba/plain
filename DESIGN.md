@@ -327,11 +327,10 @@ the same rules, plus a few of its own:
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Motion does four jobs. A section fades up 16px the first time it scrolls
   into view. The active pill slides between nav links when the page changes.
-  The hero tile rows drift sideways and pause on hover. Overlays keep the
-  kit's own open and close. Nothing bounces, and nothing moves on a loop
-  except the tile rows.
+  An animated icon moves when its control is used. Overlays keep the kit's own
+  open and close. Nothing bounces, and nothing moves on a loop.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
-- Under `prefers-reduced-motion` the tile rows stop, the pill jumps instead
-  of sliding, and sections only fade. With JavaScript off, every section is
+- Under `prefers-reduced-motion` the pill jumps instead of sliding, and
+  sections only fade. With JavaScript off, every section is
   visible from the start.

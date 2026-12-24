@@ -17,7 +17,7 @@ three reviews so far, in pull requests #16, #24 and #28.
 - Only go through the whole kit if he asks for that. Then use a workflow, with one
   agent for each category.
 - Read what is known already: "Known limits", "Known and left" and "Not fixed" in
-  pull requests #16, #24, #28 and #36 (`gh pr view <number>`), and in newer reviews. Don't report those again as
+  pull requests #16, #24, #28 and #36 (`gh api repos/cjjutba/plain/pulls/<number> --jq .body`), and in newer reviews. Don't report those again as
   new. If one is fixed by now, say so.
 
 Work in a worktree of your own, made from `origin/main`. Build and start the site as

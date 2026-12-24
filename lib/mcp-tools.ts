@@ -55,7 +55,7 @@ export const TOOLS = [
     title: "List blocks",
     json: true,
     description:
-      "List every Plain block with its registry name and a one-line description. A block is a finished part of an app built from Plain components, such as an app shell, a sign in form, a kanban board, an event calendar, a billing page or a chat composer. Call this before you build a layout, a sign in, settings or list view, a board, a calendar, onboarding or a chat box by hand.",
+      "List every Plain block with its registry name and a one-line description. A block is a finished part of an app built from Plain components, such as an app shell, sign in buttons for other accounts, a kanban board, an event calendar, a billing page or a chat composer. Call this before you build a layout, a settings or list view, a board, a calendar, a setup checklist or a chat box by hand. A whole sign in or onboarding is a screen: see list_screens.",
     args: [],
   },
   {
@@ -73,7 +73,7 @@ export const TOOLS = [
     title: "List screens",
     json: true,
     description:
-      "List every Plain screen with its registry name, category and a one-line description. A screen is a whole page built from Plain blocks, such as an overview, an inbox, an issue list, one issue, a board, a calendar, projects, settings, a plans page, a chat with an agent, sign in, sign up, a forgotten password, onboarding or a not found page. Call this first when the user asks for a page or an app, before list_blocks.",
+      "List every Plain screen with its registry name, category and a one-line description. A screen is a whole page built from Plain blocks, such as an overview, an inbox, an issue list, one issue, a board, a calendar, projects, settings, a plans page, a chat with an agent, sign in, sign up, a forgotten password, onboarding, documents, a CRM, team chat, mail, support, files, analytics, a table, orders or a not found page. Call this first when the user asks for a page or an app, before list_blocks.",
     args: [],
   },
   {
