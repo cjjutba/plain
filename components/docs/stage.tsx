@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { BracesIcon } from "@/components/icons/braces";
 import { ClipboardIcon } from "@/components/icons/clipboard";
+import { ExpandIcon } from "@/components/icons/expand";
 import { FileTextIcon } from "@/components/icons/file-text";
 import { MessageTextIcon } from "@/components/icons/message-text";
 import { MonitorIcon } from "@/components/icons/monitor";
@@ -181,13 +182,23 @@ export function Stage({
 
           <span aria-hidden className="mx-0.5 hidden h-4 w-px bg-line md:block" />
 
-          <Button variant="ghost" size="sm" className="hidden px-2.5 md:inline-flex" onClick={() => setMcp(true)}>
+          <Button variant="ghost" size="sm" aria-label="Connect the MCP server" className="hidden px-2.5 md:inline-flex" onClick={() => setMcp(true)}>
             <McpIcon />
-            MCP
+            <span className="lg:max-xl:hidden">MCP</span>
           </Button>
           <CopyButton value={agent.usage} label={frame ? `Copy the ${frame.kind}` : "Copy the example code"} size="sm" className="hidden px-2.5 md:inline-flex">
-            Copy
+            <span className="lg:max-xl:hidden">Copy</span>
           </CopyButton>
+
+          {/* Where the sidebar leaves less room, these show their icons only. */}
+          {frame && (
+            <Button asChild variant="ghost" size="sm" className="px-2.5 max-[359px]:hidden">
+              <Link href={mode && mode !== frame.mode ? `/try/${name}?mode=${mode}` : `/try/${name}`} prefetch={false} aria-label={`Open ${agent.title} in the whole window`}>
+                <ExpandIcon />
+                <span className="max-xl:hidden">Full window</span>
+              </Link>
+            </Button>
+          )}
 
           <DropdownMenu>
             <Tooltip>
@@ -243,15 +254,6 @@ export function Stage({
                 Page as markdown
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              {frame && (
-                <DropdownMenuItem asChild>
-                  <a href={view} target="_blank" rel="noopener noreferrer">
-                    <MonitorIcon />
-                    Open the preview alone
-                    <ArrowUpRightIcon className="ml-auto text-ink-3" />
-                  </a>
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem asChild>
                 <a href={agent.markdown} target="_blank" rel="noopener noreferrer">
                   <FileTextIcon />

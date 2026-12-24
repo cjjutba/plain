@@ -717,6 +717,763 @@
      ]
     }
    ]
+  },
+  {
+   "name": "latch",
+   "slug": "user-accounts-app",
+   "title": "User accounts app",
+   "description": "A complete tool that gives other apps sign in and user accounts.",
+   "href": "/latch",
+   "cover": "latch-overview-screen",
+   "flows": [
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "An email, then a password or a code.",
+     "words": "sign in login sign up register auth",
+     "parts": [
+      "latch-auth-screen",
+      "latch-sign-in-box"
+     ],
+     "href": "/latch/sign-in"
+    },
+    {
+     "id": "new-app",
+     "title": "Make an app",
+     "text": "A name, the ways to sign in, and the first code.",
+     "words": "create app onboarding setup quickstart",
+     "parts": [
+      "latch-new-app-screen",
+      "latch-guide"
+     ],
+     "href": "/latch/new"
+    },
+    {
+     "id": "overview",
+     "title": "See how it goes",
+     "text": "Sign ins, new users, and what needs you.",
+     "words": "dashboard analytics overview",
+     "parts": [
+      "latch-overview-screen",
+      "latch-growth"
+     ],
+     "href": "/latch/a/kilnbook/live"
+    },
+    {
+     "id": "users",
+     "title": "Look after users",
+     "text": "Find, add, invite, block, delete, or save them as a file.",
+     "words": "user management table invite block",
+     "parts": [
+      "latch-users-screen",
+      "latch-users",
+      "latch-user-forms"
+     ],
+     "href": "/latch/a/kilnbook/live/users"
+    },
+    {
+     "id": "help",
+     "title": "Help one user",
+     "text": "A new password, a lost phone, a device to sign out.",
+     "words": "user detail support reset password sessions",
+     "parts": [
+      "latch-user-screen",
+      "latch-ways-in",
+      "latch-sessions",
+      "latch-timeline"
+     ],
+     "href": "/latch/a/kilnbook/live/users"
+    },
+    {
+     "id": "organizations",
+     "title": "Organizations",
+     "text": "Teams or companies that share your app, with members and invitations.",
+     "words": "teams companies tenants members",
+     "parts": [
+      "latch-organization-screen",
+      "latch-organizations",
+      "latch-people"
+     ],
+     "href": "/latch/a/kilnbook/live/organizations"
+    },
+    {
+     "id": "roles",
+     "title": "Roles and permissions",
+     "text": "Tick who may do what.",
+     "words": "roles permissions rbac access",
+     "parts": [
+      "latch-roles"
+     ],
+     "href": "/latch/a/kilnbook/live/roles"
+    },
+    {
+     "id": "ways",
+     "title": "Choose the ways in",
+     "text": "Passwords, codes, passkeys, a second step, and who may sign up.",
+     "words": "sign in settings passkey mfa waitlist",
+     "parts": [
+      "latch-sign-in-settings-screen"
+     ],
+     "href": "/latch/a/kilnbook/live/ways"
+    },
+    {
+     "id": "connections",
+     "title": "Services and companies",
+     "text": "Sign in with another account, or through a company.",
+     "words": "social oauth sso saml",
+     "parts": [
+      "latch-connections",
+      "latch-company-sign-in"
+     ],
+     "href": "/latch/a/kilnbook/live/connections"
+    },
+    {
+     "id": "safety",
+     "title": "Keep strangers out",
+     "text": "Too many tries, throwaway emails, and a list to block.",
+     "words": "security block allow lock",
+     "parts": [
+      "latch-safety-screen",
+      "latch-block-list"
+     ],
+     "href": "/latch/a/kilnbook/live/safety"
+    },
+    {
+     "id": "look",
+     "title": "Make the pages yours",
+     "text": "Colour, logo, corners and words, seen in light and dark.",
+     "words": "branding theme customize",
+     "parts": [
+      "latch-look-screen",
+      "latch-look-editor"
+     ],
+     "href": "/latch/a/kilnbook/live/look"
+    },
+    {
+     "id": "emails",
+     "title": "Change the emails",
+     "text": "Every email beside how it looks, and one sent to you.",
+     "words": "email templates",
+     "parts": [
+      "latch-emails-screen",
+      "latch-email-editor"
+     ],
+     "href": "/latch/a/kilnbook/live/emails"
+    },
+    {
+     "id": "developers",
+     "title": "Join it to your code",
+     "text": "Keys, webhooks with every message, a domain, and the logs.",
+     "words": "api keys webhooks logs dns domain",
+     "parts": [
+      "latch-webhook-screen",
+      "latch-keys",
+      "latch-webhooks",
+      "latch-domains",
+      "latch-logs"
+     ],
+     "href": "/latch/a/kilnbook/live/keys"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, see the invoices, and cancel.",
+     "words": "billing pricing checkout invoice",
+     "parts": [
+      "latch-plans-screen",
+      "latch-checkout-screen",
+      "latch-billing"
+     ],
+     "href": "/latch/plans"
+    },
+    {
+     "id": "visit-sign-in",
+     "title": "An app's user signs in",
+     "text": "The page your customers' people see. It follows every setting.",
+     "words": "hosted sign in page customer login",
+     "parts": [
+      "latch-sign-in-box",
+      "latch-auth-screen"
+     ],
+     "href": "/latch/visit/kilnbook/live/sign-in"
+    },
+    {
+     "id": "visit-account",
+     "title": "An app's user looks after their account",
+     "text": "Their name, password, passkeys, second step, devices and organizations.",
+     "words": "account portal profile security end user",
+     "parts": [
+      "latch-account-screen",
+      "latch-my-organizations-screen"
+     ],
+     "href": "/latch/visit/kilnbook/live/account"
+    }
+   ],
+   "groups": [
+    {
+     "id": "controls",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds, with a waiting state and an icon button.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "latch-choice",
+       "slug": "choice",
+       "title": "Choices",
+       "description": "Pick one, pick several, or switch between two or three views.",
+       "words": "radio checkbox segmented toggle"
+      },
+      {
+       "name": "latch-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "tab switch view"
+      },
+      {
+       "name": "latch-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "What to do with the thing beside it.",
+       "words": "dropdown actions more"
+      },
+      {
+       "name": "latch-pager",
+       "slug": "pager",
+       "title": "Pager",
+       "description": "Which part of a long list this is, and the next one.",
+       "words": "pagination next previous page"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input textarea text password form"
+      },
+      {
+       "name": "latch-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The six numbers from an email or an app, typed or pasted.",
+       "words": "otp verification two factor 2fa"
+      },
+      {
+       "name": "latch-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "latch-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      },
+      {
+       "name": "latch-value",
+       "slug": "value",
+       "title": "Value to copy",
+       "description": "A key, an id or an address you can copy.",
+       "words": "copy clipboard key secret id"
+      }
+     ]
+    },
+    {
+     "id": "showing",
+     "title": "Showing",
+     "text": "How a page says something.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture or the first letters, round or square.",
+       "words": "profile user photo logo"
+      },
+      {
+       "name": "latch-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "latch-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "latch-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a list says before there is anything in it.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "latch-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used, amber near the end and red when full.",
+       "words": "progress usage limit quota"
+      },
+      {
+       "name": "latch-provider-logo",
+       "slug": "provider-logo",
+       "title": "Service logo",
+       "description": "The mark of a service people sign in with.",
+       "words": "google apple github social brand"
+      }
+     ]
+    },
+    {
+     "id": "surfaces",
+     "title": "Surfaces",
+     "text": "What the rest stands in.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-card",
+       "slug": "card",
+       "title": "Card",
+       "description": "A box with a title, a button and a strip under it.",
+       "words": "panel section box"
+      },
+      {
+       "name": "latch-row",
+       "slug": "row",
+       "title": "Rows",
+       "description": "A list with a picture, a name and something to press.",
+       "words": "list item table"
+      },
+      {
+       "name": "latch-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A window over the page, and one that asks first.",
+       "words": "modal confirm popup"
+      },
+      {
+       "name": "latch-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form in a dialog",
+       "description": "A few fields in a window, with waits and errors.",
+       "words": "modal form"
+      },
+      {
+       "name": "latch-traces",
+       "slug": "traces",
+       "title": "Traces",
+       "description": "Thin lines behind the sign in page, with a moving light.",
+       "words": "background circuit lines animation"
+      },
+      {
+       "name": "latch-mark",
+       "slug": "mark",
+       "title": "Logo",
+       "description": "Your logo in one place.",
+       "words": "brand logo mark"
+      }
+     ]
+    },
+    {
+     "id": "around",
+     "title": "Around the pages",
+     "text": "What holds the pages together.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "Every page of an app in groups, with test or live.",
+       "words": "navigation menu app switcher environment"
+      },
+      {
+       "name": "latch-top-bar",
+       "slug": "top-bar",
+       "title": "Top bar",
+       "description": "The mark, the pages and the account.",
+       "words": "header navigation"
+      },
+      {
+       "name": "latch-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title, the way back and the main button.",
+       "words": "layout header title"
+      },
+      {
+       "name": "latch-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Finds a user, an organization or a page from the keyboard.",
+       "words": "command palette quick find"
+      },
+      {
+       "name": "latch-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or a text.",
+       "words": "preferences form toggle"
+      },
+      {
+       "name": "latch-guide",
+       "slug": "guide",
+       "title": "First steps",
+       "description": "Steps from an empty app to the first user.",
+       "words": "onboarding checklist setup quickstart"
+      }
+     ]
+    },
+    {
+     "id": "door",
+     "title": "Signing in",
+     "text": "What people see at the door.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-sign-in-box",
+       "slug": "sign-in-box",
+       "title": "Sign in box",
+       "description": "The whole way in, which follows the settings.",
+       "words": "login register auth form mfa sso"
+      },
+      {
+       "name": "latch-ways-in",
+       "slug": "ways-in",
+       "title": "Ways in",
+       "description": "Someone's password, second step, passkeys and services.",
+       "words": "security password passkey mfa two factor"
+      },
+      {
+       "name": "latch-connections",
+       "slug": "connections",
+       "title": "Services",
+       "description": "Turn on the services people sign in with, and give your keys.",
+       "words": "social login oauth google apple github"
+      },
+      {
+       "name": "latch-company-sign-in",
+       "slug": "company-sign-in",
+       "title": "Company sign in",
+       "description": "Let a company sign its people in itself, step by step.",
+       "words": "sso saml oidc enterprise"
+      },
+      {
+       "name": "latch-look-editor",
+       "slug": "look-editor",
+       "title": "Look editor",
+       "description": "The colour, logo, corners and words of the sign in pages.",
+       "words": "theme branding customize color"
+      },
+      {
+       "name": "latch-block-list",
+       "slug": "block-list",
+       "title": "Block list",
+       "description": "Emails, domains and addresses that never get in, or always do.",
+       "words": "allowlist blocklist ban security"
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "People",
+     "text": "The users and who they belong to.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-users",
+       "slug": "users",
+       "title": "User table",
+       "description": "Find, sort, pick several, block, delete and save as a file.",
+       "words": "table list admin accounts csv export"
+      },
+      {
+       "name": "latch-user-forms",
+       "slug": "user-forms",
+       "title": "User forms",
+       "description": "Add a user, invite one, and change the details.",
+       "words": "create invite edit form"
+      },
+      {
+       "name": "latch-user-safety",
+       "slug": "user-safety",
+       "title": "Password and second step",
+       "description": "A new password, and a phone app as second step.",
+       "words": "two factor authenticator qr password"
+      },
+      {
+       "name": "latch-sessions",
+       "slug": "sessions",
+       "title": "Sessions",
+       "description": "Where someone is signed in, and how to sign them out.",
+       "words": "devices signed in active"
+      },
+      {
+       "name": "latch-timeline",
+       "slug": "timeline",
+       "title": "Timeline",
+       "description": "What someone did, the newest first.",
+       "words": "activity history events audit"
+      },
+      {
+       "name": "latch-organizations",
+       "slug": "organizations",
+       "title": "Organizations",
+       "description": "Teams or companies that share your app.",
+       "words": "teams workspaces tenants companies"
+      },
+      {
+       "name": "latch-people",
+       "slug": "people",
+       "title": "Members",
+       "description": "Who is in, what they may do, and an invitation.",
+       "words": "members team invite roles"
+      },
+      {
+       "name": "latch-roles",
+       "slug": "roles",
+       "title": "Roles",
+       "description": "Roles beside permissions in one table to tick.",
+       "words": "permissions rbac access rights matrix"
+      },
+      {
+       "name": "latch-data-editor",
+       "slug": "data-editor",
+       "title": "Notes as JSON",
+       "description": "Your own notes on a user, checked before they are saved.",
+       "words": "metadata json custom data"
+      }
+     ]
+    },
+    {
+     "id": "code",
+     "title": "For your code",
+     "text": "What a developer needs.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "A public key, and secret keys that are shown once.",
+       "words": "api key secret token"
+      },
+      {
+       "name": "latch-webhooks",
+       "slug": "webhooks",
+       "title": "Webhooks",
+       "description": "Addresses that hear what happens, with every message.",
+       "words": "events endpoint delivery replay"
+      },
+      {
+       "name": "latch-logs",
+       "slug": "logs",
+       "title": "Logs",
+       "description": "Every sign in, sign up and change, by result, kind and time.",
+       "words": "audit events history filter"
+      },
+      {
+       "name": "latch-domains",
+       "slug": "domains",
+       "title": "Domains",
+       "description": "Your own address, with the records to copy.",
+       "words": "dns cname records custom domain"
+      },
+      {
+       "name": "latch-email-editor",
+       "slug": "email-editor",
+       "title": "Email editor",
+       "description": "The words of an email beside how it looks.",
+       "words": "template transactional preview"
+      },
+      {
+       "name": "latch-growth",
+       "slug": "growth",
+       "title": "Chart",
+       "description": "Sign ins and new users by day, beside the days before.",
+       "words": "graph analytics chart statistics"
+      }
+     ]
+    },
+    {
+     "id": "money",
+     "title": "Plans and paying",
+     "text": "What your own customers pay for.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans by month or by year, with the one they have.",
+       "words": "pricing table upgrade subscription"
+      },
+      {
+       "name": "latch-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "Pay by card, with the total beside it.",
+       "words": "payment card form"
+      },
+      {
+       "name": "latch-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices, and how to cancel.",
+       "words": "invoice subscription cancel"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, before they are joined to data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "latch-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in",
+       "description": "The whole way in on one page, in your look.",
+       "words": "sign in sign up login register auth"
+      },
+      {
+       "name": "latch-apps-screen",
+       "slug": "apps-screen",
+       "title": "Apps",
+       "description": "Every app you look after.",
+       "words": "projects dashboard list"
+      },
+      {
+       "name": "latch-new-app-screen",
+       "slug": "new-app-screen",
+       "title": "New app",
+       "description": "Name it and pick how people sign in.",
+       "words": "create onboarding setup"
+      },
+      {
+       "name": "latch-overview-screen",
+       "slug": "overview-screen",
+       "title": "Overview",
+       "description": "How an app is doing, what needs you, and who came last.",
+       "words": "dashboard home analytics"
+      },
+      {
+       "name": "latch-users-screen",
+       "slug": "users-screen",
+       "title": "Users",
+       "description": "Everyone, who is invited, and who waits.",
+       "words": "user management admin table"
+      },
+      {
+       "name": "latch-user-screen",
+       "slug": "user-screen",
+       "title": "User",
+       "description": "One user: details, ways in, devices, what happened, and notes.",
+       "words": "profile detail admin"
+      },
+      {
+       "name": "latch-organization-screen",
+       "slug": "organization-screen",
+       "title": "Organization",
+       "description": "One organization with its members and settings.",
+       "words": "team company tenant members"
+      },
+      {
+       "name": "latch-sign-in-settings-screen",
+       "slug": "sign-in-settings-screen",
+       "title": "Ways in",
+       "description": "How people sign in, with the page beside it.",
+       "words": "auth settings login options"
+      },
+      {
+       "name": "latch-safety-screen",
+       "slug": "safety-screen",
+       "title": "Safety",
+       "description": "Too many tries, new accounts, and who never gets in.",
+       "words": "security attack protection block"
+      },
+      {
+       "name": "latch-look-screen",
+       "slug": "look-screen",
+       "title": "Look",
+       "description": "Change the sign in page and see it in light and dark.",
+       "words": "branding theme customize"
+      },
+      {
+       "name": "latch-emails-screen",
+       "slug": "emails-screen",
+       "title": "Emails",
+       "description": "Every email the app sends, and one to change.",
+       "words": "email templates transactional"
+      },
+      {
+       "name": "latch-webhook-screen",
+       "slug": "webhook-screen",
+       "title": "Webhook",
+       "description": "One address with its secret and every message.",
+       "words": "endpoint delivery events"
+      },
+      {
+       "name": "latch-app-settings-screen",
+       "slug": "app-settings-screen",
+       "title": "App settings",
+       "description": "The name, where people go, organizations, and deleting it.",
+       "words": "project settings rename delete"
+      },
+      {
+       "name": "latch-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans on a page of their own.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "latch-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Paying for a plan, up to the page that says it worked.",
+       "words": "payment card success"
+      },
+      {
+       "name": "latch-account-screen",
+       "slug": "account-screen",
+       "title": "Account",
+       "description": "What an app's own user sees: details, sign in and devices.",
+       "words": "profile security settings end user"
+      },
+      {
+       "name": "latch-my-organizations-screen",
+       "slug": "my-organizations-screen",
+       "title": "My organizations",
+       "description": "What an app's own user sees: their organizations and people.",
+       "words": "teams members end user"
+      }
+     ]
+    }
+   ]
   }
  ],
  "sets": [

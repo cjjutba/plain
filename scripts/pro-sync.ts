@@ -36,7 +36,7 @@ type TheirProduct = {
 };
 
 /* The screen that says most about a product. Without a line here, it is the one its first flow starts on. */
-const COVERS: Record<string, string> = { loft: "loft-chat-screen" };
+const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen" };
 
 /* The same for a set. The sets come in this order, what most products need first, and a new one after them. */
 const SET_COVERS: Record<string, string> = {

@@ -13,7 +13,7 @@ export const screenGroups = (): Group[] => [
     ...c,
     href: `/screens/${c.id}`,
     pro: false,
-    cards: screensIn(c.id).map((s) => <FrameCard key={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} mode={s.mode} />),
+    cards: screensIn(c.id).map((s) => <FrameCard key={s.name} live={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} mode={s.mode} />),
   })),
   ...PRO_SETS.map((set) => ({
     id: set.id,
