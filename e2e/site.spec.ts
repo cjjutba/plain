@@ -223,6 +223,24 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await expect(checkbox).toBeVisible();
 });
 
+test("the filter keeps what someone picked while the page was still loading", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  let ready = () => {};
+  const waiting = new Promise<void>((done) => (ready = done));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto("/screens", { waitUntil: "commit" });
+  const main = page.getByRole("main");
+  await main.getByText(/^Free/).click();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+  ready();
+  await expect(page).toHaveURL(/\?show=free$/);
+  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+});
+
 for (const [kind, title, group, inside, href] of [
   ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
   ["blocks", "Blocks", "AI assistant app", "Composer Pro", "/blocks/ai-assistant-app"],
