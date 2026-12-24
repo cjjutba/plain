@@ -80,8 +80,8 @@ test.describe("desktop", () => {
 
   test("the old address of a set of screens opens its group", async ({ page }) => {
     await page.goto("/products/booking");
-    await page.waitForURL("**/screens#booking");
-    await expect(page.getByRole("heading", { level: 2, name: "Booking", exact: true })).toBeInViewport();
+    await page.waitForURL("**/screens/booking");
+    await expect(page.getByRole("heading", { level: 1, name: "Booking", exact: true })).toBeInViewport();
   });
 
   test("a wrong product address is a real 404", async ({ request }) => {
@@ -103,7 +103,7 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/components");
   const list = page.getByRole("navigation", { name: "Components", exact: true });
-  const forms = list.getByRole("button", { name: /^Forms/ });
+  const forms = list.getByRole("button", { name: "List Forms" });
   const checkbox = list.getByRole("link", { name: "Checkbox", exact: true });
   await expect(forms).toHaveAttribute("aria-expanded", "true");
   await forms.press("Enter");
@@ -122,6 +122,85 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await checkbox.click();
   await page.waitForURL("**/components/checkbox");
   await expect(checkbox).toBeVisible();
+});
+
+test("the filter keeps what someone picked while the page was still loading", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  let ready = () => {};
+  const waiting = new Promise<void>((done) => (ready = done));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto("/screens", { waitUntil: "commit" });
+  const main = page.getByRole("main");
+  await main.getByText(/^Free/).click();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+  ready();
+  await expect(page).toHaveURL(/\?show=free$/);
+  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+});
+
+test("the filter in the address wins over what a browser puts back", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  /* A reload can bring back an older choice before the page is ready, without telling the page. */
+  await page.addInitScript(() => {
+    document.addEventListener("readystatechange", () => {
+      const old = document.querySelector<HTMLInputElement>('input[name="show-screens"][value="free"]');
+      if (old && document.readyState === "interactive") old.checked = true;
+    });
+  });
+  await open(page, "/screens?show=pro");
+  await expect(page.getByRole("main").getByRole("radio", { name: /^Pro/ })).toBeChecked();
+  await expect(page).toHaveURL(/\?show=pro$/);
+});
+
+for (const [kind, title, group, inside, href] of [
+  ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
+]) {
+  test(`the ${kind} page shows only what is free or only Pro, and a group opens its page`, async ({ page }) => {
+    await page.setViewportSize(SIZES.desktop);
+    await open(page, `/${kind}`);
+    const main = page.getByRole("main");
+    const free = main.getByRole("heading", { level: 2, name: "Auth" });
+    const pro = main.getByRole("heading", { level: 2, name: group });
+    await main.getByRole("radio", { name: /^All/ }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+    await expect(free).toBeVisible();
+    await expect(pro).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+    await expect(free).toBeHidden();
+    await expect(pro).toBeVisible();
+    /* The address has it, so a link can open the page filtered. */
+    await expect(page).toHaveURL(new RegExp(`/${kind}\\?show=pro$`));
+    await page.reload();
+    await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
+    await expect(free).toBeHidden();
+
+    const list = page.getByRole("navigation", { name: title, exact: true });
+    const item = list.getByRole("link", { name: inside, exact: true });
+    const name = list.getByRole("link", { name: new RegExp(`^${group}`) });
+    await expect(item).toBeHidden();
+    await list.getByRole("button", { name: `List ${group}` }).press("Enter");
+    await expect(item).toBeVisible();
+    await page.reload();
+    await ready(page);
+    await expect(item).toBeVisible();
+    await name.click();
+    await page.waitForURL(`**${href}`);
+    await expect(page.getByRole("heading", { level: 1, name: group })).toBeVisible();
+    await expect(name).toHaveAttribute("aria-current", "page");
+  });
+}
+
+test("a phone has the groups as links at the top", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/screens");
+  await page.getByRole("navigation", { name: "Groups" }).getByRole("link", { name: "Onboarding" }).click();
+  await page.waitForURL("**/screens/onboarding");
+  await expect(page.getByRole("main").getByRole("link", { name: /^Midnight onboarding/ })).toBeVisible();
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {
@@ -341,6 +420,71 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
+test("the home page shows a product, the screens for a job and parts that work, by keyboard", async ({ page }) => {
+  await open(page, "/");
+
+  const product = page.locator("#products");
+  const pages = product.getByRole("group", { name: /^Page of / });
+  /* Every product has pages to pick from. */
+  for (const one of await product.getByRole("group", { name: "Product to show" }).getByRole("button").all()) {
+    await one.press("Enter");
+    await expect(pages.getByRole("button")).toHaveCount(6);
+  }
+  await pages.getByRole("button").nth(1).press("Enter");
+  await expect(pages.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(product.getByRole("link", { name: "Look inside" })).toHaveAttribute("href", /^\/products\//);
+
+  const screens = page.locator("#screens");
+  await screens.getByRole("button", { name: "Booking" }).press("Enter");
+  await expect(screens.getByRole("link", { name: "See all" }).filter({ visible: true })).toHaveAttribute("href", "/screens/booking");
+  await expect(screens.getByRole("listitem").getByRole("link").filter({ visible: true })).toHaveCount(3);
+
+  /* A mouse that rests on a word picks it. One that only crosses it changes nothing, so the events come at once, with no time between them. */
+  await screens.getByRole("link", { name: "See all" }).filter({ visible: true }).hover();
+  const crossed = screens.getByRole("button", { name: "Money" });
+  await crossed.evaluate((el) => {
+    new MutationObserver(() => (el.dataset.picked = "yes")).observe(el, { attributeFilter: ["aria-pressed"] });
+    for (const clientX of [1, 2]) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX }));
+    el.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: el.closest("ul") }));
+  });
+  const rested = screens.getByRole("button", { name: "Console" });
+  await rested.hover();
+  /* A hand moves more than once. The first move after the page scrolled only says where the mouse is. */
+  const { x, y } = (await rested.boundingBox())!;
+  await page.mouse.move(x + 20, y + 10, { steps: 3 });
+  await expect(screens.getByRole("button", { pressed: true })).toHaveText(/^Console/);
+  await expect(crossed).not.toHaveAttribute("data-picked");
+
+  const parts = page.locator("#parts");
+  await parts.getByRole("textbox", { name: "Reply" }).fill("Yes, all set.");
+  await page.keyboard.press("Enter");
+  await expect(parts.getByText("Yes, all set.")).toBeVisible();
+  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
+  await expect(parts.getByText("for 13 seats")).toBeVisible();
+  await parts.getByRole("textbox", { name: "Six digit code" }).fill("204815");
+  await expect(parts.getByText("Code accepted")).toBeVisible();
+  await parts.getByRole("button", { name: "Green" }).press("Enter");
+  await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
+
+  const start = page.locator("#start");
+  await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
+  await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+});
+
+test("on a phone, a job stays under the finger when the one above it closes", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/");
+  const row = page.locator("#screens").getByRole("button", { name: "Billing" });
+  /* The section rises as it comes into view, which would count as moving. */
+  await row.scrollIntoViewIfNeeded();
+  await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
+  /* The press itself may scroll the row into view first, so where it was is read as it is pressed. */
+  await row.evaluate((el) => el.addEventListener("pointerdown", () => (el.dataset.top = String(el.getBoundingClientRect().top)), { once: true }));
+  await row.click();
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => row.evaluate((el) => Math.abs(el.getBoundingClientRect().top - Number(el.dataset.top)))).toBeLessThan(3);
+});
+
 for (const size of ["desktop", "phone"] as const)
   test(`a screen opens from its picture and works, ${size}`, async ({ page }) => {
     await page.setViewportSize(SIZES[size]);
@@ -360,14 +504,9 @@ for (const size of ["desktop", "phone"] as const)
     await page.waitForURL("**/screens");
   });
 
-test("a step on the home page opens that step, live", async ({ page }) => {
-  await open(page, "/");
-  const step = page.locator('a[href*="?step="]').nth(1);
-  const asked = (await step.getAttribute("href"))!.split("?")[1];
-  await step.focus();
-  await page.keyboard.press("Enter");
-  await page.waitForURL(`**?${asked}`);
-  await expect(page.locator("iframe")).toHaveAttribute("src", new RegExp(asked));
+test("the address of a step opens that step, live", async ({ page }) => {
+  await open(page, "/try/sky-auth-screen?step=sign-up");
+  await expect(page.locator("iframe")).toHaveAttribute("src", /step=sign-up/);
 });
 
 test("the picture in the middle of the home page can be tried, and a name nobody has is not found", async ({ page, request }) => {

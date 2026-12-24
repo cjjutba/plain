@@ -16,6 +16,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { tsImport } from "tsx/esm/api";
 
 import type { ProCatalogue, ProFlow, ProPart, ProProduct, ProScreen, ProSet } from "@/lib/pro";
 import { proFolder } from "@/lib/pro-folder";
@@ -36,7 +37,10 @@ type TheirProduct = {
 };
 
 /* The screen that says most about a product. Without a line here, it is the one its first flow starts on. */
-const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen" };
+const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen" };
+
+/* Products that are in Plain Pro but not finished yet. Take one out when it is. */
+const UNFINISHED = ["vane"];
 
 /* The same for a set. The sets come in this order, what most products need first, and a new one after them. */
 const SET_COVERS: Record<string, string> = {
@@ -52,7 +56,8 @@ const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").re
 
 async function load<T>(folder: string, file: string): Promise<Partial<T>> {
   const path = join(folder, file);
-  return existsSync(path) ? import(pathToFileURL(path).href) : {};
+  /* With the paths of Plain Pro, or an "@/" in its lists would look for the file here. */
+  return existsSync(path) ? tsImport(pathToFileURL(path).href, { parentURL: import.meta.url, tsconfig: join(folder, "tsconfig.json") }) : {};
 }
 
 /** The steps or views a demo can open, read from its source, the way e2e/pages.ts does for the free ones. */
@@ -79,7 +84,7 @@ async function setsOf(folder: string): Promise<ProSet[]> {
 
 async function productsOf(folder: string): Promise<ProProduct[]> {
   const { PRODUCTS = [] } = await load<{ PRODUCTS: TheirProduct[] }>(folder, "lib/products.ts");
-  return PRODUCTS.map((product) => ({
+  return PRODUCTS.filter((product) => !UNFINISHED.includes(product.name)).map((product) => ({
     name: product.name,
     slug: slug(product.title),
     title: product.title,

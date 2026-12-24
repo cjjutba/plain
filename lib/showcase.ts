@@ -1,9 +1,11 @@
 import type { AppWindowIcon } from "@/components/icons/app-window";
+import { ClipboardIcon } from "@/components/icons/clipboard";
 import { GitPullRequestIcon } from "@/components/icons/git-pull-request";
 import { ImageIcon } from "@/components/icons/image";
 import { KeyIcon } from "@/components/icons/key";
 import { MessageIcon } from "@/components/icons/message";
-import type { ProFlow, ProProduct } from "@/lib/pro";
+import { PRO_PRODUCTS, type ProFlow, type ProProduct } from "@/lib/pro";
+import type { Screen } from "@/lib/screens";
 
 /*
  * What the products page needs to know about a product. To add one:
@@ -21,11 +23,17 @@ type Show = {
   line: string;
   /** The flow whose picture is on its card. Pick one that is easy to read when it is small. */
   cover: ProFlow["id"];
+  /** The free screen it starts from, which has the same look. The page of that screen links to the product. */
+  signIn?: Screen["name"];
 };
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
-  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures" },
-  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview" },
-  "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", cover: "look-around" },
-  "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", cover: "overview" },
+  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures", signIn: "pill-auth-screen" },
+  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview", signIn: "circuit-auth-screen" },
+  "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", cover: "look-around", signIn: "gallery-auth-screen" },
+  "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", cover: "overview", signIn: "lattice-auth-screen" },
+  "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", cover: "check", signIn: "dialog-auth-screen" },
 };
+
+/** The product that starts from this screen. */
+export const productOf = (screen: Screen["name"]) => PRO_PRODUCTS.find((product) => SHOWCASE[product.slug]?.signIn === screen);

@@ -29,6 +29,8 @@ export const SITE: Opened[] = [
   "/blocks/board",
   "/screens",
   "/screens/pill-auth-screen",
+  "/screens/auth",
+  "/screens/billing",
   "/try/issues-screen",
   "/icons",
   "/icons/lock",

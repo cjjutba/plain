@@ -139,9 +139,14 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "weft-review-screen": { path: "/weft/reviews", act: first("/weft/reviews/", 1) },
   "weft-repository-screen": { path: "/weft/repositories", act: first("/weft/repositories/") },
   "weft-checkout-screen": { path: "/weft/checkout?cycle=monthly" },
+  "sorrel-visit-screen": { path: "/sorrel/visits?show=check", act: first("/sorrel/visits/") },
+  "sorrel-visit-approved": { path: "/sorrel/visits?show=done", act: first("/sorrel/visits/") },
+  "sorrel-patient-screen": { path: "/sorrel/patients", act: first("/sorrel/patients/") },
+  "sorrel-template-form-screen": { path: "/sorrel/templates", act: first("/sorrel/templates/") },
+  "sorrel-checkout-screen": { path: "/sorrel/checkout?cycle=monthly" },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen" };
+const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "sorrel-flow-letters": "sorrel-visit-approved", "sorrel-flow-ask": "sorrel-visit-approved" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];

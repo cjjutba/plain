@@ -41,11 +41,7 @@ export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen 
       wide
       title={screen.title}
       badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
-      above={
-        <>
-          Screen in <A href={`/screens#${set.id}`}>{set.label}</A>
-        </>
-      }
+      above={<A href={`/screens/${set.id}`}>{set.label}</A>}
       text={screen.description}
       top={<ProStage title={screen.title} views={viewsOf(screen)} mode={screen.mode} list="Pages and states" />}
       sections={[{ id: "get-it", title: "How you get it", body: <HowToGet /> }]}
