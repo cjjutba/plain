@@ -71,6 +71,19 @@ function cardBelow(cards: Pick<BoardCard, "id" | "column">[], id: string, column
   return cards.some((c) => c.id === id && c.column === column) ? under(cards, id) : null
 }
 
+/**
+ * The card a move goes above when it is played again, on a list that may
+ * already have it and newer moves in it. It is the first one that was under
+ * the card and has not moved since, as the ones that did are put in their own
+ * place after it.
+ */
+function placeOf(cards: Pick<BoardCard, "id" | "column">[], id: string, column: string, before: string | null) {
+  const list = moveCard(cards, id, column, before).filter((c) => c.column === column)
+  const below = list.slice(list.findIndex((c) => c.id === id) + 1).map((c) => c.id)
+  return (now: Pick<BoardCard, "id" | "column">[], idNow: (id: string) => string, moved: string[] = []) =>
+    below.map(idNow).find((other) => !moved.includes(other) && now.some((c) => c.id === other && c.column === column)) ?? null
+}
+
 type Drag = { card: BoardCard; column: string; before: string | null; width: number; height: number; left: number; top: number }
 
 /*
@@ -137,10 +150,12 @@ function Board({
     const list = next.filter((c) => c.column === column)
     const title = columns.find((c) => c.id === column)?.title
     setSaid(`${card.title}, ${title}, ${list.findIndex((c) => c.id === from.id) + 1} of ${list.length}`)
+    const place = placeOf(all, from.id, column, before)
     const failed = await change({
       ids: [from.id],
+      moves: true,
       after: before ? [before] : [],
-      apply: (list, now) => moveCard(list, now(from.id), column, before && now(before)),
+      apply: (list, now, moved) => moveCard(list, now(from.id), column, place(list, now, moved)),
       save:
         onMove &&
         ((now) => onMove(now(from.id), column, cardBelow(made(), now(from.id), column, before && now(before)))),
@@ -505,4 +520,4 @@ function useSlide(root: React.RefObject<HTMLElement | null>, order: string) {
   }, [root, order])
 }
 
-export { Board, cardBelow, moveCard, type BoardCard, type BoardColumn }
+export { Board, cardBelow, moveCard, placeOf, type BoardCard, type BoardColumn }
