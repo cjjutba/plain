@@ -36,6 +36,12 @@ function faults(page: Page, path: string) {
       const range = document.createRange();
       range.selectNodeContents(text);
       const box = range.getBoundingClientRect();
+      /* The site's pages cut off what is too wide, so nothing scrolls. Words lost that way are found here. */
+      if (box.width > 0 && (box.right > wide + 1 || box.left < -1)) {
+        let edge: Element | null = parent;
+        while (edge && getComputedStyle(edge).overflowX === "visible") edge = edge.parentElement;
+        if (edge && getComputedStyle(edge).overflowX === "clip" && edge.clientWidth === wide) found.push(`Cut off at the side: "${text.textContent!.trim().slice(0, 60)}"`);
+      }
       if (box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < wide) words += text.textContent!.trim();
     }
     if (words.length < least) found.push(`It is blank. The only words in view are "${words}"`);

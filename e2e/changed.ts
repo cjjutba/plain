@@ -45,12 +45,18 @@ function reach(file: string, seen = new Set<string>()) {
 }
 
 /* These are under every screen, and no import says so. */
-const UNDER_ALL = /^(registry\/|app\/(layout|globals|fonts|view)|components\/site\/(kit-providers|look)|next\.config|package\.json|pnpm-lock|e2e\/|playwright\.config)/;
+const UNDER_ALL = /^(registry\/|app\/(globals|fonts)|next\.config|package\.json|pnpm-lock|e2e\/|playwright\.config)/;
+
+/* Around every screen. The lists name them all, in imports or in the samples they print, so following those would say that each touches the others. */
+const lists = ["components/docs/block-demos/index.tsx", "components/docs/screen-demos/index.tsx", "lib/blocks.ts", "lib/screens.ts"];
+const around = new Set(lists);
+for (const file of ["app/layout.tsx", "app/view/layout.tsx", "app/view/[name]/page.tsx"]) reach(file, around);
+for (const file of lists) around.delete(file);
 
 const changed = mode === "changed" ? changedFiles() : new Set<string>();
 /** The nightly run: every step of every screen, at both sizes in both modes. */
 export const everything = mode === "all";
-const all = everything || [...changed].some((file) => UNDER_ALL.test(file));
+const all = everything || [...changed].some((file) => UNDER_ALL.test(file) || around.has(file));
 
 export function touched(screen: string) {
   if (all) return true;

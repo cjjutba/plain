@@ -142,7 +142,7 @@ jobs:
 
   report:
     name: Open or close the issue
-    needs: passed
+    needs: use
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -152,7 +152,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      RESULT: ${{ needs.passed.result }}
+      RESULT: ${{ needs.use.result }}
     steps:
       - name: Open, update or close the nightly-browsers issue
         run: |

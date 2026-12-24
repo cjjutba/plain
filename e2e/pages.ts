@@ -30,7 +30,7 @@ export const SITE: Opened[] = [
 
 /* Pages a demo opens by an address that is not in its list of steps. */
 const MORE: Record<string, string[]> = {
-  "settings-screen": ["?page=members", "?page=billing"],
+  "settings-screen": ["", "?page=members", "?page=billing"],
 };
 
 /** The steps or views the menu on a demo lists, read from its source so that a new one is never forgotten. */
