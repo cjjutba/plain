@@ -5,27 +5,24 @@ import { notFound } from "next/navigation";
 
 import { BuiltPageLoading } from "@/components/docs/built-page";
 import { ProCard } from "@/components/docs/pro-card";
-import { Jump, inApp, countsOf } from "@/components/docs/pro-page";
+import { Jump } from "@/components/docs/jump";
+import { countsOf, inApp } from "@/components/docs/pro-page";
 import { ProStage } from "@/components/docs/pro-stage";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Button } from "@/components/ui/button";
-import { PRO_PRODUCTS, PRO_SETS, findProduct, flowSlug, picturesOf, type ProProduct, type ProSet } from "@/lib/pro";
+import { PRO_PRODUCTS, findProduct, flowSlug, picturesOf, type ProProduct } from "@/lib/pro";
 
 type Props = { params: Promise<{ product: string }> };
 
 export function generateStaticParams() {
-  return [...PRO_PRODUCTS.map((product) => ({ product: product.slug })), ...PRO_SETS.map((set) => ({ product: set.id }))];
+  return PRO_PRODUCTS.map((product) => ({ product: product.slug }));
 }
-
-const setOf = (id: string) => PRO_SETS.find((set) => set.id === id);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { product: slug } = await params;
   const product = findProduct(slug);
-  if (product) return { title: product.title, description: product.description };
-  const set = setOf(slug);
-  return set ? { title: `${set.label} screens`, description: `${set.screens.length} screens in Plain Pro. ${set.text}` } : {};
+  return product ? { title: product.title, description: product.description } : {};
 }
 
 export default function ProductPage(props: Props) {
@@ -39,10 +36,8 @@ export default function ProductPage(props: Props) {
 async function Content({ params }: Props) {
   const { product: slug } = await params;
   const product = findProduct(slug);
-  if (product) return <Product product={product} />;
-  const set = setOf(slug);
-  if (set) return <SetPage set={set} />;
-  notFound();
+  if (!product) notFound();
+  return <Product product={product} />;
 }
 
 function Head({ title, text, facts }: { title: string; text: string; facts: string }) {
@@ -122,20 +117,6 @@ function Product({ product }: { product: ProProduct }) {
           </div>
         </section>
       ))}
-    </div>
-  );
-}
-
-function SetPage({ set }: { set: ProSet }) {
-  const views = set.screens.reduce((sum, screen) => sum + screen.views.length, 0);
-  return (
-    <div className="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12">
-      <Head title={set.label} text={set.text} facts={`${set.screens.length} screens with ${views} pages and states between them. Each has a look of its own.`} />
-      <div className="mt-10 grid gap-4 xl:grid-cols-2">
-        {set.screens.map((screen) => (
-          <ProCard key={screen.name} href={`/screens/${screen.name}`} title={screen.title} description={screen.description} pictures={picturesOf(screen.name)} mode={screen.mode} />
-        ))}
-      </div>
     </div>
   );
 }

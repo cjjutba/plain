@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { IconLibrary } from "@/components/docs/icon-library";
 import { OUTLINES, SELECTED } from "@/components/docs/icon-outlines";
 import { A, List, Table } from "@/components/docs/page";
-import { Jump } from "@/components/docs/pro-page";
+import { Jump } from "@/components/docs/jump";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";

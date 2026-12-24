@@ -14,7 +14,7 @@ export function ProductFeature({ product, facts }: { product: ProProduct; facts:
   return (
     <article>
       <Link href={home} tabIndex={-1} aria-hidden className="block overflow-hidden rounded-card border border-line shadow-card transition-colors hover:border-line-strong">
-        <ProPicture pictures={picturesOf(product.cover)} alt="" />
+        <ProPicture pictures={picturesOf(product.cover)} sizes="(min-width: 1200px) 1088px, calc(100vw - 40px)" alt="" />
       </Link>
       <div className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <div>
@@ -47,6 +47,9 @@ export function ProductFeature({ product, facts }: { product: ProProduct; facts:
 
 type Card = { href: string; title: string; text: string; pro?: boolean; wide: Picture; phone: Picture; /** For a screen that follows the mode of the site. */ dark?: { wide: Picture; phone: Picture } };
 
+/* How wide a wide picture is in the grid. A phone gets the other one. */
+const SIZES = "(min-width: 1024px) 352px, 50vw";
+
 /** Screens as cards that link to them. Two in a row on a phone, where each shows its phone size. */
 export function CardGrid({ cards, className }: { cards: Card[]; className?: string }) {
   return (
@@ -54,8 +57,8 @@ export function CardGrid({ cards, className }: { cards: Card[]; className?: stri
       {cards.map((card) => (
         <li key={card.href} className="group relative min-w-0">
           <div className="aspect-[4/5] overflow-hidden rounded-card border border-line bg-fill transition-colors group-hover:border-ink-3 sm:aspect-[1440/900]">
-            <ScreenPicture wide={card.wide} phone={card.phone} className={card.dark ? "dark:hidden" : "block"} />
-            {card.dark && <ScreenPicture {...card.dark} className="hidden dark:block" />}
+            <ScreenPicture wide={card.wide} phone={card.phone} sizes={SIZES} className={card.dark ? "dark:hidden" : "block"} />
+            {card.dark && <ScreenPicture {...card.dark} sizes={SIZES} className="hidden dark:block" />}
           </div>
           <h3 className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-snug font-medium sm:mt-3.5 sm:text-[16px]">
             <Link href={card.href} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
@@ -75,7 +78,7 @@ export function SetGrid({ className }: { className?: string }) {
   const cards = PRO_SETS.map((set): Card => {
     const cover = set.screens.find((screen) => screen.name === set.cover)!;
     const pictures = picturesOf(cover.name);
-    return { href: `/products/${set.id}`, title: set.label, text: `${set.screens.length} screens. ${set.text}`, pro: true, wide: pictures[cover.mode]!, phone: pictures.phone! };
+    return { href: `/screens#${set.id}`, title: set.label, text: `${set.screens.length} screens. ${set.text}`, pro: true, wide: pictures[cover.mode]!, phone: pictures.phone! };
   });
   return <CardGrid cards={cards} className={className} />;
 }

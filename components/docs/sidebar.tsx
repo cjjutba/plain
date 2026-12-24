@@ -76,8 +76,6 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav): Section | null {
       all: { href: product.href, title: product.title, count: product.groups.reduce((n, g) => n + g.items.length, 0) },
       groups: product.groups.map(proGroup),
     };
-  /* A set of Pro screens is a list of screens. */
-  if (under(path, "/products")) return sectionAt("/screens", index, pro);
   if (under(path, "/components"))
     return {
       id: "components",

@@ -83,7 +83,7 @@ export default function PricingPage() {
           </table>
         </div>
         <p className="mt-6 text-[14.5px] text-ink-2">
-          Every page and part has its own preview. <Link href="/products" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring">Look inside before you decide</Link>.
+          Every page and part has its own preview. <Link href="/pro" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring">Look inside before you decide</Link>.
         </p>
       </Section>
       <Section id="faq" inner="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
