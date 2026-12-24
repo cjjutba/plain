@@ -146,7 +146,8 @@ uses another one. Provider logos are the only exception.
   behind it. Icons made only of lines get a line of about 2.25 instead. Filled
   parts carry no stroke and do not overlap, so a see-through text colour stays
   even.
-- Outline is the default. Solid marks the selected item.
+- Outline is the default. Solid marks the selected item. Every icon has every style
+  in `ICON_STYLES`, so a style is never offered for only some of them.
 - Each icon acts out its own job, once, in at most 600ms. It starts at rest
   and ends at rest, so nothing jumps on the first frame. It plays when its
   control is hovered, tapped or focused with the keyboard. A play that has
@@ -273,7 +274,7 @@ the same rules, plus a few of its own:
   example on `page`, and its code folded under a Code button. Keys sit in
   `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the sidebar moves into the menu
   sheet, under the page links, with 40px rows. Here the bar and the sidebar keep their hairlines.
-- The sidebar lists only the section you are in: Components, Blocks, Screens, a
+- The sidebar lists only the section you are in: Components, Blocks, Screens, Icons, a
   product, or Docs with Design system. The nav moves between sections. Groups are always
   open and A to Z inside, and a group's label stays at the top while its list
   scrolls, with its count on the right. Rows are 28px, 26px in compact. A title

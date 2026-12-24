@@ -5086,6 +5086,22 @@
       ]
     },
     {
+      "name": "icon-ban",
+      "type": "registry:component",
+      "title": "Ban icon",
+      "description": "It shakes its head.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/ban.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ban.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-bar-chart",
       "type": "registry:component",
       "title": "Bar chart icon",
@@ -5178,6 +5194,22 @@
           "path": "components/icons/bold.tsx",
           "type": "registry:component",
           "target": "@components/icons/bold.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-book",
+      "type": "registry:component",
+      "title": "Book icon",
+      "description": "It tips off the shelf and back, and the title is written in again.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/book.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/book.tsx"
         }
       ]
     },
@@ -5322,6 +5354,22 @@
           "path": "components/icons/calendar.tsx",
           "type": "registry:component",
           "target": "@components/icons/calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-camera",
+      "type": "registry:component",
+      "title": "Camera icon",
+      "description": "The lens shuts and opens, and the body gives with the click.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/camera.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/camera.tsx"
         }
       ]
     },
@@ -5598,6 +5646,22 @@
       ]
     },
     {
+      "name": "icon-cloud",
+      "type": "registry:component",
+      "title": "Cloud icon",
+      "description": "It drifts from side to side.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/cloud.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-cloud-alert",
       "type": "registry:component",
       "title": "Cloud alert icon",
@@ -5706,6 +5770,22 @@
           "path": "components/icons/credit-card.tsx",
           "type": "registry:component",
           "target": "@components/icons/credit-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-database",
+      "type": "registry:component",
+      "title": "Database icon",
+      "description": "The lid lifts off the stack, the middle follows, and both drop back.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/database.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/database.tsx"
         }
       ]
     },
@@ -5966,6 +6046,22 @@
       ]
     },
     {
+      "name": "icon-gift",
+      "type": "registry:component",
+      "title": "Gift icon",
+      "description": "The lid pops off the box, tips and drops back on.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/gift.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/gift.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-git-branch",
       "type": "registry:component",
       "title": "Branch icon",
@@ -6122,6 +6218,22 @@
           "path": "components/icons/headphones.tsx",
           "type": "registry:component",
           "target": "@components/icons/headphones.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-heart",
+      "type": "registry:component",
+      "title": "Heart icon",
+      "description": "It beats twice, the second time softer.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/heart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/heart.tsx"
         }
       ]
     },
@@ -6302,6 +6414,22 @@
       ]
     },
     {
+      "name": "icon-lightbulb",
+      "type": "registry:component",
+      "title": "Lightbulb icon",
+      "description": "It flickers twice and swells as it comes on.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/lightbulb.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lightbulb.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-line-chart",
       "type": "registry:component",
       "title": "Line chart icon",
@@ -6430,6 +6558,38 @@
       ]
     },
     {
+      "name": "icon-lock-open",
+      "type": "registry:component",
+      "title": "Lock open icon",
+      "description": "The shackle swings open and falls back.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/lock-open.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lock-open.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-log-in",
+      "type": "registry:component",
+      "title": "Log in icon",
+      "description": "The arrow draws back, darts through the door and springs home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/log-in.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/log-in.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-log-out",
       "type": "registry:component",
       "title": "Log out icon",
@@ -6458,6 +6618,22 @@
           "path": "components/icons/mail.tsx",
           "type": "registry:component",
           "target": "@components/icons/mail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-map",
+      "type": "registry:component",
+      "title": "Map icon",
+      "description": "It folds in a little and springs flat.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/map.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map.tsx"
         }
       ]
     },
@@ -6558,6 +6734,22 @@
       ]
     },
     {
+      "name": "icon-mic-off",
+      "type": "registry:component",
+      "title": "Mic off icon",
+      "description": "The line is wiped and drawn across again, and it drags the mic along a little.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/mic-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mic-off.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-minus",
       "type": "registry:component",
       "title": "Minus icon",
@@ -6618,6 +6810,22 @@
           "path": "components/icons/more.tsx",
           "type": "registry:component",
           "target": "@components/icons/more.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-music",
+      "type": "registry:component",
+      "title": "Music icon",
+      "description": "It hops and sways to the beat.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/music.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/music.tsx"
         }
       ]
     },
@@ -6718,6 +6926,22 @@
       ]
     },
     {
+      "name": "icon-percent",
+      "type": "registry:component",
+      "title": "Percent icon",
+      "description": "It makes half a turn, so the two rings trade places.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/percent.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/percent.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-phone",
       "type": "registry:component",
       "title": "Phone icon",
@@ -6734,6 +6958,22 @@
       ]
     },
     {
+      "name": "icon-pie-chart",
+      "type": "registry:component",
+      "title": "Pie chart icon",
+      "description": "The slice is pulled out and springs back.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/pie-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pie-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-pin",
       "type": "registry:component",
       "title": "Pin icon",
@@ -6746,6 +6986,22 @@
           "path": "components/icons/pin.tsx",
           "type": "registry:component",
           "target": "@components/icons/pin.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-plane",
+      "type": "registry:component",
+      "title": "Plane icon",
+      "description": "It draws back, takes off and glides home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/plane.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plane.tsx"
         }
       ]
     },
@@ -6862,6 +7118,22 @@
       ]
     },
     {
+      "name": "icon-refresh-cw",
+      "type": "registry:component",
+      "title": "Refresh icon",
+      "description": "Both arrows chase each other half a turn round.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/refresh-cw.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/refresh-cw.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-reply",
       "type": "registry:component",
       "title": "Reply icon",
@@ -6974,6 +7246,22 @@
       ]
     },
     {
+      "name": "icon-server",
+      "type": "registry:component",
+      "title": "Server icon",
+      "description": "The two machines give a start and their lights blink.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/server.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/server.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-service-bell",
       "type": "registry:component",
       "title": "Service bell icon",
@@ -7066,6 +7354,54 @@
           "path": "components/icons/shirt.tsx",
           "type": "registry:component",
           "target": "@components/icons/shirt.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-shopping-bag",
+      "type": "registry:component",
+      "title": "Shopping bag icon",
+      "description": "It swings from its handle and dies down.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/shopping-bag.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shopping-bag.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-shopping-cart",
+      "type": "registry:component",
+      "title": "Shopping cart icon",
+      "description": "It is pulled back, rolls off and comes home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/shopping-cart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shopping-cart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-shrink",
+      "type": "registry:component",
+      "title": "Shrink icon",
+      "description": "The corners pull apart, then pinch in.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/shrink.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shrink.tsx"
         }
       ]
     },
@@ -7374,6 +7710,38 @@
       ]
     },
     {
+      "name": "icon-trending-down",
+      "type": "registry:component",
+      "title": "Trending down icon",
+      "description": "The line is drawn again and the tip shoots down.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/trending-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trending-down.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-trending-up",
+      "type": "registry:component",
+      "title": "Trending up icon",
+      "description": "The line is drawn again and the tip shoots up.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/trending-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trending-up.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-triangle-alert",
       "type": "registry:component",
       "title": "Warning icon",
@@ -7566,6 +7934,70 @@
       ]
     },
     {
+      "name": "icon-volume",
+      "type": "registry:component",
+      "title": "Volume icon",
+      "description": "The sound goes out from the speaker, one wave after the other.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/volume.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/volume.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-volume-off",
+      "type": "registry:component",
+      "title": "Volume off icon",
+      "description": "The cross makes a quarter turn and rocks back.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/volume-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/volume-off.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-wallet",
+      "type": "registry:component",
+      "title": "Wallet icon",
+      "description": "It hops and the clasp snaps shut.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/wallet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wallet.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-wifi",
+      "type": "registry:component",
+      "title": "Wi-Fi icon",
+      "description": "The signal climbs from the dot to the outer line.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/wifi.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wifi.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-x",
       "type": "registry:component",
       "title": "Close icon",
@@ -7616,12 +8048,14 @@
         "@plain/icon-arrow-up-down",
         "@plain/icon-arrow-up-right",
         "@plain/icon-at-sign",
+        "@plain/icon-ban",
         "@plain/icon-bar-chart",
         "@plain/icon-bell",
         "@plain/icon-bell-off",
         "@plain/icon-bell-ring",
         "@plain/icon-blocks",
         "@plain/icon-bold",
+        "@plain/icon-book",
         "@plain/icon-book-open",
         "@plain/icon-bookmark",
         "@plain/icon-bot",
@@ -7631,6 +8065,7 @@
         "@plain/icon-bug",
         "@plain/icon-building",
         "@plain/icon-calendar",
+        "@plain/icon-camera",
         "@plain/icon-check",
         "@plain/icon-check-check",
         "@plain/icon-chevron-down",
@@ -7648,6 +8083,7 @@
         "@plain/icon-circle-x",
         "@plain/icon-clipboard",
         "@plain/icon-clock",
+        "@plain/icon-cloud",
         "@plain/icon-cloud-alert",
         "@plain/icon-code",
         "@plain/icon-columns",
@@ -7655,6 +8091,7 @@
         "@plain/icon-copy",
         "@plain/icon-corner-down-left",
         "@plain/icon-credit-card",
+        "@plain/icon-database",
         "@plain/icon-dollar-sign",
         "@plain/icon-download",
         "@plain/icon-expand",
@@ -7671,6 +8108,7 @@
         "@plain/icon-folder-open",
         "@plain/icon-folder-plus",
         "@plain/icon-forward",
+        "@plain/icon-gift",
         "@plain/icon-git-branch",
         "@plain/icon-git-commit",
         "@plain/icon-git-merge",
@@ -7681,6 +8119,7 @@
         "@plain/icon-grip-vertical",
         "@plain/icon-hash",
         "@plain/icon-headphones",
+        "@plain/icon-heart",
         "@plain/icon-history",
         "@plain/icon-home",
         "@plain/icon-image",
@@ -7692,6 +8131,7 @@
         "@plain/icon-landmark",
         "@plain/icon-layers",
         "@plain/icon-layout",
+        "@plain/icon-lightbulb",
         "@plain/icon-line-chart",
         "@plain/icon-link",
         "@plain/icon-list",
@@ -7700,26 +8140,34 @@
         "@plain/icon-loader",
         "@plain/icon-locate",
         "@plain/icon-lock",
+        "@plain/icon-lock-open",
+        "@plain/icon-log-in",
         "@plain/icon-log-out",
         "@plain/icon-mail",
+        "@plain/icon-map",
         "@plain/icon-map-pin",
         "@plain/icon-megaphone",
         "@plain/icon-menu",
         "@plain/icon-message",
         "@plain/icon-message-text",
         "@plain/icon-mic",
+        "@plain/icon-mic-off",
         "@plain/icon-minus",
         "@plain/icon-monitor",
         "@plain/icon-moon",
         "@plain/icon-more",
+        "@plain/icon-music",
         "@plain/icon-package-check",
         "@plain/icon-palette",
         "@plain/icon-panel-left",
         "@plain/icon-paperclip",
         "@plain/icon-pause",
         "@plain/icon-pencil",
+        "@plain/icon-percent",
         "@plain/icon-phone",
+        "@plain/icon-pie-chart",
         "@plain/icon-pin",
+        "@plain/icon-plane",
         "@plain/icon-play",
         "@plain/icon-plus",
         "@plain/icon-printer",
@@ -7727,6 +8175,7 @@
         "@plain/icon-quote",
         "@plain/icon-receipt",
         "@plain/icon-redo",
+        "@plain/icon-refresh-cw",
         "@plain/icon-reply",
         "@plain/icon-reply-all",
         "@plain/icon-rocket",
@@ -7734,12 +8183,16 @@
         "@plain/icon-rows",
         "@plain/icon-search",
         "@plain/icon-send",
+        "@plain/icon-server",
         "@plain/icon-service-bell",
         "@plain/icon-settings",
         "@plain/icon-shapes",
         "@plain/icon-share",
         "@plain/icon-shield",
         "@plain/icon-shirt",
+        "@plain/icon-shopping-bag",
+        "@plain/icon-shopping-cart",
+        "@plain/icon-shrink",
         "@plain/icon-sliders",
         "@plain/icon-smartphone",
         "@plain/icon-smile",
@@ -7759,6 +8212,8 @@
         "@plain/icon-thumbs-down",
         "@plain/icon-thumbs-up",
         "@plain/icon-trash",
+        "@plain/icon-trending-down",
+        "@plain/icon-trending-up",
         "@plain/icon-triangle-alert",
         "@plain/icon-trophy",
         "@plain/icon-truck",
@@ -7771,6 +8226,10 @@
         "@plain/icon-user-plus",
         "@plain/icon-users",
         "@plain/icon-video",
+        "@plain/icon-volume",
+        "@plain/icon-volume-off",
+        "@plain/icon-wallet",
+        "@plain/icon-wifi",
         "@plain/icon-x",
         "@plain/icon-zap"
       ]

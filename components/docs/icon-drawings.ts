@@ -198,6 +198,8 @@ import { WalletIcon } from "@/components/icons/wallet";
 import { WifiIcon } from "@/components/icons/wifi";
 import { XIcon } from "@/components/icons/x";
 import { ZapIcon } from "@/components/icons/zap";
+import type { IconProps } from "@/components/icons/icon";
+import type { IconName } from "@/lib/icons";
 
 export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "align-center": AlignCenterIcon,

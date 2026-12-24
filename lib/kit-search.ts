@@ -7,7 +7,7 @@
  */
 import { BLOCKS } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS } from "@/lib/catalog";
-import { ICONS, searchIcons } from "@/lib/icons";
+import { ICONS, iconStyles, searchIcons } from "@/lib/icons";
 import { SCREENS } from "@/lib/screens";
 import { SITE_URL } from "@/lib/site";
 
@@ -226,7 +226,7 @@ const ENTRIES: Entry[] = [
   ...BLOCKS.map((b) => entry({ name: b.name, title: b.title, kind: "block", category: b.category, description: b.description, url: `${SITE_URL}/blocks/${b.name}` }, b.notes)),
   ...SCREENS.map((s) => entry({ name: s.name, title: s.title, kind: "screen", category: s.category, description: s.description, url: `${SITE_URL}/screens/${s.name}` }, s.notes)),
   ...ICONS.map((i) =>
-    entry({ name: `icon-${i.name}`, title: i.title, kind: "icon", category: i.category, description: `An animated icon, in outline and solid. Also found as ${i.words.split(" ").join(", ")}.`, url: `${SITE_URL}/icons#${i.name}` }, [], i.words),
+    entry({ name: `icon-${i.name}`, title: i.title, kind: "icon", category: i.category, description: `An animated icon, in ${iconStyles()}. Also found as ${i.words.split(" ").join(", ")}.`, url: `${SITE_URL}/icons/${i.name}` }, [], i.words),
   ),
 ];
 
@@ -249,7 +249,7 @@ export function searchKit(query: string, limit = 8): Hit[] {
 
   const score = (e: Entry) => {
     if (e.kind === "icon") {
-      /* An icon only when it is asked for, or when its own name is. Otherwise 129 of them would crowd out the parts. */
+      /* An icon only when it is asked for, or when its own name is. Otherwise all of them would crowd out the parts. */
       const named = words.filter((w) => w !== "icon" && e.names[0].includes(w)).length;
       const meant = words.filter((w) => w !== "icon" && e.about.has(w)).length;
       if (wantsIcon) return named * 90 + meant * 30;

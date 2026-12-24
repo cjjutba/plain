@@ -99,13 +99,30 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await expect(checkbox).toBeVisible();
 });
 
-test("an icon in the sidebar opens it on the page", async ({ page }) => {
+test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/icons");
   const lock = page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: "Lock", exact: true });
   await lock.click();
-  await expect(page.getByRole("complementary", { name: "Lock icon" })).toBeVisible();
+  await page.waitForURL("**/icons/lock");
+  await expect(page.getByRole("heading", { level: 1, name: "Lock" })).toBeVisible();
   await expect(lock).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("radio", { name: "Solid" }).click();
+  await expect(page).toHaveURL(/\/icons\/lock\?style=solid$/);
+  await page.getByRole("tab", { name: "Code" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Code" })).toContainText('variant="solid"');
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("radio", { name: "Solid" })).toBeChecked();
+});
+
+test("the old address of an icon goes to its page, and one that does not exist is not found", async ({ page }) => {
+  await page.goto("/icons#lock");
+  await page.waitForURL("**/icons/lock");
+  expect((await page.request.get("/icons/nope")).status()).toBe(404);
+  expect((await page.request.get("/icons/nope.md")).status()).toBe(404);
+  expect(await (await page.request.get("/icons/lock.md")).text()).toContain("@plain/icon-lock");
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {

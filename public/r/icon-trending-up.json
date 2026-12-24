@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-trending-up",
+  "title": "Trending up icon",
+  "description": "The line is drawn again and the tip shoots up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/trending-up.tsx",
+      "content": "import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The line is drawn again and the tip shoots up. */\nconst motion: IconMotion = {\n  line: { draw: 18, duration: 420 },\n  tip: {\n    duration: 600,\n    frames: [\n      { transform: \"translate(0px, 0px)\" },\n      { transform: \"translate(0px, 0px)\", offset: 0.45, easing: EASE_OUT },\n      { transform: \"translate(1.25px, -1.25px)\", offset: 0.68, easing: SPRING },\n      { transform: \"translate(0px, 0px)\" },\n    ],\n  },\n}\n\nfunction TrendingUpIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"line\" d=\"M1.75 11.25l3.8-3.8a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 0 1.4 0l4.3-4.3\" strokeWidth={2.25} />\n          <path data-part=\"tip\" d=\"M10.5 4.75h3.75V8.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"line\" d=\"M1.75 11.25l3.8-3.8a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 0 1.4 0l4.3-4.3\" />\n          <path data-part=\"tip\" d=\"M10.5 4.75h3.75V8.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { TrendingUpIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/trending-up.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

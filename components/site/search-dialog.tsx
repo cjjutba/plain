@@ -22,7 +22,6 @@ import { useLibrary } from "@/lib/use-library";
 
 import { useLook } from "./look";
 import { ProBadge } from "./pro-badge";
-import { ICON_PICKED } from "./search";
 
 type Props = {
   index: NavIndex;
@@ -140,10 +139,7 @@ export function SearchDialog({ index, open, onOpenChange, query, onQueryChange, 
           </CommandItem>
           {query.trim() !== "" &&
             icons.map((i) => (
-              <CommandItem key={i.name} value={`${i.title} · icon ${i.name}`} keywords={i.words.split(" ")} onSelect={() => {
-                  go(`/icons#${i.name}`);
-                  window.dispatchEvent(new CustomEvent(ICON_PICKED, { detail: i.name }));
-                }}
+              <CommandItem key={i.name} value={`${i.title} · icon ${i.name}`} keywords={i.words.split(" ")} onSelect={() => go(`/icons/${i.name}`)}
               >
                 <ShapesIcon />
                 {i.title}

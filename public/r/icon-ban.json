@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ban",
+  "title": "Ban icon",
+  "description": "It shakes its head.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ban.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It shakes its head. */\nconst motion: IconMotion = {\n  sign: {\n    frames: [\n      { transform: \"translateX(0px)\" },\n      { transform: \"translateX(-1.4px)\", offset: 0.18 },\n      { transform: \"translateX(1.2px)\", offset: 0.4 },\n      { transform: \"translateX(-0.8px)\", offset: 0.62 },\n      { transform: \"translateX(0.4px)\", offset: 0.82 },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n}\n\nfunction BanIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"sign\" d=\"M8 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM5.53 4.47a.75.75 0 0 0-1.06 1.06l6 6a.75.75 0 0 0 1.06-1.06Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"sign\" d=\"M8 1.75a6.25 6.25 0 1 0 0 12.5 6.25 6.25 0 0 0 0-12.5ZM3.7 3.7l8.6 8.6\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { BanIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ban.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

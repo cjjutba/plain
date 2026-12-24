@@ -6,6 +6,7 @@
  * The descriptions are written for the model that reads them. Each one says
  * what comes back and when to call it.
  */
+import { ICON_CATEGORIES } from "@/lib/icons";
 
 /** name, type, what it does */
 export type ToolArg = [string, string, string];
@@ -93,14 +94,14 @@ export const TOOLS = [
       "Find Plain icons by name or by what they mean, such as bin, gear or close. It knows the names other icon sets use. Leave the query out to list every icon, or pass a category to narrow the list. Call this before you add an icon, and do not install another icon package.",
     args: [
       ["query", "string", "Optional. What the icon should show, in a word or two."],
-      ["category", '"actions" | "arrows" | "people" | "files" | "objects" | "status" | "layout" | "text" | "code"', "Optional. Only this category."],
+      ["category", ICON_CATEGORIES.map((c) => `"${c.id}"`).join(" | "), "Optional. Only this category."],
     ],
   },
   {
     name: "get_icon",
     title: "Get an icon",
     description:
-      "Get everything needed to use one Plain icon: the install command, the import, its props, when it moves and the source file. Take the name from search_icons.",
+      "Get everything needed to use one Plain icon: the install command, the import, its styles, its props, when it moves, the SVG of every style and the source file. Take the name from search_icons.",
     args: [
       ["name", "string", "The icon name, for example bell or arrow-up-right."],
       ["include_source", "boolean", "Optional. Set false to leave the source file out. Default true."],

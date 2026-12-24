@@ -10,7 +10,9 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import { Example } from "@/components/docs/example";
 import { IconLibrary } from "@/components/docs/icon-library";
-import { OUTLINES } from "@/components/docs/icon-outlines";
+import { OUTLINES, SELECTED } from "@/components/docs/icon-outlines";
+import { iconSvg } from "@/lib/icon-svg";
+import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { PreviewCard } from "@/components/docs/preview-card";
 import { ModeHotkey, ModePair } from "@/components/site/look";
 import { MarqueeBox } from "@/components/site/marquee";
@@ -124,21 +126,30 @@ test("an example loads by component and name, and an unknown one shows nothing",
   expect(await screen.findByRole("button", { name: "Save changes" })).toBeTruthy();
 });
 
-test("picking an icon in the site search shows it on a page that is already on /icons", async () => {
+test("the icon list links to a page for every icon, in the style that is picked", async () => {
   const user = userEvent.setup();
-  window.history.replaceState(null, "", "/icons#lock");
+  window.history.replaceState(null, "", "/icons");
   render(
     <TooltipProvider>
-      <Search index={navIndex()} />
-      <IconLibrary outlines={OUTLINES} />
+      <IconLibrary outlines={OUTLINES} selected={SELECTED} />
     </TooltipProvider>,
   );
-  expect(document.body.textContent).toContain("@plain/icon-lock");
-  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-  await user.type(await screen.findByPlaceholderText(/^Search products/), "icon star");
-  await user.click(await screen.findByRole("option", { name: "Star" }));
-  expect(window.location.hash).toBe("#star");
-  expect(document.body.textContent).toContain("@plain/icon-star");
+  const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+  expect(links.sort()).toEqual(ICONS.map((icon) => `/icons/${icon.name}`).sort());
+
+  await user.click(screen.getByRole("button", { name: "Solid" }));
+  expect(window.location.search).toBe("?style=solid");
+  await user.type(screen.getByRole("searchbox", { name: "Search icons" }), "padlock");
+  expect(screen.getByRole("link", { name: "Lock" }).getAttribute("href")).toBe("/icons/lock?style=solid");
+  window.history.replaceState(null, "", "/");
+});
+
+test("every icon has a drawing of its own in every style, and a file for each", () => {
+  for (const { name } of ICONS) {
+    const files = ICON_STYLES.map((style) => iconSvg(name, style.id));
+    for (const svg of files) expect(svg, name).toMatch(/^<svg [^>]*viewBox="0 0 16 16"[^>]*>[\s\S]*<(path|circle|rect|line|g)\b[\s\S]*<\/svg>\s*$/);
+    expect(new Set(files).size, name).toBe(files.length);
+  }
 });
 
 test("letters typed before the search dialog has loaded go into its field, and not to the page's own keys", async () => {

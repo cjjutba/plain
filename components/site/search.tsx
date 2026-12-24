@@ -12,9 +12,6 @@ import { cn } from "@/lib/utils";
 import { ModKey } from "./mod-key";
 import { useCallOff, useOnDemand } from "./on-demand";
 
-/** Sent to the window with the name of an icon picked here. A page that is already open on /icons shows it. */
-export const ICON_PICKED = "plain:icon-picked";
-
 /** Opens the search from somewhere else, with the words already typed there. */
 export const OPEN_SEARCH = "plain:open-search";
 
