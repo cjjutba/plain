@@ -130,7 +130,7 @@ function Walk({ flow }: { flow: Flow }) {
           />
         }
         colour={flow.colours[flow.mode].page}
-        steps={flow.steps.map((step) => ({ label: stepLabel(step), picture: { src: stepFile(step), ...SHOT_SIZES.phone } }))}
+        steps={flow.steps.map((step) => ({ label: stepLabel(step), href: `/try/${flow.name}?step=${step}`, picture: { src: stepFile(step), ...SHOT_SIZES.phone } }))}
       />
     </Section>
   );

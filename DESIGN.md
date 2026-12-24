@@ -285,12 +285,20 @@ the same rules, plus a few of its own:
   It also knows the names people use elsewhere ("modal" finds Dialog), and
   shows the word that matched on the right. Enter opens the first result. With
   no result it hands the words to the search, which covers the whole site.
+- The icons page shows and searches every icon itself, so its sidebar has no field
+  and lists only the categories, with the one in sight marked. On the page of an
+  icon its own category is open. Below 1024px the categories are one row above
+  the icons.
 - Resting the pointer on a block or a screen in the sidebar shows it live
   beside the list, after 350ms. It is a picture: `inert`, hidden from screen
   readers, one frame at a time, and never on touch, on the phone or when the
   visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
+- A list shows blocks and screens as pictures, so it stays quick. A free one has a
+  small "Try it" button in the corner of its picture, always visible, which
+  opens it live in the whole window (`/try/<name>`). The rest of the card opens
+  its page. A page never runs more than one live frame.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
   768 or 390px and scaled down to fit, so its breakpoints are real. A block
   page is wider than a component page and has no "On this page".

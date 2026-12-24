@@ -14,7 +14,7 @@ export const screenGroups = (): Group[] => [
     ...c,
     href: `/screens/${c.id}`,
     pro: false,
-    cards: screensIn(c.id).map((s) => <FrameCard key={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} description={s.description} mode={s.mode} />),
+    cards: screensIn(c.id).map((s) => <FrameCard key={s.name} live={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} description={s.description} mode={s.mode} />),
   })),
   ...PRO_SETS.map((set) => ({
     id: set.id,
@@ -31,7 +31,7 @@ export const blockGroups = (): Group[] => [
     ...c,
     href: `/blocks/${c.id}`,
     pro: false,
-    cards: blocksIn(c.id).map((b) => <FrameCard key={b.name} href={`/blocks/${b.name}`} pictures={cardShots(b.name, { size: blockSize(b.thumb) })} title={b.title} description={b.description} />),
+    cards: blocksIn(c.id).map((b) => <FrameCard key={b.name} live={b.name} href={`/blocks/${b.name}`} pictures={cardShots(b.name, { size: blockSize(b.thumb) })} title={b.title} description={b.description} />),
   })),
   ...PRO_PRODUCTS.map((product) => ({
     id: product.slug,

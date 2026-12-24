@@ -61,7 +61,8 @@ function Show({ noun, groups }: { noun: string; groups: OverviewGroup[] }) {
           key={option.value}
           className="flex h-8 cursor-pointer items-center gap-2 rounded-pill px-3.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink has-checked:bg-raised has-checked:text-ink has-checked:shadow-raised has-focus-visible:focus-outline"
         >
-          <input type="radio" name={`show-${noun}`} value={option.value} defaultChecked={option.value === "all"} className="sr-only" />
+          {/* Off, or a browser puts back an older choice after a reload, whatever the address says. */}
+          <input type="radio" autoComplete="off" name={`show-${noun}`} value={option.value} defaultChecked={option.value === "all"} className="sr-only" />
           {option.label}
           <Count>{option.count}</Count>
         </label>
