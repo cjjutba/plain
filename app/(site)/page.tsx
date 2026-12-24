@@ -170,7 +170,7 @@ function Hero() {
 function Price() {
   const plans = [
     { name: "Plain", price: "$0", per: "", text: `${SCREEN_COUNT} screens, ${BLOCK_COUNT} blocks, ${COUNT} components and ${ICONS.length} icons.` },
-    { name: "Plain", pro: true, price: `$${PRICE.full}`, per: "once", text: `The first ${PRICE.earlyBuyers} buyers pay $${PRICE.early}.` },
+    { name: "Plain", pro: true, price: `$${PRICE.full}`, per: "once", text: `Or $${PRICE.yearly} a year. The first ${PRICE.earlyBuyers} buyers pay $${PRICE.early} once.` },
   ];
   return (
     <Section id="price" className={GAP}>

@@ -50,7 +50,7 @@ A few components bring one small library each: `input-otp`,
 The data table and the carousel have none.
 
 Plain Pro is the paid part: a whole AI assistant app and more sets of
-screens, for one price. It is not on sale yet. The site shows it with pictures. Its
+screens, paid once or yearly. It is not on sale yet. The site shows it with pictures. Its
 code is in a private repository, and never in this one.
 
 ## Use it in a project

@@ -91,7 +91,9 @@ when a task leaves you a choice.
   search asks for it at `/api/library`.
 - `lib/showcase.ts`: the icon, the line and the picture each product has on the
   products page. Its first lines say how to add a product.
-- `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
+- `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
+  decides both. `components/site/pricing.tsx` has the price cards and the table, and
+  `components/site/inside.tsx` the cards on the pricing page that people can use.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.
