@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { useBusy, useOnce, useVisit } from "@/lib/block-hooks"
+import { useBusy, useDrawn, useFlow, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { AppWindowIcon } from "@/components/icons/app-window"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -647,6 +647,8 @@ export type PaperOnboardingScreenProps = PaperOnboardingActions & {
   language?: string
   onLanguageChange?: (language: string) => void
   onStepChange?: (step: PaperOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** Draws "Cancel" at the top. */
   onCancel?: () => void
   onDone?: (answers: PaperOnboardingAnswers) => void
@@ -712,6 +714,7 @@ export function PaperOnboardingScreen({
   language,
   onLanguageChange,
   onStepChange,
+  history = true,
   onCancel,
   onDone,
   onProfile,
@@ -726,15 +729,10 @@ export function PaperOnboardingScreen({
   onFinish,
   className,
 }: PaperOnboardingScreenProps) {
-  const [step, setStep] = React.useState(defaultStep)
-  /* Where it goes next while the old step leaves. */
-  const [leaving, setLeaving] = React.useState<{ to: PaperOnboardingStep; back: boolean } | null>(null)
-  const [cameBack, setCameBack] = React.useState(false)
-  const [moved, setMoved] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const [covered, setCover] = React.useState<"" | "working" | "ready">("")
   /* The app opens. The page waits under its cover, and works again when they come back. */
-  const { busy: opening, finish } = useBusy()
+  const { busy: opening, finish, free } = useBusy()
   const busy = saving || opening !== null
   const cover = opening ? "ready" : covered
   const pressed = React.useRef<Element | null>(null)
@@ -747,12 +745,19 @@ export function PaperOnboardingScreen({
   })
   const [photo, setPhoto] = React.useState("")
   const [billing, setBilling] = React.useState<Billing>({ name: "", business: "", method: "card", email: "", country: countries.includes("United States") ? "United States" : (countries[0] ?? ""), postcode: "" })
-  /* Nothing may happen after the screen is gone. */
-  const visit = useVisit(() => {
-    setLeaving(null)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify([answers, billing]), answers.photo], name: "paper-onboarding" })
+  /* The old step leaves first. */
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE, () => {
+    free()
+    /* In the same turn as the new step, which can't take the focus under the cover. */
     setSaving(false)
     setCover("")
   })
+  /* Nothing may happen after the step or the screen is gone. */
+  const visit = useVisit(() => {
+    setSaving(false)
+    setCover("")
+  }, drawn)
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
   /* What was finished, so coming back and pressing again opens the app and does not finish twice. The photo is a file, which has no text to compare. */
@@ -761,20 +766,6 @@ export function PaperOnboardingScreen({
   const has = { plan: Boolean(trial), app: Boolean(onGetApp) }
   const path = pathFor(answers, uses, companies, has)
   const at = Math.max(0, path.indexOf(step))
-
-  async function go(to: PaperOnboardingStep, back = false) {
-    setLeaving({ to, back })
-    onStepChange?.(to)
-    const isHere = visit()
-    await wait(LEAVE)
-    if (!isHere()) return
-    setStep(to)
-    setCameBack(back)
-    setMoved(true)
-    setLeaving(null)
-    setSaving(false)
-    setCover("")
-  }
 
   /* Under the cover nothing keeps the focus. The button they pressed gets it back, to try again. */
   React.useEffect(() => {
@@ -797,7 +788,7 @@ export function PaperOnboardingScreen({
     const saved = run ? await attempt(run, "That did not save. Check your connection and try again.") : { ok: true as const }
     if (!isHere()) return
     if (saved.ok && next) {
-      await go(next)
+      flow.go(next)
       return
     }
     let message = saved.ok ? "" : saved.message
@@ -843,7 +834,7 @@ export function PaperOnboardingScreen({
     app: () => <AppStep {...props} appName={appName} logo={logo} points={appPoints} onGetApp={onGetApp} />,
   }
   const juggles = step === "interests"
-  const shift = leaving ? leaving.back : cameBack
+  const shift = path.indexOf(flow.step) < path.indexOf(leaving ? step : (from ?? step))
 
   return (
     <div data-density="comfortable" className={cn(look, "relative isolate flex min-h-dvh flex-col overflow-clip bg-page text-[14px] leading-5 text-ink [--slide:22px] rtl:[--slide:-22px]", className)}>
@@ -860,9 +851,9 @@ export function PaperOnboardingScreen({
           <button
             type="button"
             aria-label="Back"
-            disabled={busy || Boolean(leaving)}
+            disabled={busy || leaving}
             className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-[4px] text-ink-2 hover:bg-hover hover:text-ink focus-ring max-sm:size-10 max-sm:-ms-1.5"
-            onClick={() => go(path[at - 1], true)}
+            onClick={() => flow.go(path[at - 1])}
           >
             <ChevronLeftIcon className="rtl:-scale-x-100" />
           </button>
@@ -880,9 +871,9 @@ export function PaperOnboardingScreen({
         )}
       </header>
 
-      <main className="relative z-1 flex flex-1 flex-col justify-center px-5 pt-3 pb-20" inert={Boolean(leaving) || Boolean(cover)}>
+      <main className="relative z-1 flex flex-1 flex-col justify-center px-5 pt-3 pb-20" inert={leaving || Boolean(cover)}>
         <div
-          key={step}
+          key={drawn}
           className={cn(
             "motion-reduce:animate-none",
             leaving ? "animate-[paper-out_130ms_ease-in_both]" : moved && "animate-[paper-in_280ms_var(--motion-out)_both]"

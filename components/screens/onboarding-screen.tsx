@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ask, problemIn, useBusy, useHandOver, useOnce, useVisit, type Answer } from "@/lib/block-hooks"
+import { ask, problemIn, useBusy, useFlow, useHandOver, useLatest, useOnce, useStepShown, useVisit, type Answer } from "@/lib/block-hooks"
 import type { ActionError } from "@/lib/block-utils"
 import { CreateWorkspace, type NewWorkspace } from "@/components/blocks/create-workspace"
 import { CheckIcon } from "@/components/icons/check"
@@ -17,6 +17,8 @@ import { Stepper, StepperItem } from "@/components/ui/stepper"
 type Use = { id: string; title: string; text: string; icon: React.ReactNode }
 
 const MAX_FILE = 10 * 1024 * 1024
+/* Every step there can be, in order. After the last one everything is done. */
+const ORDER = ["workspace", "use", "import", "over"]
 
 /*
  * From a new account to a workspace that is ready to use: make it and invite
@@ -29,6 +31,7 @@ function OnboardingScreen({
   logo,
   email,
   defaultStep = 0,
+  history = true,
   uses = [],
   domain,
   onCheck,
@@ -46,6 +49,8 @@ function OnboardingScreen({
   email?: string
   /** 0 for the first step. Pass 1 when the workspace is made already, for someone who comes back. With no step left it calls onDone and draws nothing. */
   defaultStep?: number
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** The answers in the second step. Leave them or onUse out and there is no such step. */
   uses?: Use[]
   /** Shown before the address, such as "acme.app/". */
@@ -68,16 +73,20 @@ function OnboardingScreen({
     ...(onUse && uses.length > 0 ? [{ id: "use", title: "Your work" }] : []),
     ...(onImport ? [{ id: "import", title: "Issues" }] : []),
   ]
-  const [reached, setReached] = React.useState(defaultStep)
-  /* Someone who comes back with nothing left to do. The first step again would make a second workspace. */
-  const over = reached >= steps.length
-  const step = reached
-  const { id, title } = steps[over ? 0 : step]
   const [use, setUse] = React.useState("")
   const [file, setFile] = React.useState<File>()
+  const flow = useFlow<string>(steps[defaultStep]?.id ?? "over", undefined, { history, about: [use, file], name: "onboarding" })
+  /* When a step goes away while they are on it, the one after it takes its place. */
+  const step = steps.findIndex((one) => ORDER.indexOf(one.id) >= ORDER.indexOf(flow.step))
+  /* Someone who comes back with nothing left to do. The first step again would make a second workspace. */
+  const over = step < 0
+  const { id, title } = steps[over ? 0 : step]
   const main = React.useRef<HTMLDivElement>(null)
   const told = React.useRef(false)
-  const visit = useVisit()
+  /* The page is there to go on. While it is hidden, the next step is due when it comes back. */
+  const shows = React.useRef(false)
+  const due = React.useRef(false)
+  const visit = useVisit(undefined, flow.visit)
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
@@ -88,19 +97,29 @@ function OnboardingScreen({
     onDone?.()
   }, [over, onDone])
 
-  /** Goes on after a save. For somebody who left while it ran, the next step is there when they come back. */
-  function goOn(isHere: boolean) {
-    if (isHere) go(step + 1)
-    else if (step + 1 < steps.length) setReached((now) => (now === step ? step + 1 : now))
-  }
-
-  function go(next: number) {
-    if (next >= steps.length) return handOver(onDone)
-    setReached(next)
+  useStepShown(flow.visit, () => {
     window.scrollTo(0, 0)
     /* The button that was pressed is gone, so the focus moves to the new step. */
-    requestAnimationFrame(() => main.current?.focus())
+    main.current?.focus()
+  })
+
+  function go(next: number, how?: "close") {
+    if (next >= steps.length) return handOver(onDone)
+    flow.go(steps[next].id, how)
   }
+
+  /* There is no way back to a workspace that is made, so nobody makes two. */
+  const goOn = useLatest(() => {
+    due.current = false
+    if (id === "workspace") go(1, "close")
+  })
+  React.useEffect(() => {
+    shows.current = true
+    if (due.current) goOn()
+    return () => {
+      shows.current = false
+    }
+  }, [goOn])
 
   if (over) return null
 
@@ -154,7 +173,12 @@ function OnboardingScreen({
                 const isHere = visit()
                 const message = await once("create", JSON.stringify(workspace), () => onCreate(workspace))
                 if (problemIn(message)) return message
-                goOn(isHere())
+                if (isHere()) goOn()
+                else if (steps.length > 1) {
+                  /* They left while it was made, so it goes on when they are back. */
+                  if (shows.current) goOn()
+                  else due.current = true
+                }
               }}
             />
           )}
@@ -169,7 +193,7 @@ function OnboardingScreen({
                 const isHere = visit()
                 const message = await onUse?.(use)
                 if (problemIn(message)) return message
-                goOn(isHere())
+                if (isHere()) go(step + 1)
               }}
               onSkip={() => go(step + 1)}
               problem="It was not saved. Try again."

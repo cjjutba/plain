@@ -4,7 +4,7 @@ import "@fontsource-variable/commissioner"
 
 import * as React from "react"
 
-import { useFileUrl, useHandOver, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
+import { useDrawn, useFileUrl, useFlow, useHandOver, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, initials, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ProviderButtons } from "@/components/blocks/provider-buttons"
@@ -185,6 +185,7 @@ function PlumOnboardingScreen({
   defaultStep = "welcome",
   defaultAnswers,
   onStepChange,
+  history = true,
   termsHref = "/terms",
   privacyHref = "/privacy",
   contactHref,
@@ -216,28 +217,31 @@ function PlumOnboardingScreen({
   defaultAnswers?: Partial<PlumOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: PlumOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   termsHref?: string
   privacyHref?: string
   /** Shows "Contact us" on the first page. */
   contactHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
   const [answers, setAnswers] = React.useState<PlumOnboardingAnswers>({ ...EMPTY, openToDomain: domain !== "", ...defaultAnswers })
   const [first] = React.useState(answers)
-  /* Which way the last move went. Null until the first one, which leaves focus and everything on screen alone. */
-  const [way, setWay] = React.useState<"next" | "back" | null>(null)
-  const [leaving, setLeaving] = React.useState(false)
   const photoUrl = useFileUrl(answers.photo)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify(answers), answers.photo], name: "plum-onboarding" })
+  const { step, leaving: isLeaving, visit: drawn } = useDrawn(flow, flow.step === "ready" ? 0 : LEAVE)
+  /* The finished page is the last question, so nothing leaves for it. */
+  const leaving = isLeaving && flow.step !== "ready"
+  /* The app opens by itself at the end, unless they are gone by then. */
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useVisit(() => {
-    clearTimeout(timer.current)
-    moving.current = false
-    setLeaving(false)
-  })
+  useVisit(() => clearTimeout(timer.current))
   /* The answers as they are now. A save that took a second must not bring back the ones it started with. */
   const latest = React.useRef(answers)
+  /* They went to another step, and the old one is still moving out. */
   const moving = React.useRef(false)
+  React.useLayoutEffect(() => {
+    moving.current = isLeaving
+  })
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
@@ -245,6 +249,13 @@ function PlumOnboardingScreen({
 
   const order: PlumOnboardingStep[] = plans.length ? ["workspace", "name", "team", "project", "plan"] : ["workspace", "name", "team", "project"]
   const last = order[order.length - 1]
+  /* Which way the last move went. Null until the first one, which leaves focus and everything on screen alone. */
+  const [went, setWent] = React.useState<{ step: PlumOnboardingStep; visit: number; way: "next" | "back" | null }>({ step: flow.step, visit: flow.visit, way: null })
+  const { way } = went
+  if (went.visit !== flow.visit) {
+    const isBack = flow.step === "welcome" || order.indexOf(flow.step) < order.indexOf(went.step)
+    setWent({ step: flow.step, visit: flow.visit, way: flow.step === "ready" ? way : isBack ? "back" : "next" })
+  }
   /* The finished page is the last question with everything done. */
   const done = step === "ready"
   const page = done || !["welcome", ...order].includes(step) ? last : step
@@ -255,26 +266,11 @@ function PlumOnboardingScreen({
   /* The plans have no field to put focus in, so their title takes it. */
   React.useEffect(() => {
     if (page === "plan" && way) heading.current?.focus()
-  }, [page, way])
+  }, [page, way, drawn])
 
   function patch(change: Change) {
     latest.current = { ...latest.current, ...(typeof change === "function" ? change(latest.current) : change) }
     setAnswers(latest.current)
-  }
-
-  function go(next: PlumOnboardingStep) {
-    clearTimeout(timer.current)
-    const arrive = () => {
-      moving.current = false
-      setLeaving(false)
-      setStep(next)
-      onStepChange?.(next)
-    }
-    if (next === "ready") return arrive()
-    setWay(next === "welcome" || order.indexOf(next) < at ? "back" : "next")
-    moving.current = true
-    setLeaving(true)
-    timer.current = setTimeout(arrive, LEAVE)
   }
 
   /** The step after this one. After the last the frame is finished, and the app opens. */
@@ -282,8 +278,9 @@ function PlumOnboardingScreen({
     /* They pressed Back while it was saving. */
     if (moving.current) return
     patch(change)
-    if (page !== last) return go(order[at + 1])
-    go("ready")
+    if (page !== last) return flow.go(order[at + 1])
+    /* There is no way back once the app opens. */
+    flow.go("ready", "close")
     timer.current = setTimeout(open, OPEN_AFTER)
   }
 
@@ -324,7 +321,7 @@ function PlumOnboardingScreen({
           contactHref={contactHref}
           onChangeEmail={actions.onChangeEmail}
           onStart={() => actions.onStart?.({ news: answers.news })}
-          onNext={() => go("workspace")}
+          onNext={() => flow.go("workspace")}
         />
       </div>
     )
@@ -364,7 +361,7 @@ function PlumOnboardingScreen({
                 type="button"
                 aria-label="Back"
                 className={cn("grid size-7 cursor-pointer place-items-center rounded-[6px] text-ink-2 hover:bg-hover hover:text-ink max-lg:-ms-1.5 lg:absolute lg:end-full lg:me-2", ring)}
-                onClick={() => go(at ? order[at - 1] : "welcome")}
+                onClick={() => flow.go(at ? order[at - 1] : "welcome")}
               >
                 <ChevronLeftIcon />
               </button>
