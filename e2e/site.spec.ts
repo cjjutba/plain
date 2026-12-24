@@ -142,6 +142,20 @@ test("the filter keeps what someone picked while the page was still loading", as
   await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
 });
 
+test("the filter in the address wins over what a browser puts back", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  /* A reload can bring back an older choice before the page is ready, without telling the page. */
+  await page.addInitScript(() => {
+    document.addEventListener("readystatechange", () => {
+      const old = document.querySelector<HTMLInputElement>('input[name="show-screens"][value="free"]');
+      if (old && document.readyState === "interactive") old.checked = true;
+    });
+  });
+  await open(page, "/screens?show=pro");
+  await expect(page.getByRole("main").getByRole("radio", { name: /^Pro/ })).toBeChecked();
+  await expect(page).toHaveURL(/\?show=pro$/);
+});
+
 for (const [kind, title, group, inside, href] of [
   ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
 ]) {
