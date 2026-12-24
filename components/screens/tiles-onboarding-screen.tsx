@@ -4,7 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/inter"
 import "@fontsource-variable/mona-sans/wdth.css"
 
-import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
+import { useDrawn, useFlow, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, money, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
@@ -587,6 +587,7 @@ const LEAVE_FOR = 110
 
 /** The steps with a row of dots under them. */
 const AGENT_STEPS: TilesOnboardingStep[] = ["agent-type", "agent-use", "agent"]
+const ORDER: TilesOnboardingStep[] = ["platform", "about", "source", "role", "uses", "plan", "setup", "tour", "sharing", ...AGENT_STEPS, "done"]
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
 
@@ -619,6 +620,7 @@ function TilesOnboardingScreen({
   defaultStep = "platform",
   defaultAnswers,
   onStepChange,
+  history = true,
   plansHref,
   termsHref = "/terms",
   className,
@@ -653,14 +655,14 @@ function TilesOnboardingScreen({
   defaultAnswers?: Partial<TilesOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: TilesOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** Shows "Browse all plans", with a link. */
   plansHref?: string
   termsHref?: string
   className?: string
 }) {
   const root = React.useRef<HTMLDivElement>(null)
-  const [at, setAt] = React.useState({ step: defaultStep, back: false, moved: false })
-  const [leaving, setLeaving] = React.useState(false)
   const [answers, setAnswers] = React.useState<TilesOnboardingAnswers>(() => ({
     platform: platforms[0]?.value ?? "",
     name: "",
@@ -681,19 +683,18 @@ function TilesOnboardingScreen({
   const [busy, setBusy] = React.useState<string | null>(null)
   const [problem, setProblem] = React.useState("")
   const running = React.useRef(false)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: JSON.stringify([answers, draft]), name: "tiles-onboarding" })
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE_FOR, () => setProblem(""))
+  const back = ORDER.indexOf(step) < ORDER.indexOf(from ?? step)
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
-  /* An app can leave this screen while something is still being saved. */
+  /* They can leave the step, or the screen, while something is still being saved. */
   const visit = useVisit(() => {
     running.current = false
     setBusy(null)
-    setLeaving(false)
-  })
-  /* The plan that was started, so a second try after a failed save never starts it twice. */
-  const started = React.useRef("")
+  }, drawn)
 
-  const { step, back, moved } = at
   const platform = platforms.find((p) => p.value === answers.platform) ?? platforms[0]
   const makesAgent = platform?.ends === "agent"
   /* In the order they were picked, so the first one is what the tour is about. */
@@ -709,7 +710,7 @@ function TilesOnboardingScreen({
     const watch = new IntersectionObserver((seen) => seen.forEach((s) => s.target.toggleAttribute("data-away", !s.isIntersecting)))
     root.current?.querySelectorAll(".tiles-live").forEach((element) => watch.observe(element))
     return () => watch.disconnect()
-  }, [step])
+  }, [drawn])
 
   /** What an app gets. Answers from the other side stay in the form, in case they switch back, but are left out here. */
   function given(all: TilesOnboardingAnswers): TilesOnboardingAnswers {
@@ -717,16 +718,10 @@ function TilesOnboardingScreen({
     return { ...all, uses: agent ? [] : all.uses, agent: agent ? all.agent : null }
   }
 
-  async function go(next: TilesOnboardingStep, backwards = false) {
-    const isHere = visit()
-    setLeaving(true)
-    await wait(LEAVE_FOR)
-    if (!isHere()) return
-    setLeaving(false)
-    setBusy(null)
-    setProblem("")
-    setAt({ step: next, back: backwards, moved: true })
-    onStepChange?.(next)
+  /** Answers true, so `hold` keeps the step as it is while it leaves. "close" when what is behind is finished. */
+  function go(next: TilesOnboardingStep, how?: "close") {
+    flow.go(next, how)
+    return true
   }
 
   const ending: TilesOnboardingStep = makesAgent ? "agent-type" : "tour"
@@ -735,22 +730,25 @@ function TilesOnboardingScreen({
   function following(): TilesOnboardingStep {
     return questions[questions.findIndex((s) => s === step) + 1] ?? (actions.onSetup ? "setup" : ending)
   }
+  const isLast = step === questions[questions.length - 1]
+
+  /** There is no way back to the questions once the setup runs. */
+  const goOn = () => go(following(), isLast ? "close" : undefined)
 
   function goBack() {
     if (running.current) return
     const before = counted[counted.indexOf(step) - 1]
-    if (before) void hold("back", () => go(before, true))
+    if (before) void hold("back", async () => go(before))
   }
 
-  /** Runs one thing at a time and remembers which control started it. `run` asks `isHere` after each wait. */
-  async function hold(control: string, run: (isHere: () => boolean) => Promise<void>) {
-    if (running.current) return
+  /** Runs one thing at a time and remembers which control started it. `run` asks `isHere` after each wait, and answers true when it goes to another step. */
+  async function hold(control: string, run: (isHere: () => boolean) => Promise<boolean | void>) {
+    if (running.current || leaving) return
     running.current = true
     setProblem("")
     setBusy(control)
     const isHere = visit()
-    await run(isHere)
-    if (!isHere()) return
+    if ((await run(isHere)) || !isHere()) return
     running.current = false
     setBusy(null)
   }
@@ -764,7 +762,7 @@ function TilesOnboardingScreen({
       if (!isHere()) return
       if (!saved.ok) return setProblem(saved.message)
       setAnswers(all)
-      await go(next)
+      return go(next, next === "done" || isLast ? "close" : undefined)
     })
   }
 
@@ -777,7 +775,7 @@ function TilesOnboardingScreen({
       const [saved] = await Promise.all([attempt(() => actions.onSave?.(given(all), step), "That was not saved. Press Continue to try again."), wait(RING_FOR)])
       if (!isHere()) return
       if (!saved.ok) return setProblem(saved.message)
-      await go(following())
+      return goOn()
     })
   }
 
@@ -786,25 +784,22 @@ function TilesOnboardingScreen({
     void hold("pick", async (isHere) => {
       setDraft({ ...draft, ...patch })
       await wait(RING_FOR)
-      if (isHere()) await go(next)
+      if (isHere()) return go(next)
     })
   }
 
   function choosePlan(plan: string) {
     const all = { ...answers, plan }
     void hold(plan, async (isHere) => {
-      const order = `${plan} ${all.yearly}`
-      if (started.current !== order) {
-        const chosen = await attempt(() => actions.onPlan?.(plan, all.yearly), "That plan could not be started. Try again.")
-        if (chosen.ok) started.current = order
-        if (!isHere()) return
-        if (!chosen.ok) return setProblem(chosen.message)
-      }
+      /* A second try after a failed save never starts it twice. */
+      const chosen = await attempt(() => once("plan", `${plan} ${all.yearly}`, () => actions.onPlan?.(plan, all.yearly)), "That plan could not be started. Try again.")
+      if (!isHere()) return
+      if (!chosen.ok) return setProblem(chosen.message)
       setAnswers(all)
       const saved = await attempt(() => actions.onSave?.(given(all), "plan"), "That was not saved. Try again.")
       if (!isHere()) return
       if (!saved.ok) return setProblem(saved.message)
-      await go(following())
+      return goOn()
     })
   }
 
@@ -815,7 +810,7 @@ function TilesOnboardingScreen({
       if (!isHere()) return
       if (!made.ok) return setProblem(made.message)
       setAnswers((all) => ({ ...all, agent }))
-      await go("done")
+      return go("done", "close")
     })
   }
 
@@ -978,12 +973,12 @@ function TilesOnboardingScreen({
         onSkip={() => save({ plan: null }, following(), "skip")}
       />
     ),
-    setup: () => <Setup {...head} glow={platform?.glow} name={platform?.label ?? appName} picks={picked} onSetup={() => attempt(() => actions.onSetup?.(given(answers)), "The setup stopped before it was done. Your answers are still here.")} onReady={() => go(ending)} />,
+    setup: () => <Setup {...head} glow={platform?.glow} name={platform?.label ?? appName} picks={picked} onSetup={() => attempt(() => actions.onSetup?.(given(answers)), "The setup stopped before it was done. Your answers are still here.")} onReady={() => go(ending, "close")} />,
     "agent-type": () => (
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          if (draft.type) void hold("next", () => go("agent-use"))
+          if (draft.type) void hold("next", async () => go("agent-use"))
         }}
         className="w-full max-w-[642px]"
       >
@@ -1014,7 +1009,7 @@ function TilesOnboardingScreen({
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          if (draft.use) void hold("next", () => go("agent"))
+          if (draft.use) void hold("next", async () => go("agent"))
         }}
         className="w-full max-w-[642px] pb-[26px]"
       >
@@ -1052,7 +1047,7 @@ function TilesOnboardingScreen({
       </style>
       {inApp && <AppBehind appName={appName} logo={logo} name={answers.name} platform={platform} picks={picked} uses={uses} agent={makesAgent && answers.agent} title={subject} arrive={moved && step !== "sharing" && step !== "done"} />}
       {(step === "agent-type" || step === "agent-use" || step === "agent") && (
-        <Button type="button" variant="ghost" size="icon" aria-label="Do this later" className="absolute start-4 top-4 z-10 size-9 border-line bg-surface text-ink-2 sm:start-auto sm:end-6 sm:top-6" onClick={() => void hold("close", () => go("done"))}>
+        <Button type="button" variant="ghost" size="icon" aria-label="Do this later" className="absolute start-4 top-4 z-10 size-9 border-line bg-surface text-ink-2 sm:start-auto sm:end-6 sm:top-6" onClick={() => void hold("close", async () => go("done"))}>
           <XIcon />
         </Button>
       )}
@@ -1060,7 +1055,7 @@ function TilesOnboardingScreen({
         {inApp ? (
           <Card arrive={moved}>
             <Media agent={makesAgent && (answers.agent ?? { name: "Your agent", goal: "Give it a name and a job when you are ready" })} subject={picked[0]} />
-            <div key={step} className={cn(leaving ? "tiles-out" : moved && "tiles-fade")}>
+            <div key={drawn} className={cn(leaving ? "tiles-out" : moved && "tiles-fade")}>
               {step === "tour" && (
                 <div className="px-4 pt-[26px] pb-4">
                   <Title {...head} small>
@@ -1074,7 +1069,7 @@ function TilesOnboardingScreen({
                       </li>
                     ))}
                   </ul>
-                  <Button type="button" className={cn(main, "mt-7 h-10 w-full rounded-[12px]!")} onClick={() => void hold("next", () => go("sharing"))}>
+                  <Button type="button" className={cn(main, "mt-7 h-10 w-full rounded-[12px]!")} onClick={() => void hold("next", async () => go("sharing"))}>
                     Get started
                   </Button>
                 </div>
@@ -1137,7 +1132,7 @@ function TilesOnboardingScreen({
             </div>
           </Card>
         ) : (
-          <div key={step} style={{ "--from": back ? "-10%" : "10%" } as React.CSSProperties} className={cn("flex w-full flex-col items-center", leaving ? "tiles-out" : moved && "tiles-step")}>
+          <div key={drawn} style={{ "--from": back ? "-10%" : "10%" } as React.CSSProperties} className={cn("flex w-full flex-col items-center", leaving ? "tiles-out" : moved && "tiles-step")}>
             {pages[step]?.()}
           </div>
         )}

@@ -4,7 +4,7 @@ import "@fontsource-variable/baloo-2"
 
 import * as React from "react"
 
-import { useHandOver, useLatest, useVisit } from "@/lib/block-hooks"
+import { useDrawn, useFlow, useHandOver, useLatest, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -250,6 +250,8 @@ type ChunkyOnboardingScreenProps = {
   defaultAnswers?: Partial<ChunkyAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: ChunkyOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** After each question, before the next one comes. `step` is the one they just answered. */
   onAnswer?: (answers: ChunkyAnswers, step: ChunkyOnboardingStep) => SaveAnswer
   /** They want a reminder: ask the browser if you may send notifications. */
@@ -280,19 +282,15 @@ function ChunkyOnboardingScreen({
   defaultStep = "subject",
   defaultAnswers,
   onStepChange,
+  history = true,
   onAnswer,
   onReminders,
   onFinish,
   onDone,
   className,
 }: ChunkyOnboardingScreenProps) {
-  const [step, setStep] = React.useState(defaultStep)
   const [answers, setAnswers] = React.useState<ChunkyAnswers>({ ...NOTHING, ...defaultAnswers })
-  /* Where it is going while the old page leaves. The first page does not slide in. */
-  const [leaving, setLeaving] = React.useState<ChunkyOnboardingStep | null>(null)
   const [showOff, setShowOff] = React.useState(false)
-  const [back, setBack] = React.useState(false)
-  const [moved, setMoved] = React.useState(false)
   /* Counts the picks on this page. The guide only answers what was picked just now. */
   const [picks, setPicks] = React.useState(0)
   const [pending, setPending] = React.useState(false)
@@ -303,6 +301,14 @@ function ChunkyOnboardingScreen({
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   /* The last save. Coming back to the page waits for the one that runs, and does not send another. */
   const making = React.useRef<ReturnType<typeof attempt>>(undefined)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: JSON.stringify(answers), name: "chunky-onboarding" })
+  /* The old page leaves first. The first page does not slide in. */
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE, () => {
+    making.current = undefined
+    setPicks(0)
+    setScrolled(false)
+    setProblem("")
+  })
   const handOver = useHandOver()
   const still = useOutOfView(root)
 
@@ -311,17 +317,16 @@ function ChunkyOnboardingScreen({
     clearTimeout(timer.current)
     setPending(false)
     setShowOff(false)
-    setLeaving(null)
-  })
+  }, flow.visit)
   React.useEffect(() => {
     if (moved) title.current?.focus({ preventScroll: true })
-  }, [moved, step])
+  }, [moved, drawn])
   /* A problem sends the focus to the answer that caused it, or to the button that tries again. */
   React.useEffect(() => {
     if (problem) root.current?.querySelector<HTMLElement>("input:checked, [aria-pressed=true], [data-again]")?.focus()
   }, [problem])
   /* The tiles go away while a course opens, and the focus with them. */
-  const opening = step === "subject" && (pending || Boolean(leaving))
+  const opening = step === "subject" && (pending || leaving)
   React.useEffect(() => {
     if (opening) root.current?.querySelector<HTMLElement>("[data-opening]")?.focus()
   }, [opening])
@@ -331,27 +336,12 @@ function ChunkyOnboardingScreen({
     text.replaceAll("{subject}", subject ?? "it").replaceAll("{app}", appName).replaceAll("{guide}", guideName)
   const line = say(lines?.[step] ?? LINES[step])
 
-  function arrive(next: ChunkyOnboardingStep) {
-    making.current = undefined
-    setStep(next)
-    setLeaving(null)
-    setMoved(true)
-    setPicks(0)
-    setScrolled(false)
-    onStepChange?.(next)
-  }
-
   function go(next: ChunkyOnboardingStep) {
     if (leaving) return
     setProblem("")
-    setBack(ORDER.indexOf(next) < ORDER.indexOf(step))
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return arrive(next)
-    const leave = () => {
-      setShowOff(false)
-      setLeaving(next)
-      timer.current = setTimeout(() => arrive(next), LEAVE)
-    }
-    if (step !== "ready" || next !== "source") return leave()
+    /* The browser has no way back once the course is being saved. */
+    const leave = () => flow.go(next, next === "saving" || next === "done" ? "close" : undefined)
+    if (step !== "ready" || next !== "source" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return leave()
     setShowOff(true)
     timer.current = setTimeout(leave, SHOW_OFF)
   }
@@ -424,7 +414,7 @@ function ChunkyOnboardingScreen({
     if (step !== "saving") return
     const start = setTimeout(() => finishing())
     return () => clearTimeout(start)
-  }, [step, finishing])
+  }, [step, drawn, finishing])
 
   const questions: Partial<Record<ChunkyOnboardingStep, { value: string | number | null; reply?: string; body: React.ReactNode }>> = {
     source: {
@@ -495,7 +485,8 @@ function ChunkyOnboardingScreen({
 
   const question = questions[step]
   const reply = picks > 0 && question?.reply ? say(question.reply) : undefined
-  const place = leaving ?? step
+  const place = flow.step
+  const back = ORDER.indexOf(place) < ORDER.indexOf(leaving ? step : (from ?? step))
   const pose = showOff
     ? "tada"
     : step === "hello"
@@ -618,7 +609,7 @@ function ChunkyOnboardingScreen({
   )
   const backTo: ChunkyOnboardingStep | null = step === "saving" ? (problem ? "start" : null) : step === "done" ? null : ORDER[ORDER.indexOf(step) - 1]
   /* Off, but still focusable while a page leaves, so the focus is not lost on the way. */
-  const turning = Boolean(leaving) || showOff
+  const turning = leaving || showOff
   const unready = question ? question.value === null : step === "saving" && !problem
   const cannot = turning || unready
 
@@ -669,7 +660,7 @@ function ChunkyOnboardingScreen({
               <div className={cn(area, "mt-[39px]")}>
                 <div className="flex min-h-[105px] items-center ps-[140px]">
                   {heading}
-                  <Bubble key={reply ?? step} text={reply ?? line} side leaving={Boolean(leaving)} />
+                  <Bubble key={reply ?? step} text={reply ?? line} side leaving={leaving} />
                 </div>
                 <div className="h-5" />
               </div>
@@ -677,13 +668,13 @@ function ChunkyOnboardingScreen({
           </div>
           {question ? (
             <div
-              key={step}
+              key={drawn}
               className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 [scrollbar-width:thin] min-[700px]:px-14"
               onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
             >
               {/* A third of the room above the answers and two thirds under them. */}
               <div className="min-h-3 flex-1" />
-              <div className={cn("w-full shrink-0", leaving ? "chunky-out" : moved && "chunky-in")} inert={Boolean(leaving)}>
+              <div className={cn("w-full shrink-0", leaving ? "chunky-out" : moved && "chunky-in")} inert={leaving}>
                 {question.body}
               </div>
               <div className="flex-[2_0_20px]" />
@@ -691,7 +682,7 @@ function ChunkyOnboardingScreen({
           ) : (
             <div className={cn("absolute inset-x-0 bottom-[calc(50%+58px)] z-20 flex justify-center px-4", step === "saving" || step === "done" ? "min-[700px]:bottom-[calc(50%+36px)]" : "min-[700px]:bottom-[calc(50%+30px)]")}>
               {heading}
-              {!showOff && <Bubble key={step} text={line} leaving={Boolean(leaving)} />}
+              {!showOff && <Bubble key={step} text={line} leaving={leaving} />}
             </div>
           )}
           <p aria-live="polite" className="sr-only">

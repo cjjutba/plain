@@ -129,6 +129,9 @@ the part of step 4 they touch. Don't review again unless a fix was large.
   demo you changed to test.
 - If people who use Plain will notice the change, it has a note in
   `.changes/unreleased/`.
+- Push once, now that it is checked. A `claude/` branch gets no preview from
+  Vercel. If the pull request is ready and a page looks different, give it one
+  preview, as Deploy in `AGENTS.md` says.
 - Say what you ran and what it showed: the result of each check and the review, the pages and
   looks you opened, what you tried and what you fixed. If it didn't build or
   start, give the error. If you skipped a step, say which and why.
