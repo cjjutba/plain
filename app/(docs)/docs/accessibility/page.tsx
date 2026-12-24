@@ -161,6 +161,34 @@ export default function Page() {
           ),
         },
         {
+          id: "right-to-left",
+          title: "Right to left",
+          body: (
+            <>
+              <p>
+                For Arabic, Hebrew and other languages that read from the right, set <Code>dir=&quot;rtl&quot;</Code> on the page and wrap the app in two
+                providers. The first turns the layout. The providers turn the arrow keys, so Arrow Left moves to the tab on the left. Without
+                them tabs, radios, sliders and submenus still go the other way.
+              </p>
+              <Snippet
+                name="layout"
+                code={`"use client"
+
+import { DirectionProvider } from "@base-ui/react/direction-provider"
+import { Direction } from "radix-ui"
+
+export function RightToLeft({ children }: { children: React.ReactNode }) {
+  return (
+    <Direction.Provider dir="rtl">
+      <DirectionProvider direction="rtl">{children}</DirectionProvider>
+    </Direction.Provider>
+  )
+}`}
+              />
+            </>
+          ),
+        },
+        {
           id: "yours",
           title: "What is still yours",
           body: (
