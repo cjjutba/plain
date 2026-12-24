@@ -343,7 +343,7 @@ export function screensMarkdown() {
   return (
     [
       "# Plain screens",
-      "Whole pages, built from Plain blocks and components. Together they are one small app. Each one is a file the project owns, and installing it brings every block it uses. Call get_screen with a name for its props, usage and source.",
+      "Whole pages and whole flows, built from Plain blocks and components. Some are in Plain's own look and work together as one app. The rest, such as the sign in and onboarding flows, each have a look of their own. Each one is a file the project owns, and installing it brings every block it uses. Call get_screen with a name for its props, usage and source.",
       ...SCREEN_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(screensIn(c.id).map((s) => `\`${s.name}\`: ${s.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );
@@ -854,8 +854,8 @@ export function llmsText() {
       "> Plain is a white and black React UI kit with one accent colour: one token file and a set of components built on Radix, with Base UI for the four parts Radix does not have. It ships as a shadcn registry, so the CLI copies each component into your repo as a file you own.",
       [
         `- Install: run \`${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}\` once, then \`${installCommand(["button"])}\`, then import styles/plain.css last in the global stylesheet. The steps, and the shadcn files it replaces: ${SITE_URL}/docs/installation`,
-        `- MCP server: ${MCP_URL} (Streamable HTTP, no key). It can search the components, list the blocks and the screens, return the props, usage and source of any of them, find an icon, and give the install command.`,
-        `- Every component page is also plain markdown at ${SITE_URL}/components/<name>.md, every block page at ${SITE_URL}/blocks/<name>.md, and every screen page at ${SITE_URL}/screens/<name>.md.`,
+        `- MCP server: ${MCP_URL} (Streamable HTTP, no key). It can search the components, blocks, screens and icons, return the props, usage and source of any of them, and give the install command.`,
+        `- Every component page is also plain markdown at ${SITE_URL}/components/<name>.md, every block page at ${SITE_URL}/blocks/<name>.md, every screen page at ${SITE_URL}/screens/<name>.md, and every icon page at ${SITE_URL}/icons/<name>.md.`,
         `- Each registry item is JSON at ${REGISTRY_URL.replace("{name}", "<name>")}.`,
       ].join("\n"),
       "## Docs",

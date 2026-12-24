@@ -1660,7 +1660,7 @@ export function EditorMenu() {
       "Most web apps do not need one. A few buttons and one DropdownMenu are easier to learn.",
     ],
     props: [
-      ["variant", '"default" | "danger"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
+      ["variant", '"default" | "danger" | "destructive"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
       ["inset", "boolean", "false", "On MenubarItem. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Menubar", "menubar"),
@@ -2718,12 +2718,12 @@ export type DocLink = { href: string; title: string; text: string };
 /* The guides under /docs, in reading order. */
 export const DOC_PAGES: DocLink[] = [
   { href: "/docs", title: "Introduction", text: "What Plain is and how the pieces fit." },
-  { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI, and what happens to components you already have." },
-  { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in a few lines of your own CSS." },
+  { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI." },
+  { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in your own CSS." },
   { href: "/docs/dark-mode", title: "Dark mode", text: "One class, and a script to stop the flash." },
   { href: "/docs/accessibility", title: "Accessibility", text: "What the kit handles for you, and what is still yours." },
-  { href: "/docs/ai-agents", title: "Using with AI agents", text: "Three ways to hand Plain to a coding agent or a chat." },
-  { href: "/docs/mcp", title: "MCP server", text: "One URL that gives your coding agent every component." },
+  { href: "/docs/ai-agents", title: "Using with AI agents", text: "Give Plain to a coding agent or a chat." },
+  { href: "/docs/mcp", title: "MCP server", text: "One URL that gives your coding agent the whole kit." },
   { href: "/docs/faq", title: "FAQ", text: "Short answers to common questions." },
   { href: "/docs/changelog", title: "Changelog", text: "What shipped and when." },
 ];

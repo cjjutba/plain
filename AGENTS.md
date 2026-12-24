@@ -28,6 +28,10 @@ when a task leaves you a choice.
 ## Where things live
 
 - `registry/plain/tokens.css`: every colour, radius and density value.
+- `app/globals.css`: all the styles, for `/view`. `app/site.css` is the same
+  without the classes of the screens and the blocks, for every other page. So
+  draw a screen or a block in a `/view` frame or as a picture, never straight on
+  a page of the site.
 - `components/ui/`: the components that ship. Each one is a `registry.json`
   item. `pnpm registry:build` writes `public/r/`, and `pnpm build` runs it
   first.
@@ -64,8 +68,8 @@ when a task leaves you a choice.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
-- `components/docs/built-page.tsx` and `frame-card.tsx`: the page and the
-  overview card that blocks and screens share.
+- `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
+  preview and the overview card with a picture that blocks and screens share.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
@@ -79,8 +83,11 @@ when a task leaves you a choice.
 - `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
-  free screens in `public/shots/`, read with `lib/shots.ts`. After a change to how
-  a free screen looks, run `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
+  free screens in `public/shots/`, read with `lib/shots.ts`.
+- `public/shots/`: pictures of the free screens and the blocks. The home page, the
+  overviews, the products page and its search show these, never a live frame: each
+  frame is a whole page to load. After a change to how one looks, or a new one, run
+  `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
   (`/design-system`) and the component pages. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
