@@ -49,6 +49,90 @@ const ONE_SHELL = "The sidebar comes from App shell. Put its AppFrame in your la
 
 export const SCREENS: Screen[] = [
   {
+    name: "auth-screen",
+    title: "Auth",
+    category: "auth",
+    description: "The whole way in, in Plain's own look: the email first with no password, a sign up that asks what it is for, a code by email and a way back in for people with a password.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { AuthScreen } from "@/components/screens/auth-screen"
+
+async function post(url: string, body: object, problem: string) {
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(body) })
+  if (!response.ok) return problem
+}
+
+export function SignInPage() {
+  const router = useRouter()
+
+  return (
+    <AuthScreen
+      appName="Acme"
+      termsHref="/terms"
+      privacyHref="/privacy"
+      uses={[
+        { id: "team", label: "Work with a team", tag: "Pro" },
+        { id: "personal", label: "Something of my own", tag: "Free" },
+      ]}
+      onSendCode={(email, reason) => post("/api/send-code", { email, reason }, "The code was not sent. Try again.")}
+      onCheckCode={(code, email, reason) => post("/api/check-code", { code, email, reason }, "That code is wrong or too old.")}
+      onSignUp={(details) => post("/api/sign-up", details, "The account was not made. Try again.")}
+      onPassword={(details) => post("/api/sign-in", details, "The email or the password is wrong.")}
+      onNewPassword={(password, email) => post("/api/new-password", { password, email }, "The password was not changed. Try again.")}
+      onProvider={(provider, account) => {
+        window.location.assign(\`/api/sign-in/\${provider}?\${new URLSearchParams({ ...account })}\`)
+        /* It never answers, because the provider's page takes over. */
+        return new Promise(() => {})
+      }}
+      onDone={() => router.push("/overview")}
+    />
+  )
+}`,
+    notes: [
+      "It has no look of its own. The main button is ink, and links, the chosen answer and focus take your accent, so it matches the pages behind it.",
+      "Signing in is an open page, and signing up is one wide card. One install has all eight steps, with their errors and waits.",
+      "On your sign up page, set defaultStep to sign-up.",
+      "Only onSendCode and onCheckCode are needed. Without onPassword there are no passwords, without onNewPassword no reset, without onSignUp no sign up, and without onProvider no provider buttons.",
+      "Your server does the checking. Before it saves a new password, it has to know that the code for that email was right, so keep that in a session and never trust the email alone.",
+      "Answer the same way for an email with no account, on a sign in and on a reset.",
+      "The sign up saves nothing until the email is sent. onSignUp and onProvider get what the first page asked.",
+      "A new password needs 12 characters. Change that at the top of the file.",
+      "Onboarding is the screen for what comes after a sign up.",
+    ],
+    props: [
+      ["onSendCode", "(email: string, reason: AuthReason) => Promise<string | { error: string } | void>", "", "Email a code. The reason is sign-in, sign-up or reset. For a sign-up it is only called for another one."],
+      ["onCheckCode", "(code: string, email: string, reason: AuthReason) => Promise<string | { error: string } | void>", "", "Check the six digits. Return nothing when they are right, or the message to show."],
+      ["onSignUp", "(details: { email: string; name: string; use?: string }) => Promise<string | { error: string } | void>", "", "Make the account and email the code. Without it there is no way to sign up."],
+      ["onPassword", "(details: { email: string; password: string }) => Promise<string | { error: string } | void>", "", "Check an email and a password. Without it there is no password step."],
+      ["onNewPassword", "(password: string, email: string) => Promise<string | { error: string } | void>", "", "Save the new password, after the code for a reset. Without it there is no reset."],
+      ["onProvider", "(provider: Provider, account?: AuthAccount) => Promise<string | { error: string } | void>", "", "Called with the one that was pressed, and on a sign up with the name and the use. Without it the buttons are hidden. If it opens the provider's own page, go there and never answer: an answer runs onDone."],
+      ["providers", "Provider[]", "[\"google\", \"github\", \"passkey\"]", "Which buttons, in order: google, apple, microsoft, github, gitlab, bitbucket, chatgpt, passkey, sso and email."],
+      ["uses", "AuthUse[]", "[]", "What an account can be for: { id, label, tag }. The first is picked at the start. Without them the sign up asks only for the name."],
+      ["signUpTitle", "string", "\"Create your account\"", "The title of the first page of the sign up."],
+      ["useLabel", "string", "\"What is it for?\"", "Over the uses."],
+      ["nameLabel", "string", "\"Workspace name\"", "Over the name. Say \"Your name\" in an app for one person."],
+      ["onDone", "() => void", "", "Signed in. Go to the app. If they come back with the Back button, the flow starts on its first step."],
+      ["defaultStep", "AuthStep", "\"sign-in\"", "Where it starts: sign-in, password, sign-up, join, code, reset, new-password or changed. A step whose callback is missing starts on sign-in."],
+      ["defaultEmail", "string", "", "Fills in the email. Pass it when it starts on code or new-password."],
+      ["defaultAccount", "AuthAccount", "", "The answers of the first page of the sign up: { name, use }. To start on join it needs a name, or it starts on sign-up."],
+      ["defaultReason", "AuthReason", "\"sign-in\"", "What the code is for, when it starts on the code."],
+      ["onStepChange", "(step: AuthStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
+      ["history", "boolean", "true", "Lets the browser's Back and Forward go through the steps, on the same address. To put the step in the address, replace it in onStepChange and don't push. Turn this off for a flow in a dialog."],
+      ["appName", "string", "", "The name in the title."],
+      ["logo", "ReactNode", "", "Your mark, at the top left."],
+      ["homeHref", "string", "\"/\"", "Where the mark goes."],
+      ["termsHref, privacyHref", "string", "", "Links at the bottom, and in the line under the sign up."],
+    ],
+    height: 760,
+    source: {
+      name: "Vercel's login and sign up",
+      href: "https://vercel.com/login",
+      text: "The layout and the order of the parts follow it, from captures of December 2026. The look is Plain's. The password, the reset and the words are ours.",
+    },
+  },
+  {
     name: "pill-auth-screen",
     title: "Pill auth",
     category: "auth",

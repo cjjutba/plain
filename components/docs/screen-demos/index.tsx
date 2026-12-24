@@ -10,6 +10,7 @@ import type { ComponentType } from "react";
  * list would send every one of them.
  */
 const DEMOS: Record<string, ComponentType> = {
+  "auth-screen": dynamic(() => import("./auth-screen")),
   "pill-auth-screen": dynamic(() => import("./pill-auth-screen")),
   "grid-auth-screen": dynamic(() => import("./grid-auth-screen")),
   "panel-auth-screen": dynamic(() => import("./panel-auth-screen")),

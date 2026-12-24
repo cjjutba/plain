@@ -189,7 +189,7 @@ function Shot({ name, className, width, height }: { name: string; className?: st
 }
 
 function RestOfTheApp() {
-  const rest = SCREENS.filter((s) => s.category !== "auth" && !APP.includes(s.name));
+  const rest = SCREENS.filter((s) => !(s.category === "auth" && s.mode) && !APP.includes(s.name));
   const [large, ...small] = APP;
   return (
     <Section id="app">

@@ -274,8 +274,8 @@ describe("components", () => {
   });
 
   test.each([
-    ["sign in", "pill-auth-screen", "screen"],
-    ["login page", "pill-auth-screen", "screen"],
+    ["sign in", "auth-screen", "screen"],
+    ["login page", "auth-screen", "screen"],
     ["kanban board", "board", "block"],
     ["chart", "analytics", "block"],
     ["pricing", "plan-picker", "block"],
@@ -297,7 +297,7 @@ describe("components", () => {
     ["an email input", "input", "component"],
     ["email input component", "input", "component"],
     ["the password input component", "input", "component"],
-    ["sign up form with email input and password input", "pill-auth-screen", "screen"],
+    ["sign up form with email input and password input", "auth-screen", "screen"],
     ["file picker", "file-upload", "component"],
     ["sign out", "app-shell", "block"],
     ["gear", "icon-settings", "icon"],

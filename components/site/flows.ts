@@ -61,7 +61,8 @@ function read(screen: Screen): Flow {
   };
 }
 
-export const flows = () => screensIn("auth").map(read);
+/* The ones with a look of their own, which have a mode. `auth-screen` is in Plain's look and has none. */
+export const flows = () => screensIn("auth").filter((screen) => screen.mode).map(read);
 
 const SPELLED: Record<string, string> = { sso: "SSO" };
 

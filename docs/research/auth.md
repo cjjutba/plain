@@ -510,10 +510,44 @@ counts down 30s. The referral pane beside sign up is left out. The sign up and
 set up steps follow the product's general shape and could not be compared with
 a live page. The dark colours are ours.
 
+## Vercel, for `auth-screen`
+
+Seen on 24 December 2026 in captures of its log in, two-factor step and sign up,
+about half the real size. The live pages could not be opened that day, so every
+size here is worked out from a capture and can be some pixels off.
+
+- Log in: no card. The mark at the top left and Sign Up at the top right. In a
+  column of about 320px: the title at about 32px, the email with no label over
+  it, a black button, a line, then Google, GitHub, Apple, SAML and passkey as
+  white buttons of about 48px, "Show other options", and "Don't have an
+  account?" with Sign Up in blue. Terms and privacy at the bottom.
+- The code of a second factor: the same open column, six boxes, a black button.
+- Sign up: a white card of about 550px with 80px at its sides. First "Plan Type",
+  two rows in one frame with a blue round tick on the chosen one and a pill with
+  the plan at the end, the team name, a black Continue and a line about the
+  terms. Then the email, with "Other Sign Up options" in blue. Then a code of six
+  boxes in the same card, with a blue Back.
+- Blue is only for links and for what is chosen. Every main button is black.
+
+What `auth-screen` takes from it is the layout, the order of the parts and where
+the colour goes. The colours, corners and type are Plain's own tokens.
+
+What is ours:
+
+- The password, the reset and the page after it. Vercel has no password. The
+  password is behind "Use a password", where Vercel has "Show other options".
+- The column is 336px and the controls are 12px taller than the others in the kit,
+  so they follow the density.
+- The way to sign in on a sign up shows the email and the providers together. The
+  captures show them on two pages.
+- The code has no button, because the last digit checks it, as in every code of
+  the kit.
+- The words, the errors and the waits.
+
 ## What Plain does with it
 
-- Sign in and sign up: ten screens, one section each above. Every auth screen is
-  studied from one product.
+- Sign in and sign up: ten screens with a product's look, one section each
+  above, and `auth-screen`, which keeps Plain's own look.
 - Ten providers to pick from, stacked, or two or three side by side.
 - `pill-auth-screen` asks for a name after the code, because the rest of the
   kit shows people by name. `grid-auth-screen` never asks, like its product.

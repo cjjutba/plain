@@ -2087,6 +2087,40 @@
       ]
     },
     {
+      "name": "auth-screen",
+      "type": "registry:block",
+      "title": "Auth",
+      "description": "The whole way in, in Plain's own look: the email first with no password, a sign up that asks what it is for, a code by email and a way back in for people with a password.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/provider-buttons",
+        "@plain/verify-code",
+        "@plain/badge",
+        "@plain/button",
+        "@plain/card",
+        "@plain/field",
+        "@plain/input",
+        "@plain/input-group",
+        "@plain/radio-group",
+        "@plain/separator",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-circle-check",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off"
+      ],
+      "files": [
+        {
+          "path": "components/screens/auth-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/auth-screen.tsx"
+        }
+      ]
+    },
+    {
       "name": "pill-auth-screen",
       "type": "registry:block",
       "title": "Pill auth",

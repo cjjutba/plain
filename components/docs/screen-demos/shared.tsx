@@ -26,7 +26,7 @@ export const ROUTES: Record<string, string> = {
   "/settings/members": "/view/settings-screen?page=members",
   "/settings/billing": "/view/settings-screen?page=billing",
   "/plans": "/view/plans-screen",
-  "/sign-in": "/view/pill-auth-screen",
+  "/sign-in": "/view/auth-screen",
   "/welcome": "/view/onboarding-screen",
 };
 
