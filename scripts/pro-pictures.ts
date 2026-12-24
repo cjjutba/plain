@@ -9,7 +9,8 @@
  *
  * Pictures land in public/pro and their sizes in content/pro/pictures.json.
  * A screen gets one in each mode, one at phone width, and up to three of its
- * other views.
+ * other views. A wide one in a mode also gets a small copy for the cards, made
+ * from the file, so a missing copy needs no Plain Pro.
  */
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +18,7 @@ import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import type { ProCatalogue, ProProduct, ProScreen } from "@/lib/pro";
+import { SCALE, SMALL, hasSmall, type ProCatalogue, type ProProduct, type ProScreen } from "@/lib/pro";
 import type { Mode } from "@/lib/look";
 
 const FOLDER = "public/pro";
@@ -30,6 +31,9 @@ const args = process.argv.slice(2);
 const at = args.indexOf("--url");
 const URL = at < 0 ? "http://localhost:3001" : args.splice(at, 2)[1];
 const asked = new Set(args);
+
+/** The files this run took. */
+const taken = new Set<string>();
 
 const sizes: Record<string, [number, number]> = JSON.parse(readFileSync(SIZES, "utf8"));
 const catalogue: ProCatalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
@@ -122,7 +126,7 @@ function shotsOfProduct(product: ProProduct): Shot[] {
 }
 
 async function take(browser: Browser, shot: Shot) {
-  const context: BrowserContext = await browser.newContext({ viewport: shot.phone ? PHONE : WIDE, deviceScaleFactor: shot.phone ? 2 : 1.4, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
+  const context: BrowserContext = await browser.newContext({ viewport: shot.phone ? PHONE : WIDE, deviceScaleFactor: shot.phone ? 2 : SCALE, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
   try {
     await context.addInitScript((mode) => localStorage.setItem("plain-look", JSON.stringify({ mode })), shot.mode);
     const page = await context.newPage();
@@ -147,12 +151,23 @@ async function take(browser: Browser, shot: Shot) {
     const { width, height } = box ? (await box.boundingBox())! : page.viewportSize()!;
     if (problems.length) throw new Error(problems[0]);
     const { size } = await sharp(png).avif({ quality: 50, effort: 3 }).toFile(join(FOLDER, `${shot.file}.avif`));
+    taken.add(join(FOLDER, `${shot.file}.avif`));
     sizes[shot.file] = [Math.round(width), Math.round(height)];
     /* One colour from edge to edge packs into almost nothing. */
     if (!box && size < 2500) console.warn(`${shot.file} looks empty`);
   } finally {
     await context.close();
   }
+}
+
+/** The small copy of each wide picture that has none, and of each one that was just taken. */
+async function shrink(files: string[]) {
+  const queue = files.map((file) => [join(FOLDER, `${file}.avif`), join(FOLDER, `${file}-small.avif`)]).filter(([from, to]) => existsSync(from) && (!existsSync(to) || taken.has(from)));
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let one = queue.shift(); one; one = queue.shift()) await sharp(one[0]).resize({ width: SMALL }).avif({ quality: 50, effort: 3 }).toFile(one[1]);
+    }),
+  );
 }
 
 async function run() {
@@ -169,6 +184,9 @@ async function run() {
   await browser.close();
   const known = new Set(all.map((shot) => shot.file));
   const lines = Object.keys(sizes).filter((file) => known.has(file)).sort().map((file) => ` ${JSON.stringify(file)}: [${sizes[file].join(", ")}]`);
+  const small = Object.keys(sizes).filter((file) => known.has(file) && hasSmall(file, sizes[file][0]));
+  await shrink(small);
+  for (const file of small) known.add(`${file}-small`);
   writeFileSync(SIZES, `{\n${lines.join(",\n")}\n}\n`);
   /* What is gone from Plain Pro goes from here too, or it would stay public. */
   for (const file of readdirSync(FOLDER)) if (file.endsWith(".avif") && !known.has(file.slice(0, -5))) rmSync(join(FOLDER, file));
