@@ -1,12 +1,14 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The gear turns by one tooth, so it ends where it began. The hub stays put. */
+/* The gear turns on by two teeth and rocks into place. The hub stays put. */
 const motion: IconMotion = {
   gear: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(45deg)" },
+      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
+      { transform: "rotate(102deg)", offset: 0.55, easing: EASE_IN_OUT },
+      { transform: "rotate(87deg)", offset: 0.8, easing: EASE_IN_OUT },
+      { transform: "rotate(90deg)" },
     ],
   },
 }

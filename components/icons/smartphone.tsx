@@ -1,13 +1,15 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It buzzes. */
+/* It buzzes, less each time. */
 const motion: IconMotion = {
   phone: {
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(-7deg)" },
-      { transform: "rotate(6deg)" },
-      { transform: "rotate(-4deg)" },
+      { transform: "rotate(-10deg)", offset: 0.14 },
+      { transform: "rotate(9deg)", offset: 0.3 },
+      { transform: "rotate(-7deg)", offset: 0.46 },
+      { transform: "rotate(5deg)", offset: 0.62 },
+      { transform: "rotate(-3deg)", offset: 0.78 },
       { transform: "rotate(0deg)" },
     ],
   },

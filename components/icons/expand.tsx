@@ -1,21 +1,21 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The corners pull away from each other. */
+/* The corners pinch in, then pull away from each other. */
 const motion: IconMotion = {
   out: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.9px, -0.9px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-0.6px, 0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(1.25px, -1.25px)", offset: 0.46, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   in: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.9px, 0.9px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(0.6px, -0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(-1.25px, 1.25px)", offset: 0.46, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

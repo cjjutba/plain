@@ -2367,13 +2367,11 @@ export type NavIndex = {
   docs: NavLink[];
   design: NavLink[];
   groups: { id: Category; label: string; items: { name: string; title: string; description: string }[] }[];
-  /** Every component, A to Z. */
-  components: { name: string; title: string }[];
   count: number;
-  /** Every block, by category. */
-  blocks: { id: string; label: string; items: { name: string; title: string }[] }[];
-  /** Every screen, by category. */
-  screens: { id: string; label: string; items: { name: string; title: string }[] }[];
+  /** Every block, by category. `width` is how wide its preview is laid out. */
+  blocks: { id: string; label: string; items: { name: string; title: string; width: number }[] }[];
+  /** Every screen, by category. `mode` is the one its preview starts in. */
+  screens: { id: string; label: string; items: { name: string; title: string; mode?: "light" | "dark" }[] }[];
   /** How many icons there are. They share one page. */
   icons: number;
 };
@@ -2387,17 +2385,16 @@ export function navIndex(): NavIndex {
       label: c.label,
       items: byCategory(c.id).map(({ name, title, description }) => ({ name, title, description })),
     })),
-    components: COMPONENTS.map(({ name, title }) => ({ name, title })).sort((a, b) => a.title.localeCompare(b.title)),
     count: COUNT,
     blocks: BLOCK_CATEGORIES.map((c) => ({
       id: c.id,
       label: c.label,
-      items: BLOCKS.filter((b) => b.category === c.id).map(({ name, title }) => ({ name, title })),
+      items: BLOCKS.filter((b) => b.category === c.id).map(({ name, title, thumb }) => ({ name, title, width: thumb })),
     })),
     screens: SCREEN_CATEGORIES.map((c) => ({
       id: c.id,
       label: c.label,
-      items: screensIn(c.id).map(({ name, title }) => ({ name, title })),
+      items: screensIn(c.id).map(({ name, title, mode }) => ({ name, title, mode })),
     })),
     icons: ICONS.length,
   };

@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-arrow-left",
   "title": "Arrow left icon",
-  "description": "It leans the way it points and comes back.",
+  "description": "It draws back, darts the way it points and springs home.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/arrow-left.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It leans the way it points and comes back. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1.5px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ArrowLeftIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M13.25 8H2.75M7 3.75 2.75 8 7 12.25\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M13.25 8H2.75M7 3.75 2.75 8 7 12.25\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ArrowLeftIcon }\n",
+      "content": "import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It draws back, darts the way it points and springs home. */\nconst motion: IconMotion = {\n  arrow: {\n    frames: [\n      { transform: \"translate(0px, 0px)\", easing: EASE_OUT },\n      { transform: \"translate(0.75px, 0px)\", offset: 0.2, easing: EASE_OUT },\n      { transform: \"translate(-2.25px, 0px)\", offset: 0.48, easing: SPRING },\n      { transform: \"translate(0px, 0px)\" },\n    ],\n  },\n}\n\nfunction ArrowLeftIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M13.25 8H2.75M7 3.75 2.75 8 7 12.25\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M13.25 8H2.75M7 3.75 2.75 8 7 12.25\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ArrowLeftIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/arrow-left.tsx"
     }

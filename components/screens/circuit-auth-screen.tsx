@@ -4,6 +4,7 @@ import "@fontsource-variable/geist"
 
 import * as React from "react"
 
+import { problemIn, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CircleAlertIcon } from "@/components/icons/circle-alert"
@@ -89,8 +90,8 @@ type CircuitAuthStep =
 /** What a code by email is for. */
 type CodeReason = "log-in" | "sign-up" | "reset"
 
-/** Nothing when it worked, or the message to show. */
-type Answer = Promise<string | void>
+/** Nothing when it worked, or the message to show, as text or as `{ error }`. */
+type Answer = Promise<Said>
 
 /** One thing to say beside the sign up. */
 type Highlight = { icon: React.ReactNode; title: string; label: string; detail: string }
@@ -164,13 +165,13 @@ function CircuitAuthScreen({
   const who = email || "your address"
 
   async function provide(provider: Provider) {
-    const message = await actions.onProvider?.(provider)
+    const message = problemIn(await actions.onProvider?.(provider))
     if (message) return message
     done()
   }
 
   async function sendCode(reason: CodeReason, next: CircuitAuthStep) {
-    const message = await actions.onSendCode(email, reason)
+    const message = problemIn(await actions.onSendCode(email, reason))
     if (message) return message
     go(next)
   }
@@ -258,7 +259,7 @@ function CircuitAuthScreen({
           email={email}
           onForgot={() => go("forgot")}
           onPassword={async (password) => {
-            const message = await actions.onLogIn({ email, password })
+            const message = problemIn(await actions.onLogIn({ email, password }))
             if (message) return message
             done()
           }}
@@ -310,7 +311,8 @@ function CircuitAuthScreen({
         </Title>
         <PasskeyStep
           onPasskey={async () => {
-            const message = await actions.onPasskey?.()
+            if (!actions.onPasskey) return "Passkeys can't be checked here. Use another method."
+            const message = problemIn(await actions.onPasskey())
             if (message) return message
             done()
           }}
@@ -329,7 +331,7 @@ function CircuitAuthScreen({
           onProvider={provide}
           defaultEmail={email}
           onEntry={async (details) => {
-            const message = await actions.onSignUp(details)
+            const message = problemIn(await actions.onSignUp(details))
             if (message) return message
             setEmail(details.email)
             go("verify")
@@ -376,7 +378,7 @@ function CircuitAuthScreen({
           focus={moved}
           email={email}
           onPassword={async (details) => {
-            const message = await actions.onNewPassword(details)
+            const message = problemIn(await actions.onNewPassword(details))
             if (message) return message
             go("changed")
           }}
@@ -520,9 +522,9 @@ function useCall() {
     if (pending) return
     setPending(true)
     setError("")
-    let message: string | void
+    let message: string
     try {
-      message = await work()
+      message = problemIn(await work())
     } catch {
       message = "Something went wrong. Try again."
     }
@@ -581,6 +583,7 @@ function Entry({
         </>
       )}
       <form
+        method="post"
         noValidate
         className={providers.length > 0 ? "mt-6" : "mt-8"}
         onSubmit={async (event) => {
@@ -657,6 +660,7 @@ function PasswordStep({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-8"
       onSubmit={async (event) => {
@@ -712,6 +716,7 @@ function NewPassword({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-8"
       onSubmit={async (event) => {
@@ -821,6 +826,7 @@ function CodeForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="mt-8"
       onSubmit={(event) => {
@@ -928,28 +934,30 @@ function Methods({
   onPassword?: () => void
 }) {
   const { pending, error, call } = useCall()
+  const [away, setAway] = React.useState(false)
+  const busy = pending || away
   const row = cn(other, "h-auto! min-h-[33.4px] min-w-0 gap-3 py-1.5 font-medium")
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {providers.length > 0 && (
         /* Two to a row, and a last one on its own takes the whole row. */
-        <ProviderButtons layout="row" columns={2} providers={providers} onProvider={onProvider} disabled={pending} buttonClassName={cn(other, "min-w-0 gap-2 overflow-hidden px-2 has-[>svg:first-child]:ps-2 sm:gap-3")} />
+        <ProviderButtons layout="row" columns={2} providers={providers} onProvider={onProvider} disabled={pending} onPendingChange={setAway} buttonClassName={cn(other, "min-w-0 gap-2 overflow-hidden px-2 has-[>svg:first-child]:ps-2 sm:gap-3")} />
       )}
       {onCode && (
-        <Button variant="outline" className={cn(row, "whitespace-normal", pending && "pointer-events-none opacity-50")} aria-disabled={pending} onClick={() => call(onCode)}>
+        <Button variant="outline" className={cn(row, "whitespace-normal", busy && "pointer-events-none opacity-50")} aria-disabled={busy} onClick={() => !away && call(onCode)}>
           {pending ? <Busy /> : <MailIcon />}
           <span className="min-w-0 break-words">Email code to {email}</span>
         </Button>
       )}
       {onPasskey && (
-        <Button variant="outline" className={row} disabled={pending} onClick={onPasskey}>
+        <Button variant="outline" className={row} disabled={busy} onClick={onPasskey}>
           <KeyIcon />
           Use your passkey
         </Button>
       )}
       {onPassword && (
-        <Button variant="outline" className={row} disabled={pending} onClick={onPassword}>
+        <Button variant="outline" className={row} disabled={busy} onClick={onPassword}>
           <ShieldIcon />
           Use your password
         </Button>

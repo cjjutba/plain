@@ -77,11 +77,12 @@ export function Asked({ children }: { children: React.ReactNode }) {
 /*
  * Starts a flow on any of its steps, or on ?step=. `from` is where the screen
  * starts, `at` is where it is now. Picking a step starts it again from there.
- * `finish` is for onDone. There is no app behind a sign in here, so it says that
- * it worked and starts again on the first step.
+ * `finish` is for onDone. There is no app behind a flow here, so it says `done`
+ * and starts again on the first step.
  * On a phone the menu is at the top, or at the bottom for a screen with a bar there.
+ * `place` moves it, with classes, on a screen that has something of its own in that corner.
  */
-export function useSteps<Step extends string>(steps: { value: Step; label: string }[], hasBar = false) {
+export function useSteps<Step extends string>(steps: { value: Step; label: string }[], hasBar = false, done = "You are signed in", place?: string) {
   const asked = useSearchParams().get("step");
   const first = steps.find((s) => s.value === asked)?.value ?? steps[0].value;
   const [from, setFrom] = useState(first);
@@ -93,12 +94,12 @@ export function useSteps<Step extends string>(steps: { value: Step; label: strin
     setPicked((n) => n + 1);
   };
   const finish = () => {
-    toast.success("You are signed in", { id: "auth-demo", description: "This is a demo, so it starts again here. Your app opens its own page." });
+    toast.success(done, { id: "flow-demo", description: "This is a demo, so it starts again here. Your app opens its own page." });
     start(steps[0].value);
   };
   /* Not part of the screen. */
   const picker = (
-    <div className={cn("fixed bottom-4 left-4", !hasBar && "max-sm:top-4 max-sm:right-4 max-sm:bottom-auto max-sm:left-auto")}>
+    <div className={cn("fixed bottom-4 left-4", !hasBar && "max-sm:top-4 max-sm:right-4 max-sm:bottom-auto max-sm:left-auto", place)}>
       <Select value={at} onValueChange={(value) => start(value as Step)}>
         <SelectTrigger aria-label="Step to show" className="shadow-float">
           <SelectValue />

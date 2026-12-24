@@ -196,7 +196,11 @@ function ApprovalCard({
 
 const isLong = (command = "") => command.split("\n").length > MAX_LINES || command.length > MAX_LENGTH
 
-const firstPart = (command: string) => command.split("\n").slice(0, MAX_LINES).join("\n").slice(0, MAX_LENGTH)
+/** What shows while it is folded. A cut inside an emoji takes its loose end off too, which would be marked as a hidden character. */
+function firstPart(command: string) {
+  const lines = command.split("\n").slice(0, MAX_LINES).join("\n").replace(/\r$/, "")
+  return lines.length > MAX_LENGTH ? lines.slice(0, MAX_LENGTH).replace(/[\u200d\ufe0f\ud800-\udbff\r]+$/, "") : lines
+}
 
 /** "36 lines", or the characters when it is one long line. */
 function restOf(command: string) {
@@ -209,10 +213,10 @@ function restOf(command: string) {
 /*
  * Characters that draw nothing, or that turn the text around them: control and
  * format characters, the ones Unicode says to ignore when drawing, and the
- * blank cells of braille and two other scripts. With one of them a command can
+ * blank cells of braille and a few other scripts. With one of them a command can
  * read as something it is not.
  */
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800\u{16fe4}\u{1d159}]/u
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800\u{13441}\u{13442}\u{16fe4}\u{1d159}]/u
 /*
  * In a command a wide or a hard space counts too, and so does a character no
  * font has to draw: one that is private, broken or in no Unicode version this

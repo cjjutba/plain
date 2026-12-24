@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-copy",
   "title": "Copy icon",
-  "description": "The two sheets slide apart and back together.",
+  "description": "The copy peels off the sheet behind it and they clap back together.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/copy.tsx",
-      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The two sheets slide apart and back together. */\nconst motion: IconMotion = {\n  back: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-0.6px, -0.6px)\" },\n      { transform: \"none\" },\n    ],\n  },\n  front: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0.8px, 0.8px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction CopyIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"back\" d=\"M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5\" />\n          <path data-part=\"front\" d=\"M7.75 5h3.5A2.75 2.75 0 0 1 14 7.75v3.5A2.75 2.75 0 0 1 11.25 14h-3.5A2.75 2.75 0 0 1 5 11.25v-3.5A2.75 2.75 0 0 1 7.75 5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"back\" d=\"M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5\" />\n          <path data-part=\"front\" d=\"M7.75 5.75h3.5a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2h-3.5a2 2 0 0 1-2-2v-3.5a2 2 0 0 1 2-2Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CopyIcon }\n",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The copy peels off the sheet behind it and they clap back together. */\nconst motion: IconMotion = {\n  back: {\n    frames: [\n      { transform: \"translate(0px, 0px)\", easing: EASE_OUT },\n      { transform: \"translate(-1px, -1px)\", offset: 0.34, easing: SPRING },\n      { transform: \"translate(0px, 0px)\" },\n    ],\n  },\n  front: {\n    frames: [\n      { transform: \"translate(0px, 0px)\", easing: EASE_OUT },\n      { transform: \"translate(1.2px, 1.2px)\", offset: 0.34, easing: SPRING },\n      { transform: \"translate(0px, 0px)\" },\n    ],\n  },\n}\n\nfunction CopyIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"back\" d=\"M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5\" />\n          <path data-part=\"front\" d=\"M7.75 5h3.5A2.75 2.75 0 0 1 14 7.75v3.5A2.75 2.75 0 0 1 11.25 14h-3.5A2.75 2.75 0 0 1 5 11.25v-3.5A2.75 2.75 0 0 1 7.75 5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"back\" d=\"M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5\" />\n          <path data-part=\"front\" d=\"M7.75 5.75h3.5a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2h-3.5a2 2 0 0 1-2-2v-3.5a2 2 0 0 1 2-2Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CopyIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/copy.tsx"
     }

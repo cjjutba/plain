@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-x",
+  "title": "Circle x icon",
+  "description": "The cross makes a quarter turn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-x.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The cross makes a quarter turn. */\nconst motion: IconMotion = {\n  cross: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(90deg)\" },\n    ],\n  },\n  whole: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(90deg)\" },\n    ],\n  },\n}\n\nfunction CircleXIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <path data-part=\"whole\" d=\"M8 1a7 7 0 1 0 0 14 7 7 0 0 0 0 -14ZM9.06 8L10.68 9.62A0.75 0.75 0 0 1 9.62 10.68L8 9.06L6.38 10.68A0.75 0.75 0 0 1 5.32 9.62L6.94 8L5.32 6.38A0.75 0.75 0 0 1 6.38 5.32L8 6.94L9.62 5.32A0.75 0.75 0 0 1 10.68 6.38L9.06 8Z\" {...SOLID} />\n      ) : (\n        <>\n          <path data-part=\"ring\" d=\"M8 1.75a6.25 6.25 0 1 0 0 12.5 6.25 6.25 0 0 0 0 -12.5Z\" />\n          <path data-part=\"cross\" d=\"M5.85 5.85l4.3 4.3M10.15 5.85l-4.3 4.3\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CircleXIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-x.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

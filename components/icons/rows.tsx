@@ -1,19 +1,21 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The dividers move apart. */
+/* The dividers squeeze together and spring apart. */
 const motion: IconMotion = {
   top: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -0.8px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateY(-1.2px)", offset: 0.46, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   bottom: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, 0.8px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translateY(1.2px)", offset: 0.46, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

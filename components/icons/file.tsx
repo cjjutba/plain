@@ -1,12 +1,12 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The corner lifts. */
+/* The corner flicks up and springs back. */
 const motion: IconMotion = {
   corner: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.8px, -0.8px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(1.25px, -1.25px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

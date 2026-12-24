@@ -1,23 +1,23 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The second arrow follows the first. */
+/* Both arrows dart back towards the senders, the second a beat behind the first. */
 const motion: IconMotion = {
   front: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-1.25px, 0px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(0.6px, 0px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(-1.5px, 0px)", offset: 0.48, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   back: {
-    easing: EASE_OUT,
-    delay: 60,
-    duration: 340,
+    delay: 70,
+    duration: 430,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-1.25px, 0px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(0.6px, 0px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(-1.75px, 0px)", offset: 0.48, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

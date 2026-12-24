@@ -1,13 +1,23 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The cloud drifts and the mark stays. */
+/* The cloud drifts from side to side and the mark jumps. */
 const motion: IconMotion = {
   cloud: {
     frames: [
-      { transform: "none" },
-      { transform: "translateX(-0.9px)" },
-      { transform: "translateX(0.5px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)" },
+      { transform: "translateX(-1.1px)", offset: 0.28 },
+      { transform: "translateX(0.8px)", offset: 0.6 },
+      { transform: "translateX(-0.3px)", offset: 0.84 },
+      { transform: "translateX(0px)" },
+    ],
+  },
+  mark: {
+    frames: [
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.1px)", offset: 0.3, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.58, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.78, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
 }

@@ -1,31 +1,37 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 /* The dots hop in turn. */
 const motion: IconMotion = {
   one: {
-    duration: 260,
+    duration: 340,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.6px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.9px)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.76, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.88, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
   two: {
-    delay: 70,
-    duration: 260,
+    delay: 80,
+    duration: 340,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.6px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.9px)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.76, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.88, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
   three: {
-    delay: 140,
-    duration: 260,
+    delay: 160,
+    duration: 340,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -1.6px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.9px)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.76, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.88, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
 }

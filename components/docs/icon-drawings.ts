@@ -74,6 +74,7 @@ import { GitCommitIcon } from "@/components/icons/git-commit";
 import { GitMergeIcon } from "@/components/icons/git-merge";
 import { GitPullRequestIcon } from "@/components/icons/git-pull-request";
 import { GlobeIcon } from "@/components/icons/globe";
+import { GraduationCapIcon } from "@/components/icons/graduation-cap";
 import { GridIcon } from "@/components/icons/grid";
 import { GripVerticalIcon } from "@/components/icons/grip-vertical";
 import { HashIcon } from "@/components/icons/hash";
@@ -87,6 +88,7 @@ import { InfoIcon } from "@/components/icons/info";
 import { ItalicIcon } from "@/components/icons/italic";
 import { KanbanIcon } from "@/components/icons/kanban";
 import { KeyIcon } from "@/components/icons/key";
+import { LandmarkIcon } from "@/components/icons/landmark";
 import { LayersIcon } from "@/components/icons/layers";
 import { LayoutIcon } from "@/components/icons/layout";
 import { LineChartIcon } from "@/components/icons/line-chart";
@@ -131,10 +133,12 @@ import { RotateCcwIcon } from "@/components/icons/rotate-ccw";
 import { RowsIcon } from "@/components/icons/rows";
 import { SearchIcon } from "@/components/icons/search";
 import { SendIcon } from "@/components/icons/send";
+import { ServiceBellIcon } from "@/components/icons/service-bell";
 import { SettingsIcon } from "@/components/icons/settings";
 import { ShapesIcon } from "@/components/icons/shapes";
 import { ShareIcon } from "@/components/icons/share";
 import { ShieldIcon } from "@/components/icons/shield";
+import { ShirtIcon } from "@/components/icons/shirt";
 import { SlidersIcon } from "@/components/icons/sliders";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { SmileIcon } from "@/components/icons/smile";
@@ -142,6 +146,7 @@ import { SparklesIcon } from "@/components/icons/sparkles";
 import { SquareIcon } from "@/components/icons/square";
 import { SquarePenIcon } from "@/components/icons/square-pen";
 import { StarIcon } from "@/components/icons/star";
+import { StoreIcon } from "@/components/icons/store";
 import { StrikethroughIcon } from "@/components/icons/strikethrough";
 import { SunIcon } from "@/components/icons/sun";
 import { SwatchBookIcon } from "@/components/icons/swatch-book";
@@ -150,9 +155,11 @@ import { TabletIcon } from "@/components/icons/tablet";
 import { TagIcon } from "@/components/icons/tag";
 import { TargetIcon } from "@/components/icons/target";
 import { TerminalIcon } from "@/components/icons/terminal";
+import { ThumbsDownIcon } from "@/components/icons/thumbs-down";
 import { ThumbsUpIcon } from "@/components/icons/thumbs-up";
 import { TrashIcon } from "@/components/icons/trash";
 import { TriangleAlertIcon } from "@/components/icons/triangle-alert";
+import { TrophyIcon } from "@/components/icons/trophy";
 import { TruckIcon } from "@/components/icons/truck";
 import { TypeIcon } from "@/components/icons/type";
 import { UnderlineIcon } from "@/components/icons/underline";
@@ -241,6 +248,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "git-merge": GitMergeIcon,
   "git-pull-request": GitPullRequestIcon,
   globe: GlobeIcon,
+  "graduation-cap": GraduationCapIcon,
   grid: GridIcon,
   "grip-vertical": GripVerticalIcon,
   hash: HashIcon,
@@ -253,6 +261,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   italic: ItalicIcon,
   kanban: KanbanIcon,
   key: KeyIcon,
+  landmark: LandmarkIcon,
   layers: LayersIcon,
   layout: LayoutIcon,
   "line-chart": LineChartIcon,
@@ -297,10 +306,12 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   rows: RowsIcon,
   search: SearchIcon,
   send: SendIcon,
+  "service-bell": ServiceBellIcon,
   settings: SettingsIcon,
   shapes: ShapesIcon,
   share: ShareIcon,
   shield: ShieldIcon,
+  shirt: ShirtIcon,
   sliders: SlidersIcon,
   smartphone: SmartphoneIcon,
   smile: SmileIcon,
@@ -308,6 +319,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   square: SquareIcon,
   "square-pen": SquarePenIcon,
   star: StarIcon,
+  store: StoreIcon,
   strikethrough: StrikethroughIcon,
   sun: SunIcon,
   "swatch-book": SwatchBookIcon,
@@ -316,9 +328,11 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   tag: TagIcon,
   target: TargetIcon,
   terminal: TerminalIcon,
+  "thumbs-down": ThumbsDownIcon,
   "thumbs-up": ThumbsUpIcon,
   trash: TrashIcon,
   "triangle-alert": TriangleAlertIcon,
+  trophy: TrophyIcon,
   truck: TruckIcon,
   type: TypeIcon,
   underline: UnderlineIcon,

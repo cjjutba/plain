@@ -1,26 +1,31 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The parts of the page settle into place. */
+/* The parts of the page come apart and spring back into place, one after the other. */
 const motion: IconMotion = {
   top: {
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -0.7px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(0px, -1px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   left: {
+    delay: 60,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.7px, 0.5px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-0.9px, 0.8px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   right: {
+    delay: 120,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.7px, 0.5px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(0.9px, 0.8px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

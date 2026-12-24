@@ -19,7 +19,7 @@ export default function ScreensPage() {
             Whole pages, built from the blocks and free like them. Together they are one small app, and the links in each preview go to the next.
           </p>
         </div>
-        <div className="flex min-w-0 max-w-full flex-col items-start gap-2 sm:items-end">
+        <div className="flex min-w-0 max-w-full flex-col items-start gap-2">
           <Command value="npx shadcn@latest add @plain/overview-screen" />
           <RegistryFirst />
         </div>

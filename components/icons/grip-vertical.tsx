@@ -1,19 +1,19 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The two rows slip past each other, like something being moved. */
+/* The two rows slip past each other and spring back, like something being moved. */
 const motion: IconMotion = {
   left: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -0.9px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.25px)", offset: 0.32, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   right: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, 0.9px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(1.25px)", offset: 0.32, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

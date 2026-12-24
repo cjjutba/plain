@@ -1,27 +1,35 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* Each shape does the move that suits it. */
+/* Each shape does the move that suits it: the triangle hops, the square tumbles, the circle rolls off and back. */
 const motion: IconMotion = {
   triangle: {
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0px, -0.9px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.4px)", offset: 0.34, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.66, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.83, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
   square: {
-    easing: EASE_OUT,
     origin: "4.25px 11.75px",
+    delay: 70,
+    duration: 430,
     frames: [
-      { transform: "rotate(0deg)" },
+      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
+      { transform: "rotate(102deg)", offset: 0.55, easing: EASE_IN_OUT },
+      { transform: "rotate(87deg)", offset: 0.8, easing: EASE_IN_OUT },
       { transform: "rotate(90deg)" },
     ],
   },
   circle: {
+    delay: 130,
+    duration: 370,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.8px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.2px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

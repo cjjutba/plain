@@ -1,13 +1,22 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The loose block drops into its corner and lifts out. */
+/* The loose block lifts, clicks into its corner and lets go. The rest feels the click. */
 const motion: IconMotion = {
   block: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-1px, 1px)" },
-      { transform: "translate(-1px, 1px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(0.9px, -0.9px)", offset: 0.24, easing: EASE_IN },
+      { transform: "translate(-1px, 1px)", offset: 0.46 },
+      { transform: "translate(-1px, 1px)", offset: 0.58, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
+    ],
+  },
+  base: {
+    frames: [
+      { transform: "translate(0px, 0px)" },
+      { transform: "translate(0px, 0px)", offset: 0.44, easing: EASE_OUT },
+      { transform: "translate(-0.6px, 0.6px)", offset: 0.58, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

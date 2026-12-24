@@ -149,8 +149,13 @@ describe("Menubar, while a menu fades out", () => {
       expect(item(name).getAttribute("aria-expanded"), name).toBe("true");
       expect(screen.getByRole("menu", { name }).contains(document.activeElement), name).toBe(true);
     }
+    /* Back to one that is still fading out. */
+    await userEvent.keyboard("{ArrowLeft}");
+    await act(() => new Promise<void>((done) => setTimeout(done, 20)));
+    expect(item("Edit").getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("menu", { name: "Edit" }).contains(document.activeElement)).toBe(true);
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(item("View").getAttribute("aria-expanded")).toBe("false"));
+    await waitFor(() => expect(item("Edit").getAttribute("aria-expanded")).toBe("false"));
   });
 });
 

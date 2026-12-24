@@ -1,15 +1,14 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The hand lifts at the wrist, then comes back to rest. */
+/* The hand draws back, tips up from the wrist and springs home. */
 const motion: IconMotion = {
   hand: {
-    origin: "5.25px 7.25px",
-    easing: EASE_OUT,
+    origin: "4.5px 14px",
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-11deg)" },
-      { transform: "rotate(3deg)" },
-      { transform: "rotate(0deg)" },
+      { transform: "translate(0px, 0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translate(0px, 0px) rotate(5deg)", offset: 0.18, easing: EASE_IN_OUT },
+      { transform: "translate(0.6px, -1px) rotate(-9deg)", offset: 0.46, easing: SPRING },
+      { transform: "translate(0px, 0px) rotate(0deg)" },
     ],
   },
 }
@@ -19,13 +18,13 @@ function ThumbsUpIcon({ variant = "outline", ...props }: IconProps) {
     <Icon motion={motion} {...props}>
       {variant === "solid" ? (
         <>
-          <path data-part="cuff" d="M2.1 7.4v5.7" strokeWidth={2.25} />
-          <path data-part="hand" d="M4.5 7.3A1.65 1.65 0 0 1 4.66 6.6L6.95 1.69A1.2 1.2 0 0 1 8.04 1L7.96 1A2.5 2.5 0 0 1 10.43 3.88L10.18 5.49A0.01 0.01 0 0 0 10.19 5.5L12.39 5.5A2.45 2.45 0 0 1 14.8 8.41L14.13 11.85A2.65 2.65 0 0 1 11.53 14L6.05 14A1.55 1.55 0 0 1 4.5 12.45Z" {...SOLID} />
+          <path data-part="hand" d="M4.25 7.2c0-.13.03-.25.1-.36L7.3 1.6a.75.75 0 0 1 .65-.38A2.3 2.3 0 0 1 10.25 3.5v1.95h2.4a2.1 2.1 0 0 1 2.07 2.43l-.79 4.95A2.1 2.1 0 0 1 11.86 14.6H5a.75.75 0 0 1-.75-.75V7.2Z" {...SOLID} />
+          <path d="M1.95 6.9c.6 0 1.1.5 1.1 1.1v5.5a1.1 1.1 0 0 1-2.2 0V8c0-.6.5-1.1 1.1-1.1Z" {...SOLID} />
         </>
       ) : (
         <>
-          <path data-part="cuff" d="M2.25 7.25v6" />
-          <path data-part="hand" d="M5.25 7.3A0.9 0.9 0 0 1 5.33 6.92L7.63 2.01A0.45 0.45 0 0 1 8.04 1.75L7.96 1.75A1.75 1.75 0 0 1 9.69 3.77L9.34 5.96A0.25 0.25 0 0 0 9.59 6.25L12.39 6.25A1.7 1.7 0 0 1 14.06 8.27L13.4 11.71A1.9 1.9 0 0 1 11.53 13.25L6.05 13.25A0.8 0.8 0 0 1 5.25 12.45Z" />
+          <path data-part="hand" d="M5 7.2 7.95 1.97A1.55 1.55 0 0 1 9.5 3.52V6.2h3.15a1.35 1.35 0 0 1 1.33 1.56l-.79 4.95a1.35 1.35 0 0 1-1.33 1.14H5Z" />
+          <path d="M2.25 7.65v5.75" />
         </>
       )}
     </Icon>

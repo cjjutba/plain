@@ -1,22 +1,22 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It lifts off and lands again. */
+/* It crouches, lifts off with the flame flaring, and lands again. */
 const motion: IconMotion = {
   rocket: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.1px, -1.1px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-0.6px, 0.6px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(1.75px, -1.75px)", offset: 0.5, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   flame: {
     origin: "5.5px 10.5px",
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.5)" },
-      { transform: "scale(1.25)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px) scale(1)", easing: EASE_OUT },
+      { transform: "translate(-0.6px, 0.6px) scale(0.5)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(1.75px, -1.75px) scale(1.5)", offset: 0.5, easing: SPRING },
+      { transform: "translate(0px, 0px) scale(1)" },
     ],
   },
 }

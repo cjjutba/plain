@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-git-merge",
+  "title": "Git merge icon",
+  "description": "The branch runs back into the trunk.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/git-merge.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The branch runs back into the trunk. */\nconst motion: IconMotion = {\n  branch: {\n    easing: EASE_OUT,\n    frames: [\n      { strokeDasharray: \"0 9\" },\n      { strokeDasharray: \"9 9\" },\n    ],\n  },\n  tip: {\n    origin: \"11.75px 11.5px\",\n    frames: [\n      { transform: \"scale(0.8)\" },\n      { transform: \"scale(1.12)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction GitMergeIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"trunk\" d=\"M6.9 4c0 1.2-.8 2.22-1.9 2.54v7.46a.75.75 0 0 1-1.5 0V6.54A2.65 2.65 0 1 1 6.9 4Z\" {...SOLID} />\n          <path data-part=\"tip\" d=\"M11.75 8.85a2.65 2.65 0 1 0 0 5.3 2.65 2.65 0 0 0 0 -5.3Z\" {...SOLID} />\n          <path data-part=\"branch\" d=\"M7.6 11.5c-1.15-.05-2-.6-2.5-1.55\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"trunk\" d=\"M4.25 6.4v7.6\" />\n          <path data-part=\"trunk\" d=\"M4.25 2.1a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0 -3.8Z\" />\n          <path data-part=\"tip\" d=\"M11.75 9.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0 -3.8Z\" />\n          <path data-part=\"branch\" d=\"M7.95 11.5C5.7 11.5 4.25 10.05 4.25 7.4\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { GitMergeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/git-merge.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

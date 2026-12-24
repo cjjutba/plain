@@ -1,30 +1,31 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* Each line draws in, the widest first. */
+/* Each line pinches in and springs out, the widest first, like a funnel. */
 const motion: IconMotion = {
   wide: {
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.75)" },
-      { transform: "none" },
+      { transform: "scaleX(1)", easing: EASE_OUT },
+      { transform: "scaleX(0.7)", offset: 0.32, easing: SPRING },
+      { transform: "scaleX(1)" },
     ],
   },
   mid: {
-    delay: 50,
-    duration: 350,
+    delay: 70,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.6)" },
-      { transform: "none" },
+      { transform: "scaleX(1)", easing: EASE_OUT },
+      { transform: "scaleX(0.55)", offset: 0.32, easing: SPRING },
+      { transform: "scaleX(1)" },
     ],
   },
   narrow: {
-    delay: 100,
-    duration: 300,
+    delay: 140,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.4)" },
-      { transform: "none" },
+      { transform: "scaleX(1)", easing: EASE_OUT },
+      { transform: "scaleX(0.25)", offset: 0.32, easing: SPRING },
+      { transform: "scaleX(1)" },
     ],
   },
 }

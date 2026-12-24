@@ -1,13 +1,12 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It slides on to the page. */
+/* It lifts off the page and slides back on. */
 const motion: IconMotion = {
   clip: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "translate(1.4px, -1.4px)" },
-      { transform: "translate(-0.4px, 0.4px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translate(1.4px, -1.4px) rotate(-7deg)", offset: 0.34, easing: SPRING },
+      { transform: "translate(0px, 0px) rotate(0deg)" },
     ],
   },
 }

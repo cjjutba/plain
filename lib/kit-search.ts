@@ -24,8 +24,8 @@ export type Hit = {
   score: number;
 };
 
-/* What people call things, by the registry names it should find, best first. */
-const ALIASES: Record<string, string[]> = {
+/** What people call things, by the registry names it should find, best first. The filter in the docs sidebar reads it too. */
+export const ALIASES: Record<string, string[]> = {
   /* actions and overlays */
   modal: ["dialog", "alert-dialog", "sheet"],
   popup: ["popover", "dialog", "hover-card"],
@@ -212,6 +212,9 @@ const ENTRIES: Entry[] = [
   ),
 ];
 
+/* These name a part, but in a longer question they describe a page: "login screen with password input". */
+const WHOLE = new Set(["email input", "password input"]);
+
 const ALIAS_LIST = Object.entries(ALIASES).map(([phrase, names]) => ({ phrase: wordsOf(phrase), loose: LOOSE.has(phrase), names }));
 
 /** Everything in the kit that fits a few words, best first. A name beats another name for it, and both beat a description. */
@@ -224,7 +227,7 @@ export function searchKit(query: string, limit = 8): Hit[] {
 
   const boosted = new Map<string, number>();
   for (const { phrase, loose, names } of ALIAS_LIST)
-    if (contains(asked, phrase)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, (loose && asked.length > 1 ? 20 : 60) + phrase.length * 10 - at * 8)));
+    if (contains(asked, phrase) && !(WHOLE.has(phrase.join(" ")) && words.length > phrase.length)) names.forEach((name, at) => boosted.set(name, Math.max(boosted.get(name) ?? 0, (loose && asked.length > 1 ? 20 : 60) + phrase.length * 10 - at * 8)));
 
   const score = (e: Entry) => {
     if (e.kind === "icon") {

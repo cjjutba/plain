@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-line-chart",
+  "title": "Line chart icon",
+  "description": "The line is drawn from left to right.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/line-chart.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The line is drawn from left to right. */\nconst motion: IconMotion = {\n  line: {\n    easing: EASE_OUT,\n    frames: [\n      { strokeDasharray: \"0 13\" },\n      { strokeDasharray: \"13 13\" },\n    ],\n  },\n}\n\nfunction LineChartIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"axis\" d=\"M2.25 2.75v8.5a2 2 0 0 0 2 2h9\" />\n          <path data-part=\"line\" d=\"M5.9 9.4l2.1-2.6 2 1.75L13.25 4.25\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"axis\" d=\"M2.5 2.75v8.5a2 2 0 0 0 2 2h8.75\" />\n          <path data-part=\"line\" d=\"M5.5 9.75l2.4-3 2 1.75 3.6-4.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { LineChartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/line-chart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -2093,6 +2093,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/spinner",
@@ -2121,6 +2122,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/spinner",
@@ -2146,6 +2148,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2181,6 +2184,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2214,6 +2218,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/dialog",
@@ -2245,6 +2250,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/spinner",
         "@plain/icon-arrow-left",
@@ -2272,6 +2278,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/checkbox",
@@ -2308,6 +2315,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/input-otp",
@@ -2338,6 +2346,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/button",
         "@plain/checkbox",
         "@plain/select",
@@ -2366,6 +2375,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/checkbox",
         "@plain/dialog",
         "@plain/icon-arrow-up-right",
@@ -2388,6 +2398,1242 @@
           "path": "components/screens/lilac-auth-screen.tsx",
           "type": "registry:component",
           "target": "@components/screens/lilac-auth-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "focus-issues-screen",
+      "type": "registry:block",
+      "title": "Focus issues",
+      "description": "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data. Studied from Linear.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
+        "@plain/calendar",
+        "@plain/command",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-archive",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-bell-off",
+        "@plain/icon-box",
+        "@plain/icon-check",
+        "@plain/icon-check-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-filter",
+        "@plain/icon-git-branch",
+        "@plain/icon-grid",
+        "@plain/icon-inbox",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-locate",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-more",
+        "@plain/icon-panel-left",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/focus-issues-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/focus-issues-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "thread-issue-screen",
+      "type": "registry:block",
+      "title": "Thread issue",
+      "description": "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one. Studied from GitHub.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/alert-dialog",
+        "@plain/checkbox",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/radio-group",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-bell-off",
+        "@plain/icon-bold",
+        "@plain/icon-book-open",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-x",
+        "@plain/icon-clock",
+        "@plain/icon-code",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-corner-down-left",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-filter",
+        "@plain/icon-git-branch",
+        "@plain/icon-git-commit",
+        "@plain/icon-git-merge",
+        "@plain/icon-git-pull-request",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-info",
+        "@plain/icon-italic",
+        "@plain/icon-key",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-list-ordered",
+        "@plain/icon-lock",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-more",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-pin",
+        "@plain/icon-plus",
+        "@plain/icon-quote",
+        "@plain/icon-reply",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-smile",
+        "@plain/icon-sparkles",
+        "@plain/icon-table",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-type",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/thread-issue-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/thread-issue-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "wallpaper-board-screen",
+      "type": "registry:block",
+      "title": "Wallpaper board",
+      "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner. Studied from Trello.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-align-left",
+        "@plain/icon-archive",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-chevrons-right",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-credit-card",
+        "@plain/icon-expand",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-filter",
+        "@plain/icon-globe",
+        "@plain/icon-grid",
+        "@plain/icon-image",
+        "@plain/icon-inbox",
+        "@plain/icon-kanban",
+        "@plain/icon-layers",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-lock",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-more",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/wallpaper-board-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/wallpaper-board-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rainbow-projects-screen",
+      "type": "registry:block",
+      "title": "Rainbow projects",
+      "description": "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts. Studied from monday.com.",
+      "dependencies": [
+        "@fontsource-variable/figtree@^5",
+        "@fontsource/poppins@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
+        "@plain/calendar",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/tooltip",
+        "@plain/toast",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bar-chart",
+        "@plain/icon-bold",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-clock",
+        "@plain/icon-cloud-alert",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-eye-off",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-info",
+        "@plain/icon-italic",
+        "@plain/icon-kanban",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-list-ordered",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-minus",
+        "@plain/icon-palette",
+        "@plain/icon-panel-left",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-reply",
+        "@plain/icon-rows",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-sliders",
+        "@plain/icon-smile",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-strikethrough",
+        "@plain/icon-table",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/rainbow-projects-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/rainbow-projects-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "charcoal-timeline-screen",
+      "type": "registry:block",
+      "title": "Charcoal timeline",
+      "description": "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project. Studied from Asana.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/calendar",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-check",
+        "@plain/icon-copy",
+        "@plain/icon-expand",
+        "@plain/icon-filter",
+        "@plain/icon-folder",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-home",
+        "@plain/icon-line-chart",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-message",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-star",
+        "@plain/icon-target",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/charcoal-timeline-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/charcoal-timeline-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pastel-calendar-screen",
+      "type": "registry:block",
+      "title": "Pastel calendar",
+      "description": "A week of soft blocks with your todos beside it: drag to make, move and resize events, drop a todo on an hour, and write \\",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/skeleton",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-clipboard",
+        "@plain/icon-clock",
+        "@plain/icon-cloud-alert",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-flag",
+        "@plain/icon-inbox",
+        "@plain/icon-list-checks",
+        "@plain/icon-lock",
+        "@plain/icon-log-out",
+        "@plain/icon-map-pin",
+        "@plain/icon-menu",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-plus",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-sliders",
+        "@plain/icon-sparkles",
+        "@plain/icon-sun",
+        "@plain/icon-trash",
+        "@plain/icon-user",
+        "@plain/icon-video",
+        "@plain/icon-x",
+        "@plain/icon-zap"
+      ],
+      "files": [
+        {
+          "path": "components/screens/pastel-calendar-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/pastel-calendar-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "paper-docs-screen",
+      "type": "registry:block",
+      "title": "Paper docs",
+      "description": "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page. Studied from Notion.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/skeleton",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-bold",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-chevrons-right",
+        "@plain/icon-clipboard",
+        "@plain/icon-code",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-file",
+        "@plain/icon-file-text",
+        "@plain/icon-filter",
+        "@plain/icon-forward",
+        "@plain/icon-globe",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-history",
+        "@plain/icon-home",
+        "@plain/icon-inbox",
+        "@plain/icon-info",
+        "@plain/icon-italic",
+        "@plain/icon-kanban",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-list-ordered",
+        "@plain/icon-lock",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-palette",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-quote",
+        "@plain/icon-redo",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-strikethrough",
+        "@plain/icon-table",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-underline",
+        "@plain/icon-undo",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/paper-docs-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/paper-docs-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "record-crm-screen",
+      "type": "registry:block",
+      "title": "Record CRM",
+      "description": "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions. Studied from Attio.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-briefcase",
+        "@plain/icon-building",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-corner-down-left",
+        "@plain/icon-dollar-sign",
+        "@plain/icon-download",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-file",
+        "@plain/icon-filter",
+        "@plain/icon-globe",
+        "@plain/icon-grid",
+        "@plain/icon-hash",
+        "@plain/icon-history",
+        "@plain/icon-kanban",
+        "@plain/icon-link",
+        "@plain/icon-list-checks",
+        "@plain/icon-log-out",
+        "@plain/icon-mail",
+        "@plain/icon-map-pin",
+        "@plain/icon-message",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-panel-left",
+        "@plain/icon-pencil",
+        "@plain/icon-phone",
+        "@plain/icon-plus",
+        "@plain/icon-reply",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-send",
+        "@plain/icon-sliders",
+        "@plain/icon-sparkles",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x",
+        "@plain/icon-zap",
+        "@plain/calendar",
+        "@plain/checkbox",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/toast",
+        "@plain/tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/screens/record-crm-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/record-crm-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "plum-chat-screen",
+      "type": "registry:block",
+      "title": "Plum chat",
+      "description": "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls. Studied from Slack.",
+      "dependencies": [
+        "@fontsource/lato@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/input",
+        "@plain/popover",
+        "@plain/radio-group",
+        "@plain/sheet",
+        "@plain/skeleton",
+        "@plain/switch",
+        "@plain/tabs",
+        "@plain/textarea",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-bell-off",
+        "@plain/icon-bold",
+        "@plain/icon-bookmark",
+        "@plain/icon-braces",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-code",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-file-text",
+        "@plain/icon-file-up",
+        "@plain/icon-forward",
+        "@plain/icon-hash",
+        "@plain/icon-headphones",
+        "@plain/icon-home",
+        "@plain/icon-image",
+        "@plain/icon-italic",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-list-ordered",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-megaphone",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-mic",
+        "@plain/icon-moon",
+        "@plain/icon-more",
+        "@plain/icon-palette",
+        "@plain/icon-pencil",
+        "@plain/icon-phone",
+        "@plain/icon-pin",
+        "@plain/icon-plus",
+        "@plain/icon-quote",
+        "@plain/icon-reply",
+        "@plain/icon-search",
+        "@plain/icon-send",
+        "@plain/icon-settings",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-strikethrough",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-underline",
+        "@plain/icon-undo",
+        "@plain/icon-user-plus",
+        "@plain/icon-video",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/plum-chat-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/plum-chat-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "orchid-mail-screen",
+      "type": "registry:block",
+      "title": "Orchid mail",
+      "description": "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty. Studied from Superhuman Mail.",
+      "dependencies": [
+        "@fontsource-variable/fira-code@^5",
+        "@fontsource-variable/instrument-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/tooltip",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell-off",
+        "@plain/icon-braces",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-check-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-filter",
+        "@plain/icon-folder",
+        "@plain/icon-forward",
+        "@plain/icon-inbox",
+        "@plain/icon-link",
+        "@plain/icon-mail",
+        "@plain/icon-menu",
+        "@plain/icon-paperclip",
+        "@plain/icon-reply",
+        "@plain/icon-reply-all",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-undo",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-x",
+        "@plain/icon-zap"
+      ],
+      "files": [
+        {
+          "path": "components/screens/orchid-mail-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/orchid-mail-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "linen-support-screen",
+      "type": "registry:block",
+      "title": "Linen support",
+      "description": "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant. Studied from Intercom.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bar-chart",
+        "@plain/icon-book-open",
+        "@plain/icon-bookmark",
+        "@plain/icon-building",
+        "@plain/icon-check",
+        "@plain/icon-check-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-copy",
+        "@plain/icon-expand",
+        "@plain/icon-file-text",
+        "@plain/icon-forward",
+        "@plain/icon-inbox",
+        "@plain/icon-list",
+        "@plain/icon-mail",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-moon",
+        "@plain/icon-more",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-phone",
+        "@plain/icon-plus",
+        "@plain/icon-reply",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-smartphone",
+        "@plain/icon-smile",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-tag",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x",
+        "@plain/icon-zap"
+      ],
+      "files": [
+        {
+          "path": "components/screens/linen-support-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/linen-support-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stone-files-screen",
+      "type": "registry:block",
+      "title": "Stone files",
+      "description": "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments. Studied from Dropbox.",
+      "dependencies": [
+        "@fontsource-variable/mona-sans@^5",
+        "@fontsource-variable/public-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/switch",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-check",
+        "@plain/icon-circle-help",
+        "@plain/icon-circle-x",
+        "@plain/icon-clock",
+        "@plain/icon-columns",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-file-text",
+        "@plain/icon-file-up",
+        "@plain/icon-folder",
+        "@plain/icon-folder-open",
+        "@plain/icon-folder-plus",
+        "@plain/icon-globe",
+        "@plain/icon-grid",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-info",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-loader",
+        "@plain/icon-lock",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-minus",
+        "@plain/icon-monitor",
+        "@plain/icon-more",
+        "@plain/icon-panel-left",
+        "@plain/icon-pause",
+        "@plain/icon-pencil",
+        "@plain/icon-play",
+        "@plain/icon-plus",
+        "@plain/icon-rocket",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-share",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-upload",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/stone-files-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/stone-files-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "violet-analytics-screen",
+      "type": "registry:block",
+      "title": "Violet analytics",
+      "description": "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange. Studied from Mixpanel.",
+      "dependencies": [
+        "@fontsource-variable/dm-sans@^5",
+        "@fontsource-variable/fira-code@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/calendar",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-filter",
+        "@plain/icon-grid",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-layers",
+        "@plain/icon-link",
+        "@plain/icon-menu",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-pin",
+        "@plain/icon-plus",
+        "@plain/icon-redo",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-undo",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/violet-analytics-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/violet-analytics-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "apricot-table-screen",
+      "type": "registry:block",
+      "title": "Apricot table",
+      "description": "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data. Studied from Airtable.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/alert-dialog",
+        "@plain/calendar",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-align-left",
+        "@plain/icon-app-window",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-bell",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-check",
+        "@plain/icon-circle-help",
+        "@plain/icon-columns",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-dollar-sign",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-eye-off",
+        "@plain/icon-file",
+        "@plain/icon-filter",
+        "@plain/icon-forward",
+        "@plain/icon-grid",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-history",
+        "@plain/icon-kanban",
+        "@plain/icon-layers",
+        "@plain/icon-link",
+        "@plain/icon-list-checks",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-palette",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-redo",
+        "@plain/icon-rows",
+        "@plain/icon-search",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-type",
+        "@plain/icon-undo",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/apricot-table-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/apricot-table-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "counter-orders-screen",
+      "type": "registry:block",
+      "title": "Counter orders",
+      "description": "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts. Studied from Shopify.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/checkbox",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/radio-group",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/tooltip",
+        "@plain/icon-archive",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-at-sign",
+        "@plain/icon-calendar",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-x",
+        "@plain/icon-columns",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-filter",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-image",
+        "@plain/icon-inbox",
+        "@plain/icon-mail",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-more",
+        "@plain/icon-package-check",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-printer",
+        "@plain/icon-receipt",
+        "@plain/icon-search",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-truck",
+        "@plain/icon-undo",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/counter-orders-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/counter-orders-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "meadow-home-screen",
+      "type": "registry:block",
+      "title": "Meadow home",
+      "description": "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks. Studied from Basecamp.",
+      "dependencies": [
+        "@fontsource-variable/public-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-bell",
+        "@plain/icon-bookmark",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-help",
+        "@plain/icon-cloud-alert",
+        "@plain/icon-columns",
+        "@plain/icon-expand",
+        "@plain/icon-file-text",
+        "@plain/icon-folder",
+        "@plain/icon-folder-plus",
+        "@plain/icon-history",
+        "@plain/icon-home",
+        "@plain/icon-line-chart",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-megaphone",
+        "@plain/icon-message",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-smile",
+        "@plain/icon-star",
+        "@plain/icon-trash",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/meadow-home-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/meadow-home-screen.tsx"
         }
       ]
     },
@@ -2635,6 +3881,683 @@
       ]
     },
     {
+      "name": "preview-onboarding-screen",
+      "type": "registry:block",
+      "title": "Preview onboarding",
+      "description": "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed. Studied from Attio.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/provider-buttons",
+        "@plain/alert-dialog",
+        "@plain/button",
+        "@plain/field",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-bell",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-circle-check",
+        "@plain/icon-clock",
+        "@plain/icon-eye",
+        "@plain/icon-file",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-more",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-sparkles",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-users"
+      ],
+      "files": [
+        {
+          "path": "components/screens/preview-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/preview-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "focus-onboarding-screen",
+      "type": "registry:block",
+      "title": "Focus onboarding",
+      "description": "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates. Studied from Linear.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/command",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/textarea",
+        "@plain/icon-bar-chart",
+        "@plain/icon-check",
+        "@plain/icon-circle-dot",
+        "@plain/icon-command",
+        "@plain/icon-link",
+        "@plain/icon-moon",
+        "@plain/icon-sun",
+        "@plain/icon-tag",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users"
+      ],
+      "files": [
+        {
+          "path": "components/screens/focus-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/focus-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "paper-onboarding-screen",
+      "type": "registry:block",
+      "title": "Paper onboarding",
+      "description": "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app. Studied from Notion.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/popover",
+        "@plain/spinner",
+        "@plain/icon-app-window",
+        "@plain/icon-arrow-right",
+        "@plain/icon-bell",
+        "@plain/icon-blocks",
+        "@plain/icon-book-open",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-credit-card",
+        "@plain/icon-file-text",
+        "@plain/icon-globe",
+        "@plain/icon-headphones",
+        "@plain/icon-home",
+        "@plain/icon-image",
+        "@plain/icon-kanban",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-monitor",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-receipt",
+        "@plain/icon-rocket",
+        "@plain/icon-shapes",
+        "@plain/icon-smartphone",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-sun"
+      ],
+      "files": [
+        {
+          "path": "components/screens/paper-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/paper-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "plum-onboarding-screen",
+      "type": "registry:block",
+      "title": "Plum onboarding",
+      "description": "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel. Studied from Slack.",
+      "dependencies": [
+        "@fontsource-variable/commissioner@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/spinner",
+        "@plain/icon-arrow-right",
+        "@plain/icon-check",
+        "@plain/icon-chevron-left",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-link",
+        "@plain/icon-more",
+        "@plain/icon-plus",
+        "@plain/icon-send",
+        "@plain/icon-sparkles",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/plum-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/plum-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chunky-onboarding-screen",
+      "type": "registry:block",
+      "title": "Chunky onboarding",
+      "description": "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready. Studied from Duolingo.",
+      "dependencies": [
+        "@fontsource-variable/baloo-2@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-triangle-alert"
+      ],
+      "files": [
+        {
+          "path": "components/screens/chunky-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/chunky-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rail-onboarding-screen",
+      "type": "registry:block",
+      "title": "Rail onboarding",
+      "description": "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering. Studied from Airbnb.",
+      "dependencies": [
+        "@fontsource-variable/wix-madefor-display@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/slider",
+        "@plain/icon-app-window",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-at-sign",
+        "@plain/icon-book-open",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-right",
+        "@plain/icon-clipboard",
+        "@plain/icon-clock",
+        "@plain/icon-globe",
+        "@plain/icon-graduation-cap",
+        "@plain/icon-grid",
+        "@plain/icon-headphones",
+        "@plain/icon-home",
+        "@plain/icon-image",
+        "@plain/icon-link",
+        "@plain/icon-list-checks",
+        "@plain/icon-map-pin",
+        "@plain/icon-minus",
+        "@plain/icon-monitor",
+        "@plain/icon-moon",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-service-bell",
+        "@plain/icon-settings",
+        "@plain/icon-shapes",
+        "@plain/icon-smartphone",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-sun",
+        "@plain/icon-swatch-book",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-trophy",
+        "@plain/icon-truck",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/rail-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/rail-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "deck-onboarding-screen",
+      "type": "registry:block",
+      "title": "Deck onboarding",
+      "description": "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan. Studied from Shopify.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/collapsible",
+        "@plain/dialog",
+        "@plain/input",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-bar-chart",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-check",
+        "@plain/icon-credit-card",
+        "@plain/icon-folder",
+        "@plain/icon-home",
+        "@plain/icon-inbox",
+        "@plain/icon-layout",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-monitor",
+        "@plain/icon-receipt",
+        "@plain/icon-search",
+        "@plain/icon-send",
+        "@plain/icon-settings",
+        "@plain/icon-share",
+        "@plain/icon-shirt",
+        "@plain/icon-smartphone",
+        "@plain/icon-square-pen",
+        "@plain/icon-store",
+        "@plain/icon-tag",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-truck",
+        "@plain/icon-user",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/deck-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/deck-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lime-onboarding-screen",
+      "type": "registry:block",
+      "title": "Lime onboarding",
+      "description": "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens. Studied from Wise.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5",
+        "@fontsource-variable/mona-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/autocomplete",
+        "@plain/button",
+        "@plain/command",
+        "@plain/input",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-bar-chart",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-credit-card",
+        "@plain/icon-headphones",
+        "@plain/icon-mail",
+        "@plain/icon-message-text",
+        "@plain/icon-plus",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/lime-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/lime-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tiles-onboarding-screen",
+      "type": "registry:block",
+      "title": "Tiles onboarding",
+      "description": "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent. Studied from ElevenLabs.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5",
+        "@fontsource-variable/mona-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/input",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/textarea",
+        "@plain/icon",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-blocks",
+        "@plain/icon-book-open",
+        "@plain/icon-bot",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-circle-check",
+        "@plain/icon-circle-dashed",
+        "@plain/icon-clock",
+        "@plain/icon-file-text",
+        "@plain/icon-git-branch",
+        "@plain/icon-globe",
+        "@plain/icon-graduation-cap",
+        "@plain/icon-hash",
+        "@plain/icon-image",
+        "@plain/icon-list-checks",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-play",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-smartphone",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-store",
+        "@plain/icon-terminal",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/tiles-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/tiles-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mosaic-onboarding-screen",
+      "type": "registry:block",
+      "title": "Mosaic onboarding",
+      "description": "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match. Studied from Pinterest.",
+      "dependencies": [
+        "@fontsource-variable/instrument-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/combobox",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell",
+        "@plain/icon-bookmark",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-home",
+        "@plain/icon-layout",
+        "@plain/icon-message",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-square-pen",
+        "@plain/icon-triangle-alert"
+      ],
+      "files": [
+        {
+          "path": "components/screens/mosaic-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/mosaic-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "peach-onboarding-screen",
+      "type": "registry:block",
+      "title": "Peach onboarding",
+      "description": "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step. Studied from folk.",
+      "dependencies": [
+        "@fontsource-variable/instrument-sans@^5",
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/provider-buttons",
+        "@plain/button",
+        "@plain/field",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/icon-app-window",
+        "@plain/icon-bell",
+        "@plain/icon-blocks",
+        "@plain/icon-check",
+        "@plain/icon-chevron-left",
+        "@plain/icon-circle-check",
+        "@plain/icon-info",
+        "@plain/icon-kanban",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-shield",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-user",
+        "@plain/icon-users"
+      ],
+      "files": [
+        {
+          "path": "components/screens/peach-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/peach-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slides-onboarding-screen",
+      "type": "registry:block",
+      "title": "Slides onboarding",
+      "description": "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck. Studied from Chronicle.",
+      "dependencies": [
+        "@fontsource-variable/hanken-grotesk@^5",
+        "@fontsource-variable/inter@^5",
+        "@fontsource-variable/source-serif-4@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/number-field",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/icon-arrow-right",
+        "@plain/icon-check",
+        "@plain/icon-circle-alert",
+        "@plain/icon-expand",
+        "@plain/icon-panel-left",
+        "@plain/icon-redo",
+        "@plain/icon-sparkles",
+        "@plain/icon-undo",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/slides-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/slides-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "coral-onboarding-screen",
+      "type": "registry:block",
+      "title": "Coral onboarding",
+      "description": "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts. Studied from Monarch.",
+      "dependencies": [
+        "@fontsource-variable/dm-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/input",
+        "@plain/radio-group",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell",
+        "@plain/icon-check",
+        "@plain/icon-credit-card",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-landmark",
+        "@plain/icon-link",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-thumbs-down",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/coral-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/coral-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "neon-onboarding-screen",
+      "type": "registry:block",
+      "title": "Neon onboarding",
+      "description": "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready. Studied from Suno.",
+      "dependencies": [
+        "@fontsource-variable/inter-tight@^5",
+        "@fontsource-variable/noto-serif-display@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/combobox",
+        "@plain/copy-button",
+        "@plain/input",
+        "@plain/radio-group",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-check",
+        "@plain/icon-pause",
+        "@plain/icon-play",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/neon-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/neon-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "midnight-onboarding-screen",
+      "type": "registry:block",
+      "title": "Midnight onboarding",
+      "description": "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all. Studied from Revolut Business.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/popover",
+        "@plain/progress",
+        "@plain/spinner",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bar-chart",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-clock",
+        "@plain/icon-file-text",
+        "@plain/icon-globe",
+        "@plain/icon-home",
+        "@plain/icon-map-pin",
+        "@plain/icon-plus",
+        "@plain/icon-receipt",
+        "@plain/icon-search",
+        "@plain/icon-shield",
+        "@plain/icon-store",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/midnight-onboarding-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/midnight-onboarding-screen.tsx"
+        }
+      ]
+    },
+    {
       "name": "onboarding-screen",
       "type": "registry:block",
       "title": "Onboarding",
@@ -2732,6 +4655,7 @@
         "@plain/button",
         "@plain/dropdown-menu",
         "@plain/search-field",
+        "@plain/toast",
         "@plain/icon-filter"
       ],
       "files": [
@@ -2796,7 +4720,7 @@
       "name": "icon-align-center",
       "type": "registry:component",
       "title": "Align center icon",
-      "description": "The short lines settle on the middle.",
+      "description": "The short lines slide off the middle and spring back to it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2812,7 +4736,7 @@
       "name": "icon-align-left",
       "type": "registry:component",
       "title": "Align left icon",
-      "description": "The short lines settle against the left edge.",
+      "description": "The short lines pull away from the left edge, fall back and bounce off it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2828,7 +4752,7 @@
       "name": "icon-align-right",
       "type": "registry:component",
       "title": "Align right icon",
-      "description": "The short lines settle against the right edge.",
+      "description": "The short lines pull away from the right edge, fall back and bounce off it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2844,7 +4768,7 @@
       "name": "icon-app-window",
       "type": "registry:component",
       "title": "App window icon",
-      "description": "The address is typed in.",
+      "description": "The page loads. The dot blinks and the address is typed in.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2860,7 +4784,7 @@
       "name": "icon-archive",
       "type": "registry:component",
       "title": "Archive icon",
-      "description": "The lid lifts and drops back on.",
+      "description": "The lid tips up, drops back on and the box takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2876,7 +4800,7 @@
       "name": "icon-arrow-down",
       "type": "registry:component",
       "title": "Arrow down icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2892,7 +4816,7 @@
       "name": "icon-arrow-down-right",
       "type": "registry:component",
       "title": "Arrow down right icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2908,7 +4832,7 @@
       "name": "icon-arrow-left",
       "type": "registry:component",
       "title": "Arrow left icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2924,7 +4848,7 @@
       "name": "icon-arrow-right",
       "type": "registry:component",
       "title": "Arrow right icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2940,7 +4864,7 @@
       "name": "icon-arrow-up",
       "type": "registry:component",
       "title": "Arrow up icon",
-      "description": "It leans the way it points and comes back.",
+      "description": "It draws back, darts the way it points and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2956,7 +4880,7 @@
       "name": "icon-arrow-up-down",
       "type": "registry:component",
       "title": "Arrow up down icon",
-      "description": "One arrow goes up while the other goes down.",
+      "description": "One arrow darts up as the other darts down, a beat apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2972,7 +4896,7 @@
       "name": "icon-arrow-up-right",
       "type": "registry:component",
       "title": "Arrow up right icon",
-      "description": "It leaves by the corner and comes back.",
+      "description": "It draws back, darts out by the corner and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -2988,7 +4912,7 @@
       "name": "icon-at-sign",
       "type": "registry:component",
       "title": "At sign icon",
-      "description": "The tail whips once round the letter.",
+      "description": "The tail winds back and whips once round the letter, which ducks out of its way.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3004,7 +4928,7 @@
       "name": "icon-bar-chart",
       "type": "registry:component",
       "title": "Bar chart icon",
-      "description": "The bars grow from the ground.",
+      "description": "The bars sink and grow back from the ground, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3020,7 +4944,7 @@
       "name": "icon-bell",
       "type": "registry:component",
       "title": "Bell icon",
-      "description": "The bell swings from its top and the clapper trails behind it.",
+      "description": "The bell swings from its top and dies down. The clapper trails behind and swings wider.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3033,10 +4957,26 @@
       ]
     },
     {
+      "name": "icon-bell-off",
+      "type": "registry:component",
+      "title": "Bell off icon",
+      "description": "The line is drawn across the bell.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/bell-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bell-off.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-bell-ring",
       "type": "registry:component",
       "title": "Bell ringing icon",
-      "description": "The bell swings and the sound spreads.",
+      "description": "The bell swings and the sound pulses out with each stroke.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3052,7 +4992,7 @@
       "name": "icon-blocks",
       "type": "registry:component",
       "title": "Blocks icon",
-      "description": "The loose block drops into its corner and lifts out.",
+      "description": "The loose block lifts, clicks into its corner and lets go. The rest feels the click.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3068,7 +5008,7 @@
       "name": "icon-bold",
       "type": "registry:component",
       "title": "Bold icon",
-      "description": "The letter gets heavier.",
+      "description": "The letter swells and gets heavier, then slims back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3084,7 +5024,7 @@
       "name": "icon-book-open",
       "type": "registry:component",
       "title": "Book open icon",
-      "description": "A page turns.",
+      "description": "The right page lifts, turns to the spine and falls open again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3100,7 +5040,7 @@
       "name": "icon-bookmark",
       "type": "registry:component",
       "title": "Bookmark icon",
-      "description": "It drops into place.",
+      "description": "It lifts, drops into place and gives a little as it lands.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3116,7 +5056,7 @@
       "name": "icon-bot",
       "type": "registry:component",
       "title": "Bot icon",
-      "description": "It blinks, and the light on top hops.",
+      "description": "It blinks twice and the light on top bounces.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3132,7 +5072,7 @@
       "name": "icon-box",
       "type": "registry:component",
       "title": "Box icon",
-      "description": "The lid lifts off.",
+      "description": "The lid lifts off, drops back and the box takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3148,7 +5088,7 @@
       "name": "icon-braces",
       "type": "registry:component",
       "title": "Braces icon",
-      "description": "The braces part.",
+      "description": "The braces squeeze together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3161,10 +5101,26 @@
       ]
     },
     {
+      "name": "icon-briefcase",
+      "type": "registry:component",
+      "title": "Briefcase icon",
+      "description": "It is picked up by the handle and set down.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/briefcase.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/briefcase.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-bug",
       "type": "registry:component",
       "title": "Bug icon",
-      "description": "The legs scuttle.",
+      "description": "The legs scuttle, one side after the other, and the body bobs along.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3177,10 +5133,26 @@
       ]
     },
     {
+      "name": "icon-building",
+      "type": "registry:component",
+      "title": "Building icon",
+      "description": "The lights come on, one window after another. The solid one grows from the ground.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/building.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/building.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-calendar",
       "type": "registry:component",
       "title": "Calendar icon",
-      "description": "The day moves along the week.",
+      "description": "The day slides off and the next one comes in. The rings hop as the page turns.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3196,7 +5168,7 @@
       "name": "icon-check",
       "type": "registry:component",
       "title": "Check icon",
-      "description": "The tick is drawn again.",
+      "description": "The tick is wiped away and drawn again, the way a hand draws it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3212,7 +5184,7 @@
       "name": "icon-check-check",
       "type": "registry:component",
       "title": "Check all icon",
-      "description": "Both ticks are drawn, one after the other.",
+      "description": "Both ticks are wiped and drawn again, the second a beat after the first.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3228,7 +5200,7 @@
       "name": "icon-chevron-down",
       "type": "registry:component",
       "title": "Chevron down icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3244,7 +5216,7 @@
       "name": "icon-chevron-left",
       "type": "registry:component",
       "title": "Chevron left icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3260,7 +5232,7 @@
       "name": "icon-chevron-right",
       "type": "registry:component",
       "title": "Chevron right icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3276,7 +5248,7 @@
       "name": "icon-chevron-up",
       "type": "registry:component",
       "title": "Chevron up icon",
-      "description": "A nudge in the direction it points. Nothing separates, so there is no gap.",
+      "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3289,10 +5261,42 @@
       ]
     },
     {
+      "name": "icon-chevrons-left",
+      "type": "registry:component",
+      "title": "Chevrons left icon",
+      "description": "Both arrows nudge to the left, the front one a little further.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/chevrons-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-left.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevrons-right",
+      "type": "registry:component",
+      "title": "Chevrons right icon",
+      "description": "Both arrows nudge to the right, the front one a little further.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/chevrons-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-right.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-chevrons-up-down",
       "type": "registry:component",
       "title": "Chevrons up down icon",
-      "description": "The two arrows part, the way a list opens from the middle.",
+      "description": "The two arrows squeeze together and spring apart, the way a list opens from the middle.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3308,7 +5312,7 @@
       "name": "icon-circle-alert",
       "type": "registry:component",
       "title": "Alert icon",
-      "description": "The mark shakes its head.",
+      "description": "The mark shakes its head, less each time.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3324,7 +5328,7 @@
       "name": "icon-circle-check",
       "type": "registry:component",
       "title": "Circle check icon",
-      "description": "The tick is drawn again.",
+      "description": "The ring takes a breath as the tick is drawn again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3340,7 +5344,7 @@
       "name": "icon-circle-dashed",
       "type": "registry:component",
       "title": "Circle dashed icon",
-      "description": "The dashes move on by one.",
+      "description": "The dashes spin on by two and rock into place.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3356,7 +5360,7 @@
       "name": "icon-circle-dot",
       "type": "registry:component",
       "title": "Circle dot icon",
-      "description": "The centre beats once.",
+      "description": "The centre beats once and the ring feels it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3369,10 +5373,42 @@
       ]
     },
     {
+      "name": "icon-circle-help",
+      "type": "registry:component",
+      "title": "Help icon",
+      "description": "The question mark tilts its head.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/circle-help.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-help.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-circle-x",
+      "type": "registry:component",
+      "title": "Circle x icon",
+      "description": "The cross makes a quarter turn.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/circle-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-x.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-clipboard",
       "type": "registry:component",
       "title": "Clipboard icon",
-      "description": "The clip lets go and bites again.",
+      "description": "The clip lifts, bites down again and the board takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3388,7 +5424,7 @@
       "name": "icon-clock",
       "type": "registry:component",
       "title": "Clock icon",
-      "description": "The hands go once round.",
+      "description": "The hands sweep once round, run a little past the hour and tick back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3404,7 +5440,7 @@
       "name": "icon-cloud-alert",
       "type": "registry:component",
       "title": "Cloud alert icon",
-      "description": "The cloud drifts and the mark stays.",
+      "description": "The cloud drifts from side to side and the mark jumps.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3417,10 +5453,26 @@
       ]
     },
     {
+      "name": "icon-code",
+      "type": "registry:component",
+      "title": "Code icon",
+      "description": "The brackets part around the slash.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/code.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/code.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-columns",
       "type": "registry:component",
       "title": "Columns icon",
-      "description": "The dividers move apart.",
+      "description": "The dividers squeeze together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3433,10 +5485,26 @@
       ]
     },
     {
+      "name": "icon-command",
+      "type": "registry:component",
+      "title": "Command icon",
+      "description": "The four loops turn by one, go a little too far and settle.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/command.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/command.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-copy",
       "type": "registry:component",
       "title": "Copy icon",
-      "description": "The two sheets slide apart and back together.",
+      "description": "The copy peels off the sheet behind it and they clap back together.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3452,7 +5520,7 @@
       "name": "icon-corner-down-left",
       "type": "registry:component",
       "title": "Corner down left icon",
-      "description": "The return key goes down and back up.",
+      "description": "The return key: it draws back, darts to the start of the line and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3468,7 +5536,7 @@
       "name": "icon-credit-card",
       "type": "registry:component",
       "title": "Credit card icon",
-      "description": "The card is swiped.",
+      "description": "The card is pulled back and swiped through.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3481,10 +5549,26 @@
       ]
     },
     {
+      "name": "icon-dollar-sign",
+      "type": "registry:component",
+      "title": "Dollar sign icon",
+      "description": "It spins once like a coin.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/dollar-sign.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/dollar-sign.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-download",
       "type": "registry:component",
       "title": "Download icon",
-      "description": "The arrow winds up, drops, and the tray gives a little under it.",
+      "description": "The arrow winds up and drops. The tray gives under it and both spring back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3500,7 +5584,7 @@
       "name": "icon-expand",
       "type": "registry:component",
       "title": "Expand icon",
-      "description": "The corners pull away from each other.",
+      "description": "The corners pinch in, then pull away from each other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3516,7 +5600,7 @@
       "name": "icon-eye",
       "type": "registry:component",
       "title": "Eye icon",
-      "description": "One blink. The upper lid comes down over the pupil.",
+      "description": "One blink. The upper lid comes down over the pupil and springs open wide.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3532,7 +5616,7 @@
       "name": "icon-eye-off",
       "type": "registry:component",
       "title": "Eye off icon",
-      "description": "The line is drawn across.",
+      "description": "The line is wiped and drawn across again, and the eye squints under it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3548,7 +5632,7 @@
       "name": "icon-file",
       "type": "registry:component",
       "title": "File icon",
-      "description": "The corner lifts.",
+      "description": "The corner flicks up and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3564,7 +5648,7 @@
       "name": "icon-file-code",
       "type": "registry:component",
       "title": "File code icon",
-      "description": "The brackets part.",
+      "description": "The corner flicks up and the brackets spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3580,7 +5664,7 @@
       "name": "icon-file-question",
       "type": "registry:component",
       "title": "File question icon",
-      "description": "The mark tilts its head.",
+      "description": "The corner flicks up and the mark tilts its head, one way and then the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3596,7 +5680,7 @@
       "name": "icon-file-text",
       "type": "registry:component",
       "title": "File text icon",
-      "description": "The corner lifts as the words are written in.",
+      "description": "The corner flicks up and the words are written in again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3612,7 +5696,7 @@
       "name": "icon-file-up",
       "type": "registry:component",
       "title": "File upload icon",
-      "description": "The arrow lifts off the page.",
+      "description": "The corner flicks up. The arrow dips and lifts off the page.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3628,7 +5712,7 @@
       "name": "icon-filter",
       "type": "registry:component",
       "title": "Filter icon",
-      "description": "Each line draws in, the widest first.",
+      "description": "Each line pinches in and springs out, the widest first, like a funnel.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3641,10 +5725,26 @@
       ]
     },
     {
+      "name": "icon-flag",
+      "type": "registry:component",
+      "title": "Flag icon",
+      "description": "The cloth waves from the pole.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/flag.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flag.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-folder",
       "type": "registry:component",
       "title": "Folder icon",
-      "description": "It leans open and falls shut. The outline is one line that never closes, with the gap at the mouth.",
+      "description": "It leans open and springs shut. The outline is one line that never closes, with the gap at the mouth.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3660,7 +5760,7 @@
       "name": "icon-folder-open",
       "type": "registry:component",
       "title": "Folder open icon",
-      "description": "It leans further open and falls back.",
+      "description": "It leans further open and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3673,10 +5773,26 @@
       ]
     },
     {
+      "name": "icon-folder-plus",
+      "type": "registry:component",
+      "title": "Folder plus icon",
+      "description": "The plus makes a quarter turn. The solid folder leans open.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/folder-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-plus.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-forward",
       "type": "registry:component",
       "title": "Forward icon",
-      "description": "It pushes on to the next person.",
+      "description": "It draws back, pushes on to the next person and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3692,7 +5808,7 @@
       "name": "icon-git-branch",
       "type": "registry:component",
       "title": "Branch icon",
-      "description": "The new branch is drawn.",
+      "description": "The branch is drawn again and its tip pops out at the end.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3708,7 +5824,7 @@
       "name": "icon-git-commit",
       "type": "registry:component",
       "title": "Commit icon",
-      "description": "The commit slides along the line.",
+      "description": "The commit draws back, slides along the line and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3721,10 +5837,26 @@
       ]
     },
     {
+      "name": "icon-git-merge",
+      "type": "registry:component",
+      "title": "Git merge icon",
+      "description": "The branch runs back into the trunk.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/git-merge.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/git-merge.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-git-pull-request",
       "type": "registry:component",
       "title": "Pull request icon",
-      "description": "The change is pulled across.",
+      "description": "The change is pulled across and the branch it comes from gives a start.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3740,7 +5872,7 @@
       "name": "icon-globe",
       "type": "registry:component",
       "title": "Globe icon",
-      "description": "The globe turns: its middle line narrows and widens again.",
+      "description": "The globe turns half way round: its middle line closes to nothing and opens on the other side.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3753,10 +5885,26 @@
       ]
     },
     {
+      "name": "icon-graduation-cap",
+      "type": "registry:component",
+      "title": "Graduation cap icon",
+      "description": "The cap is thrown up and lands, and the tassel swings on after it.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/graduation-cap.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/graduation-cap.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-grid",
       "type": "registry:component",
       "title": "Grid icon",
-      "description": "The tiles spread and come back.",
+      "description": "The tiles pop one after the other, round the clock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3772,7 +5920,7 @@
       "name": "icon-grip-vertical",
       "type": "registry:component",
       "title": "Grip icon",
-      "description": "The two rows slip past each other, like something being moved.",
+      "description": "The two rows slip past each other and spring back, like something being moved.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3785,10 +5933,26 @@
       ]
     },
     {
+      "name": "icon-hash",
+      "type": "registry:component",
+      "title": "Hash icon",
+      "description": "The two bars are pulled apart and spring back, one just after the other.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/hash.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hash.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-headphones",
       "type": "registry:component",
       "title": "Headphones icon",
-      "description": "The cups press in.",
+      "description": "The cups thump twice, in time with the beat.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3801,10 +5965,26 @@
       ]
     },
     {
+      "name": "icon-history",
+      "type": "registry:component",
+      "title": "History icon",
+      "description": "The hands run back a full turn and the arrow follows.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/history.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/history.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-home",
       "type": "registry:component",
       "title": "Home icon",
-      "description": "The roof lifts and settles.",
+      "description": "The roof lifts, drops back and the walls take the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3817,10 +5997,26 @@
       ]
     },
     {
+      "name": "icon-image",
+      "type": "registry:component",
+      "title": "Image icon",
+      "description": "The sun dips towards the hill and springs back up.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/image.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/image.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-inbox",
       "type": "registry:component",
       "title": "Inbox icon",
-      "description": "What came in lifts, then settles into the tray.",
+      "description": "What came in lifts and drops into the tray, which gives under it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3836,7 +6032,7 @@
       "name": "icon-info",
       "type": "registry:component",
       "title": "Info icon",
-      "description": "The dot hops off the stem.",
+      "description": "The dot squats, hops off the stem and lands on it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3852,7 +6048,7 @@
       "name": "icon-italic",
       "type": "registry:component",
       "title": "Italic icon",
-      "description": "It stands up straight, then leans.",
+      "description": "It stands up straight, leans too far and settles into its slant.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3868,7 +6064,7 @@
       "name": "icon-kanban",
       "type": "registry:component",
       "title": "Board icon",
-      "description": "The cards drop down their columns.",
+      "description": "The cards change length in turn, as if work moves along the board.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3884,7 +6080,7 @@
       "name": "icon-key",
       "type": "registry:component",
       "title": "Key icon",
-      "description": "It turns in the lock.",
+      "description": "It gets a grip, turns in the lock and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3897,10 +6093,42 @@
       ]
     },
     {
+      "name": "icon-landmark",
+      "type": "registry:component",
+      "title": "Landmark icon",
+      "description": "The roof is lifted off its columns and drops back, and the columns give a little.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/landmark.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/landmark.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-layers",
+      "type": "registry:component",
+      "title": "Layers icon",
+      "description": "The sheets press together and spread out again.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/layers.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/layers.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-layout",
       "type": "registry:component",
       "title": "Layout icon",
-      "description": "The parts of the page settle into place.",
+      "description": "The parts of the page come apart and spring back into place, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3913,10 +6141,26 @@
       ]
     },
     {
+      "name": "icon-line-chart",
+      "type": "registry:component",
+      "title": "Line chart icon",
+      "description": "The line is drawn from left to right.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/line-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/line-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-link",
       "type": "registry:component",
       "title": "Link icon",
-      "description": "The two halves pull apart and join again.",
+      "description": "The two halves pull apart, the bar between them stretches, and they snap together.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3932,7 +6176,7 @@
       "name": "icon-list",
       "type": "registry:component",
       "title": "List icon",
-      "description": "The rows move along, one after the other.",
+      "description": "The rows slide along and spring back, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3948,7 +6192,7 @@
       "name": "icon-list-checks",
       "type": "registry:component",
       "title": "Checklist icon",
-      "description": "The ticks are drawn, top to bottom.",
+      "description": "The ticks are wiped and drawn again, top to bottom.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3964,7 +6208,7 @@
       "name": "icon-list-ordered",
       "type": "registry:component",
       "title": "Numbered list icon",
-      "description": "The rows move along, one after the other.",
+      "description": "The rows slide along and spring back, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -3996,7 +6240,7 @@
       "name": "icon-locate",
       "type": "registry:component",
       "title": "Locate icon",
-      "description": "The sight closes in on the spot.",
+      "description": "The sight opens, closes in on the spot and the spot lights up.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4028,7 +6272,7 @@
       "name": "icon-log-out",
       "type": "registry:component",
       "title": "Log out icon",
-      "description": "The arrow goes out of the door.",
+      "description": "The arrow draws back, darts out of the door and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4044,7 +6288,7 @@
       "name": "icon-mail",
       "type": "registry:component",
       "title": "Mail icon",
-      "description": "The flap lifts and closes.",
+      "description": "The envelope hops and its flap lifts and snaps shut.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4057,10 +6301,42 @@
       ]
     },
     {
+      "name": "icon-map-pin",
+      "type": "registry:component",
+      "title": "Map pin icon",
+      "description": "The pin is picked up, drops onto its spot and bounces once.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/map-pin.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map-pin.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-megaphone",
+      "type": "registry:component",
+      "title": "Megaphone icon",
+      "description": "It kicks back a little as the sound comes out.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/megaphone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/megaphone.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-menu",
       "type": "registry:component",
       "title": "Menu icon",
-      "description": "The lines meet and part.",
+      "description": "The lines come together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4076,7 +6352,7 @@
       "name": "icon-message",
       "type": "registry:component",
       "title": "Message icon",
-      "description": "Three dots, like someone typing.",
+      "description": "The bubble rocks on its tail and the three dots hop in turn, like someone typing.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4092,7 +6368,7 @@
       "name": "icon-message-text",
       "type": "registry:component",
       "title": "Message text icon",
-      "description": "The words are written in.",
+      "description": "The bubble rocks on its tail as the words are written in again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4105,10 +6381,26 @@
       ]
     },
     {
+      "name": "icon-mic",
+      "type": "registry:component",
+      "title": "Mic icon",
+      "description": "The head bobs as it picks up a voice.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/mic.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mic.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-minus",
       "type": "registry:component",
       "title": "Minus icon",
-      "description": "The line draws in and lets go.",
+      "description": "The line draws in to its middle and springs back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4124,7 +6416,7 @@
       "name": "icon-monitor",
       "type": "registry:component",
       "title": "Monitor icon",
-      "description": "The screen dips on its stand.",
+      "description": "The screen dips on its stand, which spreads under the weight.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4140,7 +6432,7 @@
       "name": "icon-moon",
       "type": "registry:component",
       "title": "Moon icon",
-      "description": "The moon rocks and the star blinks.",
+      "description": "The moon rocks back and the star goes out and comes on again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4172,7 +6464,7 @@
       "name": "icon-package-check",
       "type": "registry:component",
       "title": "Package check icon",
-      "description": "The tick is drawn on the parcel.",
+      "description": "The lid lifts and drops back, and the tick is drawn on the parcel again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4185,10 +6477,26 @@
       ]
     },
     {
+      "name": "icon-palette",
+      "type": "registry:component",
+      "title": "Palette icon",
+      "description": "The paints pop up one after another. The solid palette tilts.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/palette.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/palette.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-panel-left",
       "type": "registry:component",
       "title": "Sidebar icon",
-      "description": "The panel slides shut and open.",
+      "description": "The panel slides shut and springs open.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4204,7 +6512,7 @@
       "name": "icon-paperclip",
       "type": "registry:component",
       "title": "Paperclip icon",
-      "description": "It slides on to the page.",
+      "description": "It lifts off the page and slides back on.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4220,7 +6528,7 @@
       "name": "icon-pause",
       "type": "registry:component",
       "title": "Pause icon",
-      "description": "The bars press down in turn.",
+      "description": "The bars press down in turn and spring back up.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4236,7 +6544,7 @@
       "name": "icon-pencil",
       "type": "registry:component",
       "title": "Pencil icon",
-      "description": "The pencil goes along and the line appears under it.",
+      "description": "The pencil scribbles and the line is written under it again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4249,10 +6557,26 @@
       ]
     },
     {
+      "name": "icon-phone",
+      "type": "registry:component",
+      "title": "Phone icon",
+      "description": "It shakes the way a phone rings.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/phone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/phone.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-pin",
       "type": "registry:component",
       "title": "Pin icon",
-      "description": "It is pressed in.",
+      "description": "It is pulled out and pressed back in.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4268,7 +6592,7 @@
       "name": "icon-play",
       "type": "registry:component",
       "title": "Play icon",
-      "description": "It leans into the start.",
+      "description": "It draws back, leans into the start and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4284,7 +6608,7 @@
       "name": "icon-plus",
       "type": "registry:component",
       "title": "Plus icon",
-      "description": "A quarter turn, which leaves a plus where it was.",
+      "description": "A quarter turn that runs a little past and rocks back, which leaves a plus where it was.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4300,7 +6624,7 @@
       "name": "icon-printer",
       "type": "registry:component",
       "title": "Printer icon",
-      "description": "The sheet feeds down out of it.",
+      "description": "The sheet is pulled in and feeds back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4313,10 +6637,42 @@
       ]
     },
     {
+      "name": "icon-puzzle",
+      "type": "registry:component",
+      "title": "Puzzle icon",
+      "description": "The piece slides over and clicks into place.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/puzzle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/puzzle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-quote",
+      "type": "registry:component",
+      "title": "Quote icon",
+      "description": "The two marks hop, one after the other.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/quote.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/quote.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-receipt",
       "type": "registry:component",
       "title": "Receipt icon",
-      "description": "It feeds out of the printer.",
+      "description": "It is pulled back into the printer and feeds out again with its lines printed.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4332,7 +6688,7 @@
       "name": "icon-redo",
       "type": "registry:component",
       "title": "Redo icon",
-      "description": "It takes one step on round the bend.",
+      "description": "It winds back and takes a step on round the bend.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4348,7 +6704,7 @@
       "name": "icon-reply",
       "type": "registry:component",
       "title": "Reply icon",
-      "description": "It pulls back towards the sender.",
+      "description": "It draws back, darts towards the sender and springs home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4364,7 +6720,7 @@
       "name": "icon-reply-all",
       "type": "registry:component",
       "title": "Reply all icon",
-      "description": "The second arrow follows the first.",
+      "description": "Both arrows dart back towards the senders, the second a beat behind the first.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4380,7 +6736,7 @@
       "name": "icon-rocket",
       "type": "registry:component",
       "title": "Rocket icon",
-      "description": "It lifts off and lands again.",
+      "description": "It crouches, lifts off with the flame flaring, and lands again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4396,7 +6752,7 @@
       "name": "icon-rotate-ccw",
       "type": "registry:component",
       "title": "Rotate icon",
-      "description": "One full turn, back to where it began.",
+      "description": "It winds forward, then goes one full turn back to where it began.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4412,7 +6768,7 @@
       "name": "icon-rows",
       "type": "registry:component",
       "title": "Rows icon",
-      "description": "The dividers move apart.",
+      "description": "The dividers squeeze together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4428,7 +6784,7 @@
       "name": "icon-search",
       "type": "registry:component",
       "title": "Search icon",
-      "description": "The lens looks around in a small loop and the handle follows.",
+      "description": "The lens looks round in a loop and the handle trails after it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4444,7 +6800,7 @@
       "name": "icon-send",
       "type": "registry:component",
       "title": "Send icon",
-      "description": "The plane takes off and comes round again.",
+      "description": "The plane draws back, flies off out of sight and comes in again from behind.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4457,10 +6813,26 @@
       ]
     },
     {
+      "name": "icon-service-bell",
+      "type": "registry:component",
+      "title": "Service bell icon",
+      "description": "The button is pressed and springs up, and the sound goes out from the dome.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/service-bell.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/service-bell.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-settings",
       "type": "registry:component",
       "title": "Settings icon",
-      "description": "The gear turns by one tooth, so it ends where it began. The hub stays put.",
+      "description": "The gear turns on by two teeth and rocks into place. The hub stays put.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4476,7 +6848,7 @@
       "name": "icon-shapes",
       "type": "registry:component",
       "title": "Shapes icon",
-      "description": "Each shape does the move that suits it.",
+      "description": "Each shape does the move that suits it: the triangle hops, the square tumbles, the circle rolls off and back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4492,7 +6864,7 @@
       "name": "icon-share",
       "type": "registry:component",
       "title": "Share icon",
-      "description": "What was shared moves out to the others.",
+      "description": "What was shared moves out to the others, and the sender kicks back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4508,7 +6880,7 @@
       "name": "icon-shield",
       "type": "registry:component",
       "title": "Shield icon",
-      "description": "It takes a knock and stands firm.",
+      "description": "It takes a knock, gives a little and stands firm.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4521,10 +6893,26 @@
       ]
     },
     {
+      "name": "icon-shirt",
+      "type": "registry:component",
+      "title": "Shirt icon",
+      "description": "The print is lifted off and stamped on the front again, and the shirt gives.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/shirt.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shirt.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-sliders",
       "type": "registry:component",
       "title": "Sliders icon",
-      "description": "The two knobs slide past each other.",
+      "description": "The two knobs slide past each other and spring back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4540,7 +6928,7 @@
       "name": "icon-smartphone",
       "type": "registry:component",
       "title": "Phone icon",
-      "description": "It buzzes.",
+      "description": "It buzzes, less each time.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4553,10 +6941,26 @@
       ]
     },
     {
+      "name": "icon-smile",
+      "type": "registry:component",
+      "title": "Smile icon",
+      "description": "The eyes blink and the smile grows. The solid face nods.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/smile.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/smile.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-sparkles",
       "type": "registry:component",
       "title": "Sparkles icon",
-      "description": "The big star dips and the small one turns into place.",
+      "description": "The big star dips as the small one goes out, then the small one spins back on.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4572,7 +6976,7 @@
       "name": "icon-square",
       "type": "registry:component",
       "title": "Stop icon",
-      "description": "It presses in and lets go.",
+      "description": "It presses in and springs back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4588,7 +6992,7 @@
       "name": "icon-square-pen",
       "type": "registry:component",
       "title": "Compose icon",
-      "description": "The pen makes a short stroke on the page.",
+      "description": "The pen makes a short stroke on the page and lifts off.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4604,7 +7008,7 @@
       "name": "icon-star",
       "type": "registry:component",
       "title": "Star icon",
-      "description": "It turns by one point, so it ends where it began.",
+      "description": "It ducks, spins on by one point and springs back to size, so it ends where it began.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4617,10 +7021,42 @@
       ]
     },
     {
+      "name": "icon-store",
+      "type": "registry:component",
+      "title": "Store icon",
+      "description": "The awning is rolled up, drops open and bounces once.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/store.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/store.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-strikethrough",
+      "type": "registry:component",
+      "title": "Strikethrough icon",
+      "description": "The line is drawn through the letter.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/strikethrough.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/strikethrough.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-sun",
       "type": "registry:component",
       "title": "Sun icon",
-      "description": "The rays turn by one.",
+      "description": "The rays turn on by two, run a little past and rock into place while the middle glows.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4636,7 +7072,7 @@
       "name": "icon-swatch-book",
       "type": "registry:component",
       "title": "Swatches icon",
-      "description": "The swatches fan out.",
+      "description": "The swatches fan out, one after the other, and fold back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4649,10 +7085,26 @@
       ]
     },
     {
+      "name": "icon-table",
+      "type": "registry:component",
+      "title": "Table icon",
+      "description": "The lines are ruled, first across and then down. The solid cells fill in the same order.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/table.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/table.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-tablet",
       "type": "registry:component",
       "title": "Tablet icon",
-      "description": "It tips on its side and back.",
+      "description": "It tips over on to its side and springs upright.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4668,7 +7120,7 @@
       "name": "icon-tag",
       "type": "registry:component",
       "title": "Tag icon",
-      "description": "It swings on its string.",
+      "description": "It swings on its string and dies down.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4681,10 +7133,26 @@
       ]
     },
     {
+      "name": "icon-target",
+      "type": "registry:component",
+      "title": "Target icon",
+      "description": "The rings close in on the middle.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/target.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/target.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-terminal",
       "type": "registry:component",
       "title": "Terminal icon",
-      "description": "The prompt moves and the line is typed.",
+      "description": "The prompt nudges forward and the line is typed again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4697,10 +7165,42 @@
       ]
     },
     {
+      "name": "icon-thumbs-down",
+      "type": "registry:component",
+      "title": "Thumbs down icon",
+      "description": "The hand draws back, tips down from the wrist and springs home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/thumbs-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/thumbs-down.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-thumbs-up",
+      "type": "registry:component",
+      "title": "Thumbs up icon",
+      "description": "The hand draws back, tips up from the wrist and springs home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/thumbs-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/thumbs-up.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-trash",
       "type": "registry:component",
       "title": "Trash icon",
-      "description": "The lid tips open on its right corner and drops shut.",
+      "description": "The lid tips open on its right corner, hangs, and drops shut. The bin takes the knock.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4716,7 +7216,7 @@
       "name": "icon-triangle-alert",
       "type": "registry:component",
       "title": "Warning icon",
-      "description": "The mark shakes its head.",
+      "description": "The mark shakes its head, less each time.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4729,10 +7229,26 @@
       ]
     },
     {
+      "name": "icon-trophy",
+      "type": "registry:component",
+      "title": "Trophy icon",
+      "description": "The cup is raised, tips to one side and comes back down onto its foot.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/trophy.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trophy.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-truck",
       "type": "registry:component",
       "title": "Truck icon",
-      "description": "It pulls away and the wheels follow.",
+      "description": "It rolls back, pulls away with the wheels a beat behind, and comes home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4745,10 +7261,26 @@
       ]
     },
     {
+      "name": "icon-type",
+      "type": "registry:component",
+      "title": "Type icon",
+      "description": "The letter is written, bar first and stem after.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/type.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/type.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-underline",
       "type": "registry:component",
       "title": "Underline icon",
-      "description": "The line is drawn under the letter.",
+      "description": "The letter hops and the line is drawn under it again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4764,7 +7296,7 @@
       "name": "icon-undo",
       "type": "registry:component",
       "title": "Undo icon",
-      "description": "It takes one step back round the bend.",
+      "description": "It winds forward and takes a step back round the bend.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4780,7 +7312,7 @@
       "name": "icon-upload",
       "type": "registry:component",
       "title": "Upload icon",
-      "description": "The arrow winds down, then lifts out of the tray.",
+      "description": "The arrow and the tray dip together, then the arrow lifts off and both spring back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4796,7 +7328,7 @@
       "name": "icon-user",
       "type": "registry:component",
       "title": "User icon",
-      "description": "A small nod.",
+      "description": "A nod: the head dips and the shoulders follow.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4812,7 +7344,7 @@
       "name": "icon-user-minus",
       "type": "registry:component",
       "title": "Remove user icon",
-      "description": "The minus draws in and lets go.",
+      "description": "The person nods as the minus draws in and springs back out.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4828,7 +7360,7 @@
       "name": "icon-user-plus",
       "type": "registry:component",
       "title": "Add user icon",
-      "description": "The plus turns as the person is added.",
+      "description": "The person nods as the plus takes a quarter turn.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4844,7 +7376,7 @@
       "name": "icon-users",
       "type": "registry:component",
       "title": "Users icon",
-      "description": "The second person steps out from behind.",
+      "description": "The second person steps out from behind and the first makes room.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4857,10 +7389,26 @@
       ]
     },
     {
+      "name": "icon-video",
+      "type": "registry:component",
+      "title": "Video icon",
+      "description": "The lens slides out to focus and back in.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/video.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/video.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-x",
       "type": "registry:component",
       "title": "Close icon",
-      "description": "A quarter turn, which leaves a cross where it was.",
+      "description": "A quarter turn that runs a little past and rocks back, which leaves a cross where it was.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -4869,6 +7417,22 @@
           "path": "components/icons/x.tsx",
           "type": "registry:component",
           "target": "@components/icons/x.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-zap",
+      "type": "registry:component",
+      "title": "Zap icon",
+      "description": "It strikes and flickers.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/zap.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/zap.tsx"
         }
       ]
     },
@@ -4893,6 +7457,7 @@
         "@plain/icon-at-sign",
         "@plain/icon-bar-chart",
         "@plain/icon-bell",
+        "@plain/icon-bell-off",
         "@plain/icon-bell-ring",
         "@plain/icon-blocks",
         "@plain/icon-bold",
@@ -4901,7 +7466,9 @@
         "@plain/icon-bot",
         "@plain/icon-box",
         "@plain/icon-braces",
+        "@plain/icon-briefcase",
         "@plain/icon-bug",
+        "@plain/icon-building",
         "@plain/icon-calendar",
         "@plain/icon-check",
         "@plain/icon-check-check",
@@ -4909,18 +7476,25 @@
         "@plain/icon-chevron-left",
         "@plain/icon-chevron-right",
         "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-chevrons-right",
         "@plain/icon-chevrons-up-down",
         "@plain/icon-circle-alert",
         "@plain/icon-circle-check",
         "@plain/icon-circle-dashed",
         "@plain/icon-circle-dot",
+        "@plain/icon-circle-help",
+        "@plain/icon-circle-x",
         "@plain/icon-clipboard",
         "@plain/icon-clock",
         "@plain/icon-cloud-alert",
+        "@plain/icon-code",
         "@plain/icon-columns",
+        "@plain/icon-command",
         "@plain/icon-copy",
         "@plain/icon-corner-down-left",
         "@plain/icon-credit-card",
+        "@plain/icon-dollar-sign",
         "@plain/icon-download",
         "@plain/icon-expand",
         "@plain/icon-eye",
@@ -4931,23 +7505,33 @@
         "@plain/icon-file-text",
         "@plain/icon-file-up",
         "@plain/icon-filter",
+        "@plain/icon-flag",
         "@plain/icon-folder",
         "@plain/icon-folder-open",
+        "@plain/icon-folder-plus",
         "@plain/icon-forward",
         "@plain/icon-git-branch",
         "@plain/icon-git-commit",
+        "@plain/icon-git-merge",
         "@plain/icon-git-pull-request",
         "@plain/icon-globe",
+        "@plain/icon-graduation-cap",
         "@plain/icon-grid",
         "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
         "@plain/icon-headphones",
+        "@plain/icon-history",
         "@plain/icon-home",
+        "@plain/icon-image",
         "@plain/icon-inbox",
         "@plain/icon-info",
         "@plain/icon-italic",
         "@plain/icon-kanban",
         "@plain/icon-key",
+        "@plain/icon-landmark",
+        "@plain/icon-layers",
         "@plain/icon-layout",
+        "@plain/icon-line-chart",
         "@plain/icon-link",
         "@plain/icon-list",
         "@plain/icon-list-checks",
@@ -4957,22 +7541,29 @@
         "@plain/icon-lock",
         "@plain/icon-log-out",
         "@plain/icon-mail",
+        "@plain/icon-map-pin",
+        "@plain/icon-megaphone",
         "@plain/icon-menu",
         "@plain/icon-message",
         "@plain/icon-message-text",
+        "@plain/icon-mic",
         "@plain/icon-minus",
         "@plain/icon-monitor",
         "@plain/icon-moon",
         "@plain/icon-more",
         "@plain/icon-package-check",
+        "@plain/icon-palette",
         "@plain/icon-panel-left",
         "@plain/icon-paperclip",
         "@plain/icon-pause",
         "@plain/icon-pencil",
+        "@plain/icon-phone",
         "@plain/icon-pin",
         "@plain/icon-play",
         "@plain/icon-plus",
         "@plain/icon-printer",
+        "@plain/icon-puzzle",
+        "@plain/icon-quote",
         "@plain/icon-receipt",
         "@plain/icon-redo",
         "@plain/icon-reply",
@@ -4982,24 +7573,35 @@
         "@plain/icon-rows",
         "@plain/icon-search",
         "@plain/icon-send",
+        "@plain/icon-service-bell",
         "@plain/icon-settings",
         "@plain/icon-shapes",
         "@plain/icon-share",
         "@plain/icon-shield",
+        "@plain/icon-shirt",
         "@plain/icon-sliders",
         "@plain/icon-smartphone",
+        "@plain/icon-smile",
         "@plain/icon-sparkles",
         "@plain/icon-square",
         "@plain/icon-square-pen",
         "@plain/icon-star",
+        "@plain/icon-store",
+        "@plain/icon-strikethrough",
         "@plain/icon-sun",
         "@plain/icon-swatch-book",
+        "@plain/icon-table",
         "@plain/icon-tablet",
         "@plain/icon-tag",
+        "@plain/icon-target",
         "@plain/icon-terminal",
+        "@plain/icon-thumbs-down",
+        "@plain/icon-thumbs-up",
         "@plain/icon-trash",
         "@plain/icon-triangle-alert",
+        "@plain/icon-trophy",
         "@plain/icon-truck",
+        "@plain/icon-type",
         "@plain/icon-underline",
         "@plain/icon-undo",
         "@plain/icon-upload",
@@ -5007,7 +7609,9 @@
         "@plain/icon-user-minus",
         "@plain/icon-user-plus",
         "@plain/icon-users",
-        "@plain/icon-x"
+        "@plain/icon-video",
+        "@plain/icon-x",
+        "@plain/icon-zap"
       ]
     }
   ]

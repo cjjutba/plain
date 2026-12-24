@@ -1,22 +1,24 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The mark shakes its head. */
+/* The mark shakes its head, less each time. */
 const motion: IconMotion = {
   mark: {
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(-12deg)" },
-      { transform: "rotate(10deg)" },
-      { transform: "rotate(-5deg)" },
+      { transform: "rotate(-17deg)", offset: 0.18 },
+      { transform: "rotate(14deg)", offset: 0.4 },
+      { transform: "rotate(-9deg)", offset: 0.62 },
+      { transform: "rotate(4deg)", offset: 0.82 },
       { transform: "rotate(0deg)" },
     ],
   },
   whole: {
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(-12deg)" },
-      { transform: "rotate(10deg)" },
-      { transform: "rotate(-5deg)" },
+      { transform: "rotate(-17deg)", offset: 0.18 },
+      { transform: "rotate(14deg)", offset: 0.4 },
+      { transform: "rotate(-9deg)", offset: 0.62 },
+      { transform: "rotate(4deg)", offset: 0.82 },
       { transform: "rotate(0deg)" },
     ],
   },

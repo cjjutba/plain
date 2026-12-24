@@ -59,8 +59,11 @@ repo layout and commands.
   `next.config.ts` give its pages their addresses, and it reads the same saved
   look as the site.
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
-  (`/design-system`) and the component pages. Full width, with the tree
-  sidebar on the left. No page has a breadcrumb. Component pages have "On
+  (`/design-system`) and the component pages. Full width, with a
+  sidebar on the left that lists the section you are in (`sidebar.tsx`) and
+  shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
+  uses `ALIASES` from `lib/kit-search.ts`. The icons page has no sidebar. No
+  page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
   their column is centred.
@@ -131,7 +134,7 @@ repo layout and commands.
 - Icons are Plain's own. Never add `lucide-react` or another icon package, not
   even for one icon. If one is missing, draw it: a 16 grid, a 1.5 line, both
   styles, a gap of about 1 beside the part that moves, and a motion of at most
-  400ms that ends where it began. `DESIGN.md` has the rules. Then add it to the
+  600ms that starts and ends at rest. `DESIGN.md` has the rules. Then add it to the
   four places above.
 - A component, block or screen that uses an icon lists `@plain/icon-<name>`
   under `registryDependencies`.

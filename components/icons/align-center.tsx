@@ -1,21 +1,21 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The short lines settle on the middle. */
+/* The short lines slide off the middle and spring back to it. */
 const motion: IconMotion = {
   mid: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "translateX(-1.75px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-2px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   low: {
-    easing: EASE_OUT,
-    delay: 50,
-    duration: 350,
+    delay: 70,
+    duration: 430,
     frames: [
-      { transform: "translateX(1px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

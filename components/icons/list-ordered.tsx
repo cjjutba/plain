@@ -1,24 +1,22 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The rows move along, one after the other. */
+/* The rows slide along and spring back, one after the other. */
 const motion: IconMotion = {
   first: {
-    easing: EASE_OUT,
-    duration: 340,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "translateX(1.25px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   second: {
-    easing: EASE_OUT,
-    delay: 60,
-    duration: 340,
+    delay: 80,
+    duration: 420,
     frames: [
-      { transform: "none" },
-      { transform: "translateX(1.25px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

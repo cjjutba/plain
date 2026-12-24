@@ -115,8 +115,8 @@ function DatePicker(props: DatePickerProps) {
   React.useEffect(() => {
     const owner = form ? document.getElementById(form) : trigger()?.form
     if (controlled || !owner) return
-    /* Asked for once every listener has run, because the app can call the reset off. */
-    const reset = (event: Event) => queueMicrotask(() => event.defaultPrevented || setInner(start.current))
+    /* Asked for after every listener, because the app can call the reset off. After a real click a microtask would run between two of them. */
+    const reset = (event: Event) => setTimeout(() => event.defaultPrevented || setInner(start.current))
     owner.addEventListener("reset", reset)
     return () => owner.removeEventListener("reset", reset)
   }, [controlled, form])
@@ -180,8 +180,8 @@ function DatePicker(props: DatePickerProps) {
         }}
       >
         <Calendar
-          defaultMonth={date}
           {...calendar}
+          defaultMonth={date ?? calendar?.defaultMonth}
           locale={language}
           mode="single"
           required

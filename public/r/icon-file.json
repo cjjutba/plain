@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-file",
   "title": "File icon",
-  "description": "The corner lifts.",
+  "description": "The corner flicks up and springs back.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/file.tsx",
-      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The corner lifts. */\nconst motion: IconMotion = {\n  corner: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(0.8px, -0.8px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction FileIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"page\" d=\"M5.25 1h3a.5.5 0 0 1 .5.5v2.75A2 2 0 0 0 10.75 6.25H13a.5.5 0 0 1 .5.5v5.5A2.75 2.75 0 0 1 10.75 15h-5.5a2.75 2.75 0 0 1-2.75-2.75v-8.5A2.75 2.75 0 0 1 5.25 1Z\" {...SOLID} />\n          <path data-part=\"corner\" d=\"M9.75 1.85c0-.5.6-.75.95-.4l2.35 2.35c.35.35.1.95-.4.95H10.75a1 1 0 0 1-1-1Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"page\" d=\"M7.75 1.75H5.25a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h5.5a2 2 0 0 0 2-2V7.25\" />\n          <path data-part=\"corner\" d=\"M10.25 1.9v1.85a1 1 0 0 0 1 1h1.85\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { FileIcon }\n",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The corner flicks up and springs back. */\nconst motion: IconMotion = {\n  corner: {\n    frames: [\n      { transform: \"translate(0px, 0px)\", easing: EASE_OUT },\n      { transform: \"translate(1.25px, -1.25px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translate(0px, 0px)\" },\n    ],\n  },\n}\n\nfunction FileIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"page\" d=\"M5.25 1h3a.5.5 0 0 1 .5.5v2.75A2 2 0 0 0 10.75 6.25H13a.5.5 0 0 1 .5.5v5.5A2.75 2.75 0 0 1 10.75 15h-5.5a2.75 2.75 0 0 1-2.75-2.75v-8.5A2.75 2.75 0 0 1 5.25 1Z\" {...SOLID} />\n          <path data-part=\"corner\" d=\"M9.75 1.85c0-.5.6-.75.95-.4l2.35 2.35c.35.35.1.95-.4.95H10.75a1 1 0 0 1-1-1Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"page\" d=\"M7.75 1.75H5.25a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h5.5a2 2 0 0 0 2-2V7.25\" />\n          <path data-part=\"corner\" d=\"M10.25 1.9v1.85a1 1 0 0 0 1 1h1.85\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { FileIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/file.tsx"
     }

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-history",
+  "title": "History icon",
+  "description": "The hands run back a full turn and the arrow follows.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/history.tsx",
+      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The hands run back a full turn and the arrow follows. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(-35deg)\" },\n      { transform: \"rotate(0deg)\" },\n    ],\n  },\n  hands: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"rotate(0deg)\" },\n      { transform: \"rotate(-360deg)\" },\n    ],\n  },\n}\n\nfunction HistoryIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M2.95 5.75A5.6 5.6 0 1 1 2.4 8.6M2.75 2.6v3.15H5.4\" strokeWidth={2.1} />\n          <path data-part=\"hands\" d=\"M8 5.75V8l1.5.9\" strokeWidth={1.75} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M2.95 5.75A5.6 5.6 0 1 1 2.4 8.6M2.75 2.5v3.25H5.7\" />\n          <path data-part=\"hands\" d=\"M8 5.25V8l1.9 1.15\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { HistoryIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/history.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

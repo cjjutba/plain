@@ -25,6 +25,9 @@ import { ModKey } from "./mod-key";
 /** Sent to the window with the name of an icon picked here. A page that is already open on /icons shows it. */
 export const ICON_PICKED = "plain:icon-picked";
 
+/** Opens the search from somewhere else, with the words already typed there. */
+export const OPEN_SEARCH = "plain:open-search";
+
 /** The site search. ⌘K or Ctrl K opens it from any page. */
 export function Search({ index, field = false }: { index: NavIndex; field?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -52,8 +55,16 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
         setOpen((v) => !v);
       }
     };
+    const onOpen = (e: Event) => {
+      load((e as CustomEvent<string>).detail);
+      setOpen(true);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_SEARCH, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_SEARCH, onOpen);
+    };
   }, []);
 
   const go = (href: string) => {

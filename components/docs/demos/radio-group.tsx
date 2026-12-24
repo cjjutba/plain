@@ -14,7 +14,7 @@ export default function RadioGroupDemo() {
     <RadioGroup defaultValue="team" aria-label="Plan" className="w-full max-w-[280px] gap-3.5">
       {PLANS.map(([value, title, text]) => (
         <div key={value} className="flex items-start gap-3">
-          <RadioGroupItem value={value} id={`plan-${value}`} className="mt-0.5" />
+          <RadioGroupItem value={value} id={`plan-${value}`} className="-mt-px" />
           <div className="grid gap-1">
             <Label htmlFor={`plan-${value}`}>{title}</Label>
             <p className="text-[13px] text-ink-2">{text}</p>

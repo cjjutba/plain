@@ -48,8 +48,8 @@ function SearchField({
   /* As in a native field, a form reset puts back defaultValue, and leaves a field that you control alone. */
   React.useEffect(() => {
     const owner = input.current?.form
-    /* Asked for once every listener has run, because the app can call the reset off. */
-    const reset = (event: Event) => queueMicrotask(() => event.defaultPrevented || value !== undefined || set(first.current))
+    /* Asked for after every listener, because the app can call the reset off. After a real click a microtask would run between two of them. */
+    const reset = (event: Event) => setTimeout(() => event.defaultPrevented || value !== undefined || set(first.current))
     owner?.addEventListener("reset", reset)
     return () => owner?.removeEventListener("reset", reset)
   })

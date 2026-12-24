@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-reply",
   "title": "Reply icon",
-  "description": "It pulls back towards the sender.",
+  "description": "It draws back, darts towards the sender and springs home.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/reply.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It pulls back towards the sender. */\nconst motion: IconMotion = {\n  arrow: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translate(-1.5px, 0px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction ReplyIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M13.5 12.75V11.5a4 4 0 0 0-4-4h-7M6.25 3.75 2.5 7.5l3.75 3.75\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M13.5 12.75V11.5a4 4 0 0 0-4-4h-7M6.25 3.75 2.5 7.5l3.75 3.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ReplyIcon }\n",
+      "content": "import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It draws back, darts towards the sender and springs home. */\nconst motion: IconMotion = {\n  arrow: {\n    frames: [\n      { transform: \"translate(0px, 0px)\", easing: EASE_OUT },\n      { transform: \"translate(0.6px, 0px)\", offset: 0.2, easing: EASE_OUT },\n      { transform: \"translate(-2px, 0px)\", offset: 0.48, easing: SPRING },\n      { transform: \"translate(0px, 0px)\" },\n    ],\n  },\n}\n\nfunction ReplyIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M13.5 12.75V11.5a4 4 0 0 0-4-4h-7M6.25 3.75 2.5 7.5l3.75 3.75\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M13.5 12.75V11.5a4 4 0 0 0-4-4h-7M6.25 3.75 2.5 7.5l3.75 3.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ReplyIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/reply.tsx"
     }

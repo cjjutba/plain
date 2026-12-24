@@ -1,12 +1,22 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The rays turn by one. */
+/* The rays turn on by two, run a little past and rock into place while the middle glows. */
 const motion: IconMotion = {
   rays: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(45deg)" },
+      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
+      { transform: "rotate(102deg)", offset: 0.55, easing: EASE_IN_OUT },
+      { transform: "rotate(87deg)", offset: 0.8, easing: EASE_IN_OUT },
+      { transform: "rotate(90deg)" },
+    ],
+  },
+  core: {
+    duration: 600,
+    frames: [
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.8)", offset: 0.25, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }

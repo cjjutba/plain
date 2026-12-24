@@ -1,26 +1,30 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The brackets part. */
+/* The corner flicks up and the brackets spring apart. */
 const motion: IconMotion = {
   corner: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.8px, -0.8px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(1.1px, -1.1px)", offset: 0.32, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   left: {
+    delay: 60,
+    duration: 440,
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.6px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.9px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   right: {
+    delay: 60,
+    duration: 440,
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.6px, 0px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(0.9px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

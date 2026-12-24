@@ -1,21 +1,17 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The tick is drawn on the parcel. */
+/* The lid lifts and drops back, and the tick is drawn on the parcel again. */
 const motion: IconMotion = {
   lid: {
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-0.8px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.5px)", offset: 0.3, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.58, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.78, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
-  tick: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 9" },
-      { strokeDasharray: "9 9" },
-    ],
-  },
+  tick: { draw: 8, delay: 80, duration: 420 },
 }
 
 function PackageCheckIcon({ variant = "outline", ...props }: IconProps) {

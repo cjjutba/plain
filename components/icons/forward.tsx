@@ -1,13 +1,13 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It pushes on to the next person. */
+/* It draws back, pushes on to the next person and springs home. */
 const motion: IconMotion = {
   arrow: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1.5px, 0px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-0.6px, 0px)", offset: 0.2, easing: EASE_OUT },
+      { transform: "translate(2px, 0px)", offset: 0.48, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

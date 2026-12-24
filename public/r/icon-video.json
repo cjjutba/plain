@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-video",
+  "title": "Video icon",
+  "description": "The lens slides out to focus and back in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/video.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The lens slides out to focus and back in. */\nconst motion: IconMotion = {\n  lens: {\n    easing: EASE_OUT,\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateX(1px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction VideoIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"body\" d=\"M3.8 2.75h4.2a2.9 2.9 0 0 1 2.9 2.9v4.7a2.9 2.9 0 0 1 -2.9 2.9h-4.2a2.9 2.9 0 0 1 -2.9 -2.9v-4.7a2.9 2.9 0 0 1 2.9 -2.9Z\" {...SOLID} />\n          <path data-part=\"lens\" d=\"M11.9 6.5A0.4 0.4 0 0 1 12.06 6.18L13.98 4.74A0.7 0.7 0 0 1 15.1 5.3L15.1 10.7A0.7 0.7 0 0 1 13.98 11.26L12.06 9.82A0.4 0.4 0 0 1 11.9 9.5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"body\" d=\"M3.75 3.5h4.25a2.25 2.25 0 0 1 2.25 2.25v4.5a2.25 2.25 0 0 1 -2.25 2.25h-4.25a2.25 2.25 0 0 1 -2.25 -2.25v-4.5a2.25 2.25 0 0 1 2.25 -2.25Z\" />\n          <path data-part=\"lens\" d=\"M10.25 6.7L13.5 4.82A0.6 0.6 0 0 1 14.4 5.34L14.4 10.66A0.6 0.6 0 0 1 13.5 11.18L10.25 9.3\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { VideoIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/video.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

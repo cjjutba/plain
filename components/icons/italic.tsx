@@ -1,13 +1,13 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It stands up straight, then leans. */
+/* It stands up straight, leans too far and settles into its slant. */
 const motion: IconMotion = {
   letter: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "skewX(14deg)" },
-      { transform: "skewX(-5deg)" },
-      { transform: "none" },
+      { transform: "skewX(0deg)", easing: EASE_OUT },
+      { transform: "skewX(14deg)", offset: 0.3, easing: EASE_IN_OUT },
+      { transform: "skewX(-9deg)", offset: 0.62, easing: EASE_IN_OUT },
+      { transform: "skewX(0deg)" },
     ],
   },
 }

@@ -1,11 +1,12 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* One full turn, back to where it began. */
+/* It winds forward, then goes one full turn back to where it began. */
 const motion: IconMotion = {
   arrow: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(25deg)", offset: 0.2, easing: EASE_IN_OUT },
       { transform: "rotate(-360deg)" },
     ],
   },

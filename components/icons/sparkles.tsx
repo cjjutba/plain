@@ -1,21 +1,22 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The big star dips and the small one turns into place. */
+/* The big star dips as the small one goes out, then the small one spins back on. */
 const motion: IconMotion = {
   big: {
     origin: "6.5px 9.25px",
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.88)" },
-      { transform: "none" },
+      { transform: "scale(1) rotate(0deg)", easing: EASE_OUT },
+      { transform: "scale(0.8) rotate(-12deg)", offset: 0.34, easing: SPRING },
+      { transform: "scale(1) rotate(0deg)" },
     ],
   },
   small: {
     origin: "12.75px 3.5px",
     frames: [
-      { transform: "scale(0) rotate(-90deg)" },
-      { transform: "scale(1.2) rotate(8deg)" },
-      { transform: "none" },
+      { transform: "scale(1) rotate(0deg)", easing: EASE_IN },
+      { transform: "scale(0) rotate(-90deg)", offset: 0.3 },
+      { transform: "scale(0) rotate(-90deg)", offset: 0.4, easing: SPRING },
+      { transform: "scale(1) rotate(0deg)" },
     ],
   },
 }

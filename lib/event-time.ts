@@ -89,10 +89,14 @@ export function likeBefore(before: Span, next: Span, zone: string): Span {
   const old = onTheWall(before, zone)
   if (old?.start === next.start && old.end === next.end) return { start: before.start, end: before.end }
   const made = toMoments({ start: next.start, end: next.end }, zone)
+  const length = toMs(next.end) - toMs(next.start)
+  /* Moved, not pulled, to a start the clock skips: it starts later, so it ends later too. */
+  if (old && old.start !== next.start && toMs(old.end) - toMs(old.start) === length && wallTime(read(made.start)!.ms, zone) !== toMs(next.start))
+    return { start: made.start, end: new Date(read(made.start)!.ms + length).toISOString() }
   const start = old?.start === next.start ? before.start : made.start
   const end = old?.end === next.end ? before.end : made.end
   const [from, to] = [read(start), read(end)]
-  if (from && to && to.ms <= from.ms) return { start, end: new Date(from.ms + Math.max(0, toMs(next.end) - toMs(next.start))).toISOString() }
+  if (from && to && to.ms <= from.ms) return { start, end: new Date(from.ms + Math.max(0, length)).toISOString() }
   return { start, end }
 }
 

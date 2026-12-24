@@ -1,29 +1,26 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The words are written in. */
+/* The bubble rocks on its tail as the words are written in again. */
 const motion: IconMotion = {
-  first: {
-    easing: EASE_OUT,
+  bubble: {
+    origin: "4.5px 13.5px",
     frames: [
-      { strokeDasharray: "0 7" },
-      { strokeDasharray: "7 7" },
+      { transform: "rotate(0deg)" },
+      { transform: "rotate(-7deg)", offset: 0.28 },
+      { transform: "rotate(4deg)", offset: 0.6 },
+      { transform: "rotate(-1.5deg)", offset: 0.84 },
+      { transform: "rotate(0deg)" },
     ],
   },
-  second: {
-    easing: EASE_OUT,
-    delay: 100,
-    duration: 300,
-    frames: [
-      { strokeDasharray: "0 5" },
-      { strokeDasharray: "5 5" },
-    ],
-  },
+  first: { draw: 7, duration: 400 },
+  second: { draw: 4, delay: 110, duration: 390 },
   whole: {
     origin: "4.5px 13.5px",
     frames: [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(-7deg)" },
-      { transform: "rotate(3deg)" },
+      { transform: "rotate(-7deg)", offset: 0.28 },
+      { transform: "rotate(4deg)", offset: 0.6 },
+      { transform: "rotate(-1.5deg)", offset: 0.84 },
       { transform: "rotate(0deg)" },
     ],
   },
@@ -38,9 +35,11 @@ function MessageTextIcon({ variant = "outline", ...props }: IconProps) {
         </>
       ) : (
         <>
-          <path data-part="bubble" d="M4.25 2.5h7.5a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H8.6l-2.95 2.4a.55.55 0 0 1-.9-.43V11.5h-.5A2.5 2.5 0 0 1 1.75 9V5a2.5 2.5 0 0 1 2.5-2.5Z" />
-          <path data-part="first" d="M5 5.75h6" />
-          <path data-part="second" d="M5 8.4h3.5" />
+          <g data-part="bubble">
+            <path d="M4.25 2.5h7.5a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H8.6l-2.95 2.4a.55.55 0 0 1-.9-.43V11.5h-.5A2.5 2.5 0 0 1 1.75 9V5a2.5 2.5 0 0 1 2.5-2.5Z" />
+            <path data-part="first" d="M5 5.75h6" />
+            <path data-part="second" d="M5 8.4h3.5" />
+          </g>
         </>
       )}
     </Icon>

@@ -1,19 +1,19 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The two sheets slide apart and back together. */
+/* The copy peels off the sheet behind it and they clap back together. */
 const motion: IconMotion = {
   back: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(-0.6px, -0.6px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(-1px, -1px)", offset: 0.34, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
   front: {
     frames: [
-      { transform: "none" },
-      { transform: "translate(0.8px, 0.8px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px)", easing: EASE_OUT },
+      { transform: "translate(1.2px, 1.2px)", offset: 0.34, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }
