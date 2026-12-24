@@ -36,6 +36,8 @@ export type Item = {
   usage: string;
   /** When to reach for it, and what to use otherwise. */
   notes: string[];
+  /** Its CSS variables and slots, for a part with many of its own. Listed under Options. */
+  styling?: string[];
   /** Props Plain adds on top of the element or primitive. */
   props?: Prop[];
   /** The library that handles focus and keyboard behaviour. */
@@ -148,7 +150,6 @@ export function Align() {
 }`,
     notes: [
       "Use it for formatting and view options that apply at once.",
-      "To switch between views that each have content, use Tabs with the segmented look.",
     ],
     props: [
       ["type", '"single" | "multiple"', "", "One value, or each segment on its own."],
@@ -175,7 +176,7 @@ export function SearchHint() {
     </p>
   )
 }`,
-    notes: ["Use it for shortcuts in hints, menus and empty states.", "Inside a tooltip, pass the shortcut prop instead."],
+    notes: ["Use it for shortcuts in hints, menus and empty states."],
   },
 
   {
@@ -200,7 +201,6 @@ export function Merge() {
 }`,
     notes: [
       "Use it for actions that belong together: undo and redo, a main action and its menu.",
-      "To pick one of a set, use ToggleGroup. A button group is for actions, not for a choice.",
       "ButtonGroupText puts fixed text between the buttons, like a zoom level.",
     ],
     props: [["orientation", '"horizontal" | "vertical"', '"horizontal"', "Which way the buttons join."]],
@@ -222,8 +222,6 @@ export function Bold() {
 }`,
     notes: [
       "Use it in a toolbar for something that is on or off: bold, pin, mute.",
-      "In a form or a settings list, use Switch. It reads as a setting, and a toggle reads as a tool.",
-      "For several that exclude each other, use ToggleGroup.",
     ],
     props: [
       ["variant", '"default" | "outline"', '"default"', "outline adds a border and a white surface."],
@@ -335,7 +333,7 @@ export function Terms() {
     </div>
   )
 }`,
-    notes: ["Use it when the choice is saved with a form.", "For a setting that applies at once, use Switch."],
+    notes: ["Use it when the choice is saved with a form."],
     primitive: radix("Checkbox", "checkbox"),
   },
   {
@@ -381,7 +379,6 @@ export function WorkspaceUrl({ error }: { error?: string }) {
     notes: [
       "Wrap every control that has a label in a Field, so the spacing between label, control and hint is the same on every form.",
       "FieldError renders nothing while it has no children, so you can leave it in place.",
-      "For a form that checks itself, use Form. Field only lays things out.",
     ],
     props: [
       ["orientation", '"vertical" | "horizontal"', '"vertical"', "horizontal puts the control on the right, for a switch or a checkbox."],
@@ -442,7 +439,6 @@ export function PriceRange() {
 }`,
     notes: [
       "Use it when the rough position matters more than the exact number: volume, opacity, a price range.",
-      "When people need an exact value, use NumberField, or put one beside the slider.",
       "The value is always an array, even with one thumb.",
       "Name it with aria-label or aria-labelledby. A Label with htmlFor does not reach the thumb.",
     ],
@@ -522,6 +518,10 @@ export function VerifyCode({ onComplete }: { onComplete: (code: string) => void 
       "aria-invalid on InputOTP turns every box red.",
       "The phone keyboard offers the code from the text message on its own.",
     ],
+    props: [
+      ["index", "number", "", "On InputOTPSlot, and required. Which character the box shows, from 0."],
+      ["containerClassName", "string", "", "On InputOTP. Classes for the row around the boxes. className goes to the input itself."],
+    ],
     primitive: { label: "input-otp", href: "https://input-otp.rodz.dev" },
   },
   {
@@ -544,7 +544,6 @@ export function Amount() {
     notes: [
       "Use it for a unit, a fixed prefix like https://, or a small button that acts on the value.",
       "The group draws the border and the focus ring, so the whole thing reads as one field.",
-      "For a search box, use SearchField. It is this with the icon and the clear button built in.",
     ],
     props: [["align", '"inline-start" | "inline-end"', '"inline-start"', "On InputGroupAddon. Which side it sits on."]],
   },
@@ -575,7 +574,6 @@ export function IssueSearch() {
 }`,
     notes: [
       "Use it to filter what is already on the page.",
-      "For search across the whole app, open a Command menu instead.",
       "Escape clears it. The shortcut prop only shows the key, so bind the key yourself.",
     ],
     props: [
@@ -622,8 +620,6 @@ export function Assignee() {
 }`,
     notes: [
       "Use it when the list is too long to scan: people, countries, repositories.",
-      "For fewer than about eight options, Select is quicker to use.",
-      "If people may type something that is not in the list, use Autocomplete.",
       "It works inside a Dialog, an Alert dialog, a Sheet and a Drawer. Escape closes the list first, then the dialog.",
       "Items can be objects with a label and a value. Pass the whole object as the item's value.",
     ],
@@ -671,7 +667,6 @@ export function LabelInput() {
 }`,
     notes: [
       "Use it for free text with helpful suggestions: a label, a city, a recent search.",
-      "If the value must come from the list, use Combobox.",
       "It works inside a Dialog, an Alert dialog, a Sheet and a Drawer. Escape closes the list first, then the dialog.",
     ],
     props: [
@@ -701,7 +696,6 @@ export function Labels() {
       "Use it for a short free list: labels, email addresses, keywords.",
       "Pasting text with commas adds every part at once. A value that is already there is skipped.",
       "With a name it posts one value per tag, as a group of checkboxes does. Read them with formData.getAll(name).",
-      "To pick several from a fixed list, use checkboxes.",
     ],
     props: [
       ["value", "string[]", "", "The tags, when you control them."],
@@ -773,7 +767,6 @@ export function DueDay() {
 // <Calendar mode="range" numberOfMonths={2} selected={range} onSelect={setRange} />`,
     notes: [
       "Use it on its own when the calendar should stay on screen, as in a booking view.",
-      "Inside a form, use DatePicker, which keeps the calendar in a popover.",
       "It takes every react-day-picker prop: disabled days, a locale, the first day of the week. Your own classNames and components replace only the parts they name.",
       "For a day far away, like a birthday, captionLayout=\"dropdown\" turns the month and the year into lists.",
     ],
@@ -982,9 +975,7 @@ export function RenameProject({ name, onRename }: { name: string; onRename: (nam
     notes: [
       "Use it for a short task or a decision that comes before anything else.",
       "Cancel comes first, the main action last.",
-      "To confirm a delete, use Alert dialog. A click outside closes a Dialog.",
       "It is never taller than the screen. Put what may be long in DialogBody, which scrolls while the title and the buttons stay.",
-      "For longer forms that keep the page in view, use Sheet.",
     ],
     props: [
       ["showCloseButton", "boolean", "true", "On DialogContent. The close button in the corner."],
@@ -1036,7 +1027,6 @@ export function EditIssue() {
 }`,
     notes: [
       "Use it for detail panels, filters and the mobile menu.",
-      "For a short yes or no question, use Dialog.",
       "Put what may be long in SheetBody. It scrolls, and the header and the footer stay put.",
       "It is 380px wide on the left and the right. A class such as w-[600px] or sm:w-[480px] on SheetContent changes that.",
     ],
@@ -1073,7 +1063,7 @@ export function Rename() {
     </Popover>
   )
 }`,
-    notes: ["Use it when the content has fields or more than a list of actions.", "For a list of actions, use Dropdown menu. For a hint, use Tooltip.", "Give PopoverContent an aria-label. It is a dialog, and it has no title of its own."],
+    notes: ["Use it when the content has fields or more than a list of actions.", "Give PopoverContent an aria-label. It is a dialog, and it has no title of its own."],
     primitive: radix("Popover", "popover"),
   },
   {
@@ -1318,7 +1308,6 @@ export function Author() {
     notes: [
       "The card is extra. It opens on hover and on keyboard focus, but touch and screen reader users never get it, so everything in it must also be on the page the link goes to.",
       "The trigger should be a link. For a button that opens a panel, use Popover.",
-      "For one short line of text, use Tooltip.",
     ],
     primitive: radix("Hover Card", "hover-card"),
   },
@@ -1478,6 +1467,7 @@ export function Path() {
   )
 }`,
     notes: ["Use it on pages two or more levels deep.", "The last item is the current page and is not a link."],
+    props: [["asChild", "boolean", "false", "On BreadcrumbLink. Render the child instead, a router Link for example."]],
   },
   {
     name: "sidebar",
@@ -1696,7 +1686,6 @@ export function Setup({ step }: { step: number }) {
       "Use it for a flow with three to five steps in a fixed order: setup, checkout.",
       "It shows progress and does not change the step. Your Back and Continue buttons set value.",
       "Set value to the number of steps to mark them all done.",
-      "For views people can open in any order, use Tabs.",
     ],
     props: [
       ["value", "number", "", "The current step, counted from 0."],
@@ -1805,7 +1794,7 @@ export function TrialEnding() {
     </Alert>
   )
 }`,
-    notes: ["Use it for something the person should know before they go on.", "For something that already happened, use Toast."],
+    notes: ["Use it for something the person should know before they go on."],
     props: [
       ["variant", '"default" | "ok" | "warn" | "danger" | "destructive"', '"default"', "Colours the icon only. destructive is another name for danger."],
       ["role", "string", '"status" or "alert"', "warn and danger interrupt a screen reader. The others wait their turn. Pass note for a box that is there from the start."],
@@ -1833,7 +1822,7 @@ export function Faq() {
     </Accordion>
   )
 }`,
-    notes: ["Use it for FAQs and long settings that people open one at a time.", "For a single section, use Collapsible."],
+    notes: ["Use it for FAQs and long settings that people open one at a time."],
     props: [["level", "1 | 2 | 3 | 4 | 5 | 6", "3", "On AccordionTrigger. The level of the heading around the button, one below the heading above the accordion."]],
     primitive: radix("Accordion", "accordion"),
   },
@@ -1921,12 +1910,14 @@ export function BuildLog({ lines, running }: { lines: LogLine[]; running: boolea
       "Give it a height: --log-height (360px by default) or a height class. Only the lines in view are drawn.",
       "ANSI colour codes in text are read, all other escape codes are dropped, and nothing is set as HTML. A colour does not carry over to the next line.",
       "The browser's own find only sees the drawn lines. Use query or searchable.",
+      "parseAnsi(text) is exported too. It gives { plain, segments }.",
+    ],
+    styling: [
       "Size variables: --log-height, --log-fs, --log-row, --log-pad, --log-gap, --log-font, --log-number-w, --log-time-w, --log-source-w, --log-radius.",
       "Box variables: --log-bg (keep it opaque), --log-ink, --log-muted, --log-line, --log-head-bg, --log-hover, --log-picked-fill, --log-picked-bar.",
       "Level and group variables: --log-debug-ink, --log-ok-ink, --log-warn-fill, --log-warn-ink, --log-error-fill, --log-error-ink, --log-cause-fill, --log-cause-bar, --log-group-fill, --log-group-ink.",
       "Search variables: --log-mark-fill, --log-mark-ink, --log-match-fill, --log-match-ink.",
       "ANSI variables: --log-ansi-black, red, green, yellow, blue, magenta, cyan and white, and the same with bright- before the colour. Red, green and yellow follow danger, ok and warn; the rest are greys.",
-      "parseAnsi(text) is exported too. It gives { plain, segments }.",
     ],
     props: [
       ["lines", "LogLine[]", "", "The log, oldest first."],
@@ -1991,6 +1982,8 @@ export function Change({ before, after }: { before: string; after: string }) {
       "An annotation sits under its side and line, line 0 above the first line. It is drawn only while its line is, so one inside folded lines shows once they are opened.",
       "Only the rows near the window are in the page, in chunks of 40. The browser's find and a mouse selection across a long stretch see only those. Use query and match to search, and the keyboard to copy a long range.",
       "Split always wraps and draws unified when the diff is narrower than splitFrom. Colours are worked out by lib/code-tokens, which colours code and does not parse it.",
+    ],
+    styling: [
       "Variables, all with a token as fallback: --diff-bg, --diff-line, --diff-radius, --diff-font, --diff-font-size, --diff-line-height, --diff-tab-size, --diff-gutter-width, --diff-gutter-bg, --diff-gutter-ink, --diff-add-bg, --diff-add-gutter-bg, --diff-add-word-bg, --diff-add-ink, --diff-del-bg, --diff-del-gutter-bg, --diff-del-word-bg, --diff-del-ink, --diff-empty-bg, --diff-hunk-bg, --diff-hunk-ink, --diff-selected-bg, --diff-selected-gutter-bg, --diff-match-bg, --diff-comment-bg, --diff-comment-ink, --diff-note-bg, --diff-note-width, --diff-header-bg, --diff-header-height, --diff-header-top, --diff-header-font-size, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name and --code-punctuation.",
     ],
     props: [
@@ -2066,10 +2059,12 @@ export function Query() {
       "Languages: sql, json, js (also ts and tsx), bash, html, css, yaml, python and text. The colouring comes from the small tokenizer in lib/code-tokens.ts, which does not parse, so problems come from you as marks.",
       "Past 300 lines only the lines in view are drawn. With wrap every line is drawn, so keep wrapped text short.",
       "It does not fold, find and replace, or edit with several carets. The browser's find does not scroll to text inside it.",
-      "Colour variables: --code-editor-bg, --code-editor-border, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name, --code-punctuation, --code-caret, --code-selection, --code-current-line, --code-line-number, --code-line-number-current, --code-bracket, --code-variable, --code-variable-fill, --code-mark-danger, --code-mark-warn, --code-mark-info.",
-      "Size variables: --code-editor-font, --code-editor-font-size, --code-editor-line-height, --code-editor-padding-x, --code-editor-padding-y, --code-editor-gutter, --code-editor-max-height, --code-editor-radius. On phones the text is never under 16px.",
       "Change type and spacing through the variables only. A class that restyles one of the two layers puts them out of line.",
       "The suggestion menu is drawn at the end of the page, outside the editor, so dress it with menuClassName.",
+    ],
+    styling: [
+      "Colour variables: --code-editor-bg, --code-editor-border, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name, --code-punctuation, --code-caret, --code-selection, --code-current-line, --code-line-number, --code-line-number-current, --code-bracket, --code-variable, --code-variable-fill, --code-mark-danger, --code-mark-warn, --code-mark-info.",
+      "Size variables: --code-editor-font, --code-editor-font-size, --code-editor-line-height, --code-editor-padding-x, --code-editor-padding-y, --code-editor-gutter, --code-editor-max-height, --code-editor-radius. On phones the text is never under 16px.",
     ],
     props: [
       ["value, defaultValue", "string", '""', "The text, controlled or not."],
@@ -2119,6 +2114,8 @@ export function Body() {
       "Only the rows in view are drawn. The tree scrolls inside itself, 26rem tall at most. Set --json-height to give it a set height, or --json-max-height: none to let it grow, which draws every row.",
       "Paths read $.items[0].name, and $[\"content-type\"] for a key that is not a plain name. jsonPaths(value, depth) lists the paths to open, and jsonText(value) is what Copy value writes.",
       "compare marks what differs from an older value. Objects are matched by key and arrays by position, so an item added in the middle of a list reads as changes after it.",
+    ],
+    styling: [
       "Size: --json-row, --json-font-size, --json-font, --json-indent, --json-padding, --json-height, --json-max-height.",
       "Text: --json-ink, --json-key, --json-string, --json-number, --json-boolean, --json-null, --json-punctuation, --json-summary, --json-link. Key, string, number, boolean, null and punctuation fall back to --code-* first.",
       "Fills: --json-hover, --json-selected-fill, --json-match-fill, --json-match-current-fill, --json-added-fill, --json-removed-fill, --json-changed-fill, --json-guide, --json-actions.",
@@ -2184,6 +2181,8 @@ export function Users({ rows }: { rows: User[] }) {
       "The browser's own find only sees rows in view. Use query to mark matches and findInGrid with activeCell to step through them.",
       "countChanges(changes) counts the changed cells. findInGrid(rows, columns, rowId, query, changes) lists the cells that hold a text.",
       "A column is { id, header, name, type, typeLabel, icon, width, minWidth, options, editable, nullable, sortable, align, value, cell, editor, parse, action }. type is text, number, boolean, date, json, enum, uuid or array.",
+    ],
+    styling: [
       "Sizes: --grid-row (a row, --row), --grid-head (the header), --grid-max-height (32rem), --grid-font (--fs-ui), --grid-font-family, --grid-head-font (12px), --grid-pad (10px), --grid-gutter (44px, 68px with a row button), --grid-radius (0).",
       "Colours: --grid-bg, --grid-head-bg, --grid-ink, --grid-head-ink, --grid-type-ink, --grid-line, --grid-row-hover, --grid-row-selected, --grid-row-active, --grid-range-fill, --grid-active, --grid-null-ink, --grid-number-ink, --grid-boolean-ink.",
       "State colours: --grid-pending-fill, --grid-pending-mark, --grid-added-fill, --grid-deleted-fill, --grid-deleted-ink, --grid-error, --grid-match-fill. Each falls back to a Plain token.",
@@ -2256,7 +2255,7 @@ export function RowLoading() {
     </div>
   )
 }`,
-    notes: ["Match the size and shape of what will load, so the page doesn't jump.", "For an action in progress, disable the button instead."],
+    notes: ["Match the size and shape of what will load, so the page doesn't jump."],
   },
   {
     name: "separator",
@@ -2301,7 +2300,6 @@ export function Members({ names }: { names: string[] }) {
     notes: [
       "Use it for lists inside cards, menus and panels.",
       "Give it a height, or a max height to let it grow with its content first.",
-      "Let the page itself scroll natively.",
     ],
     props: [
       ["viewportRef", "Ref<HTMLDivElement>", "", "The element that scrolls, to read or set its position."],
@@ -2342,7 +2340,6 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
 }`,
     notes: [
       "Use it when rows come from the server already sorted and paged.",
-      "For sorting, filtering and selection in the browser, use DataTable, which is built on this.",
       "Align numbers to the end and give them tabular-nums so the digits line up.",
       "A wide table scrolls sideways inside its own box, so the page never does.",
       "For a header that stays in view, give that box a height with containerProps and pass sticky to TableHeader.",
@@ -2420,8 +2417,6 @@ export function Save({ saving }: { saving: boolean }) {
 }`,
     notes: [
       "Use it for a short wait with no known length, inside the thing that is waiting.",
-      "While a page or a list loads, show a Skeleton in the shape of what is coming.",
-      "When you know how far along it is, use Progress.",
       "Beside text that already says it, pass aria-hidden, so it is not said twice.",
       "It is 16px. Change the size with a size class, like size-6.",
     ],
@@ -2443,7 +2438,6 @@ export function Upload({ percent }: { percent: number }) {
 // <Progress aria-label="Connecting" />`,
     notes: [
       "Use it for a task that will finish: an upload, an import, a setup flow.",
-      "For a level that just is what it is, like storage used, use Meter.",
       "Show the number beside it when people will wait long enough to care.",
     ],
     props: [
@@ -2590,7 +2584,6 @@ export function Activity() {
     notes: [
       "Use it for a history: activity on an issue, the steps of a deploy, an order's status.",
       "Put the newest first when people come to see what just happened.",
-      "For steps someone still has to do, use Stepper.",
     ],
     props: [["tone", '"default" | "ok" | "warn" | "danger" | "brand"', '"default"', "On TimelineDot. The colour of the mark."]],
   },
@@ -2623,7 +2616,6 @@ export function Files({ onOpen }: { onOpen: (id: string) => void }) {
       "It is one tab stop. Up and Down move, Right opens a branch or steps into it, Left closes it or steps out, and Enter selects.",
       "Clicking a branch opens or closes it. Only a leaf can be selected.",
       "The branches around the selected item open on their own, so it always shows. When you control expanded, opening them is up to you.",
-      "For one level of sections, use Accordion. For app navigation, use Sidebar.",
     ],
     props: [
       ["items", "TreeNode[]", "", "id, label, and optionally icon and children."],
@@ -2673,7 +2665,6 @@ export function Screens({ images }: { images: { src: string; alt: string }[] }) 
       "The browser does the scrolling with CSS scroll snap, so swipe and trackpad work and there is no carousel library to install.",
       "It never moves on its own. A slide that changes while someone is reading it is one they miss.",
       "To show more than one slide at a time, set a basis on CarouselItem, like basis-1/2.",
-      "If every slide matters, lay them out in a grid instead. Most people only see the first.",
     ],
     props: [["dotLabel", "(slide: number, count: number) => string", "", "On CarouselDots. What a screen reader hears on each dot. Slide 1 of 5 unless you change it."]],
   },
