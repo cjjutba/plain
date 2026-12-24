@@ -333,6 +333,9 @@ the same rules, plus a few of its own:
   send its code to everyone. A picture is AVIF, follows the site's mode or keeps
   the mode of a screen with its own look, and is never touched up. On a phone it is
   the page at phone width.
+- One card on the site is filled with the accent: the one-time price of Pro. It wears
+  the `light` class, so its blue is the deep one in both modes, and its words, its
+  button and its focus outline are white. No other card or button gets this.
 - What comes with Pro has the Pro badge, a small pill in the accent, beside its
   name: on cards, in the sidebar, in the search and on its own page. Nothing has a
   "Free" badge.

@@ -8,7 +8,7 @@ import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiec
 function HowToGet() {
   return (
     <p>
-      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once</A>. Pro is not on sale yet.
+      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>. Pro is not on sale yet.
     </p>
   );
 }
