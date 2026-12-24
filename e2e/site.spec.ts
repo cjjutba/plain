@@ -229,9 +229,57 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
+test("the icons page has one search, and its sidebar goes to a category", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/icons");
+  const files = page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: /^Files/ });
+  const heading = page.getByRole("heading", { name: "Files", exact: true });
+  await page.keyboard.press("/");
+  const field = page.getByRole("searchbox", { name: "Search icons" });
+  await expect(field).toBeFocused();
+  await field.fill("lock");
+  await expect(heading).toHaveCount(0);
+
+  /* A category shows the whole list again, also when a search had hidden it. */
+  await files.click();
+  await expect(field).toHaveValue("");
+  await expect(heading).toBeInViewport();
+  await expect(files).toHaveAttribute("aria-current", "location");
+
+  await field.fill("padlock");
+  await field.press("Enter");
+  await page.waitForURL("**/icons/lock");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Lock" })).toBeVisible();
+  /* The page of an icon has no field of its own, so the key opens the search of the site. */
+  await page.keyboard.press("/");
+  await expect(page.getByPlaceholder(/^Search products/)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await files.click();
+  await page.waitForURL("**/icons#icons-files");
+  await expect(heading).toBeInViewport();
+
+  /* Back goes to where someone was, not to the category in the address. The sidebar shows the icon, also low in a long category. */
+  const terminal = page.getByRole("main").getByRole("link", { name: "Terminal", exact: true });
+  await terminal.click();
+  await page.waitForURL("**/icons/terminal");
+  await expect(page.getByRole("heading", { level: 1, name: "Terminal" })).toBeVisible();
+  await page.goBack();
+  await expect(terminal).toBeInViewport();
+  await open(page, "/icons/zap");
+  await expect(page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: "Zap" })).toBeInViewport();
+});
+
+test("the categories of the icons are a row on a phone", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/icons");
+  await page.getByRole("navigation", { name: "Categories" }).getByRole("link", { name: /^Files/ }).click();
+  await expect(page.getByRole("heading", { name: "Files", exact: true })).toBeInViewport();
+});
+
+test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/icons/key");
   const lock = page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: "Lock", exact: true });
   await lock.click();
   await page.waitForURL("**/icons/lock");

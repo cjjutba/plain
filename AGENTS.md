@@ -100,7 +100,8 @@ when a task leaves you a choice.
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
   `lib/folds.ts` keeps what someone folded. The name of a group opens the
-  group and the arrow folds it. Screens start folded. No
+  group and the arrow folds it. Screens start folded. The icons have a shorter
+  list of their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
