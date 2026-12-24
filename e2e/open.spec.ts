@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { everything } from "./changed";
-import { BLOCK_VIEWS, SCREEN_VIEWS, SITE, type Opened } from "./pages";
+import { BLOCK_VIEWS, COMPONENT_PAGES, SCREEN_VIEWS, SITE, type Opened } from "./pages";
 import { SIZES, expect, open, pick, settled, test } from "./test";
 
 /*
@@ -54,7 +54,7 @@ function faults(page: Page, path: string) {
 }
 
 function opens(what: string, list: Opened[], address: (path: string, mode: string) => string) {
-  /* On a pull request a later step opens twice, not four times. The nightly run does all four. */
+  /* The nightly run does all four. */
   const runs = ({ later }: Opened, size: string, mode: string) => everything || !later || (size === "desktop") === (mode === "light");
   for (const [size, viewport] of Object.entries(SIZES)) {
     for (const mode of ["light", "dark"]) {
@@ -80,5 +80,6 @@ const same = (path: string) => path;
 const pinned = (path: string, mode: string) => `${path}${path.includes("?") ? "&" : "?"}mode=${mode}`;
 
 opens("Site", SITE, same);
+opens("Component", COMPONENT_PAGES, same);
 opens("Block", BLOCK_VIEWS, pinned);
 opens("Screen", SCREEN_VIEWS, pinned);

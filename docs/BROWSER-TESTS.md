@@ -39,7 +39,8 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
 
 ## What is covered
 
-- **Opening** (`open.spec.ts`): the site's pages, every block and every screen, at
+- **Opening** (`open.spec.ts`): the site's pages, every block, every screen and the page
+  of each component a change reaches (all of them at night), at
   1280 and 390 wide, in light and dark. Each has to load without an error in the
   console or a missing file, show words, pictures and fonts, and not scroll sideways.
 - **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;

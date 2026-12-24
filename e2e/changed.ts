@@ -58,8 +58,9 @@ const changed = mode === "changed" ? changedFiles() : new Set<string>();
 export const everything = mode === "all";
 const all = everything || [...changed].some((file) => UNDER_ALL.test(file) || around.has(file));
 
-export function touched(screen: string) {
+/** Does the change reach this file, or anything it imports? */
+export function touched(file: string) {
   if (all) return true;
   if (!changed.size) return false;
-  return [...reach(`components/docs/screen-demos/${screen}.tsx`)].some((file) => changed.has(file));
+  return [...reach(file)].some((file) => changed.has(file));
 }
