@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { AppShell, type ShellOptions } from "@/components/blocks/app-shell"
-import { Board, cardBelow, moveCard, type BoardColumn } from "@/components/blocks/board"
+import { Board, cardBelow, moveCard, placeOf, type BoardColumn } from "@/components/blocks/board"
 import { Comments, type CommentEntry, type SentComment } from "@/components/blocks/comments"
 import { DetailPanel, type Detail } from "@/components/blocks/detail-panel"
 import { issueCode, STATUS, type Issue, type Status } from "@/components/blocks/issue-table"
@@ -100,11 +100,14 @@ function BoardScreen({
   const at = walk.indexOf(open?.id ?? "")
 
   async function move(id: string, column: string, before: string | null) {
-    const title = current().find((i) => i.id === id)?.title ?? id
+    const all = current()
+    const title = all.find((i) => i.id === id)?.title ?? id
+    const place = placeOf(all.map(toCard), id, column, before)
     const failed = await change({
       ids: [id],
+      moves: true,
       after: before ? [before] : [],
-      apply: (list, now) => moveIssue(list, now(id), column as Status, before && now(before)),
+      apply: (list, now, moved) => moveIssue(list, now(id), column as Status, place(list.map(toCard), now, moved)),
       save:
         onMove &&
         ((now) => onMove(now(id), column as Status, cardBelow(made().map(toCard), now(id), column, before && now(before)))),
