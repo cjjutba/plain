@@ -4,12 +4,15 @@ import { DocPage, docMeta } from "@/components/docs/doc";
 import { A, List } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
-import { REGISTRY_ADD, RUNNERS, TOKEN_IMPORT } from "@/lib/install";
+import { REGISTRY_ADD, RUNNERS, TOKEN_IMPORT, TOKEN_PATHS } from "@/lib/install";
 
 export const metadata: Metadata = docMeta("/docs/first-page");
 
 /* create-next-app makes an npm project, so the whole guide stays with npm. */
 const SHADCN = `${RUNNERS.npm} shadcn@latest`;
+
+/* The CLI writes styles/plain.css beside package.json, also in an app with a src folder. */
+const SRC_TOKENS = TOKEN_PATHS.find(([stylesheet]) => stylesheet === "src/app/globals.css")![1];
 
 const SESSION = `import { cookies } from "next/headers"
 
@@ -114,7 +117,8 @@ export default function Page() {
           body: (
             <>
               <p>
-                You need <A href="https://nodejs.org">Node.js</A>. If you already have a Next.js app, start at step 2.
+                You need <A href="https://nodejs.org">Node.js</A>. If you already have a Next.js app, start at step 2. The files here go
+                beside <Code>package.json</Code>. In an app with a <Code>src</Code> folder, put them inside it.
               </p>
               <Snippet name="terminal" lang="bash" code={`npx create-next-app@latest my-app --yes\ncd my-app`} />
             </>
@@ -146,6 +150,9 @@ export default function Page() {
                 Then import the colours and sizes, below the other imports. Leave the rest of the file as it is.
               </p>
               <Snippet name="app/globals.css" lang="css" code={TOKEN_IMPORT} />
+              <p>
+                With a <Code>src</Code> folder, the last line is <Code>@import &quot;{SRC_TOKENS}&quot;</Code>.
+              </p>
             </>
           ),
         },
@@ -224,7 +231,8 @@ export default function Page() {
             <List
               items={[
                 <>
-                  <A href="/docs/theming#accent">Change the colour</A> to your own.
+                  <A href="/docs/theming#accent">Change the colour</A> of the components. The login has a look of its own: its colours are in the{" "}
+                  <Code>look</Code> list at the top of <Code>pill-auth-screen.tsx</Code>.
                 </>,
                 <>
                   Pick a <A href="/screens#auth">different login</A>. They take the same kind of functions.
