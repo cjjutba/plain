@@ -1,4 +1,5 @@
 import type { AppWindowIcon } from "@/components/icons/app-window";
+import { KeyIcon } from "@/components/icons/key";
 import { MessageIcon } from "@/components/icons/message";
 import { PRO_PRODUCTS, type ProFlow, type ProProduct } from "@/lib/pro";
 import type { Screen } from "@/lib/screens";
@@ -25,6 +26,7 @@ type Show = {
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures", signIn: "pill-auth-screen" },
+  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview", signIn: "circuit-auth-screen" },
 };
 
 /** The product that starts from this screen. */

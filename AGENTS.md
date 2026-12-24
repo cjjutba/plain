@@ -40,7 +40,9 @@ when a task leaves you a choice.
 - `lib/blocks.ts`: every block (category, description, usage, notes, props,
   preview height). The sidebar, search, block pages, markdown and MCP server
   read it. The live demo is in `components/docs/block-demos/`, and
-  `app/view/[name]/` shows it alone for the preview frames.
+  `app/view/[name]/` shows it alone for the preview frames. `app/try/[name]/` is
+  where people use one: that frame as large as the window, under a thin bar
+  (`components/site/try-window.tsx`).
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
@@ -70,6 +72,8 @@ when a task leaves you a choice.
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
+  The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
+  which opens it live. Put it on every new list of free pictures.
 - `components/docs/overview.tsx`: the page with every screen, and the page of one
   group (`/screens/auth`). `groups.tsx` says what the groups
   hold. A group never has the name of a screen, because they share one
@@ -291,8 +295,9 @@ when a task leaves you a choice.
 - Never copy code from paid kits (Kobra, uiarc Pro, transitions.dev Pro,
   libraries.dev Pro). MIT sources like shadcn may be adapted.
 - The site shows real apps only. Don't add a made-up app, customer or quote.
-- The AI assistant app is the one product in Pro. The sets are screens, not
-  products, so don't count them as products or promise a server with them.
+- The products in Pro are the ones in `lib/showcase.ts`. Only a finished one is
+  added. The sets are screens, not products, so don't count them as products or
+  promise a server with them.
 - The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en

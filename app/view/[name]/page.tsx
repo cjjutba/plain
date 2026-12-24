@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BlockDemo } from "@/components/docs/block-demos";
 import { ScreenDemo } from "@/components/docs/screen-demos";
 import { ModeHotkey } from "@/components/site/look";
+import { ViewTalk } from "@/components/site/view-talk";
 import { BLOCKS, findBlock } from "@/lib/blocks";
 import { SCREENS, findScreen } from "@/lib/screens";
 
@@ -38,10 +39,12 @@ export default function ViewPage({ params }: Props) {
 async function Content({ params }: Props) {
   const { name } = await params;
   const screen = findScreen(name);
-  if (!screen && !findBlock(name)) notFound();
+  const item = screen ?? findBlock(name);
+  if (!item) notFound();
   return (
     <>
       <ModeHotkey />
+      <ViewTalk name={name} title={item.title} kind={screen ? "screen" : "block"} />
       {screen ? <ScreenDemo name={name} /> : <BlockDemo name={name} />}
     </>
   );
