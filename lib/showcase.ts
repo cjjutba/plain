@@ -7,6 +7,7 @@ import { KeyIcon } from "@/components/icons/key";
 import { LineChartIcon } from "@/components/icons/line-chart";
 import { ListChecksIcon } from "@/components/icons/list-checks";
 import { MessageIcon } from "@/components/icons/message";
+import { ReceiptIcon } from "@/components/icons/receipt";
 import { WalletIcon } from "@/components/icons/wallet";
 import { PRO_PRODUCTS, type ProFlow, type ProProduct } from "@/lib/pro";
 import type { Screen } from "@/lib/screens";
@@ -41,6 +42,7 @@ export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", cover: "look-around", signIn: "gallery-auth-screen" },
   "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", cover: "overview", signIn: "lattice-auth-screen" },
   "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", cover: "check", signIn: "dialog-auth-screen" },
+  "payments-app": { icon: ReceiptIcon, line: "Take payments, send invoices, get paid out.", cover: "take", signIn: "wave-auth-screen" },
 };
 
 /** The product that starts from this screen. */

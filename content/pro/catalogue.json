@@ -3403,8 +3403,8 @@
     {
      "id": "send",
      "title": "Send money",
-     "text": "Pick who, how much and when, and check it once.",
-     "words": "send money transfer payment wire pay",
+     "text": "Pick who, how much and how often, and check it once.",
+     "words": "send money transfer payment wire pay recurring repeat standing order schedule",
      "parts": [
       "coffer-pay-screen"
      ],
@@ -3467,7 +3467,7 @@
      "id": "invoices",
      "title": "Send an invoice",
      "text": "Write it, send it, and see it as the customer does.",
-     "words": "invoice invoicing billing get paid customer",
+     "words": "invoice invoicing billing get paid customer recurring repeat",
      "parts": [
       "coffer-invoices-screen",
       "coffer-invoice-form-screen",
@@ -6783,6 +6783,975 @@
        "title": "Checkout",
        "description": "The payment as a page, and the page after it worked.",
        "words": "payment success order"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tender",
+   "slug": "payments-app",
+   "title": "Payments app",
+   "description": "A complete payments product, from the first sale to the bank.",
+   "href": "/tender",
+   "cover": "tender-payment-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Open an account",
+     "text": "Email, name and password, the code from the email, and in.",
+     "words": "sign up register create account verify email",
+     "parts": [
+      "tender-auth-screen",
+      "tender-sign-in-form"
+     ],
+     "href": "/tender/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "Email and password, a provider, or a forgotten password.",
+     "words": "login forgot reset password",
+     "parts": [
+      "tender-auth-screen",
+      "tender-sign-in-form"
+     ],
+     "href": "/tender/sign-in"
+    },
+    {
+     "id": "setup",
+     "title": "Set up a business",
+     "text": "Its name, what it sells and its bank.",
+     "words": "onboarding first run welcome",
+     "parts": [
+      "tender-setup-screen",
+      "tender-home-screen"
+     ],
+     "href": "/tender/start"
+    },
+    {
+     "id": "take",
+     "title": "Take a payment",
+     "text": "Charge a saved card, and read why one failed.",
+     "words": "charge card transaction",
+     "parts": [
+      "tender-payment-screen",
+      "tender-payments-screen",
+      "tender-charge"
+     ],
+     "href": "/tender/payments"
+    },
+    {
+     "id": "refund",
+     "title": "Give money back",
+     "text": "All of a payment or a part, with a reason.",
+     "words": "refund partial",
+     "parts": [
+      "tender-payment-screen",
+      "tender-refund",
+      "tender-refunds-screen"
+     ],
+     "href": "/tender/refunds"
+    },
+    {
+     "id": "dispute",
+     "title": "Answer a dispute",
+     "text": "Write your side, add files, and send it.",
+     "words": "chargeback evidence",
+     "parts": [
+      "tender-dispute-screen",
+      "tender-disputes-screen",
+      "tender-proof"
+     ],
+     "href": "/tender/disputes"
+    },
+    {
+     "id": "customer",
+     "title": "Keep customers",
+     "text": "Add one, change them, and see all they paid.",
+     "words": "clients crm",
+     "parts": [
+      "tender-customer-screen",
+      "tender-customers-screen"
+     ],
+     "href": "/tender/customers"
+    },
+    {
+     "id": "product",
+     "title": "Sell something",
+     "text": "A product with one price or several, one time or each month.",
+     "words": "catalog price plan",
+     "parts": [
+      "tender-product-screen",
+      "tender-products-screen"
+     ],
+     "href": "/tender/products"
+    },
+    {
+     "id": "subscribe",
+     "title": "Run a subscription",
+     "text": "Start one, change it, pause it and end it.",
+     "words": "recurring trial cancel dunning",
+     "parts": [
+      "tender-subscription-screen",
+      "tender-subscriptions-screen"
+     ],
+     "href": "/tender/subscriptions"
+    },
+    {
+     "id": "invoice",
+     "title": "Send an invoice",
+     "text": "Write it, send it, and get paid on a page.",
+     "words": "bill reminder overdue",
+     "parts": [
+      "tender-invoice-form-screen",
+      "tender-invoice-screen",
+      "tender-invoices-screen",
+      "tender-bill-screen"
+     ],
+     "href": "/tender/invoices"
+    },
+    {
+     "id": "link",
+     "title": "Share a payment link",
+     "text": "Make a page where people pay, with no code.",
+     "words": "checkout page share",
+     "parts": [
+      "tender-link-form-screen",
+      "tender-link-screen",
+      "tender-links-screen",
+      "tender-pay-screen"
+     ],
+     "href": "/tender/links"
+    },
+    {
+     "id": "pay",
+     "title": "Pay as a customer",
+     "text": "The card, a refused one, and the thank you.",
+     "words": "checkout card success",
+     "parts": [
+      "tender-pay-screen",
+      "tender-pay-page",
+      "tender-pay-form"
+     ],
+     "href": "/tender/pay/guide"
+    },
+    {
+     "id": "payout",
+     "title": "Get the money",
+     "text": "See what is ready and send it to the bank.",
+     "words": "balance transfer bank",
+     "parts": [
+      "tender-balance-screen",
+      "tender-payout-screen",
+      "tender-payouts-screen"
+     ],
+     "href": "/tender/balance"
+    },
+    {
+     "id": "report",
+     "title": "Read the numbers",
+     "text": "Sales, best products, best customers, and a file to save.",
+     "words": "analytics revenue export",
+     "parts": [
+      "tender-reports-screen"
+     ],
+     "href": "/tender/reports"
+    },
+    {
+     "id": "build",
+     "title": "Build with it",
+     "text": "Make a key, test a webhook, and read every call.",
+     "words": "api developer keys webhooks logs",
+     "parts": [
+      "tender-keys-screen",
+      "tender-webhook-screen",
+      "tender-webhooks-screen",
+      "tender-logs-screen"
+     ],
+     "href": "/tender/developers"
+    },
+    {
+     "id": "team",
+     "title": "Run the business",
+     "text": "Invite people, and change the bank and the look.",
+     "words": "settings roles permissions dark mode",
+     "parts": [
+      "tender-settings-screen",
+      "tender-members"
+     ],
+     "href": "/tender/settings/business"
+    },
+    {
+     "id": "find",
+     "title": "Find anything",
+     "text": "Type a name, an amount or a number from any page.",
+     "words": "search command palette",
+     "parts": [
+      "tender-search"
+     ],
+     "href": "/tender"
+    }
+   ],
+   "groups": [
+    {
+     "id": "actions",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds and three sizes, with a waiting state.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "tender-choice",
+       "slug": "choice",
+       "title": "Choice",
+       "description": "Pick one of a few, with a check and a switch.",
+       "words": "radio checkbox switch toggle option"
+      },
+      {
+       "name": "tender-filters",
+       "slug": "filters",
+       "title": "Filters",
+       "description": "Which part of a list shows, with how many are in each.",
+       "words": "segmented tabs pills status filter"
+      },
+      {
+       "name": "tender-link",
+       "slug": "link",
+       "title": "Link",
+       "description": "A link in a sentence that goes through the app's own router.",
+       "words": "anchor text link"
+      },
+      {
+       "name": "tender-copy",
+       "slug": "copy",
+       "title": "Copy",
+       "description": "A key, link or id with a button that copies it.",
+       "words": "clipboard api key id share"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "A line, a text or an amount, with an error.",
+       "words": "input textarea money amount currency password form"
+      },
+      {
+       "name": "tender-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an email, typed or pasted.",
+       "words": "otp verification two factor 2fa sign in"
+      },
+      {
+       "name": "tender-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "tender-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-slip",
+       "slug": "slip",
+       "title": "Slip",
+       "description": "A torn paper where lines of money add up.",
+       "words": "receipt ticket paper total sum breakdown"
+      },
+      {
+       "name": "tender-table",
+       "slug": "table",
+       "title": "Table",
+       "description": "A list where each row opens. It sorts and has pages.",
+       "words": "data table list rows sort pagination"
+      },
+      {
+       "name": "tender-sheet",
+       "slug": "sheet",
+       "title": "Sheet",
+       "description": "A white card with a title, and facts in pairs.",
+       "words": "card panel details description list"
+      },
+      {
+       "name": "tender-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "How something stands, with a shape for each color.",
+       "words": "badge status paid failed pending"
+      },
+      {
+       "name": "tender-bars",
+       "slug": "bars",
+       "title": "Bars",
+       "description": "The top of a list as bars, with the number beside each.",
+       "words": "bar chart ranking leaderboard"
+      },
+      {
+       "name": "tender-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "tender-page-head",
+       "slug": "page-head",
+       "title": "Page head",
+       "description": "The way back, the title and the buttons.",
+       "words": "header title breadcrumb actions"
+      },
+      {
+       "name": "tender-when",
+       "slug": "when",
+       "title": "When",
+       "description": "A short date, with the exact moment on hover.",
+       "words": "date time relative"
+      },
+      {
+       "name": "tender-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture of a person, or their initials.",
+       "words": "profile user photo"
+      },
+      {
+       "name": "tender-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "tender-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "overlays",
+     "title": "Menus and dialogs",
+     "text": "What opens over the page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, in a list that the arrow keys go through.",
+       "words": "dropdown context actions"
+      },
+      {
+       "name": "tender-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A dialog, and one that asks before something is gone.",
+       "words": "modal confirm delete popup"
+      },
+      {
+       "name": "tender-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A dialog with a form that says what went wrong.",
+       "words": "modal form create edit"
+      }
+     ]
+    },
+    {
+     "id": "way-in",
+     "title": "The way in",
+     "text": "Signing in and setting up.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-sign-in-form",
+       "slug": "sign-in-form",
+       "title": "Sign in form",
+       "description": "Sign up, sign in and a forgotten password in one form.",
+       "words": "login register auth"
+      },
+      {
+       "name": "tender-setup-form",
+       "slug": "setup-form",
+       "title": "Setup form",
+       "description": "Three short steps about a new business.",
+       "words": "onboarding kyc business wizard"
+      }
+     ]
+    },
+    {
+     "id": "around",
+     "title": "Around the page",
+     "text": "What every page shares.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-nav",
+       "slug": "nav",
+       "title": "Menu across the top",
+       "description": "The areas, search and account, with a bar on phones.",
+       "words": "navigation header topbar tabs mobile"
+      },
+      {
+       "name": "tender-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Finds anything by a name, an amount or a number.",
+       "words": "command palette find cmd k"
+      },
+      {
+       "name": "tender-list-page",
+       "slug": "list-page",
+       "title": "List page",
+       "description": "A list with filters, a search and a file to save.",
+       "words": "index table page filter export csv"
+      },
+      {
+       "name": "tender-history",
+       "slug": "history",
+       "title": "History",
+       "description": "What happened to one thing, the newest at the top.",
+       "words": "timeline activity log events"
+      }
+     ]
+    },
+    {
+     "id": "overview",
+     "title": "Overview",
+     "text": "What the business made, and what waits.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-today",
+       "slug": "today",
+       "title": "Today so far",
+       "description": "Today's payments as a slip that ends with what you keep.",
+       "words": "today revenue summary"
+      },
+      {
+       "name": "tender-todo",
+       "slug": "todo",
+       "title": "Waits for you",
+       "description": "What needs an answer now, or a new business's first steps.",
+       "words": "tasks checklist onboarding alerts"
+      },
+      {
+       "name": "tender-sales-chart",
+       "slug": "sales-chart",
+       "title": "Trend",
+       "description": "One number over some days, with earlier days as a dashed line.",
+       "words": "line chart revenue comparison analytics"
+      }
+     ]
+    },
+    {
+     "id": "payments",
+     "title": "Payments",
+     "text": "Money that comes in, and money that goes back.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-payments",
+       "slug": "payments",
+       "title": "Payments",
+       "description": "Every payment with who, how, when and how it stands.",
+       "words": "transactions charges table"
+      },
+      {
+       "name": "tender-receipt",
+       "slug": "receipt",
+       "title": "Receipt",
+       "description": "One payment as a slip that ends with what you keep.",
+       "words": "fee net breakdown"
+      },
+      {
+       "name": "tender-charge",
+       "slug": "charge",
+       "title": "New payment",
+       "description": "Takes money from a customer with a saved card.",
+       "words": "charge card manual payment"
+      },
+      {
+       "name": "tender-refund",
+       "slug": "refund",
+       "title": "Refund",
+       "description": "Gives a payment back, all of it or a part.",
+       "words": "money back partial refund"
+      },
+      {
+       "name": "tender-refunds",
+       "slug": "refunds",
+       "title": "Refunds",
+       "description": "What went back, why, and if it is there.",
+       "words": "refund list table"
+      },
+      {
+       "name": "tender-disputes",
+       "slug": "disputes",
+       "title": "Disputes",
+       "description": "Payments a customer took to their bank, with days left.",
+       "words": "chargeback claims table"
+      },
+      {
+       "name": "tender-proof",
+       "slug": "proof",
+       "title": "Your answer",
+       "description": "Tells the bank your side of a dispute, with files.",
+       "words": "evidence chargeback upload"
+      }
+     ]
+    },
+    {
+     "id": "selling",
+     "title": "Customers and selling",
+     "text": "Who pays, and for what.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-customers",
+       "slug": "customers",
+       "title": "Customers",
+       "description": "Who pays you, how often and how much.",
+       "words": "clients contacts table form"
+      },
+      {
+       "name": "tender-products",
+       "slug": "products",
+       "title": "Products",
+       "description": "What you sell with its prices, and the forms for both.",
+       "words": "catalog price plan table form"
+      },
+      {
+       "name": "tender-subscriptions",
+       "slug": "subscriptions",
+       "title": "Subscriptions",
+       "description": "Who pays each month or year, with the forms.",
+       "words": "recurring billing plan seats trial cancel"
+      }
+     ]
+    },
+    {
+     "id": "asking",
+     "title": "Invoices and links",
+     "text": "Asking for money.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-invoices",
+       "slug": "invoices",
+       "title": "Invoices",
+       "description": "What you asked for, what is paid, and what is late.",
+       "words": "bills table overdue"
+      },
+      {
+       "name": "tender-invoice-form",
+       "slug": "invoice-form",
+       "title": "Invoice form",
+       "description": "Lines, tax and a note, with the invoice shown beside it.",
+       "words": "create invoice line items editor"
+      },
+      {
+       "name": "tender-invoice-paper",
+       "slug": "invoice-paper",
+       "title": "Invoice",
+       "description": "The invoice as the customer sees it, on paper and in print.",
+       "words": "bill document print"
+      },
+      {
+       "name": "tender-links",
+       "slug": "links",
+       "title": "Payment links",
+       "description": "Pages where people pay, and the form that makes one.",
+       "words": "checkout link share no code"
+      },
+      {
+       "name": "tender-pay-page",
+       "slug": "pay-page",
+       "title": "Pay page",
+       "description": "The page where a customer pays.",
+       "words": "checkout hosted payment"
+      },
+      {
+       "name": "tender-pay-form",
+       "slug": "pay-form",
+       "title": "Pay form",
+       "description": "Card, email and address, checked while someone types.",
+       "words": "credit card checkout form"
+      }
+     ]
+    },
+    {
+     "id": "money-out",
+     "title": "Money to your bank",
+     "text": "What you have, and where it goes.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-balance",
+       "slug": "balance",
+       "title": "Balance",
+       "description": "What is ready, what is coming, and the form to pay out.",
+       "words": "funds available pending transactions payout"
+      },
+      {
+       "name": "tender-payouts",
+       "slug": "payouts",
+       "title": "Payouts",
+       "description": "What went to your bank, and when it is there.",
+       "words": "transfers deposits table"
+      },
+      {
+       "name": "tender-bank",
+       "slug": "bank",
+       "title": "Bank account",
+       "description": "Adds the account for payouts, and checks the numbers.",
+       "words": "routing iban account form"
+      }
+     ]
+    },
+    {
+     "id": "developers",
+     "title": "Developers",
+     "text": "For the people who build with it.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "Makes, replaces and deletes keys. A secret one shows one time.",
+       "words": "api keys token secret"
+      },
+      {
+       "name": "tender-webhooks",
+       "slug": "webhooks",
+       "title": "Webhooks",
+       "description": "Addresses that hear what happens, and every message with its answer.",
+       "words": "endpoint events deliveries"
+      },
+      {
+       "name": "tender-logs",
+       "slug": "logs",
+       "title": "Logs",
+       "description": "Every call your code made, with the answer.",
+       "words": "api requests debug"
+      }
+     ]
+    },
+    {
+     "id": "business",
+     "title": "Team and settings",
+     "text": "Who may do what, and how it works.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in the team, each person's role, and an invitation.",
+       "words": "users roles permissions invite"
+      },
+      {
+       "name": "tender-settings-form",
+       "slug": "settings-form",
+       "title": "Settings form",
+       "description": "A few settings that are saved together, and say so.",
+       "words": "preferences profile form"
+      }
+     ]
+    },
+    {
+     "id": "screens-in",
+     "title": "Screens for the way in",
+     "text": "From the first visit to the first payment.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in and sign up",
+       "description": "Every step in, beside a slip of what you keep.",
+       "words": "login register password reset"
+      },
+      {
+       "name": "tender-setup-screen",
+       "slug": "setup-screen",
+       "title": "Setup",
+       "description": "A new business in three steps.",
+       "words": "onboarding welcome"
+      },
+      {
+       "name": "tender-home-screen",
+       "slug": "home-screen",
+       "title": "Home",
+       "description": "Today, what waits, the sales and the newest payments.",
+       "words": "dashboard overview"
+      }
+     ]
+    },
+    {
+     "id": "screens-payments",
+     "title": "Payment screens",
+     "text": "Every payment, and the ones with a problem.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-payments-screen",
+       "slug": "payments-screen",
+       "title": "Payments",
+       "description": "All payments with filters, a search and a file to save.",
+       "words": "transactions list"
+      },
+      {
+       "name": "tender-payment-screen",
+       "slug": "payment-screen",
+       "title": "One payment",
+       "description": "The receipt, what happened, a note, and a refund.",
+       "words": "transaction detail"
+      },
+      {
+       "name": "tender-refunds-screen",
+       "slug": "refunds-screen",
+       "title": "Refunds",
+       "description": "Everything that went back.",
+       "words": "refund list"
+      },
+      {
+       "name": "tender-disputes-screen",
+       "slug": "disputes-screen",
+       "title": "Disputes",
+       "description": "What a customer took to their bank, the ones that wait first.",
+       "words": "chargebacks list"
+      },
+      {
+       "name": "tender-dispute-screen",
+       "slug": "dispute-screen",
+       "title": "One dispute",
+       "description": "What it costs, what helps, and your answer to the bank.",
+       "words": "chargeback evidence detail"
+      }
+     ]
+    },
+    {
+     "id": "screens-selling",
+     "title": "Customer and product screens",
+     "text": "Who pays, and for what.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-customers-screen",
+       "slug": "customers-screen",
+       "title": "Customers",
+       "description": "Everybody who paid, or will.",
+       "words": "clients list"
+      },
+      {
+       "name": "tender-customer-screen",
+       "slug": "customer-screen",
+       "title": "One customer",
+       "description": "What they paid, their subscriptions, payments and invoices.",
+       "words": "client profile detail"
+      },
+      {
+       "name": "tender-products-screen",
+       "slug": "products-screen",
+       "title": "Products",
+       "description": "What you sell, and what each made.",
+       "words": "catalog list"
+      },
+      {
+       "name": "tender-product-screen",
+       "slug": "product-screen",
+       "title": "One product",
+       "description": "Its prices, and what it sold.",
+       "words": "price detail"
+      }
+     ]
+    },
+    {
+     "id": "screens-asking",
+     "title": "Billing screens",
+     "text": "Subscriptions, invoices and links, with the pages a customer sees.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-subscriptions-screen",
+       "slug": "subscriptions-screen",
+       "title": "Subscriptions",
+       "description": "Everybody who pays each month or year.",
+       "words": "recurring list"
+      },
+      {
+       "name": "tender-subscription-screen",
+       "slug": "subscription-screen",
+       "title": "One subscription",
+       "description": "The next payment, and the ways to change or end it.",
+       "words": "plan detail cancel pause"
+      },
+      {
+       "name": "tender-invoices-screen",
+       "slug": "invoices-screen",
+       "title": "Invoices",
+       "description": "What is open, late, paid or a draft.",
+       "words": "bills list"
+      },
+      {
+       "name": "tender-invoice-screen",
+       "slug": "invoice-screen",
+       "title": "One invoice",
+       "description": "The paper, the link to pay, reminders and what happened.",
+       "words": "bill detail"
+      },
+      {
+       "name": "tender-invoice-form-screen",
+       "slug": "invoice-form-screen",
+       "title": "Write an invoice",
+       "description": "The form and the paper side by side.",
+       "words": "create edit invoice"
+      },
+      {
+       "name": "tender-links-screen",
+       "slug": "links-screen",
+       "title": "Payment links",
+       "description": "Every page where people pay you.",
+       "words": "checkout links list"
+      },
+      {
+       "name": "tender-link-screen",
+       "slug": "link-screen",
+       "title": "One payment link",
+       "description": "The link to share, who paid with it, and the page itself.",
+       "words": "checkout link detail"
+      },
+      {
+       "name": "tender-link-form-screen",
+       "slug": "link-form-screen",
+       "title": "Make a payment link",
+       "description": "What people pay and what the page asks, shown beside it.",
+       "words": "create checkout link"
+      },
+      {
+       "name": "tender-pay-screen",
+       "slug": "pay-screen",
+       "title": "Pay",
+       "description": "Where a customer pays with a link, and what they see after.",
+       "words": "checkout page success"
+      },
+      {
+       "name": "tender-bill-screen",
+       "slug": "bill-screen",
+       "title": "Pay an invoice",
+       "description": "Where a customer reads an invoice and pays it.",
+       "words": "hosted invoice page"
+      }
+     ]
+    },
+    {
+     "id": "screens-money",
+     "title": "Money screens",
+     "text": "What you have, and what you made.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-balance-screen",
+       "slug": "balance-screen",
+       "title": "Balance",
+       "description": "What is ready, what is coming, and everything that changed it.",
+       "words": "funds account"
+      },
+      {
+       "name": "tender-payouts-screen",
+       "slug": "payouts-screen",
+       "title": "Payouts",
+       "description": "Everything that went to your bank.",
+       "words": "transfers list"
+      },
+      {
+       "name": "tender-payout-screen",
+       "slug": "payout-screen",
+       "title": "One payout",
+       "description": "How it adds up, payment by payment.",
+       "words": "transfer detail reconcile"
+      },
+      {
+       "name": "tender-reports-screen",
+       "slug": "reports-screen",
+       "title": "Reports",
+       "description": "Sales, subscriptions, customers and refunds over time.",
+       "words": "analytics revenue mrr charts"
+      }
+     ]
+    },
+    {
+     "id": "screens-more",
+     "title": "Developer and settings screens",
+     "text": "For the people who build with it and run it.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-keys-screen",
+       "slug": "keys-screen",
+       "title": "Keys",
+       "description": "The keys, with a first call to copy.",
+       "words": "api keys quickstart"
+      },
+      {
+       "name": "tender-webhooks-screen",
+       "slug": "webhooks-screen",
+       "title": "Webhooks",
+       "description": "Every address that hears what happens.",
+       "words": "endpoints list"
+      },
+      {
+       "name": "tender-webhook-screen",
+       "slug": "webhook-screen",
+       "title": "One webhook",
+       "description": "Its messages, what your server said, and send again.",
+       "words": "endpoint deliveries retry"
+      },
+      {
+       "name": "tender-logs-screen",
+       "slug": "logs-screen",
+       "title": "Logs",
+       "description": "Every call of the last 30 days, open one to read it.",
+       "words": "api requests"
+      },
+      {
+       "name": "tender-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The business, the bank, the team, emails and your account.",
+       "words": "preferences"
       }
      ]
     }

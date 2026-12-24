@@ -201,7 +201,10 @@ export function find(entries: Entry[], query: string): Found {
   const named = fixed.filter((word) => !KINDS[word]);
   const rated = (one: Ready, need: number) => {
     const whole = rate(one, asked, fixed, need);
-    if (!whole || !kinds.includes(sectionOf(one.entry.kind))) return whole ?? [];
+    if (!whole) return [];
+    /* All of it is its name, so the kind in it was not a wish. */
+    if (kinds.length && one.title.join(" ") === fixed.join(" ")) return { ...whole, score: whole.score + 20 };
+    if (!kinds.includes(sectionOf(one.entry.kind))) return whole;
     const short = rate(one, asked, named, need) ?? whole;
     const top = short.score > whole.score ? short : whole;
     return { ...top, score: top.score + 20 };

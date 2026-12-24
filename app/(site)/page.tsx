@@ -107,6 +107,7 @@ const PAGES: Record<string, string[]> = {
   "inspiration-gallery": ["look-around", "search", "picture", "collect", "your-page", "upgrade"],
   "code-review-app": ["overview", "problems", "find", "rules", "insights", "pay"],
   "developer-cloud": ["deploy", "projects", "fix", "watch", "database", "billing"],
+  "payments-app": ["take", "subscribe", "invoice", "pay", "payout", "report"],
   "business-account-app": ["overview", "send", "bills", "invoices", "cards", "reports"],
   "forms-and-surveys-app": ["answer", "build", "look", "share", "answers", "templates"],
   "clinic-notes-app": ["check", "today", "record", "letters", "patients", "templates"],
