@@ -235,6 +235,20 @@ describe("DataGrid", () => {
     expect(cell(1, 0).textContent).toContain("JOAN");
   });
 
+  it("shows what the row holds once every save has an answer", async () => {
+    const answer: (() => void)[] = [];
+    const props: Props = { onSave: () => new Promise<void>((done) => void answer.push(done)), defaultActiveCell: { rowId: "1", columnId: "name" } };
+    const { rerender } = show(props);
+    await userEvent.tab();
+    await userEvent.keyboard("Grace{Enter}{ArrowUp}Joan{Enter}");
+    /* The rows get the last value, written another way, before either save answers. */
+    const rows = people.map((row) => (row.id === "1" ? { ...row, name: "JOAN" } : row));
+    rerender(<DataGrid aria-label="People" columns={columns} rows={rows} rowId={rowId} {...props} />);
+    await act(async () => answer[0]!());
+    await act(async () => answer[1]!());
+    expect(cell(1, 0).textContent).toContain("JOAN");
+  });
+
   it("does not take pending changes back when it is read only", async () => {
     const onChangesChange = vi.fn();
     const props = { onChangesChange, defaultActiveCell: { rowId: "1", columnId: "name" } };

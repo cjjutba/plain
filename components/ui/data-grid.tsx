@@ -744,14 +744,30 @@ type Spot = { r: number; c: number }
 
 type Entry = { rowId: string; columnId: string; had: boolean; value: unknown }
 
-/* Saves of one cell: `open` ones have no answer yet, `due` ones did not show up in the rows yet. */
-type Saving = Record<string, Record<string, { open: number; due: number }>>
+function patch(base: GridChanges, list: { rowId: string; columnId: string; value: unknown; drop: boolean }[]) {
+  const next = { ...base }
+  const copied = new Set<string>()
+  for (const item of list) {
+    if (!copied.has(item.rowId)) {
+      next[item.rowId] = { ...next[item.rowId] }
+      copied.add(item.rowId)
+    }
+    if (item.drop) delete next[item.rowId][item.columnId]
+    else next[item.rowId][item.columnId] = item.value
+  }
+  for (const id of copied) if (Object.keys(next[id]).length === 0) delete next[id]
+  return next
+}
 
-function countSaves(now: Saving, cells: GridCell[], open: number, due: number) {
+/* Saves of one cell: `open` ones have no answer yet, `due` ones did not show up in
+ * the rows yet. `moved` is set when the rows changed under a newer edit. */
+type Saving = Record<string, Record<string, { open: number; due: number; moved: boolean }>>
+
+function countSaves(now: Saving, cells: GridCell[], open: number, due: number, moved?: boolean) {
   const next = { ...now }
   for (const { rowId, columnId } of cells) {
-    const was = next[rowId]?.[columnId] ?? { open: 0, due: 0 }
-    next[rowId] = { ...next[rowId], [columnId]: { open: Math.max(0, was.open + open), due: Math.max(0, was.due + due) } }
+    const was = next[rowId]?.[columnId] ?? { open: 0, due: 0, moved: false }
+    next[rowId] = { ...next[rowId], [columnId]: { open: Math.max(0, was.open + open), due: Math.max(0, was.due + due), moved: moved ?? was.moved } }
   }
   return next
 }
@@ -981,7 +997,19 @@ function DataGrid<R>({
     }
     if (gone.length) setSent(patch(sent, gone))
     if (behind.length) setBefore(patch(before, behind))
-    if (gone.length || behind.length) setSaving(countSaves(countSaves(saving, gone, 0, -Infinity), behind, 0, -1))
+    if (gone.length || behind.length) setSaving(countSaves(countSaves(saving, gone, 0, -Infinity, false), behind, 0, -1, true))
+  }
+  /* Once every save has an answer, a row that moved in the meantime is the truth. */
+  const [seenSaving, setSeenSaving] = React.useState(saving)
+  if (seenSaving !== saving) {
+    setSeenSaving(saving)
+    const over = Object.entries(saving).flatMap(([rowId, cells]) =>
+      Object.entries(cells).flatMap(([columnId, wait]) => (wait.moved && !wait.open ? [{ rowId, columnId, value: undefined, drop: true }] : []))
+    )
+    if (over.length) {
+      setSent((now) => patch(now, over))
+      setSaving((now) => countSaves(now, over, 0, -Infinity, false))
+    }
   }
   /* Two edits in one tick must both land, so the latest is kept in a ref too. */
   const latest = React.useRef(changes)
@@ -1004,21 +1032,6 @@ function DataGrid<R>({
   }
 
   const canEdit = (r: number, c: number) => !readOnly && !!columns[c] && columns[c].editable !== false && !deletedSet.has(ids[r])
-
-  function patch(base: GridChanges, list: { rowId: string; columnId: string; value: unknown; drop: boolean }[]) {
-    const next = { ...base }
-    const copied = new Set<string>()
-    for (const item of list) {
-      if (!copied.has(item.rowId)) {
-        next[item.rowId] = { ...next[item.rowId] }
-        copied.add(item.rowId)
-      }
-      if (item.drop) delete next[item.rowId][item.columnId]
-      else next[item.rowId][item.columnId] = item.value
-    }
-    for (const id of copied) if (Object.keys(next[id]).length === 0) delete next[id]
-    return next
-  }
 
   function putChanges(next: GridChanges) {
     latest.current = next
