@@ -108,7 +108,7 @@ type Priority = keyof typeof PRIORITY
 const STATUS = {
   "on-track": { name: "On track", dot: "bg-ok", text: "text-ok-ink", soft: "bg-ok-soft" },
   "at-risk": { name: "At risk", dot: "bg-(--soon)", text: "text-(--soon-ink)", soft: "bg-(--soon-soft)" },
-  "off-track": { name: "Off track", dot: "bg-danger", text: "text-danger-ink", soft: "bg-danger-soft" },
+  "off-track": { name: "Late", dot: "bg-danger", text: "text-danger-ink", soft: "bg-danger-soft" },
   "on-hold": { name: "On hold", dot: "bg-(--hold)", text: "text-(--hold-ink)", soft: "bg-(--hold-soft)" },
 } as const
 type StatusKind = keyof typeof STATUS
@@ -2609,9 +2609,9 @@ function Sidebar({
           {place("My tasks", CircleCheckIcon, links.tasks)}
           {place("Inbox", BellIcon, links.inbox, unread)}
           {(links.home || links.tasks || links.inbox) && <div className="-mx-3 mt-3 mb-[14px] h-px shrink-0 bg-(--bar-line)" />}
-          {head("Insights")}
+          {head("Numbers")}
           <div className="mt-[2px] mb-1.5 flex flex-col">
-            {place("Reporting", LineChartIcon, links.reports)}
+            {place("Reports", LineChartIcon, links.reports)}
             <button type="button" aria-current={current === "projects" ? "page" : undefined} onClick={pick(onProjects)} className={row}>
               <FolderIcon play="none" />
               All projects
@@ -2662,7 +2662,7 @@ function Sidebar({
             {onInvite && (
               <button type="button" onClick={pick(onInvite)} className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-(--bar-edge) bg-(--bar-card) transition-colors duration-100 focus-ring hover:bg-white/8 [&_svg]:size-[18px] [&_svg]:text-(--bar-ink-2)">
                 <MailIcon play="none" />
-                Invite teammates
+                Invite people
               </button>
             )}
           </div>
@@ -3130,7 +3130,7 @@ function FilterPanel({ filter, onFilter, found, onClose }: { filter: TimelineFil
         </Chip>
         {me && (
           <Chip on={filter.mine} onPress={() => set({ mine: !filter.mine })}>
-            Just my tasks
+            Only mine
           </Chip>
         )}
         <Chip on={filter.due === "this"} onPress={() => set({ due: filter.due === "this" ? "" : "this" })}>
@@ -3957,7 +3957,7 @@ function TaskPane({ task, wide, onWide, onClose, projectName, projectColor }: { 
             </div>
           </div>
           <h3 className="mt-6 mb-1 text-[12px]">Description</h3>
-          <Growing label="Description" value={task.description ?? ""} readOnly={!can.edit} placeholder={can.edit ? "What is this task about?" : "Nothing written yet"} onSave={(description) => patch({ description }, "Change description", "changed the description")} className="-mx-2 min-h-[66px] w-[calc(100%+16px)] px-2 py-1.5 leading-[22px]" />
+          <Growing label="Description" value={task.description ?? ""} readOnly={!can.edit} placeholder={can.edit ? "What does done look like?" : "Nothing written yet"} onSave={(description) => patch({ description }, "Change description", "changed the description")} className="-mx-2 min-h-[66px] w-[calc(100%+16px)] px-2 py-1.5 leading-[22px]" />
           {!parent && (
             <>
               <h3 className="mt-6 mb-2 flex items-center gap-2 text-[12px]">

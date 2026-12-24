@@ -2829,7 +2829,7 @@ function Conversation({ channel, narrowed, came, editing, jump }: Editor & { cha
                 conversation={channel.id}
                 channel={channel}
                 label={channel.kind === "dm" ? `Message to ${name}` : `Message to #${name}`}
-                placeholder={channel.kind !== "dm" ? `Message #${name}` : channel.people.length ? `Message ${name}` : "Jot something down"}
+                placeholder={channel.kind !== "dm" ? `Message #${name}` : channel.people.length ? `Message ${name}` : "A note to yourself"}
                 start={draft}
                 autoFocus={moved || dropped.n > 0}
                 onUp={() => act.editLast(channel.id)}
@@ -3927,7 +3927,7 @@ function Sidebar({ workspace, place, channel, loading }: { workspace: string; pl
             </button>
             <button type="button" data-side aria-current={place.view === "drafts" || undefined} onClick={() => act.go("drafts")} className={cn(sideRow, "shrink-0 ps-2 pe-3")}>
               <SendIcon play="none" size={17} className="mx-px shrink-0" />
-              <span className="ms-[3px] flex-1">Drafts and scheduled</span>
+              <span className="ms-[3px] flex-1">Outgoing</span>
               {waiting > 0 && (
                 <span className="flex items-center gap-1 text-[13px]">
                   <PencilIcon play="none" size={12} />
@@ -4470,10 +4470,10 @@ function Drafts() {
   const open = "min-w-0 flex-1 cursor-pointer rounded-[4px] text-start focus-ring"
   const trigger = "h-[37px] gap-1.5 px-2 text-[13px] font-bold max-md:h-11"
   return (
-    <section aria-label="Drafts and scheduled" className="flex min-w-0 flex-1 flex-col">
+    <section aria-label="Outgoing" className="flex min-w-0 flex-1 flex-col">
       <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
         <div className="shrink-0 border-b border-line [&_header]:border-0">
-          <PageTop title="Drafts and scheduled" />
+          <PageTop title="Outgoing" />
           <TabsList variant="line" className="gap-2 border-b-0 ps-3 [&_[data-slot=tabs-indicator]]:bg-(--tab)!">
             <TabsTrigger value="drafts" className={trigger}>
               Drafts <span className="font-normal text-ink-2">{drafts.length || ""}</span>
@@ -5551,7 +5551,7 @@ function RemoveWindow({ message, onClose, onRemove }: { message: ChatMessage | n
   )
 }
 
-const STATUSES = [["📅", "In a meeting"], ["🚌", "On the way"], ["🎧", "Heads down"], ["🤒", "Out sick"], ["🌴", "On holiday"], ["🏠", "Working from home"]]
+const STATUSES = [["📅", "In a meeting"], ["🚌", "On the way"], ["🎧", "Busy for a while"], ["🤒", "Not well"], ["🌴", "On holiday"], ["🏠", "Working from home"]]
 
 function StatusWindow({ open }: { open: boolean }) {
   const act = useAct()
@@ -5581,7 +5581,7 @@ function StatusBody() {
         <EmojiButton label="Emoji of your status" onPick={setEmoji} className={cn(button, "absolute start-1.5 top-1.5 z-10 size-8 rounded-[6px] text-[20px] hover:bg-fill")}>
           {emoji}
         </EmojiButton>
-        <Input aria-label="Your status" autoFocus autoComplete="off" maxLength={80} placeholder="What are you up to?" value={text} onChange={(event) => setText(event.target.value)} className={cn(textField, "ps-12")} />
+        <Input aria-label="Your status" autoFocus autoComplete="off" maxLength={80} placeholder="What should people know?" value={text} onChange={(event) => setText(event.target.value)} className={cn(textField, "ps-12")} />
       </div>
       <ul aria-label="Suggestions" className="-mx-2 mt-3">
         {STATUSES.map(([icon, words]) => (

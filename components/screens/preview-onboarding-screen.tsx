@@ -156,8 +156,8 @@ type PreviewOnboardingActions = {
 const OTHER = "Other"
 
 const SHARING: Sharing[] = [
-  { id: "subjects", title: "Subject lines and details", text: "Your team sees the subject, the people and the time. What you wrote stays private until you choose to share it." },
-  { id: "details", title: "Details only", text: "Your team sees the people and the time and nothing more. Subject lines and what you wrote stay private until you share them." },
+  { id: "subjects", title: "Subject, people and time", text: "Your team sees the subject, the people and the time. What you wrote stays private until you choose to share it." },
+  { id: "details", title: "People and time", text: "Your team sees the people and the time and nothing more. Subject lines and what you wrote stay private until you share them." },
 ]
 
 const USES: Use[] = [

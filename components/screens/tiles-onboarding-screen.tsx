@@ -442,11 +442,11 @@ const PLATFORMS: TilesOnboardingPlatform[] = [
     glow: { base: "#ee8348", spots: [["#a48a9e", 60, -10, 170], ["#dc4f5c", 8, 100, 140], ["#ff9a3c", 30, 42, 64], ["#ffb62f", 92, 84, 124]] },
     features: [
       { label: "Read aloud", icon: <Glyph d={VOLUME} /> },
-      { label: "Voice changer", icon: <Glyph d={SPEAK} /> },
+      { label: "Swap a voice", icon: <Glyph d={SPEAK} /> },
       { label: "Sound effects", icon: <Glyph d={BURST} /> },
       { label: "Clean up noise", icon: <SlidersIcon /> },
       { label: "Long projects", icon: <FileTextIcon /> },
-      { label: "Dubbing", icon: <MessageTextIcon /> },
+      { label: "Other languages", icon: <MessageTextIcon /> },
       { label: "Transcripts", icon: <ListChecksIcon /> },
       { label: "Music", icon: <Glyph d={NOTES} /> },
       { label: "Images and film", icon: <ImageIcon /> },
@@ -518,7 +518,7 @@ const USES: TilesOnboardingOption[] = [
   { value: "audiobooks", label: "Audiobooks", art: ART.audiobooks, icon: <BookOpenIcon /> },
   { value: "music", label: "Music", art: ART.music, icon: <Glyph d={NOTES} /> },
   { value: "sound-effects", label: "Sound effects", art: ART.soundEffects, icon: <Glyph d={BURST} /> },
-  { value: "dubbing", label: "Dubbing", art: ART.dubbing, icon: <MessageTextIcon /> },
+  { value: "dubbing", label: "Other languages", art: ART.dubbing, icon: <MessageTextIcon /> },
   { value: "narration", label: "Narration", art: ART.narration, icon: <Glyph d={MIC} /> },
   { value: "my-voice", label: "My own voice", art: ART.voiceCopy, icon: <Glyph d={SPEAK} /> },
   { value: "transcripts", label: "Transcripts", art: ART.transcripts, icon: <ListChecksIcon /> },
@@ -528,7 +528,7 @@ const USES: TilesOnboardingOption[] = [
 
 /* Sample prices. Put your own here. */
 const PLANS: TilesOnboardingPlan[] = [
-  { value: "starter", label: "Starter", price: 600, yearly: 500, text: "For small projects and trying things out", features: ["30 minutes a month", "Use it in paid work", "One voice of your own"] },
+  { value: "starter", label: "Small", price: 600, yearly: 500, text: "For small projects and trying things out", features: ["30 minutes a month", "Use it in paid work", "One voice of your own"] },
   { value: "maker", label: "Maker", price: 2400, yearly: 2000, firstMonth: 1200, popular: true, text: "For people who publish something every week", features: ["2 hours a month", "Use it in paid work", "Five voices of your own", "Finer sound"] },
   { value: "plus", label: "Plus", price: 9600, yearly: 8000, text: "For work with a schedule and a lot to make", features: ["10 hours a month", "Use it in paid work", "Everything in Maker", "Full quality files"] },
   { value: "team", label: "Team", price: 30000, yearly: 25000, text: "For small teams and studios", features: ["40 hours a month", "Use it in paid work", "Everything in Plus", "Five seats"] },

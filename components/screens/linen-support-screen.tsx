@@ -742,7 +742,7 @@ export function LinenSupportScreen({
   const commands: Command[] = [
     { id: "reply", name: "Write an answer", icon: ReplyIcon, keys: "r", group: "Write", run: () => writeKind("reply"), off: !open || !onSend },
     { id: "note", name: "Write a note", icon: PencilIcon, keys: "n", group: "Write", run: () => writeKind("note"), off: !open || !onSend },
-    { id: "macro", name: "Use a macro", icon: BookmarkIcon, keys: "\\", group: "Write", run: () => openWindow("macros", win.open ? "commands" : undefined), off: !open || !onSend || !macros.length },
+    { id: "macro", name: "Use a ready answer", icon: BookmarkIcon, keys: "\\", group: "Write", run: () => openWindow("macros", win.open ? "commands" : undefined), off: !open || !onSend || !macros.length },
     { id: "ask", name: "Ask the assistant", icon: SparklesIcon, keys: "mod+/", group: "Write", run: () => { setTab("assistant"); if (wide && !over) setDetailsShown(true); else setDetailsOver(true) }, off: !open || !onAsk },
     { id: "assign", name: "Assign to a teammate", icon: UserPlusIcon, keys: "a", group: "This conversation", run: () => openWindow("assign", win.open ? "commands" : undefined), off: !has || !canEdit },
     { id: "team", name: "Move to a team inbox", icon: UsersIcon, keys: "shift+a", group: "This conversation", run: () => openWindow("team", win.open ? "commands" : undefined), off: !has || !canEdit || !teams.length },
@@ -1470,7 +1470,7 @@ function Inboxes({
         <ul className="pb-2">
           {me && row("mine", "Your inbox", <Face id={me.id} name={me.name} className="size-4 text-[10px]" />)}
           {row("mentions", "Mentions", <AtSignIcon />)}
-          {row("created", "Created by you", <PencilIcon variant="solid" />)}
+          {row("created", "Started by you", <PencilIcon variant="solid" />)}
           {row("all", "All", <UsersIcon variant="solid" />)}
           {row("unassigned", "Unassigned", <NobodySign />)}
           {row("spam", "Spam", <CircleAlertIcon variant="solid" />)}
@@ -3024,7 +3024,7 @@ function Composer({
       )}
       <div className="flex h-[43px] items-start gap-0.5 ps-1.5 pe-[7px] pt-[3px] max-md:h-12">
         <IconButton label="Shortcuts" keys={`${mod} K`} icon={ZapIcon} solid tip="top" onClick={() => onWindow("commands")} className="hover:bg-ink/6" />
-        {macros.length > 0 && <IconButton label="Macros" keys="\" icon={BookmarkIcon} solid tip="top" onClick={() => onWindow("macros")} className={cn("hover:bg-ink/6", quietUntilUsed)} />}
+        {macros.length > 0 && <IconButton label="Ready answers" keys="\" icon={BookmarkIcon} solid tip="top" onClick={() => onWindow("macros")} className={cn("hover:bg-ink/6", quietUntilUsed)} />}
         <Popover open={emoji} onOpenChange={setEmoji}>
           <PopoverTrigger aria-label="Emoji" className={cn("grid size-8 place-items-center rounded-full hover:bg-ink/6 focus-ring aria-expanded:bg-ink/6 max-md:size-10", quietUntilUsed)}>
             <SmileIcon />
@@ -4194,7 +4194,7 @@ function Windows({
 }) {
   const [calendar, setCalendar] = React.useState(false)
   const { kind } = win
-  const title = { commands: "Commands", macros: "Macros", snooze: "Snooze until", "send-snooze": "Send, and come back", assign: "Assign to", team: "Move to a team", tag: "Tag", go: "Go to", shortcuts: "Keyboard shortcuts" }[kind]
+  const title = { commands: "Commands", macros: "Ready answers", snooze: "Snooze until", "send-snooze": "Send, and come back", assign: "Assign to", team: "Move to a team", tag: "Tag", go: "Go to", shortcuts: "Keyboard shortcuts" }[kind]
   const about = conversations.length > 1 ? `${conversations.length} conversations` : undefined
   const done = (then: () => void) => () => {
     onClose()
@@ -4236,7 +4236,7 @@ function Windows({
               ? tags.map((tag) => ({ id: tag, name: tag, sign: <TagIcon play="none" />, on: every((one) => !!one.tags?.includes(tag)), run: done(() => onTag(tag)) }))
               : kind === "go"
                 ? [
-                    ...([["mine", "Your inbox", InboxIcon], ["mentions", "Mentions", AtSignIcon], ["created", "Created by you", PencilIcon], ["all", "All", UsersIcon], ["unassigned", "Unassigned", NobodySign], ["spam", "Spam", CircleAlertIcon]] as [SupportPlace, string, Sign][]).map(([id, name, Icon]) => ({ id, name, group: "Inboxes", hint: String(counts[id] ?? 0), sign: <Icon play="none" />, run: done(() => onGo(id)) })),
+                    ...([["mine", "Your inbox", InboxIcon], ["mentions", "Mentions", AtSignIcon], ["created", "Started by you", PencilIcon], ["all", "All", UsersIcon], ["unassigned", "Unassigned", NobodySign], ["spam", "Spam", CircleAlertIcon]] as [SupportPlace, string, Sign][]).map(([id, name, Icon]) => ({ id, name, group: "Inboxes", hint: String(counts[id] ?? 0), sign: <Icon play="none" />, run: done(() => onGo(id)) })),
                     { id: "dashboard", name: "Dashboard", group: "Inboxes", sign: <BarChartIcon play="none" />, run: done(() => onPage("dashboard")) },
                     ...teams.map((one) => ({ id: `team:${one.id}`, name: one.name, group: "Team inboxes", hint: String(counts[`team:${one.id}`] ?? 0), sign: <span className="text-[15px] leading-none">{one.sign}</span>, run: done(() => onGo(`team:${one.id}`)) })),
                     ...people.map((one) => ({ id: `person:${one.id}`, name: one.name, group: "Teammates", hint: String(counts[`person:${one.id}`] ?? 0), sign: <Face id={one.id} name={one.name} className="size-5 text-[11px]" />, run: done(() => onGo(`person:${one.id}`)) })),
@@ -4251,7 +4251,7 @@ function Windows({
     : kind === "tag"
       ? (words: string): Entry[] => (tags.some((tag) => tag.toLowerCase() === words.trim().toLowerCase()) ? NONE : [{ id: "new", name: `New tag "${words.trim()}"`, sign: <PlusIcon play="none" />, run: done(() => onTag(words.trim())) }])
       : undefined
-  const holds = { commands: "What do you want to do?", macros: "Find a macro", snooze: "Until when? Try fri 2pm or in 3 days", "send-snooze": "Until when? Try fri 2pm or in 3 days", assign: "Find a teammate", team: "Find a team", tag: "Find or write a tag", go: "Find an inbox", shortcuts: "" }[kind]
+  const holds = { commands: "What do you want to do?", macros: "Find a ready answer", snooze: "Until when? Try fri 2pm or in 3 days", "send-snooze": "Until when? Try fri 2pm or in 3 days", assign: "Find a teammate", team: "Find a team", tag: "Find or write a tag", go: "Find an inbox", shortcuts: "" }[kind]
   return (
     <Dialog open={win.open} onOpenChange={leave}>
       <DialogContent
@@ -4383,9 +4383,9 @@ function Macros({ macros, customer, me, placeholder, onPick }: { macros: Support
   const macro = shown[at]
   return (
     <>
-      <input aria-label="Macros" placeholder={placeholder} value={words} onChange={(event) => { setWords(event.target.value); setAt(0) }} {...input} className={windowField} />
+      <input aria-label="Ready answers" placeholder={placeholder} value={words} onChange={(event) => { setWords(event.target.value); setAt(0) }} {...input} className={windowField} />
       <div className="flex min-h-0 flex-1">
-        <ul ref={box} {...list} aria-label="Macros" className="w-[320px] shrink-0 overflow-y-auto border-e border-line-soft py-2 [scrollbar-width:thin] max-sm:w-full max-sm:border-e-0">
+        <ul ref={box} {...list} aria-label="Ready answers" className="w-[320px] shrink-0 overflow-y-auto border-e border-line-soft py-2 [scrollbar-width:thin] max-sm:w-full max-sm:border-e-0">
           {!search && shown.some((one) => one.often) && (
             <li role="presentation" className="px-6 pt-2 pb-1 text-[13px] text-ink-2">
               Used often
@@ -4406,7 +4406,7 @@ function Macros({ macros, customer, me, placeholder, onPick }: { macros: Support
           ))}
           {!shown.length && (
             <li role="presentation" className="px-6 py-8 text-center text-ink-2">
-              No macro has those words.
+              No ready answer has those words.
             </li>
           )}
         </ul>
@@ -4649,7 +4649,7 @@ const statusCounts = (all: SupportConversation[]): Record<Shown, number> => ({
 })
 function placeName(place: SupportPlace, book: Book, views: SupportView[]) {
   const [kind, id] = place.split(/:(.*)/)
-  const names: Record<string, string | undefined> = { mine: "Your inbox", mentions: "Mentions", created: "Created by you", all: "All", unassigned: "Unassigned", spam: "Spam", agent: AGENT.find((one) => one.id === id)?.name, team: book.teams.get(id)?.name, person: book.people.get(id)?.name, view: views.find((one) => one.id === id)?.name }
+  const names: Record<string, string | undefined> = { mine: "Your inbox", mentions: "Mentions", created: "Started by you", all: "All", unassigned: "Unassigned", spam: "Spam", agent: AGENT.find((one) => one.id === id)?.name, team: book.teams.get(id)?.name, person: book.people.get(id)?.name, view: views.find((one) => one.id === id)?.name }
   return names[kind] ?? "Inbox"
 }
 const firstStatus = (place: SupportPlace): Shown => (place.startsWith("agent:") || place === "spam" ? "any" : "open")

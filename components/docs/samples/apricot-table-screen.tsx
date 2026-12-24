@@ -1,4 +1,4 @@
-import type { BaseTable, TableComment, TableFile, TableNote, TablePerson, TableRecord, TableView } from "@/components/screens/apricot-table-screen";
+import type { WorkbookTable, TableComment, TableFile, TableNote, TablePerson, TableRecord, TableView } from "@/components/screens/apricot-table-screen";
 
 /* A small pottery that makes and sells its own pieces. All of it is made up. */
 
@@ -243,7 +243,7 @@ const glazes: TableRecord[] = GLAZES.map((id, n) => ({
 
 const view = (rest: Partial<TableView> & Pick<TableView, "id" | "name">): TableView => ({ kind: "grid", ...rest });
 
-export const TABLES: BaseTable[] = [
+export const TABLES: WorkbookTable[] = [
   {
     id: "pieces",
     name: "Pieces",
@@ -368,7 +368,7 @@ export const TABLES: BaseTable[] = [
   },
 ];
 
-export const NO_PIECES: BaseTable[] = TABLES.map((table) => (table.id === "pieces" ? { ...table, records: [] } : table));
+export const NO_PIECES: WorkbookTable[] = TABLES.map((table) => (table.id === "pieces" ? { ...table, records: [] } : table));
 
 export const NOTES: TableNote[] = [
   { id: "n1", who: "amara", text: "answered your comment on Low Tide Bowl.", at: "2026-12-08T09:10:00", unread: true, table: "pieces", record: "piece-1" },

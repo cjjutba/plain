@@ -22,7 +22,7 @@ const VIEWS = [
   { value: "menu", label: "Right click" },
   { value: "command", label: "Command menu" },
   { value: "create", label: "New issue" },
-  { value: "mine", label: "My issues" },
+  { value: "mine", label: "Mine" },
   { value: "empty", label: "Nothing yet" },
   { value: "loading", label: "Loading" },
   { value: "error", label: "Did not load" },

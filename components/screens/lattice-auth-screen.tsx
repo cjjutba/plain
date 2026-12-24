@@ -263,7 +263,7 @@ function LatticeAuthScreen({
           email={email}
           onEmail={setEmail}
           away={away}
-          submit={`Start using ${appName}`}
+          submit={`Go to ${appName}`}
           onAccount={async (details) => {
             const message = problemIn(await actions.onSignUp(details))
             if (message) return message

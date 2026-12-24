@@ -2589,7 +2589,7 @@ export function IssuesPage({ issues, me, people, labels, open }: Props) {
       ["error, onRetry", "string, () => void", "", "Why the issues did not load, and what Try again does."],
       ["defaultView", "\"issue\" | \"list\" | \"new\"", "\"issue\"", "Where it starts. Without defaultIssue it starts on the list."],
       ["defaultIssue", "string", "", "The id of the issue to open."],
-      ["defaultQuery", "string", "\"is:issue state:open\"", "The query of the list."],
+      ["defaultQuery", "string", "\"state:open\"", "The query of the list."],
       ["defaultDraft", "string", "", "A comment that was typed and not sent, for the issue that opens first."],
       ["defaultPanel", "ThreadIssuePanel", "", "Opens a panel at the start: labels, assignees, close, edit, preview, sub-issue, search, keys or selected."],
       ["now", "string", "the clock of the device", "The time it is, as an ISO time."],
@@ -2613,7 +2613,7 @@ export function IssuesPage({ issues, me, people, labels, open }: Props) {
     name: "wallpaper-board-screen",
     title: "Wallpaper board",
     category: "workspace",
-    description: "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner.",
+    description: "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a plan of the day.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2655,7 +2655,7 @@ export function BoardPage({ board, boards, lists, cards, labels, people, me }: D
   )
 }`,
     notes: [
-      "One install has the board, the table, the inbox, the planner, the card window, quick edit, the filter, the menus and the board window. They all read the same cards, so a step you tick in the window counts on the card behind it.",
+      "One install has the board, the table, the inbox, the plan of the day, the card window, quick edit, the filter, the menus and the board window. They all read the same cards, so a step you tick in the window counts on the card behind it.",
       "Drag a card or a list with the mouse, or hold it for a moment with a finger. The board scrolls by itself near an edge, and Escape puts it back. Without a mouse, Shift and an arrow moves the card that has the focus.",
       "Every change shows at once and is saved after. If your callback throws or answers { error }, the change goes back and a toast says why. Answer the saved card from onCardCreate, and its id replaces the temporary one.",
       "A control whose callback is missing is not drawn. Without onCardMove no card can be dragged, and with no callbacks at all the board is one to read.",
@@ -2675,7 +2675,7 @@ export function BoardPage({ board, boards, lists, cards, labels, people, me }: D
       ["boards", "WallpaperBoard[]", "[]", "Every board, for the board window and the search."],
       ["people", "BoardPerson[]", "[]", "id, name, handle and color for everybody on the board."],
       ["me", "string", "", "The id of the person who is signed in. Without it nobody can comment or join a card."],
-      ["events", "PlannerEvent[]", "[]", "What is in their calendar. The planner shows it and changes nothing about it."],
+      ["events", "PlannerEvent[]", "[]", "What is in their calendar. My day shows it and changes nothing about it."],
       ["wallpapers", "Wallpaper[]", "ten drawn ones", "id, name, background and tone for each."],
       ["covers", "{ id: string; name: string; background: string }[]", "[]", "Pictures the cover menu offers beside the colours."],
       ["now", "string", "the clock", "The local time, such as 2026-12-16T10:30. It decides what is late."],
@@ -3426,11 +3426,11 @@ export function SupportPage({ me, conversations, customers, people, teams, macro
   )
 }`,
     notes: [
-      "One install brings the inbox as a list or a table, search, a dashboard, a new conversation, the command and macro windows and the phone design.",
+      "One install brings the inbox as a list or a table, search, a dashboard, a new conversation, the command and ready answer windows and the phone design.",
       "Every change shows at once in the list, the counts and the details. When a save throws or answers an error, it goes back and says why. An answer that was not sent is back in the write box.",
       "onSend gets the message and everything that changes with it in one call: closed, snoozed until when, tags, who has it. Save them together.",
       "Leave a callback out and its control is not drawn. Without onUpdate nobody can close, snooze, tag or assign. Without onAsk there is no Assistant tab.",
-      "A macro fills in {first name} and {my name}, and can close, snooze, tag, assign, move to a team or mark a priority. Those show as chips over the send button, and each can be taken off before it is sent.",
+      "A ready answer fills in {first name} and {my name}, and can close, snooze, tag, assign, move to a team or mark a priority. Those show as chips over the send button, and each can be taken off before it is sent.",
       "Snoozing reads words: fri 2pm, in 3 days, next week, 9 jan. Bring the conversation back on your server when the time comes. The screen does not do it.",
       "replying says who is writing right now. Send it from your own live connection. New messages reach the screen through a new key or by loading again.",
       "An answer of the assistant is plain text with its sources, and can carry a draft. Nothing it writes goes to a customer until somebody presses send.",
@@ -3544,7 +3544,7 @@ export function FilesPage({ files, people, me }: { files: StoneFilesItem[]; peop
       ["me", "string", "", "The id of the person who is signed in. Without it nobody can write a comment."],
       ["workspace", "string", "\"\"", "The name of the team, above the sidebar."],
       ["suggested", "string[]", "[]", "Ids for the row of cards on the first page."],
-      ["sections", "StoneFilesSection[]", "[]", "The groups under Quick access: id, name and the ids of their items. Starred files have their own group."],
+      ["sections", "StoneFilesSection[]", "[]", "The groups under Pinned: id, name and the ids of their items. Starred files have their own group."],
       ["activity", "StoneFilesActivity[]", "[]", "What others did. unread puts a number on the bell."],
       ["comments", "StoneFilesComment[]", "[]", "time is the second of a video, and reply is the id of the comment it answers."],
       ["storage", "{ total: number; used?: number; href?: string }", "", "In bytes. Without used it adds up the sizes of the items."],
@@ -3561,7 +3561,7 @@ export function FilesPage({ files, people, me }: { files: StoneFilesItem[]; peop
       ["onDelete, onRestore, onDeleteForever", "(ids: string[]) => SaveAnswer", "", "Into the deleted files, back from them, and gone for good."],
       ["onUpload", "(upload: StoneFilesUpload, by: { progress: (part: number) => void; signal: AbortSignal }) => Promise<Partial<StoneFilesItem> | { error: string } | void>", "", "Sends one file."],
       ["onDownload", "(ids: string[]) => void", "", "Start the download in your app."],
-      ["onSectionsChange", "(sections: StoneFilesSection[]) => SaveAnswer", "", "All the groups under Quick access after a change."],
+      ["onSectionsChange", "(sections: StoneFilesSection[]) => SaveAnswer", "", "All the groups under Pinned after a change."],
       ["onReadActivity", "(ids: string[]) => SaveAnswer", "", "The ones that were marked as read."],
       ["onComment, onUpdateComment, onDeleteComment", "(comment) => SaveAnswer, (id, values) => SaveAnswer, (ids) => SaveAnswer", "", "Write or answer, edit or resolve, and delete with its answers."],
       ["onInvite", "(people: string[], role: \"edit\" | \"view\", message: string) => SaveAnswer", "", "Asks people to join the team, by email address."],
@@ -3697,24 +3697,24 @@ export function AnalyticsPage({
     name: "apricot-table-screen",
     title: "Apricot table",
     category: "workspace",
-    description: "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
+    description: "A workbook with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
     usage: `"use client"
 
-import { ApricotTableScreen, type BaseTable, type TablePerson } from "@/components/screens/apricot-table-screen"
+import { ApricotTableScreen, type WorkbookTable, type TablePerson } from "@/components/screens/apricot-table-screen"
 
 async function send(method: string, url: string, body?: object) {
   const response = await fetch(url, { method, body: JSON.stringify(body) })
   if (!response.ok) return { error: "That was not saved. Try again." }
 }
 
-export function BasePage({ tables, people, me }: { tables: BaseTable[]; people: TablePerson[]; me: string }) {
+export function BasePage({ tables, people, me }: { tables: WorkbookTable[]; people: TablePerson[]; me: string }) {
   return (
     <ApricotTableScreen
-      baseName="Winter collection"
+      workbookName="Winter collection"
       tables={tables}
       people={people}
       me={me}
-      hrefFor={({ table, view, record }) => \`/base/\${table}/\${view}\${record ? \`/\${record}\` : ""}\`}
+      hrefFor={({ table, view, record }) => \`/workbook/\${table}/\${view}\${record ? \`/\${record}\` : ""}\`}
       onUpdateRecords={(table, patches) => send("PATCH", \`/api/tables/\${table}/records\`, patches)}
       onCreateRecords={(table, records, place) => send("POST", \`/api/tables/\${table}/records\`, { records, ...place })}
       onDeleteRecords={(table, ids) => send("DELETE", \`/api/tables/\${table}/records\`, ids)}
@@ -3733,18 +3733,18 @@ export function BasePage({ tables, people, me }: { tables: BaseTable[]; people: 
       "Saves go one after another in the order they were made. When one fails, the screen takes back that change and shows your message.",
       "Only the rows on screen are drawn. The demo has a table of 420 orders. Sorting, filtering and grouping run in the browser, so for many thousands of records send a part of the table.",
       "For a link that shows on both sides, set table on the field and back on the field it points at. A change to one side also sends the records on the other.",
-      "Leave out a callback and its controls are gone. With no save callbacks at all you have a base people can read, filter and sort.",
+      "Leave out a callback and its controls are gone. With no save callbacks at all you have a workbook people can read, filter and sort.",
       "Views change for this visit even without onViewsChange. Pass it to save them.",
-      "It has a look of its own, set at the top of the file, light and dark. Change --tint, --tint-2 and --stripe for a base in another colour. The font is the one of the device, so there is nothing to load.",
+      "It has a look of its own, set at the top of the file, light and dark. Change --tint, --tint-2 and --stripe for a workbook in another colour. The font is the one of the device, so there is nothing to load.",
       "Pictures in cells are drawn by renderFile. Without it a file shows its url as a picture, or the end of its name.",
     ],
     props: [
-      ["tables", "BaseTable[]", "[]", "Every table, with its fields, records and views. The first field names the record."],
+      ["tables", "WorkbookTable[]", "[]", "Every table, with its fields, records and views. The first field names the record."],
       ["people", "TablePerson[]", "[]", "Who a person field and a comment can name: id, name, email and color."],
       ["me", "string", "", "The id of the person who is signed in."],
-      ["baseName, appName, homeHref", "string", "\"Untitled base\", \"Plain\", \"#\"", "The name of the base, the name of your app, and where the mark goes."],
+      ["workbookName, appName, homeHref", "string", "\"Untitled workbook\", \"Plain\", \"#\"", "The name of the workbook, the name of your app, and where the mark goes."],
       ["logo", "ReactNode", "", "Your mark, at the top of the rail."],
-      ["sections", "(TableLink & { current?: boolean })[]", "", "The pages of the base in the middle of the top bar."],
+      ["sections", "(TableLink & { current?: boolean })[]", "", "The pages of the workbook in the middle of the top bar."],
       ["plan, launch", "TableLink", "", "The line about the plan, and the button beside Share."],
       ["accountLinks", "TableLink[]", "", "The links in the account menu."],
       ["notes", "TableNote[]", "", "What the bell lists. A note can open a record."],
@@ -3762,8 +3762,8 @@ export function BasePage({ tables, people, me }: { tables: BaseTable[]; people: 
       ["onMoveRecords", "(table: string, ids: string[]) => SaveAnswer", "", "Every id of the table in its new order."],
       ["onFieldsChange", "(table: string, fields: TableField[]) => SaveAnswer", "", "Every field, after one was added, edited, copied or deleted."],
       ["onViewsChange", "(table: string, views: TableView[]) => SaveAnswer", "", "Every view, with its filters, sorts, groups, widths and hidden fields."],
-      ["onCreateTable, onRenameTable, onDeleteTable", "(table: BaseTable | string, name?: string) => SaveAnswer", "", "Adding, renaming and deleting a table. Create gets the table, the other two get its id."],
-      ["onRenameBase", "(name: string) => SaveAnswer", "", "Saves a new name for the base."],
+      ["onCreateTable, onRenameTable, onDeleteTable", "(table: WorkbookTable | string, name?: string) => SaveAnswer", "", "Adding, renaming and deleting a table. Create gets the table, the other two get its id."],
+      ["onRenameWorkbook", "(name: string) => SaveAnswer", "", "Saves a new name for the workbook."],
       ["onComment", "(table: string, record: string, comment: TableComment) => Answer<TableComment>", "", "Saves a comment. It may answer the saved one."],
       ["onDeleteComment", "(table: string, record: string, comment: string) => SaveAnswer", "", "Deletes one of your own comments."],
       ["onAttach", "(files: File[]) => Answer<TableFile[]>", "", "Stores files and answers what to keep in the cell."],

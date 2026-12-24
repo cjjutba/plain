@@ -284,12 +284,12 @@ type CrmLink = { label: string; href: string; icon?: React.ReactNode; count?: nu
 type CrmDraft = { record?: string; to: string[]; cc?: string[]; subject: string; text: string }
 
 const STRENGTHS: CrmOption[] = [
-  { id: "none", name: "No communication", color: "#a4a4a8" },
-  { id: "very-weak", name: "Very weak", color: "#f0514d" },
-  { id: "weak", name: "Weak", color: "#f07818" },
-  { id: "good", name: "Good", color: "#0aa9d6" },
-  { id: "strong", name: "Strong", color: "#3aa76d" },
-  { id: "very-strong", name: "Very strong", color: "#0cb877" },
+  { id: "none", name: "Never in touch", color: "#a4a4a8" },
+  { id: "very-weak", name: "Barely", color: "#f0514d" },
+  { id: "weak", name: "A little", color: "#f07818" },
+  { id: "good", name: "Fairly", color: "#0aa9d6" },
+  { id: "strong", name: "Close", color: "#3aa76d" },
+  { id: "very-strong", name: "Very close", color: "#0cb877" },
 ]
 const SIZES: CrmOption[] = [
   { id: "1-10", name: "1-10", tone: "grey" },
@@ -315,23 +315,23 @@ const CRM_FIELDS: Record<CrmObject, CrmField[]> = {
     { id: "about", name: "Description", type: "text", icon: <TypeIcon size={14} />, source: "lookup", width: 280 },
     { id: "team", name: "Team", type: "team", readOnly: true, width: 240 },
     { id: "categories", name: "Categories", type: "tags", options: [], source: "lookup", width: 288 },
-    { id: "city", name: "Primary location", type: "text", icon: <MapPinIcon size={14} />, source: "lookup", width: 190 },
-    { id: "last", name: "Last interaction", type: "date", format: "ago", source: "mail", readOnly: true, width: 180 },
-    { id: "strength", name: "Connection strength", type: "select", options: STRENGTHS, ordered: true, icon: <ZapIcon size={14} />, source: "mail", readOnly: true, width: 215 },
-    { id: "size", name: "Employee range", type: "select", options: SIZES, ordered: true, icon: <UsersIcon size={14} />, source: "lookup", width: 170 },
+    { id: "city", name: "Based in", type: "text", icon: <MapPinIcon size={14} />, source: "lookup", width: 190 },
+    { id: "last", name: "Last in touch", type: "date", format: "ago", source: "mail", readOnly: true, width: 180 },
+    { id: "strength", name: "How close we are", type: "select", options: STRENGTHS, ordered: true, icon: <ZapIcon size={14} />, source: "mail", readOnly: true, width: 215 },
+    { id: "size", name: "Team size", type: "select", options: SIZES, ordered: true, icon: <UsersIcon size={14} />, source: "lookup", width: 170 },
     { id: "shops", name: "Shops", type: "number", width: 130 },
-    { id: "revenue", name: "Estimated revenue", type: "money", source: "lookup", width: 180 },
+    { id: "revenue", name: "Yearly sales", type: "money", source: "lookup", width: 180 },
     { id: "owner", name: "Owner", type: "member", width: 170 },
-    { id: "founded", name: "Foundation date", type: "date", source: "lookup", width: 170 },
+    { id: "founded", name: "Started", type: "date", source: "lookup", width: 170 },
   ],
   people: [
     { id: "email", name: "Email address", type: "email", width: 240 },
     { id: "company", name: "Company", type: "company", width: 190 },
     { id: "job", name: "Job title", type: "text", icon: <BriefcaseIcon size={14} />, width: 200 },
-    { id: "last", name: "Last interaction", type: "date", format: "ago", source: "mail", readOnly: true, width: 180 },
-    { id: "strength", name: "Connection strength", type: "select", options: STRENGTHS, ordered: true, icon: <ZapIcon size={14} />, source: "mail", readOnly: true, width: 215 },
+    { id: "last", name: "Last in touch", type: "date", format: "ago", source: "mail", readOnly: true, width: 180 },
+    { id: "strength", name: "How close we are", type: "select", options: STRENGTHS, ordered: true, icon: <ZapIcon size={14} />, source: "mail", readOnly: true, width: 215 },
     { id: "phone", name: "Phone number", type: "phone", width: 180 },
-    { id: "city", name: "Primary location", type: "text", icon: <MapPinIcon size={14} />, width: 190 },
+    { id: "city", name: "Based in", type: "text", icon: <MapPinIcon size={14} />, width: 190 },
     { id: "owner", name: "Owner", type: "member", width: 170 },
   ],
   deals: [
@@ -2609,7 +2609,7 @@ function SumMenu({ column, sum, values, onSum }: { column: Column; sum?: CrmSum;
         {shown ?? (
           <>
             <PlusIcon play="none" size={12} />
-            <span className="truncate">Add calculation</span>
+            <span className="truncate">Count or sum</span>
           </>
         )}
       </DropdownMenuTrigger>
@@ -3615,8 +3615,8 @@ function Overview({ object, record, events, notes, tasks, mail, onTab, onCompose
   ]
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-9">
-      <section aria-label="Highlights">
-        <h2 className="mb-3 text-ink-2">Highlights</h2>
+      <section aria-label="At a glance">
+        <h2 className="mb-3 text-ink-2">At a glance</h2>
         <dl className="-mx-3 grid grid-cols-3 gap-[9px] max-xl:grid-cols-2 max-sm:mx-0">
           {cards.map((f) => (
             <div key={f.id} className={cn("flex h-[85px] min-w-0 flex-col rounded-xl border border-line-strong p-[11px]", glow)}>

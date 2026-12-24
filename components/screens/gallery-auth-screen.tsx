@@ -227,7 +227,7 @@ function GalleryAuthScreen({
         <Title
           text={
             <>
-              Enter your details or{" "}
+              Log in below, or{" "}
               <button type="button" className={inline} onClick={() => go("sign-up")}>
                 sign up
               </button>

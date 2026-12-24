@@ -10,7 +10,7 @@ const VIEWS = [
   { value: "main", label: "Home" },
   { value: "jump", label: "Jump" },
   { value: "project", label: "A project" },
-  { value: "todos", label: "To-dos" },
+  { value: "todos", label: "Work lists" },
   { value: "todo", label: "A to-do" },
   { value: "message", label: "A message" },
   { value: "progress", label: "Progress" },

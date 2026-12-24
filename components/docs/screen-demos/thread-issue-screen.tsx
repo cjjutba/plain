@@ -85,7 +85,7 @@ function ThreadIssueScreenDemo() {
         defaultView={PAGES[view] ?? "issue"}
         defaultIssue={PAGES[view] ? undefined : view === "closed" ? "i468" : "i482"}
         defaultPanel={PANELS.includes(view) ? (view as ThreadIssuePanel) : undefined}
-        defaultQuery={view === "nothing" ? 'is:issue state:open label:usb author:priyan "green light"' : undefined}
+        defaultQuery={view === "nothing" ? 'state:open label:usb author:priyan "green light"' : undefined}
         defaultDraft={view === "preview" ? DRAFT : undefined}
         onNavigate={(href) => toast(`Your app opens ${href} here`)}
         onCreateIssue={() => later()}

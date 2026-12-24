@@ -9,7 +9,7 @@ export const ME = "jo";
 
 export const PEOPLE: ChatPerson[] = [
   { id: "jo", name: "Jo Rivera", title: "Product lead", email: "jo@plain.dev", phone: "+1 555 0100", color: "#2f6f8f", presence: "active", timeZone: "Europe/Lisbon" },
-  { id: "mara", name: "Mara Lindqvist", title: "Design lead", email: "mara@acme.test", phone: "+46 555 0112", color: "#a1443a", presence: "active", status: { emoji: "🎧", text: "Heads down until four" }, timeZone: "Europe/Stockholm" },
+  { id: "mara", name: "Mara Lindqvist", title: "Design lead", email: "mara@acme.test", phone: "+46 555 0112", color: "#a1443a", presence: "active", status: { emoji: "🎧", text: "Busy until four" }, timeZone: "Europe/Stockholm" },
   { id: "tunde", name: "Tunde Bakare", title: "Frame engineer", email: "tunde@acme.test", phone: "+234 555 0134", color: "#3b7a4b", presence: "active", timeZone: "Africa/Lagos" },
   { id: "ines", name: "Ines Carvalho", title: "Photos and film", email: "ines@acme.test", color: "#7a4a8c", presence: "away", timeZone: "Europe/Lisbon" },
   { id: "kenji", name: "Kenji Morita", title: "Web developer", email: "kenji@acme.test", color: "#4a5aa8", presence: "active", timeZone: "Asia/Tokyo" },

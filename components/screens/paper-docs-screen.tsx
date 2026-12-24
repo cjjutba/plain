@@ -2405,8 +2405,8 @@ const KINDS: { type: BlockType; name: string; icon: React.ReactNode; keys: strin
   { type: "bullet", name: "Bulleted list", icon: <ListIcon size={18} />, keys: "-", words: "unordered points" },
   { type: "number", name: "Numbered list", icon: <ListOrderedIcon size={18} />, keys: "1.", words: "ordered steps" },
   { type: "todo", name: "To-do list", icon: <ListChecksIcon size={18} />, keys: "[]", words: "todo task checkbox check" },
-  { type: "toggle", name: "Toggle list", icon: <ChevronRightIcon size={18} />, keys: ">", words: "fold hide collapse" },
-  { type: "callout", name: "Callout", icon: <InfoIcon size={18} />, keys: "", words: "box note tip" },
+  { type: "toggle", name: "Folding list", icon: <ChevronRightIcon size={18} />, keys: ">", words: "fold hide collapse" },
+  { type: "callout", name: "Note box", icon: <InfoIcon size={18} />, keys: "", words: "box note tip" },
   { type: "quote", name: "Quote", icon: <QuoteIcon size={18} />, keys: "“", words: "citation" },
   { type: "code", name: "Code", icon: <CodeIcon size={18} />, keys: "```", words: "snippet program" },
   { type: "table", name: "Table", icon: <TableIcon size={18} />, keys: "", words: "simple grid rows columns" },
@@ -2562,7 +2562,7 @@ function BlockBody({ editor, block, number, first, last, hollow, readOnly, talks
             }}
             className="focus-ring ms-[30px] mt-1 block cursor-pointer rounded-[4px] px-1 py-0.5 text-start text-ink-3 select-none hover:bg-hover"
           >
-            Nothing in this toggle. Click to write.
+            Nothing folded in here. Click to write.
           </button>
         )}
       </div>
@@ -2600,7 +2600,7 @@ function BlockBody({ editor, block, number, first, last, hollow, readOnly, talks
   if (type === "database" && block.database) return <DatabaseBlock value={block.database} readOnly={readOnly} onChange={(database, tag) => editor.commit(patchBlock(editor.state.doc, id, { database }), { tag: tag && `${id}:${tag}` })} />
   return (
     <div className="px-1.5 py-1.5">
-      <Leaf {...leaf} hint="Write, or press / for blocks" className={back && cn(back, "rounded-[4px]")} />
+      <Leaf {...leaf} hint="Start writing, or type / to add something" className={back && cn(back, "rounded-[4px]")} />
     </div>
   )
 }
@@ -3234,14 +3234,14 @@ function Toolbar({ editor, panel, onPanel, onMore, onComment }: { editor: Editor
                   <Popover open={panel === "turn"} onOpenChange={(on) => onPanel(on ? "turn" : null)}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <PopoverTrigger aria-label={`Turn into, now ${kind?.name}`} className={tool}>
+                        <PopoverTrigger aria-label={`Change to, now ${kind?.name}`} className={tool}>
                           {kind?.icon}
                         </PopoverTrigger>
                       </TooltipTrigger>
-                      <TooltipContent>Turn into</TooltipContent>
+                      <TooltipContent>Change to</TooltipContent>
                     </Tooltip>
-                    <Pop side="bottom" sideOffset={6} aria-label="Turn into" className="flex max-h-[min(420px,var(--radix-popover-content-available-height))] w-[220px] flex-col overflow-hidden" onOpenAutoFocus={(event) => event.preventDefault()} onCloseAutoFocus={(event) => event.preventDefault()}>
-                      <Actions label="Turn into" onClose={back} items={turnActions(editor, ids)} />
+                    <Pop side="bottom" sideOffset={6} aria-label="Change to" className="flex max-h-[min(420px,var(--radix-popover-content-available-height))] w-[220px] flex-col overflow-hidden" onOpenAutoFocus={(event) => event.preventDefault()} onCloseAutoFocus={(event) => event.preventDefault()}>
+                      <Actions label="Change to" onClose={back} items={turnActions(editor, ids)} />
                     </Pop>
                   </Popover>
                 ) : (
@@ -3317,7 +3317,7 @@ function BlockMenu({ editor, ids, onComment, onClose }: { editor: Editor; ids: s
   const paint = (patch: Pick<Block, "color" | "back">) =>
     changeBlocks(editor, { ...editor.state.doc, blocks: editor.state.doc.blocks.map((other) => (ids.includes(other.id) ? { ...other, ...patch } : other)) })
   const items: Action[] = [
-    ...(words.length ? [{ id: "turn", label: "Turn into", icon: <RotateCcwIcon size={18} />, items: turnActions(editor, words) }] : []),
+    ...(words.length ? [{ id: "turn", label: "Change to", icon: <RotateCcwIcon size={18} />, items: turnActions(editor, words) }] : []),
     ...(words.length
       ? [
           {
@@ -5397,7 +5397,7 @@ function PageView({ page, editor, covers, readOnly, onThreads, inside, templates
       </div>
       {bare && !readOnly && !inside.length && (
         <div className={cn(column, "sticky bottom-0 mt-auto bg-(--page) px-px pb-14 max-sm:px-1 max-sm:pb-20")}>
-          <p className="px-2.5 pb-[11px] text-[12px] font-medium text-ink-3">Get started with</p>
+          <p className="px-2.5 pb-[11px] text-[12px] font-medium text-ink-3">Start from</p>
           <div className="flex flex-wrap gap-2">
             {[
               ...(["table", "board"] as const).map((type) => ({ id: type, name: type === "table" ? "Table" : "Board", icon: type === "table" ? <TableIcon /> : <KanbanIcon />, blocks: () => [newBlock("database", { database: emptyDatabase(type) })] })),
@@ -5749,7 +5749,7 @@ function PageTree({ tree, teams, recent, current, onOpen, onCreate, onMove, onMe
   const shared = tree.childrenOf(null, "shared")
   return (
     <div ref={root} onKeyDown={onKeyDown}>
-      {section("recent", "Recents", alive(recent).slice(0, 5), { nested: false })}
+      {section("recent", "Opened lately", alive(recent).slice(0, 5), { nested: false })}
       {section("favorites", "Favorites", tree.pages.filter((page) => page.favorite))}
       {teams.map((team) => section(team.id, team.name, tree.childrenOf(null, team.id), { space: team.id, empty: "No pages yet", icon: team.icon }))}
       {shared.length > 0 && section("shared", "Shared", shared, { space: "shared" })}
@@ -5959,7 +5959,7 @@ function SearchDialog({ tree, people, now, covers, onOpen, onClose }: { tree: Tr
         <div className="flex min-h-0 flex-1">
           <div id={`${id}-list`} role="listbox" aria-label="Pages" className="min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
             {rows.map(({ page, text }, n) => {
-              const group = words ? `Best matches (${rows.length})` : groupOf(page)
+              const group = words ? `Closest (${rows.length})` : groupOf(page)
               const last = n && !words ? groupOf(rows[n - 1].page) : n ? group : ""
               const path = above(tree, page).map(titleOf).join(" / ")
               const by = people.find((person) => person.id === page.editedBy)
@@ -7339,7 +7339,7 @@ function PageMenu({
     ...(onTrash ? [{ id: "trash", group: " ", label: "Move to trash", icon: <TrashIcon size={18} />, danger: true, run: onTrash }] : []),
     ...(onLook
       ? [
-          { id: "small", group: "  ", label: "Small text", icon: <TypeIcon size={18} />, on: !!page.small, run: () => onLook({ small: !page.small }) },
+          { id: "small", group: "  ", label: "Smaller letters", icon: <TypeIcon size={18} />, on: !!page.small, run: () => onLook({ small: !page.small }) },
           { id: "wide", group: "  ", label: "Full width", icon: <ExpandIcon size={18} />, on: !!page.wide, run: () => onLook({ wide: !page.wide }) },
           { id: "lock", group: "   ", label: "Lock page", icon: <LockIcon size={18} />, on: !!page.locked, run: () => onLook({ locked: !page.locked }) },
         ]

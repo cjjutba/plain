@@ -2625,7 +2625,7 @@
       "name": "wallpaper-board-screen",
       "type": "registry:block",
       "title": "Wallpaper board",
-      "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner.",
+      "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a plan of the day.",
       "dependencies": [
         "@fontsource-variable/inter@^5"
       ],
@@ -3483,7 +3483,7 @@
       "name": "apricot-table-screen",
       "type": "registry:block",
       "title": "Apricot table",
-      "description": "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
+      "description": "A workbook with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
