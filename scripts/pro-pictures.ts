@@ -183,7 +183,7 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "sorrel-sign-up": { path: "/sorrel/sign-in", act: (page) => page.getByText("Create one").click() },
   "sorrel-visit-planned": { path: "/sorrel/visits", act: first("/sorrel/visits/") },
   "sorrel-visit-letter": { path: "/sorrel/visits?show=done", act: both(first("/sorrel/visits/"), press("Make a letter")) },
-  "sorrel-visit-ask": { path: "/sorrel/visits?show=done", act: both(first("/sorrel/visits/"), (page) => page.getByRole("tab", { name: "Ask" }).filter({ visible: true }).first().click()) },
+  "sorrel-visit-ask": { path: "/sorrel/visits?show=done", act: both(first("/sorrel/visits/"), (page) => page.getByRole("tab", { name: "Ask", exact: true }).filter({ visible: true }).first().click()) },
   "sorrel-patient-screen": { path: "/sorrel/patients", act: first("/sorrel/patients/") },
   "sorrel-template-form-screen": { path: "/sorrel/templates", act: first("/sorrel/templates/") },
   "sorrel-checkout-screen": { path: "/sorrel/checkout?cycle=monthly" },
