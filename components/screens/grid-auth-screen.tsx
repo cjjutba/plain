@@ -28,7 +28,7 @@ const look = [
   "font-['Inter_Tight_Variable',system-ui,sans-serif] tracking-[0.01em]",
   "[--page:#ffffff] [--surface:#ffffff] [--field:#ffffff] [--hover:#f5f5f5]",
   "[--ink:#141414] [--ink-2:#6b6b6b] [--ink-3:#757575] [--line:#c7c7c7] [--line-soft:#e3e3e3]",
-  "[--brand:#8a05ff] [--danger:#af1d27] [--focus:#0088e5] [--press:#8a05ff]",
+  "[--brand:#8a05ff] [--danger:#af1d27] [--danger-ink:var(--danger)] [--focus:#0088e5] [--press:#8a05ff]",
   "dark:[--page:#0d0d0d] dark:[--surface:#0d0d0d] dark:[--field:#0d0d0d] dark:[--hover:#1f1f1f]",
   "dark:[--ink:#ffffff] dark:[--ink-2:#c7c7c7] dark:[--ink-3:#8f8f8f] dark:[--line:#6b6b6b] dark:[--line-soft:#4d4d4d]",
   "dark:[--brand:#d1b8ff] dark:[--danger:#e23642] dark:[--focus:#8ad6ff]",

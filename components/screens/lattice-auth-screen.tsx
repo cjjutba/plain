@@ -31,7 +31,7 @@ const look = [
   "font-['DM_Sans_Variable',system-ui,sans-serif]",
   "[--page:#ececee] [--canvas:#ececee] [--surface:#ffffff] [--field:#ffffff] [--hover:#f4f4f5] [--fill:#ededef]",
   "[--ink:#171717] [--ink-2:#55555c] [--ink-3:#66666d] [--line:#85858c] [--line-soft:#dcdce0]",
-  "[--brand:#2be9a0] [--brand-ink:#000000] [--edge:#12855a] [--link:#2450d8] [--danger:#b4231f] [--focus:#171717]",
+  "[--brand:#2be9a0] [--brand-ink:#000000] [--edge:#12855a] [--link:#2450d8] [--danger:#b4231f] [--danger-ink:var(--danger)] [--focus:#171717]",
   "[--stage:#4c58d9] [--strand-a:#ff9a70] [--strand-b:#ffc6f2] [--strand-c:#eef0ff] [--tile:#7ab4ff] [--dots:#ffffff] [--mark:#ecffa3]",
   "dark:[--page:#171717] dark:[--canvas:#171717] dark:[--surface:#1b1b1b] dark:[--field:#1b1b1b] dark:[--hover:#222222] dark:[--fill:#313131]",
   "dark:[--ink:#f7f7f7] dark:[--ink-2:#a3a3a3] dark:[--ink-3:#a3a3a3] dark:[--line:#6e6e6e] dark:[--line-soft:#333333]",
@@ -830,7 +830,7 @@ function Field({
           className={cn(
             /* 16px on a phone, or iOS zooms in on the field. */
             "block h-9 w-full min-w-0 appearance-none rounded-[4px] border border-line bg-field px-3 text-base text-ink transition-colors placeholder:text-ink-3 hover:bg-hover sm:h-10 lg:h-11",
-            "outline-none focus:border-ink focus:shadow-[0_0_0_1px_var(--ink)] aria-invalid:border-danger aria-invalid:focus:shadow-[0_0_0_1px_var(--danger)]",
+            "outline-none focus:border-ink focus:outline-hidden focus:shadow-[0_0_0_1px_var(--ink)] aria-invalid:border-danger aria-invalid:focus:shadow-[0_0_0_1px_var(--danger)]",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_40px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
             attached && "rounded-b-none",

@@ -18,10 +18,12 @@ import {
   NOTES_DIR,
   NOTE_TYPES,
   RELEASES_DIR,
+  UNRELEASED,
   compareVersions,
   formatRelease,
   isVersion,
   parseRelease,
+  published,
   readNotes,
   readReleases,
   type Items,
@@ -150,7 +152,7 @@ function plan() {
   const level = Math.max(0, ...reasons.map((r) => r.level)) as Level;
 
   const problems: string[] = [];
-  if (!notes.some((n) => n.type !== "internal")) problems.push("No note tells users about a change, so there is nothing to release.");
+  if (!published(notes, !last).length) problems.push("No note tells users about a change, so there is nothing to release.");
   if (registry.reasons.some((r) => r.level === 2) && !notes.some((n) => n.type === "breaking"))
     problems.push("Something was removed, but no breaking note says what to change.");
 
@@ -174,7 +176,7 @@ function printPlan() {
   for (const [type, heading] of Object.entries(NOTE_TYPES)) {
     const group = notes.filter((n) => n.type === type);
     if (!group.length) continue;
-    out.push(type === "internal" ? `${heading} (not published)` : heading);
+    out.push(!published(group, !last).length ? `${heading} (not published)` : heading);
     for (const n of group) out.push(`  - ${n.text}${n.pr ? ` (#${n.pr})` : ""}  [${n.path}]`);
     out.push("");
   }
@@ -203,13 +205,13 @@ function replaceVersion(file: string, pattern: RegExp, version: string) {
 function write(version: string | undefined, title: string | undefined) {
   if (!version || !title) throw new Error('Use: node scripts/release.ts write <version> "<title>"');
   if (git("status", "--porcelain")) throw new Error("The working tree has changes. Commit them first, in a worktree of its own.");
-  const { pending, notes, items, versions, problems } = plan();
+  const { last, pending, notes, items, versions, problems } = plan();
   if (problems.length) throw new Error(problems.join("\n"));
   if (!versions.includes(version)) throw new Error(`${version} can't be the next version. Use ${versions.join(" or ")}.`);
 
   /* en-CA prints 2026-12-31, on this computer's own calendar. */
   const date = new Date().toLocaleDateString("en-CA");
-  const text = formatRelease({ version, date, from: git("rev-parse", "HEAD"), title, intro: pending?.intro, notes, items });
+  const text = formatRelease({ version, date, from: git("rev-parse", "HEAD"), title, intro: pending?.intro, notes: published(notes, !last), items });
   parseRelease(text, version, releaseFile(version));
   if (pending) rmSync(join(root, releaseFile(pending.version)));
   mkdirSync(join(root, RELEASES_DIR), { recursive: true });
@@ -258,7 +260,9 @@ function check() {
     return `Release ${version} is ready.`;
   }
 
-  if (version !== before) throw new Error(`The version went from ${before} to ${version}. Only a release/ or hotfix/ branch in this repo may change it.`);
+  /* Until the first release there is no version to keep, only the one that says so. */
+  const released = lines(git("ls-tree", "--name-only", base, `${RELEASES_DIR}/`)).length > 0;
+  if (version !== before && (released || version !== UNRELEASED)) throw new Error(`The version went from ${before} to ${version}. Only a release/ or hotfix/ branch in this repo may change it.`);
   const added = lines(git("diff", "--name-only", "--diff-filter=A", base, "HEAD", "--", RELEASES_DIR));
   if (added.length) throw new Error(`Only a release may add ${added.join(", ")}.`);
 

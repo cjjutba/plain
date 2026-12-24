@@ -39,7 +39,7 @@ const look = [
   "font-['Geist_Variable',system-ui,sans-serif]",
   "[--page:#ececee] [--surface:#ffffff] [--field:#ffffff] [--foot:#f7f7f7] [--half:#f2f2f2] [--hover:rgb(0_0_0/0.04)]",
   "[--ink:#2b2b34] [--ink-2:#5f5f6f] [--ink-3:#686878] [--line:rgb(0_0_0/0.07)] [--edge:#8c8c94] [--rim:rgb(0_0_0/0.07)]",
-  "[--brand:#6c47ff] [--brand-ink:#ffffff] [--link:#6c47ff] [--press:#5f3bf0] [--danger:#d32626] [--ok:#167c3a]",
+  "[--brand:#6c47ff] [--brand-ink:#ffffff] [--link:#6c47ff] [--press:#5f3bf0] [--danger:#d32626] [--danger-ink:var(--danger)] [--focus:var(--link)] [--ok:#167c3a]",
   "[--trace:rgb(0_0_0/0.06)] [--wing:#ffffff] [--glow:0.32] [--beam-from:58_190_235] [--beam-to:98_72_246]",
   "dark:[--page:#1b1b1f] dark:[--surface:#1b1b1f] dark:[--field:#1b1b1f] dark:[--foot:#222226] dark:[--half:#202025] dark:[--hover:rgb(255_255_255/0.04)]",
   "dark:[--ink:#f6f6f7] dark:[--ink-2:#adadb7] dark:[--ink-3:#9d9da8] dark:[--line:rgb(255_255_255/0.07)] dark:[--edge:#6e6e76] dark:[--rim:rgb(255_255_255/0.07)]",

@@ -184,7 +184,7 @@ function CreateWorkspace({
         </Field>
 
         <FieldError>{error}</FieldError>
-        <Button type="submit" size="lg" disabled={busy !== null}>
+        <Button type="submit" disabled={busy !== null}>
           {busy === "send" && <Spinner />}
           {busy === "done" && <CheckIcon aria-hidden play="mount" />}
           Create workspace
