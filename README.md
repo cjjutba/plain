@@ -194,6 +194,8 @@ pnpm pro:pictures   # take the missing pictures, with Plain Pro on port 3001
 pnpm dev:pro        # this site on port 3000 and Plain Pro on 3001, together
 ```
 
+`pnpm search:pictures` then makes the small copies the search shows.
+
 With `pnpm dev:pro` the Pro pages show the real screens in place of pictures.
 Set `PLAIN_PRO_DIR` when Plain Pro is in another folder. The public site always
 shows pictures, because a live preview would send the code to every visitor.
@@ -229,6 +231,7 @@ lib/screens.ts              every screen
 lib/icons.ts                every icon
 lib/pro.ts                  what is in Plain Pro, read from content/pro
 lib/library.ts              everything free and Pro as one list, for the products page and the search
+lib/find.ts                 how the site search ranks that list, and reads typing mistakes
 lib/pricing.ts              what Pro costs, and whether it is on sale
 lib/details/                the longer guide for each component, by category
 components/docs/examples/   the live examples on each component page

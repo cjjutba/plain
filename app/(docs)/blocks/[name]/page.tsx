@@ -36,7 +36,7 @@ async function Content({ params }: Props) {
   const { name } = await params;
   const groups = blockGroups();
   const group = groups.find((one) => one.id === name);
-  if (group) return <GroupPage group={group} text={group.text} all={{ href: "/blocks", label: "All" }} groups={groups} />;
+  if (group) return <GroupPage kind="block" group={group} text={group.text} all={{ href: "/blocks", label: "All" }} groups={groups} />;
   const block = findBlock(name);
   if (!block) notFound();
   const category = BLOCK_CATEGORIES.find((c) => c.id === block.category)!;

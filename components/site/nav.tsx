@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { MenuIcon } from "@/components/icons/menu";
 import { Button } from "@/components/ui/button";
-import type { NavIndex } from "@/lib/catalog";
+import { addRecent } from "@/lib/recent";
 import { cn } from "@/lib/utils";
 
 import { FRAME } from "./frame";
@@ -60,7 +60,6 @@ function usePill(path: string) {
 }
 
 type NavProps = {
-  index: NavIndex;
   /** Full width with a search field, for the docs and components pages. */
   wide?: boolean;
   /** The pages of the section you are in, for the phone menu. The page links above them then take two columns. */
@@ -70,12 +69,14 @@ type NavProps = {
 /* The phone menu comes when someone reaches for it. A wide screen never needs it. */
 const loadMenu = () => import("./phone-menu").then((m) => m.PhoneMenu);
 
-function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
+function Bar({ path, wide = false, menu }: NavProps & { path: string }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const [Menu, want] = useOnDemand(loadMenu, close);
   useCallOff(open && !Menu, close);
   const [links, pill] = usePill(path);
+  /* The search shows what was opened last. */
+  useEffect(() => addRecent(path), [path]);
   return (
     <header data-site-bar className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
       {/* Three columns from lg up, so the links sit in the middle whatever is on either side. */}
@@ -113,7 +114,7 @@ function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
           })}
         </nav>
         <div className="ml-auto flex min-w-0 items-center justify-end gap-2 lg:ml-0">
-          <Search index={index} field={wide} />
+          <Search field={wide} />
           <ModePair />
           <Button asChild className={cn("hidden sm:inline-flex", !wide && "lg:hidden xl:inline-flex")}>
             <Link href="/docs/installation">Get started</Link>
