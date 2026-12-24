@@ -118,6 +118,8 @@ when a task leaves you a choice.
   the changelog page.
 - `docs/THREAT-MODEL.md`: what we protect and what we accept. Read it before a
   change to `/mcp`, a workflow or a script, and before you harden anything.
+- `e2e/` and `playwright.config.ts`: the browser tests. `docs/BROWSER-TESTS.md`
+  says how to run them, what they cover and what to do when one fails.
 - `docs/TARGETS.md`: the numbers we work towards, and how to measure them.
 - `REVIEW.md`: what a code review here looks for.
 - `docs/reference/kit-presets.html`: the preset page where the look was chosen.
@@ -298,6 +300,10 @@ screens, demos, details, examples, the four icon places, the design tokens
 and the version. `pnpm check:size` fails when a page downloads more JavaScript
 than its limit, and needs a build first. CI runs the same steps and fails if the
 build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
+
+Then run `pnpm test:browsers --project=chromium`, which opens every screen and
+walks the main flows in the build you just made. GitHub runs it in the engines of
+Safari and Firefox too. Never make it pass with a retry, a fixed wait or a skip.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with

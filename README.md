@@ -140,6 +140,7 @@ pnpm build           # rebuilds public/r/, then the site
 pnpm registry:build  # only public/r/
 pnpm check:size      # JavaScript each page downloads, after a build
 pnpm check           # all of the above, the same as CI
+pnpm test:browsers   # opens the build in Chrome, Safari and Firefox's engines (docs/BROWSER-TESTS.md)
 pnpm test:install    # installs Plain into a fresh Next app and builds it
 ```
 

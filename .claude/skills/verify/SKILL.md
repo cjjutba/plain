@@ -18,7 +18,7 @@ If more than one fits, do them all.
 | What changed | Steps |
 | --- | --- |
 | Only `.md` files nothing imports, or `.claude/` | Read it again. Check that each path, command and link in it exists. Then step 6 |
-| Only `tests/`, `scripts/` or `.github/` | 2, and run the script you changed. Then 5 and 6 |
+| Only `tests/`, `e2e/`, `scripts/` or `.github/` | 2, and run the script or the tests you changed. Then 5 and 6 |
 | `components/`, `registry/`, `app/`, `content/`, `lib/`, `public/`, config or packages | 2, 3, 4, 5, 6 |
 | `lib/mcp*.ts`, `lib/agent.ts`, `lib/kit-search.ts`, `app/mcp/` or what a tool prints | 2, 3, the MCP part of 4, 5, 6 |
 
@@ -59,6 +59,20 @@ echo $port
 A new shell forgets `$port`, so write the number it printed in the commands below.
 
 ## 4. Try to break it
+
+**Every browser.** First let the tests open everything, on a server of their own:
+
+```bash
+pnpm test:browsers --project=chromium > /tmp/plain-browsers.log 2>&1; echo "exit $?"; tail -20 /tmp/plain-browsers.log
+```
+
+It opens each screen, all the steps of the ones you changed, and walks the main
+flows by keyboard, mouse and at phone size. A change to a shared part opens every step,
+which takes a few minutes, so give it a timeout of 600000 ms. GitHub runs the same
+in the engines of Safari and Firefox, which a cloud session can't install, so say
+those two were only seen there. `docs/BROWSER-TESTS.md` has the options, and what to do
+when one fails. If you changed a flow it walks, or fixed a bug it could have caught,
+change `e2e/` with it.
 
 Open what you changed: `/components/<name>`, `/blocks/<name>`, `/screens/<name>`,
 `/icons`, or the page itself. `/view/<name>` shows a block or a screen alone. If
