@@ -54,7 +54,7 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
   Chromium. `KNOWN` in the file lists what we have not fixed.
 
 Not covered: a real iPhone, Android or Mac, a screen reader, compact density, how a
-page looks, the flows inside the other screens, and Owed beyond its first page.
+page looks, and the flows inside the other screens.
 
 ## When it fails
 

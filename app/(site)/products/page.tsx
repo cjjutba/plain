@@ -10,13 +10,12 @@ import { Heading, PageHeader } from "@/components/site/frame";
 import { ProductFeature, SetGrid } from "@/components/site/products";
 import { Section } from "@/components/site/section";
 import { Shot } from "@/components/site/shot";
-import { Starter } from "@/components/site/starter";
 import { PRO_COUNT, PRO_PRODUCTS } from "@/lib/pro";
 import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
 export const metadata: Metadata = {
   title: "Products",
-  description: "Whole products as React code: sign up, onboarding, the app itself, billing and settings in one look. Search for any flow, screen or part in them.",
+  description: "A whole AI assistant app as React code: sign up, onboarding, the app itself, billing and settings in one look. Search for any flow, screen or part in it, or in the sets of screens.",
 };
 
 /* The free groups, each shown by one of its screens. */
@@ -34,9 +33,6 @@ function Library() {
           <ProductFeature product={product} facts={countsOf(product)} />
         </Section>
       ))}
-      <Section>
-        <Starter />
-      </Section>
       <Section className="pt-0 sm:pt-0">
         <Heading title="The pages your product needs next." detail={`${PRO_COUNT.views.toLocaleString("en")} pages and states, each screen in a look of its own.`} />
         <SetGrid className="mt-10" />

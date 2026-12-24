@@ -3,9 +3,6 @@
 @import "shadcn/tailwind.css";
 @import "../registry/plain/tokens.css";
 
-/* Built apps the showcase serves. They bring their own CSS. */
-@source not "../public/apps";
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

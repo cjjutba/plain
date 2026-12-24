@@ -8,8 +8,7 @@ nor hardens a public page as if it held secrets. To report a problem, see
 
 - A public site and a read only MCP server. No accounts, no cookies of ours, no
   database, no uploads. The site saves only the look, in the visitor's own
-  `localStorage`. Owed, the showcase app at `/apps/owed`, saves the invoices and
-  clients someone types into it there too, on the same origin.
+  `localStorage`.
 - A registry: files that developers and agents copy into their own apps.
 - A GitHub repo, where a workflow moves `production`, and Vercel deploys it.
 
@@ -57,5 +56,4 @@ Don't report or fix these without a new reason:
 - No sign in, CSRF tokens or audit log. There is nothing to sign in to.
 - The `Content-Security-Policy` covers framing only. The page needs a small
   inline script to set the look before the first paint.
-- Any script on the site could read what someone typed into Owed. It is a demo.
 - Sample names, emails and keys in the demos. They are made up.
