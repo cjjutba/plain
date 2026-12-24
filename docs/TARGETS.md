@@ -1,0 +1,27 @@
+# Targets
+
+A number gives work a finish line. To use one, hand an agent the goal and the
+command: "Get `/icons` under its goal in docs/TARGETS.md. Keep measuring until you
+hit it."
+
+| What | Now | Limit | Goal | Measure it |
+| --- | --- | --- | --- | --- |
+| JavaScript a page downloads first, gzipped | 239 to 349 KB | 310 to 400 KB, by group | 200 KB on every page | `pnpm build && pnpm check:size` |
+| CI on a pull request, 90th percentile | About 3 minutes | None | Under 5 minutes | The run times on GitHub |
+
+"Now" was measured on 24 December 2026. CI is already inside its goal, so leave it
+alone unless it slips.
+
+- **What counts** is every script the built page asks for at once, with the code of
+  a demo on it. Moving code behind `next/dynamic` doesn't lower the number if the
+  page still loads it straight away.
+- **The limit** is a check. `pnpm check:size` fails above it, in CI too. The
+  limits are in `scripts/check-size.ts`.
+- **The goal** is where we are going. Nothing fails if a page is above it.
+- The limits are loose for now, because many new screens are about to land. When
+  they have, measure again and set each limit about 10 KB above its largest page.
+- When a page gets smaller, lower its limit in the same pull request.
+- Raise a limit only when what the page gained is worth it, and say why in the
+  pull request.
+- Never reach a goal by removing something people use, or by loading it later so
+  that the page jumps or a control does nothing at first.
