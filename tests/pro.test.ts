@@ -9,10 +9,11 @@ import { expect, test } from "vitest";
 import nextConfig from "@/next.config";
 import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
-import { find, matchScore } from "@/lib/find";
+import { matchScore } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
+import { SHOWCASE } from "@/lib/showcase";
 import { NextRequest } from "next/server";
 
 const catalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
@@ -107,17 +108,28 @@ test("only the products count as products, a set of screens does not", () => {
   expect(titles("set")).toEqual(PRO_SETS.map((s) => s.label));
 });
 
+test("every product has its line and its pictures on the products page", () => {
+  const slugs = PRO_PRODUCTS.map((p) => p.slug);
+  expect(Object.keys(SHOWCASE)).toEqual(slugs);
+  for (const product of PRO_PRODUCTS) {
+    const { line, cover } = SHOWCASE[product.slug];
+    expect(line.split(" ").length).toBeLessThanOrEqual(8);
+    const { light, dark, phone } = picturesOf(`${product.name}-flow-${cover}`);
+    expect(light ?? dark, product.slug).toBeDefined();
+    expect(phone, product.slug).toBeDefined();
+  }
+});
+
 test("a search for one step finds it in the product and on its own", () => {
-  const first = (words: string, count: number) => find(library(), words).slice(0, count);
-  expect(find(library(), "ai assistant")[0]).toMatchObject({ kind: "product", title: "AI assistant app" });
-  expect(first("onboarding", 1)[0]).toMatchObject({ kind: "flow", from: "AI assistant app" });
+  /* The way the search dialog asks. */
+  const find = (words: string) => library().filter((entry) => matchScore(`${entry.title} · ${entry.href}`, words, entry.words.split(" ")) > 0);
+  expect(find("ai assistant")[0]).toMatchObject({ kind: "product", title: "AI assistant app" });
   for (const words of ["onboarding", "sign in", "Sign up", "login"]) {
-    const found = find(library(), words);
+    const found = find(words);
     expect(found.some((entry) => entry.pro && entry.kind === "flow"), words).toBe(true);
     expect(found.some((entry) => !entry.pro && entry.kind === "screen"), words).toBe(true);
   }
-  expect(find(library(), "")).toEqual([]);
-  expect(find(library(), "zzzz")).toEqual([]);
+  expect(find("zzzz")).toEqual([]);
 });
 
 test("the site search hides everything for a word that is only signs", () => {

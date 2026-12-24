@@ -177,7 +177,7 @@ The site's pages:
 | `/llms.txt` | The index for language models |
 | `/docs` | Introduction, then installation, theming, dark mode, accessibility, AI agents, the MCP server, FAQ and changelog |
 | `/design-system` | The rules and the tokens: colour, typography, spacing and density, radius, shadows, motion, icons, focus and layers |
-| `/products` | The products, with a search over everything free and Pro. `?q=` starts a search |
+| `/products` | The products, each as one large card |
 | `/products/<name>` | One Pro product. Its flows, screens, blocks and components have pages under it |
 | `/pricing` | What is free, what Pro costs and what is in it |
 | `/pro` | What Plain Pro is: a tour of the app, the sets and the price |
