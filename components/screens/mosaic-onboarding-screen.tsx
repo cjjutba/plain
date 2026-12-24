@@ -4,6 +4,7 @@ import "@fontsource-variable/instrument-sans"
 
 import * as React from "react"
 
+import { useBusy, useHandOver, useLatest, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -250,7 +251,9 @@ function MosaicOnboardingScreen({
   /* The gender page goes on by itself when you point at an answer. With the keyboard you walk past the others first, so there is a button. */
   const [byHand, setByHand] = React.useState(answers.identity !== null)
   const [made, setMade] = React.useState(false)
-  const [lifted, setLifted] = React.useState(false)
+  /* The page fades out while the app opens. It comes back when they do. */
+  const { busy: lifted, finish: lift } = useBusy()
+  const handOver = useHandOver()
   /* The lists open inside this element, so they have its look too. */
   const [root, setRoot] = React.useState<HTMLDivElement | null>(null)
   const title = React.useRef<HTMLHeadingElement>(null)
@@ -260,14 +263,13 @@ function MosaicOnboardingScreen({
   const still = useStill(root)
 
   /* An answer from your server can come after the screen is gone. */
-  const here = React.useRef(true)
-  React.useEffect(() => {
-    here.current = true
-    return () => {
-      here.current = false
-      clearTimeout(timer.current)
-    }
-  }, [])
+  const visit = useVisit(() => {
+    clearTimeout(timer.current)
+    setPending(false)
+    setLeaving(false)
+  })
+  /* The feed that is being made. Coming back to the page waits for it, and does not start another. */
+  const making = React.useRef<ReturnType<typeof attempt>>(undefined)
   React.useEffect(() => {
     if (moved) title.current?.focus({ preventScroll: true })
   }, [moved, step])
@@ -296,6 +298,7 @@ function MosaicOnboardingScreen({
   const count = COUNTED.indexOf(step === "describe" ? "identify" : step) + 1
 
   function arrive(next: MosaicOnboardingStep) {
+    making.current = undefined
     setStep(next)
     setLeaving(false)
     setMoved(true)
@@ -323,8 +326,9 @@ function MosaicOnboardingScreen({
   async function save(answered: MosaicAnswers, next: MosaicOnboardingStep, at?: Problem["at"]) {
     setProblem(null)
     setPending(true)
+    const isHere = visit()
     const saved = await attempt(() => onAnswer?.(answered, step), "That was not saved. Your answers are still here, so try again.")
-    if (!here.current) return
+    if (!isHere()) return
     setPending(false)
     if (!saved.ok) return setProblem({ at, message: saved.message })
     setAnswers(answered)
@@ -347,20 +351,25 @@ function MosaicOnboardingScreen({
   async function finish() {
     setProblem(null)
     setMade(false)
+    const isHere = visit()
+    const mine = (making.current ??= attempt(() => onFinish?.(answers), "Your feed could not be made. Your answers are still here, so try again."))
     const [saved] = await Promise.all([
-      attempt(() => onFinish?.(answers), "Your feed could not be made. Your answers are still here, so try again."),
+      mine,
       new Promise((done) => setTimeout(done, MAKING)),
     ])
-    if (!here.current) return
-    if (!saved.ok) return setProblem({ message: saved.message })
+    if (!isHere() || making.current !== mine) return
+    if (!saved.ok) {
+      making.current = undefined
+      return setProblem({ message: saved.message })
+    }
     setMade(true)
     timer.current = setTimeout(() => go("ready"), 350)
   }
 
   function leave() {
     if (lifted) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onDone?.(answers)
-    setLifted(true)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return handOver(() => onDone?.(answers))
+    lift()
     timer.current = setTimeout(() => onDone?.(answers), LIFT)
   }
 
@@ -400,12 +409,12 @@ function MosaicOnboardingScreen({
   }
 
   /* It starts by itself when the page opens. "Try again" is the button. */
-  const finishing = React.useEffectEvent(() => void finish())
+  const finishing = useLatest(() => void (problem || finish()))
   React.useEffect(() => {
     if (step !== "tuning") return
     const start = setTimeout(() => finishing())
     return () => clearTimeout(start)
-  }, [step])
+  }, [step, finishing])
 
   const goBack = {
     name: null,
@@ -421,8 +430,9 @@ function MosaicOnboardingScreen({
     <button
       type="button"
       onClick={() => {
+        if (pending || leaving) return
         clearTimeout(timer.current)
-        if (!pending && !leaving) void save({ ...answers, identity: null, ownWords: "" }, "place")
+        void save({ ...answers, identity: null, ownWords: "" }, "place")
       }}
       className={link}
     >
@@ -489,8 +499,12 @@ function MosaicOnboardingScreen({
                     event.currentTarget.form?.requestSubmit()
                   }}
                   onChange={() => {
+                    if (pending || leaving) return
                     set({ identity: identity.value })
-                    if (!pointed.current) setByHand(true)
+                    if (pointed.current) return
+                    /* The answer they pointed at before must not be saved over this one. */
+                    clearTimeout(timer.current)
+                    setByHand(true)
                   }}
                   className="sr-only"
                 />
@@ -605,8 +619,10 @@ function MosaicOnboardingScreen({
                   type="button"
                   aria-label="Back"
                   onClick={() => {
+                    /* While a page leaves, the timer is what brings the next one. */
+                    if (pending || leaving) return
                     clearTimeout(timer.current)
-                    if (!pending && !leaving) go(goBack)
+                    go(goBack)
                   }}
                   className="mosaic-press absolute start-[11px] top-5 grid size-10 place-items-center rounded-[12px] hover:bg-hover active:scale-95 focus-ring sm:start-[19px]"
                 >

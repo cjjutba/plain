@@ -3,6 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
+import { useHandOver, useLatest, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, followLink, initials, money, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -403,20 +404,24 @@ function DeckOnboardingScreen({
   const shownName = storeName || "My store"
   const onTrial = plans.length > 0 && !plan
 
-  /* Where they are now. A save that ends after they left leaves them there. */
-  const here = React.useRef<DeckOnboardingStep | null>(step)
-  React.useEffect(() => {
-    here.current = step
-    return () => {
-      here.current = null
-    }
-  }, [step])
+  /* Counts the moves. A save that ends after they left leaves them there, also when they are on this step again. */
+  const moves = React.useRef(0)
+  const visit = useVisit()
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
 
-  function goFrom(from: DeckOnboardingStep, next: DeckOnboardingStep) {
-    if (here.current === from) go(next)
+  /** Take it before a wait. It goes on only when they are still where they were. */
+  function onward() {
+    const from = moves.current
+    const isHere = visit()
+    return (next: DeckOnboardingStep) => {
+      if (isHere() && moves.current === from) go(next)
+    }
   }
 
   function go(next: DeckOnboardingStep) {
+    moves.current += 1
     setMoved(true)
     setStep(next)
     setTrialOpen(false)
@@ -433,7 +438,7 @@ function DeckOnboardingScreen({
     document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true })
   }
 
-  const leave = () => actions.onDone?.({ picks, skipped, storeName, plan, done: taskIds.filter((id) => done.includes(id)) })
+  const leave = () => handOver(() => actions.onDone?.({ picks, skipped, storeName, plan, done: taskIds.filter((id) => done.includes(id)) }))
 
   return (
     <div data-density="comfortable" className={cn(look, "flex min-h-dvh flex-col bg-page text-[13px] text-ink", className)}>
@@ -461,10 +466,11 @@ function DeckOnboardingScreen({
               onBack={() => go(questions[at - 1].id)}
               onNext={() => go(questions[at + 1].id)}
               onFinish={async (skip) => {
+                const goOn = onward()
                 const answer = await attempt(() => actions.onAnswers?.({ picks, skipped: skip }), "Your answers were not saved. Try again.")
                 if (!answer.ok) return answer.message
                 setSkipped(skip)
-                goFrom(step, skip ? "guide" : "ready")
+                goOn(skip ? "guide" : "ready")
               }}
               onReady={() => go("guide")}
             />
@@ -499,11 +505,12 @@ function DeckOnboardingScreen({
               naming={step === "name"}
               name={storeName}
               onName={async (name) => {
+                const goOn = onward()
                 const answer = await attempt(() => actions.onStoreName?.(name), "The name was not saved. Try again.")
                 if (!answer.ok) return answer.message
                 setStoreName(name)
                 mark(NAME_TASK, true)
-                goFrom("name", "guide")
+                goOn("guide")
               }}
               onCloseName={() => go("guide")}
             />
@@ -516,11 +523,12 @@ function DeckOnboardingScreen({
               moved={moved}
               onBack={() => go("guide")}
               onPlan={async (picked) => {
-                const answer = await attempt(() => actions.onPlan?.(picked), "The plan was not started. Try again.")
+                const goOn = onward()
+                const answer = await attempt(() => once("plan", JSON.stringify(picked), () => actions.onPlan?.(picked)), "The plan was not started. Try again.")
                 if (!answer.ok) return answer.message
                 setPlan(picked)
                 mark(PLAN_TASK, true)
-                goFrom("plan", "guide")
+                goOn("guide")
               }}
             />
           )}
@@ -551,7 +559,7 @@ function TopBar({
   onNotifications?: () => void
   menu: React.ReactNode
 }) {
-  const search = React.useEffectEvent((event: KeyboardEvent) => {
+  const search = useLatest((event: KeyboardEvent) => {
     if (!onSearch || event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return
     event.preventDefault()
     onSearch()
@@ -560,7 +568,7 @@ function TopBar({
     const listen = (event: KeyboardEvent) => search(event)
     window.addEventListener("keydown", listen)
     return () => window.removeEventListener("keydown", listen)
-  }, [])
+  }, [search])
 
   const chip = "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[10px] bg-(--bar-2) text-(--bar-ink) hover:bg-[color-mix(in_srgb,var(--bar-2),white_10%)] focus-ring outline-white!"
   return (
@@ -729,20 +737,31 @@ function Trial({
 
 /** One call at a time, and what it answered when it failed. True when it worked, and false when it failed, said no or had to wait its turn. */
 function useCall() {
-  const [pending, setPending] = React.useState<string | null>(null)
-  const [error, setError] = React.useState<{ key: string; text: string } | null>(null)
+  const step = useStepCall()
+  /* Which of the buttons on the page it is about. */
+  const [key, setKey] = React.useState("")
 
-  async function call(key: string, work: () => Promise<string | false | void>) {
-    if (pending) return false
-    setPending(key)
-    setError(null)
-    const answer = await work()
-    setPending(null)
-    if (answer) setError({ key, text: answer })
-    return answer === undefined
+  async function call(from: string, work: () => Promise<string | false | void>) {
+    if (step.pending) return false
+    setKey(from)
+    let saidNo = false
+    const message = await step.call(async () => {
+      const answer = await work()
+      saidNo = answer === false
+      return answer
+    })
+    return message === undefined && !saidNo
   }
 
-  return { pending, error, setError, call }
+  return {
+    pending: step.pending ? key : null,
+    error: step.error ? { key, text: step.error } : null,
+    setError(error: { key: string; text: string } | null) {
+      if (error) setKey(error.key)
+      step.setError(error?.text ?? "")
+    },
+    call,
+  }
 }
 
 function Problem({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
@@ -817,13 +836,13 @@ function Deck({
   })
 
   const readyTitle = React.useRef<HTMLHeadingElement>(null)
-  const ready = React.useEffectEvent(onReady)
+  const ready = useLatest(onReady)
   React.useEffect(() => {
     if (!over) return
     readyTitle.current?.focus({ preventScroll: true })
     const timer = setTimeout(() => ready(), READY_FOR)
     return () => clearTimeout(timer)
-  }, [over])
+  }, [over, ready])
 
   return (
     <>
@@ -1172,18 +1191,23 @@ function Guide({
   /** Opens what comes after a finished task, and takes the focus along when it was in the task that closed. */
   function advance(finished: string) {
     const to = next(finished)
+    const focused = document.activeElement
+    const busyWith = focused?.closest("[data-task]")?.getAttribute("data-task")
+    /* Somebody who went on to another task while this one was saved keeps their place. */
+    if (busyWith && busyWith !== finished) return
+    const isIn = focused === document.body || busyWith === finished
     setGroup(to.group ?? group)
     setTask(to.task)
-    requestAnimationFrame(() => document.getElementById(`deck-task-${to.task ?? finished}`)?.focus({ preventScroll: true }))
+    if (isIn) requestAnimationFrame(() => document.getElementById(`deck-task-${to.task ?? finished}`)?.focus({ preventScroll: true }))
   }
 
   const isFinished = count === tasks.length
-  const finish = React.useEffectEvent(onFinished)
+  const finish = useLatest(onFinished)
   React.useEffect(() => {
     if (!isFinished) return
     const timer = setTimeout(() => finish(), FINISH_AFTER)
     return () => clearTimeout(timer)
-  }, [isFinished])
+  }, [isFinished, finish])
 
   return (
     <Page>
@@ -1329,7 +1353,7 @@ function TaskRow({
 }) {
   return (
     <Collapsible asChild open={open} onOpenChange={onOpenChange}>
-      <li className={cn("relative flex overflow-hidden rounded-[8px] ps-2 transition-colors duration-150", open ? "bg-[color-mix(in_srgb,var(--fill),var(--ink)_2%)]" : "hover:bg-fill")}>
+      <li data-task={task.id} className={cn("relative flex overflow-hidden rounded-[8px] ps-2 transition-colors duration-150", open ? "bg-[color-mix(in_srgb,var(--fill),var(--ink)_2%)]" : "hover:bg-fill")}>
         <button
           type="button"
           role="checkbox"

@@ -3,6 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
+import { useHandOver, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, formatDate, initials, localDay, minorUnits, money, newId, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -104,6 +105,7 @@ const popup = cn(look, "gap-0 overflow-hidden rounded-[24px] border-0 bg-(--popu
 /* The tick boxes are ink, like the main button. */
 const tick = "size-5 scroll-mb-40 rounded-[6px] [--brand-ink:var(--page)] [--brand:var(--ink)] bg-transparent"
 
+const STOPPED = "The upload stopped."
 const UPLOADING = "A document is still uploading. Wait until it is done."
 const WRONG = "Something went wrong and nothing was saved. Try again."
 /** The files a document can be. */
@@ -1290,7 +1292,9 @@ function MidnightOnboardingScreen({
   const [agreed, setAgreed] = React.useState("")
   const title = React.useRef<HTMLHeadingElement>(null)
   const working = React.useRef(false)
-  const here = React.useRef(true)
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
   /* The uploads that are under way, to stop them when the screen goes away. */
   const uploads = React.useRef(new Set<AbortController>())
   /* What to focus on the next step. Empty on the first one, so the page does not take the focus when it loads. */
@@ -1298,14 +1302,14 @@ function MidnightOnboardingScreen({
   /* What to focus when a dialog closes, if it is not what opened it. */
   const landOn = React.useRef("")
 
-  React.useEffect(() => {
-    const going = uploads.current
-    here.current = true
-    return () => {
-      here.current = false
-      going.forEach((stop) => stop.abort())
-    }
-  }, [])
+  const visit = useVisit(() => {
+    uploads.current.forEach((stop) => stop.abort())
+    uploads.current.clear()
+    working.current = false
+    setBusy("")
+    /* When they come back, each of them can be sent again. */
+    setSending((all) => all.map((s) => (s.error ? s : { ...s, error: STOPPED })))
+  })
   React.useEffect(() => {
     if (!focusOn.current) return
     const target = document.getElementById(focusOn.current) ?? title.current
@@ -1394,12 +1398,13 @@ function MidnightOnboardingScreen({
       return tell(hidden ? [["find", step === "company" ? "Find your company first, or press the search and enter it yourself." : "Find the address first, or press the search and enter it yourself."]] : list)
     }
     working.current = true
+    const isHere = visit()
     setProblem("")
     setErrors({})
     setBusy(key)
     const answer = await attempt(() => onSave?.(step, now), WRONG)
+    if (!isHere()) return
     working.current = false
-    if (!here.current) return
     setBusy("")
     if (!answer.ok) return setProblem(answer.message)
     if (step === "upload") return go("documents", false, field(`paper-${paper}`))
@@ -1420,11 +1425,12 @@ function MidnightOnboardingScreen({
     if (!sure) return tell([["sure", "Tick this before you send it."]])
     if (uploading) return setProblem(UPLOADING)
     working.current = true
+    const isHere = visit()
     setProblem("")
     setBusy("button")
-    const answer = await attempt(() => onSubmit?.(a), "The application was not sent. Your answers are still here, so try again.")
+    const answer = await attempt(() => once("submit", JSON.stringify(a), () => onSubmit?.(a)), "The application was not sent. Your answers are still here, so try again.")
+    if (!isHere()) return
     working.current = false
-    if (!here.current) return
     setBusy("")
     if (!answer.ok) return setProblem(answer.message)
     go("submitted", true)
@@ -1432,14 +1438,15 @@ function MidnightOnboardingScreen({
 
   async function send(item: Sending) {
     const { id: key, document: to, file, stop } = item
+    const isHere = visit()
     const now = (patch: Partial<Sending>) => setSending((all) => all.map((s) => (s.id === key ? { ...s, ...patch } : s)))
     uploads.current.add(stop)
     const answer = await attempt(
       async () => onUpload?.({ document: to, file, signal: stop.signal, onProgress: (part) => now({ part: Math.min(Math.max(part, 0), 1) }) }),
-      "The upload stopped."
+      STOPPED
     )
     uploads.current.delete(stop)
-    if (stop.signal.aborted || !here.current) return
+    if (stop.signal.aborted || !isHere()) return
     /* It told them to wait, and that is over. */
     setErrors((all) => (all.drop || all.documents ? {} : all))
     setProblem((now) => (now === UPLOADING ? "" : now))
@@ -1480,7 +1487,7 @@ function MidnightOnboardingScreen({
     setA((now) => without(now, (all) => all.filter((f) => f.id !== file.id)))
     document.getElementById(field("drop"))?.focus()
     const answer = await attempt(() => onRemoveFile?.(paper, file), `${file.name} could not be removed. Try again.`)
-    if (answer.ok || !here.current) return
+    if (answer.ok) return
     setA((now) => without(now, (all) => all.toSpliced(place, 0, file)))
     setProblem(answer.message)
   }
@@ -1562,7 +1569,7 @@ function MidnightOnboardingScreen({
           event.preventDefault()
           if (step === "submitted") {
             if (uploading) setProblem(UPLOADING)
-            else onDone?.(a)
+            else handOver(() => onDone?.(a))
           } else if (step === "review") submit()
           else if (!PRESSED.includes(step)) next()
         }}
