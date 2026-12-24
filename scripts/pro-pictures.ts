@@ -1,0 +1,179 @@
+/*
+ * Takes the pictures of Plain Pro that this site shows, from Plain Pro running
+ * on this computer. It takes the ones that are missing, so run it after
+ * pnpm pro:sync.
+ *
+ *   pnpm pro:pictures                       the missing ones, from localhost:3001
+ *   pnpm pro:pictures claret-checkout-screen loft     these again: names, sets or products
+ *   pnpm pro:pictures --url http://localhost:4000
+ *
+ * Pictures land in public/pro and their sizes in content/pro/pictures.json.
+ * A screen gets one in each mode, one at phone width, and up to three of its
+ * other views.
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import sharp from "sharp";
+
+import type { ProCatalogue, ProProduct, ProScreen } from "@/lib/pro";
+import type { Mode } from "@/lib/look";
+
+const FOLDER = "public/pro";
+const SIZES = "content/pro/pictures.json";
+const WIDE = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 780 };
+const AT_ONCE = 4;
+
+const args = process.argv.slice(2);
+const at = args.indexOf("--url");
+const URL = at < 0 ? "http://localhost:3001" : args.splice(at, 2)[1];
+const asked = new Set(args);
+
+const sizes: Record<string, [number, number]> = JSON.parse(readFileSync(SIZES, "utf8"));
+const catalogue: ProCatalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
+
+type Shot = {
+  file: string;
+  /** The screen, set or product it belongs to, for naming it on the command line. */
+  of: string[];
+  mode: Mode;
+  phone?: boolean;
+  path: string;
+  /** Runs once the page is open. It may answer the one element to take. */
+  act?: (page: Page) => Promise<unknown>;
+  /** How long the page needs to settle. */
+  wait?: number;
+  signIn?: ProProduct;
+};
+
+/* The menu that picks a view is not part of the screen, and neither are the tools of the dev server. */
+const HIDE = '[data-react-grab], nextjs-portal, div:has(> [aria-label="View to show"]), div:has(> [aria-label="Step to show"]) { display: none !important }';
+
+/* A screen that types or moves before it is worth a picture, and how long that takes. */
+const SLOW: Record<string, number> = { "bubble-insurance-screen": 9000, "claret-checkout-screen": 6000, "atelier-product-screen": 9000, "ember-dashboard-screen": 6000, "slides-deck-screen": 6000, "yard-canvas-screen": 5000 };
+
+/* States that say little in a picture. */
+const DULL = /load|error|empty|fail|broke|save|nothing|free$|no-|not-/;
+
+function shotsOfScreen(set: string, screen: ProScreen): Shot[] {
+  const { name, mode, param, views } = screen;
+  const other = mode === "dark" ? "light" : "dark";
+  const path = (to: Mode, view: string) => `/view/${name}?mode=${to}&${param}=${view}`;
+  const good = views.slice(1).filter((view) => !DULL.test(view.id));
+  /* Three, spread over the flow. */
+  const more = new Set([1, 3, 5].map((sixth) => good[Math.min(good.length - 1, Math.round((sixth * good.length) / 6 - 0.5))]).filter(Boolean));
+  const of = [name, set];
+  const wait = SLOW[name];
+  return [
+    { file: `${name}-${mode}`, of, mode, path: path(mode, views[0].id), wait },
+    { file: `${name}-${other}`, of, mode: other, path: path(other, views[0].id), wait },
+    { file: `${name}-phone`, of, mode, phone: true, path: path(mode, views[0].id), wait },
+    ...[...more].map((view) => ({ file: `${name}--${view.id}`, of, mode, path: path(mode, view.id), wait })),
+  ];
+}
+
+/* Where the screens of a product are in the app itself, when no flow starts on them. */
+const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
+  "loft-chat-screen": { path: "/loft/c/launch-plan" },
+  "loft-project-screen": { path: "/loft/projects/launch" },
+  "loft-checkout-screen": { path: "/loft/checkout?plan=pro&cycle=monthly" },
+  "loft-assistant-form-screen": { path: "/loft/assistants/salon/edit" },
+  "loft-settings-screen": { path: "/loft?settings=general" },
+  "loft-voice-screen": { path: "/loft", act: (page) => page.getByRole("button", { name: "Talk" }).filter({ visible: true }).click() },
+  "loft-shared-screen": {
+    path: "/loft/c/launch-plan",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Share" }).filter({ visible: true }).first().click();
+      await page.getByRole("button", { name: "Make a link" }).click();
+      const link = page.getByRole("dialog").locator('input[value*="/s/"]');
+      await page.goto(await link.inputValue());
+      await page.waitForTimeout(1500);
+    },
+  },
+};
+/* The same for a flow whose first page says little about it. */
+const FLOW_PLACES: Record<string, string> = { ask: "loft-chat-screen", talk: "loft-voice-screen", share: "loft-shared-screen", upgrade: "loft-plans-screen" };
+
+function shotsOfProduct(product: ProProduct): Shot[] {
+  const of = [product.name, product.slug];
+  const everyLook = (file: string, place: Pick<Shot, "path" | "act">, name: string): Shot[] => [
+    { file: `${file}-light`, of: [name, ...of], mode: "light", signIn: product, ...place },
+    { file: `${file}-dark`, of: [name, ...of], mode: "dark", signIn: product, ...place },
+    { file: `${file}-phone`, of: [name, ...of], mode: "light", phone: true, signIn: product, ...place },
+  ];
+  const flows = product.flows.flatMap((flow) => {
+    const name = `${product.name}-flow-${flow.id}`;
+    return everyLook(name, PLACES[FLOW_PLACES[flow.id]] ?? { path: flow.href }, name);
+  });
+  const parts = product.groups.flatMap((group) =>
+    group.parts.flatMap(({ name }): Shot[] => {
+      if (group.kind === "screen") {
+        const place = PLACES[name] ?? { path: product.flows.find((flow) => flow.parts[0] === name)?.href ?? product.href };
+        return everyLook(name, place, name);
+      }
+      /* A part on its own, cut out of its page in Plain Pro. */
+      const cut = async (page: Page) => page.locator("div.grid.min-w-0.min-h-32 > *").first();
+      return (["light", "dark"] as const).map((mode) => ({ file: `${name}-${mode}`, of: [name, ...of], mode, path: `/products/${product.name}/${name}`, act: cut, wait: 2500 }));
+    }),
+  );
+  return [...flows, ...parts];
+}
+
+async function take(browser: Browser, shot: Shot) {
+  const context: BrowserContext = await browser.newContext({ viewport: shot.phone ? PHONE : WIDE, deviceScaleFactor: shot.phone ? 2 : 1.4, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
+  try {
+    await context.addInitScript((mode) => localStorage.setItem("plain-look", JSON.stringify({ mode })), shot.mode);
+    const page = await context.newPage();
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    if (shot.signIn && !/sign-in/.test(shot.path)) {
+      await page.goto(`${URL}${shot.signIn.href}/sign-in`);
+      await page.getByRole("button", { name: /Google/ }).first().click();
+      await page.waitForURL(`**${shot.signIn.href}`);
+    }
+    await page.goto(URL + shot.path);
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    await page.waitForTimeout(shot.wait ?? 1800);
+    const element = await shot.act?.(page);
+    await page.addStyleTag({ content: HIDE });
+    if (shot.act) await page.waitForTimeout(600);
+    await page.evaluate(() => {
+      if (!document.querySelector("[role=dialog], [role=menu], [role=listbox]")) (document.activeElement as HTMLElement | null)?.blur();
+    });
+    const box = element && typeof element === "object" && "screenshot" in element ? (element as ReturnType<Page["locator"]>) : null;
+    const png = await (box ?? page).screenshot();
+    const { width, height } = box ? (await box.boundingBox())! : page.viewportSize()!;
+    if (problems.length) throw new Error(problems[0]);
+    const { size } = await sharp(png).avif({ quality: 50, effort: 3 }).toFile(join(FOLDER, `${shot.file}.avif`));
+    sizes[shot.file] = [Math.round(width), Math.round(height)];
+    /* One colour from edge to edge packs into almost nothing. */
+    if (!box && size < 2500) console.warn(`${shot.file} looks empty`);
+  } finally {
+    await context.close();
+  }
+}
+
+async function run() {
+  const all = [...catalogue.products.flatMap(shotsOfProduct), ...catalogue.sets.flatMap((set) => set.screens.flatMap((screen) => shotsOfScreen(set.id, screen)))];
+  const queue = all.filter((shot) => (asked.size ? shot.of.some((name) => asked.has(name)) || asked.has(shot.file) : !sizes[shot.file] || !existsSync(join(FOLDER, `${shot.file}.avif`))));
+  console.log(`${queue.length} of ${all.length} pictures to take`);
+  const browser = await chromium.launch();
+  const failed: string[] = [];
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let shot = queue.shift(); shot; shot = queue.shift()) await take(browser, shot).catch((error: Error) => failed.push(`${shot!.file}: ${error.message.split("\n")[0]}`));
+    }),
+  );
+  await browser.close();
+  const known = new Set(all.map((shot) => shot.file));
+  const lines = Object.keys(sizes).filter((file) => known.has(file)).sort().map((file) => ` ${JSON.stringify(file)}: [${sizes[file].join(", ")}]`);
+  writeFileSync(SIZES, `{\n${lines.join(",\n")}\n}\n`);
+  if (failed.length) {
+    console.error(failed.join("\n"));
+    process.exitCode = 1;
+  }
+}
+
+void run();

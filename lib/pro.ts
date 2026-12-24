@@ -1,0 +1,88 @@
+/*
+ * What Plain Pro holds, for the pages that show it. The words come from
+ * content/pro/catalogue.json and the sizes of the pictures from
+ * content/pro/pictures.json. Two scripts write those files from Plain Pro
+ * (scripts/pro-sync.ts and scripts/pro-pictures.ts), so never edit them by hand.
+ *
+ * There is no Pro code in this repository, because it is public.
+ */
+import catalogue from "@/content/pro/catalogue.json";
+import sizes from "@/content/pro/pictures.json";
+import type { Mode } from "@/lib/look";
+
+export type ProScreen = {
+  name: string;
+  title: string;
+  description: string;
+  /** The mode it is shown in first. */
+  mode: Mode;
+  /** What its address calls a view. */
+  param: "step" | "view";
+  /** Every page and state it has. */
+  views: { id: string; label: string }[];
+};
+export type ProSet = { id: string; label: string; text: string; /** The screen whose picture stands for the set. */ cover: string; screens: ProScreen[] };
+export type ProPart = { name: string; /** Its address under the product. */ slug: string; title: string; description: string; words: string };
+export type ProGroup = { id: string; title: string; text: string; kind: "component" | "block" | "screen"; parts: ProPart[] };
+/** Something someone does from start to end. */
+export type ProFlow = { id: string; title: string; text: string; words: string; /** Names of parts, the one that shows it best first. */ parts: string[]; /** Where it starts in the app. */ href: string };
+export type ProProduct = { name: string; slug: string; title: string; description: string; href: string; /** The part whose picture stands for all of it. */ cover: string; flows: ProFlow[]; groups: ProGroup[] };
+export type ProCatalogue = { products: ProProduct[]; sets: ProSet[] };
+
+export type Picture = { src: string; width: number; height: number };
+/** One thing in the modes it was taken in. */
+export type Pictures = Partial<Record<Mode | "phone", Picture>>;
+
+export const { products: PRO_PRODUCTS, sets: PRO_SETS } = catalogue as ProCatalogue;
+
+export const PRO_SCREENS = PRO_SETS.flatMap((set) => set.screens);
+export const partsOfKind = (product: ProProduct, kind: ProGroup["kind"]) => product.groups.filter((group) => group.kind === kind).flatMap((group) => group.parts);
+const count = (kind: ProGroup["kind"]) => PRO_PRODUCTS.reduce((sum, product) => sum + partsOfKind(product, kind).length, 0);
+
+export const PRO_COUNT = {
+  screens: PRO_SCREENS.length + count("screen"),
+  blocks: count("block"),
+  components: count("component"),
+  /** Every page and state of the screens in the sets. */
+  views: PRO_SCREENS.reduce((sum, screen) => sum + screen.views.length, 0),
+};
+
+export function findProScreen(name: string) {
+  const set = PRO_SETS.find((one) => one.screens.some((screen) => screen.name === name));
+  return set && { set, screen: set.screens.find((screen) => screen.name === name)! };
+}
+
+export const findProduct = (slug: string) => PRO_PRODUCTS.find((product) => product.slug === slug);
+
+export const flowSlug = (flow: ProFlow) => `flow-${flow.id}`;
+
+/** Everything with a page of its own under a product, in order: the flows, the screens, the blocks, the components. */
+export function piecesOf(product: ProProduct) {
+  return [
+    ...product.flows.map((flow) => ({ kind: "flow" as const, slug: flowSlug(flow), title: flow.title, description: flow.text, words: flow.words, picture: `${product.name}-flow-${flow.id}`, flow })),
+    ...(["screen", "block", "component"] as const).flatMap((kind) =>
+      partsOfKind(product, kind).map((part) => ({ kind, slug: part.slug, title: part.title, description: part.description, words: part.words, picture: part.name, part })),
+    ),
+  ];
+}
+export type ProPiece = ReturnType<typeof piecesOf>[number];
+
+const SIZES = sizes as unknown as Record<string, [number, number]>;
+
+function picture(file: string): Picture | undefined {
+  const size = SIZES[file];
+  return size && { src: `/pro/${file}.avif`, width: size[0], height: size[1] };
+}
+
+/** The pictures of a screen or a part, by its registry name. */
+export function picturesOf(name: string): Pictures {
+  return { light: picture(`${name}-light`), dark: picture(`${name}-dark`), phone: picture(`${name}-phone`) };
+}
+
+/** The other views of a screen that have a picture, with their labels. */
+export function viewPictures(screen: ProScreen) {
+  return screen.views.flatMap((view) => {
+    const found = picture(`${screen.name}--${view.id}`);
+    return found ? [{ ...view, picture: found }] : [];
+  });
+}

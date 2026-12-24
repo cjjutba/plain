@@ -70,6 +70,15 @@ const KIT: QA[] = [
     ),
   },
   {
+    q: "What is Plain Pro?",
+    a: (
+      <>
+        Whole products, more sets of screens and a starter app, for one <A href="/pricing">price</A>. Everything in it has a Pro badge. It is not on sale
+        yet. You don&apos;t need it to use the free kit.
+      </>
+    ),
+  },
+  {
     q: "Is there a Figma file?",
     a: "Not yet.",
   },

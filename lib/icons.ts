@@ -15,6 +15,9 @@ export const ICON_CATEGORIES = [
   { id: "code", label: "Code" },
 ] as const;
 
+/** Every icon by category, for the sidebar. */
+export type IconNav = { id: string; label: string; items: { name: string; title: string; words: string }[] }[];
+
 export type IconCategory = (typeof ICON_CATEGORIES)[number]["id"];
 
 export const ICONS = [
@@ -217,4 +220,8 @@ export function searchIcons(query: string, limit: number = ICONS.length): IconIt
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
     .map((x) => x.i);
+}
+
+export function iconNav(): IconNav {
+  return ICON_CATEGORIES.map((c) => ({ ...c, items: ICONS.filter((i) => i.category === c.id).map(({ name, title, words }) => ({ name, title, words })) }));
 }

@@ -49,7 +49,7 @@ const NO_MOTION = {};
 
 /* The drawer is for narrow screens, so a wide one never downloads it. */
 const loadPanel = () => import("./icon-drawer").then((m) => m.IconDrawer);
-const isNarrow = () => !window.matchMedia("(min-width: 1024px)").matches;
+const isNarrow = () => !window.matchMedia("(min-width: 1280px)").matches;
 
 /* The icon as a file: what is on the page, without the hooks the motion uses. */
 function svgSource(svg: SVGSVGElement) {
@@ -115,8 +115,9 @@ export function IconLibrary({ outlines }: { outlines: Record<string, Outline> })
   }, [show]);
 
   const pick = (icon: IconItem) => {
-    show(icon);
     window.history.replaceState(window.history.state, "", `#${icon.name}`);
+    /* The list on this page and the sidebar both follow it. */
+    window.dispatchEvent(new CustomEvent(ICON_PICKED, { detail: icon.name }));
   };
 
   const found = searchIcons(query);
@@ -147,7 +148,7 @@ export function IconLibrary({ outlines }: { outlines: Record<string, Outline> })
         {query.trim() && `${found.length} icons found`}
       </p>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
+      <div className="mt-8 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
         {/* A finger that lands on an icon starts the download of the drawer, before the tap is over. */}
         <div className="grid min-w-0 gap-9" onPointerEnter={wantFull} onPointerDown={() => isNarrow() && want()}>
           {query.trim() && !found.length ? (
@@ -173,7 +174,7 @@ export function IconLibrary({ outlines }: { outlines: Record<string, Outline> })
                   {group.icons.map((icon) => {
                     const on = icon.name === picked.name;
                     return (
-                      <li key={icon.name}>
+                      <li key={icon.name} id={icon.name} className="scroll-mt-24">
                         <button
                           type="button"
                           aria-pressed={on}
@@ -197,7 +198,7 @@ export function IconLibrary({ outlines }: { outlines: Record<string, Outline> })
           )}
         </div>
 
-        <aside aria-label={`${picked.title} icon`} className="sticky top-24 hidden lg:block">
+        <aside aria-label={`${picked.title} icon`} className="sticky top-24 hidden xl:block">
           {detail}
         </aside>
       </div>
