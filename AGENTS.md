@@ -257,6 +257,12 @@ repo layout and commands.
 
 ## Before calling work done
 
+Every time you change a file in this repo, run the `verify` skill
+(`.claude/skills/verify/SKILL.md`) before you say the work is done, commit it or
+open a pull request. Don't wait to be asked. It picks the steps from what you
+changed. It runs the same checks as `pnpm check`, but lint, typecheck,
+consistency and tests at the same time, so don't run `pnpm check` as well.
+
 ```bash
 pnpm check   # lint, typecheck, check:consistency, test, build
 ```
