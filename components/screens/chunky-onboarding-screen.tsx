@@ -4,6 +4,7 @@ import "@fontsource-variable/baloo-2"
 
 import * as React from "react"
 
+import { useHandOver, useLatest, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -300,17 +301,18 @@ function ChunkyOnboardingScreen({
   const root = React.useRef<HTMLDivElement>(null)
   const title = React.useRef<HTMLHeadingElement>(null)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
-  const gone = React.useRef(false)
+  /* The last save. Coming back to the page waits for the one that runs, and does not send another. */
+  const making = React.useRef<ReturnType<typeof attempt>>(undefined)
+  const handOver = useHandOver()
   const still = useOutOfView(root)
 
   /* A save that ends after the screen is gone must not turn a page. */
-  React.useEffect(() => {
-    gone.current = false
-    return () => {
-      gone.current = true
-      clearTimeout(timer.current)
-    }
-  }, [])
+  const visit = useVisit(() => {
+    clearTimeout(timer.current)
+    setPending(false)
+    setShowOff(false)
+    setLeaving(null)
+  })
   React.useEffect(() => {
     if (moved) title.current?.focus({ preventScroll: true })
   }, [moved, step])
@@ -330,6 +332,7 @@ function ChunkyOnboardingScreen({
   const line = say(lines?.[step] ?? LINES[step])
 
   function arrive(next: ChunkyOnboardingStep) {
+    making.current = undefined
     setStep(next)
     setLeaving(null)
     setMoved(true)
@@ -339,7 +342,7 @@ function ChunkyOnboardingScreen({
   }
 
   function go(next: ChunkyOnboardingStep) {
-    if (leaving || gone.current) return
+    if (leaving) return
     setProblem("")
     setBack(ORDER.indexOf(next) < ORDER.indexOf(step))
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return arrive(next)
@@ -369,7 +372,9 @@ function ChunkyOnboardingScreen({
     setAnswers(next)
     setProblem("")
     setPending(true)
+    const isHere = visit()
     const saved = await attempt(() => onAnswer?.(next, "subject"), "That course could not be opened. Try again.")
+    if (!isHere()) return
     setPending(false)
     if (saved.ok) go("hello")
     else setProblem(saved.message)
@@ -377,15 +382,20 @@ function ChunkyOnboardingScreen({
 
   async function finish() {
     setProblem("")
-    const made = await attempt(() => onFinish?.(answers), "Your course was not saved. Your answers are still here.")
-    if (made.ok) go("done")
-    else setProblem(made.message)
+    const isHere = visit()
+    const mine = (making.current ??= attempt(() => onFinish?.(answers), "Your course was not saved. Your answers are still here."))
+    const made = await mine
+    /* They left, or went back to change an answer. */
+    if (!isHere() || making.current !== mine) return
+    if (made.ok) return go("done")
+    making.current = undefined
+    setProblem(made.message)
   }
 
   async function next(event: React.FormEvent) {
     event.preventDefault()
     if (pending || cannot) return
-    if (step === "done") return onDone?.(answers)
+    if (step === "done") return handOver(() => onDone?.(answers))
     if (step === "saving") {
       /* The button waits now, so the title takes the focus and says so. */
       title.current?.focus({ preventScroll: true })
@@ -396,23 +406,25 @@ function ChunkyOnboardingScreen({
     setProblem("")
     const answered = step === "reminder" ? { ...answers, reminders: answers.reminders ?? false } : answers
     setAnswers(answered)
+    const isHere = visit()
     const asked =
       step === "reminder" && answered.reminders
         ? await attempt(() => onReminders?.(), "Reminders could not be turned on. Try again, or choose Not now.")
         : null
     const saved = asked && !asked.ok ? asked : await attempt(() => onAnswer?.(answered, step), "Your answer was not saved. Try again.")
+    if (!isHere()) return
     setPending(false)
     if (saved.ok) go(following())
     else setProblem(saved.message)
   }
 
   /* It saves by itself when the page opens. "Try again" is the button. */
-  const finishing = React.useEffectEvent(() => void finish())
+  const finishing = useLatest(() => void (problem || finish()))
   React.useEffect(() => {
     if (step !== "saving") return
     const start = setTimeout(() => finishing())
     return () => clearTimeout(start)
-  }, [step])
+  }, [step, finishing])
 
   const questions: Partial<Record<ChunkyOnboardingStep, { value: string | number | null; reply?: string; body: React.ReactNode }>> = {
     source: {

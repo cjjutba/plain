@@ -157,7 +157,7 @@ export type FlowOptions<Step extends string = string> = {
 /* Where the steps are kept in an entry of the browser's history: `{ [name]: [load, place] }`. */
 const STEPS = "blockFlow"
 
-/** Whether two values of `about` are the same, item by item for a list. */
+/** Whether two values are the same, item by item for a list. */
 function same(a: unknown, b: unknown) {
   if (!Array.isArray(a) || !Array.isArray(b)) return Object.is(a, b)
   return a.length === b.length && a.every((item, n) => Object.is(item, b[n]))
@@ -404,6 +404,161 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
   }, [])
 
   return { step: at.step, moved: at.moved, visit: at.visit, go, end }
+}
+
+/**
+ * For a call or a timer that can outlive the visit it began in. Take a check
+ * before you wait, and ask it after: `const isHere = visit()`, then
+ * `if (!isHere()) return`. It is false once the screen is gone, and also after
+ * Next hid the page and showed it again. `onLeave` runs at that moment. Undo
+ * there what was under way, or the page comes back stuck in it.
+ */
+export function useVisit(onLeave?: () => void) {
+  const now = React.useRef(0)
+  const leave = React.useRef(onLeave)
+  React.useEffect(() => {
+    leave.current = onLeave
+  })
+  React.useEffect(
+    () => () => {
+      now.current++
+      leave.current?.()
+    },
+    []
+  )
+
+  return () => {
+    const mine = now.current
+    return () => mine === now.current
+  }
+}
+
+/**
+ * The save of one step in a flow: one at a time, and what went wrong with it.
+ * `work` gives the message to show, or nothing when it worked. `call` answers
+ * undefined when it worked, the message when it did not, and false when it did
+ * not count: one was running already, or the step was left in the meantime.
+ * Unlike `useCall` it is free again after it worked, because the flow goes on.
+ */
+export function useStepCall() {
+  const [pending, setPending] = React.useState(false)
+  const [error, setError] = React.useState("")
+  const running = React.useRef(false)
+  /* Goes up when a call no longer counts, so its answer can't unlock or finish the one after it. */
+  const turn = React.useRef(0)
+  const free = React.useCallback(() => {
+    turn.current++
+    running.current = false
+    setPending(false)
+  }, [])
+  useVisit(free)
+
+  /* A page the browser froze when it went to a provider, and shows again on Back. The answer may never come then. */
+  React.useEffect(() => {
+    if (!pending) return
+    const back = (event: PageTransitionEvent) => {
+      if (event.persisted) free()
+    }
+    window.addEventListener("pageshow", back)
+    return () => window.removeEventListener("pageshow", back)
+  }, [pending, free])
+
+  async function call(work: () => unknown) {
+    if (running.current) return false
+    running.current = true
+    const mine = turn.current
+    setPending(true)
+    setError("")
+    const message = await work()
+    if (mine !== turn.current) return false
+    free()
+    if (typeof message !== "string" || !message) return undefined
+    setError(message)
+    return message
+  }
+
+  return { pending, error, setError, call }
+}
+
+/**
+ * For a call that makes something, sends something or takes money. `once(name,
+ * what, run)` runs it for this `what`, and gives the same answer when it is
+ * asked again: somebody who left while it ran and comes back gets the workspace
+ * that was made, and not a second one. A call that failed, or another `what`,
+ * runs again, and so does one that was cut off when a page went to a provider.
+ * Compare by content with a text, such as JSON.stringify(details). A file has no
+ * text, so give it next to it in a list: `[JSON.stringify(details), details.logo]`.
+ */
+export function useOnce() {
+  const calls = React.useRef(new Map<string, { what: unknown; answer: Promise<unknown>; isOver: boolean }>())
+  React.useEffect(() => {
+    const back = (event: PageTransitionEvent) => {
+      if (event.persisted) calls.current.forEach((one, name) => !one.isOver && calls.current.delete(name))
+    }
+    window.addEventListener("pageshow", back)
+    return () => window.removeEventListener("pageshow", back)
+  }, [])
+  return function once<T>(name: string, what: unknown, run: () => T | Promise<T>): Promise<T> {
+    const last = calls.current.get(name)
+    if (last && same(last.what, what)) return last.answer as Promise<T>
+    const answer = (async () => run())()
+    const mine = { what, answer, isOver: false }
+    calls.current.set(name, mine)
+    const forget = () => {
+      if (calls.current.get(name) === mine) calls.current.delete(name)
+    }
+    answer.then((value) => {
+      mine.isOver = true
+      if (problemIn(value)) forget()
+    }, forget)
+    return answer
+  }
+}
+
+/**
+ * An address to show a file they chose, or "" without one. It is let go of when
+ * the file changes or the page goes, and made again when Next shows the page again.
+ */
+export function useFileUrl(file: File | null | undefined) {
+  const [url, setUrl] = React.useState("")
+  React.useEffect(() => {
+    if (!file) return
+    const made = URL.createObjectURL(file)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is made and let go of in one place
+    setUrl(made)
+    return () => {
+      URL.revokeObjectURL(made)
+      setUrl("")
+    }
+  }, [file])
+  return url
+}
+
+/**
+ * For the last button of a flow, which opens the app. It runs the first press
+ * and leaves out the ones after it while the next page loads. It works again
+ * after ten seconds, and when someone comes back to the page.
+ */
+export function useHandOver() {
+  const { busy, finish } = useBusy()
+  return (run?: () => void) => {
+    if (busy) return
+    finish()
+    run?.()
+  }
+}
+
+/**
+ * The newest version of a function, for an effect that must not run again when
+ * the function changes. It stays the same function from render to render. React
+ * has `useEffectEvent` for this from 19.2 on, and the kit works from 19.0.
+ */
+export function useLatest<A extends unknown[], R>(run: (...args: A) => R) {
+  const latest = React.useRef(run)
+  React.useLayoutEffect(() => {
+    latest.current = run
+  })
+  return React.useCallback((...args: A) => latest.current(...args), [])
 }
 
 /**

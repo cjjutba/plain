@@ -4,6 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/inter"
 import "@fontsource-variable/mona-sans/wdth.css"
 
+import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, money, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
@@ -680,8 +681,15 @@ function TilesOnboardingScreen({
   const [busy, setBusy] = React.useState<string | null>(null)
   const [problem, setProblem] = React.useState("")
   const running = React.useRef(false)
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
   /* An app can leave this screen while something is still being saved. */
-  const here = React.useRef(true)
+  const visit = useVisit(() => {
+    running.current = false
+    setBusy(null)
+    setLeaving(false)
+  })
   /* The plan that was started, so a second try after a failed save never starts it twice. */
   const started = React.useRef("")
 
@@ -695,13 +703,6 @@ function TilesOnboardingScreen({
   const questions = (["platform", "about", "source", "role", "uses", "plan"] as const).filter((s) => (s !== "uses" || !makesAgent) && (s !== "plan" || plans.length > 0))
   const counted: readonly TilesOnboardingStep[] = AGENT_STEPS.includes(step) ? AGENT_STEPS : questions
   const progress = counted.includes(step) ? `Step ${counted.indexOf(step) + 1} of ${counted.length}` : undefined
-
-  React.useEffect(() => {
-    here.current = true
-    return () => {
-      here.current = false
-    }
-  }, [])
 
   /* What moves all the time rests while it is out of view. */
   React.useEffect(() => {
@@ -717,9 +718,10 @@ function TilesOnboardingScreen({
   }
 
   async function go(next: TilesOnboardingStep, backwards = false) {
+    const isHere = visit()
     setLeaving(true)
     await wait(LEAVE_FOR)
-    if (!here.current) return
+    if (!isHere()) return
     setLeaving(false)
     setBusy(null)
     setProblem("")
@@ -740,13 +742,15 @@ function TilesOnboardingScreen({
     if (before) void hold("back", () => go(before, true))
   }
 
-  /** Runs one thing at a time and remembers which control started it. */
-  async function hold(control: string, run: () => Promise<void>) {
+  /** Runs one thing at a time and remembers which control started it. `run` asks `isHere` after each wait. */
+  async function hold(control: string, run: (isHere: () => boolean) => Promise<void>) {
     if (running.current) return
     running.current = true
     setProblem("")
     setBusy(control)
-    await run()
+    const isHere = visit()
+    await run(isHere)
+    if (!isHere()) return
     running.current = false
     setBusy(null)
   }
@@ -754,9 +758,10 @@ function TilesOnboardingScreen({
   /** Saves and goes on. An answer that is skipped is only cleared once that is saved. */
   function save(patch: Partial<TilesOnboardingAnswers>, next: TilesOnboardingStep, control = "next") {
     const all = { ...answers, ...patch }
-    return hold(control, async () => {
+    return hold(control, async (isHere) => {
       if (control !== "skip") setAnswers(all)
       const saved = await attempt(() => actions.onSave?.(given(all), step), "That was not saved. Your answers are still here, so try again.")
+      if (!isHere()) return
       if (!saved.ok) return setProblem(saved.message)
       setAnswers(all)
       await go(next)
@@ -767,9 +772,10 @@ function TilesOnboardingScreen({
   function pick(patch: Partial<TilesOnboardingAnswers>, control: string) {
     if (running.current) return
     const all = { ...answers, ...patch }
-    void hold(control, async () => {
+    void hold(control, async (isHere) => {
       setAnswers(all)
       const [saved] = await Promise.all([attempt(() => actions.onSave?.(given(all), step), "That was not saved. Press Continue to try again."), wait(RING_FOR)])
+      if (!isHere()) return
       if (!saved.ok) return setProblem(saved.message)
       await go(following())
     })
@@ -777,24 +783,26 @@ function TilesOnboardingScreen({
 
   /** The same for the agent, which is saved as a whole at the end. */
   function pickForAgent(patch: Partial<TilesOnboardingAgent>, next: TilesOnboardingStep) {
-    void hold("pick", async () => {
+    void hold("pick", async (isHere) => {
       setDraft({ ...draft, ...patch })
       await wait(RING_FOR)
-      await go(next)
+      if (isHere()) await go(next)
     })
   }
 
   function choosePlan(plan: string) {
     const all = { ...answers, plan }
-    void hold(plan, async () => {
+    void hold(plan, async (isHere) => {
       const order = `${plan} ${all.yearly}`
       if (started.current !== order) {
         const chosen = await attempt(() => actions.onPlan?.(plan, all.yearly), "That plan could not be started. Try again.")
+        if (chosen.ok) started.current = order
+        if (!isHere()) return
         if (!chosen.ok) return setProblem(chosen.message)
-        started.current = order
       }
       setAnswers(all)
       const saved = await attempt(() => actions.onSave?.(given(all), "plan"), "That was not saved. Try again.")
+      if (!isHere()) return
       if (!saved.ok) return setProblem(saved.message)
       await go(following())
     })
@@ -802,8 +810,9 @@ function TilesOnboardingScreen({
 
   function createAgent() {
     const agent = { ...draft, name: draft.name.trim(), goal: draft.goal.trim() }
-    void hold("next", async () => {
-      const made = await attempt(() => actions.onCreateAgent?.(agent), "The agent was not made. What you wrote is still here, so try again.")
+    void hold("next", async (isHere) => {
+      const made = await attempt(() => once("agent", JSON.stringify(agent), () => actions.onCreateAgent?.(agent)), "The agent was not made. What you wrote is still here, so try again.")
+      if (!isHere()) return
       if (!made.ok) return setProblem(made.message)
       setAnswers((all) => ({ ...all, agent }))
       await go("done")
@@ -1120,7 +1129,7 @@ function TilesOnboardingScreen({
                       ))}
                     </ul>
                   )}
-                  <Button type="button" className={cn(main, "mt-7 h-10 w-full rounded-[12px]!")} onClick={() => actions.onDone?.(given(answers))}>
+                  <Button type="button" className={cn(main, "mt-7 h-10 w-full rounded-[12px]!")} onClick={() => handOver(() => actions.onDone?.(given(answers)))}>
                     Open {appName}
                   </Button>
                 </div>
@@ -1579,34 +1588,30 @@ function Setup({ glow, name, picks, onSetup, onReady, ...head }: { focus: boolea
   const [state, setState] = React.useState<"working" | "ready" | "failed">("working")
   const [message, setMessage] = React.useState("")
   const [again, setAgain] = React.useState(0)
-  const started = React.useRef(false)
-  const here = React.useRef(true)
+  const visit = useVisit()
+  /* The setup that runs. Coming back to the page waits for it, and does not start another. */
+  const work = React.useRef<ReturnType<typeof onSetup>>(undefined)
 
   async function run() {
     setState("working")
-    const [made] = await Promise.all([onSetup(), wait(SETUP_FOR)])
-    if (!here.current) return
+    const isHere = visit()
+    const [made] = await Promise.all([(work.current ??= onSetup()), wait(SETUP_FOR)])
+    if (!isHere()) return
     if (!made.ok) {
+      work.current = undefined
       setMessage(made.message ?? "")
       return setState("failed")
     }
     setState("ready")
     await wait(520)
-    if (here.current) onReady()
+    if (isHere()) onReady()
   }
 
+  const start = useLatest(() => void (state === "failed" || run()))
   React.useEffect(() => {
-    here.current = true
-    if (!started.current) {
-      started.current = true
-      void run()
-    }
-    return () => {
-      here.current = false
-    }
-    /* It starts once, when the step opens. */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const soon = setTimeout(() => start())
+    return () => clearTimeout(soon)
+  }, [start])
 
   return (
     <div className="flex w-full max-w-[640px] flex-col items-center text-center">

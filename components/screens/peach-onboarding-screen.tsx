@@ -4,6 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/instrument-sans/index.css"
 import "@fontsource-variable/inter/index.css"
 
+import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
@@ -431,12 +432,17 @@ function PeachOnboardingScreen({
 
   /* A new number for each save and each change of step, so an answer that comes late is dropped. */
   const run = React.useRef(0)
-  React.useEffect(
-    () => () => {
-      run.current += 1
-    },
-    []
-  )
+  /* How often they went to another step. */
+  const moves = React.useRef(0)
+  useVisit(() => {
+    run.current += 1
+    setPending(false)
+  })
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
+  /* The setup that runs. Coming back to the page waits for it, and does not start another. */
+  const work = React.useRef<ReturnType<typeof attempt>>(undefined)
 
   React.useLayoutEffect(() => {
     if (turn.count) return play(turn.way)
@@ -457,6 +463,8 @@ function PeachOnboardingScreen({
 
   function go(next: PeachOnboardingStep) {
     run.current += 1
+    moves.current += 1
+    work.current = undefined
     setPending(false)
     setProblems({})
     const to = next === "ready" ? steps.length : steps.indexOf(next)
@@ -528,30 +536,34 @@ function PeachOnboardingScreen({
         else if (rows.findIndex((other) => other.trim().toLowerCase() === address) < n) found[`invite${n}`] = "This one is in the list already"
       })
       if (!invites.length) found.invite0 = "Enter at least one address"
-      if (show(found) && (await save(() => actions.onInvite?.(invites)))) {
+      if (show(found) && (await save(() => once("invite", invites.join(), () => actions.onInvite?.(invites))))) {
         set({ invites })
         onward()
       }
     } else if (step === "trial") {
-      if (await save(actions.onTrial)) {
+      if (await save(() => once("trial", true, () => actions.onTrial?.()))) {
         set({ trial: true })
         onward()
       }
     } else if (step === "ready") {
       if (problems.form) setup()
-      else if (made >= tasks.length) actions.onDone?.({ ...answers, company })
+      else if (made >= tasks.length) handOver(() => actions.onDone?.({ ...answers, company }))
     } else onward()
   }
 
   async function connect(provider: Provider) {
     const mine = (run.current += 1)
+    const from = moves.current
     const answer = await attempt(() => actions.onConnect?.(provider), "That did not connect. Try again.")
-    /* Skipped or gone while the provider's page was open. */
-    if (mine !== run.current) return
+    /* Skipped while the provider's page was open. */
+    if (from !== moves.current) return
     if (!answer.ok) return answer.message
     const value: unknown = answer.value
     const address = typeof value === "object" && value !== null && "email" in value && typeof value.email === "string" ? value.email : email
-    change(1, () => setAnswers((now) => ({ ...now, connected: [...now.connected, { provider, email: address }] })))
+    const add = () => setAnswers((now) => ({ ...now, connected: [...now.connected, { provider, email: address }] }))
+    /* They left the page and came back while it was open. It is connected all the same. */
+    if (mine === run.current) change(1, add)
+    else add()
   }
 
   const tasks = [
@@ -567,29 +579,30 @@ function PeachOnboardingScreen({
     const last = tasks.length - 1
     setProblems({})
     setMade(0)
-    const work = attempt(() => actions.onSetup?.({ ...answers, company }), "We could not finish the setup. Your answers are safe.")
+    const setUp = (work.current ??= attempt(() => actions.onSetup?.({ ...answers, company }), "We could not finish the setup. Your answers are safe."))
     for (let n = 0; n < last; n++) {
       await wait(TASK_FOR)
       if (mine !== run.current) return
       setMade(n + 1)
     }
-    const [answer] = await Promise.all([work, wait(TASK_FOR)])
+    const [answer] = await Promise.all([setUp, wait(TASK_FOR)])
     if (mine !== run.current) return
-    if (!answer.ok) return setProblems({ form: answer.message })
+    if (!answer.ok) {
+      work.current = undefined
+      return setProblems({ form: answer.message })
+    }
     setMade(tasks.length)
   }
 
   /* It starts on its own when the last step comes, also when the screen starts there. */
-  const begin = React.useRef(setup)
-  React.useEffect(() => {
-    begin.current = setup
+  const begin = useLatest(() => {
+    if (made < tasks.length && !problems.form) void setup()
   })
   React.useEffect(() => {
     if (step !== "ready") return
-    /* The timer lets a second mount in development take over, so the work runs once. */
-    const soon = setTimeout(() => begin.current())
+    const soon = setTimeout(() => begin())
     return () => clearTimeout(soon)
-  }, [step])
+  }, [step, begin])
 
   const ready = step === "ready" && made >= tasks.length
   const field = (name: string) => ({
@@ -682,7 +695,7 @@ function PeachOnboardingScreen({
                   {tasks.map((task, n) => (
                     <li key={task} className={cn("flex items-center gap-2.5 transition-colors duration-300", n < made ? "text-ink" : "text-ink-2")}>
                       <span aria-hidden className="flex size-4 items-center justify-center">
-                        {n < made ? <CheckIcon className="peach-tick" /> : n === made && !problems.form ? <Spinner role="presentation" className="size-3.5" /> : <span className="size-[5px] rounded-full bg-(--dot)" />}
+                        {n < made ? <CheckIcon className="peach-tick" /> : n === made && !problems.form ? <Spinner role={undefined} label="" aria-hidden className="size-3.5" /> : <span className="size-[5px] rounded-full bg-(--dot)" />}
                       </span>
                       {task}
                     </li>
@@ -896,7 +909,7 @@ function PeachOnboardingScreen({
             )}
             {button && (
               <Button type="submit" data-foot="button" aria-disabled={pending || working || undefined} className={cn(primary, "aria-disabled:opacity-100")}>
-                {(pending || working) && <Spinner role="presentation" className="size-3.5" />}
+                {(pending || working) && <Spinner role={undefined} label="" aria-hidden className="size-3.5" />}
                 {button}
               </Button>
             )}

@@ -3,6 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/wix-madefor-display"
 
+import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, initials, newId, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { AppWindowIcon } from "@/components/icons/app-window"
@@ -379,17 +380,20 @@ function RailOnboardingScreen({
   const root = React.useRef<HTMLDivElement>(null)
   const [picked, setPicked] = React.useState<DOMRect | null>(null)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
-  const urls = usePreviews()
+  const urls = usePreviews((fresh) => {
+    setAnswers((now) => ({ ...now, photos: now.photos.map((photo) => ({ ...photo, url: fresh.get(photo.url) ?? photo.url })) }))
+  })
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
 
   /* An answer that comes after the screen is gone moves nothing. */
-  const gone = React.useRef(false)
-  React.useEffect(() => {
-    gone.current = false
-    return () => {
-      gone.current = true
-      clearTimeout(timer.current)
-    }
-  }, [])
+  const stay = useVisit(() => {
+    clearTimeout(timer.current)
+    setLeaving(false)
+    setPending(null)
+    setOpen(null)
+  })
 
   React.useEffect(() => {
     if (!moved) return
@@ -518,8 +522,9 @@ function RailOnboardingScreen({
       setProblem("")
       setSaved(false)
       setPending("next")
-      const answer = await attempt(() => (step === "submit" ? onSubmit?.(all) : onSave?.(all, step)), "That was not saved. Try again.")
-      if (gone.current) return
+      const isHere = stay()
+      const answer = await attempt(() => (step === "submit" ? once("submit", JSON.stringify(all, (name, value) => (name === "url" ? undefined : value)), () => onSubmit?.(all)) : onSave?.(all, step)), "That was not saved. Try again.")
+      if (!isHere()) return
       setPending(null)
       if (!answer.ok) return ask(answer.message)
     }
@@ -531,7 +536,9 @@ function RailOnboardingScreen({
     if (pending || leaving) return
     setProblem("")
     setPending("exit")
+    const isHere = stay()
     const answer = await attempt(() => onExit?.({ ...answers, draft: unfinished }), "Your draft was not saved. Try again.")
+    if (!isHere()) return
     setPending(null)
     if (answer.ok) setSaved(true)
     else setProblem(answer.message)
@@ -754,7 +761,7 @@ function RailOnboardingScreen({
         </main>
         <footer className="sticky bottom-0 z-10 flex min-h-20 shrink-0 flex-wrap items-center justify-end gap-x-[22px] gap-y-3 border-t border-line bg-(--stage) px-5 py-3 md:min-h-[89px] md:px-[38px]">
           {isSent ? (
-            <Button type="button" className="h-12 rounded-[12px] bg-ink px-8 text-[16px] text-page hover:bg-ink/90 max-sm:w-full" onClick={() => onDone?.(answers)}>
+            <Button type="button" className="h-12 rounded-[12px] bg-ink px-8 text-[16px] text-page hover:bg-ink/90 max-sm:w-full" onClick={() => handOver(() => onDone?.(answers))}>
               Done
             </Button>
           ) : (
@@ -1235,19 +1242,38 @@ function swap<T>(list: T[], a: number, b: number) {
   return next
 }
 
-/** Previews of chosen files. They are given back when the screen goes. */
-function usePreviews() {
-  const made = React.useRef(new Set<string>())
+/** Previews of chosen files. They are given back when the screen goes, and made again when Next shows the page again. */
+function usePreviews(onRenew: (fresh: Map<string, string>) => void) {
+  const made = React.useRef(new Map<string, File>())
+  const renew = useLatest(() => {
+    if (!made.current.size) return
+    const files = [...made.current]
+    made.current.clear()
+    onRenew(
+      new Map(
+        files.map(([old, file]) => {
+          const url = URL.createObjectURL(file)
+          made.current.set(url, file)
+          return [old, url]
+        })
+      )
+    )
+  })
   React.useEffect(() => {
+    renew()
     const all = made.current
-    return () => all.forEach((url) => URL.revokeObjectURL(url))
-  }, [])
+    return () => all.forEach((_, url) => URL.revokeObjectURL(url))
+  }, [renew])
   return React.useMemo(
     () => ({
       make(file: File) {
         const url = URL.createObjectURL(file)
-        made.current.add(url)
+        made.current.set(url, file)
         return url
+      },
+      /** The address a file has now, which is a new one after the page was hidden. */
+      of(file: File) {
+        return [...made.current].find((one) => one[1] === file)?.[0]
       },
       drop(url: string) {
         if (made.current.delete(url)) URL.revokeObjectURL(url)
@@ -2010,7 +2036,7 @@ function PhotosDialog({
       })
     )
     setBusy(false)
-    const good = answers.flatMap(({ photo, answer }) => (answer.ok ? [{ ...photo, url: answer.value || photo.url }] : []))
+    const good = answers.flatMap(({ photo, answer }) => (answer.ok ? [{ ...photo, url: answer.value || (photo.file && urls.of(photo.file)) || photo.url }] : []))
     const bad = answers.flatMap(({ photo, answer }) => (answer.ok ? [] : [{ photo, message: answer.message }]))
     if (good.length) onAdd(good)
     if (!bad.length) return onClose()
