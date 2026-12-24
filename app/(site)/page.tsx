@@ -140,7 +140,7 @@ function Walk({ flow }: { flow: Flow }) {
 function RestOfTheApp() {
   const cards = APP.flatMap(({ screen, text }) => {
     const found = findScreen(screen);
-    return found ? [{ href: `/screens/${screen}`, title: found.title, text, ...shotOf(screen) }] : [];
+    return found ? [{ href: `/screens/${screen}`, title: found.title, text, ...shotOf(screen), dark: found.mode ? undefined : shotOf(screen, "dark") }] : [];
   });
   return (
     <Section id="app">
@@ -158,7 +158,7 @@ function RestOfTheApp() {
 
 /** What a page looks like with a screen in it. The page of the screen has all of its props. */
 const PAGE_CODE = `import { PillAuthScreen } from "@/components/screens/pill-auth-screen"
-import { checkCode, logIn, sendCode, signUp } from "./actions"
+import { checkCode, logIn, newPassword, sendCode, signUp } from "./actions"
 
 export default function LogInPage() {
   return (
@@ -168,6 +168,7 @@ export default function LogInPage() {
       onSignUp={signUp}
       onSendCode={sendCode}
       onCheckCode={checkCode}
+      onNewPassword={newPassword}
     />
   )
 }`;
@@ -180,11 +181,11 @@ function YourFile() {
         <div className="grid min-w-0 gap-4">
           <InstallCommand items={`@plain/${CODE}`} />
           <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
-            It brings the parts, the colours and the sizes it needs. In a new project,{" "}
+            It brings the parts and the file with their colours and sizes. In a new project,{" "}
             <Link href="/docs/installation" className="rounded-sm text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink focus-ring">
-              add the registry first
+              follow the setup once
             </Link>
-            .
+            : it adds the registry and imports that file.
           </p>
         </div>
         <Snippet name="app/log-in/page.tsx" code={PAGE_CODE} className="min-w-0" />
