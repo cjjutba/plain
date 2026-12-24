@@ -9,7 +9,7 @@ async function closed(host: string) {
   const known = doors.get(host);
   if (known && known.until > Date.now()) return known.closed;
   const now = await isClosed(host);
-  doors.set(host, { closed: now, until: Date.now() + 60_000 });
+  doors.set(host, { closed: now, until: Date.now() + 10_000 });
   return now;
 }
 

@@ -50,7 +50,8 @@ nor hardens a public page as if it held secrets. To report a problem, see
   `javascript:` addresses there. `onNavigate` gets the same address unchecked, so
   the app has to check it before it goes there.
 - `/pro-live` fails closed: 404 outside a preview of `main`, without its setting,
-  and when this address answers a stranger. It sends no cookie of the visitor on,
+  and when this address answers a stranger, which it checks
+  again every 10 seconds. It sends no cookie of the visitor on,
   and nothing it answers may be kept by a shared cache.
 - CJ approves the production deploy, on GitHub.
 

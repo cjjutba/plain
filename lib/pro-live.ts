@@ -22,9 +22,11 @@ export async function isClosed(host: string, ask: typeof fetch = fetch) {
   try {
     /* No cookie and no token goes with it, like a first visit in a private window. */
     const answer = await ask(`https://${host}/robots.txt`, { redirect: "manual", cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(5000) });
-    if (answer.status === 401 || answer.status === 403) return true;
-    const to = answer.headers.get("location");
-    return answer.status >= 300 && answer.status < 400 && URL.parse(to ?? "")?.origin === "https://vercel.com";
+    /* A firewall that stops this server may still let a browser in, so only the sign in counts: a 401, or the way to Vercel's page for it. */
+    if (answer.headers.has("x-vercel-mitigated")) return false;
+    if (answer.status === 401) return true;
+    const to = URL.parse(answer.headers.get("location") ?? "");
+    return answer.status >= 300 && answer.status < 400 && to?.origin === "https://vercel.com" && to.pathname.startsWith("/sso");
   } catch {
     return false;
   }

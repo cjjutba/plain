@@ -24,6 +24,10 @@ test("an address counts as closed only when a stranger is sent to sign in or ref
   expect(await says(toLogin)).toBe(true);
   expect(await says(() => new Response("", { status: 401 }))).toBe(true);
   expect(await says(() => new Response("User-agent: *"))).toBe(false);
+  /* A firewall, not the sign in. A browser may pass it. */
+  expect(await says(() => new Response("", { status: 403 }))).toBe(false);
+  expect(await says(() => new Response("", { status: 401, headers: { "x-vercel-mitigated": "challenge" } }))).toBe(false);
+  expect(await says(() => new Response(null, { status: 302, headers: { location: "https://vercel.com/pricing" } }))).toBe(false);
   expect(await says(() => new Response("", { status: 404 }))).toBe(false);
   expect(await says(() => new Response("", { status: 500 }))).toBe(false);
   expect(await says(() => new Response(null, { status: 307, headers: { location: "https://staging.example/home" } }))).toBe(false);
