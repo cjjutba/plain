@@ -99,3 +99,9 @@ test("a part listed as missing is not in Plain's file, and the guides name it", 
     }
   }
 });
+
+test("every usage example is code, because the site, the markdown and the MCP server print it as code", async () => {
+  const [{ COMPONENTS }, { BLOCKS }, { SCREENS }] = await Promise.all([import("@/lib/catalog"), import("@/lib/blocks"), import("@/lib/screens")]);
+  const prose = [...COMPONENTS, ...BLOCKS, ...SCREENS].filter((item) => !/^("use client"|import |\/[/*])/.test(item.usage));
+  expect(prose.map((item) => item.name)).toEqual([]);
+});

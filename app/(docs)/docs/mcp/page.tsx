@@ -9,6 +9,7 @@ import { Command } from "@/components/site/copy";
 import { Code } from "@/components/site/frame";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
+import { ICONS } from "@/lib/icons";
 import { SCREEN_COUNT } from "@/lib/screens";
 import { COMPONENT_URI, JSON_TOOLS, PROMPT, RESOURCES, TOOLS, TOOL_COUNT } from "@/lib/mcp-tools";
 import { MCP_URL, SITE_URL } from "@/lib/site";
@@ -40,9 +41,9 @@ export default function Page() {
           body: (
             <>
               <p>
-                Plain has its own MCP server. Connect it once and your coding agent can search the {COUNT} components, list the {BLOCK_COUNT} blocks and {SCREEN_COUNT} screens, read the props, usage and
-                source of any of them, get the install command, and read the design rules before it lays out a screen. The agent stops guessing
-                props, because it reads them.
+                Plain has its own MCP server. Connect it once and your coding agent can search the {COUNT} components, {BLOCK_COUNT} blocks,{" "}
+                {SCREEN_COUNT} screens and {ICONS.length} icons, read the props and source of any of them, get the install command, and read the
+                design rules before it lays out a screen. The agent stops guessing props, because it reads them.
               </p>
               <List
                 items={[
@@ -168,10 +169,10 @@ export default function Page() {
                   <Code>{SITE_URL}/llms.txt</Code> is the index: what Plain is, how to install it, and a link to every page.
                 </p>
               </Sub>
-              <Sub title="Any component as markdown">
+              <Sub title="Any part as markdown">
                 <p>
-                  Add <Code>.md</Code> to a component URL. <Code>{SITE_URL}/components/button.md</Code> is the button page as markdown, with the
-                  props, the usage and the source.
+                  Add <Code>.md</Code> to the URL of a component, a block, a screen or an icon. <Code>{SITE_URL}/components/button.md</Code> is the
+                  button page as markdown, with the props, the usage and the source.
                 </p>
               </Sub>
               <Sub title="The registry">
@@ -181,7 +182,7 @@ export default function Page() {
                 </p>
               </Sub>
               <p>
-                <A href="/docs/ai-agents">Using with AI agents</A> covers the buttons on each component page and the rules to paste into{" "}
+                <A href="/docs/ai-agents">Using with AI agents</A> covers the buttons on each page and the rules to paste into{" "}
                 <Code>AGENTS.md</Code>.
               </p>
             </>
