@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -57,6 +58,7 @@ export function Find({ children }: { children: React.ReactNode }) {
   const [shown, setShown] = useState(PAGE);
   const late = useDeferredValue(query);
   const field = useRef<HTMLInputElement>(null);
+  const cards = useRef<HTMLDivElement>(null);
 
   const change = (next: string) => {
     setQuery(next);
@@ -153,14 +155,23 @@ export function Find({ children }: { children: React.ReactNode }) {
         <section aria-label="Results" className="px-5 pt-8 pb-20 sm:px-10 lg:px-14">
           {list.length ? (
             <>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div ref={cards} className="grid gap-4 md:grid-cols-2">
                 {list.slice(0, shown).map((entry) => (
                   <Result key={entry.href} entry={entry} />
                 ))}
               </div>
               {list.length > shown && (
                 <div className="mt-8 flex justify-center">
-                  <Button variant="outline" size="lg" onClick={() => setShown(shown + PAGE)}>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={() => {
+                      flushSync(() => setShown(shown + PAGE));
+                      /* The button can go away, so the keys go on from the first new card. */
+                      const card = cards.current?.children[shown];
+                      (card?.matches("a") ? (card as HTMLElement) : card?.querySelector<HTMLElement>("a"))?.focus();
+                    }}
+                  >
                     Show {Math.min(PAGE, list.length - shown)} more
                   </Button>
                 </div>
@@ -169,7 +180,13 @@ export function Find({ children }: { children: React.ReactNode }) {
           ) : failed ? (
             <div role="alert" className="flex flex-wrap items-center gap-3 text-[15.5px] text-ink-2">
               The list did not load.
-              <Button variant="outline" onClick={want}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  want();
+                  field.current?.focus();
+                }}
+              >
                 Try again
               </Button>
             </div>
