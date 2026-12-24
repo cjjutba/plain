@@ -447,7 +447,11 @@ test("the home page shows a product, the screens for a job and parts that work, 
     for (const clientX of [1, 2]) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX }));
     el.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: el.closest("ul") }));
   });
-  await screens.getByRole("button", { name: "Console" }).hover();
+  const rested = screens.getByRole("button", { name: "Console" });
+  await rested.hover();
+  /* A hand moves more than once. The first move after the page scrolled only says where the mouse is. */
+  const { x, y } = (await rested.boundingBox())!;
+  await page.mouse.move(x + 20, y + 10, { steps: 3 });
   await expect(screens.getByRole("button", { pressed: true })).toHaveText(/^Console/);
   await expect(crossed).not.toHaveAttribute("data-picked");
 
