@@ -79,6 +79,9 @@ export function picturesOf(name: string): Pictures {
   return { light: picture(`${name}-light`), dark: picture(`${name}-dark`), phone: picture(`${name}-phone`) };
 }
 
+/** The part of a view that matters, cut out large enough to read. */
+export const closeUp = (screen: string, view: string) => picture(`${screen}--close-${view}`);
+
 /** The other views of a screen that have a picture, with their labels. */
 export function viewPictures(screen: ProScreen) {
   return screen.views.flatMap((view) => {

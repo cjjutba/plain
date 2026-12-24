@@ -1,5 +1,6 @@
-import type { Stop } from "@/components/site/tour";
-import { flowSlug, picturesOf, type ProProduct } from "@/lib/pro";
+import { flowSlug, picturesOf, type Pictures, type ProProduct } from "@/lib/pro";
+
+export type Stop = { id: string; title: string; text: string; href: string; pictures: Pictures };
 
 /** The flows of a product as stops of a tour, the ones named first, in that order. Without names it is all of them. */
 export function tourOf(product: ProProduct, ids?: string[]): Stop[] {
