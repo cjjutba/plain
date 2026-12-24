@@ -2673,6 +2673,7 @@ export type DocLink = { href: string; title: string; text: string; words?: strin
 export const DOC_PAGES: DocLink[] = [
   { href: "/docs", title: "Introduction", text: "What Plain is and how the pieces fit." },
   { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI." },
+  { href: "/docs/first-page", title: "Build your first page", text: "From an empty folder to a working login." },
   { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in your own CSS." },
   { href: "/docs/dark-mode", title: "Dark mode", text: "One class, and a script to stop the flash." },
   { href: "/docs/accessibility", title: "Accessibility", text: "What the kit handles for you, and what is still yours." },
