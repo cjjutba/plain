@@ -6,6 +6,9 @@ import { ShowInAddress } from "@/components/docs/show-in-address";
 import { ProBadge } from "@/components/site/pro-badge";
 import { cn } from "@/lib/utils";
 
+import { ListResults } from "./list-results";
+import { GRID, HIDDEN } from "./overview-classes";
+
 /*
  * The page that shows every screen or every block, and the page of one group.
  * The sidebar is where someone picks a group. A small screen has no sidebar, so
@@ -22,12 +25,6 @@ export type OverviewGroup = {
 };
 
 const FRAME = "mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12";
-const GRID = "grid gap-4 md:grid-cols-2";
-/* The filter below is a row of radio buttons, and these hide what it leaves out. So it needs no script. */
-const HIDDEN = {
-  free: "group-has-[[value=pro]:checked]/overview:hidden",
-  pro: "group-has-[[value=free]:checked]/overview:hidden",
-};
 
 const Count = ({ children }: { children: number }) => <span className="font-mono text-[12px] font-normal text-ink-2 tabular-nums">{children}</span>;
 
@@ -92,13 +89,14 @@ function Groups({ all, groups, current }: { all: { href: string; label: string }
 }
 
 /** Every group with its first cards, and a link to the rest. */
-export function Overview({ title, text, noun, href, groups, first }: { title: string; text: string; /** "screens" */ noun: string; href: string; groups: OverviewGroup[]; /** How many cards a group shows here. */ first: number }) {
+export function Overview({ title, text, kind, href, groups, first }: { title: string; text: string; kind: "screen" | "block"; href: string; groups: OverviewGroup[]; /** How many cards a group shows here. */ first: number }) {
   return (
     <div className={cn("group/overview", FRAME)}>
       <Title title={title} text={text}>
-        <Show noun={noun} groups={groups} />
+        <Show noun={`${kind}s`} groups={groups} />
       </Title>
       <Groups all={{ href, label: "All" }} groups={groups} />
+      <ListResults kind={kind}>
       {groups.map((group) => (
         <section key={group.id} aria-labelledby={group.id} className={cn("mt-14 max-lg:mt-10", HIDDEN[group.pro ? "pro" : "free"])}>
           <div className="flex items-center gap-2.5">
@@ -118,18 +116,21 @@ export function Overview({ title, text, noun, href, groups, first }: { title: st
           <div className={cn("mt-4", GRID)}>{group.cards.slice(0, first)}</div>
         </section>
       ))}
+      </ListResults>
     </div>
   );
 }
 
 /** One group, with every card in it. */
-export function GroupPage({ group, text, all, groups, children }: { group: OverviewGroup; text: string; all: { href: string; label: string }; groups: OverviewGroup[]; /** Under the title, such as a link to a product. */ children?: React.ReactNode }) {
+export function GroupPage({ kind, group, text, all, groups, children }: { kind: "screen" | "block"; group: OverviewGroup; text: string; all: { href: string; label: string }; groups: OverviewGroup[]; /** Under the title, such as a link to a product. */ children?: React.ReactNode }) {
   return (
     <div className={cn("group/overview", FRAME)}>
       <Title title={group.label} pro={group.pro} text={text} />
       {children}
       <Groups all={all} groups={groups} current={group.id} />
-      <div className={cn("mt-9 max-lg:mt-6", GRID)}>{group.cards}</div>
+      <ListResults kind={kind} group={group.label}>
+        <div className={cn("mt-9 max-lg:mt-6", GRID)}>{group.cards}</div>
+      </ListResults>
     </div>
   );
 }

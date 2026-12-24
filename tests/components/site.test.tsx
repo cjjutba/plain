@@ -19,7 +19,6 @@ import { MarqueeBox } from "@/components/site/marquee";
 import { Search } from "@/components/site/search";
 import { SkipLink } from "@/components/site/skip-link";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { navIndex } from "@/lib/catalog";
 import { getLook, setLook } from "@/lib/look";
 import { CONTENT_ID } from "@/lib/site";
 
@@ -157,19 +156,19 @@ test("letters typed before the search dialog has loaded go into its field, and n
   render(
     <>
       <ModeHotkey />
-      <Search index={navIndex()} />
+      <Search />
     </>,
   );
   fireEvent.keyDown(window, { key: "k", ctrlKey: true });
   for (const key of ["d", "a", "x", "Backspace"]) fireEvent.keyDown(document.body, { key });
-  expect(((await screen.findByPlaceholderText(/^Search products/)) as HTMLInputElement).value).toBe("da");
+  expect(((await screen.findByRole("combobox", { name: "Search" })) as HTMLInputElement).value).toBe("da");
   expect(getLook().mode).toBe("dark");
 });
 
 test("a press somewhere else calls off a search that has not loaded yet", async () => {
   render(
     <>
-      <Search index={navIndex()} />
+      <Search />
       <input aria-label="Name" />
     </>,
   );

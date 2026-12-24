@@ -30,8 +30,15 @@ type Colours = { page: string; surface: string; ink: string; brand: string };
 
 const FALLBACK: Colours = { page: "var(--page)", surface: "var(--surface)", ink: "var(--ink)", brand: "var(--brand)" };
 
+const codeOf = (name: string) => readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), `components/screens/${name}.tsx`), "utf8");
+/* The steps are the names in the type a flow ends its own name with: "PillAuthStep". */
+const stepsIn = (code: string): string[] => code.match(/^type \w+(?:Auth|Onboarding)Step =((?:\s*\|?\s*"[\w-]+")+)/m)?.[1].match(/[\w-]+(?=")/g) ?? [];
+
+/** The ids of the steps of a free screen, in order. Empty for a screen that is not a flow. */
+export const stepsOf = (name: string) => stepsIn(codeOf(name));
+
 function read(screen: Screen): Flow {
-  const code = readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), `components/screens/${screen.name}.tsx`), "utf8");
+  const code = codeOf(screen.name);
   const look = code.match(/^const look = \[([\s\S]*?)^\]/m)?.[1] ?? "";
 
   const set: Record<Mode, Record<string, string>> = { light: {}, dark: {} };
@@ -46,14 +53,14 @@ function read(screen: Screen): Flow {
   const colours = (mode: Mode): Colours => ({ page: colour(mode, "page"), surface: colour(mode, "surface"), ink: colour(mode, "ink"), brand: colour(mode, "brand") });
 
   const font = look.match(/font-\['([\w]+?)_Variable'/)?.[1] ?? look.match(/font-family:'([\w]+?)_Variable'/)?.[1];
-  const steps = code.match(/^type \w+Step =((?:\s*\|?\s*"[\w-]+")+)/m)?.[1].match(/[\w-]+(?=")/g);
+  const steps = stepsIn(code);
 
   return {
     name: screen.name,
     title: screen.title.replace(/ auth$/, ""),
     description: screen.description,
     mode: screen.mode ?? "dark",
-    steps: steps ?? [],
+    steps,
     lines: code.trimEnd().split("\n").length,
     font: font?.replaceAll("_", " ") ?? "the system font",
     colours: { light: colours("light"), dark: colours("dark") },

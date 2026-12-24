@@ -10,7 +10,7 @@ import nextConfig from "@/next.config";
 import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
 import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
-import { matchScore } from "@/lib/find";
+import { find as search } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
@@ -83,11 +83,10 @@ test("names and addresses are each used once", () => {
 
 test("every page the search leads to is one the site answers", () => {
   const pages = new Set(sitemap().map(({ url }) => new URL(url).pathname));
-  for (const { href } of library()) {
-    const [path, group] = href.split("#");
-    expect(pages).toContain(path);
-    /* A group is a place on a page, and only the pages under it have a name to check. */
-    if (!group) expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
+  for (const { href, kind } of library()) {
+    expect(pages).toContain(href);
+    /* The docs have no name to check. */
+    if (kind !== "doc") expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
   }
   for (const wrong of ["/products/nope", "/products/billing", "/products/ai-assistant-app/nope", "/products/billing/till-checkout-screen", "/screens/nope", "/view/till-checkout-screen"])
     expect(proxy(new NextRequest(`http://localhost${wrong}`)).status, wrong).toBe(404);
@@ -116,7 +115,7 @@ test("only what comes with Pro is marked as Pro", () => {
 test("only the products count as products, a set of screens does not", () => {
   const titles = (kind: string) => library().filter((entry) => entry.kind === kind).map((entry) => entry.title);
   expect(titles("product")).toEqual(PRO_PRODUCTS.map((p) => p.title));
-  expect(titles("set")).toEqual(PRO_SETS.map((s) => s.label));
+  expect(titles("set")).toEqual([...SCREEN_CATEGORIES, ...PRO_SETS].map((s) => s.label));
 });
 
 test("every product has its line and its pictures on the products page", () => {
@@ -132,8 +131,8 @@ test("every product has its line and its pictures on the products page", () => {
 });
 
 test("a search for one step finds it in the product and on its own", () => {
-  /* The way the search dialog asks. */
-  const find = (words: string) => library().filter((entry) => matchScore(`${entry.title} · ${entry.href}`, words, entry.words.split(" ")) > 0);
+  const entries = library();
+  const find = (words: string) => search(entries, words).hits.map((hit) => hit.entry);
   expect(find("ai assistant")[0]).toMatchObject({ kind: "product", title: "AI assistant app" });
   for (const words of ["onboarding", "sign in", "Sign up", "login"]) {
     const found = find(words);
@@ -141,10 +140,4 @@ test("a search for one step finds it in the product and on its own", () => {
     expect(found.some((entry) => !entry.pro && entry.kind === "screen"), words).toBe(true);
   }
   expect(find("zzzz")).toEqual([]);
-});
-
-test("the site search hides everything for a word that is only signs", () => {
-  expect(matchScore("Button · button Actions", "?")).toBe(0);
-  expect(matchScore("Button · button Actions", " ")).toBe(1);
-  expect(matchScore("Button · button Actions", "butt")).toBeGreaterThan(0);
 });

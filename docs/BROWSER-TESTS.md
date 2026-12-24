@@ -48,7 +48,8 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
   that fails; an issue made, changed, deleted and undone. Each by keyboard alone, with
   a mouse, and at the size of a phone. By keyboard, everything is reached with Tab
   or Shift and Tab, and has to show its focus.
-- **The site** (`site.spec.ts`): the links at the top, search, copying a command and
+- **The site** (`site.spec.ts`): the links at the top, the search and the
+  list pages that follow it, copying a command and
   pasting it, the saved mode, and the menu on a phone.
 - **Accessibility** (`accessibility.spec.ts`): an axe scan of the same pages, in
   Chromium. `KNOWN` in the file lists what we have not fixed.

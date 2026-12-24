@@ -1,0 +1,2 @@
+/** What the search shows before anyone has typed or opened something: one of each kind, by address. */
+export const START: readonly string[] = ["/products/ai-assistant-app", "/screens/auth", "/screens/billing", "/screens/overview-screen", "/blocks/board", "/components/date-picker", "/screens/booking", "/screens/onboarding", "/blocks/analytics"];

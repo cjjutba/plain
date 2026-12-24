@@ -33,3 +33,6 @@ function shapes(node: ReactNode, indent: string): string {
 /** At 24px, where the line is 1.25. See icon-frame.tsx. */
 export const iconSvg = (name: IconName, style: IconVariant) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">\n${shapes(drawingOf(name, style).children, "  ")}</svg>\n`;
+
+/** Only the shapes, for the search. It draws the svg around them itself. */
+export const iconShapes = (name: IconName, style: IconVariant) => shapes(drawingOf(name, style).children, "").replaceAll("\n", "");

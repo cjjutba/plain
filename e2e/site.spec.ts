@@ -38,10 +38,112 @@ test.describe("desktop", () => {
     const flow = search.getByRole("option", { name: /^Onboarding Pro AI assistant app/ });
     await expect(flow).toBeVisible();
     /* The free ones are there too, without a badge. */
-    await expect(search.getByRole("option", { name: "Midnight onboarding", exact: true })).toBeVisible();
+    await expect(search.getByRole("option", { name: "Onboarding", exact: true }).first()).toBeVisible();
     await flow.click();
     await page.waitForURL("**/products/ai-assistant-app/flow-welcome");
     await expect(page.getByRole("heading", { level: 1, name: /Onboarding/ })).toBeVisible();
+  });
+
+  test("the arrows walk the pictures by row and along them, and never leave the words", async ({ page }) => {
+    await open(page, "/");
+    await page.keyboard.press("ControlOrMeta+k");
+    const search = page.getByRole("dialog", { name: "Search" });
+    const field = search.getByRole("combobox");
+    const on = search.locator("[role=option][aria-selected=true]");
+    await expect(search.getByRole("option").first()).toBeVisible();
+    await expect(on).toHaveCount(0);
+    await page.keyboard.type("booking");
+    const cards = search.getByRole("group", { name: "Screens" }).getByRole("option");
+    await expect(cards.first()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowRight");
+    await expect(cards.nth(1)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowDown");
+    await expect(cards.nth(4)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowUp");
+    await expect(cards.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(field).toBeFocused();
+    await expect(on).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(search).toBeHidden();
+  });
+
+  test("closing the search puts the focus back, and signs alone change nothing", async ({ page }) => {
+    await open(page, "/");
+    const button = page.locator("header").getByRole("button", { name: /^Search/ }).filter({ visible: true });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    const search = page.getByRole("dialog", { name: "Search" });
+    await expect(search.getByRole("option").first()).toBeVisible();
+    await page.keyboard.type("?!");
+    await expect(search.getByText("Nothing fits")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(search).toBeVisible();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+  });
+
+  test("a result opened right after the last letter opens, and another state of the open page shows", async ({ page }) => {
+    await open(page, "/screens");
+    await page.keyboard.press("ControlOrMeta+k");
+    const search = page.getByRole("dialog", { name: "Search" });
+    await expect(search.getByRole("option").first()).toBeVisible();
+    await page.keyboard.type("popup membership payment failed");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/screens\/popup-membership-screen\?view=/);
+    const state = page.getByRole("region", { name: "Pages and states" }).locator("[aria-pressed=true]");
+    await expect(state).toHaveText("Payment failed");
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(search.getByRole("option").first()).toBeVisible();
+    await page.keyboard.type("popup membership offer");
+    await page.keyboard.press("Enter");
+    await expect(state).toHaveText("Offer");
+  });
+
+  test("search by need opens the state that was asked for", async ({ page }) => {
+    await open(page, "/");
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("payment failed");
+    const search = page.getByRole("dialog", { name: "Search" });
+    await expect(search.getByRole("option").first()).toContainText("Payment failed");
+    await search.getByRole("option", { name: /^Popup membership Pro Payment failed/ }).click();
+    await page.waitForURL("**/screens/popup-membership-screen?view=*");
+    await expect(page.getByRole("button", { name: "Payment failed" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("what was opened last is in the search until it is cleared", async ({ page }) => {
+    await open(page, "/blocks/board");
+    await open(page, "/icons/bell");
+    await page.keyboard.press("ControlOrMeta+k");
+    const search = page.getByRole("dialog", { name: "Search" });
+    const recent = search.getByRole("group", { name: "Recently viewed" });
+    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Board/]);
+    await search.getByRole("button", { name: /^Clear recently viewed/ }).click();
+    await expect(recent).toHaveCount(0);
+    await expect(search.getByRole("combobox")).toBeFocused();
+  });
+
+  test("the screens page follows the search, and Back comes to the same matches", async ({ page }) => {
+    await open(page, "/screens");
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("calnedar");
+    await page.waitForURL("**/screens?q=calnedar");
+    await page.keyboard.press("Escape");
+    const matches = page.getByRole("region", { name: "Matches for calnedar" });
+    const card = matches.getByRole("link", { name: /^Pastel calendar/ });
+    await expect(card).toBeVisible();
+    /* The filter of the page still works on what is left. */
+    await page.getByText("Pro", { exact: false }).and(page.locator("label")).click();
+    await expect(card).toBeHidden();
+    await page.locator("label").filter({ hasText: "All" }).click();
+    await card.click();
+    await page.waitForURL("**/screens/pastel-calendar-screen");
+    await page.goBack();
+    await page.waitForURL("**/screens?q=calnedar");
+    await expect(card).toBeVisible();
+    await matches.getByRole("button", { name: /^Clear/ }).click();
+    await expect(page).toHaveURL(/\/screens$/);
+    await expect(page.getByRole("heading", { level: 2, name: "Auth" })).toBeVisible();
   });
 
   test("the products page shows only products, and a card opens its product", async ({ page }) => {

@@ -46,7 +46,7 @@ async function Content({ params }: Props) {
   if (group) {
     const products = SCREEN_CATEGORIES.filter((c) => c.id === name).flatMap((c) => screensIn(c.id).flatMap((s) => productOf(s.name) ?? []));
     return (
-      <GroupPage group={group} text={group.text} all={{ href: "/screens", label: "All" }} groups={groups}>
+      <GroupPage kind="screen" group={group} text={group.text} all={{ href: "/screens", label: "All" }} groups={groups}>
         {products.length > 0 && (
           <p className="mt-1 text-[14.5px] text-ink-2">
             As a whole product:{" "}
