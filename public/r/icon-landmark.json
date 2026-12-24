@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-landmark",
+  "title": "Landmark icon",
+  "description": "A building with columns, for a bank. The roof is lifted off and set down again.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/landmark.tsx",
+      "content": "import { Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The roof is lifted off its columns and set down again. */\nconst motion: IconMotion = {\n  roof: {\n    frames: [\n      { transform: \"none\" },\n      { transform: \"translateY(-1px)\" },\n      { transform: \"translateY(0.3px)\" },\n      { transform: \"none\" },\n    ],\n  },\n}\n\nfunction LandmarkIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <path data-part=\"roof\" d=\"M7.4 1.18a1.3 1.3 0 0 1 1.2 0l5.7 2.9a.98.98 0 0 1-.44 1.85H2.14a.98.98 0 0 1-.44-1.85l5.7-2.9Z\" {...SOLID} />\n      ) : (\n        <path data-part=\"roof\" d=\"M7.72 1.97a.62.62 0 0 1 .56 0l5.35 2.73a.28.28 0 0 1-.13.53h-11a.28.28 0 0 1-.13-.53l5.35-2.73Z\" />\n      )}\n      <path d=\"M3.75 7.75v3M8 7.75v3M12.25 7.75v3M2 13.75h12\" strokeWidth={variant === \"solid\" ? 2.25 : undefined} />\n    </Icon>\n  )\n}\n\nexport { LandmarkIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/landmark.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
