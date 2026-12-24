@@ -112,12 +112,15 @@ export function Stage({
   code,
   agent,
   frame,
+  flush = false,
 }: {
   name: string;
   /** The live component. Leave it out with `frame`. */
   preview?: React.ReactNode;
   code: React.ReactNode;
   agent: StageAgent;
+  /** Let the preview reach the edges, when it has a layout of its own. */
+  flush?: boolean;
   /** Set for a block or a screen: which of the two it is, and the height of its window in pixels. */
   frame?: { height: number; kind: "block" | "screen"; mode?: Mode };
 }) {
@@ -275,7 +278,7 @@ export function Stage({
           <BlockFrame name={name} src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
         </TabsContent>
       ) : (
-        <TabsContent value="preview" className={cn("grid min-h-[380px] grid-cols-1 place-items-center bg-page p-6 sm:p-10", PANEL)}>
+        <TabsContent value="preview" className={cn("grid min-h-[380px] grid-cols-1 bg-page", !flush && "place-items-center p-6 sm:p-10", PANEL)}>
           {preview}
         </TabsContent>
       )}

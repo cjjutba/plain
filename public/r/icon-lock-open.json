@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lock-open",
+  "title": "Lock open icon",
+  "description": "The shackle swings open and falls back.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lock-open.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The shackle swings open and falls back. */\nconst motion: IconMotion = {\n  shackle: {\n    origin: \"5px 7px\",\n    frames: [\n      { transform: \"translateY(0px) rotate(0deg)\", easing: EASE_OUT },\n      { transform: \"translateY(-0.9px) rotate(-12deg)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateY(0px) rotate(0deg)\" },\n    ],\n  },\n  body: {\n    frames: [\n      { transform: \"translateY(0px)\" },\n      { transform: \"translateY(0px)\", offset: 0.4, easing: EASE_OUT },\n      { transform: \"translateY(0.5px)\", offset: 0.56, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n}\n\nfunction LockOpenIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"shackle\" d=\"M5 5.4v-.65a3 3 0 0 1 5.8-1.08\" />\n          <path data-part=\"body\" d=\"M4.75 6.25h6.5A2.75 2.75 0 0 1 14 9v2.25A2.75 2.75 0 0 1 11.25 14h-6.5A2.75 2.75 0 0 1 2 11.25V9a2.75 2.75 0 0 1 2.75-2.75ZM8 8.75a.75.75 0 0 0-.75.75V11a.75.75 0 0 0 1.5 0V9.5A.75.75 0 0 0 8 8.75Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"shackle\" d=\"M5 7V4.75a3 3 0 0 1 5.8-1.08\" />\n          <path data-part=\"body\" d=\"M4.75 7h6.5a2 2 0 0 1 2 2v2.25a2 2 0 0 1-2 2h-6.5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 9.7v.85\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { LockOpenIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lock-open.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

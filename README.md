@@ -167,7 +167,8 @@ The site's pages:
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
 | `/screens` | Every screen by category, as a scaled live preview |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
-| `/icons` | Every icon by category, with search and style, size and trigger switches. Pick one for its install command, its import and its SVG |
+| `/icons` | Every icon by category, with search and style, size and trigger switches |
+| `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |
 | `/view/<name>` | One block or screen alone, for the preview frames |
 | `/mcp` | The MCP server (Streamable HTTP, stateless, read only) |
 | any other address | A 404 page with the main sections |

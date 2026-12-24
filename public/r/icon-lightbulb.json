@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lightbulb",
+  "title": "Lightbulb icon",
+  "description": "It flickers twice and swells as it comes on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lightbulb.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It flickers twice and swells as it comes on. */\nconst motion: IconMotion = {\n  bulb: {\n    origin: \"8px 11px\",\n    duration: 600,\n    frames: [\n      { transform: \"scale(1)\", opacity: 1 },\n      { transform: \"scale(1)\", opacity: 0.25, offset: 0.14 },\n      { transform: \"scale(1)\", opacity: 1, offset: 0.26 },\n      { transform: \"scale(1)\", opacity: 0.35, offset: 0.38, easing: EASE_OUT },\n      { transform: \"scale(1.1)\", opacity: 1, offset: 0.62, easing: SPRING },\n      { transform: \"scale(1)\", opacity: 1 },\n    ],\n  },\n}\n\nfunction LightbulbIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"bulb\" d=\"M5.6 12a.6.6 0 0 1-.6-.6c0-.7-.3-1.2-.75-1.65a5.1 5.1 0 1 1 7.5 0c-.45.45-.75.95-.75 1.65a.6.6 0 0 1-.6.6Z\" {...SOLID} />\n          <path data-part=\"base\" d=\"M6.5 14h3\" />\n        </>\n      ) : (\n        <>\n          <path data-part=\"bulb\" d=\"M5.75 11.25v-.4c0-.6-.35-1.1-.8-1.55a4.35 4.35 0 1 1 6.1 0c-.45.45-.8.95-.8 1.55v.4Z\" />\n          <path data-part=\"base\" d=\"M6.5 13.9h3\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { LightbulbIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lightbulb.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

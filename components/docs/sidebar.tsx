@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { ChevronRightIcon } from "@/components/icons/chevron-right";
 import { ProBadge } from "@/components/site/pro-badge";
-import { ICON_PICKED, OPEN_SEARCH } from "@/components/site/search";
+import { OPEN_SEARCH } from "@/components/site/search";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SearchField } from "@/components/ui/search-field";
@@ -131,14 +131,13 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): 
         pro.screens,
       ),
     };
-  /* The icons share one page, so a link there picks the icon on it. */
   if (under(path, "/icons"))
     return {
       id: "icons",
       title: "Icons",
       noun: "icons",
       all: { href: "/icons", title: "All icons", count: index.icons },
-      groups: icons.map((g) => ({ id: g.id, label: g.label, items: g.items.map((i) => ({ href: `/icons#${i.name}`, title: i.title, label: i.title, words: i.words })).sort(byTitle) })),
+      groups: icons.map((g) => ({ id: g.id, label: g.label, items: g.items.map((i) => ({ href: `/icons/${i.name}`, title: i.title, label: i.title, words: i.words })).sort(byTitle) })),
     };
   if (under(path, "/docs") || under(path, "/design-system"))
     return {
@@ -313,7 +312,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={path === section.all.href}>
-                  <Link href={section.all.href} onClick={() => sayIcon(section.all!.href)}>
+                  <Link href={section.all.href}>
                     {/* The room of an arrow, so the counts stay in one line. */}
                     <span className="flex-1">{section.all.title}</span>
                     <Count className="me-5.5">{section.all.count}</Count>
@@ -348,7 +347,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                     {g.items.map((i) => (
                       <SidebarMenuItem key={i.href}>
                         <SidebarMenuButton asChild isActive={path === i.href} className={cn(i === best && path !== i.href && "bg-hover text-ink")}>
-                          <Link href={i.href} onClick={() => sayIcon(i.href)} aria-label={i.label === i.title ? undefined : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
+                          <Link href={i.href} aria-label={i.label === i.title ? undefined : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
                             <span className="flex-1">{i.label}</span>
                             {i.pro && <ProBadge className="h-[18px] px-1.5 text-[11px] in-data-[active=true]:text-ink" />}
                             {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
@@ -381,39 +380,14 @@ function Count({ className, children }: { className?: string; children: React.Re
   return <span className={cn("font-mono text-[11.5px] font-normal text-ink-2 tabular-nums", className)}>{children}</span>;
 }
 
-/* The router changes the hash without a hashchange, so a link to an icon says which one it picked. */
-function sayIcon(href: string) {
-  if (under(href.split("#")[0], "/icons")) window.dispatchEvent(new CustomEvent(ICON_PICKED, { detail: href.split("#")[1] ?? "" }));
-}
-
-/** The address with the icon that is picked, which only the hash says. */
-function useIconAt(path: string) {
-  const [icon, setIcon] = useState("");
-  const on = under(path, "/icons");
-  useEffect(() => {
-    if (!on) return;
-    const read = () => setIcon(window.location.hash.slice(1));
-    const picked = (event: Event) => setIcon((event as CustomEvent<string>).detail);
-    read();
-    window.addEventListener("hashchange", read);
-    window.addEventListener(ICON_PICKED, picked);
-    return () => {
-      window.removeEventListener("hashchange", read);
-      window.removeEventListener(ICON_PICKED, picked);
-    };
-  }, [on]);
-  return on && icon ? `${path}#${icon}` : path;
-}
-
 type Props = { index: NavIndex; pro: ProNav; icons: IconNav; aliases: NavAliases; menu?: boolean };
 
 function Live({ index, pro, icons, aliases, menu = false }: Props) {
   const path = usePathname();
-  const at = useIconAt(path);
   const section = useMemo(() => sectionAt(path, index, pro, icons), [path, index, pro, icons]);
   if (!section) return null;
   /* A new section starts at the top, with nothing typed. */
-  const tree = <Tree key={section.id} section={section} path={at} aliases={aliases} menu={menu} />;
+  const tree = <Tree key={section.id} section={section} path={path} aliases={aliases} menu={menu} />;
   return menu ? (
     <Sidebar role="none" className="h-auto w-full border-e-0 border-t bg-transparent [--nav:40px] [--side:var(--surface)]">
       {tree}

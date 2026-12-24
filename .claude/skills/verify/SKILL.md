@@ -75,7 +75,7 @@ when one fails. If you changed a flow it walks, or fixed a bug it could have cau
 change `e2e/` with it.
 
 Open what you changed: `/components/<name>`, `/blocks/<name>`, `/screens/<name>`,
-`/icons`, or the page itself. `/view/<name>` shows a block or a screen alone. If
+`/icons/<name>`, or the page itself. `/view/<name>` shows a block or a screen alone. If
 you changed a shared part, a token or an icon, open two or three things that use
 it as well.
 

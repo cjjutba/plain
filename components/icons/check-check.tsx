@@ -11,8 +11,8 @@ function CheckCheckIcon({ variant = "outline", ...props }: IconProps) {
     <Icon motion={motion} {...props}>
       {variant === "solid" ? (
         <>
-          <path data-part="first" d="M1.25 8.75 4 11.5 9.75 4.75" strokeWidth={2} />
-          <path data-part="second" d="M8.2 11.3l.2.2 6.35-6.75" strokeWidth={2} />
+          <path data-part="first" d="M1.5 8.75 4 11.25 9.6 4.75" strokeWidth={2} />
+          <path data-part="second" d="M8.2 11.05l.2.2 6.1-6.5" strokeWidth={2} />
         </>
       ) : (
         <>

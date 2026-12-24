@@ -34,7 +34,7 @@ import {
 } from "@/lib/agent";
 import { BLOCKS, findBlock } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, type Category } from "@/lib/catalog";
-import { ICON_CATEGORIES, findIcon, searchIcons, type IconCategory } from "@/lib/icons";
+import { ICON_CATEGORIES, ICON_STYLES, findIcon, searchIcons, type IconCategory } from "@/lib/icons";
 import { OVERWRITE_FOR_AGENTS, RUNNERS, type Runner } from "@/lib/install";
 import { searchKit } from "@/lib/kit-search";
 import { COMPONENT_URI, PROMPT, RESOURCES, TOOLS, type ToolName } from "@/lib/mcp-tools";
@@ -259,6 +259,7 @@ export function createServer() {
       }),
       outputSchema: z.object({
         count: z.number(),
+        styles: z.array(z.string()).describe("The styles every icon comes in. Pass one as variant."),
         icons: z.array(
           z.object({
             name: z.string(),
@@ -279,7 +280,7 @@ export function createServer() {
       const body = found.length
         ? iconsMarkdown(found, query ? `Plain icons for "${query}"` : undefined)
         : `No Plain icon matches "${query}". Try another word, or call search_icons with no query for the whole list.`;
-      return { ...text(body), structuredContent: { count: icons.length, icons } };
+      return { ...text(body), structuredContent: { count: icons.length, styles: ICON_STYLES.map((s) => s.id), icons } };
     },
   );
 
