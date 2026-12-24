@@ -64,6 +64,7 @@ const look = [
   "[--ok:#047b5d] [--danger:#c70a24] [--danger-ink:#8e0b21] [--focus:#005bd3] [--link:#005bd3]",
   "[--brand:var(--ink)] [--brand-ink:#ffffff] [--radius:8px] [--card-radius:12px] [--motion-press:1]",
   "[--bar:#1a1a1a] [--bar-2:#303030] [--bar-line:#616161] [--bar-ink:#e3e3e3] [--bar-ink-2:#b5b5b5]",
+  "[--bar-3:#38383b] [--bar-main:#ffffff] [--bar-main-ink:#303030] [--bar-main-hover:#ebebeb] [--banner:#1a1a1a] [--banner-line:#3a3a3a]",
   "[--pick:#303030] [--pick-ink:#ffffff] [--pick-ink-2:#b5b5b5] [--mark:#8ce8d0] [--mark-ink:#0c3b30]",
   "[--main:#404040] [--main-ink:#ffffff] [--main-hover:#1a1a1a] [--glow-a:#c9c5ed] [--glow-b:#b1e1d8] [--sheen:#f9f9f9] [--sheen-2:#ececec]",
   "[--art-paper:#ffffff] [--art-blue:#e0edff] [--art-blue-2:#4b7fd6] [--art-lilac:#e6e0fd] [--art-lilac-2:#6a55cf] [--art-rose:#fbdfd9] [--art-rose-2:#d9603f] [--art-green:#2f7d5b] [--art-ink:#2b2b2b]",
@@ -561,7 +562,7 @@ function TopBar({
     return () => window.removeEventListener("keydown", listen)
   }, [])
 
-  const chip = "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[10px] bg-(--bar-2) text-(--bar-ink) hover:bg-[color-mix(in_srgb,var(--bar-2),#fff_10%)] focus-ring outline-white!"
+  const chip = "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[10px] bg-(--bar-2) text-(--bar-ink) hover:bg-[color-mix(in_srgb,var(--bar-2),white_10%)] focus-ring outline-white!"
   return (
     <header className="sticky top-0 z-30 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 bg-(--bar) px-2 text-(--bar-ink) max-md:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex min-w-0 items-center gap-2 md:ps-2">
@@ -701,7 +702,7 @@ function Trial({
         )}
       >
         You are on a free trial
-        <span className={cn("grid place-items-center transition-[rotate] duration-200 motion-reduce:transition-none", open ? "size-8 rounded-[8px] bg-[#38383b]" : "size-4 rotate-180")}>
+        <span className={cn("grid place-items-center transition-[rotate] duration-200 motion-reduce:transition-none", open ? "size-8 rounded-[8px] bg-(--bar-3)" : "size-4 rotate-180")}>
           <ChevronDownIcon play="none" strokeWidth={2} />
         </span>
       </button>
@@ -717,7 +718,7 @@ function Trial({
             )}
           </p>
           <p className="mt-3">Pick a plan before then and your store stays open, just as you left it.</p>
-          <Button className={cn(button, "mt-3 w-full bg-white text-[#303030] hover:bg-[#ebebeb] outline-white!")} type="button" onClick={onPlan}>
+          <Button className={cn(button, "mt-3 w-full bg-(--bar-main) text-(--bar-main-ink) hover:bg-(--bar-main-hover) outline-white!")} type="button" onClick={onPlan}>
             Pick a plan
           </Button>
         </div>
@@ -1041,7 +1042,7 @@ function Question({
                 className="peer sr-only"
               />
               {option.icon && (
-                <span aria-hidden className="grid size-8 shrink-0 place-items-center text-[color-mix(in_srgb,var(--ink),#000_45%)] transition-colors duration-150 group-has-checked/card:text-(--pick-ink) dark:text-ink">
+                <span aria-hidden className="grid size-8 shrink-0 place-items-center text-[color-mix(in_srgb,var(--ink),black_45%)] transition-colors duration-150 group-has-checked/card:text-(--pick-ink) dark:text-ink">
                   {option.icon}
                 </span>
               )}
@@ -1108,9 +1109,9 @@ function Page({ className, ...props }: React.ComponentProps<"div">) {
 
 function Banner({ trialEnds, onPlan, onClose }: { trialEnds?: string; onPlan: () => void; onClose: () => void }) {
   return (
-    <div className="mb-4 relative flex min-h-[58px] items-center gap-4 rounded-[10px] bg-[#1a1a1a] py-3 ps-[17px] pe-[13px] text-[13px] leading-5 text-[#e3e3e3] shadow-[inset_0_0_0_1px_#3a3a3a] max-sm:flex-wrap max-sm:gap-y-2">
+    <div className="mb-4 relative flex min-h-[58px] items-center gap-4 rounded-[10px] bg-(--banner) py-3 ps-[17px] pe-[13px] text-[13px] leading-5 text-(--bar-ink) shadow-[inset_0_0_0_1px_var(--banner-line)] max-sm:flex-wrap max-sm:gap-y-2">
       <p className="me-auto max-sm:basis-full max-sm:pe-8">{trialEnds ? `Your store is free until ${trialEnds}. It needs a plan after that.` : "Your store is free for now. It needs a plan after the trial."}</p>
-      <Button type="button" className={cn(button, "bg-white text-[#303030] hover:bg-[#ebebeb] outline-white!")} onClick={onPlan}>
+      <Button type="button" className={cn(button, "bg-(--bar-main) text-(--bar-main-ink) hover:bg-(--bar-main-hover) outline-white!")} onClick={onPlan}>
         Pick a plan
       </Button>
       <button type="button" aria-label="Hide this" onClick={onClose} className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-[6px] text-white max-sm:absolute max-sm:end-2.5 max-sm:top-2.5 hover:bg-white/15 focus-ring outline-white!">

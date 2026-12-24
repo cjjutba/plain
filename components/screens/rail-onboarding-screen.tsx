@@ -77,13 +77,16 @@ const look = [
   "dark:[--ink:#f5f5f5] dark:[--ink-2:#b0b0b0] dark:[--ink-3:#9a9a9a] dark:[--line:#363636] dark:[--line-field:#858585] dark:[--edge:#858585]",
   "dark:[--off:#a0a0a0] dark:[--big:#8a8a8a] dark:[--press:#ffffff] dark:[--danger-ink:#ff9d87]",
   "[--stage:#111111] [--stage-ink:#ffffff] [--stage-ink-2:#a6a6a6] [--stage-line:#2c2c2c] [--tile:#1f1f1f] [--tile-ink:#757575] dark:[--stage:#080808] dark:[--tile:#1c1c1c]",
+  "[--chip:#262626] [--chip-line:#4a4a4a] [--tile-hover:#333333] [--badge:#222222] dark:[--badge:#383838]",
+  /* What sits on a photo, a map or a printed card is white with dark words in both modes. */
+  "[--paper-ink:#222222] [--paper-ink-2:#6a6a6a] [--paper-danger:#b8321a]",
   "[--go-from:#d92b4b] [--go-to:#bd1457] [--brand:var(--ink)] [--brand-ink:var(--page)] [--card-radius:20px] [--elev-card:none]",
   "[--motion-press:0.96] [--motion-base:250ms] [--motion-spring:cubic-bezier(0.2,0,0,1)]",
   "[--spring:linear(0,0.16,0.42,0.63,0.78,0.875,0.93,0.965,0.985,1)] [--bounce:linear(0,0.18,0.49,0.76,0.93,1.01,1.036,1.032,1.02,1.008,1)]",
   "[--shift:48px] motion-reduce:[--shift:0px]",
   "[--art-red:#d5493f] [--art-pink:#e79bab] [--art-blue:#4d82b4] [--art-green:#5a9a57] [--art-gold:#e8b23f] [--art-wood:#c98f56]",
   "[--art-dark:#2f3338] [--art-steel:#c3c9ce] [--art-cream:#f6efe2] [--art-clay:#cf7350]",
-  "[--map-land:#f3f1ec] [--map-road:#ffffff] [--map-park:#d5e9cd] [--map-water:#c9dfee]",
+  "[--map-land:#f3f1ec] [--map-road:#ffffff] [--map-park:#d5e9cd] [--map-water:#c9dfee] [--map-bare:#e4ebf1] [--art-mat:#f0f0f0]",
 ]
 
 /* The pages that are black from edge to edge, in light and in dark. */
@@ -579,11 +582,11 @@ function RailOnboardingScreen({
   /** What a chapter shows once it holds something. */
   const media: Record<Chapter, React.ReactNode> = {
     about: qualifications.every((one) => one.optional || answers.qualifications[one.id]) && (
-      <span className="grid size-full place-items-center rounded-full bg-[#262626] text-[14px] font-semibold text-(--stage-ink) shadow-[inset_0_0_0_1px_#4a4a4a]">{initials(first || appName)}</span>
+      <span className="grid size-full place-items-center rounded-full bg-(--chip) text-[14px] font-semibold text-(--stage-ink) shadow-[inset_0_0_0_1px_var(--chip-line)]">{initials(first || appName)}</span>
     ),
     location: (answers.area || answers.address) && <MapArt pin={!answers.area} className="size-full" />,
     photos: count >= minPhotos && step !== "photos" && <Picture photo={answers.photos[0]} />,
-    service: answers.title && answers.expertise && chapter !== "service" && <span className="grid size-full place-items-center bg-[#f0f0f0] p-1">{service?.art}</span>,
+    service: answers.title && answers.expertise && chapter !== "service" && <span className="grid size-full place-items-center bg-(--art-mat) p-1">{service?.art}</span>,
     offerings: answers.offerings.length > 0 && !MAKE.includes(step) && <Picture photo={photoOf(answers.offerings[0].photo)} />,
     details: (answers.agreed || step === "requirements") && <Signed />,
   }
@@ -714,7 +717,7 @@ function RailOnboardingScreen({
                   ["Clients can find you", "It goes live when it is approved."],
                 ].map(([title, text], n) => (
                   <li key={title} className="flex gap-4 pb-6">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#262626] text-[16px] font-semibold shadow-[inset_0_0_0_1px_#4a4a4a]">{n + 1}</span>
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-(--chip) text-[16px] font-semibold shadow-[inset_0_0_0_1px_var(--chip-line)]">{n + 1}</span>
                     <span className="pt-1 text-[14px] leading-[22px]">
                       <span className="block text-[15px] font-semibold">{title}</span>
                       <span className="block text-ink-2">{text}</span>
@@ -726,7 +729,7 @@ function RailOnboardingScreen({
               <ul className="mt-8 max-w-[434px] border-b border-line pb-[23px] md:mt-10">
                 {CHAPTERS.map((one) => (
                   <li key={one.id}>
-                    <button type="button" className="group -mx-3 flex h-[72px] w-[calc(100%+24px)] cursor-pointer items-center gap-4 rounded-[16px] px-3 text-start transition-colors duration-200 focus-ring-inset hover:bg-[#1f1f1f]" onClick={() => visit(one.id)}>
+                    <button type="button" className="group -mx-3 flex h-[72px] w-[calc(100%+24px)] cursor-pointer items-center gap-4 rounded-[16px] px-3 text-start transition-colors duration-200 focus-ring-inset hover:bg-(--tile)" onClick={() => visit(one.id)}>
                       <span className={cn("block size-12 shrink-0 overflow-hidden", one.id === "about" ? "rounded-full" : "rounded-[12px]")}>{media[one.id]}</span>
                       <span className="min-w-0 flex-1 text-[14px] leading-[18px]">
                         <span className="block font-semibold">{one.label}</span>
@@ -791,7 +794,7 @@ function RailOnboardingScreen({
     ),
     qualifications: () => (
       <Body className="md:pt-[min(86px,9vh)] md:pb-6">
-        <span data-late className="mx-auto grid size-[72px] place-items-center rounded-full border-2 border-surface bg-[#222222] dark:bg-[#383838] text-[26px] font-medium text-white shadow-[0_6px_20px_rgb(0_0_0/0.14)] md:size-[100px] md:border-3 md:text-[30px]" aria-hidden>
+        <span data-late className="mx-auto grid size-[72px] place-items-center rounded-full border-2 border-surface bg-(--badge) text-[26px] font-medium text-white shadow-[0_6px_20px_rgb(0_0_0/0.14)] md:size-[100px] md:border-3 md:text-[30px]" aria-hidden>
           {initials(first || appName)}
         </span>
         <h1 tabIndex={-1} className={cn(heading, "mt-6 text-center outline-none md:mt-[29px]")}>
@@ -888,10 +891,10 @@ function RailOnboardingScreen({
                 <span className="block size-full overflow-hidden rounded-[14px] bg-canvas">
                   <Picture photo={photo} named />
                 </span>
-                {n === 0 && <span className="absolute start-4 bottom-4 rounded-full bg-white px-3 py-2 text-[12px] leading-4 font-medium text-[#222222]">Cover</span>}
+                {n === 0 && <span className="absolute start-4 bottom-4 rounded-full bg-white px-3 py-2 text-[12px] leading-4 font-medium text-(--paper-ink)">Cover</span>}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" aria-label={`Change ${photo.name}`} className="absolute end-2 top-2 grid size-8 cursor-pointer place-items-center rounded-full bg-white text-[#222222] shadow-[0_1px_4px_rgb(0_0_0/0.3)] transition-[scale] duration-250 focus-ring hover:scale-106">
+                    <button type="button" aria-label={`Change ${photo.name}`} className="absolute end-2 top-2 grid size-8 cursor-pointer place-items-center rounded-full bg-white text-(--paper-ink) shadow-[0_1px_4px_rgb(0_0_0/0.3)] transition-[scale] duration-250 focus-ring hover:scale-106">
                       <MoreIcon size={16} />
                     </button>
                   </DropdownMenuTrigger>
@@ -1054,7 +1057,7 @@ function RailOnboardingScreen({
                   {on && (
                     <>
                       <span className="absolute -inset-0.5 rounded-[16px] shadow-[inset_0_0_0_2px_var(--ink),inset_0_0_0_4px_var(--surface)]" />
-                      <span className="absolute end-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-white text-[#222222] shadow-[0_1px_4px_rgb(0_0_0/0.3)] motion-safe:animate-[rail-fill_456ms_var(--bounce)]">
+                      <span className="absolute end-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-white text-(--paper-ink) shadow-[0_1px_4px_rgb(0_0_0/0.3)] motion-safe:animate-[rail-fill_456ms_var(--bounce)]">
                         <CheckIcon size={14} play="mount" strokeWidth={2} />
                       </span>
                     </>
@@ -1348,7 +1351,7 @@ function Rail({
           type="button"
           aria-expanded={wide}
           aria-label={wide ? "Hide chapter names" : "Show chapter names"}
-          className="grid size-12 cursor-pointer place-items-center rounded-full bg-(--tile) transition-colors duration-300 focus-ring hover:bg-[#333333]"
+          className="grid size-12 cursor-pointer place-items-center rounded-full bg-(--tile) transition-colors duration-300 focus-ring hover:bg-(--tile-hover)"
           onClick={() => onWide(!wide)}
         >
           <span className={cn("grid place-items-center transition-[rotate] duration-[584ms] ease-(--spring) motion-reduce:transition-none", wide && "rotate-180")}>
@@ -1848,7 +1851,7 @@ function AreaDialog({ open, value, max, unit, onClose, onSave }: { open: boolean
       />
       <div className="relative mt-4 h-[180px] shrink-0 overflow-hidden rounded-[16px]">
         <MapArt radius={area.radius / max} className="size-full" />
-        {area.place.trim() && <span className="absolute inset-x-4 bottom-4 mx-auto w-fit max-w-[80%] truncate rounded-full bg-white px-4 py-2 text-[14px] font-medium text-[#222222] shadow-[0_2px_8px_rgb(0_0_0/0.2)]">{area.place}</span>}
+        {area.place.trim() && <span className="absolute inset-x-4 bottom-4 mx-auto w-fit max-w-[80%] truncate rounded-full bg-white px-4 py-2 text-[14px] font-medium text-(--paper-ink) shadow-[0_2px_8px_rgb(0_0_0/0.2)]">{area.place}</span>}
       </div>
       <div className="mt-5 mb-2 flex items-center gap-5">
         <Slider
@@ -2074,7 +2077,7 @@ function PhotosDialog({
                         <Dots label={`Saving ${photo.name}`} />
                       </span>
                     )}
-                    {!busy && failed.includes(photo.id) && <span className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-full bg-white px-3 py-1.5 text-[12px] leading-4 font-medium text-[#b8321a]">Not saved</span>}
+                    {!busy && failed.includes(photo.id) && <span className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-full bg-white px-3 py-1.5 text-[12px] leading-4 font-medium text-(--paper-danger)">Not saved</span>}
                     {!busy && (
                       <button
                         type="button"
@@ -2258,15 +2261,15 @@ function PhotoRow() {
 /** How the listing will look, with their own cover, name and title. */
 function Listing({ photo, letter, title, person, status, className }: { photo?: RailPhoto; letter: string; title: string; person: string; status?: string; className?: string }) {
   return (
-    <div className={cn("relative flex h-[340px] w-[240px] shrink-0 transform-3d flex-col [&>*]:backface-hidden items-center rounded-[24px] bg-white p-2 text-center text-[#222222] lg:h-[456px] lg:w-[321px]", className)}>
+    <div className={cn("relative flex h-[340px] w-[240px] shrink-0 transform-3d flex-col [&>*]:backface-hidden items-center rounded-[24px] bg-white p-2 text-center text-(--paper-ink) lg:h-[456px] lg:w-[321px]", className)}>
       <span className="block h-[168px] w-full overflow-hidden rounded-[17px] lg:h-[225px]">
         <Picture photo={photo} />
       </span>
-      <span className="-mt-8 grid size-16 place-items-center rounded-full border-4 border-white bg-[#222222] text-[20px] font-medium text-white lg:-mt-10 lg:size-20 lg:text-[24px]" aria-hidden>
+      <span className="-mt-8 grid size-16 place-items-center rounded-full border-4 border-white bg-(--paper-ink) text-[20px] font-medium text-white lg:-mt-10 lg:size-20 lg:text-[24px]" aria-hidden>
         {letter}
       </span>
       <span className="mt-6 line-clamp-2 px-4 text-[20px] leading-6 font-semibold tracking-[-0.026em] text-balance [overflow-wrap:anywhere] lg:mt-[35px] lg:text-[26px] lg:leading-[30px]">{title || "Your service"}</span>
-      <span className="mt-1 text-[16px] leading-6 text-[#6a6a6a] lg:text-[18px]">{person}</span>
+      <span className="mt-1 text-[16px] leading-6 text-(--paper-ink-2) lg:text-[18px]">{person}</span>
       {status && (
         <span className="absolute start-5 top-5 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[14px] leading-4 font-medium motion-safe:animate-[rail-fill_574ms_var(--bounce)_900ms_backwards]">
           <span className="size-2 rounded-full bg-(--art-gold)" />
@@ -2298,8 +2301,8 @@ function MapArt({ radius, pin = false, className }: { radius?: number; pin?: boo
         </span>
       ) : (
         <>
-          <span className="absolute inset-0 m-auto aspect-square rounded-full bg-[#222222]/18 transition-[height] duration-[355ms] ease-(--spring)" style={{ height: radius === undefined ? "66%" : `${30 + radius * 90}%` }} />
-          <span className="absolute inset-0 m-auto grid aspect-square h-[37%] max-h-7 place-items-center rounded-full bg-[#222222]">
+          <span className="absolute inset-0 m-auto aspect-square rounded-full bg-[color-mix(in_srgb,var(--paper-ink)_18%,transparent)] transition-[height] duration-[355ms] ease-(--spring)" style={{ height: radius === undefined ? "66%" : `${30 + radius * 90}%` }} />
+          <span className="absolute inset-0 m-auto grid aspect-square h-[37%] max-h-7 place-items-center rounded-full bg-(--paper-ink)">
             <span className="size-[28%] rounded-full bg-white" />
           </span>
         </>
@@ -2311,7 +2314,7 @@ function MapArt({ radius, pin = false, className }: { radius?: number; pin?: boo
 /** A signed page with a seal on it. */
 function Signed() {
   return (
-    <span className="grid size-full place-items-center bg-[#e4ebf1]">
+    <span className="grid size-full place-items-center bg-(--map-bare)">
       <svg viewBox="0 0 48 48" aria-hidden className="size-full">
         <path d="M14 8h14l7 7v23a2.5 2.5 0 0 1-2.5 2.500h-18.500A2.5 2.5 0 0 1 11.5 38V10.500A2.5 2.5 0 0 1 14 8Z" fill="#ffffff" />
         <path d="M28 8l7 7h-5a2 2 0 0 1-2-2Z" fill="var(--art-steel)" />

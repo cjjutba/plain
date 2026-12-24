@@ -61,6 +61,7 @@ import { Textarea } from "@/components/ui/textarea"
  * gradient squares also have colours of their own, beside their shapes.
  */
 const look = [
+  "[--orb:conic-gradient(from_40deg,#7fe0ee,#2c6fd6_14%,#3a2a8c_26%,#5fc4ea_40%,#2f55c9_55%,#4a1f7a_68%,#58b8e8_82%,#7fe0ee)]",
   "[font-family:'Inter_Variable',-apple-system,system-ui,'Segoe_UI',Roboto,Arial,sans-serif]",
   "[--page:#ffffff] [--canvas:#fafafa] [--surface:#ffffff] [--field:#ffffff] [--fill:#f3f3f4] [--hover:#f6f6f7]",
   "[--ink:#0f0f10] [--ink-2:#58585b] [--ink-3:#6c6c72] [--line:#e4e4e6] [--line-field:#929297] [--edge:#929297] [--switch-off:#929297]",
@@ -528,8 +529,8 @@ const USES: TilesOnboardingOption[] = [
 const PLANS: TilesOnboardingPlan[] = [
   { value: "starter", label: "Starter", price: 600, yearly: 500, text: "For small projects and trying things out", features: ["30 minutes a month", "Use it in paid work", "One voice of your own"] },
   { value: "maker", label: "Maker", price: 2400, yearly: 2000, firstMonth: 1200, popular: true, text: "For people who publish something every week", features: ["2 hours a month", "Use it in paid work", "Five voices of your own", "Finer sound"] },
-  { value: "pro", label: "Pro", price: 9600, yearly: 8000, text: "For work with a schedule and a lot to make", features: ["10 hours a month", "Use it in paid work", "Everything in Maker", "Full quality files"] },
-  { value: "team", label: "Team", price: 30000, yearly: 25000, text: "For small teams and studios", features: ["40 hours a month", "Use it in paid work", "Everything in Pro", "Five seats"] },
+  { value: "plus", label: "Plus", price: 9600, yearly: 8000, text: "For work with a schedule and a lot to make", features: ["10 hours a month", "Use it in paid work", "Everything in Maker", "Full quality files"] },
+  { value: "team", label: "Team", price: 30000, yearly: 25000, text: "For small teams and studios", features: ["40 hours a month", "Use it in paid work", "Everything in Plus", "Five seats"] },
   { value: "business", label: "Business", price: 120000, yearly: 100000, text: "For companies that make a lot, for a lot of people", features: ["200 hours a month", "Use it in paid work", "Everything in Team", "Twenty seats"] },
   { value: "enterprise", label: "Enterprise", price: null, text: "For anyone who needs their own terms and limits", features: ["Made to fit"], action: "Talk to us" },
 ]
@@ -1280,7 +1281,7 @@ function Glow({ glow, className }: { glow?: TilesOnboardingGlow; className?: str
 function Orb({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn("tiles-live block shrink-0 overflow-hidden rounded-full", className)}>
-      <span className="tiles-turn block size-full bg-[conic-gradient(from_40deg,#7fe0ee,#2c6fd6_14%,#3a2a8c_26%,#5fc4ea_40%,#2f55c9_55%,#4a1f7a_68%,#58b8e8_82%,#7fe0ee)]" />
+      <span className="tiles-turn block size-full bg-(image:--orb)" />
     </span>
   )
 }
