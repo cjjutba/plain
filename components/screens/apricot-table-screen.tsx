@@ -4917,7 +4917,7 @@ function Comments({ at, comments, word }: { at: Place; comments: TableComment[];
     setText("")
     setNaming(null)
     window.setTimeout(() => list.current?.lastElementChild?.scrollIntoView({ block: "nearest" }))
-    if (!(await comment(at, words))) setText((now) => now || words)
+    if (!(await comment(at, words))) setText((now) => (now.trim() ? `${words}\n\n${now}` : words))
   }
   const name = (person: TablePerson) => {
     setText(`${text.slice(0, naming ?? 0)}@${person.name} `)

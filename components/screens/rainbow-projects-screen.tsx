@@ -750,7 +750,7 @@ function RainbowProjectsScreen({
         log: [{ id: newId("log"), who: me, at, to: name }],
       }
       push(item)
-      remember({ label: `Added "${name}"`, undo: () => void drop([item.id]), redo: () => bringBack([item]) })
+      if (onDelete) remember({ label: `Added "${name}"`, undo: () => void drop([item.id]), redo: () => bringBack([item]) })
       if (filtered) setMade((m) => [...m, item.id])
       say(`${name} added`)
       if (then === "name") setEditing({ id: item.id, column: NAME })
@@ -763,7 +763,7 @@ function RainbowProjectsScreen({
         return { ...item, id: newId(noun), name: `${item.name} (copy)`, order: next ? (item.order + next.order) / 2 : item.order + 1, updates: [], log: [] }
       })
       fresh.forEach(push)
-      remember({ label: `Copied ${count(fresh.length, noun)}`, undo: () => void drop(fresh.map((i) => i.id)), redo: () => bringBack(fresh) })
+      if (onDelete) remember({ label: `Copied ${count(fresh.length, noun)}`, undo: () => void drop(fresh.map((i) => i.id)), redo: () => bringBack(fresh) })
       setSelected(new Set())
       toast(`${count(fresh.length, noun)} copied`)
     },
@@ -774,7 +774,7 @@ function RainbowProjectsScreen({
       if (panel && ids.includes(itemList.idNow(panel.id))) setPanel(null)
       void drop(ids).then((ok) => {
         if (!ok) return
-        remember({ label: `Deleted ${count(ids.length, noun)}`, undo: back, redo: () => void drop(ids) })
+        if (onRestore || onCreate) remember({ label: `Deleted ${count(ids.length, noun)}`, undo: back, redo: () => void drop(ids) })
         toast(`${count(ids.length, noun)} deleted`, (onRestore || onCreate) && { action: { label: "Undo", onClick: () => travel(true) } })
       })
     },
@@ -4767,7 +4767,7 @@ function ReplyField({ ref, open, setOpen, onSend }: { ref: React.Ref<HTMLTextAre
     if (!words) return
     setText("")
     setOpen(false)
-    if (!(await onSend(words))) setText(words)
+    if (!(await onSend(words))) setText((now) => (now.trim() ? `${words}\n\n${now}` : words))
   }
   return (
     <div className="flex min-w-0 flex-1 items-end gap-2">
@@ -4863,7 +4863,7 @@ function Composer({ open, setOpen, text: before = "", label, send, onSend }: { o
     setText("")
     setOpen(false)
     if (await onSend(words)) return
-    setText(words)
+    setText((now) => (now.trim() ? `${words}\n\n${now}` : words))
     setOpen(true)
   }
   if (!open)

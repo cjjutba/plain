@@ -4280,8 +4280,8 @@ function Composer({ draft, onDraft, onSend }: { draft: string; onDraft: (text: s
     if (!words) return
     setText("")
     onDraft("")
-    /* It did not get through: your words come back, unless you began with others. */
-    if (!(await onSend(words))) setText((now) => now || words)
+    /* It did not get through: your words come back, above what you wrote since. */
+    if (!(await onSend(words))) setText((now) => (now.trim() ? `${words}\n\n${now}` : words))
   }
   return (
     <form

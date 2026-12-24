@@ -3709,7 +3709,7 @@ function Comments({ comments, name, onAdd }: { comments: CrmComment[]; name: str
     if (!words) return
     setText("")
     /* What did not go through is there to send again. */
-    if (!(await onAdd(words))) setText((now) => now || words)
+    if (!(await onAdd(words))) setText((now) => (now.trim() ? `${words}\n\n${now}` : words))
   }
   return (
     <section aria-label="Comments" className="grid gap-4">

@@ -2189,8 +2189,9 @@ function Reply({ issue, writer }: { issue: ThreadIssue; writer: React.Ref<Editor
     drafts.delete(issue.id)
     setRound((n) => n + 1)
     if (await act.comment(issue.id, body)) return true
-    /* It did not get through, so the words come back. */
-    if (!drafts.get(issue.id)) drafts.set(issue.id, text)
+    /* It did not get through, so the words come back, above what was written since. */
+    const since = drafts.get(issue.id)
+    drafts.set(issue.id, since?.trim() ? `${body}\n\n${since}` : text)
     setRound((n) => n + 1)
     return false
   }

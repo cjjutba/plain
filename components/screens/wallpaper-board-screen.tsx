@@ -3784,7 +3784,7 @@ function Talk({ card, onNavigate }: { card: WallpaperCard; onNavigate?: (href: s
     const ok = await acts.current.note(card.id, (list) => [{ id: newId("comment"), who: me, at: now || addHours(localDay(), 0), text: words }, ...list])
     /* The words are not lost when it could not be sent. */
     if (!ok) {
-      setText(words)
+      setText((now) => (now.trim() ? `${words}\n\n${now}` : words))
       setOpen(true)
     }
   }

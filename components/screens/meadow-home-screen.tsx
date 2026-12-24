@@ -2055,8 +2055,9 @@ function QuestionsCard({ project }: { project: HomeProject }) {
   const send = (event: React.FormEvent) => {
     event.preventDefault()
     if (!text.trim()) return
+    const words = text.trim()
     setText("")
-    void comment(first.id, text.trim()).then((id) => id || setText(text))
+    void comment(first.id, words).then((id) => id || setText((now) => (now.trim() ? `${words} ${now}` : words)))
   }
   return (
     <div className="flex h-full flex-col p-4">
@@ -3180,7 +3181,7 @@ function Composer({ onSend }: { onSend: (text: string) => Promise<unknown> }) {
     const words = text.trim()
     if (!words) return
     setText("")
-    void onSend(words).then((ok) => ok || setText((now) => now || words))
+    void onSend(words).then((ok) => ok || setText((now) => (now.trim() ? `${words}\n\n${now}` : words)))
   }
   return (
     <form
@@ -3246,7 +3247,7 @@ function Lines({ on, empty, narrow }: { on: string; empty: string; narrow?: bool
     const words = text.trim()
     if (!words) return
     setText("")
-    void comment(on, words).then((id) => id || setText((now) => now || words))
+    void comment(on, words).then((id) => id || setText((now) => (now.trim() ? `${words}\n\n${now}` : words)))
   }
   return (
     <>

@@ -864,7 +864,7 @@ function useThings<T extends { id: string }>({ items, word, create, update, remo
     find,
     can: { create: !!(create || onChange), update: !!(update || onChange), remove: !!(remove || onChange) },
     async create(item: T) {
-      const forget = history.add({ undo: () => doRemove(item.id, nameOf(item)), redo: () => doCreate(item, nameOf(item)) })
+      const forget = !(remove || onChange) ? () => {} : history.add({ undo: () => doRemove(item.id, nameOf(item)), redo: () => doCreate(item, nameOf(item)) })
       const ok = await doCreate(item, nameOf(item))
       if (!ok) forget()
       return ok
@@ -886,7 +886,7 @@ function useThings<T extends { id: string }>({ items, word, create, update, remo
       const item = find(id)
       if (!item) return
       const undo = () => doRestore(item, before, nameOf(item))
-      const forget = history.add({ undo, redo: () => doRemove(id, nameOf(item)) })
+      const forget = !(create || onChange) ? () => {} : history.add({ undo, redo: () => doRemove(id, nameOf(item)) })
       toast(`${nameOf(item)} was deleted`, {
         id: "pastel-deleted",
         action: create || onChange ? { label: "Undo", onClick: () => { forget(); undo() } } : undefined,

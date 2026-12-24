@@ -594,8 +594,11 @@ function Screen({
     return fail("The task was not added", failed)
   }
   async function dropTasks(ids: string[]) {
-    const failed = await tasks.change({ ids, apply: dropItems<TimelineTask>(ids), save: (idNow) => Promise.all(ids.map((id) => onTaskDelete?.(idNow(id)))).then((answers) => answers.find((answer) => !!answer && typeof answer === "object" && "error" in answer)) })
-    return fail("It was not deleted", failed)
+    /* Each on its own, so only the ones that could not be deleted come back. */
+    const answers = await Promise.all(ids.map((id) => tasks.change({ ids: [id], apply: dropItems<TimelineTask>([id]), save: (idNow) => onTaskDelete?.(idNow(id)) })))
+    const failed = answers.filter((answer) => !!answer && !answer.replaced)
+    if (failed.length) fail(ids.length > 1 ? `${failed.length} of ${ids.length} tasks were not deleted` : "It was not deleted", failed[0])
+    return failed.length < ids.length
   }
   function create(values: Values & { name: string }, before: string | null = null) {
     const name = values.name.trim()
@@ -623,9 +626,10 @@ function Screen({
     const goneIds = gone.map((task) => task.id)
     const waited = list.filter((task) => !gone.includes(task) && task.after?.some((id) => goneIds.includes(id)))
     const bringBack = () => {
-      const missing = new Set(gone)
+      const there = tasks.current()
+      const missing = new Set(gone.filter((task) => !there.some((one) => one.id === tasks.currentId(task.id))))
       // A task before its subtasks, so they can name it. From the last one up, so the next one is there to stand in front of.
-      for (const task of [...gone].sort((a, b) => Number(!!a.parentId) - Number(!!b.parentId) || list.indexOf(b) - list.indexOf(a))) {
+      for (const task of [...missing].sort((a, b) => Number(!!a.parentId) - Number(!!b.parentId) || list.indexOf(b) - list.indexOf(a))) {
         missing.delete(task)
         void addTask(task, list.slice(list.indexOf(task) + 1).find((one) => !missing.has(one))?.id ?? null)
       }
@@ -4103,8 +4107,8 @@ function Reply({ task, wide }: { task: TimelineTask; wide: boolean }) {
     box.current?.focus()
     const ok = await acts.current.note(task.id, text)
     setBusy(false)
-    // A comment that was not saved comes back, unless a new one was started.
-    if (!ok) setText((now) => now || text)
+    // A comment that was not saved comes back, above what was written since.
+    if (!ok) setText((now) => (now.trim() ? `${text}\n\n${now}` : text))
   }
   const big = open || !!text
   return (

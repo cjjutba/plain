@@ -2633,7 +2633,9 @@ function CancelWindow({ open, orders, onClose }: { open: boolean; orders: Order[
   async function confirm() {
     onClose()
     const answers = await Promise.all(orders.map((o) => cancelOrder(shop, o, { reason, note: note.trim(), refund: back === "now", restock, notify })))
-    if (answers.some(Boolean)) shop.say(one ? "Order canceled" : `${plural(answers.filter(Boolean).length, "order")} canceled`)
+    const done = answers.filter(Boolean).length
+    /* With none done, what went wrong is said already. */
+    if (done) shop.say(one ? "Order canceled" : `${plural(done, "order")} canceled${done < orders.length ? `, ${orders.length - done} not saved` : ""}`, done < orders.length)
   }
   return (
     <Window
@@ -3717,7 +3719,7 @@ function Composer({ face, first = "", busy, onPost, onCancel }: { face?: React.R
     setValue("")
     caret.current = 0
     /* The words come back when they could not be saved. */
-    if (!(await onPost(clean))) setValue((now) => now || clean)
+    if (!(await onPost(clean))) setValue((now) => (now.trim() ? `${clean}\n\n${now}` : clean))
   }
   const list = (name: string, icon: React.ReactNode, items: { value: string; label: string }[], grid?: boolean) =>
     items.length > 0 && (

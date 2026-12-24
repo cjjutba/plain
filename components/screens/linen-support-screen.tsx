@@ -643,6 +643,10 @@ export function LinenSupportScreen({
       say(`That was not saved. ${answer.message}`, { bad: true })
     }
   }
+  const addLate = useStable((id: string, file: Draft["files"][number]) => {
+    if (open?.id === list.currentId(id) && pen.current) return pen.current.add(file)
+    setDrafts((old) => ({ ...old, [id]: { ...(old[id] ?? EMPTY_DRAFT), files: [...(old[id]?.files ?? NONE), file] } }))
+  })
   function keepDraft(id: string, draft: Draft | undefined) {
     setDrafts((old) => {
       const { [id]: before, ...rest } = old
@@ -927,6 +931,7 @@ export function LinenSupportScreen({
           draft={drafts[open.id] ?? EMPTY_DRAFT}
           onDraft={(draft) => keepDraft(open.id, draft)}
           onAttach={onAttach}
+          onLate={(file) => addLate(open.id, file)}
           onSend={(draft, then) => void send(open.id, draft, then)}
           onWindow={openWindow}
           onSay={(text) => say(text, { bad: true })}
@@ -2702,9 +2707,10 @@ function Replying({ name, id }: { name: string; id: string }) {
 
 /* Writing. */
 
-const joined = (before: Draft, since?: Draft): Draft => ({ ...before, text: [before.text, since?.text].filter((text) => text?.trim()).join("\n\n"), files: [...before.files, ...(since?.files ?? NONE)], actions: [...before.actions, ...(since?.actions ?? NONE)] })
+/** Two drafts in one. With a note in it, it stays a note, so nothing private goes to the customer. */
+const joined = (before: Draft, since?: Draft): Draft => ({ ...before, kind: since?.kind === "note" && (since.text.trim() || since.files.length) ? "note" : before.kind, text: [before.text, since?.text].filter((text) => text?.trim()).join("\n\n"), files: [...before.files, ...(since?.files ?? NONE)], actions: [...before.actions, ...(since?.actions ?? NONE)] })
 
-type Pen = { write: (kind: Draft["kind"]) => void; insert: (what: { text: string; kind: Draft["kind"]; actions: SupportAction[]; macro?: string }) => void; send: (then: Then) => void; /** A draft that was not sent comes back. */ restore: (draft: Draft) => void }
+type Pen = { write: (kind: Draft["kind"]) => void; insert: (what: { text: string; kind: Draft["kind"]; actions: SupportAction[]; macro?: string }) => void; send: (then: Then) => void; /** A draft that was not sent comes back. */ restore: (draft: Draft) => void; add: (file: Draft["files"][number]) => void }
 type Suggest = { sign: "@" | ":"; words: string; from: number }
 
 /** The focus goes back to the button of a menu, unless what was picked has taken it. */
@@ -2725,6 +2731,7 @@ function Composer({
   draft: start,
   onDraft,
   onAttach,
+  onLate,
   onSend,
   onWindow,
   onSay,
@@ -2741,6 +2748,8 @@ function Composer({
   draft: Draft
   onDraft: (draft: Draft) => void
   onAttach?: LinenSupportScreenProps["onAttach"]
+  /** A file that was up only after you walked away. */
+  onLate: (file: Draft["files"][number]) => void
   onSend: (draft: Draft, then: Then) => void
   onWindow: (kind: WindowKind) => void
   onSay: (text: string) => void
@@ -2819,18 +2828,25 @@ function Composer({
     setSuggest(null)
     setTimeout(() => area.current?.focus())
   }
+  const add = (file: Draft["files"][number]) =>
+    setDraft((old) => {
+      const next = { ...old, files: [...old.files, file] }
+      dirty.current = next
+      return next
+    })
+  const left = React.useRef(false)
+  React.useEffect(() => {
+    left.current = false
+    return () => void (left.current = true)
+  }, [])
   async function attach(list: FileList | File[]) {
     if (!onAttach) return
     for (const file of Array.from(list)) {
       setComing((old) => [...old, file.name])
       const answer = await attempt(() => onAttach(file), "The file did not go up.")
       setComing((old) => old.filter((other, n) => n !== old.indexOf(file.name)))
-      if (answer.ok)
-        setDraft((old) => {
-          const next = { ...old, files: [...old.files, answer.value] }
-          dirty.current = next
-          return next
-        })
+      /* You can be in another conversation by now. The file goes to the one it was added in. */
+      if (answer.ok) (left.current ? onLate : add)(answer.value)
       else onSay(`${file.name} was not added. ${answer.message}`)
     }
   }
@@ -2856,6 +2872,7 @@ function Composer({
     },
     send,
     restore: (before) => change(joined(before, draft)),
+    add,
   }))
 
   const words = isNote ? "Add note" : "Send"
