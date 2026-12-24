@@ -310,7 +310,7 @@ const FULFILLMENT: Record<FulfillmentStatus, string> = { unfulfilled: "Unfulfill
 const DELIVERY: Record<string, string> = { none: "No tracking", tracking: "Tracking added", delivered: "Delivered" }
 const STATUS: Record<string, string> = { open: "Open", archived: "Archived", canceled: "Canceled" }
 const DATES: Record<string, string> = { today: "Today", yesterday: "Yesterday", week: "Last 7 days", month: "Last 30 days" }
-const REASONS = ["Customer changed or canceled the order", "Items are not available", "Payment was declined", "The order looks like fraud", "Staff made a mistake", "Other"]
+const REASONS = ["The customer changed their mind", "Something is out of stock", "The payment did not go through", "The order looks like fraud", "We made a mistake", "Other"]
 const TERMS = ["Due on receipt", "Due in 7 days", "Due in 30 days"]
 const FACES = ["🙂", "😄", "😍", "🎉", "👍", "🙏", "👀", "🔥", "✅", "❤️", "🤔", "😅", "🚚", "📦", "⚠️", "✨"]
 const CREDIT = "Store credit"
@@ -645,7 +645,7 @@ export function CounterOrdersScreen(props: CounterOrdersScreenProps) {
         <Window
           open={!!leaving}
           onOpenChange={(open_) => !open_ && setLeaving(null)}
-          title="Leave page with unsaved changes?"
+          title="Leave without saving?"
           note="Asks before you leave this page"
           actions={
             <>
@@ -667,7 +667,7 @@ export function CounterOrdersScreen(props: CounterOrdersScreenProps) {
             </>
           }
         >
-          <p>Leaving this page will delete all unsaved changes.</p>
+          <p>What you changed on this page is lost.</p>
         </Window>
         {slips.length > 0 && <Slips orders={orders.filter((o) => slips.includes(o.id))} appName={appName} onDone={() => setSlips(NONE)} />}
       </TooltipProvider>
@@ -790,7 +790,7 @@ function TopBar({ appName, logo, draft, back, onBack, onSearch, onMenu }: { appN
       <Window
         open={sure}
         onOpenChange={setSure}
-        title="Discard all unsaved changes?"
+        title="Throw these changes away?"
         note="Asks before the changes are thrown away"
         actions={
           <>
@@ -810,7 +810,7 @@ function TopBar({ appName, logo, draft, back, onBack, onSearch, onMenu }: { appN
           </>
         }
       >
-        <p>If you discard changes, everything since you last saved is deleted.</p>
+        <p>The order goes back to how it was when you last saved.</p>
       </Window>
     </header>
   )
@@ -859,7 +859,7 @@ function Nav({ page, waiting, onOrders, onDrafts }: { page: "orders" | "drafts";
       </ul>
       {!!p.channels?.length && (
         <>
-          <h2 className="mt-2.5 flex h-7 items-center ps-2.5 text-[12px] font-[550] text-ink">Sales channels</h2>
+          <h2 className="mt-2.5 flex h-7 items-center ps-2.5 text-[12px] font-[550] text-ink">Where you sell</h2>
           <ul>{p.channels.map(item)}</ul>
         </>
       )}
@@ -1136,7 +1136,7 @@ function OrdersPage({
         <Blank
           art={<BrokenArt />}
           title="Orders could not be loaded"
-          note={bare || "Something went wrong on our side."}
+          note={bare || "The server had a problem."}
           action={
             p.onRetry && (
               <button type="button" className={strong} onClick={p.onRetry}>
@@ -1148,7 +1148,7 @@ function OrdersPage({
       ) : first ? (
         <Blank
           art={<ParcelArt />}
-          title="Your orders will show here"
+          title="No orders yet"
           note="Fulfill what people buy, collect what they owe, and follow every parcel until it arrives."
           action={
             shop.canCreate && (
@@ -1194,8 +1194,8 @@ function OrdersPage({
                     openView("all")
                   }}
                 />
-                <Tip label="Search and filter" keys="/">
-                  <button type="button" aria-label="Search and filter" aria-keyshortcuts="/" onClick={() => keep({ finding: true })} className={cn(white, "gap-1 px-1.5 max-md:px-3")}>
+                <Tip label="Find and filter" keys="/">
+                  <button type="button" aria-label="Find and filter" aria-keyshortcuts="/" onClick={() => keep({ finding: true })} className={cn(white, "gap-1 px-1.5 max-md:px-3")}>
                     <SearchIcon />
                     <FilterIcon className="max-md:hidden" />
                   </button>
@@ -1212,7 +1212,7 @@ function OrdersPage({
             ) : (
               <div className="border-t border-line px-4 py-16 text-center">
                 <SearchIcon size={40} strokeWidth={1} play="none" className="mx-auto text-ink-3" />
-                <h2 className="mt-4 text-[14px] font-[650]">No orders found</h2>
+                <h2 className="mt-4 text-[14px] font-[650]">No order fits that</h2>
                 <p className="mt-1 text-ink-2">{changed ? "Try other filters or another search word" : "Nothing is in this view right now"}</p>
                 {changed && (
                   <button type="button" className={cn(white, "mt-4")} onClick={() => keep({ filters: NONE, query: "", sort: undefined, page: 0 })}>
@@ -1243,7 +1243,7 @@ function OrdersPage({
       {p.helpHref && !bare && (
         <p className="mt-6 text-center text-[12px] font-[550]">
           <a href={p.helpHref} onClick={(e) => followLink(e, p.helpHref!, p.onNavigate)} className="rounded-[4px] text-ink focus-ring hover:underline max-md:inline-flex max-md:h-10 max-md:items-center">
-            Learn more about orders
+            How orders work
           </a>
         </p>
       )}
@@ -1474,13 +1474,13 @@ function FilterRow({
           <input
             ref={input}
             role="combobox"
-            aria-label="Search and filter orders"
+            aria-label="Find orders"
             aria-expanded={list && hints.length > 0}
             aria-controls={id}
             aria-autocomplete="list"
             aria-activedescendant={list && hints[at] ? `${id}-${hints[at]}` : undefined}
             value={kept.query}
-            placeholder={kept.filters.length ? "" : "Search and filter"}
+            placeholder={kept.filters.length ? "" : "Find and filter"}
             onChange={(e) => {
               keep({ query: e.target.value, page: 0, picked: NONE })
               setList(true)
@@ -2673,7 +2673,7 @@ function CancelWindow({ open, orders, onClose }: { open: boolean; orders: Order[
           <p className="rounded-lg bg-(--new) px-3 py-2 text-(--new-ink)">Nothing was paid yet, so there is nothing to refund.</p>
         )}
         <Labeled label="Reason">{(ids) => <Pick {...ids} value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} />}</Labeled>
-        <Labeled label="Staff note" hint="Only you and other staff can see this">
+        <Labeled label="Staff note" hint="Your customer never sees this">
           {(ids) => <input {...ids} value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className={field} />}
         </Labeled>
         <div className="grid gap-2">
@@ -3530,7 +3530,7 @@ function Timeline({ order: o }: { order: Order }) {
         {shop.canEdit && (
           <>
             <Composer face={<Face name={shop.me.name} seed={shop.me.id} className="size-10 rounded-lg text-[15px]" />} busy={posting} onPost={post} />
-            <p className="mt-1 text-end text-[12px] text-ink-2">Only you and other staff can see comments</p>
+            <p className="mt-1 text-end text-[12px] text-ink-2">Your customer never sees these comments</p>
           </>
         )}
         {days.map((d) => (
@@ -3753,8 +3753,8 @@ function Composer({ face, first = "", busy, onPost, onCancel }: { face?: React.R
         <textarea
           ref={input}
           rows={1}
-          aria-label={onCancel ? "Edit comment" : "Leave a comment"}
-          placeholder="Leave a comment..."
+          aria-label={onCancel ? "Edit comment" : "Write to your team"}
+          placeholder="Write to your team..."
           value={value}
           maxLength={2000}
           onChange={(e) => {
@@ -3903,12 +3903,12 @@ function CustomerCard({ order: o }: { order: Order }) {
             <AddressText address={to} />
             {map && (
               <a href={map} onClick={(e) => followLink(e, map, shop.p.onNavigate)} className={link}>
-                View map
+                Show on a map
               </a>
             )}
           </div>
           <h3 className={part}>Billing address</h3>
-          <div className="mt-2">{o.billTo ? <AddressText address={o.billTo} /> : <p className="text-ink-2">Same as shipping address</p>}</div>
+          <div className="mt-2">{o.billTo ? <AddressText address={o.billTo} /> : <p className="text-ink-2">The same address</p>}</div>
         </>
       )}
       {c && edit === "contact" && (
@@ -4050,7 +4050,7 @@ function AddressWindow({ title, first, same: startSame, onClose, onSave, onSame 
       <div className="grid gap-4">
         {onSame && (
           <Check checked={same} onChange={setSame}>
-            Same as shipping address
+            The same address
           </Check>
         )}
         {!same && <AddressFields address={a} onChange={setA} tried={tried} />}
@@ -4232,7 +4232,7 @@ function RefundPage({ order }: { order: Order }) {
           )}
           <section className={cn(card, "p-4")}>
             <h2 className={cn(heading, "mb-2")}>Reason for refund</h2>
-            <Labeled label="Reason for refund" hidden hint="Only you and other staff can see this reason">
+            <Labeled label="Reason for refund" hidden hint="Your customer never sees this reason">
               {(ids) => <input {...ids} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} className={field} />}
             </Labeled>
           </section>
@@ -4394,7 +4394,7 @@ function EditPage({ order }: { order: Order }) {
           </section>
           <section className={cn(card, "p-4")}>
             <h2 className={cn(heading, "mb-2")}>Reason for edit</h2>
-            <Labeled label="Reason for edit" hidden hint="Only visible to staff">
+            <Labeled label="Reason for edit" hidden hint="Your customer never sees this">
               {(ids) => <input {...ids} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} className={field} />}
             </Labeled>
           </section>

@@ -78,9 +78,9 @@ export const LABELS: ThreadLabel[] = [
   { id: "printer", name: "printer", color: "#5319e7", description: "How we talk to a printer" },
   { id: "usb", name: "usb", color: "#bfd4f2", description: "Only with a cable" },
   { id: "repeats", name: "can repeat it", color: "#0e8a16", description: "Somebody else saw it too" },
-  { id: "needs-info", name: "needs info", color: "#fbca04", description: "Waiting for an answer" },
-  { id: "first", name: "good first issue", color: "#7057ff", description: "A kind place to start" },
-  { id: "help", name: "help wanted", color: "#008672", description: "We would like a hand" },
+  { id: "needs-info", name: "waiting for you", color: "#f2c230", description: "Waiting for an answer" },
+  { id: "first", name: "easy start", color: "#5b61e8", description: "A kind place to start" },
+  { id: "help", name: "wants a hand", color: "#0b7f74", description: "We would like a hand" },
   { id: "docs", name: "docs", color: "#0075ca", description: "Words, not code" },
   { id: "idea", name: "idea", color: "#a2eeef", description: "Something new" },
   { id: "templates", name: "templates", color: "#f9d0c4", description: "The label designer" },
@@ -381,11 +381,11 @@ export const TABS: ThreadLink[] = [
   { label: "Code", href: "code", icon: <CodeIcon play="none" /> },
   { label: "Issues", href: "issues", icon: <CircleDotIcon play="none" /> },
   { label: "Pull requests", href: "pulls", icon: <GitPullRequestIcon play="none" />, count: 2 },
-  { label: "Discussions", href: "discussions", icon: <MessageIcon play="none" /> },
+  { label: "Talks", href: "discussions", icon: <MessageIcon play="none" /> },
   { label: "Actions", href: "actions", icon: <PlayIcon play="none" /> },
   { label: "Projects", href: "projects", icon: <TableIcon play="none" />, count: 3 },
-  { label: "Security and quality", href: "security", icon: <ShieldIcon play="none" /> },
-  { label: "Insights", href: "insights", icon: <LineChartIcon play="none" /> },
+  { label: "Safety", href: "security", icon: <ShieldIcon play="none" /> },
+  { label: "Numbers", href: "insights", icon: <LineChartIcon play="none" /> },
   { label: "Settings", href: "settings", icon: <SettingsIcon play="none" /> },
 ];
 export const SHORTCUTS: ThreadLink[] = [
@@ -399,12 +399,12 @@ export const LINKS: ThreadLink[] = [
   { label: "Issues", href: "/issues", icon: <CircleDotIcon play="none" />, count: 4 },
   { label: "Pull requests", href: "/pulls", icon: <GitPullRequestIcon play="none" />, count: 1 },
   { label: "Projects", href: "/projects", icon: <TableIcon play="none" /> },
-  { label: "Discussions", href: "/discussions", icon: <MessageIcon play="none" /> },
+  { label: "Talks", href: "/discussions", icon: <MessageIcon play="none" /> },
   { label: "Notifications", href: "/inbox", icon: <BellIcon play="none" /> },
 ];
 export const ACCOUNT: ThreadLink[] = [
   { label: "Your profile", href: "/jorivera", icon: <UserIcon play="none" /> },
-  { label: "Your stars", href: "/stars", icon: <StarIcon play="none" /> },
+  { label: "Your bookmarks", href: "/stars", icon: <StarIcon play="none" /> },
   { label: "Settings", href: "/settings", icon: <SettingsIcon play="none" /> },
 ];
 export const REPOS: ThreadLink[] = [

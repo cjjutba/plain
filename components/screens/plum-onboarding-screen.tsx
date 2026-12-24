@@ -145,7 +145,7 @@ const PLANS: PlumPlan[] = [
     unit: "USD",
     detail: "per person, per month",
     action: "Start for free",
-    points: ["Messages from the last 90 days", "Calls between two people", "Ten connected apps"],
+    points: ["Six months of messages", "Calls for up to three people", "Five connected apps"],
   },
   {
     id: "plus",
@@ -328,7 +328,7 @@ function PlumOnboardingScreen({
   }
 
   const titles: Record<string, string> = {
-    workspace: "What do you call your company or team?",
+    workspace: "Give your workspace a name",
     name: "And what is your name?",
     team: `Who is joining you on the ${answers.workspace.trim() || appName} team?`,
     project: "What should your first channel be about?",
@@ -1370,7 +1370,7 @@ function Welcome({
       <div className="px-5 pt-12 pb-7 text-center text-ink-2">
         {email && onChangeEmail && (
           <section className="mx-auto max-w-[800px] rounded-[4px] border border-line px-5 pt-[41px] pb-12">
-            <h2 className="text-[18px] leading-6 font-[780]">Looking for your team?</h2>
+            <h2 className="text-[18px] leading-6 font-[780]">Is your team here already?</h2>
             <p className="mx-auto mt-2 max-w-[400px] break-words">There is no workspace that {email} can join. Your team may know you by another address.</p>
             <Button type="button" variant="outline" className={cn(plain, "mt-[19px]")} onClick={onChangeEmail}>
               Use a different email

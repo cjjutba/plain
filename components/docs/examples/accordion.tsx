@@ -29,7 +29,7 @@ export function ExpandAll() {
   const sections = [
     { value: "general", title: "General", text: "Project name, key and default assignee." },
     { value: "members", title: "Members", text: "Invite people and set their role. Only admins can change settings." },
-    { value: "integrations", title: "Integrations", text: "Connect GitHub, Slack and your calendar." },
+    { value: "integrations", title: "Integrations", text: "Connect GitHub, your chat and your calendar." },
   ]
   const [open, setOpen] = useState<string[]>(["general"])
 

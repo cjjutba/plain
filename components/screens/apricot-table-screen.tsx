@@ -90,13 +90,13 @@ import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 /*
- * A base: tables of records in a grid that works like a spreadsheet, with a
+ * A workbook: tables of records in a grid that works like a spreadsheet, with a
  * type for each field, saved views, and the same records as a board of stacks
  * or a gallery of cards.
  *
  * The look is this screen's own. It sets Plain's tokens again on its outer
  * element and on every popup, light and dark. Change the colours here.
- * --tint and --tint-2 are the colour of the base, --stripe the line under the
+ * --tint and --tint-2 are the colour of the workbook, --stripe the line under the
  * page you are on. --rule is the lines of the grid, --cut the edge of the
  * column that stays. --pick is a selected cell, --point a row under the
  * pointer. --sort, --group, --match and --hide are a setting that is on, and
@@ -294,7 +294,7 @@ type TableView = {
   cover?: string
 }
 
-type BaseTable = {
+type WorkbookTable = {
   id: string
   name: string
   /** What one record is called: "piece". "record" when left out. */
@@ -320,20 +320,20 @@ type Answer<T> = Maybe<T> | Promise<Maybe<T>>
 type ApricotTablePanel = "hide" | "filter" | "group" | "sort" | "color" | "height" | "addField" | "newView" | "find" | "changes" | "shortcuts" | "share" | "shareView"
 
 type ApricotTableScreenProps = {
-  /** Every table of the base, with its fields, records and views. */
-  tables?: BaseTable[]
+  /** Every table of the workbook, with its fields, records and views. */
+  tables?: WorkbookTable[]
   people?: TablePerson[]
   /** The id of the person who is signed in. */
   me?: string
-  baseName?: string
+  workbookName?: string
   appName?: string
   logo?: React.ReactNode
   homeHref?: string
-  /** The pages of the base beside this one. */
+  /** The pages of the workbook beside this one. */
   sections?: (TableLink & { current?: boolean })[]
   /** A line about the plan, such as "Trial: 9 days left". */
   plan?: TableLink
-  /** A page made from this base, such as the app your team uses. */
+  /** A page made from this workbook, such as the app your team uses. */
   launch?: TableLink
   accountLinks?: TableLink[]
   notes?: TableNote[]
@@ -370,10 +370,10 @@ type ApricotTableScreenProps = {
   onFieldsChange?: (table: string, fields: TableField[]) => SaveAnswer
   /** Without it a view still changes on the screen, for this visit. */
   onViewsChange?: (table: string, views: TableView[]) => SaveAnswer
-  onCreateTable?: (table: BaseTable) => SaveAnswer
+  onCreateTable?: (table: WorkbookTable) => SaveAnswer
   onRenameTable?: (table: string, name: string) => SaveAnswer
   onDeleteTable?: (table: string) => SaveAnswer
-  onRenameBase?: (name: string) => SaveAnswer
+  onRenameWorkbook?: (name: string) => SaveAnswer
   /** May answer the saved comment. */
   onComment?: (table: string, record: string, comment: TableComment) => Answer<TableComment>
   onDeleteComment?: (table: string, record: string, comment: string) => SaveAnswer
@@ -392,8 +392,8 @@ type Can = Record<"edit" | "add" | "remove" | "move" | "fields" | "tables" | "re
 
 /** What every part of the screen needs. */
 type Kit = {
-  store: BaseStore
-  tables: BaseTable[]
+  store: WorkbookStore
+  tables: WorkbookTable[]
   log: Record<string, TableChange[]>
   people: TablePerson[]
   peopleById: Map<string, TablePerson>
@@ -412,7 +412,7 @@ type Kit = {
 const KitContext = React.createContext<Kit | null>(null)
 const useKit = () => React.useContext(KitContext)!
 
-const NO_TABLES: BaseTable[] = []
+const NO_TABLES: WorkbookTable[] = []
 const NO_PEOPLE: TablePerson[] = []
 const HEIGHTS: Record<TableRowHeight, number> = { short: 32, medium: 56, tall: 88, extra: 128 }
 const VIEW_KINDS = {
@@ -425,7 +425,7 @@ function ApricotTableScreen({
   tables = NO_TABLES,
   people = NO_PEOPLE,
   me = "",
-  baseName = "Untitled base",
+  workbookName = "Untitled workbook",
   appName = "Plain",
   logo,
   homeHref = "#",
@@ -455,7 +455,7 @@ function ApricotTableScreen({
   onCreateTable,
   onRenameTable,
   onDeleteTable,
-  onRenameBase,
+  onRenameWorkbook,
   onComment,
   onDeleteComment,
   onAttach,
@@ -464,7 +464,7 @@ function ApricotTableScreen({
   onSignOut,
   className,
 }: ApricotTableScreenProps) {
-  const [store] = React.useState(() => new BaseStore(tables))
+  const [store] = React.useState(() => new WorkbookStore(tables))
   const data = React.useSyncExternalStore(store.subscribe, store.read, store.read)
   const phone = useMedia("(max-width: 639px)")
   const browserDay = React.useSyncExternalStore(never, () => localDay(), () => "2026-01-01")
@@ -528,8 +528,8 @@ function ApricotTableScreen({
   const [held, setHeld] = React.useState<Held>({})
   const [closed, setClosed] = React.useState<ReadonlySet<string>>(() => new Set())
   const [find, setFind] = React.useState({ text: defaultPanel === "find" ? "glaze" : "", at: 0 })
-  const [name, setName] = React.useState(baseName)
-  const [dropping, setDropping] = React.useState<BaseTable | null>(null)
+  const [name, setName] = React.useState(workbookName)
+  const [dropping, setDropping] = React.useState<WorkbookTable | null>(null)
 
   const table = data.tables.find((t) => t.id === tableId) ?? data.tables.at(0)
   const view = table?.views.find((v) => v.id === viewIds[table.id]) ?? table?.views.at(0)
@@ -593,7 +593,7 @@ function ApricotTableScreen({
     openView(made.id)
   }
   const createTable = () => {
-    const made: BaseTable = {
+    const made: WorkbookTable = {
       id: newId("table"),
       name: nextName("Table", data.tables.map((t) => t.name)),
       fields: [
@@ -704,10 +704,10 @@ function ApricotTableScreen({
               launch={launch}
               onNavigate={onNavigate}
               onRename={
-                onRenameBase &&
+                onRenameWorkbook &&
                 (async (next) => {
                   setName(next)
-                  const answer = await attempt(() => onRenameBase(next), FALLBACK)
+                  const answer = await attempt(() => onRenameWorkbook(next), FALLBACK)
                   if (answer.ok) return
                   setName(name)
                   toast.error(answer.message)
@@ -798,7 +798,7 @@ function ApricotTableScreen({
                 {failed ? (
                   <div role="alert" className="flex max-w-[340px] flex-col items-center gap-1 text-center">
                     <TriangleAlertIcon size={24} play="none" className="mb-2 text-ink-2" />
-                    <h2 className="text-[17px] font-medium">This base did not open</h2>
+                    <h2 className="text-[17px] font-medium">This workbook did not open</h2>
                     <p className="text-pretty text-ink-2">{error}</p>
                     {onRetry && (
                       <button type="button" className={cn(solidButton, "mt-3")} onClick={onRetry}>
@@ -862,7 +862,7 @@ function ApricotTableScreen({
   )
 }
 
-/* The frame: the rail, the bar of the base and the tabs of its tables */
+/* The frame: the rail, the bar of the workbook and the tabs of its tables */
 
 function Tip({ label, shortcut, side, children }: { label: string; shortcut?: string; side?: "top" | "right" | "bottom" | "left"; children: React.ReactNode }) {
   return (
@@ -1068,18 +1068,18 @@ function TopBar({
             <button type="button" className="ms-1 flex h-8 min-w-0 items-center gap-1.5 rounded-[4px] px-1 text-[17px] font-bold tracking-[-0.012em] hover:bg-hover focus-ring aria-expanded:bg-hover max-sm:text-[16px] lg:max-w-[calc(50%-170px)]">
               <span className="truncate">{name}</span>
               <ChevronDownIcon play="none" size={14} className="shrink-0 text-ink-2" />
-              <span className="sr-only">Rename the base</span>
+              <span className="sr-only">Rename the workbook</span>
             </button>
           </PopoverTrigger>
-          <PopoverContent aria-label="Rename the base" align="start" data-density="compact" className={cn(pop, "w-[320px] p-4")}>
-            <NameForm label="Name of the base" value={name} action="Rename" onDone={() => setRenaming(false)} onSave={onRename} />
+          <PopoverContent aria-label="Rename the workbook" align="start" data-density="compact" className={cn(pop, "w-[320px] p-4")}>
+            <NameForm label="Name of the workbook" value={name} action="Rename" onDone={() => setRenaming(false)} onSave={onRename} />
           </PopoverContent>
         </Popover>
       ) : (
         <p className="ms-2 truncate text-[17px] font-bold tracking-[-0.012em]">{name}</p>
       )}
       {sections.length > 0 && (
-        <nav aria-label="Base" className="pointer-events-none absolute inset-0 flex justify-center gap-4 max-lg:hidden">
+        <nav aria-label="Workbook" className="pointer-events-none absolute inset-0 flex justify-center gap-4 max-lg:hidden">
           {sections.map((section) => (
             <a
               key={section.label}
@@ -1125,7 +1125,7 @@ function TopBar({
   )
 }
 
-/** One name, saved with Enter. Used for a base, a table, a view and a new view. */
+/** One name, saved with Enter. Used for a workbook, a table, a view and a new view. */
 function NameForm({ label, value, action, onSave, onDone, children }: { label: string; value: string; action: string; onSave: (name: string) => void; onDone: () => void; children?: React.ReactNode }) {
   const [text, setText] = React.useState(value)
   const id = React.useId()
@@ -1227,8 +1227,8 @@ function Share({ onInvite, open, onOpenChange }: { onInvite?: (email: string) =>
           Share
         </button>
       </PopoverTrigger>
-      <PopoverContent aria-label="Share this base" align="end" data-density="compact" className={cn(pop, "w-[380px] p-4")}>
-        <h2 className="mb-3 text-[17px] font-medium">Share this base</h2>
+      <PopoverContent aria-label="Share this workbook" align="end" data-density="compact" className={cn(pop, "w-[380px] p-4")}>
+        <h2 className="mb-3 text-[17px] font-medium">Share this workbook</h2>
         {onInvite && (
           <form noValidate onSubmit={invite} className="mb-3">
             <div className="flex gap-2">
@@ -1297,7 +1297,7 @@ function TableTabs({
   onShortcuts,
   onDownload,
 }: {
-  table: BaseTable
+  table: WorkbookTable
   onOpen: (id: string) => void
   onCreate: () => void
   onDelete: () => void
@@ -1403,7 +1403,7 @@ function ViewList({
   creating,
   onCreating,
 }: {
-  table: BaseTable
+  table: WorkbookTable
   view: TableView
   onOpen: (id: string) => void
   onCreate: (kind: TableView["kind"], name: string) => void
@@ -1429,7 +1429,7 @@ function ViewList({
         >
           <PopoverTrigger asChild>
             <button type="button" className="flex h-8 w-full shrink-0 items-center gap-2 rounded-[3px] px-3 hover:bg-hover focus-ring-inset aria-expanded:bg-hover max-sm:h-11">
-              <PlusIcon /> Create new…
+              <PlusIcon /> Make a view…
             </button>
           </PopoverTrigger>
           <PopoverContent aria-label="New view" side="bottom" align="start" data-density="compact" className={cn(pop, kind ? "w-[340px] p-4" : "w-[240px] p-2")}>
@@ -1468,7 +1468,7 @@ function ViewList({
       {starred.length > 0 && (
         <>
           <h2 className="mt-2.5 flex h-8 shrink-0 items-center gap-2 px-3 font-medium">
-            <StarIcon variant="solid" play="none" className="text-(--gold)" /> My favorites
+            <StarIcon variant="solid" play="none" className="text-(--gold)" /> Starred by me
           </h2>
           <ul className="ms-5 border-s border-line ps-2">{starred.map((v) => row(v, true))}</ul>
         </>
@@ -1479,7 +1479,7 @@ function ViewList({
   )
 }
 
-function ViewRow({ table, view, current, nested, onOpen, setViews }: { table: BaseTable; view: TableView; current: boolean; nested: boolean; onOpen: (id: string) => void; setViews: (label: string, views: TableView[]) => void }) {
+function ViewRow({ table, view, current, nested, onOpen, setViews }: { table: WorkbookTable; view: TableView; current: boolean; nested: boolean; onOpen: (id: string) => void; setViews: (label: string, views: TableView[]) => void }) {
   const { store, can } = useKit()
   const [renaming, setRenaming] = React.useState(false)
   const { icon: KindIcon, color } = VIEW_KINDS[view.kind]
@@ -1564,7 +1564,7 @@ function Loading({ sidebar }: { sidebar: boolean }) {
   return (
     <main aria-busy className="flex min-h-0 flex-1 flex-col">
       <p role="status" className="sr-only">
-        Loading the base
+        Loading the workbook
       </p>
       <div aria-hidden className="flex min-h-0 flex-1 animate-pulse flex-col motion-reduce:animate-none">
         <div className="flex h-8 shrink-0 items-center gap-7 bg-(--tint) px-3">
@@ -1614,7 +1614,7 @@ const SHORTCUTS: [string, [string, string][]][] = [
       ["Select more", "⇧ ↑ ↓ ← →"],
       ["Select everything", "⌘ A"],
       ["Next and previous cell", "Tab, ⇧ Tab"],
-      ["Expand the record", "Space"],
+      ["Open the whole record", "Space"],
     ],
   ],
   [
@@ -1671,13 +1671,13 @@ function Shortcuts({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
 type ChangeView = (patch: Partial<TableView>, label?: string, merge?: string) => void
 
 const FIELD_TYPES: Record<TableFieldType, { label: string; icon: (props: { className?: string }) => React.ReactNode }> = {
-  text: { label: "Single line text", icon: (p) => <TypeIcon play="none" {...p} /> },
+  text: { label: "Short text", icon: (p) => <TypeIcon play="none" {...p} /> },
   longText: { label: "Long text", icon: (p) => <AlignLeftIcon play="none" {...p} /> },
-  attachment: { label: "Attachment", icon: (p) => <FileIcon play="none" {...p} /> },
+  attachment: { label: "Files", icon: (p) => <FileIcon play="none" {...p} /> },
   checkbox: { label: "Checkbox", icon: (p) => <CircleCheckIcon play="none" {...p} /> },
-  multiSelect: { label: "Multiple select", icon: (p) => <ListChecksIcon play="none" {...p} /> },
+  multiSelect: { label: "Several choices", icon: (p) => <ListChecksIcon play="none" {...p} /> },
   select: {
-    label: "Single select",
+    label: "One choice",
     icon: ({ className }) => (
       <span className={cn("flex size-4 items-center justify-center", className)}>
         <span className="flex size-[13px] items-center justify-center rounded-full border-[1.5px] border-current">
@@ -1693,7 +1693,7 @@ const FIELD_TYPES: Record<TableFieldType, { label: string; icon: (props: { class
   currency: { label: "Currency", icon: (p) => <DollarSignIcon play="none" {...p} /> },
   percent: { label: "Percent", icon: ({ className }) => <span className={cn("flex size-4 items-center justify-center text-[13px] leading-none", className)}>%</span> },
   rating: { label: "Rating", icon: (p) => <StarIcon play="none" {...p} /> },
-  link: { label: "Link to another record", icon: (p) => <ForwardIcon play="none" {...p} /> },
+  link: { label: "Row in another table", icon: (p) => <ForwardIcon play="none" {...p} /> },
 }
 
 function FieldIcon({ type, className }: { type: TableFieldType; className?: string }) {
@@ -1767,7 +1767,7 @@ function ViewBar({
   onFind,
   onDownload,
 }: {
-  table: BaseTable
+  table: WorkbookTable
   view: TableView
   lookup: Lookup
   sidebar: boolean
@@ -1878,7 +1878,7 @@ function ViewBar({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <ToolButton icon={EyeOffIcon} short={grid ? "Hide fields" : "Customize cards"} label={hidden ? plural(hidden, "hidden field", "hidden fields") : grid ? "Hide fields" : "Customize cards"} on={hidden ? ON.hide : undefined} width="w-[320px]" {...tool("hide")}>
+        <ToolButton icon={EyeOffIcon} short={grid ? "Hide fields" : "What cards show"} label={hidden ? plural(hidden, "hidden field", "hidden fields") : grid ? "Hide fields" : "What cards show"} on={hidden ? ON.hide : undefined} width="w-[320px]" {...tool("hide")}>
           <HideFields table={table} view={view} change={change} />
         </ToolButton>
         <ToolButton icon={FilterIcon} short="Filter" label={filterNames.length ? `Filtered by ${filterNames.length > 1 ? `${filterNames[0]} and ${filterNames.length - 1} more` : filterNames[0]}` : "Filter"} on={filters.length ? ON.filter : undefined} width="w-[590px]" {...tool("filter")}>
@@ -1908,14 +1908,14 @@ function ViewBar({
                         <span key={n} className="border-t-[1.5px] border-current" style={{ height: { short: 3, medium: 4, tall: 6, extra: 12 }[size] }} />
                       ))}
                     </span>
-                    {{ short: "Short", medium: "Medium", tall: "Tall", extra: "Extra tall" }[size]}
+                    {{ short: "Short", medium: "Medium", tall: "Tall", extra: "Roomy" }[size]}
                   </button>
                 )
               })}
             </div>
             <label className="m-2 mt-1 flex h-[34px] items-center justify-between border-t border-line px-2 pt-1 max-sm:h-11">
-              Wrap field names
-              <Switch size="sm" checked={!!view.wrapNames} onCheckedChange={(wrapNames) => change({ wrapNames }, "Wrap field names")} />
+              Long names on more lines
+              <Switch size="sm" checked={!!view.wrapNames} onCheckedChange={(wrapNames) => change({ wrapNames }, "Long names on more lines")} />
             </label>
           </ToolButton>
         )}
@@ -1932,7 +1932,7 @@ function ViewBar({
                   <DownloadIcon /> Download as CSV
                 </button>
               </div>
-              <p className="text-[12px] text-ink-2">Only people in this base can open the link.</p>
+              <p className="text-[12px] text-ink-2">Only people in this workbook can open the link.</p>
             </div>
           </ToolButton>
         )}
@@ -1988,7 +1988,7 @@ function FindBar({ find, hits, onFind, onClose }: { find: { text: string; at: nu
   )
 }
 
-function HideFields({ table, view, change }: { table: BaseTable; view: TableView; change: ChangeView }) {
+function HideFields({ table, view, change }: { table: WorkbookTable; view: TableView; change: ChangeView }) {
   const [query, setQuery] = React.useState("")
   const fields = viewFields(table, view).slice(1)
   const hidden = new Set(view.hidden)
@@ -2100,7 +2100,7 @@ function FieldSelect({ fields, value, onChange, label, className }: { fields: Ta
 
 const addLink = "flex h-8 items-center gap-1 rounded-[3px] px-1.5 font-medium text-brand hover:underline focus-ring dark:text-focus max-sm:h-10"
 
-function Filters({ table, view, lookup, change }: { table: BaseTable; view: TableView; lookup: Lookup; change: ChangeView }) {
+function Filters({ table, view, lookup, change }: { table: WorkbookTable; view: TableView; lookup: Lookup; change: ChangeView }) {
   const { phone } = useKit()
   const filters = (view.filters ?? []).filter((f) => table.fields.some((x) => x.id === f.field))
   const set = (next: TableFilter[], merge?: string) => change({ filters: next }, "Change the filters", merge)
@@ -2266,7 +2266,7 @@ function directions(type: TableFieldType): [string, string] {
 }
 
 /** Sort and group are the same list of fields with a direction. */
-function Order({ kind, table, view, change, onCollapse }: { kind: "sorts" | "groups"; table: BaseTable; view: TableView; change: ChangeView; onCollapse?: (all: boolean) => void }) {
+function Order({ kind, table, view, change, onCollapse }: { kind: "sorts" | "groups"; table: WorkbookTable; view: TableView; change: ChangeView; onCollapse?: (all: boolean) => void }) {
   const list = (view[kind] ?? []).filter((s) => table.fields.some((f) => f.id === s.field))
   const [adding, setAdding] = React.useState(false)
   const free = table.fields.filter((f) => !list.some((s) => s.field === f.id))
@@ -2352,7 +2352,7 @@ function Order({ kind, table, view, change, onCollapse }: { kind: "sorts" | "gro
   )
 }
 
-function Coloring({ table, view, change, onDone }: { table: BaseTable; view: TableView; change: ChangeView; onDone: () => void }) {
+function Coloring({ table, view, change, onDone }: { table: WorkbookTable; view: TableView; change: ChangeView; onDone: () => void }) {
   const fields = table.fields.filter((f) => f.type === "select")
   return (
     <>
@@ -2369,7 +2369,7 @@ function Coloring({ table, view, change, onDone }: { table: BaseTable; view: Tab
           onDone={onDone}
         />
       ) : (
-        <p className="p-4 text-ink-2">A color comes from a single select field. Add one to this table first.</p>
+        <p className="p-4 text-ink-2">A color comes from a field with one choice. Add one to this table first.</p>
       )}
     </>
   )
@@ -2613,7 +2613,7 @@ function Grid({
   adding,
   onAdding,
 }: {
-  table: BaseTable
+  table: WorkbookTable
   view: TableView
   fields: TableField[]
   shown: Shown
@@ -3686,7 +3686,7 @@ const Row = React.memo(
               <Box on={checked} />
             </button>
             {color && <span aria-hidden className={cn("absolute inset-y-1 w-1 rounded-full", TONES[color], phone ? "end-1" : "start-[45px]")} />}
-            <button type="button" tabIndex={-1} data-act="expand" aria-label={`Expand record ${number}`} className={cn("absolute start-[52px] top-[3px] hidden size-6 items-center justify-center rounded-[3px] bg-surface shadow-(--elev-card) hover:bg-hover", !phone && "group-hover/row:flex", !phone && active >= 0 && "flex")}>
+            <button type="button" tabIndex={-1} data-act="expand" aria-label={`Open record ${number}`} className={cn("absolute start-[52px] top-[3px] hidden size-6 items-center justify-center rounded-[3px] bg-surface shadow-(--elev-card) hover:bg-hover", !phone && "group-hover/row:flex", !phone && active >= 0 && "flex")}>
               <ExpandIcon play="none" size={14} />
             </button>
             {comments > 0 && !phone && (
@@ -3795,7 +3795,7 @@ function ColumnMenu({
   onDelete,
   onClosed,
 }: {
-  table: BaseTable
+  table: WorkbookTable
   view: TableView
   field: TableField
   first: boolean
@@ -3898,7 +3898,7 @@ function ColumnMenu({
 }
 
 /** The form that makes a field, and the one that changes it. A change of type reads every value again. */
-function FieldForm({ table, field, lookup, onSave, onClose }: { table: BaseTable; field?: TableField; lookup: Lookup; onSave: (field: TableField, cells?: Step[]) => void; onClose: () => void }) {
+function FieldForm({ table, field, lookup, onSave, onClose }: { table: WorkbookTable; field?: TableField; lookup: Lookup; onSave: (field: TableField, cells?: Step[]) => void; onClose: () => void }) {
   const { tables, today } = useKit()
   const [draft, setDraft] = React.useState<TableField>(() => field ?? { id: newId("field"), name: "", type: "text" })
   const [picking, setPicking] = React.useState(!field)
@@ -4553,7 +4553,7 @@ function Files({ files, onChange, label, small }: { files: TableFile[]; onChange
 
 /* The window of one record */
 
-function RecordWindow({ table, id, order, onOpen, onClose }: { table: BaseTable; id: string; order: TableRecord[]; onOpen: (id: string) => void; onClose: () => void }) {
+function RecordWindow({ table, id, order, onOpen, onClose }: { table: WorkbookTable; id: string; order: TableRecord[]; onOpen: (id: string) => void; onClose: () => void }) {
   const kit = useKit()
   const { store, tables, peopleById, can, linkTo, phone } = kit
   /* A phone has room for the fields or for the comments, so it starts with the fields. */
@@ -5113,12 +5113,12 @@ function CardValue({ field, value, lookup, renderFile }: { field: TableField; va
   return <span className="truncate">{cellText(value, field, lookup)}</span>
 }
 
-function toneOf(table: BaseTable, view: TableView, record: TableRecord) {
+function toneOf(table: WorkbookTable, view: TableView, record: TableRecord) {
   const field = table.fields.find((f) => f.id === view.colorBy)
   return field && optionOf(field, String(record.values[field.id] ?? ""))?.tone
 }
 
-type CardsProps = { table: BaseTable; view: TableView; fields: TableField[]; records: TableRecord[]; lookup: Lookup }
+type CardsProps = { table: WorkbookTable; view: TableView; fields: TableField[]; records: TableRecord[]; lookup: Lookup }
 
 function Gallery({ table, view, fields, records, lookup }: CardsProps) {
   const { openRecord, renderFile, can, store } = useKit()
@@ -5173,7 +5173,7 @@ function Kanban({ table, view, fields, records, lookup, change }: CardsProps & {
     return (
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-canvas p-8 text-center">
         <h2 className="text-[17px] font-medium">Pick a field to stack by</h2>
-        <p className="max-w-[320px] text-pretty text-ink-2">{choices.length ? "Each option of a single select field becomes a stack." : "Stacks come from a single select field. Add one to this table first."}</p>
+        <p className="max-w-[320px] text-pretty text-ink-2">{choices.length ? "Each option of a field with one choice becomes a stack." : "Stacks come from a field with one choice. Add one to this table first."}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {choices.map((f) => (
             <button key={f.id} type="button" className={outlineButton} onClick={() => change({ stackBy: f.id }, `Stack by ${f.name}`)}>
@@ -5192,7 +5192,7 @@ function Kanban({ table, view, fields, records, lookup, change }: CardsProps & {
     return typeof value === "string" && known.has(value) ? value : ""
   }
   const stacks = ["", ...options.map((o) => o.id)].map((id) => ({ id, records: records.filter((r) => stackOf(r) === id) }))
-  const nameOf = (id: string) => optionOf(stackField, id)?.name ?? "Uncategorized"
+  const nameOf = (id: string) => optionOf(stackField, id)?.name ?? "Not sorted yet"
   const sorted = (view.sorts ?? []).length > 0
   const shownFields = fields.filter((f) => f.id !== stackField.id)
 
@@ -5305,7 +5305,7 @@ function Kanban({ table, view, fields, records, lookup, change }: CardsProps & {
       {stacks.map((stack) => (
         <section key={stack.id} data-stack={stack.id} aria-label={`${nameOf(stack.id)}, ${stack.records.length}`} className="flex w-[290px] shrink-0 snap-start flex-col border-e border-line max-sm:w-[86vw]">
           <h2 className="flex h-[61px] shrink-0 items-center gap-2 px-4">
-            {stack.id ? <span className={cn("inline-flex h-[22px] max-w-[210px] items-center rounded-full px-2.5 text-[15px]", TONES[optionOf(stackField, stack.id)!.tone])}><span className="truncate">{nameOf(stack.id)}</span></span> : <span className="inline-flex h-[22px] items-center rounded-full px-2.5 text-[15px] font-medium shadow-[0_0_0_1px_var(--edge)]">Uncategorized</span>}
+            {stack.id ? <span className={cn("inline-flex h-[22px] max-w-[210px] items-center rounded-full px-2.5 text-[15px]", TONES[optionOf(stackField, stack.id)!.tone])}><span className="truncate">{nameOf(stack.id)}</span></span> : <span className="inline-flex h-[22px] items-center rounded-full px-2.5 text-[15px] font-medium shadow-[0_0_0_1px_var(--edge)]">Not sorted yet</span>}
             <span className="text-ink-2">{stack.records.length}</span>
           </h2>
           <div className={cn("min-h-0 flex-1 overflow-y-auto px-[18px] pt-3 pb-6 max-sm:pb-20", over?.stack === stack.id && "bg-(--point)")}>
@@ -5373,23 +5373,23 @@ type Step =
   | { kind: "order"; table: string; before: string[]; after: string[] }
   | { kind: "fields"; table: string; before: TableField[]; after: TableField[] }
   | { kind: "views"; table: string; before: TableView[]; after: TableView[] }
-  | { kind: "addTable"; table: BaseTable; at: number }
-  | { kind: "dropTable"; table: BaseTable; at: number }
+  | { kind: "addTable"; table: WorkbookTable; at: number }
+  | { kind: "dropTable"; table: WorkbookTable; at: number }
   | { kind: "rename"; table: string; before: string; after: string }
 /** What one undo takes back. Steps with the same `merge` become one, such as the letters typed in a filter. */
 type Move = { id: string; label: string; steps: Step[]; merge?: string }
-type BaseState = { tables: BaseTable[]; past: Move[]; future: Move[]; log: Record<string, TableChange[]>; waiting: number; saved: boolean }
+type WorkbookState = { tables: WorkbookTable[]; past: Move[]; future: Move[]; log: Record<string, TableChange[]>; waiting: number; saved: boolean }
 
-class BaseStore {
-  state: BaseState
+class WorkbookStore {
+  state: WorkbookState
   private listeners = new Set<() => void>()
   private queue: Promise<unknown> = Promise.resolve()
   /** What is saved, and the steps on their way that lie on top of it. */
-  private kept: BaseTable[]
+  private kept: WorkbookTable[]
   private pending: { step: Step }[] = []
   private save: (step: Step) => Promise<Attempt<unknown>> = async () => ({ ok: true, value: undefined })
   private given: string
-  private next: BaseTable[] | null = null
+  private next: WorkbookTable[] | null = null
   /** The ids your server gave to what was made here. */
   private ids = new Map<string, string>()
   private gone = new Set<string>()
@@ -5397,7 +5397,7 @@ class BaseStore {
   private people = new Map<string, TablePerson>()
   private stamp = () => new Date().toISOString()
 
-  constructor(tables: BaseTable[]) {
+  constructor(tables: WorkbookTable[]) {
     this.given = JSON.stringify(tables)
     this.kept = tables
     this.state = { tables, past: [], future: [], log: {}, waiting: 0, saved: false }
@@ -5409,7 +5409,7 @@ class BaseStore {
   }
   read = () => this.state
 
-  private set(patch: Partial<BaseState>) {
+  private set(patch: Partial<WorkbookState>) {
     this.state = { ...this.state, ...patch }
     this.listeners.forEach((run) => run())
   }
@@ -5422,7 +5422,7 @@ class BaseStore {
   }
 
   /** Fresh data from the app. It waits until what was changed here has been saved. */
-  receive(tables: BaseTable[]) {
+  receive(tables: WorkbookTable[]) {
     const text = JSON.stringify(tables)
     if (text === this.given) return
     this.given = text
@@ -5474,7 +5474,7 @@ class BaseStore {
 
   /** For what is saved on its own and is not undone, such as a comment. */
   patch(tableId: string, recordId: string, change: (record: TableRecord) => TableRecord) {
-    const patched = (tables: BaseTable[]) => tables.map((t) => (t.id === tableId ? { ...t, records: t.records.map((r) => (r.id === recordId ? change(r) : r)) } : t))
+    const patched = (tables: WorkbookTable[]) => tables.map((t) => (t.id === tableId ? { ...t, records: t.records.map((r) => (r.id === recordId ? change(r) : r)) } : t))
     this.kept = patched(this.kept)
     this.set({ tables: patched(this.state.tables) })
   }
@@ -5580,14 +5580,14 @@ class BaseStore {
 }
 
 /** Says what was deleted, with an undo that never takes back something newer. */
-function offerUndo(store: BaseStore, text: string) {
+function offerUndo(store: WorkbookStore, text: string) {
   const move = store.state.past.at(-1)?.id
   const onClick = () => (store.state.past.at(-1)?.id === move ? void store.undo() : void toast("Something else has changed since. Undo that first.", { id: "apricot-undo", action: undefined }))
   toast(text, { id: "apricot-undo", action: { label: "Undo", onClick } })
 }
 
 /** Cells to write, with the other side of every link that points back. */
-function cellSteps(tables: BaseTable[], table: BaseTable, cells: CellChange[]): Step[] {
+function cellSteps(tables: WorkbookTable[], table: WorkbookTable, cells: CellChange[]): Step[] {
   const real = cells.filter((c) => !sameValue(c.before, c.after))
   const back = new Map<string, Map<string, CellChange>>()
   for (const cell of real) {
@@ -5644,10 +5644,10 @@ function invert(step: Step): Step {
   }
 }
 
-function applyStep(tables: BaseTable[], step: Step): BaseTable[] {
+function applyStep(tables: WorkbookTable[], step: Step): WorkbookTable[] {
   if (step.kind === "addTable") return tables.some((t) => t.id === step.table.id) ? tables : [...tables.slice(0, step.at), step.table, ...tables.slice(step.at)]
   if (step.kind === "dropTable") return tables.filter((t) => t.id !== step.table.id)
-  const change = (table: BaseTable): BaseTable => {
+  const change = (table: WorkbookTable): WorkbookTable => {
     switch (step.kind) {
       case "cells":
         return { ...table, records: writeCells(table.records, step.cells) }
@@ -5724,11 +5724,11 @@ function insertAt<T>(list: T[], items: T[], at: number[]) {
 
 /* What a value says, how it is read, and how two of them compare */
 
-/** What cells need to know about the rest of the base: people, and the names of linked records. */
+/** What cells need to know about the rest of the workbook: people, and the names of linked records. */
 type Lookup = { people: Map<string, TablePerson>; names: Record<string, Map<string, string>> }
 const nameLists = new WeakMap<TableRecord[], Map<string, string>>()
 
-function namesOf(table: BaseTable) {
+function namesOf(table: WorkbookTable) {
   let names = nameLists.get(table.records)
   if (!names) {
     const first = table.fields[0]
@@ -5738,7 +5738,7 @@ function namesOf(table: BaseTable) {
   return names
 }
 
-function lookupOf(table: BaseTable, tables: BaseTable[], people: Map<string, TablePerson>): Lookup {
+function lookupOf(table: WorkbookTable, tables: WorkbookTable[], people: Map<string, TablePerson>): Lookup {
   const names: Lookup["names"] = {}
   for (const field of table.fields) {
     const other = field.type === "link" && tables.find((t) => t.id === field.table)
@@ -6064,7 +6064,7 @@ function summarize(kind: TableSummary, field: TableField, records: TableRecord[]
 
 /* What a view shows, and where each row is */
 
-function viewFields(table: BaseTable, view: TableView) {
+function viewFields(table: WorkbookTable, view: TableView) {
   const [first, ...rest] = table.fields
   if (!first) return []
   const place = new Map((view.order ?? []).map((id, n) => [id, n]))
@@ -6087,7 +6087,7 @@ const GROUP_ROW = 48
 const ADD_ROW = 31
 const GAP = 8
 
-function arrange(table: BaseTable, view: TableView, look: Lookup, today: string, held: Held, closed: ReadonlySet<string>, rowHeight: number, canAdd: boolean): Shown {
+function arrange(table: WorkbookTable, view: TableView, look: Lookup, today: string, held: Held, closed: ReadonlySet<string>, rowHeight: number, canAdd: boolean): Shown {
   const fields = new Map(table.fields.map((f) => [f.id, f]))
   const filters = (view.filters ?? []).filter((f) => fields.has(f.field) && filterReady(f))
   const sorts = (view.sorts ?? []).filter((s) => fields.has(s.field))
@@ -6235,8 +6235,8 @@ function fillSeries(source: TableValue[], count: number, back: boolean): TableVa
 
 const FALLBACK = "That did not save, so it is back as it was. Try again."
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
-const itemWord = (table: BaseTable) => table.item ?? "record"
-const itemsWord = (table: BaseTable) => table.items ?? `${itemWord(table)}s`
+const itemWord = (table: WorkbookTable) => table.item ?? "record"
+const itemsWord = (table: WorkbookTable) => table.items ?? `${itemWord(table)}s`
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 /** Follows only addresses that open a page, a mail or a call. */
 const safeHref = (text: string) => (/^(https?:|mailto:|tel:|\/|#)/i.test(text) ? text : /^[\w-]+(\.[\w-]+)+/.test(text) ? `https://${text}` : undefined)
@@ -6323,7 +6323,7 @@ export {
   ApricotTableScreen,
   type ApricotTablePanel,
   type ApricotTableScreenProps,
-  type BaseTable,
+  type WorkbookTable,
   type TableChange,
   type TableComment,
   type TableField,

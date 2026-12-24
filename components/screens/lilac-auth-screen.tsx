@@ -236,7 +236,7 @@ function LilacAuthScreen({
       </a>
       <span aria-hidden className="mx-3 h-5 w-px bg-line-soft" />
       <a href={helpHref} className={cn(link, "hover:underline")}>
-        Unable to log in?
+        Trouble logging in?
       </a>
     </div>
   )
@@ -340,7 +340,7 @@ function LilacAuthScreen({
         <a href={helpHref} className={cn(link, small, "mt-4 block w-fit text-(--link) hover:underline max-[540px]:mx-auto")}>
           Can&apos;t get to this email?
         </a>
-        {back("Return to log in", "log-in")}
+        {back("Back to log in", "log-in")}
       </>
     ),
     reset: () => (
@@ -358,7 +358,7 @@ function LilacAuthScreen({
             setToast("Password reset link sent")
           }}
         />
-        {back("Return to log in", "log-in")}
+        {back("Back to log in", "log-in")}
       </>
     ),
     "reset-sent": () => (
@@ -372,7 +372,7 @@ function LilacAuthScreen({
           true
         )}
         <button type="button" className={cn(primary, wide)} onClick={() => go("log-in")}>
-          Return to log in
+          Back to log in
         </button>
         <Resend justSent={moved} onResend={() => actions.onSendLink(email, "reset")} />
       </>
@@ -554,7 +554,7 @@ function LilacAuthScreen({
   const flat = shown === "set-up-code" || shown === "backup-codes"
   const signingUp = ["sign-up", "sign-up-password", "email-verified", "company", "handle"].includes(shown)
   const corner: [string, LilacAuthStep] | null =
-    shown === "log-in" ? ["Open account", "sign-up"] : shown.startsWith("sign-up") ? ["Log in", "log-in"] : null
+    shown === "log-in" ? ["Create an account", "sign-up"] : shown.startsWith("sign-up") ? ["Log in", "log-in"] : null
   /* These two pad their own parts. */
   const bare = shown === "log-in" || shown === "add-passkey"
 
@@ -1222,7 +1222,7 @@ function Trust({ checked, onChange }: { checked: boolean; onChange: (checked: bo
         checked={checked}
         onCheckedChange={(next) => onChange(next === true)}
       />
-      <label htmlFor={id}>Trust this device for 30 days</label>
+      <label htmlFor={id}>Skip the code here for 30 days</label>
     </div>
   )
 }

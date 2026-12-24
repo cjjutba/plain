@@ -42,9 +42,9 @@ const look = [
 ]
 
 /*
- * The product's own times: a page leaves in 400ms and the next one comes in as
+ * The times: a page leaves in 400ms and the next one comes in as
  * long, the bubble pops open in 300ms, then its letters land 7ms apart and the
- * answers follow. What the guide does by itself is ours.
+ * answers follow.
  */
 const LEAVE = 400
 /** How long the guide shows off its microphone before the questions. */

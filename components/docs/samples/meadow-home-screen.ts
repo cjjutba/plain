@@ -265,7 +265,7 @@ export const ACTIVITY: HomeActivity[] = [
   { id: "a10", by: "ines", at: "2026-06-08T10:00:00Z", projectId: "catalogue", kind: "message", did: "posted a message:", what: "The cover, two ways", place: { page: "message", id: "cover" } },
   { id: "a11", by: "kofi", at: "2026-06-08T09:20:00Z", projectId: "willow", kind: "message", did: "posted a message:", what: "What the children drew for us", place: { page: "message", id: "school-visit" } },
   { id: "a12", by: "jo", at: "2026-06-05T16:12:00Z", projectId: "tender", kind: "todo", did: "added a to-do:", what: "One drawing that says it all", place: { page: "todo", id: "plan" } },
-  { id: "a13", by: "amara", at: "2026-06-05T14:30:00Z", projectId: "harbour", kind: "curve", did: "moved the dots of", what: "To-dos", place: { page: "todos", id: "harbour" } },
+  { id: "a13", by: "amara", at: "2026-06-05T14:30:00Z", projectId: "harbour", kind: "curve", did: "moved the dots of", what: "Work lists", place: { page: "todos", id: "harbour" } },
   { id: "a14", by: "jo", at: "2026-06-05T11:30:00Z", projectId: "harbour", kind: "comment", did: "commented on", what: "Green or blue ground?", place: { page: "message", id: "ground-question" } },
   { id: "a15", by: "fatima", at: "2026-06-05T09:15:00Z", projectId: "harbour", kind: "message", did: "posted a message:", what: "Green or blue ground?", place: { page: "message", id: "ground-question" } },
   { id: "a16", by: "mei", at: "2026-06-04T13:00:00Z", projectId: "harbour", kind: "file", did: "added a paper:", what: "Rope notes" },

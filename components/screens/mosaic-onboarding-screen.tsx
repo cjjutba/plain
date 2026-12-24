@@ -49,7 +49,7 @@ const look = [
   "dark:[--tint-1:#5d4637] dark:[--tint-2:#3f4d3b] dark:[--tint-3:#394858] dark:[--tint-4:#573f47] dark:[--tint-5:#575031] dark:[--tint-6:#463f58]",
 ]
 
-/* The product's own curves. A button gives way in 85ms and a tick lands in 200ms. The rest is ours. */
+/* The curves. A button gives way in 85ms and a tick lands in 200ms. */
 const EASE_OUT = "cubic-bezier(.05,.7,.1,1)"
 const EASE_BOTH = "cubic-bezier(.8,0,.2,1)"
 /** How long an old page takes to leave. */

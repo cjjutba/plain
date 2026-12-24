@@ -518,7 +518,7 @@ export function OrchidMailScreen({
   }
   function remind(ids: readonly string[], when: When, noReply = false) {
     const until = when.at === "someday" ? "someday" : new Date(fromWall(when.at, zone)).toISOString()
-    act(ids, { folder: "inbox", snoozedUntil: until, snoozeIfNoReply: noReply }, when.at === "someday" ? "Kept for someday" : `Comes back ${aheadText(when.at, nowWall)}`)
+    act(ids, { folder: "inbox", snoozedUntil: until, snoozeIfNoReply: noReply }, when.at === "someday" ? "Kept with no date" : `Comes back ${aheadText(when.at, nowWall)}`)
   }
   function toggleLabel(ids: readonly string[], label: MailLabel) {
     const on = !aimed.every((thread) => thread.labels?.includes(label.id))
@@ -957,14 +957,14 @@ export function OrchidMailScreen({
     setCursor({ id, index: lines.findIndex((line) => line.thread.id === id), by: "mouse" })
     if (action === "done") {
       done([id])
-      teach(event, "Next time, press", "e")
+      teach(event, "The key for this is", "e")
     } else openWindow(action)
   })
   const press = (id: string, event?: React.MouseEvent) => {
     const command = commands.find((other) => other.id === id)
     if (!command) return
     perform(id)
-    if (command.keys && !["remind", "label", "move", "command", "search", "menu"].includes(id)) teach(event, "Next time, press", command.keys[0])
+    if (command.keys && !["remind", "label", "move", "command", "search", "menu"].includes(id)) teach(event, "The key for this is", command.keys[0])
   }
 
   const placeName = place.startsWith("label:") ? (labels.find((label) => label.id === labelList.idNow(place.slice(6)))?.name ?? "Label") : (FOLDERS.find((folder) => folder.id === place)?.name ?? "")
@@ -1255,18 +1255,18 @@ export function OrchidMailScreen({
       return {
         title: sends ? "Send later" : `Remind me${about}`,
         icon: ClockIcon,
-        placeholder: "Try: 8 am, 3 days, aug 7",
+        placeholder: "Such as friday 9 am, or in 2 weeks",
         choices: answers,
-        empty: sends ? "Say a time that is still to come, such as friday 9 am." : "Say a time, such as sat 9 am, in 2 weeks or someday.",
+        empty: sends ? "Say a time that is still to come, such as friday 9 am." : "Say a time, such as sat 9 am, in 2 weeks or no date.",
       }
     }
     if (kind === "snippet") {
       return {
-        title: "Use snippet",
+        title: "Use a ready answer",
         icon: BracesIcon,
         placeholder: "Which one?",
         choices: (text) => matching(snippets.map((snippet) => ({ id: snippet.id, title: snippet.name, note: oneLine(snippet.body).slice(0, 34), run: () => desk.current?.insert(snippet.body) })), text),
-        empty: "No snippet has that name.",
+        empty: "No ready answer has that name.",
       }
     }
     if (kind === "label" || kind === "go-label") {
@@ -2576,7 +2576,7 @@ function Composer({
       {draft.remindAt && (
         <p className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-(--ok-ink) max-md:text-[14px]">
           <ClockIcon size={13} play="none" />
-          {draft.remindAt === "someday" ? "Kept for someday if nobody answers" : `Comes back ${aheadText(toWall(Date.parse(draft.remindAt), zone), nowWall)} if nobody answers`}
+          {draft.remindAt === "someday" ? "Kept with no date if nobody answers" : `Comes back ${aheadText(toWall(Date.parse(draft.remindAt), zone), nowWall)} if nobody answers`}
           <button type="button" aria-label="Take the reminder off" onClick={() => edit({ remindAt: undefined })} className="grid size-5 place-items-center rounded-[3px] text-ink-2 hover:text-ink focus-ring max-md:size-9">
             <XIcon size={12} play="none" />
           </button>
@@ -2607,7 +2607,7 @@ function Composer({
         </button>
         <span className="-me-1 ms-auto flex gap-4 max-md:-me-2 max-md:gap-0">
           <IconButton label="Remind me" icon={ClockIcon} onClick={() => onWindow("remind-send")} className="md:hidden" />
-          {snippets && <IconButton label="Use snippet" icon={BracesIcon} keys={keySigns("mod+;", mac)} onClick={() => onWindow("snippet")} />}
+          {snippets && <IconButton label="Use a ready answer" icon={BracesIcon} keys={keySigns("mod+;", mac)} onClick={() => onWindow("snippet")} />}
           {onAttach && <IconButton label="Attach files" icon={PaperclipIcon} onClick={() => picker.current?.click()} />}
           <IconButton label="Throw the draft away" icon={TrashIcon} onClick={() => onThrowAway(writing, draft)} />
         </span>
@@ -3056,7 +3056,7 @@ function Tip({ text, keys, onClose }: { text: string; keys: string[]; onClose: (
 /** The bar with the keys that matter right now. */
 function Hints({ open, writing, mac, onClose }: { open: boolean; writing: boolean; mac: boolean; onClose: () => void }) {
   const hints: [string, string][] = writing
-    ? [["mod+enter", "Send"], ["mod+shift+l", "Send later"], ["mod+;", "Snippet"], ["escape", "Keep as draft"]]
+    ? [["mod+enter", "Send"], ["mod+shift+l", "Send later"], ["mod+;", "Ready answer"], ["escape", "Keep as draft"]]
     : open
       ? [["e", "Mark done"], ["h", "Remind me"], ["r", "Reply"], ["f", "Forward"], ["j", "Next"], ["mod+k", "All commands"]]
       : [["j", "Down"], ["k", "Up"], ["e", "Mark done"], ["h", "Remind me"], ["c", "New message"], ["mod+k", "All commands"]]
@@ -3087,7 +3087,7 @@ function Opens({ threads, book, on, now, onOpen }: { threads: MailThread[]; book
     : NONE
   return (
     <>
-      <h2 className={asideTitle}>Recent opens</h2>
+      <h2 className={asideTitle}>Who read it</h2>
       <div className={asideBody}>
         {opens.length ? (
           <ul className="-mt-1 space-y-1">
@@ -3235,7 +3235,7 @@ function SearchTips({ onPick }: { onPick: (word: string) => void }) {
 
 const SHORTCUTS: [string, [string, ...string[]][]][] = [
   ["Conversation", [["Mark done", "e"], ["Back to the inbox", "shift+e"], ["Remind me", "h"], ["Star", "s"], ["Read or unread", "u"], ["Label", "l"], ["Move", "v"], ["Mute", "m"], ["Move to trash", "#"], ["Mark as spam", "!"], ["Undo", "z"]]],
-  ["Writing", [["New message", "c"], ["Reply", "r"], ["Reply all", "enter"], ["Forward", "f"], ["Use a ready answer", "1"], ["Send", "mod+enter"], ["Send and mark done", "mod+shift+enter"], ["Send later", "mod+shift+l"], ["Remind me if no reply", "mod+shift+h"], ["Use snippet", "mod+;"]]],
+  ["Writing", [["New message", "c"], ["Reply", "r"], ["Reply all", "enter"], ["Forward", "f"], ["Use a ready answer", "1"], ["Send", "mod+enter"], ["Send and mark done", "mod+shift+enter"], ["Send later", "mod+shift+l"], ["Remind me if no reply", "mod+shift+h"], ["Use a ready answer", "mod+;"]]],
   ["Moving around", [["Next, previous", "j", "k"], ["Open", "enter"], ["Back", "escape"], ["Next, previous message", "n", "p"], ["Next, previous tab", "arrowright", "arrowleft"], ["Search", "/"], ["All commands", "mod+k"]]],
   ["Selecting", [["Select", "x"], ["Select more", "shift+j", "shift+k"], ["Select all", "mod+a"]]],
   ["Go to", [...FOLDERS.map((folder): [string, string] => [folder.name, `g ${folder.key}`]), ["A label", "g l"], ["All folders", "g g"]]],
@@ -3296,9 +3296,9 @@ function Settings({ settings, canSend, onChange, onClose }: { settings: MailSett
   const id = React.useId()
   const switches: [keyof MailSettings, string, string][] = [
     ["next", "Open the next one", "After you mark a conversation done, the next one opens. Off goes back to the list."],
-    ["opens", "Recent opens", "Show who opened what you sent, and when."],
+    ["opens", "Who read it", "Show who opened what you sent, and when."],
     ["hints", "Bar with keys", "The keys that matter right now, at the bottom of the window."],
-    ["tips", "Teach me the keys", "After a click, say which key does the same."],
+    ["tips", "Show me the keys", "After a click, say which key does the same."],
   ]
   return (
     <>
@@ -3644,7 +3644,7 @@ function clockText(wall: number) {
 }
 /** "3:12 PM" today, then "Dec 7", then "8/4/2025". */
 function shortDate(wall: number, now: number) {
-  if (!Number.isFinite(wall)) return "Someday"
+  if (!Number.isFinite(wall)) return "No date"
   const date = new Date(wall)
   if (dayOf(wall) === dayOf(now)) return clockText(wall)
   if (date.getUTCFullYear() === new Date(now).getUTCFullYear()) return `${capital(MONTHS[date.getUTCMonth()].slice(0, 3))} ${date.getUTCDate()}`
@@ -3652,7 +3652,7 @@ function shortDate(wall: number, now: number) {
 }
 /** A time ahead: "Sat, 8:00 AM" this week, "Jan 5, 8:00 AM" after it. */
 function aheadText(wall: number | "someday", now: number) {
-  if (wall === "someday") return "Someday"
+  if (wall === "someday") return "No date"
   const days = dayOf(wall) - dayOf(now)
   const date = new Date(wall)
   if (!days) return clockText(wall)
@@ -3674,7 +3674,7 @@ function agoText(at: number, now: number) {
 }
 /** The heading a conversation comes under. */
 function groupOf(wall: number, now: number, ahead: boolean) {
-  if (!Number.isFinite(wall)) return "Someday"
+  if (!Number.isFinite(wall)) return "No date"
   const days = dayOf(now) - dayOf(wall)
   if (!days) return "Today"
   if (ahead) return days === -1 ? "Tomorrow" : days > -8 ? "Next 7 days" : "Later"
@@ -3702,7 +3702,7 @@ const startOf = (list: string[], word: string) => (word.length > 2 ? list.findIn
 
 /**
  * Reads a time from words: "tomorrow", "sat 9am", "in 3 days", "2h", "next
- * week", "jan 5 at noon", "8/7", "end of month", "someday". Nothing when it is
+ * week", "jan 5 at noon", "8/7", "end of month", "no date". Nothing when it is
  * not a time, or one that is over.
  */
 function readWhen(text: string, now: number): When[] {
@@ -3771,6 +3771,9 @@ function readWhen(text: string, now: number): When[] {
       return []
     } else if (/^some(d(ay?)?)?$/.test(word) || word === "later") {
       someday = true
+    } else if (word === "no" && next && "date".startsWith(next)) {
+      someday = true
+      n += 1
     } else if (/^tom(o(r(r(ow?)?)?)?)?$/.test(word) || word === "tmr" || word === "tmrw") {
       day = today + 1
     } else if (word === "today" || word === "eod") {
@@ -3799,7 +3802,7 @@ function readWhen(text: string, now: number): When[] {
     }
   }
   const title = capital(oneLine(text))
-  if (someday) return [{ title: "Someday", at: "someday" }]
+  if (someday) return [{ title: "No date", at: "someday" }]
   if (exact !== null) return [{ title, at: Math.ceil(exact / MINUTE) * MINUTE }]
   if (day === null && hour === null) return []
   const at = (dayAt: number, hourAt: number) => dayAt * DAY + Math.round(hourAt * 60) * MINUTE

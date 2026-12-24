@@ -315,7 +315,7 @@ function DialogAuthScreen({
         <Heading className="mt-6">
           Welcome back
         </Heading>
-        <p className={cn(serif, "mt-1 text-center text-[24px] leading-[30px] text-ink-2 italic")}>To the work that matters</p>
+        <p className={cn(serif, "mt-1 text-center text-[24px] leading-[30px] text-ink-2 italic")}>Pick up where you left off</p>
         <EmailForm
           away={away}
           onPending={setBusy}
@@ -386,7 +386,7 @@ function DialogAuthScreen({
       return (
         <>
           <Title focus={moved} text="Choose how to confirm it is you.">
-            Verify your identity
+            Show us it is you
           </Title>
           <div className="mt-6 grid gap-4">
             {methods.map((id) => (

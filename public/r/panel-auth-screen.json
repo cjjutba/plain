@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "panel-auth-screen",
   "title": "Panel auth",
-  "description": "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link. Studied from Typeform.",
+  "description": "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link.",
   "dependencies": [],
   "registryDependencies": [
     "utils",

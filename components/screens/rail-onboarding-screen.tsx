@@ -892,7 +892,7 @@ function RailOnboardingScreen({
     photos: () => (
       <Body top>
         <h1 tabIndex={-1} className={cn(heading, "mx-auto max-w-[500px] text-center outline-none")}>
-          Let your work speak for itself
+          Show people what you have made
         </h1>
         <p className={cn(lead, "mt-[15px] text-center")}>{count < minPhotos && count > 0 ? `${count} of ${minPhotos} photos added.` : `It takes ${minPhotos} photos or more.`}</p>
         {count === 0 ? (

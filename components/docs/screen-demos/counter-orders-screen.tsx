@@ -20,7 +20,7 @@ import { Asked, later, useViews } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Main" },
-  { value: "filter", label: "Search and filter" },
+  { value: "filter", label: "Find and filter" },
   { value: "columns", label: "Columns" },
   { value: "selected", label: "Orders selected" },
   { value: "order", label: "One order" },

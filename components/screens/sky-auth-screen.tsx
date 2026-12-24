@@ -101,7 +101,7 @@ type Answer = Promise<Said>
 /** What the link in an email is for. */
 type LinkReason = "verify" | "reset"
 
-/** Where their data is kept. `flag` is an emoji, `points` are listed behind "what is this?". */
+/** Where their data is kept. `flag` is an emoji, `points` are listed behind "which one is for me?". */
 type Region = { value: string; label: string; flag?: string; points?: string[] }
 
 /** The two comments in the corner. */
@@ -983,10 +983,10 @@ function RegionField({ regions, value, onChange, onAbout }: { regions: Region[];
     <div>
       <div className="flex items-center gap-1">
         <label htmlFor={id} className={label}>
-          Data region
+          Where we keep your data
         </label>
         <button type="button" className={cn(orange, "text-[14px] leading-6")} onClick={onAbout}>
-          (what is this?)
+          (which one is for me?)
         </button>
       </div>
       <Select value={value} onValueChange={onChange}>

@@ -17,7 +17,7 @@ const VIEWS = [
   { value: "search", label: "Search" },
   { value: "folders", label: "Folders" },
   { value: "shortcuts", label: "Shortcuts" },
-  { value: "zero", label: "Inbox zero" },
+  { value: "zero", label: "All done" },
   { value: "empty", label: "Empty" },
   { value: "loading", label: "Loading" },
   { value: "error", label: "Error" },

@@ -18,8 +18,7 @@ protect.
 2. **Everyone can use it.** Keyboard, focus, contrast, reduced motion, light,
    dark and both densities are part of a component, not extras.
 3. **It looks finished.** The defaults are good enough to ship unchanged.
-4. **It is honest.** Real products studied, real apps in the showcase, real
-   numbers. Nothing made up.
+4. **It is honest.** Real apps in the showcase, real numbers. Nothing made up.
 5. **There is more of it.** A new part comes after the first four hold for the
    parts we have.
 

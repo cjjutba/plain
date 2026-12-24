@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pill-auth-screen",
   "title": "Pill auth",
-  "description": "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password. Studied from OpenAI.",
+  "description": "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password.",
   "dependencies": [
     "@fontsource-variable/figtree@^5"
   ],

@@ -290,7 +290,7 @@ const KEYS: { title: string; rows: [string, string][] }[] = [
       ["Enter", "Open"],
       ["Esc", "Back, or clear the selection"],
       ["G then I", "Inbox"],
-      ["G then M", "My issues"],
+      ["G then M", "Mine"],
       ["G then E", "All issues"],
     ],
   },
@@ -1123,7 +1123,7 @@ function FocusIssuesScreen({
         data-density="compact"
         className={cn(look, "relative flex h-svh min-w-0 overflow-hidden bg-page text-[13px] font-medium text-ink antialiased sm:bg-canvas", className)}
       >
-        <h1 className="sr-only">{open ? `${open.key} ${open.title}` : page === "inbox" ? "Inbox" : page === "mine" ? "My issues" : `${team.name} issues`}</h1>
+        <h1 className="sr-only">{open ? `${open.key} ${open.title}` : page === "inbox" ? "Inbox" : page === "mine" ? "Mine" : `${team.name} issues`}</h1>
         <div className="hidden w-[244px] shrink-0 lg:flex">{side}</div>
 
         <main className="relative flex min-w-0 flex-1 overflow-hidden bg-page sm:mx-2 sm:mt-2 sm:mb-9 sm:rounded-[12px] sm:border sm:border-line lg:ms-0">
@@ -1447,7 +1447,7 @@ function Side({
       <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-px pb-4 [scrollbar-width:none]">
         <ul className="grid gap-px">
           <SideItem icon={<InboxIcon size={14} />} label="Inbox" active={page === "inbox"} count={unread} onClick={() => onPage("inbox")} />
-          <SideItem icon={<LocateIcon size={14} />} label="My issues" active={page === "mine"} onClick={() => onPage("mine")} />
+          <SideItem icon={<LocateIcon size={14} />} label="Mine" active={page === "mine"} onClick={() => onPage("mine")} />
         </ul>
         {links.slice(0, 1).map(section)}
         <SideSection title="Your team">
@@ -1555,7 +1555,7 @@ function PhoneBar({ page, unread, onPage, onSearch, onCreate }: { page: FocusPag
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 px-4 pb-[max(16px,env(safe-area-inset-bottom))] *:pointer-events-auto sm:hidden">
       <nav aria-label="Pages" className="flex items-center rounded-full bg-surface p-1 shadow-(--elev-pop)">
         {item("inbox", "Inbox", <InboxIcon size={20} />)}
-        {item("mine", "My issues", <LocateIcon size={20} />)}
+        {item("mine", "Mine", <LocateIcon size={20} />)}
         {item("issues", "Issues", <CopyIcon size={20} />)}
         <button type="button" aria-label="Search and commands" onClick={onSearch} className={cn(round, "h-11 w-14 text-ink-2")}>
           <SearchIcon size={20} />
@@ -1699,7 +1699,7 @@ function ListPage({
         </button>
         <span className="flex min-w-0 items-center gap-2.5 max-sm:text-[20px] max-sm:font-semibold max-sm:tracking-[-0.01em]">
           {page === "issues" ? <TeamMark team={team} /> : <LocateIcon size={14} play="none" className="shrink-0 text-ink-2" />}
-          <span className="truncate">{page === "issues" ? team.name : "My issues"}</span>
+          <span className="truncate">{page === "issues" ? team.name : "Mine"}</span>
         </span>
       </header>
 
@@ -3298,7 +3298,7 @@ function CommandMenu({
           </span>
         </p>
       )}
-      <CommandInput value={query} onValueChange={setQuery} placeholder={field ? FIELDS[field].ask : "Type a command or search..."} />
+      <CommandInput value={query} onValueChange={setQuery} placeholder={field ? FIELDS[field].ask : "What do you want to do?"} />
       <CommandList>
         <CommandEmpty>Nothing is called that</CommandEmpty>
         {field ? (
@@ -3501,7 +3501,7 @@ function NewIssue({
           <footer className="flex h-[52px] shrink-0 items-center justify-end gap-3 px-3 pb-2">
             <label className="flex items-center gap-2 text-[12px] text-ink-2 max-sm:min-h-10">
               <Switch size="sm" checked={more} onCheckedChange={setMore} className="h-[14px] w-[22px] [--thumb:10px] [--travel:8px]" />
-              Create more
+              Then write another
             </label>
             <Tip label="Create issue" keys="⌘ Enter">
               <button type="submit" aria-disabled={!ready} className={cn(round, "h-7 bg-brand px-3 text-[12px] font-medium text-brand-ink hover:bg-(--press) aria-disabled:opacity-55 max-sm:h-10 max-sm:px-4 max-sm:text-[14px]")}>
@@ -3583,7 +3583,7 @@ function Crumbs({ team, issue, desk, mine, project: byProject, onTeam, onOpen }:
   const project = byProject ? desk.project(issue.project) : undefined
   const link = "flex min-w-0 items-center gap-2.5 rounded-[6px] focus-ring hover:text-ink"
   const mark = mine ? <LocateIcon size={14} play="none" className="shrink-0 text-ink-2" /> : project ? <ProjectMark project={project} /> : <TeamMark team={team} />
-  const name = mine ? "My issues" : (project?.name ?? team.name)
+  const name = mine ? "Mine" : (project?.name ?? team.name)
   return (
     <nav aria-label="Where you are" className="flex min-w-0 items-center">
       {onTeam ? (
@@ -4106,7 +4106,7 @@ function SubIssues({ issue, subs, desk, actions }: { issue: FocusIssue; subs: Fo
         title === null && (
           <button type="button" data-more="" onClick={() => setTitle("")} className={cn("flex h-7 items-center gap-1.5 rounded-[6px] pe-2 text-[12px] text-ink-2 focus-ring hover:text-ink max-sm:h-10", glow)}>
             <PlusIcon size={14} />
-            Add sub-issues
+            Split into smaller issues
           </button>
         )
       )}
@@ -4297,8 +4297,8 @@ function Composer({ draft, onDraft, onSend }: { draft: string; onDraft: (text: s
     >
       <Grow
         data-composer=""
-        aria-label="Leave a comment"
-        placeholder="Leave a comment..."
+        aria-label="Write a comment"
+        placeholder="Write a comment..."
         value={text}
         onValue={setText}
         onBlur={() => onDraft(text)}

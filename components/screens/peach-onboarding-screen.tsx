@@ -361,7 +361,7 @@ function PeachOnboardingScreen({
   providers = ["google", "microsoft"],
   promises = PROMISES,
   capturePoints = CAPTURE_POINTS,
-  plan = "Premium",
+  plan = "Team",
   trialDays = 14,
   features = FEATURES,
   defaultStep = "welcome",

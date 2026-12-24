@@ -24,7 +24,7 @@ import { MCP_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "Plain: real product screens for React, with the code" },
-  description: "Whole auth flows studied from products people already use, rebuilt as React code, and the app screens behind them. Install one with the shadcn CLI and it is your file. Free.",
+  description: "Whole auth flows as React code, with every step, error and wait, and the app screens behind them. Install one with the shadcn CLI and it is your file. Free.",
 };
 
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
@@ -47,7 +47,7 @@ function Hero({ all }: { all: Flow[] }) {
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
           <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink-2">
-            Start with auth: {all.length} whole flows, each studied from a product people already use and rebuilt as React code. All free.
+            Start with auth: {all.length} whole flows as React code, with every step, error and wait. All free.
           </p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <Button asChild size="lg">
@@ -106,10 +106,10 @@ function YourFile() {
   );
 }
 
-const METHOD = [
-  ["Pick one", "One product that people sign in to every day. Never an average of several, and never one we made up."],
-  ["Measure it", "The steps, the sizes, the spacing and the colours. We write the numbers down before we write any code."],
-  ["Take the brand off", "No name, no logo, and no font that isn't free to use. The brand on every screen is Plain, until you put yours there."],
+const PROMISES = [
+  ["The whole flow", "From the first field to the last step, with the errors and the waits between them."],
+  ["A look of its own", "Colours, corners, type and motion that belong together, in light and in dark."],
+  ["Ready for your brand", "Every font is free to use. The brand on every screen is Plain, until you put yours there."],
 ];
 
 /** One flow's colours in one mode: its page, its cards, its accent and its text. */
@@ -130,12 +130,12 @@ function Colours({ flow }: { flow: Flow }) {
   );
 }
 
-function Studied({ all }: { all: Flow[] }) {
+function Looks({ all }: { all: Flow[] }) {
   return (
-    <Section id="studied">
-      <Heading title="We don't invent login pages." detail="We study ones that already work." />
+    <Section id="looks">
+      <Heading title="Pick the look that fits your product." detail="No two flows look the same." />
       <dl className="mt-9 grid gap-x-10 gap-y-6 md:grid-cols-3">
-        {METHOD.map(([title, text]) => (
+        {PROMISES.map(([title, text]) => (
           <div key={title}>
             <dt className="text-[15.5px] font-medium">{title}</dt>
             <dd className="mt-1 max-w-[46ch] text-[15px] leading-relaxed text-pretty text-ink-2">{text}</dd>
@@ -143,7 +143,7 @@ function Studied({ all }: { all: Flow[] }) {
         ))}
       </dl>
       <div className="mt-14">
-        <p className="max-w-[62ch] text-[17px] leading-relaxed">So each flow keeps its own colours, corners and font. They stay inside its file and change nothing else in your app.</p>
+        <p className="max-w-[62ch] text-[17px] leading-relaxed">The colours, the corners and the font stay in the file of the flow and change nothing else in your app.</p>
         <ul className="-mx-3 mt-5 grid gap-x-10 gap-y-1 lg:grid-cols-2">
           {all.map((f) => (
             <li key={f.name}>
@@ -193,7 +193,7 @@ function RestOfTheApp() {
   const [large, ...small] = APP;
   return (
     <Section id="app">
-      <Heading title="Then the pages behind the login." detail="These are our own, white and black with one accent you can change." />
+      <Heading title="Then the pages behind the login." detail="White and black, with one accent you can change." />
       <div className="mt-10 grid gap-x-5 gap-y-8 lg:grid-cols-[minmax(0,1.98fr)_minmax(0,1fr)]">
         <Shot name={large} width={1280} height={888} />
         <div className="grid content-between gap-x-5 gap-y-8 sm:max-lg:grid-cols-2">
@@ -255,8 +255,8 @@ function Agent({ flow }: { flow?: Flow }) {
 
 const FAQ: QA[] = [
   {
-    q: "Are these the real products' screens?",
-    a: "No. For each auth flow we read a live product, then write our own code to its steps, sizes and colours. The companies did not make or approve them, and none of their brand ships. Each flow's page says which product it was studied from and which parts are ours. The app screens behind the login are our own.",
+    q: "Where do the screens come from?",
+    a: "We write them. They follow steps and layouts people know from apps they already use, so nobody has to learn your login. No other company made or approved them, and the only brand on them is Plain.",
   },
   {
     q: "Does the login work once I install it?",
@@ -285,7 +285,7 @@ export default function Home() {
       <Hero all={all} />
       {walk && <Walk flow={walk} />}
       <YourFile />
-      <Studied all={all} />
+      <Looks all={all} />
       <RestOfTheApp />
       <Section id="parts">
         <Heading title="Take a whole screen, or one part of it." detail="Everything a screen is made of installs on its own." className="mb-12" />

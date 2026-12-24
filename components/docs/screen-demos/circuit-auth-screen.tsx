@@ -30,7 +30,7 @@ function CircuitAuthDemo() {
         onStepChange={setAt}
         onLogIn={async ({ password }) => {
           await later();
-          if (password.length < 8) return "Password is incorrect. Try again, or use another method.";
+          if (password.length < 8) return "Password is incorrect. Try again, or try another way.";
         }}
         onSignUp={() => later()}
         onSendCode={() => later()}

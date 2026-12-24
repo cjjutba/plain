@@ -89,14 +89,14 @@ function StoneFiles() {
           { label: "Add your first files", done: true },
           { label: "Make a team folder", done: true },
           { label: "Invite the team", done: true },
-          { label: "Get the desktop app", done: false, href: "/download" },
+          { label: "Put it on your computer", done: false, href: "/download" },
         ]}
         links={[
-          { label: "File requests", href: "/requests", icon: <FileUpIcon /> },
+          { label: "Ask for files", href: "/requests", icon: <FileUpIcon /> },
           { label: "Team settings", href: "/settings", icon: <BuildingIcon />, count: 1 },
         ]}
         apps={[
-          { label: "Signatures", href: "/signatures", icon: <PencilIcon /> },
+          { label: "To sign", href: "/signatures", icon: <PencilIcon /> },
           { label: "Send a copy", href: "/send", icon: <SendIcon /> },
           { label: "Client rooms", href: "/rooms", icon: <BriefcaseIcon /> },
         ]}

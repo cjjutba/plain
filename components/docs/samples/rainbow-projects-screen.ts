@@ -30,8 +30,8 @@ export const columns: RainbowColumn[] = [
     order: 2,
     help: "Done strikes the date through",
     labels: [
-      { id: "working", name: "Working on it", color: "orange" },
-      { id: "stuck", name: "Stuck", color: "red" },
+      { id: "working", name: "Under way", color: "orange" },
+      { id: "stuck", name: "Blocked", color: "red" },
       { id: "done", name: "Done", color: "green", done: true },
       { id: "review", name: "Ready for review", color: "sky" },
       { id: "waiting", name: "Waiting on others", color: "purple" },
@@ -59,7 +59,7 @@ export const columns: RainbowColumn[] = [
 ];
 
 export const views: RainbowView[] = [
-  { id: "main", name: "Main table", kind: "table" },
+  { id: "main", name: "All tasks", kind: "table" },
   { id: "timeline", name: "Timeline", kind: "timeline" },
   { id: "gantt", name: "Gantt", kind: "gantt" },
   { id: "kanban", name: "Kanban", kind: "kanban" },
@@ -166,7 +166,7 @@ export const items: RainbowItem[] = Object.entries(ROWS).flatMap(([group, rows])
       log: [
         { id: `${id}-a`, who: "jo", at: new Date(made).toISOString(), to: name },
         { id: `${id}-b`, who: owner.split(" ")[0], at: new Date(made + DAY).toISOString(), column: "priority", to: { critical: "Critical", high: "High", medium: "Medium", low: "Low" }[priority] },
-        ...(status === "done" ? [{ id: `${id}-c`, who: owner.split(" ")[0], at: new Date(made + 12 * DAY).toISOString(), column: "status", from: "Working on it", to: "Done" }] : []),
+        ...(status === "done" ? [{ id: `${id}-c`, who: owner.split(" ")[0], at: new Date(made + 12 * DAY).toISOString(), column: "status", from: "Under way", to: "Done" }] : []),
       ],
     };
   })

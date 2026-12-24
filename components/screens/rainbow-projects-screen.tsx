@@ -342,9 +342,9 @@ const NAMES: Record<RainbowKind, string> = { people: "Person", status: "Status",
 const VIEW_NAMES: Record<RainbowViewKind, string> = { table: "Table", timeline: "Timeline", gantt: "Gantt", kanban: "Kanban", chart: "Chart" }
 const WIDTHS: Record<RainbowKind, number> = { people: 98, status: 140, date: 140, timeline: 160, number: 140, text: 160, check: 96 }
 const FIRST_LABELS: RainbowLabel[] = [
-  { id: "working", name: "Working on it", color: "orange" },
+  { id: "working", name: "Under way", color: "orange" },
   { id: "done", name: "Done", color: "green", done: true },
-  { id: "stuck", name: "Stuck", color: "red" },
+  { id: "stuck", name: "Blocked", color: "red" },
 ]
 const SUMMARIES: Record<RainbowSummary, string> = { sum: "sum", average: "avg", min: "min", max: "max", count: "count", none: "none" }
 /** Pixels for a day, from years to days. */
@@ -416,7 +416,7 @@ function useDesk() {
   return desk
 }
 
-const FIRST_VIEWS: RainbowView[] = [{ id: "main", name: "Main table", kind: "table" }]
+const FIRST_VIEWS: RainbowView[] = [{ id: "main", name: "All tasks", kind: "table" }]
 
 function RainbowProjectsScreen({
   board,
@@ -1805,7 +1805,7 @@ function Toolbar({
         {time && (
           <>
             <button type="button" onClick={onFit} className={outlined}>
-              Auto fit
+              Fit to screen
             </button>
             <div className="flex">
               <DropdownMenu>
@@ -3953,7 +3953,7 @@ function SettingsPanel({ children, onClose }: { children: React.ReactNode; onClo
       className="w-[270px] shrink-0 overflow-y-auto border-s border-line bg-page px-4 py-4 max-md:absolute max-md:inset-y-0 max-md:end-0 max-md:z-40 max-md:shadow-(--elev-modal)"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-ink-2">Customize view</h2>
+        <h2 className="text-ink-2">Set up this view</h2>
         <button type="button" aria-label="Close the settings" onClick={onClose} className={cn(square, "-me-2")}>
           <XIcon size={14} />
         </button>
