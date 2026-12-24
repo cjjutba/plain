@@ -1,6 +1,7 @@
 "use client";
 
 import { GridAuthScreen, type GridAuthStep } from "@/components/screens/grid-auth-screen";
+import { PlainMark } from "@/components/site/logo";
 
 import { Asked, later, useSteps } from "./shared";
 
@@ -20,11 +21,7 @@ function GridAuthDemo() {
     <>
       <GridAuthScreen
         key={picked}
-        logo={
-          <span className="grid size-8 place-items-center bg-ink">
-            <span className="size-3 bg-page" />
-          </span>
-        }
+        logo={<PlainMark small={false} className="size-8" />}
         defaultStep={from}
         defaultEmail={from === "sent" || from === "new-password" ? "jo@plain.dev" : ""}
         onStepChange={setAt}
