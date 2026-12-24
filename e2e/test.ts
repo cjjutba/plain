@@ -63,14 +63,18 @@ export type Person = {
 
 export const PEOPLE = {
   keyboard: (page: Page): Person => {
-    /* Tab until it has focus. A part that Tab never reaches fails here, and so does one that shows no focus. */
+    /*
+     * Tab until it has focus, or Shift and Tab when it is further up the page. A part
+     * that Tab never reaches fails here, and so does one that shows no focus.
+     */
     async function reach(target: Locator) {
       await expect(target).toBeVisible();
       await expect(target).toBeEnabled();
       const there = () => target.evaluate((part) => part === document.activeElement);
       for (let presses = 0; !(await there()); presses++) {
         if (presses === 80) throw new Error(`Tab never reached ${target}`);
-        await page.keyboard.press("Tab");
+        const above = await target.evaluate((part) => Boolean(document.activeElement!.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_PRECEDING));
+        await page.keyboard.press(above ? "Shift+Tab" : "Tab");
       }
       expect(await target.evaluate((part) => part.matches(":focus-visible")), `${target} shows its focus`).toBe(true);
     }

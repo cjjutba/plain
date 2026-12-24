@@ -60,7 +60,8 @@ function opens(what: string, list: Opened[], address: (path: string, mode: strin
             await open(page, address(path, mode));
             await settled(page);
             expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(mode === "dark");
-            expect(await faults(page, path)).toEqual([]);
+            /* A panel or a list may still be on its way in. What is wrong for good stays wrong. */
+            await expect.poll(() => faults(page, path)).toEqual([]);
           });
         }
       });

@@ -1,0 +1,80 @@
+# Browser tests
+
+`e2e/` opens the built site in the engines of Chrome, Safari and Firefox and uses
+it the way a person would. GitHub runs it on every pull request, and every night
+on `main` with every step of every screen.
+
+```bash
+pnpm build
+pnpm test:browsers --project=chromium                       # every screen's first step, and every step of the ones you changed
+pnpm test:browsers --project=chromium -g wave-auth-screen   # one screen, all the steps this run has
+pnpm test:browsers --project=chromium flows                 # only the whole flows
+pnpm test:browsers --last-failed --trace=on                 # what failed, recorded
+```
+
+It starts the build in `.next` by itself, on port 3210, and stops it again. It never
+uses a server that is already running, so build again after a change.
+
+| Setting | What it does |
+| --- | --- |
+| `E2E_STEPS=first` | Opens only the first step of each screen |
+| `E2E_STEPS=all` | Opens every step of every screen, at both sizes in both modes, as the night does |
+| `E2E_BASE=<commit>` | What your change is compared with. `origin/main` by default |
+| `E2E_PORT=3300` | Another port, when a second checkout is testing too |
+| `E2E_URL=http://...` | Tests a site that is already up, and starts nothing |
+| `E2E_CHROMIUM=<path>` | A Chromium that is already installed, when Playwright can't find its own |
+
+A new screen, step or block is found by itself, from `lib/screens.ts`,
+`lib/blocks.ts` and the list of steps in its demo.
+
+## Which browsers you have
+
+In a cloud session Chromium is there: use `--project=chromium`. If Playwright says
+it is missing, add `E2E_CHROMIUM=/opt/pw-browsers/chromium`. The other two can't be
+downloaded there, so GitHub runs them. On your own computer
+`pnpm exec playwright install` gets all three.
+
+"WebKit" is Safari's engine on Linux. It finds most of what breaks in Safari, but it
+is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
+
+## What is covered
+
+- **Opening** (`open.spec.ts`): the site's pages, every block and every screen, at
+  1280 and 390 wide, in light and dark. Each has to load without an error in the
+  console or a missing file, show words, pictures and fonts, and not scroll sideways.
+- **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;
+  a whole onboarding with Back and Forward, an address that is taken and an invite
+  that fails; an issue made, changed, deleted and undone. Each by keyboard alone, with
+  a mouse, and at the size of a phone. By keyboard, everything is reached with Tab
+  or Shift and Tab, and has to show its focus.
+- **The site** (`site.spec.ts`): the links at the top, search, copying a command and
+  pasting it, the saved mode, and the menu on a phone.
+- **Accessibility** (`accessibility.spec.ts`): an axe scan of the same pages, in
+  Chromium. `KNOWN` in the file lists what we have not fixed.
+
+Not covered: a real iPhone, Android or Mac, a screen reader, compact density, how a
+page looks, the flows inside the other screens, and Owed beyond its first page.
+
+## When it fails
+
+Open the run on GitHub. The job's name says which browser. Its log has the error, and
+under "What was on the page" the text of the page at that moment, which is as far as an
+agent in a cloud session gets:
+`gh api repos/cjjutba/plain/actions/jobs/<id>/logs`. At the bottom of the run's page
+is a file with `first-run`, the pictures of what failed, and `test-results`, a
+recording of a second run. Open a recording with
+`pnpm exec playwright show-trace <trace.zip>`. The second run only records: it can't
+turn the check green.
+
+- Fix the page, not the test, unless the page is right.
+- Never add a retry, a fixed wait or a skip to get it green. Wait for something that
+  is on the page. `ready` and `settled` in `e2e/test.ts` do the usual waiting.
+- A test that fails only sometimes found a race. Look at the recording first.
+
+## Known bugs
+
+- **An Undo that disappears.** When someone presses Undo and does the next thing
+  within a fifth of a second, the new message goes away with the old one. The toast
+  library removes the old message by its id, and both have the same one. The issue
+  table and other parts that reuse an id have this. The issues flow waits for the old
+  message to go because of it.

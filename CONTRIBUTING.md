@@ -42,6 +42,7 @@ pnpm dev   # http://localhost:3000
 | `pnpm registry:build` | Rebuilds `public/r/` from `registry.json` |
 | `pnpm build` | Runs `registry:build`, then builds the site |
 | `pnpm check:size` | Checks how much JavaScript each page downloads, after a build. [docs/TARGETS.md](docs/TARGETS.md) has the limits |
+| `pnpm test:browsers` | Opens the build in the engines of Chrome, Safari and Firefox and walks the main flows. [docs/BROWSER-TESTS.md](docs/BROWSER-TESTS.md) has the options |
 | `pnpm test:install` | Installs Plain into a fresh Next app, the way a user would, and builds it |
 | `pnpm check` | All of the above in order: lint, typecheck, check:consistency, test, build, check:size. Not `test:install`, which takes minutes and runs in CI |
 
