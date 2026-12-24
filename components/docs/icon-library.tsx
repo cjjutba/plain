@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -33,6 +33,11 @@ function Drawing({ name, variant = ICON_STYLE, ...props }: IconProps & { name: I
 /** The address of an icon, opened in the style that was picked. */
 const pageOf = (icon: IconItem, style: IconVariant) => `/icons/${icon.name}${style === ICON_STYLE ? "" : `?style=${style}`}`;
 
+/** Takes the category out of the address once someone moves on from it. Back would go to its heading, and not to where they were. */
+function dropCategory() {
+  if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+}
+
 /** `selected` has the solid drawings of the sidebar in "In an app", so that part needs no code of its own. */
 export function IconLibrary({ outlines, selected }: { outlines: Record<string, Outline>; selected: Record<string, Outline> }) {
   const router = useRouter();
@@ -47,24 +52,26 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
 
   const search = (words: string) => {
     setQuery(words);
-    /* A category in the address belongs to the whole list. */
-    if (words && window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    if (words) dropCategory();
   };
 
-  /* A category is asked for while a search hides it: back to the whole list, then to its place. */
+  /* A category is asked for while a search hides it: back to the whole list, then to its place. Without a search the browser goes there, or back to where someone was. */
+  const show = useEffectEvent((hash: string) => {
+    if (!query || !hash.startsWith("#icons-")) return;
+    setQuery("");
+    requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+  });
   useEffect(() => {
-    const go = (hash: string) => {
-      if (!hash.startsWith("#icons-")) return;
-      setQuery("");
-      requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
-    };
     const onClick = (e: MouseEvent) => {
       const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href*="#icons-"]');
-      if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) go(link.hash);
+      if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) show(link.hash);
     };
-    go(window.location.hash);
+    const frame = requestAnimationFrame(() => show(window.location.hash));
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("click", onClick);
+    };
   }, []);
 
   /* An address with another style in it asks for the drawings too. */
@@ -146,6 +153,7 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
                 <li key={icon.name}>
                   <Link
                     href={pageOf(icon, style)}
+                    onClick={dropCategory}
                     className="flex h-28 flex-col items-center rounded-xl border border-line bg-surface px-1.5 pb-1.5 text-ink shadow-card transition-colors duration-(--motion-fast) hover:border-line-strong hover:bg-hover focus-ring"
                   >
                     <span className="grid flex-1 place-items-center">

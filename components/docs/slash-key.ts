@@ -19,9 +19,12 @@ export function useSlashKey(onSlash: () => boolean) {
   }, []);
 }
 
-/** Goes to a search field, with what is in it selected. Hidden on a small screen, and behind a dialog, the key is not ours. */
+/** Hidden on a small screen, and behind a dialog, the key is not ours. */
+export const inReach = (element: HTMLElement | null) => !!element?.checkVisibility() && !element.closest("[aria-hidden=true], [inert]");
+
+/** Goes to a search field, with what is in it selected. */
 export function goToField(field: HTMLInputElement | null) {
-  if (!field?.checkVisibility() || field.closest("[aria-hidden=true], [inert]")) return false;
+  if (!field || !inReach(field)) return false;
   field.focus();
   field.select();
   return true;

@@ -128,6 +128,16 @@ test("the icons page has one search, and its sidebar goes to a category", async 
   await files.click();
   await page.waitForURL("**/icons#icons-files");
   await expect(heading).toBeInViewport();
+
+  /* Back goes to where someone was, not to the category in the address. The sidebar shows the icon, also low in a long category. */
+  const terminal = page.getByRole("main").getByRole("link", { name: "Terminal", exact: true });
+  await terminal.click();
+  await page.waitForURL("**/icons/terminal");
+  await expect(page.getByRole("heading", { level: 1, name: "Terminal" })).toBeVisible();
+  await page.goBack();
+  await expect(terminal).toBeInViewport();
+  await open(page, "/icons/zap");
+  await expect(page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: "Zap" })).toBeInViewport();
 });
 
 test("the categories of the icons are a row on a phone", async ({ page }) => {

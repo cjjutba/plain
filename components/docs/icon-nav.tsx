@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { OPEN_SEARCH } from "@/components/site/search";
@@ -8,7 +8,7 @@ import { SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem, Sideba
 import type { IconNav } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
-import { useSlashKey } from "./slash-key";
+import { inReach, useSlashKey } from "./slash-key";
 
 const ALL = "/icons";
 
@@ -19,18 +19,28 @@ const ALL = "/icons";
  */
 export function IconSidebar({ groups, path, menu }: { groups: IconNav; path: string; menu: boolean }) {
   const list = path === ALL;
+  const box = useRef<HTMLDivElement>(null);
   const inSight = useCategoryInSight(list && !menu);
   const here = list ? undefined : groups.find((g) => g.items.some((i) => `${ALL}/${i.name}` === path))?.id;
 
   /* The page of an icon has no search field, so the key opens the search of the site. The list has its own. */
   useSlashKey(() => {
-    if (list || menu) return false;
+    if (list || menu || !inReach(box.current)) return false;
     window.dispatchEvent(new CustomEvent(OPEN_SEARCH, { detail: "" }));
     return true;
   });
 
+  /* A long category can hold the icon out of sight. This moves the sidebar's own scroll, never the page. */
+  useLayoutEffect(() => {
+    const on = box.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!box.current || !on || menu) return;
+    const a = on.getBoundingClientRect();
+    const b = box.current.getBoundingClientRect();
+    if (a.top < b.top + 8 || a.bottom > b.bottom - 8) box.current.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+  }, [path, menu]);
+
   return (
-    <SidebarContent className={cn("py-3", menu && "flex-none overflow-visible px-3")}>
+    <SidebarContent ref={box} className={cn("py-3", menu && "flex-none overflow-visible px-3")}>
       <nav aria-label="Icons" className="grid grid-cols-[minmax(0,1fr)]">
         <SidebarMenu>
           <SidebarMenuItem>
