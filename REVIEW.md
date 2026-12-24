@@ -10,7 +10,7 @@ Important is a finding that would:
 
 - break an app that installs or updates a part: a missing `registryDependencies`
   entry or npm package, or an export, prop, token or file renamed or removed
-  without a `breaking` note
+  without a `breaking` note (not before the first release)
 - lose or misreport what a user did: a failed save shown as saved, a callback
   whose error is dropped, state that isn't put back
 - shut someone out: focus lost or invisible, a control the keyboard can't reach,

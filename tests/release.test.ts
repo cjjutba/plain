@@ -67,13 +67,13 @@ beforeEach(() => {
   git("config", "user.email", "test@example.com");
   git("config", "commit.gpgsign", "false");
   git("config", "core.autocrlf", "false");
-  write("package.json", '{\n  "name": "plain",\n  "version": "0.7.0"\n}\n');
-  write("lib/site.ts", 'export const KIT_VERSION = "0.7.0";\n');
+  write("package.json", '{\n  "name": "plain",\n  "version": "0.0.0"\n}\n');
+  write("lib/site.ts", 'export const KIT_VERSION = "0.0.0";\n');
   item("registry", "all");
   item("tokens", TOKENS, "~/styles/plain.css");
   item("button", "button 1");
   item("badge", "badge 1");
-  note("first", "improved");
+  note("first", "new");
   commit("Start (#1)");
 });
 afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
@@ -90,8 +90,20 @@ describe("the next version", () => {
     ship("1.0.0");
     expect(JSON.parse(read("package.json")).version).toBe("1.0.0");
     expect(read("lib/site.ts")).toBe('export const KIT_VERSION = "1.0.0";\n');
-    expect(read("content/releases/1.0.0.md")).toMatch(/^---\ndate: \d{4}-\d\d-\d\d\nfrom: [0-9a-f]{40}\ntitle: A title\n---\n\n## Improved\n\n- first changed\. \(#1\)\n$/);
+    expect(read("content/releases/1.0.0.md")).toMatch(/^---\ndate: \d{4}-\d\d-\d\d\nfrom: [0-9a-f]{40}\ntitle: A title\n---\n\n## New\n\n- first changed\. \(#1\)\n$/);
     expect(existsSync(join(root, ".changes/unreleased/first.md"))).toBe(false);
+  });
+
+  test("the first release lists only what is new", () => {
+    note("gone", "breaking");
+    note("better", "improved");
+    note("inside", "internal");
+    commit("More (#2)");
+    expect(release(["plan"]).out).toContain("Breaking (not published)");
+    expect(proposed()).toBe("1.0.0");
+    ship("1.0.0");
+    expect(read("content/releases/1.0.0.md").match(/^(## .*|- .*)$/gm)).toEqual(["## New", "- first changed. (#1)"]);
+    expect(existsSync(join(root, ".changes/unreleased/gone.md"))).toBe(false);
   });
 
   test("the notes decide it", () => {
@@ -273,7 +285,7 @@ describe("the next version", () => {
   test("changes that are not committed stop it", () => {
     write("other.txt", "work in progress");
     expect(release(["write", "1.0.0", "A title"]).error).toContain("has changes");
-    expect(read("package.json")).toContain("0.7.0");
+    expect(read("package.json")).toContain("0.0.0");
   });
 });
 
@@ -315,6 +327,19 @@ describe("a pull request", () => {
     note("late", "fixed");
     commit("Late");
     expect(check("release/1.0.1").error).toContain("late.md");
+  });
+
+  test("before the first release the version can only say that there is none", () => {
+    git("switch", "-q", "--orphan", "early");
+    const at = (version: string) => {
+      write("package.json", JSON.stringify({ version }));
+      return commit(version);
+    };
+    git("branch", "-f", "base", at("0.3.0"));
+    at("0.0.0");
+    expect(check("reset").ok).toBe(true);
+    at("0.4.0");
+    expect(check("reset").error).toContain("from 0.3.0 to 0.4.0");
   });
 
   test("a release that never went out can be withdrawn, and its notes keep their numbers", () => {
