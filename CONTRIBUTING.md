@@ -131,7 +131,7 @@ puts it in the changelog. Don't change the version: only a release does.
 Every component works in light, dark and both densities. Before you open a
 pull request, look at each page you changed in dark (the default), light,
 compact and at phone width. Press D to switch light and dark. The Comfortable
-and Compact switch on `/design-system/spacing` sets the density. Both are
+and Compact switch on `/design-system/typography` sets the density. Both are
 saved, so they hold across pages.
 
 ## Branches and pull requests

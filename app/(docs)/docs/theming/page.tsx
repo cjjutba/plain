@@ -99,7 +99,7 @@ export default function Page() {
               </p>
               <Snippet name="app/layout.tsx" code={`<html lang="en" className="dark" data-density="compact">`} />
               <p>
-                <A href="/docs/dark-mode">Dark mode</A> has a page, and so do <A href="/design-system/spacing">spacing and density</A>.
+                <A href="/docs/dark-mode">Dark mode</A> has a page, and so do <A href="/design-system/typography">type and spacing</A>.
               </p>
             </>
           ),
@@ -132,6 +132,7 @@ export default function Page() {
                 items={[
                   "It shows on the focus outline, links, switches, checkboxes, radios, sliders, progress, the selected row, the open tab and today in a calendar.",
                   "It never fills a button. The main action is always ink.",
+                  "A screen with a look of its own, such as a login, keeps its colours. They are in the list at the top of its file.",
                   "The light value is used for link text, so check it against white. It needs a contrast of at least 4.5 to 1.",
                 ]}
               />

@@ -6,10 +6,10 @@ import { ArrowLeftIcon } from "@/components/icons/arrow-left";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { Button } from "@/components/ui/button";
 
-import { LiveFrame } from "./live-frame";
+import type { Picture } from "@/lib/pro";
 
-/** Windows in a row that runs to the edges of the screen, one for each step of a flow. Only the ones in view run. */
-export function Strip({ heading, steps, colour }: { heading: React.ReactNode; steps: { label: string; src: string }[]; colour: string }) {
+/** Pictures in a row that runs to the edges of the screen, one for each step of a flow. */
+export function Strip({ heading, steps, colour }: { heading: React.ReactNode; steps: { label: string; picture: Picture }[]; colour: string }) {
   const row = useRef<HTMLUListElement>(null);
   const move = (by: number) => row.current?.scrollBy({ left: by * row.current.clientWidth * 0.6 });
 
@@ -34,8 +34,9 @@ export function Strip({ heading, steps, colour }: { heading: React.ReactNode; st
         className="relative left-1/2 mt-10 flex w-screen -translate-x-1/2 snap-x gap-4 overflow-x-auto scroll-smooth scroll-px-5 px-5 pb-2 [scrollbar-width:none] focus-ring-inset motion-reduce:scroll-auto sm:scroll-px-10 sm:px-10 lg:scroll-px-[max(56px,calc(50vw-544px))] lg:px-[max(56px,calc(50vw-544px))] [&::-webkit-scrollbar]:hidden"
       >
         {steps.map((s) => (
-          <li key={s.src} className="w-[252px] shrink-0 snap-start sm:w-[268px]">
-            <LiveFrame still src={s.src} title={s.label} width={390} height={780} colour={colour} className="rounded-card border border-line" />
+          <li key={s.label} className="w-[252px] shrink-0 snap-start sm:w-[268px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.picture.src} width={s.picture.width} height={s.picture.height} alt="" loading="lazy" decoding="async" className="block h-auto w-full rounded-card border border-line" style={{ background: colour }} />
             <p className="mt-3 text-[14px] text-ink-2">{s.label}</p>
           </li>
         ))}
