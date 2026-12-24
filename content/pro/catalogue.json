@@ -719,6 +719,730 @@
    ]
   },
   {
+   "name": "parley",
+   "slug": "forms-and-surveys-app",
+   "title": "Forms and surveys app",
+   "description": "A complete app to make forms and surveys and read the answers.",
+   "href": "/parley",
+   "cover": "parley-form-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "An email and a password, or one of two providers.",
+     "words": "sign up register create account auth verify email sign in login password",
+     "parts": [
+      "parley-welcome-screen"
+     ],
+     "href": "/parley/sign-in?step=sign-up"
+    },
+    {
+     "id": "welcome",
+     "title": "Onboarding",
+     "text": "A name, what the forms are for, and a first form.",
+     "words": "onboarding welcome first run setup",
+     "parts": [
+      "parley-welcome-screen"
+     ],
+     "href": "/parley/welcome"
+    },
+    {
+     "id": "forms",
+     "title": "Forms and spaces",
+     "text": "Find a form, rename, copy, move, close or delete it.",
+     "words": "dashboard workspace list folder home",
+     "parts": [
+      "parley-forms-screen",
+      "parley-sidebar"
+     ],
+     "href": "/parley"
+    },
+    {
+     "id": "start",
+     "title": "Start a form",
+     "text": "Start empty, from a description, or paste questions you have.",
+     "words": "create new form generate paste import",
+     "parts": [
+      "parley-start-screen"
+     ],
+     "href": "/parley/new"
+    },
+    {
+     "id": "build",
+     "title": "Write the questions",
+     "text": "Twenty kinds of question, written where people read them, with undo.",
+     "words": "form builder editor questions drag order quiz score",
+     "parts": [
+      "parley-builder-screen",
+      "parley-kind-picker",
+      "parley-inspector"
+     ],
+     "href": "/parley/f/spring/build"
+    },
+    {
+     "id": "rules",
+     "title": "Rules",
+     "text": "Send people to another question by what they said.",
+     "words": "logic branching jump conditional skip",
+     "parts": [
+      "parley-rules",
+      "parley-builder-screen"
+     ],
+     "href": "/parley/f/spring/build"
+    },
+    {
+     "id": "look",
+     "title": "Give it a look",
+     "text": "Ready looks, or your own colours, font, corners and picture.",
+     "words": "theme design brand colours font",
+     "parts": [
+      "parley-look-screen",
+      "parley-look-editor"
+     ],
+     "href": "/parley/f/spring/look"
+    },
+    {
+     "id": "templates",
+     "title": "Templates",
+     "text": "Try one the way people will see it, then start from it.",
+     "words": "templates gallery examples ideas",
+     "parts": [
+      "parley-templates-screen"
+     ],
+     "href": "/parley/templates"
+    },
+    {
+     "id": "preview",
+     "title": "Preview",
+     "text": "Fill it in on a phone or a computer first.",
+     "words": "preview test phone desktop",
+     "parts": [
+      "parley-preview-screen"
+     ],
+     "href": "/parley/f/spring/preview"
+    },
+    {
+     "id": "share",
+     "title": "Send it out",
+     "text": "A link, a QR code, emails, or your own site.",
+     "words": "share publish link qr embed popup invite email close limit",
+     "parts": [
+      "parley-share-screen",
+      "parley-embed",
+      "parley-invites"
+     ],
+     "href": "/parley/f/spring/share"
+    },
+    {
+     "id": "answer",
+     "title": "Answer a form",
+     "text": "One question at a time, by keyboard or by touch.",
+     "words": "respond fill in survey questionnaire public form",
+     "parts": [
+      "parley-form-screen",
+      "parley-player"
+     ],
+     "href": "/parley/to/spring-class"
+    },
+    {
+     "id": "answers",
+     "title": "Read the answers",
+     "text": "Every question summed up, where people stop, and each answer.",
+     "words": "results responses analytics report insights csv export table",
+     "parts": [
+      "parley-answers-screen",
+      "parley-results",
+      "parley-answer-table"
+     ],
+     "href": "/parley/f/spring/answers"
+    },
+    {
+     "id": "connect",
+     "title": "Send answers further",
+     "text": "Send answers to a webhook, a sheet or a channel.",
+     "words": "integrations webhook automation connect sync",
+     "parts": [
+      "parley-connections"
+     ],
+     "href": "/parley/f/spring/connect"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, and see that it worked.",
+     "words": "billing pricing upgrade checkout payment subscribe",
+     "parts": [
+      "parley-plans-screen",
+      "parley-checkout-screen"
+     ],
+     "href": "/parley/plans"
+    },
+    {
+     "id": "team",
+     "title": "Team",
+     "text": "Invite people, give them roles, take them out.",
+     "words": "team members invite roles workspace seats",
+     "parts": [
+      "parley-members",
+      "parley-settings-screen"
+     ],
+     "href": "/parley/settings/people"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "The workspace, notifications, billing, access keys, security and your data.",
+     "words": "settings preferences account profile security api keys billing invoice",
+     "parts": [
+      "parley-settings-screen",
+      "parley-settings",
+      "parley-billing",
+      "parley-keys",
+      "parley-security"
+     ],
+     "href": "/parley/settings"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds, three sizes, a waiting state and an icon button.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "parley-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick any number of answers, or exactly one.",
+       "words": "toggle choice radio filter onboarding"
+      },
+      {
+       "name": "parley-segment",
+       "slug": "segment",
+       "title": "Segment",
+       "description": "Two to four choices side by side, where one is on.",
+       "words": "segmented control tabs toggle switch view"
+      },
+      {
+       "name": "parley-switch-row",
+       "slug": "switch-row",
+       "title": "Switch row",
+       "description": "A switch with its name and a line about it.",
+       "words": "toggle setting on off"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line, many or a search, with a hint and an error.",
+       "words": "input textarea text password search form"
+      },
+      {
+       "name": "parley-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list, with an icon when it helps.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "parley-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an app, typed or pasted.",
+       "words": "otp verification two factor 2fa"
+      },
+      {
+       "name": "parley-color",
+       "slug": "color",
+       "title": "Color",
+       "description": "A colour from the picker, or typed as #rrggbb.",
+       "words": "colour picker hex swatch"
+      },
+      {
+       "name": "parley-grow",
+       "slug": "grow",
+       "title": "Growing text",
+       "description": "Text written right on the page that grows with its words.",
+       "words": "inline edit auto size textarea title"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-kind",
+       "slug": "kind",
+       "title": "Question kind",
+       "description": "The icon, name and hint of twenty kinds of question.",
+       "words": "field type icon question"
+      },
+      {
+       "name": "parley-theme",
+       "slug": "theme",
+       "title": "Look card",
+       "description": "A small picture of a look, with a question and answers.",
+       "words": "theme preview thumbnail cover"
+      },
+      {
+       "name": "parley-art",
+       "slug": "art",
+       "title": "Drawings",
+       "description": "Drawings to stand beside the questions, made of plain shapes.",
+       "words": "illustration picture image cover svg"
+      },
+      {
+       "name": "parley-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "parley-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used. It turns amber, then red.",
+       "words": "progress usage limit quota"
+      },
+      {
+       "name": "parley-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "parley-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture of a person, or their initials.",
+       "words": "profile user photo"
+      },
+      {
+       "name": "parley-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "parley-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "overlays",
+     "title": "Menus and dialogs",
+     "text": "What opens over the page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, a second menu, or one choice of a set.",
+       "words": "dropdown context actions"
+      },
+      {
+       "name": "parley-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "One to read, one that asks first, and one with a form.",
+       "words": "modal confirm delete popup form"
+      }
+     ]
+    },
+    {
+     "id": "answering",
+     "title": "Answering",
+     "text": "What the person who fills it in sees.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-player",
+       "slug": "player",
+       "title": "Player",
+       "description": "A whole form, one question at a time, with rules and checks.",
+       "words": "form survey quiz respondent stepper conversational"
+      },
+      {
+       "name": "parley-question",
+       "slug": "question",
+       "title": "Question",
+       "description": "The answers of one question, for all twenty kinds.",
+       "words": "choice rating scale ranking matrix file upload date address contact"
+      }
+     ]
+    },
+    {
+     "id": "writing",
+     "title": "Writing a form",
+     "text": "The parts of the builder.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-form-bar",
+       "slug": "form-bar",
+       "title": "Form bar",
+       "description": "The name, the pages of a form, undo and Publish.",
+       "words": "header toolbar tabs publish save"
+      },
+      {
+       "name": "parley-outline",
+       "slug": "outline",
+       "title": "Outline",
+       "description": "The questions in order. Drag them, or move them with the keyboard.",
+       "words": "list reorder drag sort sidebar"
+      },
+      {
+       "name": "parley-canvas",
+       "slug": "canvas",
+       "title": "Canvas",
+       "description": "A question written where it will be read.",
+       "words": "editor inline wysiwyg write picture upload"
+      },
+      {
+       "name": "parley-inspector",
+       "slug": "inspector",
+       "title": "Inspector",
+       "description": "The settings of the open question: needed, limits, points and rules.",
+       "words": "properties panel options validation"
+      },
+      {
+       "name": "parley-kind-picker",
+       "slug": "kind-picker",
+       "title": "Kind picker",
+       "description": "Every kind of question in groups, with a search.",
+       "words": "add question field type insert"
+      },
+      {
+       "name": "parley-rules",
+       "slug": "rules",
+       "title": "Rules",
+       "description": "Where someone goes next, and a page with every way through.",
+       "words": "logic branching jump conditional flow map"
+      },
+      {
+       "name": "parley-look-editor",
+       "slug": "look-editor",
+       "title": "Look editor",
+       "description": "Ready looks and your own, with a warning for faint text.",
+       "words": "theme design brand contrast"
+      },
+      {
+       "name": "parley-templates",
+       "slug": "templates",
+       "title": "Templates",
+       "description": "Ready forms by what they are for, with a search.",
+       "words": "gallery examples cards"
+      }
+     ]
+    },
+    {
+     "id": "sending",
+     "title": "Sending it out",
+     "text": "How a form gets to people.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-share-link",
+       "slug": "share-link",
+       "title": "Share link",
+       "description": "The link to copy or change, and a QR code.",
+       "words": "url copy slug qr code"
+      },
+      {
+       "name": "parley-invites",
+       "slug": "invites",
+       "title": "Invites",
+       "description": "Emails to many people at once, and who has answered.",
+       "words": "email send recipients campaign"
+      },
+      {
+       "name": "parley-embed",
+       "slug": "embed",
+       "title": "Embed",
+       "description": "The code that puts a form on a site, three ways.",
+       "words": "iframe website widget snippet code"
+      },
+      {
+       "name": "parley-form-settings",
+       "slug": "form-settings",
+       "title": "Form settings",
+       "description": "Open or closed, the last day, limits and emails.",
+       "words": "close limit schedule notify"
+      },
+      {
+       "name": "parley-connections",
+       "slug": "connections",
+       "title": "Connections",
+       "description": "The apps answers go to, and what was sent to each.",
+       "words": "integrations webhook apps deliveries retry"
+      }
+     ]
+    },
+    {
+     "id": "reading",
+     "title": "Reading the answers",
+     "text": "From a number to what one person wrote.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-numbers",
+       "slug": "numbers",
+       "title": "Numbers",
+       "description": "Opened, started, finished and how long it takes, by day.",
+       "words": "stats chart analytics completion rate"
+      },
+      {
+       "name": "parley-results",
+       "slug": "results",
+       "title": "Results",
+       "description": "Every question summed up. Press a bar to see those people.",
+       "words": "charts bars report survey summary"
+      },
+      {
+       "name": "parley-drop-off",
+       "slug": "drop-off",
+       "title": "Drop-off",
+       "description": "How many people reach each question, and where the most stop.",
+       "words": "funnel abandon retention"
+      },
+      {
+       "name": "parley-answer-filters",
+       "slug": "answer-filters",
+       "title": "Answer filters",
+       "description": "By words, time, tag, star, and finished or not.",
+       "words": "search filter segment"
+      },
+      {
+       "name": "parley-answer-table",
+       "slug": "answer-table",
+       "title": "Answer table",
+       "description": "One line for each person. Pick many to star, tag or delete.",
+       "words": "data grid rows bulk select"
+      },
+      {
+       "name": "parley-answer-detail",
+       "slug": "answer-detail",
+       "title": "Answer detail",
+       "description": "One person's whole answer, with the next a key away.",
+       "words": "response drawer sheet record"
+      }
+     ]
+    },
+    {
+     "id": "moving",
+     "title": "Moving around",
+     "text": "Finding the way back.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "Pages, spaces, what is used and the account menu.",
+       "words": "navigation nav menu drawer account"
+      },
+      {
+       "name": "parley-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "A page beside the sidebar, with its title and one button.",
+       "words": "layout header title"
+      },
+      {
+       "name": "parley-forms",
+       "slug": "forms",
+       "title": "Forms",
+       "description": "Forms as cards or lines, each with its own menu.",
+       "words": "list grid cards dashboard"
+      }
+     ]
+    },
+    {
+     "id": "setting-up",
+     "title": "Settings and plans",
+     "text": "What the settings and the paying pages are built from.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or text that save themselves.",
+       "words": "preferences switch options"
+      },
+      {
+       "name": "parley-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in, their roles, invites and seats.",
+       "words": "team people invite roles seats admin"
+      },
+      {
+       "name": "parley-keys",
+       "slug": "keys",
+       "title": "Access keys",
+       "description": "Keys for programs. A new one is shown once.",
+       "words": "api token secret developer"
+      },
+      {
+       "name": "parley-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, a second step, and the devices that are signed in.",
+       "words": "two factor 2fa password sessions devices"
+      },
+      {
+       "name": "parley-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans side by side, by the month or by the year.",
+       "words": "pricing table subscription"
+      },
+      {
+       "name": "parley-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "The card, the seats, the total, and what went wrong.",
+       "words": "payment card pay order"
+      },
+      {
+       "name": "parley-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices, and how to stop.",
+       "words": "subscription invoice cancel"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, ready to join to your data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "parley-builder-screen",
+       "slug": "builder-screen",
+       "title": "Builder",
+       "description": "The questions, the page and the settings side by side.",
+       "words": "form editor create"
+      },
+      {
+       "name": "parley-form-screen",
+       "slug": "form-screen",
+       "title": "Form",
+       "description": "The page people answer on, and one for when it is closed.",
+       "words": "public survey respond fill in"
+      },
+      {
+       "name": "parley-answers-screen",
+       "slug": "answers-screen",
+       "title": "Answers",
+       "description": "The overview, where people stop, and every answer with filters.",
+       "words": "results responses analytics export"
+      },
+      {
+       "name": "parley-look-screen",
+       "slug": "look-screen",
+       "title": "Look",
+       "description": "The look on one side, the form on the other.",
+       "words": "theme design customize"
+      },
+      {
+       "name": "parley-share-screen",
+       "slug": "share-screen",
+       "title": "Share",
+       "description": "The link, the emails, the code, and when it closes.",
+       "words": "publish embed invite"
+      },
+      {
+       "name": "parley-forms-screen",
+       "slug": "forms-screen",
+       "title": "Forms",
+       "description": "Every form, with a search, a filter and two views.",
+       "words": "dashboard home list"
+      },
+      {
+       "name": "parley-start-screen",
+       "slug": "start-screen",
+       "title": "Start",
+       "description": "Three ways to begin: empty, described in words, or pasted.",
+       "words": "new create import generate"
+      },
+      {
+       "name": "parley-templates-screen",
+       "slug": "templates-screen",
+       "title": "Templates",
+       "description": "The templates, and a dialog to try one before using it.",
+       "words": "gallery examples"
+      },
+      {
+       "name": "parley-preview-screen",
+       "slug": "preview-screen",
+       "title": "Preview",
+       "description": "The form on a phone or a computer, and nothing is saved.",
+       "words": "test try device"
+      },
+      {
+       "name": "parley-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome",
+       "description": "Three short steps, and the first form at the end.",
+       "words": "onboarding first run setup"
+      },
+      {
+       "name": "parley-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The list of settings beside the one that is open.",
+       "words": "preferences account"
+      },
+      {
+       "name": "parley-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans with the questions people ask before they pay.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "parley-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Paying for a plan, and the page that says it worked.",
+       "words": "payment card success"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "vane",
    "slug": "product-analytics-app",
    "title": "Product analytics app",

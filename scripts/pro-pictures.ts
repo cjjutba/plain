@@ -179,6 +179,17 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "vane-shared-screen": { path: "/vane/dashboards/monday", act: shareDashboard },
   "vane-profile-screen": { path: "/vane/settings/you" },
   "vane-replay-screen": { path: "/vane/replays", act: first("/vane/replays/") },
+  "parley-question-rules": {
+    path: "/parley/f/spring/build",
+    /* On a phone the rules are behind one more press. */
+    act: async (page) => {
+      await page.getByRole("button", { name: /Which class/ }).filter({ visible: true }).first().click();
+      const settings = page.getByText("Settings", { exact: true }).filter({ visible: true });
+      if (await settings.count()) await settings.first().click();
+      await page.getByText("Then", { exact: true }).filter({ visible: true }).first().click();
+    },
+  },
+  "parley-checkout-screen": { path: "/parley/checkout?cycle=monthly" },
   "sorrel-visit-screen": { path: "/sorrel/visits?show=check", act: first("/sorrel/visits/") },
   "sorrel-sign-up": { path: "/sorrel/sign-in", act: (page) => page.getByText("Create one").click() },
   "sorrel-visit-planned": { path: "/sorrel/visits", act: first("/sorrel/visits/") },
@@ -189,7 +200,7 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "sorrel-checkout-screen": { path: "/sorrel/checkout?cycle=monthly" },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "vane-flow-insights": "vane-insight-screen", "vane-flow-dashboards": "vane-dashboard-screen", "vane-flow-replays": "vane-replay-screen", "vane-flow-people": "vane-person-screen", "vane-flow-cohorts": "vane-cohort-screen", "vane-flow-groups": "vane-group-screen", "vane-flow-flags": "vane-flag-screen", "vane-flow-experiments": "vane-experiment-screen", "vane-flow-surveys": "vane-survey-screen", "vane-flow-queries": "vane-query-screen", "sorrel-flow-sign-up": "sorrel-sign-up", "sorrel-flow-record": "sorrel-visit-planned", "sorrel-flow-letters": "sorrel-visit-letter", "sorrel-flow-ask": "sorrel-visit-ask" };
+const FLOW_PLACES: Record<string, string> = { "parley-flow-rules": "parley-question-rules", "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "vane-flow-insights": "vane-insight-screen", "vane-flow-dashboards": "vane-dashboard-screen", "vane-flow-replays": "vane-replay-screen", "vane-flow-people": "vane-person-screen", "vane-flow-cohorts": "vane-cohort-screen", "vane-flow-groups": "vane-group-screen", "vane-flow-flags": "vane-flag-screen", "vane-flow-experiments": "vane-experiment-screen", "vane-flow-surveys": "vane-survey-screen", "vane-flow-queries": "vane-query-screen", "sorrel-flow-sign-up": "sorrel-sign-up", "sorrel-flow-record": "sorrel-visit-planned", "sorrel-flow-letters": "sorrel-visit-letter", "sorrel-flow-ask": "sorrel-visit-ask" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];
@@ -270,8 +281,8 @@ async function take(browser: Browser, shot: Shot) {
     /* A link that a page writes out has the address of this computer in it. */
     await page.evaluate((here) => {
       const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (texts.nextNode()) texts.currentNode.nodeValue = texts.currentNode.nodeValue!.replaceAll(here, "https://app.example.com");
-    }, URL);
+      while (texts.nextNode()) texts.currentNode.nodeValue = texts.currentNode.nodeValue!.replaceAll(`http://${here}`, "https://app.example.com").replaceAll(here, "app.example.com");
+    }, URL.replace("http://", ""));
     const box = element && typeof element === "object" && "screenshot" in element ? (element as ReturnType<Page["locator"]>) : null;
     const { png, width, height } = await (async () => {
       if (box) return cutOut(await box.screenshot());
