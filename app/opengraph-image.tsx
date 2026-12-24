@@ -9,7 +9,7 @@ export default function Image() {
   return ogImage({
     kind: "For React",
     title: "Everything around your idea is already built.",
-    text: "Whole products, screens and parts as React code you own. The kit is free.",
+    text: "A whole product, screens and parts as React code you own. The kit is free.",
     foot: SITE_URL.replace(/^https?:\/\//, ""),
   });
 }
