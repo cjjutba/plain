@@ -235,3 +235,20 @@ test("moving a second card while the first is saved keeps both in their place", 
     expect(open()).toBe("ACD");
   }
 });
+
+test("new data that already has two quick moves in it does not play them twice on the board screen", async () => {
+  const saves: (() => void)[] = [];
+  const list = (titles: string) => [...titles].map((title) => ({ ...ISSUES[0], id: title, title }));
+  const board = (titles: string) => <BoardScreen defaultIssues={list(titles)} onMove={() => new Promise<void>((yes) => saves.push(yes))} />;
+  const { rerender } = render(board("ABCD"));
+  const open = () => [...screen.getByRole("region", { name: "Open" }).querySelectorAll("[data-open]")].map((card) => card.textContent).join("");
+  fireEvent.keyDown(screen.getByRole("button", { name: "C" }), { key: "ArrowUp", altKey: true });
+  fireEvent.keyDown(screen.getByRole("button", { name: "B" }), { key: "ArrowDown", altKey: true });
+  expect(open()).toBe("ACDB");
+  rerender(board("ACDB"));
+  expect(open()).toBe("ACDB");
+  for (const save of saves) {
+    await act(async () => save());
+    expect(open()).toBe("ACDB");
+  }
+});
