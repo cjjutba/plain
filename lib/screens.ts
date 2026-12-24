@@ -1958,7 +1958,7 @@ export function ApplicationPage({ user }: { user: { name: string; email: string 
     name: "onboarding-screen",
     title: "Onboarding",
     category: "onboarding",
-    description: "From a new account to a workspace that is ready: create it and invite people, say what it is for, bring in what you have.",
+    description: "From a new account to a workspace that is ready: check the email, create it and invite people, say what it is for, bring in what you have.",
     summary: "Create a workspace, invite people, bring in data.",
     usage: `"use client"
 
@@ -1978,14 +1978,17 @@ const uses: Use[] = [
   { id: "bugs", title: "Track bugs", text: "One list, sorted by how bad it is.", icon: <BugIcon /> },
 ]
 
-export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspace: boolean }) {
+export function WelcomePage({ email, verified, hasWorkspace }: { email: string; verified: boolean; hasWorkspace: boolean }) {
   const router = useRouter()
 
   return (
     <OnboardingScreen
       appName="Acme"
       email={email}
+      /* Someone who comes back with a checked email starts on the workspace, or after it. */
       defaultStep={hasWorkspace ? 1 : 0}
+      onVerify={verified ? undefined : (code) => post("/api/verify", JSON.stringify({ code }), "That code is wrong or too old.")}
+      onResend={() => post("/api/send-code", "", "The code was not sent. Try again.")}
       domain="acme.app/"
       onCheck={async (slug) => {
         const response = await fetch(\`/api/workspaces/free?slug=\${slug}\`)
@@ -2002,21 +2005,25 @@ export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspa
   )
 }`,
     notes: [
-      "Only the first step is needed. The second is there when you pass uses and onUse, the third when you pass onImport, and people can skip both.",
-      "Once the workspace is made there is no way back to that step, so nobody makes two. Pass defaultStep={1} to someone who left halfway.",
-      "Use the answer from the second step to set up a first project, because the text says you do.",
+      "Only the workspace step is needed. The code from the email is there when you pass onVerify, the question when you pass uses and onUse, and the file when you pass onImport. People can skip the last two.",
+      "Once the workspace is made there is no way back to that step, so nobody makes two. Someone who left halfway starts on defaultStep, which counts the steps you show: without onVerify, 1 is the one after the workspace.",
+      "Limit how often a code can be tried and sent on your server. Once a code worked, there is no way back to that step.",
+      "Use the answer from the question to set up a first project, because the text says you do.",
       "The file is only handed to you. Read it on your server, and return a message people can act on when it does not fit.",
       "Setup checklist is the block for what comes after this, on the first page of the app.",
     ],
     props: [
       ["onCreate", "(workspace: NewWorkspace) => Promise<string | { error: string } | void>", "", "Called with name, slug and invites. Return nothing when it worked, or the message to show."],
+      ["onVerify", "(code: string) => Promise<string | { error: string } | void>", "", "Called on the last digit of the code from the email. Without it there is no such step."],
+      ["onResend", "() => Promise<string | { error: string } | void>", "", "Send another code. Without it the button is hidden."],
+      ["onChangeEmail", "() => void", "", "Go back to where they typed their email. Without it the button is hidden."],
       ["onCheck", "(slug: string) => Promise<boolean>", "", "Return true if the address is free. Leave it out to skip the check."],
       ["onUse", "(use: string) => Promise<string | { error: string } | void>", "", "Called with the id of the answer. Not called when the step is skipped."],
       ["onImport", "(file: File) => Promise<string | { error: string } | void>", "", "Called with the file. Return nothing when it worked, or the message to show."],
       ["onDone", "() => void", "", "All set, or skipped. Go to the app."],
       ["defaultStep", "number", "0", "The step to start on, from 0. With no step left there, onDone is called and nothing is drawn."],
       ["history", "boolean", "true", "Lets the browser's Back and Forward go through the steps, on the same address. Turn this off for a flow in a dialog."],
-      ["uses", "Use[]", "[]", "The answers in the second step: id, title, text and icon."],
+      ["uses", "Use[]", "[]", "The answers to what they will use it for: id, title, text and icon."],
       ["domain", "string", "", "Shown before the address of the workspace, such as \"acme.app/\"."],
       ["email", "string", "", "The account they signed up with, in the bar."],
       ["onSignOut", "() => void", "", "Without it the button is hidden."],

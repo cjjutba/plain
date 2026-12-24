@@ -842,6 +842,22 @@ describe("the rest of what they do", () => {
     expect(screen.getByText("What will you use it for?")).toBeTruthy()
   })
 
+  test("the short flow checks the code once for someone who left while it was checked", async () => {
+    document.elementFromPoint ??= () => null
+    const { call, answer } = held()
+    const { leaveAndReturn } = show({ ...flow("focus"), Screen: OnboardingScreen, props: {}, answers: undefined }, { onVerify: call, onCreate: nothing, uses: [{ id: "one", title: "One", text: "", icon: null }], onUse: nothing })
+    const type = () => fireEvent.change(screen.getByRole("textbox", { name: "6 digit code" }), { target: { value: "123456" } })
+    type()
+    await pass(100)
+    await leaveAndReturn()
+    type()
+    await answer(0)
+    await pass(1000)
+    expect(call).toHaveBeenCalledOnce()
+    /* Both answers came, and they are one step on, not two. */
+    expect(screen.getByText("Create a workspace")).toBeTruthy()
+  })
+
   test("the short flow goes to the app once", async () => {
     const onDone = vi.fn()
     render(<OnboardingScreen onCreate={async () => {}} uses={[{ id: "one", title: "One", text: "", icon: null }]} onUse={async () => {}} onDone={onDone} defaultStep={1} />)
