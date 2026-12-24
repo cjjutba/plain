@@ -68,6 +68,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/compon
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "@/components/ui/toast"
+import { useLatest } from "@/lib/block-hooks"
 import { followLink, initials, localDay, newId } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
@@ -918,7 +919,7 @@ function RainbowProjectsScreen({
     [cols, shown, sortedGroups, people, names, me, today, noun, phone, settings.sort, onCreate, onUpdate, onDelete, onGroupCreate, onGroupUpdate, onGroupDelete, onColumnCreate, onColumnUpdate, onColumnDelete, onPost, onInvite, act]
   )
 
-  const onKey = React.useEffectEvent((event: KeyboardEvent) => {
+  const onKey = useLatest((event: KeyboardEvent) => {
     const el = event.target as HTMLElement
     if (event.defaultPrevented || (el !== document.body && !root.current?.contains(el))) return
     if (el.closest("input,textarea,select,[contenteditable=true]")) return
@@ -939,7 +940,7 @@ function RainbowProjectsScreen({
     const listen = (event: KeyboardEvent) => onKey(event)
     window.addEventListener("keydown", listen)
     return () => window.removeEventListener("keydown", listen)
-  }, [])
+  }, [onKey])
 
   /* The demo and a link can open a cell. It needs the cell to hang on, so it waits for the first draw. */
   const [startCell] = React.useState(start.cell)
@@ -3600,7 +3601,7 @@ function TimeView({ blocks, options, setOptions, gear, setGear, lanes, zoom, set
     const flip = getComputedStyle(el).direction === "rtl" ? -1 : 1
     el.scrollLeft = flip * ((middle.current - first + 0.5) * px - (el.clientWidth - list) / 2)
   }, [px, first, known, today, low, list])
-  const onFit = React.useEffectEvent(() => {
+  const onFit = useLatest(() => {
     const el = box.current
     if (!el || !bars.length) return
     const [a, b] = [Math.min(...bars.map((bar) => bar.from)), Math.max(...bars.map((bar) => bar.to))]
@@ -3612,7 +3613,7 @@ function TimeView({ blocks, options, setOptions, gear, setGear, lanes, zoom, set
   })
   React.useEffect(() => {
     if (fit) onFit()
-  }, [fit])
+  }, [fit, onFit])
 
   if (!source) return <Nothing title="No dates to show" text="Add a date or a timeline column to the table, and its days show here." />
   const put = (item: RainbowItem, from: number, to: number) => act.set(item.id, source.id, source.kind === "date" ? isoOf(from) : { from: isoOf(from), to: isoOf(to) })
