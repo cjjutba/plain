@@ -105,6 +105,49 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await expect(checkbox).toBeVisible();
 });
 
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test(`a component works in its card, and the card opens its page, ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "/components");
+    const card = async (name: string) => {
+      const found = page.locator("[data-slot=preview-card]").filter({ has: page.locator(`a[href="/components/${name}"]`) });
+      await found.scrollIntoViewIfNeeded();
+      return found;
+    };
+    const setting = (await card("switch")).getByRole("switch").first();
+    const was = await setting.getAttribute("aria-checked");
+    await setting.press("Space");
+    await expect(setting).toHaveAttribute("aria-checked", was === "true" ? "false" : "true");
+
+    await (await card("dialog")).getByRole("button").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+
+    /* A sample link has nowhere to go. It leaves the reader where they are. */
+    await (await card("breadcrumb")).getByRole("link", { name: "Projects" }).click();
+    await expect(page).toHaveURL(/\/components$/);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+
+    /* Tab leaves the code editor, which takes it everywhere else. */
+    const editor = (await card("code-editor")).getByRole("textbox");
+    const code = await editor.inputValue();
+    await editor.press("Tab");
+    await expect(editor).not.toBeFocused();
+    await expect(editor).toHaveValue(code);
+
+    /* A component that is only to look at is part of the link. */
+    await (await card("skeleton")).click();
+    await page.waitForURL("**/components/skeleton");
+    await page.goBack();
+    await page.waitForURL("**/components");
+
+    /* Beside the component, the card is a link too. */
+    await (await card("switch")).click({ position: { x: 8, y: 8 } });
+    await page.waitForURL("**/components/switch");
+  });
+}
+
 test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/icons");
