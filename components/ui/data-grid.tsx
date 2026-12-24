@@ -978,18 +978,26 @@ function DataGrid<R>({
   const [seenRows, setSeenRows] = React.useState(rows)
   if (seenRows !== rows) {
     setSeenRows(rows)
-    /* A new array is not enough: only a row whose value moved lets go of what was typed. */
+    /* While a save is on its way, only a value that moved lets go of what was typed. */
     const gone: { rowId: string; columnId: string; value: unknown; drop: boolean }[] = []
     const behind: typeof gone = []
+    const touched: GridCell[] = []
+    const old = new Map(Object.keys(sent).length ? seenRows.map((row) => [rowId(row), row]) : [])
     for (const [id, cells] of Object.entries(sent)) {
       for (const [key, typed] of Object.entries(cells)) {
         const r = indexOf.get(id)
         const c = columnOf.get(key)
         const cell = { rowId: id, columnId: key }
         const value = r === undefined || c === undefined ? undefined : valueOf(columns[c], rows[r])
-        if (r !== undefined && c !== undefined && same(value, before[id]?.[key])) continue
-        /* An earlier save that lands must not take away what was typed after it. */
         const wait = saving[id]?.[key]
+        if (r !== undefined && c !== undefined && same(value, before[id]?.[key])) {
+          /* A new row with the old value: the server may have cleaned up what was typed, such as a space at the end. */
+          if (old.get(id) === rows[r]) continue
+          if (wait?.open) touched.push(cell)
+          else gone.push({ ...cell, value: undefined, drop: true })
+          continue
+        }
+        /* An earlier save that lands must not take away what was typed after it. */
         const early = !!wait && r !== undefined && c !== undefined && !same(value, typed) && wait.open > 0 && wait.due > 1
         if (early) behind.push({ ...cell, value, drop: false })
         else gone.push({ ...cell, value: undefined, drop: true })
@@ -997,7 +1005,8 @@ function DataGrid<R>({
     }
     if (gone.length) setSent(patch(sent, gone))
     if (behind.length) setBefore(patch(before, behind))
-    if (gone.length || behind.length) setSaving(countSaves(countSaves(saving, gone, 0, -Infinity, false), behind, 0, -1, true))
+    if (gone.length || behind.length || touched.length)
+      setSaving(countSaves(countSaves(countSaves(saving, gone, 0, -Infinity, false), behind, 0, -1, true), touched, 0, 0, true))
   }
   /* Once every save has an answer, a row that moved in the meantime is the truth. */
   const [seenSaving, setSeenSaving] = React.useState(saving)

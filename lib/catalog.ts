@@ -2150,7 +2150,7 @@ export function Users({ rows }: { rows: User[] }) {
       ["changes", "GridChanges", "", "Values not saved yet, by row id and column id, when you control them."],
       ["defaultChanges", "GridChanges", "{}", "The pending values it starts with."],
       ["onChangesChange", "(changes: GridChanges) => void", "", "Called on every edit, paste, clear and undo."],
-      ["onSave", "(edits: GridEdit[]) => unknown", "", "Saves at once instead of keeping changes. May be async. Throw or answer { error } to put the cells back."],
+      ["onSave", "(edits: GridEdit[]) => unknown", "", "Saves at once instead of keeping changes. May be async. Throw or answer { error } to put the cells back. Pass the saved rows afterwards, as a new object for each row that was saved."],
       ["added", "string[]", "[]", "Ids of rows that are new, shaded."],
       ["deleted", "string[]", "[]", "Ids of rows to be deleted, struck through and locked."],
       ["errors", "Record<string, Record<string, string>>", "", "A message by row and column. The cell is outlined."],
