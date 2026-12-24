@@ -48,12 +48,12 @@ export default function Page() {
           body: (
             <>
               <p>
-                Plain is a set of React components for web apps, in black and white. It ships as a shadcn registry, so the shadcn CLI copies the
+                Plain is a set of React components for web apps, white and black with one accent colour. It ships as a shadcn registry, so the shadcn CLI copies the
                 source into your repo and you own it from then on. There is no package to keep up to date.
               </p>
               <p>
                 It exists because most generated interfaces look alike: gradient text, glow, emoji and a button that shouts. Plain starts from the
-                opposite end: black and white, and a few fixed rules.
+                opposite end: white and black, one accent, and a few fixed rules.
               </p>
             </>
           ),

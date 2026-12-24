@@ -81,11 +81,11 @@ const PREVIEWS: Record<string, React.ReactNode> = {
 };
 
 const RULES = [
-  ["Black and white first.", "Surfaces are white, grey or black. Colour is kept for state."],
+  ["White and black first.", "Surfaces are white, grey or black. Colour is kept for state, and for one accent."],
   ["Borders before shadows.", "A card is a 1px line on a surface. Shadows are small, and dark mode has almost none."],
   ["Pills for what you press.", "Buttons, tabs, chips and badges are fully round. Things that hold content have corners."],
   ["One size of text.", "The interface runs at 14px, or 13px when compact. Weight and grey carry the hierarchy, not size."],
-  ["One main action.", "A view has one ink button. Every other button is grey or outlined."],
+  ["One main action.", "A view has one ink button, never one in the accent. Every other button is grey or outlined."],
   ["Motion explains, then stops.", "Things fade and settle in under a third of a second. Nothing bounces and nothing loops."],
 ];
 

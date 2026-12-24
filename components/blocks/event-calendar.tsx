@@ -506,7 +506,7 @@ function MonthWeek({
                   "inline-grid size-6 place-items-center rounded-full text-[12.5px] tabular-nums hover:bg-hover focus-ring",
                   out && "text-ink-3",
                   d === day && "@max-xl:bg-fill @max-xl:font-medium",
-                  d === today && "bg-ink! font-medium text-page"
+                  d === today && "bg-brand! font-medium text-brand-ink"
                 )}
               >
                 {new Date(d).getUTCDate()}
@@ -598,7 +598,7 @@ function Week({
               className={cn(
                 "grid size-6 place-items-center rounded-full font-medium text-ink tabular-nums group-hover/day:bg-hover",
                 d === day && "@max-xl:bg-fill",
-                d === today && "bg-ink! text-page"
+                d === today && "bg-brand! text-brand-ink"
               )}
             >
               {new Date(d).getUTCDate()}

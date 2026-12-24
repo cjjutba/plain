@@ -29,7 +29,8 @@ When two of these pull apart, the higher one wins.
 
 - Components, blocks and screens are free and MIT. Pro will be complete starter
   apps, and has no price, licence or date yet.
-- The kit is black and white. An app brings its own accent through `--brand`.
+- The kit is white and black with one blue accent. An app changes it through
+  `--brand`. The main button stays ink.
 - The site has no accounts, no database and no user content.
 - Fewer dependencies beat a shorter file. Each package we add lands in someone
   else's app.
