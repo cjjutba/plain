@@ -20,8 +20,7 @@ const FREE = [
 ];
 
 const PRO = [
-  ...PRO_PRODUCTS.map((product) => `The ${product.title.replace(/^[A-Z][a-z]/, (start) => start.toLowerCase())}, from sign up to settings`),
-  "The Owed starter app, with accounts, a database, payments and emails",
+  ...PRO_PRODUCTS.map((product) => `The whole ${product.title.replace(/^[A-Z][a-z]/, (start) => start.toLowerCase())}, from sign up to settings`),
   `${PRO_COUNT.screens} screens, ${PRO_SETS.length} sets of them included`,
   `${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components in the look of the app`,
   "The code of all of it, as files you own",

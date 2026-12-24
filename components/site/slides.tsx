@@ -27,6 +27,8 @@ export function Slides({ label, slides, first = false }: { label: string; slides
   const row = useRef<HTMLUListElement>(null);
   /* Where a press is taking it, so a second quick press counts from there. */
   const target = useRef<number | null>(null);
+  /* Where the row is. A press can come before `now` is drawn, so it reads this. */
+  const here = useRef(0);
   const [now, setNow] = useState(0);
   /* A picture stays once it was close, so going back to it does not blink. */
   const [seen, setSeen] = useState(1);
@@ -34,12 +36,20 @@ export function Slides({ label, slides, first = false }: { label: string; slides
   const rest = () => {
     target.current = null;
   };
+  /* The end of an earlier scroll can come in after a new press. Only the end at the place it was going to counts. */
+  const ended = () => {
+    const el = row.current;
+    if (!el || target.current === null) return;
+    const [one, two] = el.children as unknown as HTMLElement[];
+    if (Math.abs(el.scrollLeft - target.current * (two.offsetLeft - one.offsetLeft)) < 2) rest();
+  };
   const measure = () => {
     const el = row.current;
     if (!el) return;
     const [one, two] = el.children as unknown as HTMLElement[];
     const at = Math.max(0, Math.min(slides.length - 1, Math.round(el.scrollLeft / (two.offsetLeft - one.offsetLeft))));
     if (at === target.current) target.current = null;
+    here.current = at;
     setNow(at);
     setSeen((old) => Math.max(old, at + 1));
   };
@@ -55,13 +65,13 @@ export function Slides({ label, slides, first = false }: { label: string; slides
   const go = (to: number) => {
     const el = row.current;
     const at = Math.max(0, Math.min(slides.length - 1, to));
-    if (!el || at === (target.current ?? now)) return;
+    if (!el || at === (target.current ?? here.current)) return;
     const [one, two] = el.children as unknown as HTMLElement[];
     target.current = at;
     setSeen((old) => Math.max(old, at + 1));
     el.scrollTo({ left: at * (two.offsetLeft - one.offsetLeft) });
   };
-  const step = (by: number) => go((target.current ?? now) + by);
+  const step = (by: number) => go((target.current ?? here.current) + by);
 
   return (
     <div
@@ -82,7 +92,8 @@ export function Slides({ label, slides, first = false }: { label: string; slides
         tabIndex={0}
         aria-label={`${label}, scroll sideways`}
         onScroll={measure}
-        onScrollEnd={rest}
+        onScrollEnd={ended}
+        onFocus={rest}
         onPointerDown={rest}
         onWheel={rest}
         className="relative left-1/2 flex w-screen -translate-x-1/2 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50vw-var(--slide)/2)] pt-1 pb-3 [scrollbar-width:none] focus-ring-inset motion-reduce:scroll-auto sm:gap-6 [&::-webkit-scrollbar]:hidden"
