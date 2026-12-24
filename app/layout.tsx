@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import { Grab } from "@/components/site/grab";
-import { MotionProvider } from "@/components/site/motion";
-import { Toaster } from "@/components/ui/toast";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { LOOK_SCRIPT } from "@/lib/look";
 import { SITE_URL } from "@/lib/site";
 import { FONTS } from "./fonts";
@@ -39,10 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body className="min-h-full">
-        <MotionProvider>
-          <TooltipProvider>{children}</TooltipProvider>
-        </MotionProvider>
-        <Toaster />
+        {children}
         {process.env.NODE_ENV === "development" && <Grab />}
       </body>
     </html>

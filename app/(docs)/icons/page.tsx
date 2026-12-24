@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { IconLibrary } from "@/components/docs/icon-library";
+import { OUTLINES } from "@/components/docs/icon-outlines";
 import { A, List, Table } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
@@ -32,7 +33,7 @@ export default function IconsPage() {
         </div>
         <InstallCommand items="@plain/icons" />
       </header>
-      <IconLibrary />
+      <IconLibrary outlines={OUTLINES} />
 
       <section aria-labelledby="using" className="mt-16 grid gap-x-10 gap-y-5 lg:grid-cols-2">
         <div className="grid min-w-0 content-start gap-4 text-[14.5px] leading-relaxed text-ink-2">
