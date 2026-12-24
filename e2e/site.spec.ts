@@ -187,8 +187,9 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await expect(row.locator("li:has(img)")).toHaveCount(3);
     await next.press("ArrowRight");
     await expect(row.getByText("Sign in, 3 of")).toBeAttached();
-    /* Two quick presses count as two. */
+    /* Two quick presses count as two, also when the end of the scroll before them comes in late. */
     await previous.click();
+    await row.getByRole("list").dispatchEvent("scrollend");
     await previous.click();
     await expect(row.getByText(/, 1 of \d+$/)).toBeAttached();
 
