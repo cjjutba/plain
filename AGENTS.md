@@ -66,6 +66,10 @@ when a task leaves you a choice.
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
+- `components/docs/overview.tsx`: the page with every screen, and the page of one
+  group (`/screens/auth`). `groups.tsx` says what the groups
+  hold. A group never has the name of a screen, because they share one
+  address. A product's screens are only on its own page.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
@@ -91,7 +95,8 @@ when a task leaves you a choice.
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
-  `lib/folds.ts` keeps what someone folded. No
+  `lib/folds.ts` keeps what someone folded. The name of a group opens the
+  group and the arrow folds it. Screens start folded. No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -241,8 +246,9 @@ when a task leaves you a choice.
 - Never put anything from Plain Pro here but its names, descriptions, search
   words and pictures: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
-- Everything from Pro has `ProBadge` wherever it is listed or shown. What is
-  free has no badge and no "Free" label.
+- Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
+  group that is all Pro has it once, on its name. What is free has no badge and no
+  "Free" label. Only the filter on Screens says Free.
 - A Pro preview is a picture on the public site. It is live only when Plain Pro
   runs on the same computer (`pnpm dev:pro`).
 - A new docs or design system page is a folder under `app/(docs)/` plus one

@@ -38,7 +38,7 @@ export function SetGrid({ className }: { className?: string }) {
   const cards = PRO_SETS.map((set): Card => {
     const cover = set.screens.find((screen) => screen.name === set.cover)!;
     const pictures = picturesOf(cover.name);
-    return { href: `/screens#${set.id}`, title: set.label, text: `${set.screens.length} screens. ${set.text}`, pro: true, wide: pictures[cover.mode]!, phone: pictures.phone! };
+    return { href: `/screens/${set.id}`, title: set.label, text: `${set.screens.length} screens. ${set.text}`, pro: true, wide: pictures[cover.mode]!, phone: pictures.phone! };
   });
   return <CardGrid cards={cards} className={className} />;
 }

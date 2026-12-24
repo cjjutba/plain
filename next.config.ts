@@ -60,11 +60,11 @@ const nextConfig: NextConfig = {
       { source: "/showcase", destination: "/products", permanent: false },
       { source: "/apps/:path*", destination: "/products", permanent: false },
       /* Each set of Pro screens is a group on the screens page, like the free ones. */
-      { source: "/products/:set(billing|booking|money|applications|studio|console)", destination: "/screens#:set", permanent: true },
+      { source: "/products/:set(billing|booking|money|applications|studio|console)", destination: "/screens/:set", permanent: true },
       { source: "/blocks/filter-table", destination: "/blocks/issue-table", permanent: true },
       /* The single sign in and sign up pages became whole flows. */
-      { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens#auth", permanent: true },
-      { source: "/screens/:name(sign-in-screen|email-sign-in-screen|split-sign-in-screen|sign-up-screen|forgot-password-screen|check-email-screen)", destination: "/screens#auth", permanent: true },
+      { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens/auth", permanent: true },
+      { source: "/screens/:name(sign-in-screen|email-sign-in-screen|split-sign-in-screen|sign-up-screen|forgot-password-screen|check-email-screen)", destination: "/screens/auth", permanent: true },
     ];
   },
   turbopack: {

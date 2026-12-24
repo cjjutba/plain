@@ -26,6 +26,8 @@ export const SITE: Opened[] = [
   "/blocks/board",
   "/screens",
   "/screens/pill-auth-screen",
+  "/screens/auth",
+  "/screens/billing",
   "/icons",
   "/icons/lock",
   ...DOC_PAGES.map((page) => page.href),
