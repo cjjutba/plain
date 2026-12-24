@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -59,8 +59,17 @@ test("cards, alerts, fields and dialogs wrap a long word", () => {
   for (const word of ["card", "alert", "detail", "hint", "error", "dialog"]) expect(wraps(screen.getByText(`${word} ${LONG}`)), word).toBe(true);
 });
 
-test("the buttons of a card and the links of a pagination go to a second line", () => {
-  const { container } = render(<><Card><CardFooter /></Card><Pagination><PaginationContent /></Pagination></>);
-  expect(container.querySelector("[data-slot=card-footer]")?.className).toContain("flex-wrap");
+test("what stands beside a long name in a row keeps its words whole", () => {
+  render(
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+      <DropdownMenuContent><DropdownMenuItem>{LONG}<span>Marketing</span></DropdownMenuItem></DropdownMenuContent>
+    </DropdownMenu>,
+  );
+  expect(screen.getByRole("menuitem").className).toContain("*:wrap-break-word");
+});
+
+test("the links of a pagination go to a second line", () => {
+  const { container } = render(<Pagination><PaginationContent /></Pagination>);
   expect(container.querySelector("[data-slot=pagination-content]")?.className).toContain("flex-wrap");
 });

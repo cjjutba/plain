@@ -22,7 +22,7 @@ const popupClasses =
   "max-h-[min(20rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl border border-line bg-popover p-1 text-popover-foreground shadow-(--elev-pop) transition-[opacity,scale] duration-(--motion-base) ease-plain outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-(--motion-fast) motion-reduce:data-starting-style:scale-100! motion-reduce:data-ending-style:scale-100!"
 
 const itemClasses =
-  "relative flex min-h-8 cursor-default items-center gap-2 rounded-lg py-1.5 ps-2 pe-8 text-[length:var(--fs-ui)] text-ink outline-none select-none wrap-anywhere data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-hover data-highlighted:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "relative flex min-h-8 cursor-default items-center gap-2 rounded-lg py-1.5 ps-2 pe-8 text-[length:var(--fs-ui)] text-ink outline-none select-none wrap-anywhere *:wrap-break-word data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-hover data-highlighted:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
 function ComboboxInput({
   className,

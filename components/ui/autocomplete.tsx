@@ -92,7 +92,7 @@ function AutocompleteItem({
     <AutocompletePrimitive.Item
       data-slot="autocomplete-item"
       className={cn(
-        "flex min-h-8 cursor-default items-center gap-2 rounded-lg px-2 py-1.5 text-[length:var(--fs-ui)] text-ink outline-none select-none wrap-anywhere data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-hover data-highlighted:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4",
+        "flex min-h-8 cursor-default items-center gap-2 rounded-lg px-2 py-1.5 text-[length:var(--fs-ui)] text-ink outline-none select-none wrap-anywhere *:wrap-break-word data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-hover data-highlighted:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

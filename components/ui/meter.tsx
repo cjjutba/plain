@@ -14,7 +14,7 @@ function Meter({ className, ...props }: React.ComponentProps<typeof MeterPrimiti
   return (
     <MeterPrimitive.Root
       data-slot="meter"
-      className={cn("grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-2 text-[length:var(--fs-ui)]", className)}
+      className={cn("grid w-full grid-cols-[minmax(0,1fr)_fit-content(60%)] items-baseline gap-x-3 gap-y-2 text-[length:var(--fs-ui)]", className)}
       {...props}
     />
   )
