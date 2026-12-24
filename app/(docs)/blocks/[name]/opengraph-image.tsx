@@ -14,5 +14,5 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ name: string }> }) {
   const item = findBlock((await params).name);
   if (!item) notFound();
-  return ogImage({ kind: "Block", title: item.title, text: item.description, foot: `npx shadcn@latest add @plain/${item.name}` });
+  return ogImage({ kind: "Block", title: item.title, text: item.summary ?? item.description, foot: `npx shadcn@latest add @plain/${item.name}` });
 }

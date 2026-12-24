@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Toc } from "./toc";
 
 export type DocSection = { id: string; title: string; body: React.ReactNode };
-type Step = { href: string; title: string; text?: string };
+type Step = { href: string; title: string };
 
 /**
  * One docs page: title, sections, and previous and next. A component page
@@ -111,7 +111,6 @@ function PagerLink({ step, dir }: { step: Step; dir: "prev" | "next" }) {
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] text-ink-2">{dir === "prev" ? "Previous" : "Next"}</span>
         <span className="mt-0.5 block truncate text-[15px] font-medium text-ink">{step.title}</span>
-        {step.text && <span className="mt-0.5 block truncate text-[13px] text-ink-2">{step.text}</span>}
       </span>
     </Link>
   );
