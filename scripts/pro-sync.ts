@@ -37,7 +37,7 @@ type TheirProduct = {
 };
 
 /* The screen that says most about a product. Without a line here, it is the one its first flow starts on. */
-const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen", vane: "vane-home-screen", parley: "parley-form-screen" };
+const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen", vane: "vane-home-screen", parley: "parley-form-screen", coffer: "coffer-home-screen" };
 
 /* Products that are in Plain Pro but not finished yet. Take one out when it is. */
 const UNFINISHED: string[] = [];

@@ -2497,6 +2497,681 @@
    ]
   },
   {
+   "name": "coffer",
+   "slug": "business-account-app",
+   "title": "Business account app",
+   "description": "A complete money app for a small business.",
+   "href": "/coffer",
+   "cover": "coffer-home-screen",
+   "flows": [
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "Email and password, a new account, or a forgotten password.",
+     "words": "sign in sign up login register auth forgot reset password",
+     "parts": [
+      "coffer-auth-screen"
+     ],
+     "href": "/coffer/sign-in"
+    },
+    {
+     "id": "apply",
+     "title": "Open an account",
+     "text": "The business, its owners, its papers, then the wait.",
+     "words": "onboarding apply application kyb kyc verification company",
+     "parts": [
+      "coffer-apply-screen",
+      "coffer-review-screen"
+     ],
+     "href": "/coffer/apply"
+    },
+    {
+     "id": "overview",
+     "title": "See where you stand",
+     "text": "What there is, what is coming, and what waits for you.",
+     "words": "home dashboard overview balance cash flow",
+     "parts": [
+      "coffer-home-screen"
+     ],
+     "href": "/coffer"
+    },
+    {
+     "id": "accounts",
+     "title": "Keep money apart",
+     "text": "Open a savings account, and move money between your own.",
+     "words": "accounts savings transfer balance routing",
+     "parts": [
+      "coffer-accounts-screen",
+      "coffer-account-screen"
+     ],
+     "href": "/coffer/accounts"
+    },
+    {
+     "id": "send",
+     "title": "Send money",
+     "text": "Pick who, how much and when, and check it once.",
+     "words": "send money transfer payment wire pay",
+     "parts": [
+      "coffer-pay-screen"
+     ],
+     "href": "/coffer/pay"
+    },
+    {
+     "id": "approve",
+     "title": "Approve a payment",
+     "text": "A large payment waits for someone else to say yes.",
+     "words": "approve approval review reject limits rules",
+     "parts": [
+      "coffer-payments-screen"
+     ],
+     "href": "/coffer/payments"
+    },
+    {
+     "id": "payees",
+     "title": "Keep who you pay",
+     "text": "Names and numbers, with a warning when the numbers are new.",
+     "words": "payees people recipients contacts vendors suppliers",
+     "parts": [
+      "coffer-people-screen",
+      "coffer-person-screen"
+     ],
+     "href": "/coffer/people"
+    },
+    {
+     "id": "sort",
+     "title": "Find and sort payments",
+     "text": "Search and filter everything, then sort many at once.",
+     "words": "transactions activity history filter search category",
+     "parts": [
+      "coffer-activity-screen",
+      "coffer-movement-screen"
+     ],
+     "href": "/coffer/activity"
+    },
+    {
+     "id": "receipts",
+     "title": "Collect receipts",
+     "text": "Every card payment that misses one, by who has to add it.",
+     "words": "receipts expenses upload files",
+     "parts": [
+      "coffer-receipts-screen"
+     ],
+     "href": "/coffer/receipts"
+    },
+    {
+     "id": "bills",
+     "title": "Pay a bill",
+     "text": "Add a bill with its file, and pay it from there.",
+     "words": "bills accounts payable invoice due supplier",
+     "parts": [
+      "coffer-bills-screen",
+      "coffer-bill-screen"
+     ],
+     "href": "/coffer/bills"
+    },
+    {
+     "id": "invoices",
+     "title": "Send an invoice",
+     "text": "Write it, send it, and see it as the customer does.",
+     "words": "invoice invoicing billing get paid customer",
+     "parts": [
+      "coffer-invoices-screen",
+      "coffer-invoice-form-screen",
+      "coffer-invoice-screen",
+      "coffer-shared-invoice-screen"
+     ],
+     "href": "/coffer/invoices"
+    },
+    {
+     "id": "cards",
+     "title": "Give out cards",
+     "text": "A card with a limit, frozen in one press.",
+     "words": "cards virtual debit limit freeze spending",
+     "parts": [
+      "coffer-cards-screen",
+      "coffer-card-screen"
+     ],
+     "href": "/coffer/cards"
+    },
+    {
+     "id": "reports",
+     "title": "Read the month",
+     "text": "What came in, what went out, and on what.",
+     "words": "reports analytics cash flow spending export csv",
+     "parts": [
+      "coffer-reports-screen"
+     ],
+     "href": "/coffer/reports"
+    },
+    {
+     "id": "team",
+     "title": "Set up the team",
+     "text": "Roles, limits, who has to approve, and a safer sign in.",
+     "words": "settings team roles permissions limits security two factor",
+     "parts": [
+      "coffer-settings-screen",
+      "coffer-members",
+      "coffer-rules",
+      "coffer-security"
+     ],
+     "href": "/coffer/settings/people"
+    }
+   ],
+   "groups": [
+    {
+     "id": "controls",
+     "title": "Controls",
+     "text": "The small parts everything else is made of.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "coffer-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds, with a waiting state and an icon button.",
+       "words": "action submit icon"
+      },
+      {
+       "name": "coffer-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input text form password textarea"
+      },
+      {
+       "name": "coffer-money-field",
+       "slug": "money-field",
+       "title": "Money field",
+       "description": "An amount that is grouped while you type and kept in cents.",
+       "words": "currency amount price input"
+      },
+      {
+       "name": "coffer-day-field",
+       "slug": "day-field",
+       "title": "Day field",
+       "description": "A day picked from a calendar.",
+       "words": "date picker calendar"
+      },
+      {
+       "name": "coffer-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "Six boxes for a code from an email or an app.",
+       "words": "otp one time code verification"
+      },
+      {
+       "name": "coffer-choice",
+       "slug": "choice",
+       "title": "Choice",
+       "description": "One of a few, each with a line that explains it.",
+       "words": "radio options cards"
+      },
+      {
+       "name": "coffer-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "One from a longer list.",
+       "words": "dropdown picker options"
+      },
+      {
+       "name": "coffer-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "A search that says how many it found.",
+       "words": "filter find"
+      },
+      {
+       "name": "coffer-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Views of one list, with how many are in each.",
+       "words": "sections views"
+      },
+      {
+       "name": "coffer-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions behind a button, with a second level.",
+       "words": "dropdown actions more"
+      },
+      {
+       "name": "coffer-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A window over the page, or a question before something is lost.",
+       "words": "modal confirm popup"
+      },
+      {
+       "name": "coffer-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A form in a window that stays open when saving fails.",
+       "words": "modal form save"
+      }
+     ]
+    },
+    {
+     "id": "showing",
+     "title": "Showing things",
+     "text": "How amounts, days, people and lists look.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "coffer-money",
+       "slug": "money",
+       "title": "Money",
+       "description": "An amount in a list, or large on top of a page.",
+       "words": "currency amount balance figure"
+      },
+      {
+       "name": "coffer-day",
+       "slug": "day",
+       "title": "Day",
+       "description": "A day in words, such as tomorrow or 3 days late.",
+       "words": "date time due"
+      },
+      {
+       "name": "coffer-row",
+       "slug": "row",
+       "title": "Row",
+       "description": "A line in a list, with a mark and two lines.",
+       "words": "list item table"
+      },
+      {
+       "name": "coffer-sheet",
+       "slug": "sheet",
+       "title": "Sheet",
+       "description": "A panel with a title, and a list of facts inside it.",
+       "words": "card panel details"
+      },
+      {
+       "name": "coffer-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "A state in a word, in five tones.",
+       "words": "badge status label"
+      },
+      {
+       "name": "coffer-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture or the first letters of a name.",
+       "words": "person initials user"
+      },
+      {
+       "name": "coffer-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something to know or to fix, with a button beside it.",
+       "words": "alert banner message warning"
+      },
+      {
+       "name": "coffer-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a list says before it has anything.",
+       "words": "empty state blank"
+      },
+      {
+       "name": "coffer-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The mark, with or without the name.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "title": "Around the page",
+     "text": "The way in, the menus and the search.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-sign-in-form",
+       "slug": "sign-in-form",
+       "title": "Sign in form",
+       "description": "Every step of the way in, in one form.",
+       "words": "sign in sign up login register auth password"
+      },
+      {
+       "name": "coffer-nav",
+       "slug": "nav",
+       "title": "Navigation",
+       "description": "A menu on top, or a bar below on a phone.",
+       "words": "header menu navbar tabs stepper"
+      },
+      {
+       "name": "coffer-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "A title, what you can do there and the way back.",
+       "words": "layout header heading"
+      },
+      {
+       "name": "coffer-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Payments and pages from anywhere, with the keyboard.",
+       "words": "command palette cmdk find"
+      }
+     ]
+    },
+    {
+     "id": "money",
+     "title": "Money",
+     "text": "Accounts, payments and what is to come.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-accounts",
+       "slug": "accounts",
+       "title": "Accounts",
+       "description": "Accounts in a list, their numbers, and a move between two.",
+       "words": "balance savings routing transfer"
+      },
+      {
+       "name": "coffer-movements",
+       "slug": "movements",
+       "title": "Payments in and out",
+       "description": "Every payment by day, to open or to pick many.",
+       "words": "transactions activity history list table"
+      },
+      {
+       "name": "coffer-filters",
+       "slug": "filters",
+       "title": "Filters",
+       "description": "Account, category, direction and time, and a way to clear them.",
+       "words": "filter search sort"
+      },
+      {
+       "name": "coffer-receipts",
+       "slug": "receipts",
+       "title": "Receipt",
+       "description": "Add, change or take away the file that proves a payment.",
+       "words": "upload file attachment expenses"
+      },
+      {
+       "name": "coffer-payments",
+       "slug": "payments",
+       "title": "Payment to approve",
+       "description": "Who asked, and a yes or a no with a reason.",
+       "words": "approve approval reject transfer"
+      },
+      {
+       "name": "coffer-payees",
+       "slug": "payees",
+       "title": "Payee form",
+       "description": "A name and the numbers, checked before they are saved.",
+       "words": "recipient vendor supplier bank details"
+      },
+      {
+       "name": "coffer-todo",
+       "slug": "todo",
+       "title": "To do",
+       "description": "What waits for you, with how many.",
+       "words": "tasks inbox reminders"
+      },
+      {
+       "name": "coffer-outlook",
+       "slug": "outlook",
+       "title": "Outlook",
+       "description": "What comes in and goes out in the next weeks.",
+       "words": "forecast cash flow chart upcoming"
+      },
+      {
+       "name": "coffer-reports",
+       "slug": "reports",
+       "title": "Month charts",
+       "description": "Money in and out by month, and what it was for.",
+       "words": "charts graph analytics bar"
+      }
+     ]
+    },
+    {
+     "id": "work",
+     "title": "Bills, invoices and cards",
+     "text": "What a business pays, asks for and hands out.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-bills",
+       "slug": "bills",
+       "title": "Bills",
+       "description": "A bill in a list, and the form that adds one.",
+       "words": "accounts payable due supplier"
+      },
+      {
+       "name": "coffer-invoices",
+       "slug": "invoices",
+       "title": "Invoices",
+       "description": "An invoice in a list, and the paper the customer gets.",
+       "words": "invoice billing print customer"
+      },
+      {
+       "name": "coffer-invoice-form",
+       "slug": "invoice-form",
+       "title": "Invoice form",
+       "description": "The customer, the lines, tax and the total as you write.",
+       "words": "invoice create edit line items tax"
+      },
+      {
+       "name": "coffer-cards",
+       "slug": "cards",
+       "title": "Cards",
+       "description": "The face of a card, its limit, and a form for one.",
+       "words": "virtual debit card limit"
+      }
+     ]
+    },
+    {
+     "id": "setting-up",
+     "title": "Settings",
+     "text": "Who may do what, and how safe it is.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or text that save themselves.",
+       "words": "preferences switch options"
+      },
+      {
+       "name": "coffer-members",
+       "slug": "members",
+       "title": "Team",
+       "description": "Who is in, their role and limit, and invites.",
+       "words": "members people invite roles permissions"
+      },
+      {
+       "name": "coffer-rules",
+       "slug": "rules",
+       "title": "Approval rule",
+       "description": "From which amount someone else has to say yes, and how many.",
+       "words": "approval limit policy"
+      },
+      {
+       "name": "coffer-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, a second step, and the devices that are signed in.",
+       "words": "two factor 2fa password sessions devices"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, before they are joined to data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "coffer-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in",
+       "description": "The whole way in, beside a line of your own.",
+       "words": "sign in sign up login register auth"
+      },
+      {
+       "name": "coffer-apply-screen",
+       "slug": "apply-screen",
+       "title": "Open an account",
+       "description": "Four steps: the business, its owners, its papers and a last look.",
+       "words": "onboarding application kyb kyc wizard"
+      },
+      {
+       "name": "coffer-review-screen",
+       "slug": "review-screen",
+       "title": "Being checked",
+       "description": "The wait after applying, with a way to look again.",
+       "words": "pending verification waiting onboarding"
+      },
+      {
+       "name": "coffer-home-screen",
+       "slug": "home-screen",
+       "title": "Home",
+       "description": "The total, what waits, what is coming and the last payments.",
+       "words": "dashboard overview balance"
+      },
+      {
+       "name": "coffer-accounts-screen",
+       "slug": "accounts-screen",
+       "title": "Accounts",
+       "description": "Every account and what is in all of them.",
+       "words": "accounts list balance savings"
+      },
+      {
+       "name": "coffer-account-screen",
+       "slug": "account-screen",
+       "title": "Account",
+       "description": "One account with its numbers and last payments.",
+       "words": "account detail routing number"
+      },
+      {
+       "name": "coffer-activity-screen",
+       "slug": "activity-screen",
+       "title": "Activity",
+       "description": "Every payment, with filters and sorting for many at once.",
+       "words": "transactions history list table"
+      },
+      {
+       "name": "coffer-movement-screen",
+       "slug": "movement-screen",
+       "title": "Payment in or out",
+       "description": "One payment: what it was for, its receipt and a note.",
+       "words": "transaction detail receipt"
+      },
+      {
+       "name": "coffer-receipts-screen",
+       "slug": "receipts-screen",
+       "title": "Missing receipts",
+       "description": "What still needs a file, by who paid.",
+       "words": "receipts expenses upload"
+      },
+      {
+       "name": "coffer-pay-screen",
+       "slug": "pay-screen",
+       "title": "Send money",
+       "description": "Who, how much, a last look, and where it is.",
+       "words": "transfer payment wire checkout wizard"
+      },
+      {
+       "name": "coffer-payments-screen",
+       "slug": "payments-screen",
+       "title": "Payments",
+       "description": "What waits for a yes, what is planned and what is done.",
+       "words": "approval queue scheduled transfers"
+      },
+      {
+       "name": "coffer-people-screen",
+       "slug": "people-screen",
+       "title": "Who you pay",
+       "description": "Everyone you pay, and how much this year.",
+       "words": "payees recipients vendors list"
+      },
+      {
+       "name": "coffer-person-screen",
+       "slug": "person-screen",
+       "title": "One payee",
+       "description": "Their numbers and every payment to them.",
+       "words": "payee recipient vendor detail"
+      },
+      {
+       "name": "coffer-bills-screen",
+       "slug": "bills-screen",
+       "title": "Bills",
+       "description": "What is due, what is planned and what is paid.",
+       "words": "accounts payable list due"
+      },
+      {
+       "name": "coffer-bill-screen",
+       "slug": "bill-screen",
+       "title": "Bill",
+       "description": "One bill, its file and the way to pay it.",
+       "words": "bill detail pay"
+      },
+      {
+       "name": "coffer-invoices-screen",
+       "slug": "invoices-screen",
+       "title": "Invoices",
+       "description": "What customers owe you, and what is late.",
+       "words": "invoice list overdue receivable"
+      },
+      {
+       "name": "coffer-invoice-form-screen",
+       "slug": "invoice-form-screen",
+       "title": "Write an invoice",
+       "description": "The form beside the paper it makes.",
+       "words": "invoice create editor preview"
+      },
+      {
+       "name": "coffer-invoice-screen",
+       "slug": "invoice-screen",
+       "title": "Invoice",
+       "description": "One invoice, with its link, a reminder and paid or not.",
+       "words": "invoice detail share remind"
+      },
+      {
+       "name": "coffer-shared-invoice-screen",
+       "slug": "shared-invoice-screen",
+       "title": "Invoice for a customer",
+       "description": "What the customer opens, with how to pay it.",
+       "words": "public invoice link print"
+      },
+      {
+       "name": "coffer-cards-screen",
+       "slug": "cards-screen",
+       "title": "Cards",
+       "description": "Every card, who has it and how much is used.",
+       "words": "cards list virtual debit"
+      },
+      {
+       "name": "coffer-card-screen",
+       "slug": "card-screen",
+       "title": "Card",
+       "description": "One card: freeze it, change its limit or end it.",
+       "words": "card detail freeze limit"
+      },
+      {
+       "name": "coffer-reports-screen",
+       "slug": "reports-screen",
+       "title": "Reports",
+       "description": "A month at a time: in, out and what it went on.",
+       "words": "analytics cash flow spending export"
+      },
+      {
+       "name": "coffer-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "A page for each setting.",
+       "words": "preferences account"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "latch",
    "slug": "user-accounts-app",
    "title": "User accounts app",
