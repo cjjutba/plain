@@ -100,7 +100,7 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "A card has no width. It fills its parent, so set w-full and a max width with className.",
       "CardHeader is a two column grid. The action keeps its own width and the title takes the rest, so keep the action to one small button or a badge.",
-      "CardFooter is a row that does not wrap. On a narrow card use short labels, or stack the buttons with flex-col-reverse, which puts the main action on top.",
+      "CardFooter is a row, and buttons that do not fit go to a second line. On a narrow card use short labels, or stack the buttons with flex-col-reverse, which puts the main action on top.",
     ],
     ai: [
       "Build it from the parts: CardHeader with CardTitle and CardDescription, then CardContent, then CardFooter.",

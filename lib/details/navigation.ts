@@ -150,8 +150,8 @@ export const DETAILS: Record<string, Details> = {
       "A link changes colour on hover over 120ms. Nothing moves, so reduced motion changes nothing.",
     ],
     responsive: [
-      "The row does not wrap. A row with many numbers can pass the edge of a phone.",
-      "On a phone, hide the numbers with className=\"hidden sm:block\" on each number's PaginationItem, and keep Previous and Next.",
+      "Links that do not fit go to a second line, so a long row stays on the screen.",
+      "To keep one line on a phone, hide the numbers with className=\"hidden sm:block\" on each number's PaginationItem, and keep Previous and Next.",
       "Pass an sr-only span as the child of Previous or Next, and className=\"px-2\", to keep only the arrow.",
     ],
     ai: [
