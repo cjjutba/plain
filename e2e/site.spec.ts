@@ -49,7 +49,7 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { name: "AI assistant app" })).toBeVisible();
     await page.getByRole("searchbox", { name: "Search products" }).fill("sign in");
     const results = page.getByRole("region", { name: "Results" });
-    await expect(results.getByRole("link", { name: /^Sign in\b.*Pro/ })).toBeVisible();
+    await expect(results.getByRole("link", { name: /^Sign in Pro AI assistant app, Flow/ })).toBeVisible();
     await page.getByRole("button", { name: /^Screens/ }).click();
     await expect(results.getByRole("link", { name: /^Pill/ })).toBeVisible();
     await page.waitForURL("**/products?q=sign%20in");
