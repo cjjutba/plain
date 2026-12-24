@@ -66,7 +66,14 @@ export function SearchDialog({ index, open, onOpenChange, query, onQueryChange, 
   const typed = query.trim() !== "";
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Search" filter={matchScore} description="Search the products, the screens, the blocks, the components, the icons and the docs.">
-      <CommandInput value={query} onValueChange={onQueryChange} placeholder="Search products, screens, components and docs" />
+      {/* It takes the focus itself. The dialog would also select the letters that were typed before it came, and the next one would replace them. */}
+      <CommandInput
+        autoFocus
+        onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
+        value={query}
+        onValueChange={onQueryChange}
+        placeholder="Search products, screens, components and docs"
+      />
       <CommandList>
         <CommandEmpty>
           {loaded ? (
