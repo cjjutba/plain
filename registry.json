@@ -1357,7 +1357,7 @@
       "name": "block-hooks",
       "type": "registry:lib",
       "title": "Block hooks",
-      "description": "The small hooks the forms and lists of the blocks share: a form that stays locked after a send, state that follows fresh data, and a countdown.",
+      "description": "The small hooks the forms and lists of the blocks share: a form that stays locked after a send, a flow that goes from step to step, a button that sends again after a wait, and state that follows fresh data.",
       "registryDependencies": [
         "@plain/block-utils"
       ],

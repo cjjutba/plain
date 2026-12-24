@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ask, useBusy, type Answer } from "@/lib/block-hooks"
+import { ask, useBusy, useTellPending, type Answer } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { CheckIcon } from "@/components/icons/check"
 import { KeyIcon } from "@/components/icons/key"
@@ -75,24 +75,7 @@ function ProviderButtons({
 
   /* Said from here, so the form beside them unlocks too when the lock after a success runs out. */
   const locked = busy !== null
-  const told = React.useRef(false)
-  const tell = React.useRef(onPendingChange)
-  React.useEffect(() => {
-    tell.current = onPendingChange
-  })
-  React.useEffect(() => {
-    if (told.current === locked) return
-    told.current = locked
-    tell.current?.(locked)
-  }, [locked])
-  /* A step that leaves takes these buttons with it, and the form beside them must not wait for ever. */
-  React.useEffect(
-    () => () => {
-      if (told.current) tell.current?.(false)
-      told.current = false
-    },
-    []
-  )
+  useTellPending(locked, onPendingChange)
 
   const off = disabled || locked
 

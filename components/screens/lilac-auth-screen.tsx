@@ -4,7 +4,7 @@ import "@fontsource-variable/instrument-sans"
 
 import * as React from "react"
 
-import { problemIn, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right"
 import { CheckIcon } from "@/components/icons/check"
@@ -194,20 +194,12 @@ function LilacAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const [step, setStep] = React.useState(defaultStep)
+  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
   const [name, setName] = React.useState({ firstName: "", lastName: "" })
   const [company, setCompany] = React.useState("")
   const [trust, setTrust] = React.useState(false)
   const [toast, setToast] = React.useState("")
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
-
-  function go(next: LilacAuthStep) {
-    setMoved(true)
-    setStep(next)
-    onStepChange?.(next)
-  }
 
   /** After a check that worked: ask for the next thing, or they are in. */
   function after(answer: Awaited<LogInAnswer>) {
@@ -253,6 +245,7 @@ function LilacAuthScreen({
         defaultEmail={email}
         passkeyHelpHref={passkeyHelpHref}
         privacyHref={privacyHref}
+        onTyped={setEmail}
         onForgot={(typed) => {
           setEmail(typed)
           go("reset")
@@ -334,7 +327,7 @@ function LilacAuthScreen({
             actions.onDone?.()
           }}
         />
-        <Resend onResend={() => actions.onSendLink(email, "device")} />
+        <Resend justSent={moved} onResend={() => actions.onSendLink(email, "device")} />
         <a href={helpHref} className={cn(link, small, "mt-4 block w-fit text-(--link) hover:underline max-[540px]:mx-auto")}>
           Can&apos;t get to this email?
         </a>
@@ -371,7 +364,7 @@ function LilacAuthScreen({
         <button type="button" className={cn(primary, wide)} onClick={() => go("log-in")}>
           Return to log in
         </button>
-        <Resend onResend={() => actions.onSendLink(email, "reset")} />
+        <Resend justSent={moved} onResend={() => actions.onSendLink(email, "reset")} />
       </>
     ),
     "new-password": () => (
@@ -446,7 +439,7 @@ function LilacAuthScreen({
             go("email-verified")
           }}
         />
-        <Resend onResend={() => actions.onSendLink(email, "email")} />
+        <Resend justSent={moved} onResend={() => actions.onSendLink(email, "email")} />
         {back("Use another email", "sign-up-password")}
       </>
     ),
@@ -534,7 +527,7 @@ function LilacAuthScreen({
     done: () => (
       <>
         {title("You are all set", `Your ${appName} account is ready. You can invite your team from the settings.`, true)}
-        <button type="button" className={cn(primary, wide)} onClick={actions.onDone}>
+        <button type="button" className={cn(primary, wide)} onClick={() => actions.onDone?.()}>
           Go to your dashboard
         </button>
       </>
@@ -616,6 +609,7 @@ function LogIn({
   defaultEmail,
   passkeyHelpHref,
   privacyHref,
+  onTyped,
   onForgot,
   onLogIn,
   onPasskey,
@@ -624,6 +618,8 @@ function LogIn({
   defaultEmail: string
   passkeyHelpHref: string
   privacyHref: string
+  /** Called when they leave the field, so the other steps start with what is in it. */
+  onTyped: (email: string) => void
   onForgot: (email: string) => void
   onLogIn: (details: { email: string; password: string }) => Answer
   onPasskey?: () => Answer
@@ -671,6 +667,7 @@ function LogIn({
             setWrong({ ...wrong, email: "" })
             setError("")
           }}
+          onBlur={(event) => onTyped(event.target.value.trim())}
         />
         <div className="mt-4">
           <Password
@@ -729,29 +726,6 @@ function LogIn({
 }
 
 /* ---- The other forms ---- */
-
-/** Runs one call at a time and keeps what it answered. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
-
-  async function call(work: () => Answer) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    let message: string
-    try {
-      message = problemIn(await work())
-    } catch {
-      message = "Something went wrong. Try again."
-    }
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
-}
 
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
@@ -1264,7 +1238,7 @@ function SetUpCode({
       <Heading focus={focus}>Set up your authentication app</Heading>
       <p className="mt-4 text-[15px] leading-6">
         Each time you log in, you will type a code that an app on your phone makes. Not sure which app to use?{" "}
-        <a href={guideHref} className={cn(link, "text-(--link) hover:underline")}>
+        <a href={guideHref} className={cn(link, "text-(--link) underline")}>
           Read our guide
         </a>
         .
@@ -1366,7 +1340,8 @@ function BackupCodes({
     file.href = url
     file.download = "backup-codes.txt"
     file.click()
-    URL.revokeObjectURL(url)
+    /* Safari reads it after the click, so it can't go at once. */
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
     setSaved(true)
     setSaid("Codes downloaded")
   }
@@ -1737,31 +1712,22 @@ function Act({ label, icon, onAct }: { label: string; icon?: React.ReactNode; on
   )
 }
 
-function Resend({ onResend }: { onResend: () => Answer }) {
-  const { pending, error, call } = useCall()
-  const [wait, setWait] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!wait) return
-    const timer = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [wait])
+/** `justSent` starts the wait at once, when the step opened because an email was sent. */
+function Resend({ justSent, onResend }: { justSent: boolean; onResend: () => Answer }) {
+  const { left, pending, off, sent, error, send } = useResend(onResend, RESEND_AFTER, justSent)
 
   return (
     <div className="mt-4">
       <button
         type="button"
-        className={cn(action, "block text-[14px] tabular-nums max-[540px]:mx-auto", wait > 0 && "cursor-default text-ink-3 hover:no-underline")}
-        aria-disabled={wait > 0 || pending}
-        onClick={async () => {
-          if (wait > 0 || pending) return
-          if (!(await call(onResend))) setWait(RESEND_AFTER)
-        }}
+        className={cn(action, "block text-[14px] tabular-nums max-[540px]:mx-auto", left > 0 && "cursor-default text-ink-3 hover:no-underline")}
+        aria-disabled={off}
+        onClick={send}
       >
-        {pending ? "Sending" : wait > 0 ? `Send it again in ${wait}s` : "Send the email again"}
+        {pending ? "Sending" : left > 0 ? `Send it again in ${left}s` : "Send the email again"}
       </button>
       <span role="status" className="sr-only">
-        {wait > 0 && "Email sent"}
+        {sent && "Email sent"}
       </span>
       <Problem>{error}</Problem>
     </div>
