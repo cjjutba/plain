@@ -10,19 +10,9 @@ import type { Picture } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
 import { ProBadge } from "./pro-badge";
+import { ScreenPicture } from "./screen-picture";
 
 export type Slide = { id: string; title: string; text: string; href: string; pro?: boolean; wide: Picture; /** The same page at night, for a screen that follows the mode of the site. */ dark?: Picture; phone: Picture };
-
-function SlidePicture({ wide, phone, eager, className }: { wide: Picture; phone?: Picture; eager?: boolean; className: string }) {
-  return (
-    <picture>
-      {/* A page made for a wide window can't be read on a phone, so a phone gets the page at its own size. */}
-      {phone && <source media="(max-width: 639px)" srcSet={phone.src} width={phone.width} height={phone.height} />}
-      {/* The pictures are small AVIF files already, so there is nothing for an image service to do. */}
-      <img src={wide.src} width={wide.width} height={wide.height} alt="" draggable={false} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" className={cn("h-auto w-full", className)} />
-    </picture>
-  );
-}
 
 /*
  * Screens in a row, one in the middle and the edges of the next ones beside it.
@@ -114,11 +104,11 @@ export function Slides({ label, slides, first = false }: { label: string; slides
                   (slide.dark ? (
                     <>
                       {/* Dark is where the site starts, so that one is the first to load. The hidden one never does when it is lazy. */}
-                      <SlidePicture wide={slide.dark} phone={slide.phone} eager={first && n === 0} className="hidden max-sm:block dark:block" />
-                      <SlidePicture wide={slide.wide} className="max-sm:hidden dark:hidden" />
+                      <ScreenPicture wide={slide.dark} phone={slide.phone} eager={first && n === 0} className="hidden max-sm:block dark:block" />
+                      <ScreenPicture wide={slide.wide} className="max-sm:hidden dark:hidden" />
                     </>
                   ) : (
-                    <SlidePicture wide={slide.wide} phone={slide.phone} eager={first && n === 0} className="block" />
+                    <ScreenPicture wide={slide.wide} phone={slide.phone} eager={first && n === 0} className="block" />
                   ))}
               </div>
               <div className={cn("mt-4 px-1 text-center transition-opacity duration-300 ease-plain focus-within:opacity-100 motion-reduce:transition-none", !middle && "opacity-0")}>
