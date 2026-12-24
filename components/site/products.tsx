@@ -45,7 +45,7 @@ export function ProductFeature({ product, facts }: { product: ProProduct; facts:
   );
 }
 
-type Card = { href: string; title: string; text: string; pro?: boolean; wide: Picture; phone: Picture; /** For a screen that follows the mode of the site. */ dark?: { wide: Picture; phone: Picture } };
+type Card = { href: string; title: string; pro?: boolean; wide: Picture; phone: Picture; /** For a screen that follows the mode of the site. */ dark?: { wide: Picture; phone: Picture } };
 
 /** Screens as cards that link to them. Two in a row on a phone, where each shows its phone size. */
 export function CardGrid({ cards, className }: { cards: Card[]; className?: string }) {
@@ -63,7 +63,6 @@ export function CardGrid({ cards, className }: { cards: Card[]; className?: stri
             </Link>
             {card.pro && <ProBadge />}
           </h3>
-          <p className="mt-1 text-[14.5px] leading-relaxed text-ink-2 max-sm:hidden">{card.text}</p>
         </li>
       ))}
     </ul>
@@ -75,7 +74,7 @@ export function SetGrid({ className }: { className?: string }) {
   const cards = PRO_SETS.map((set): Card => {
     const cover = set.screens.find((screen) => screen.name === set.cover)!;
     const pictures = picturesOf(cover.name);
-    return { href: `/products/${set.id}`, title: set.label, text: `${set.screens.length} screens. ${set.text}`, pro: true, wide: pictures[cover.mode]!, phone: pictures.phone! };
+    return { href: `/products/${set.id}`, title: set.label, pro: true, wide: pictures[cover.mode]!, phone: pictures.phone! };
   });
   return <CardGrid cards={cards} className={className} />;
 }

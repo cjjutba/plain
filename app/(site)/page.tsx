@@ -17,7 +17,6 @@ import { Section } from "@/components/site/section";
 import { Slides, type Slide } from "@/components/site/slides";
 import { Strip } from "@/components/site/strip";
 import { Button } from "@/components/ui/button";
-import { TOOL_COUNT } from "@/lib/mcp-tools";
 import { PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
 import { SCREENS, findScreen } from "@/lib/screens";
@@ -33,14 +32,14 @@ export const metadata: Metadata = {
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
 
 /* What the row at the top shows: what a product is made of, free and Pro, so no two are alike. */
-const HERO: { screen: string; title: string; text: string }[] = [
-  { screen: "mirror-booking-screen", title: "Booking", text: "Pick a service, a person and a time, and get it confirmed." },
-  { screen: "wave-auth-screen", title: "Sign in", text: "Password, passkey, codes and a reset, with every error in place." },
-  { screen: "mosaic-onboarding-screen", title: "Onboarding", text: "A few questions, so the first page already fits." },
-  { screen: "cobalt-stocks-screen", title: "Investing", text: "Follow a price, place an order and check it before it goes." },
-  { screen: "pastel-calendar-screen", title: "Calendar", text: "A week you can drag around, with the todos beside it." },
-  { screen: "brick-checkout-screen", title: "Checkout", text: "A cart, a discount code, a tip and the card, on one page." },
-  { screen: "wharf-visa-screen", title: "Applications", text: "A long form in small steps, with the price always in sight." },
+const HERO: { screen: string; title: string }[] = [
+  { screen: "mirror-booking-screen", title: "Booking" },
+  { screen: "wave-auth-screen", title: "Sign in" },
+  { screen: "mosaic-onboarding-screen", title: "Onboarding" },
+  { screen: "cobalt-stocks-screen", title: "Investing" },
+  { screen: "pastel-calendar-screen", title: "Calendar" },
+  { screen: "brick-checkout-screen", title: "Checkout" },
+  { screen: "wharf-visa-screen", title: "Applications" },
 ];
 
 /* The flow the strip walks through, and the one the code is for. */
@@ -48,24 +47,17 @@ const WALK = "sky-auth-screen";
 const CODE = "pill-auth-screen";
 
 /* What comes after the login. The link under them goes to the rest. */
-const APP: { screen: string; text: string }[] = [
-  { screen: "overview-screen", text: "The numbers, what is waiting, and the steps to set up." },
-  { screen: "wallpaper-board-screen", text: "Cards to drag, with covers, labels and dates." },
-  { screen: "plum-chat-screen", text: "Channels, threads and reactions for a team." },
-  { screen: "paper-docs-screen", text: "Pages to write in, with a tree of them beside it." },
-  { screen: "stone-files-screen", text: "Folders and previews, with search and sharing." },
-  { screen: "violet-analytics-screen", text: "Ask a question of your data and read the chart." },
-];
+const APP = ["overview-screen", "wallpaper-board-screen", "plum-chat-screen", "paper-docs-screen", "stone-files-screen", "violet-analytics-screen"];
 
 function heroSlides(): Slide[] {
   const [product] = PRO_PRODUCTS;
   const cover = picturesOf(`${product.name}-flow-pictures`);
-  const screens = HERO.map(({ screen, title, text }): Slide => {
+  const screens = HERO.map(({ screen, title }): Slide => {
     const pro = findProScreen(screen)?.screen;
     const pictures = pro ? picturesOf(screen) : undefined;
-    return { id: screen, title, text, href: `/screens/${screen}`, pro: Boolean(pro), ...(pictures ? { wide: pictures[pro!.mode]!, phone: pictures.phone! } : shotOf(screen)) };
+    return { id: screen, title, href: `/screens/${screen}`, pro: Boolean(pro), ...(pictures ? { wide: pictures[pro!.mode]!, phone: pictures.phone! } : shotOf(screen)) };
   });
-  return [{ id: product.name, title: product.title, text: "A whole product: sign up, chat, pictures, projects, plans and settings.", href: `/products/${product.slug}`, pro: true, wide: cover.light!, dark: cover.dark, phone: cover.phone! }, ...screens];
+  return [{ id: product.name, title: product.title, href: `/products/${product.slug}`, pro: true, wide: cover.light!, dark: cover.dark, phone: cover.phone! }, ...screens];
 }
 
 function Hero() {
@@ -77,7 +69,7 @@ function Hero() {
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
           <p className="mx-auto mt-5 max-w-[52ch] text-[17px] leading-relaxed text-balance text-ink-2">
-            Sign up, onboarding, the app, billing and settings, as React code you own.
+            Sign up, onboarding, billing and settings, as React code you own.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-2.5">
             <Button asChild size="lg">
@@ -103,7 +95,7 @@ function Hero() {
 function Sets() {
   return (
     <Section id="sets">
-      <Heading title="And the pages your product needs next." detail="Taking a payment, booking a time, moving money. Every step, error and wait is there." />
+      <Heading title="The pages your product needs next." />
       <SetGrid className="mt-10" />
     </Section>
   );
@@ -113,8 +105,8 @@ function Sets() {
 function Free({ all }: { all: Flow[] }) {
   return (
     <Section id="free">
-      <Heading title="Start with the login. It costs nothing." detail={`${all.length} whole flows, each in a look of its own.`} className="mb-9" />
-      <Slides label="Free auth flows" slides={all.map((f) => ({ id: f.name, title: f.title, text: f.description, href: `/screens/${f.name}`, ...shotOf(f.name) }))} />
+      <Heading title="Start with a free login." className="mb-9" />
+      <Slides label="Free auth flows" slides={all.map((f) => ({ id: f.name, title: f.title, href: `/screens/${f.name}`, ...shotOf(f.name) }))} />
     </Section>
   );
 }
@@ -125,10 +117,7 @@ function Walk({ flow }: { flow: Flow }) {
     <Section id="flow">
       <Strip
         heading={
-          <Heading
-            title="A screenshot stops at the login."
-            detail={`${flow.title} has ${flow.steps.length} steps, with the errors and the waits between them.`}
-          />
+          <Heading title="Every step is there." />
         }
         colour={flow.colours[flow.mode].page}
         steps={flow.steps.map((step) => ({ label: stepLabel(step), src: `/view/${flow.name}?mode=${flow.mode}&step=${step}` }))}
@@ -138,13 +127,13 @@ function Walk({ flow }: { flow: Flow }) {
 }
 
 function RestOfTheApp() {
-  const cards = APP.flatMap(({ screen, text }) => {
+  const cards = APP.flatMap((screen) => {
     const found = findScreen(screen);
-    return found ? [{ href: `/screens/${screen}`, title: found.title, text, ...shotOf(screen), dark: found.mode ? undefined : shotOf(screen, "dark") }] : [];
+    return found ? [{ href: `/screens/${screen}`, title: found.title, ...shotOf(screen), dark: found.mode ? undefined : shotOf(screen, "dark") }] : [];
   });
   return (
     <Section id="app">
-      <Heading title="Then the pages behind it." detail="Dashboards, boards, chat, docs and files. Free as well." />
+      <Heading title="Then the pages behind it." />
       <CardGrid className="mt-10" cards={cards} />
       <Button asChild size="lg" variant="outline" className="mt-9">
         <Link href="/screens">
@@ -176,16 +165,16 @@ export default function LogInPage() {
 function YourFile() {
   return (
     <Section id="code">
-      <Heading title="One command, and it is your file." detail="It handles the typing, the errors and the waits. You connect your server." />
+      <Heading title="One command, and it is yours." />
       <div className="mt-10 grid items-start gap-x-12 gap-y-8 lg:grid-cols-2">
         <div className="grid min-w-0 gap-4">
           <InstallCommand items={`@plain/${CODE}`} />
           <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
-            It brings the parts and the file with their colours and sizes. In a new project,{" "}
+            You connect your server. In a new project,{" "}
             <Link href="/docs/installation" className="rounded-sm text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink focus-ring">
               follow the setup once
             </Link>
-            : it adds the registry and imports that file.
+            .
           </p>
         </div>
         <Snippet name="app/log-in/page.tsx" code={PAGE_CODE} className="min-w-0" />
@@ -203,7 +192,7 @@ function Agent({ flow }: { flow?: Flow }) {
         <div>
           <Heading title="Or ask your agent for it." />
           <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-ink-2">
-            Plain has an MCP server with {TOOL_COUNT} tools and no key. Your agent finds the screen, reads its props and installs the real file, so it has nothing to make up.
+            Connect the MCP server, and it installs the real files.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4">
             <Button asChild size="lg">
@@ -223,7 +212,7 @@ function Agent({ flow }: { flow?: Flow }) {
           <Command value={`claude mcp add --transport http plain ${MCP_URL}`} className="w-full justify-between" />
           {flow && (
             <p className="rounded-card border border-line bg-surface p-5 text-[16px] leading-relaxed shadow-card">
-              Add the {flow.title.toLowerCase()} auth screen from Plain to /log-in. Use our logo, and connect it to the auth we already have.
+              Add the {flow.title.toLowerCase()} auth screen from Plain to /log-in. Use our logo.
             </p>
           )}
         </div>
@@ -235,25 +224,25 @@ function Agent({ flow }: { flow?: Flow }) {
 const FAQ: QA[] = [
   {
     q: "Where do the screens come from?",
-    a: "We write them. They follow steps and layouts people know from apps they already use, so nobody has to learn your login. No other company made or approved them, and the only brand on them is Plain.",
+    a: "We write them, with layouts people know from other apps. No other company made or approved them.",
   },
   {
     q: "Does the login work once I install it?",
-    a: "The screen does: every step, error and wait. The checking is yours. Each step calls a function you pass in, so any auth library or your own API fits. Return nothing when it worked, or the message to show.",
+    a: "Once you connect it. Each step calls a function you pass in, so any auth library fits.",
   },
   {
     q: "Can I use my own colours and font?",
-    a: "Yes. The look is one short list at the top of the screen's file, with values for light and dark. The CLI copies the file into your repo, so you can change the rest too.",
+    a: "Yes. The look is a short list at the top of the screen's file, for light and dark.",
   },
   {
     q: "What do I need?",
     a: (
       <>
-        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. It installs into the same folder as shadcn, so it replaces shadcn files with the same name. In an existing project, commit first.
+        React 19, Tailwind CSS v4 and a <Code>components.json</Code> from shadcn. It replaces shadcn files with the same name, so commit first.
       </>
     ),
   },
-  { q: "Is it free?", a: `The kit is: every screen, block, component and icon without the Pro badge. Pro has a whole AI assistant app and more sets of screens, and costs $${PRICE.full} once. It is not on sale yet.` },
+  { q: "Is it free?", a: `Everything without the Pro badge is. Pro costs $${PRICE.full} once, and is not on sale yet.` },
 ];
 
 export default function Home() {
@@ -268,7 +257,7 @@ export default function Home() {
       <RestOfTheApp />
       <YourFile />
       <Section id="parts">
-        <Heading title="Take a whole screen, or one part of it." detail="Everything a screen is made of installs on its own." className="mb-12" />
+        <Heading title="Or take one part." className="mb-12" />
         <Parts />
       </Section>
       <Section id="price">

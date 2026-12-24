@@ -25,7 +25,7 @@ const ROWS = [
   {
     href: "/components",
     title: `${COUNT} components`,
-    text: "Buttons, fields, menus, dialogs, tables. Radix does the focus and the keyboard.",
+    text: "Buttons, fields, menus, dialogs and tables.",
     sample: (
       <>
         <Button size="sm">Continue</Button>
@@ -41,7 +41,7 @@ const ROWS = [
   {
     href: "/blocks",
     title: `${BLOCK_COUNT} blocks`,
-    text: "The parts between a button and a page. Add one to a page you already have.",
+    text: "The parts between a button and a page.",
     sample: BLOCKS.flatMap((name) => {
       const block = findBlock(name);
       return block ? (
@@ -56,7 +56,7 @@ const ROWS = [
   {
     href: "/icons",
     title: `${ICONS.length} icons`,
-    text: "Drawn for Plain, outline and solid. Point at one and it moves once.",
+    text: "Point at one and it moves.",
     sample: DRAWINGS.map((Icon, n) => (
       <span key={n} className="grid size-9 place-items-center text-ink-2 transition-colors hover:text-ink">
         <Icon className="size-[18px]" />
@@ -66,7 +66,7 @@ const ROWS = [
   {
     href: "/docs/theming",
     title: "1 token file",
-    text: "Every colour, corner and size the parts use. Change it once and they all follow.",
+    text: "Change it once, and every part follows.",
     sample: (
       <span aria-hidden className="flex overflow-hidden rounded-pill border border-line">
         {TONES.map((tone) => (
