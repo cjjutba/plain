@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { FRAME } from "./frame";
 import { Logo } from "./logo";
 import { ModePair } from "./look";
-import { useOnDemand } from "./on-demand";
+import { useCallOff, useOnDemand } from "./on-demand";
 import { Search } from "./search";
 
 type Page = { href: string; label: string; /** Another section that counts as this page. */ also?: string };
@@ -72,7 +72,9 @@ const loadMenu = () => import("./phone-menu").then((m) => m.PhoneMenu);
 
 function Bar({ path, index, wide = false, menu }: NavProps & { path: string }) {
   const [open, setOpen] = useState(false);
-  const [Menu, want] = useOnDemand(loadMenu, useCallback(() => setOpen(false), []));
+  const close = useCallback(() => setOpen(false), []);
+  const [Menu, want] = useOnDemand(loadMenu, close);
+  useCallOff(open && !Menu, close);
   const [links, pill] = usePill(path);
   return (
     <header data-site-bar className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>

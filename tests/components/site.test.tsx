@@ -154,6 +154,20 @@ test("letters typed before the search dialog has loaded go into its field, and n
   expect(getLook().mode).toBe("dark");
 });
 
+test("a press somewhere else calls off a search that has not loaded yet", async () => {
+  render(
+    <>
+      <Search index={navIndex()} />
+      <input aria-label="Name" />
+    </>,
+  );
+  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  fireEvent.pointerDown(screen.getByLabelText("Name"));
+  expect(fireEvent.keyDown(screen.getByLabelText("Name"), { key: "b" })).toBe(true);
+  await act(() => import("@/components/site/search-dialog"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
 test("the file icons take their values from is not a client one, or a solid part loses its fill on the server", () => {
   expect(readFileSync("components/icons/icon.tsx", "utf8")).not.toMatch(/^["']use client["']/m);
 });

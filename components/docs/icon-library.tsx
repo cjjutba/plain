@@ -17,7 +17,7 @@ import { SparklesIcon } from "@/components/icons/sparkles";
 import { TrashIcon } from "@/components/icons/trash";
 import { InstallCommand } from "@/components/site/install";
 import { Seg } from "@/components/site/look";
-import { useOnDemand } from "@/components/site/on-demand";
+import { useCallOff, useOnDemand } from "@/components/site/on-demand";
 import { ICON_PICKED } from "@/components/site/search";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
@@ -74,7 +74,9 @@ export function IconLibrary({ outlines }: { outlines: Record<string, Outline> })
   const [picked, setPicked] = useState<IconItem>(findIcon("bell")!);
   const [open, setOpen] = useState(false);
 
-  const [Panel, want] = useOnDemand(loadPanel, useCallback(() => setOpen(false), []));
+  const close = useCallback(() => setOpen(false), []);
+  const [Panel, want] = useOnDemand(loadPanel, close);
+  useCallOff(open && !Panel, close);
 
   /* On a narrow screen the panel is a drawer. */
   const show = useCallback(

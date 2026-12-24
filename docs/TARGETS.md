@@ -18,8 +18,9 @@ alone unless it slips.
 - **The limit** is a check. `pnpm check:size` fails above it, in CI too. The
   limits are in `scripts/check-size.ts`.
 - **The goal** is where we are going. Nothing fails if a page is above it.
-- `/icons` is held at the goal. The other limits are loose for now, because many new screens are about to land. When
-  they have, measure again and set each limit about 10 KB above its largest page.
+- `/icons` is held at the goal. The other limits are loose for now, because many
+  new screens are about to land. When they have, measure again and set each limit
+  about 10 KB above its largest page.
 - When a page gets smaller, lower its limit in the same pull request.
 - Raise a limit only when what the page gained is worth it, and say why in the
   pull request.

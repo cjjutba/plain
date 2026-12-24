@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
  * A part of the page that is downloaded when someone reaches for it, not with
@@ -17,4 +17,22 @@ export function useOnDemand<T>(load: () => Promise<T>, failed?: () => void) {
     );
   }, [load, failed]);
   return [part, want] as const;
+}
+
+/**
+ * While something that was asked for is still on its way, a press or a Tab means
+ * the person has moved on. Then it is called off, so it never opens over what
+ * they are doing by the time it arrives.
+ */
+export function useCallOff(waiting: boolean, callOff: () => void) {
+  useEffect(() => {
+    if (!waiting) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Tab" && callOff();
+    window.addEventListener("pointerdown", callOff, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", callOff, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [waiting, callOff]);
 }

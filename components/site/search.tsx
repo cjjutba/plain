@@ -10,7 +10,7 @@ import type { NavIndex } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { ModKey } from "./mod-key";
-import { useOnDemand } from "./on-demand";
+import { useCallOff, useOnDemand } from "./on-demand";
 
 /** Sent to the window with the name of an icon picked here. A page that is already open on /icons shows it. */
 export const ICON_PICKED = "plain:icon-picked";
@@ -31,16 +31,15 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
   const close = useCallback(() => setOpen(false), []);
   const [Dialog, want] = useOnDemand(loadDialog, close);
 
-  /* The icon names load with the first search, not with every page. */
-  const searching = query.trim() !== "";
+  /* The icon names load with the first search, not with every page. After a failure, the next letter tries again. */
   useEffect(() => {
-    if (!searching || asked.current) return;
+    if (!query.trim() || asked.current) return;
     asked.current = true;
     import("@/lib/icons").then(
       (m) => setIcons(m.ICONS),
       () => (asked.current = false),
     );
-  }, [searching]);
+  }, [query]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,6 +64,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
 
   /* On a slow connection the dialog can come after the first letters. They go into the field, not to the page's own keys. */
   const waiting = open && !Dialog;
+  useCallOff(waiting, close);
   useEffect(() => {
     if (!waiting) return;
     const onKey = (e: KeyboardEvent) => {
