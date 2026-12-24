@@ -12,71 +12,84 @@ import { Code, Heading } from "@/components/site/frame";
 import { Steps } from "@/components/site/install";
 import { Parts } from "@/components/site/parts";
 import { PricingCards } from "@/components/site/pricing";
-import { ProBadge } from "@/components/site/pro-badge";
 import { SetGrid } from "@/components/site/products";
-import { Reel } from "@/components/site/reel";
 import { Section } from "@/components/site/section";
 import { Shot } from "@/components/site/shot";
+import { Slides, type Slide } from "@/components/site/slides";
 import { Strip } from "@/components/site/strip";
-import { Tour } from "@/components/site/tour";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TOOL_COUNT } from "@/lib/mcp-tools";
 import { PRICE } from "@/lib/pricing";
-import { PRO_PRODUCTS } from "@/lib/pro";
+import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
 import { SCREENS, findScreen } from "@/lib/screens";
+import { shotOf } from "@/lib/shots";
 import { MCP_URL } from "@/lib/site";
-import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
-  title: { absolute: "Plain: whole products for React, with the code" },
-  description: "Sign up, onboarding, the app, billing and settings as React code you own. Start from a whole product, or install a free screen with the shadcn CLI.",
+  title: { absolute: "Plain: real product screens for React, with the code" },
+  description: "Sign up, onboarding, the app, billing and settings as React code you own. Install a free screen with the shadcn CLI, or start from a whole AI assistant app.",
 };
 
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
 
-/* What the first picture walks through: the way someone meets a product. */
-const TOUR = ["ask", "sign-up", "welcome", "projects", "pictures", "assistants", "upgrade", "team", "settings"];
+/* What the row at the top shows: what a product is made of, free and Pro, so no two are alike. */
+const HERO: { screen: string; title: string; text: string }[] = [
+  { screen: "mirror-booking-screen", title: "Booking", text: "Pick a service, a person and a time, and get it confirmed." },
+  { screen: "wave-auth-screen", title: "Sign in", text: "Password, passkey, codes and a reset, with every error in place." },
+  { screen: "mosaic-onboarding-screen", title: "Onboarding", text: "A few questions, so the first page already fits." },
+  { screen: "cobalt-stocks-screen", title: "Investing", text: "Follow a price, place an order and check it before it goes." },
+  { screen: "pastel-calendar-screen", title: "Calendar", text: "A week you can drag around, with the todos beside it." },
+  { screen: "brick-checkout-screen", title: "Checkout", text: "A cart, a discount code, a tip and the card, on one page." },
+  { screen: "wharf-visa-screen", title: "Applications", text: "A long form in small steps, with the price always in sight." },
+];
 
-/* The flow in the middle at first, the one the strip walks through, and the one the code is for. */
-const START = "wave-auth-screen";
+/* The flow the strip walks through, and the one the code is for. */
 const WALK = "sky-auth-screen";
 const CODE = "pill-auth-screen";
 
 /* What comes after the login: one large, two small. The rest are links. */
 const APP = ["overview-screen", "board-screen", "chat-screen"];
 
-function Hero() {
+function heroSlides(): Slide[] {
   const [product] = PRO_PRODUCTS;
+  const cover = picturesOf(`${product.name}-flow-pictures`);
+  const screens = HERO.map(({ screen, title, text }): Slide => {
+    const pro = findProScreen(screen)?.screen;
+    const pictures = pro ? picturesOf(screen) : undefined;
+    return { id: screen, title, text, href: `/screens/${screen}`, pro: Boolean(pro), ...(pictures ? { wide: pictures[pro!.mode]!, phone: pictures.phone! } : shotOf(screen)) };
+  });
+  return [{ id: product.name, title: product.title, text: "A whole product: sign up, chat, pictures, projects, plans and settings.", href: `/products/${product.slug}`, pro: true, wide: cover.light!, dark: cover.dark, phone: cover.phone! }, ...screens];
+}
+
+function Hero() {
   return (
-    <section className="px-5 pt-10 pb-14 sm:px-10 sm:pt-16 sm:pb-20 lg:px-14">
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-end">
-        <h1 className={`${enter} max-w-[11em] text-[clamp(40px,4.9vw,64px)] leading-[1] font-semibold tracking-[-0.045em] text-balance`}>
+    <section className="px-5 pt-10 pb-14 sm:px-10 sm:pt-20 sm:pb-20 lg:px-14">
+      <div className="text-center">
+        <h1 className={`${enter} mx-auto max-w-[13em] text-[clamp(38px,5.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance`}>
           Everything around your idea is already built.
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
-          <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink-2">
-            Sign up, onboarding, the app, billing and settings, as React code you own. Start from a whole product and put your idea in it.
+          <p className="mx-auto mt-5 max-w-[52ch] text-[17px] leading-relaxed text-balance text-ink-2">
+            Sign up, onboarding, the app, billing and settings, as React code you own.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2.5">
+          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
             <Button asChild size="lg">
-              <Link href="/products">
-                See the products
+              <Link href="/screens">
+                Browse all screens
                 <ArrowRightIcon />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/screens">Start with free screens</Link>
+              <Link href={`/products/${PRO_PRODUCTS[0].slug}`}>See the AI app</Link>
             </Button>
           </div>
         </div>
       </div>
-      <div className={`${enter} mt-9 sm:mt-12`} style={{ animationDelay: "160ms" }}>
-        <p className="mb-2 flex items-center gap-2 text-[15px] font-medium">
-          {product.title} <ProBadge />
-        </p>
-        <Tour name={product.title} stops={tourOf(product, TOUR)} />
+      {/* No fade here: the first picture is the largest thing on the page, and a fade would only make it later. */}
+      <div className="mt-10 sm:mt-14">
+        <Slides first label="Screens from Plain" slides={heroSlides()} />
       </div>
     </section>
   );
@@ -91,14 +104,12 @@ function Sets() {
   );
 }
 
-/** The free logins, running. */
+/** The free logins. */
 function Free({ all }: { all: Flow[] }) {
   return (
-    <Section id="free" className="sm:px-0 lg:px-0">
-      <div className="sm:px-10 lg:px-14">
-        <Heading title="Start with the login. It costs nothing." detail={`${all.length} whole flows, each in a look of its own.`} className="mb-7" />
-      </div>
-      <Reel flows={all} start={Math.max(0, all.findIndex((f) => f.name === START))} />
+    <Section id="free">
+      <Heading title="Start with the login. It costs nothing." detail={`${all.length} whole flows, each in a look of its own.`} className="mb-9" />
+      <Slides label="Free auth flows" slides={all.map((f) => ({ id: f.name, title: f.title, text: f.description, href: `/screens/${f.name}`, ...shotOf(f.name) }))} />
     </Section>
   );
 }
@@ -226,7 +237,7 @@ const FAQ: QA[] = [
       </>
     ),
   },
-  { q: "Is it free?", a: `The kit is: every screen, block, component and icon without the Pro badge. Pro has the whole products and costs $${PRICE.full} once. It is not on sale yet.` },
+  { q: "Is it free?", a: `The kit is: every screen, block, component and icon without the Pro badge. Pro has a whole AI assistant app and more sets of screens, and costs $${PRICE.full} once. It is not on sale yet.` },
 ];
 
 export default function Home() {
