@@ -319,7 +319,8 @@ the same rules, plus a few of its own:
   name: on cards, in the sidebar, in the search and on its own page. Nothing has a
   "Free" badge.
 - Products come before parts. The products page and the home page start with a
-  whole product, then the sets, then what is free.
+  whole product. The products page shows products only. A set of Pro screens is a
+  group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Motion does four jobs. A section fades up 16px the first time it scrolls

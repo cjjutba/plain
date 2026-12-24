@@ -45,7 +45,7 @@ export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen 
       badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
       above={
         <>
-          Screen in <A href={`/products/${set.id}`}>{set.label}</A>
+          Screen in <A href={`/screens#${set.id}`}>{set.label}</A>
         </>
       }
       text={screen.description}

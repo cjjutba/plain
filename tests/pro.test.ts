@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 
 import { expect, test } from "vitest";
 
+import nextConfig from "@/next.config";
 import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
 import { find, matchScore } from "@/lib/find";
@@ -65,6 +66,7 @@ test("everything in the catalogue has its pictures, and no picture is left over"
 test("names and addresses are each used once", () => {
   const free = new Set(SCREENS.map((s) => s.name));
   for (const screen of PRO_SCREENS) expect(free).not.toContain(screen.name);
+  /* The old address of a set is still a redirect, so no product can take it. */
   const tops = [...PRO_PRODUCTS.map((p) => p.slug), ...PRO_SETS.map((s) => s.id)];
   expect(new Set(tops).size).toBe(tops.length);
   for (const product of PRO_PRODUCTS) {
@@ -80,15 +82,22 @@ test("names and addresses are each used once", () => {
 test("every page the search leads to is one the site answers", () => {
   const pages = new Set(sitemap().map(({ url }) => new URL(url).pathname));
   for (const { href } of library()) {
-    expect(pages).toContain(href);
-    expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
+    const [path, group] = href.split("#");
+    expect(pages).toContain(path);
+    /* A group is a place on a page, and only the pages under it have a name to check. */
+    if (!group) expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
   }
-  for (const wrong of ["/products/nope", "/products/ai-assistant-app/nope", "/products/billing/till-checkout-screen", "/screens/nope", "/view/till-checkout-screen"])
+  for (const wrong of ["/products/nope", "/products/billing", "/products/ai-assistant-app/nope", "/products/billing/till-checkout-screen", "/screens/nope", "/view/till-checkout-screen"])
     expect(proxy(new NextRequest(`http://localhost${wrong}`)).status, wrong).toBe(404);
 });
 
+test("the old address of every set goes to its group on the screens page", async () => {
+  const rules = (await nextConfig.redirects!()).filter((rule) => rule.source.startsWith("/products/:set"));
+  expect(rules).toEqual([{ source: `/products/:set(${PRO_SETS.map((s) => s.id).join("|")})`, destination: "/screens#:set", permanent: true }]);
+});
+
 test("only what comes with Pro is marked as Pro", () => {
-  const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`)]);
+  const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`), ...PRO_SETS.map((s) => `/screens#${s.id}`)]);
   for (const entry of library()) expect(entry.pro, entry.href).toBe(entry.href.startsWith("/products/") || pro.has(entry.href));
 });
 
