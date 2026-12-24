@@ -5,23 +5,19 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import Link from "next/link";
-
 import { Demo } from "@/components/docs/demos";
 import { Example } from "@/components/docs/example";
 import { ExampleCard } from "@/components/docs/example-card";
-import { A, DocShell, List, Table, type DocSection } from "@/components/docs/page";
+import { A, DocShell, List, Sub, Table, type DocSection } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Stage } from "@/components/docs/stage";
 import { ArrowDownIcon } from "@/components/icons/arrow-down";
 import { ArrowLeftIcon } from "@/components/icons/arrow-left";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { ArrowUpIcon } from "@/components/icons/arrow-up";
-import { BotIcon } from "@/components/icons/bot";
-import { ChevronRightIcon } from "@/components/icons/chevron-right";
+import { ChevronDownIcon } from "@/components/icons/chevron-down";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
-import { CopyButton } from "@/components/ui/copy-button";
 import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
 import { componentInfo, componentPrompt, iconsIn, installCommand } from "@/lib/agent";
@@ -93,43 +89,14 @@ async function Content({ params }: Props) {
 
   const titleOf = (n: string) => findComponent(n)?.title ?? n;
 
+  /*
+   * Six sections with the preview, in the order people need them. The ids of the
+   * parts inside are the addresses of sections this page had before, so old links still land.
+   */
   const sections: (DocSection | false | 0 | undefined)[] = [
     {
-      id: "when",
-      title: "When to use",
-      body: (
-        <>
-          <List items={item.notes} />
-          {!item.props && item.primitive && (
-            <p>
-              Behaviour and props come from <A href={item.primitive.href}>{item.primitive.label}</A>.
-            </p>
-          )}
-        </>
-      ),
-    },
-    details?.avoid.length && {
-      id: "when-not",
-      title: "When not to use",
-      body: (
-        <List
-          items={details.avoid.map((a) => (
-            <>
-              {a.text}
-              {a.use && (
-                <>
-                  {" "}
-                  <A href={`/components/${a.use}`}>Use {titleOf(a.use)}</A>.
-                </>
-              )}
-            </>
-          ))}
-        />
-      ),
-    },
-    {
       id: "installation",
-      title: "Installation",
+      title: "Install",
       body: (
         <>
           <InstallCommand items={`@plain/${name}`} />
@@ -170,12 +137,28 @@ async function Content({ params }: Props) {
             )}{" "}
             New to Plain? <A href="/docs/installation">Add the registry first</A>.
           </p>
+          <details id="source" className="group scroll-mt-8">
+            <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1 rounded-pill bg-fill px-3 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink focus-ring [&::-webkit-details-marker]:hidden">
+              See the code it adds
+              <ChevronDownIcon play="none" className="size-3.5 transition-transform duration-(--motion-base) group-open:rotate-180 motion-reduce:transition-none" />
+            </summary>
+            <div className="mt-4 grid gap-4 [&>*]:min-w-0">
+              {sources.map((s) => (
+                <Snippet
+                  key={s.file}
+                  name={s.file}
+                  code={s.code}
+                  className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+                />
+              ))}
+            </div>
+          </details>
         </>
       ),
     },
     {
       id: "usage",
-      title: "Usage",
+      title: "How to use it",
       body: (
         <>
           <Snippet code={item.usage} />
@@ -184,6 +167,26 @@ async function Content({ params }: Props) {
               The icons in this example install on their own, with{" "}
               <Code>{iconsIn(item.usage).map((i) => `@plain/icon-${i}`).join(" ")}</Code>.
             </p>
+          )}
+          <Sub id="when" title="When to use it">
+            <List items={item.notes} />
+          </Sub>
+          {!!details?.avoid.length && (
+            <Sub id="when-not" title="When not to use it">
+              <List
+                items={details.avoid.map((a) => (
+                  <>
+                    {a.text}
+                    {a.use && (
+                      <>
+                        {" "}
+                        <A href={`/components/${a.use}`}>Use {titleOf(a.use)}</A>.
+                      </>
+                    )}
+                  </>
+                ))}
+              />
+            </Sub>
           )}
         </>
       ),
@@ -206,128 +209,88 @@ async function Content({ params }: Props) {
         </div>
       ),
     },
-    ...(item.props
-      ? [
-          {
-            id: "api",
-            title: "API reference",
-            body: (
-              <>
-                <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "33%", "16%", "32%"]}>
-                  {item.props.map(([prop, type, fallback, text]) => (
-                    <tr key={prop}>
-                      <td className="font-mono text-[12.5px] text-ink">{prop}</td>
-                      <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                      <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
-                      <td>{text}</td>
-                    </tr>
-                  ))}
-                </Table>
-                <p>
-                  {item.primitive ? (
-                    <>
-                      Every part also takes the props of its <A href={item.primitive.href}>{item.primitive.label}</A> part.
-                    </>
-                  ) : (
-                    "Every part also takes the props of the element it renders."
-                  )}
-                </p>
-              </>
-            ),
-          },
-        ]
-      : []),
-    details && {
-      id: "keyboard",
-      title: "Keyboard",
-      body: details.keyboard.length ? (
-        <ul className="grid gap-0.5 rounded-xl border border-line bg-surface p-1 shadow-card">
-          {details.keyboard.map(([keys, action]) => (
-            <li key={keys} className="grid gap-x-4 gap-y-1.5 rounded-lg px-3 py-2.5 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center">
-              <span className="flex flex-wrap items-center gap-1.5">
-                {keys.split(" / ").map((alt, n) => (
-                  <span key={alt} className="flex items-center gap-1.5">
-                    {n > 0 && <span className="text-[12px] text-ink-2">or</span>}
-                    {keyNames(alt).map((k) => (
-                      <Kbd key={k} aria-label={ARROWS[k] ? k : undefined}>
-                        {ARROWS[k] ?? k}
-                      </Kbd>
-                    ))}
-                  </span>
-                ))}
-              </span>
-              <span className="text-[14px] text-ink-2">{action}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>It takes no keys of its own. Tab moves through any controls inside it.</p>
-      ),
-    },
-    details?.a11y.length && { id: "accessibility", title: "Accessibility", body: <List items={details.a11y} /> },
-    details?.motion.length && { id: "motion", title: "Motion", body: <List items={details.motion} /> },
-    details?.responsive.length && { id: "responsive", title: "On small screens", body: <List items={details.responsive} /> },
-    details?.ai.length && {
-      id: "ai",
-      title: "Notes for AI",
-      body: (
-        <div className="rounded-xl border border-line bg-surface shadow-card">
-          <div className="flex items-center gap-3 border-b border-line py-2 pr-2 pl-4">
-            <BotIcon aria-hidden className="size-4 text-ink-3" />
-            <p className="mr-auto text-[13px] text-ink-2">Rules for your coding agent.</p>
-            <CopyButton value={details.ai.map((n) => `- ${n}`).join("\n")} label="Copy the notes" />
-          </div>
-          <ol className="grid gap-2.5 p-4 text-[14px]">
-            {details.ai.map((n, i) => (
-              <li key={n} className="flex gap-3">
-                <span className="mt-0.5 font-mono text-[12px] text-ink-2 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <span>{n}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ),
-    },
-    details?.related.length && {
-      id: "related",
-      title: "Related",
-      body: (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {details.related.map((n) => {
-            const r = findComponent(n);
-            if (!r) return null;
-            return (
-              <li key={n}>
-                <Link
-                  href={`/components/${n}`}
-                  className="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
-                >
-                  <span className="min-w-0 flex-1 text-[14.5px] font-medium text-ink">{r.title}</span>
-                  <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ),
-    },
     {
-      id: "source",
-      title: "Source",
+      id: "api",
+      title: "Options",
       body: (
         <>
-          {sources.map((s) => (
-            <Snippet
-              key={s.file}
-              name={s.file}
-              code={s.code}
-              className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
-            />
-          ))}
+          {item.props && (
+            <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "33%", "16%", "32%"]}>
+              {item.props.map(([prop, type, fallback, text]) => (
+                <tr key={prop}>
+                  <td className="font-mono text-[12.5px] text-ink">{prop}</td>
+                  <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
+                  <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
+                  <td>{text}</td>
+                </tr>
+              ))}
+            </Table>
+          )}
+          <p>
+            {item.props ? "Every part also takes" : "It has no options of its own. It takes"} the props of{" "}
+            {item.primitive ? (
+              <>
+                its <A href={item.primitive.href}>{item.primitive.label}</A> part
+              </>
+            ) : (
+              "the element it renders"
+            )}
+            .
+          </p>
         </>
       ),
     },
+    details && {
+      id: "accessibility",
+      title: "Accessibility",
+      body: (
+        <div className="grid gap-8 [&>*]:min-w-0">
+          <Sub id="keyboard" title="Keyboard">
+            {details.keyboard.length ? (
+              <ul className="grid gap-0.5 rounded-xl border border-line bg-surface p-1 shadow-card">
+                {details.keyboard.map(([keys, action]) => (
+                  <li key={keys} className="grid gap-x-4 gap-y-1.5 rounded-lg px-3 py-2.5 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      {keys.split(" / ").map((alt, n) => (
+                        <span key={alt} className="flex items-center gap-1.5">
+                          {n > 0 && <span className="text-[12px] text-ink-2">or</span>}
+                          {keyNames(alt).map((k) => (
+                            <Kbd key={k} aria-label={ARROWS[k] ? k : undefined}>
+                              {ARROWS[k] ?? k}
+                            </Kbd>
+                          ))}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="text-[14px] text-ink-2">{action}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>It takes no keys of its own. Tab moves through any controls inside it.</p>
+            )}
+          </Sub>
+          {details.a11y.length > 0 && (
+            <Sub title="Screen readers">
+              <List items={details.a11y} />
+            </Sub>
+          )}
+          {details.motion.length > 0 && (
+            <Sub id="motion" title="Motion">
+              <List items={details.motion} />
+            </Sub>
+          )}
+          {details.responsive.length > 0 && (
+            <Sub id="responsive" title="Small screens">
+              <List items={details.responsive} />
+            </Sub>
+          )}
+        </div>
+      ),
+    },
   ];
+
+  const related = (details?.related ?? []).flatMap((n) => findComponent(n) ?? []);
 
   return (
     <DocShell
@@ -352,6 +315,28 @@ async function Content({ params }: Props) {
         />
       }
       sections={sections.filter((x): x is DocSection => !!x)}
+      end={
+        <>
+          {related.length > 0 && (
+            <p id="related" className="scroll-mt-8">
+              Related:{" "}
+              {related.map((r, n) => (
+                <span key={r.name}>
+                  {n > 0 && ", "}
+                  <A href={`/components/${r.name}`}>{r.title}</A>
+                </span>
+              ))}
+            </p>
+          )}
+          <p id="ai" className="scroll-mt-8">
+            Working with an AI tool? Give it{" "}
+            <a href={`/components/${name}.md`} className="rounded-sm text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand focus-ring">
+              this page as markdown
+            </a>
+            , which has extra rules for it.
+          </p>
+        </>
+      }
       prev={step(COMPONENTS[at - 1])}
       next={step(COMPONENTS[at + 1])}
     />

@@ -22,6 +22,7 @@ export function DocShell({
   text,
   top,
   sections,
+  end,
   prev,
   next,
   toc = false,
@@ -37,6 +38,8 @@ export function DocShell({
   /** Content between the intro and the first section. It has no heading. With `toc`, it is listed as Preview. */
   top?: React.ReactNode;
   sections: DocSection[];
+  /** Small links after the last section. They have no heading and are not in "On this page". */
+  end?: React.ReactNode;
   prev?: Step;
   next?: Step;
   /** Show "On this page" on the right. */
@@ -77,6 +80,8 @@ export function DocShell({
           ))}
         </div>
 
+        {end && <div className="mt-14 grid max-w-[760px] gap-2 text-[14px] leading-relaxed text-ink-2">{end}</div>}
+
         {(prev || next) && (
           <nav aria-label="More pages" className="mt-20 grid max-w-[760px] gap-3 sm:grid-cols-2">
             {prev && <PagerLink step={prev} dir="prev" />}
@@ -116,11 +121,11 @@ function PagerLink({ step, dir }: { step: Step; dir: "prev" | "next" }) {
   );
 }
 
-/** A smaller heading inside a section. */
-export function Sub({ title, children }: { title: string; children: React.ReactNode }) {
+/** A smaller heading inside a section. With an `id`, a link can open the page at it. */
+export function Sub({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-3 [&>*]:min-w-0">
-      <h3 className="text-[15.5px] font-medium text-ink">{title}</h3>
+      <h3 id={id} className="scroll-mt-8 text-[15.5px] font-medium text-ink">{title}</h3>
       {children}
     </div>
   );

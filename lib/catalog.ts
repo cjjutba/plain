@@ -671,7 +671,6 @@ export function LabelInput() {
 }`,
     notes: [
       "Use it for free text with helpful suggestions: a label, a city, a recent search.",
-      "If the value must come from the list, use Combobox.",
       "It works inside a Dialog, an Alert dialog, a Sheet and a Drawer. Escape closes the list first, then the dialog.",
     ],
     props: [
