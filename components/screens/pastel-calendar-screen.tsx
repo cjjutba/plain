@@ -3989,7 +3989,7 @@ function PastelCalendarScreen({
                   </DropdownMenuTrigger>
                 </Named>
                 <DropdownMenuContent {...menuProps} side="right" align="start" className={cn(menu, "w-[196px]")} onCloseAutoFocus={backIfLost}>
-                  {canEvent && <Row icon={<CalendarIcon variant="solid" />} keys="E" onPick={newEvent}>New event</Row>}
+                  {canEvent && <Row icon={<CalendarIcon variant="solid" />} keys="E" onPick={() => setTimeout(newEvent)}>New event</Row>}
                   {todos.can.create && <Row icon={<ListChecksIcon />} keys="N" onPick={writeTodo}>New todo</Row>}
                   <Row icon={<SparklesIcon variant="solid" />} keys="Q" onPick={writeWords}>In plain words</Row>
                 </DropdownMenuContent>

@@ -72,16 +72,15 @@ function cardBelow(cards: Pick<BoardCard, "id" | "column">[], id: string, column
 }
 
 /**
- * The card a move goes above when it is played again, on a list that may
- * already have it and newer moves in it. It is the first one that was under
- * the card and has not moved since, as the ones that did are put in their own
- * place after it.
+ * The card a move goes above, on the list as it is when the move is shown or
+ * saved: the first one that was under it and is still in the column. An older
+ * move can have failed by then, and new data can have taken a card away.
  */
 function placeOf(cards: Pick<BoardCard, "id" | "column">[], id: string, column: string, before: string | null) {
   const list = moveCard(cards, id, column, before).filter((c) => c.column === column)
   const below = list.slice(list.findIndex((c) => c.id === id) + 1).map((c) => c.id)
-  return (now: Pick<BoardCard, "id" | "column">[], idNow: (id: string) => string, moved: string[] = []) =>
-    below.map(idNow).find((other) => !moved.includes(other) && now.some((c) => c.id === other && c.column === column)) ?? null
+  return (now: Pick<BoardCard, "id" | "column">[], idNow: (id: string) => string) =>
+    below.map(idNow).find((other) => now.some((c) => c.id === other && c.column === column)) ?? null
 }
 
 type Drag = { card: BoardCard; column: string; before: string | null; width: number; height: number; left: number; top: number }
@@ -119,7 +118,7 @@ function Board({
   onChange?: (cards: BoardCard[]) => void
   className?: string
 }) {
-  const { items: cards, change, current, currentId, idNow, keyOf, made } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
+  const { items: cards, change, current, currentId, idNow, keyOf } = useSavedList<BoardCard>({ items: controlled, defaultItems: defaultCards, onChange })
   const [drag, setDrag] = React.useState<Drag | null>(null)
   const [adding, setAdding] = React.useState<string | null>(null)
   const [said, setSaid] = React.useState("")
@@ -127,6 +126,11 @@ function Board({
   const ghost = React.useRef<HTMLDivElement>(null)
   const startDrag = useDrag()
   const id = React.useId()
+  /* A move can wait for older ones, and then your newest onMove gets it. */
+  const latest = React.useRef(onMove)
+  React.useLayoutEffect(() => {
+    latest.current = onMove
+  })
 
   const movable = !!(onMove || onChange)
   const held = drag && idNow(drag.card.id)
@@ -153,12 +157,11 @@ function Board({
     const place = placeOf(all, from.id, column, before)
     const failed = await change({
       ids: [from.id],
-      moves: true,
       after: before ? [before] : [],
-      apply: (list, now, moved) => moveCard(list, now(from.id), column, place(list, now, moved)),
-      save:
-        onMove &&
-        ((now) => onMove(now(from.id), column, cardBelow(made(), now(from.id), column, before && now(before)))),
+      /* A move counts from the cards around it, so your server gets the moves of a column in the order they were made. */
+      queues: [from.column, column],
+      apply: (list, now) => moveCard(list, now(from.id), column, place(list, now)),
+      save: onMove && ((now, made) => latest.current?.(now(from.id), column, place(made(), now))),
     })
     /* A newer move of the same card says where it is now. */
     if (failed && !failed.replaced) toast.error(`${card.title} was not moved`, { description: failed.error })
@@ -520,4 +523,4 @@ function useSlide(root: React.RefObject<HTMLElement | null>, order: string) {
   }, [root, order])
 }
 
-export { Board, cardBelow, moveCard, placeOf, type BoardCard, type BoardColumn }
+export { Board, moveCard, placeOf, type BoardCard, type BoardColumn }

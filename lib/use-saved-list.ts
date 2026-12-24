@@ -24,30 +24,33 @@ type Saved<T extends Item> = Partial<T> & Item
 
 /** Turns the id an item was made with into the one the server gave it. Any other id stays as it is. */
 type IdNow = (id: string) => string
-/** `moved` has the ids of the items that newer changes with `moves` are about. */
-type Apply<T> = (list: T[], idNow: IdNow, moved?: string[]) => T[]
+type Apply<T> = (list: T[], idNow: IdNow) => T[]
 
 type Change<T> = {
   /** The items it is about. Saves about the same item go out one after the other, in the order they were made. */
   ids: string[]
   /** Items it only needs the id of. It waits until these are saved too. */
   after?: string[]
+  /** Names of queues. Changes that share one are saved one after the other, in the order they were made. For when the order of the saves matters, as with moves in a list. */
+  queues?: string[]
   /** Gives the list with the change in it. It runs again on every new list, so doing it twice has to give the same. */
   apply: Apply<T>
-  /** Sends it. Leave it out for a change that is already saved. */
-  save?: (idNow: IdNow) => unknown
+  /**
+   * Sends it. Leave it out for a change that is already saved. `made` answers
+   * the list this change was made on, with only what your server has made, so
+   * a newer change that still waits is not in it.
+   */
+  save?: (idNow: IdNow, made: () => T[]) => unknown
   /** What to say when `save` throws. */
   fallback?: string
   /** `ids` are new here. What `save` answers is the saved item, or a list of them. The ones with a new id come in the order of `ids`. */
   creates?: boolean
-  /** It puts `ids` in a place among the others. The place has to hold on a list that already has the newer moves in it, so don't count from an item in `moved`. */
-  moves?: boolean
 }
 
 /** Why a change was taken back. `replaced`: a newer change to the same item is on its way, so this one hardly matters. */
 export type Failed = ActionError & { replaced?: boolean }
 
-type Step<T> = { key: number; apply: Apply<T>; done: boolean; makes?: string[]; moves?: string[] }
+type Step<T> = { key: number; apply: Apply<T>; done: boolean; makes?: string[]; about: string[]; queues: string[] }
 type State<T> = { source: T[]; base: T[]; steps: Step<T>[]; renamed: Record<string, string> }
 
 const NONE: never[] = []
@@ -55,9 +58,9 @@ const NONE: never[] = []
 const sameContent = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((item, n) => item === b[n] || JSON.stringify(item) === JSON.stringify(b[n]))
 /** Every id leads straight to the newest one, so one step is enough. */
 const idIn = (renamed: Record<string, string>) => (id: string) => (Object.hasOwn(renamed, id) ? renamed[id] : id)
-/** The list with the changes in it, oldest first. With `count`, only that many of them. */
-const play = <T,>(list: T[], steps: Step<T>[], now: IdNow, count = steps.length) =>
-  steps.slice(0, count).reduce((all, step, n) => step.apply(all, now, steps.slice(n + 1).flatMap((newer) => (newer.moves ?? []).map(now))), list)
+const share = (a: string[], b: string[]) => a.some((one) => b.includes(one))
+/** The list with the changes in it, oldest first. */
+const play = <T,>(list: T[], steps: Step<T>[], now: IdNow) => steps.reduce((all, step) => step.apply(all, now), list)
 
 /** The state with the newest list in it. A list the app keeps takes the place of the old one, and so does one with other content. */
 function follow<T>(state: State<T>, source: T[], controlled: boolean): State<T> {
@@ -105,6 +108,7 @@ export function useSavedList<T extends Item>({
   })
   /* Kept under the first id an item had, so a change made under the server's id still finds an older one. */
   const waiting = React.useRef(new Map<string, Promise<unknown>>())
+  const queued = React.useRef(new Map<string, Promise<unknown>>())
   const firstIds = React.useRef(new Map<string, string>())
   const firstId = (id: string) => firstIds.current.get(id) ?? id
   const lost = React.useRef(new Set<string>())
@@ -133,45 +137,51 @@ export function useSavedList<T extends Item>({
     let steps = live.current.steps.flatMap((step) => {
       if (step.key !== key) return step
       if (!ok) return []
-      const apply: Apply<T> = (list, now, moved) => step.apply(list, now, moved).map((i) => made.reduce((item, [, saved]) => (saved.id === item.id ? { ...item, ...saved } : item), i))
+      const apply: Apply<T> = (list, now) => step.apply(list, now).map((i) => made.reduce((item, [, saved]) => (saved.id === item.id ? { ...item, ...saved } : item), i))
       return { ...step, apply, done: true, makes: undefined }
     })
     let base = live.current.base
     const saved = play(base, steps.filter((step) => step.done), id)
     /*
      * A finished change waits for the ones before it, or an older one would end
-     * up on top. A finished move waits for the newer ones too: its place
-     * depends on them, and they can still fail.
+     * up on top. Where queues say what depends on what, it only waits for the
+     * ones in its queues or about its items. The next in line is sent now, and
+     * your list can have that one in it right away.
      */
-    const through = steps.findIndex((step, n) => !step.done || (step.moves && steps.slice(n + 1).some((newer) => newer.moves && !newer.done)))
-    const settled = through < 0 ? steps.length : through
-    base = play(base, steps, id, settled)
-    steps = steps.slice(settled)
+    const left: Step<T>[] = []
+    for (const step of steps) {
+      const waits = left.some((older) => share(older.queues, step.queues) || share(older.about, step.about) || !(older.queues.length || step.queues.length))
+      if (step.done && !waits) base = step.apply(base, id)
+      else left.push(step)
+    }
+    steps = left
     write({ ...live.current, base, steps, renamed })
     if (ok) latest.current.onChange?.(saved)
   }
 
   /** Shows the change, saves it, and takes it back if that fails. Answers why, for the message. */
-  async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false, moves = false }: Change<T>): Promise<Failed | undefined> {
+  async function change({ ids, after = NONE, apply, queues = NONE, save, fallback = "Try again.", creates = false }: Change<T>): Promise<Failed | undefined> {
     const key = (count.current += 1)
-    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false, makes: creates ? ids : undefined, moves: moves ? ids : undefined }] })
-    const before = [...ids, ...after].flatMap((id) => waiting.current.get(firstId(id)) ?? [])
+    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false, makes: creates ? ids : undefined, about: [...ids, ...after].map(firstId), queues }] })
+    const before = [...ids, ...after].flatMap((id) => waiting.current.get(firstId(id)) ?? []).concat(queues.flatMap((name) => queued.current.get(name) ?? []))
     if (!save && !before.length) {
       settle(key, true)
       return
     }
 
     const now: IdNow = (id) => idIn(live.current.renamed)(id)
+    const olderSteps = () => live.current.steps.filter((step) => step.key < key)
+    const madeBefore = () => withoutNew(play(live.current.base, olderSteps(), now), live.current.steps, now)
     async function run(): Promise<Failed | undefined> {
       if (before.length) await Promise.all(before)
       /* It was never made, and whoever tried has said so. New data can still have brought it, so look at the list this change was made on. */
-      const older = play(live.current.base, live.current.steps.filter((step) => step.key < key), now)
+      const older = play(live.current.base, olderSteps(), now)
       const there = new Set(older.map((item) => item.id))
       if (ids.some((id) => lost.current.has(id) && !there.has(now(id)) && !(creates && known.current.has(firstId(id))))) {
         settle(key, false)
         return
       }
-      const result = await attempt(() => save?.(now), fallback)
+      const result = await attempt(() => save?.(now, madeBefore), fallback)
       if (!result.ok) {
         if (creates) ids.forEach((id) => lost.current.add(id))
         settle(key, false)
@@ -182,12 +192,18 @@ export function useSavedList<T extends Item>({
       settle(key, true, creates ? pair(ids, [result.value].flat() as (Saved<T> | undefined)[], now) : [])
     }
     const running = run()
+    /* What waits for this one goes on, also when your onChange throws. */
+    const over = running.catch(() => {})
     const keys = ids.map(firstId)
-    for (const id of keys) waiting.current.set(id, running)
-    let failed = await running
-    if (failed && keys.every((id) => waiting.current.get(id) !== running)) failed = { ...failed, replaced: true }
-    for (const id of keys) if (waiting.current.get(id) === running) waiting.current.delete(id)
-    return failed
+    for (const id of keys) waiting.current.set(id, over)
+    for (const name of queues) queued.current.set(name, over)
+    try {
+      const failed = await running
+      return failed && keys.every((id) => waiting.current.get(id) !== over) ? { ...failed, replaced: true } : failed
+    } finally {
+      for (const id of keys) if (waiting.current.get(id) === over) waiting.current.delete(id)
+      for (const name of queues) if (queued.current.get(name) === over) queued.current.delete(name)
+    }
   }
 
   return {
@@ -201,13 +217,13 @@ export function useSavedList<T extends Item>({
     currentId: (id: string) => idIn(live.current.renamed)(id),
     /** The list as it is now, for code that runs later. */
     current: listNow,
-    /** The same without the items that your server has not made yet, for when you need the id of a neighbour. */
-    made: () => {
-      const now = idIn(live.current.renamed)
-      const waiting = live.current.steps.flatMap((step) => (step.done ? [] : (step.makes ?? []).map(now)))
-      return listNow().filter((item) => !waiting.includes(item.id))
-    },
   }
+}
+
+/** The list without the items that your server has not made yet. */
+function withoutNew<T extends Item>(list: T[], steps: Step<T>[], now: IdNow) {
+  const waiting = steps.flatMap((step) => (step.done ? [] : (step.makes ?? []).map(now)))
+  return list.filter((item) => !waiting.includes(item.id))
 }
 
 /** Which answer is about which id: the one that has that id. The rest got new ids, and come in the order they were sent. */

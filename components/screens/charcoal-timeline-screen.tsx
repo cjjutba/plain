@@ -402,6 +402,11 @@ function Screen({
 }: CharcoalTimelineScreenProps) {
   const sections = useSavedList<TimelineSection>({ defaultItems: defaultSections, onChange: onSectionsChange })
   const tasks = useTasks(defaultTasks, onTasksChange, sections)
+  /* A move can wait for older ones, and then your newest callback gets it. */
+  const sent = React.useRef({ onTaskMove, onTaskCreate })
+  React.useLayoutEffect(() => {
+    sent.current = { onTaskMove, onTaskCreate }
+  })
   const everyProject = React.useMemo(() => (project && !projects.some((one) => one.id === project.id) ? [project, ...projects] : projects), [project, projects])
   const saved = useSavedList<TimelineProject>({ defaultItems: everyProject })
   const shownProject = saved.items.find((one) => one.id === project?.id)
@@ -516,6 +521,8 @@ function Screen({
     const failed = await tasks.change({
       ids: [id],
       after: values.after ?? [],
+      /* A new section takes it to another list, so it waits its turn there like a move. */
+      queues: values.sectionId ? queuesOf(placeOf(id).sectionId, values.sectionId) : undefined,
       apply: (list, idNow) => withEvent(event, id)(patchItems<TimelineTask>([id], values)(list, idNow), idNow),
       save: async (idNow) =>
         onTaskUpdate?.(idNow(id), { ...values, ...(values.after && { after: values.after.map(idNow) }), ...(values.sectionId && { sectionId: await sectionNow(values.sectionId) }) }),
@@ -583,13 +590,20 @@ function Screen({
   }
 
   const inSection = (id: string) => (task: TimelineTask) => sections.currentId(task.sectionId) === sections.currentId(id)
+  /* A move counts from the tasks around it, so your server gets the moves of a section in the order they were made. */
+  const queuesOf = (...ids: string[]) => [...new Set(ids.map(sections.keyOf))]
   async function addTask(task: TimelineTask, before: string | null) {
+    const spot = spotOf(tasks.current(), task.id, before && tasks.currentId(before), inSection(task.sectionId))
     const failed = await tasks.change({
       ids: [task.id],
       after: [...(before ? [before] : []), ...(task.parentId ? [task.parentId] : [])],
       creates: true,
-      apply: insertItem(tasks.current(), task, before && tasks.currentId(before), inSection(task.sectionId)),
-      save: async (idNow) => onTaskCreate?.({ ...task, sectionId: await sectionNow(task.sectionId), ...(task.parentId && { parentId: idNow(task.parentId) }) }, before && idNow(before)),
+      queues: queuesOf(task.sectionId),
+      apply: insertItem(task, spot),
+      save: async (idNow, made) => {
+        const sectionId = await sectionNow(task.sectionId)
+        return sent.current.onTaskCreate?.({ ...task, sectionId, ...(task.parentId && { parentId: idNow(task.parentId) }) }, spot(made(), idNow))
+      },
     })
     return fail("The task was not added", failed)
   }
@@ -652,12 +666,16 @@ function Screen({
     return { sectionId: own?.sectionId ?? "", before: row[row.findIndex((task) => task === own) + 1]?.id ?? null }
   }
   async function saveMove(id: string, place: TaskPlace) {
+    const spot = spotOf(tasks.current(), tasks.currentId(id), place.before && tasks.currentId(place.before), inSection(place.sectionId))
     const failed = await tasks.change({
       ids: [id],
-      moves: true,
       after: place.before ? [place.before] : [],
-      apply: placeItem(tasks.current(), tasks.currentId(id), place.before && tasks.currentId(place.before), { sectionId: place.sectionId }, inSection(place.sectionId)),
-      save: async (idNow) => onTaskMove?.(idNow(id), { sectionId: await sectionNow(place.sectionId), before: place.before && idNow(place.before) }),
+      queues: queuesOf(placeOf(id).sectionId, place.sectionId),
+      apply: placeItem<TimelineTask>(id, spot, { sectionId: place.sectionId }),
+      save: async (idNow, made) => {
+        const sectionId = await sectionNow(place.sectionId)
+        return sent.current.onTaskMove?.(idNow(id), { sectionId, before: spot(made(), idNow) })
+      },
     })
     return fail("The task went back", failed)
   }
@@ -5877,22 +5895,26 @@ function compare(a: TimelineTask, b: TimelineTask, by: TimelineSort, people: Tim
 }
 
 /**
- * Puts one above another, or at the end. `all` is the list it is moved in, and
- * `near` says which of the others share its group. It runs again on every new
- * list, which may already have this move and newer ones in it. So it goes above
- * the first one that was under it and has not moved since.
+ * The one another goes above, or null for the end, on the list as it is when
+ * the move is shown or saved. `all` is the list it is moved in, and `near` says
+ * which of the others share its group. It is the first one that was under it
+ * and is still there, as an older move can have failed by then.
  */
-function placeItem<T extends { id: string }>(all: T[], id: string, before: string | null, values?: Partial<T>, near: (other: T) => boolean = () => true) {
+function spotOf<T extends { id: string }>(all: T[], id: string, before: string | null, near: (other: T) => boolean = () => true) {
   const others = all.filter((item) => item.id !== id)
   const from = before === null ? -1 : others.findIndex((item) => item.id === before)
   const below = from < 0 ? [] : others.slice(from).filter(near).map((item) => item.id)
-  return (list: T[], now: (id: string) => string, moved: string[] = []) => {
+  return (list: T[], now: (id: string) => string) => below.map(now).find((other) => list.some((item) => item.id === other && near(item))) ?? null
+}
+type SpotOf<T> = ReturnType<typeof spotOf<T & { id: string }>>
+/** Puts one in its spot. */
+function placeItem<T extends { id: string }>(id: string, spot: SpotOf<T>, values?: Partial<T>) {
+  return (list: T[], now: (id: string) => string) => {
     const own = list.find((item) => item.id === now(id))
     if (!own) return list
     const rest = list.filter((item) => item !== own)
-    const under = below.map(now).find((other) => !moved.includes(other) && rest.some((item) => item.id === other && near(item)))
-    const at = under === undefined ? rest.length : rest.findIndex((item) => item.id === under)
-    rest.splice(at, 0, { ...own, ...values })
+    const under = spot(rest, now)
+    rest.splice(under === null ? rest.length : rest.findIndex((item) => item.id === under), 0, { ...own, ...values })
     return rest
   }
 }
@@ -5923,11 +5945,10 @@ const newest = (ids: string[], now: (id: string) => string) => (ids.some((id) =>
 const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((one) => one !== id) : [...ids, id])
 
 /** Adds one in the same way. One that is there already stays where it is. */
-function insertItem<T extends { id: string }>(all: T[], item: T, before: string | null, near?: (other: T) => boolean) {
-  const place = placeItem<T>(all, item.id, before, undefined, near)
-  return (list: T[], now: (id: string) => string, moved?: string[]) => {
+function insertItem<T extends { id: string }>(item: T, spot: SpotOf<T>) {
+  return (list: T[], now: (id: string) => string) => {
     const id = now(item.id)
-    return list.some((other) => other.id === id) ? list : place([...list, { ...item, id }], now, moved)
+    return list.some((other) => other.id === id) ? list : placeItem<T>(item.id, spot)([...list, { ...item, id }], now)
   }
 }
 

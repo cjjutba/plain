@@ -1647,12 +1647,12 @@ function Toolbar({
               <ChevronDownIcon size={14} />
             </DropdownMenuTrigger>
             <DropdownMenuContent data-density="comfortable" className={menu} onCloseAutoFocus={backIfLost}>
-              <DropdownMenuItem onSelect={() => act.create({ first: true, then: table ? "name" : "open" })}>
+              <DropdownMenuItem onSelect={() => setTimeout(() => act.create({ first: true, then: table ? "name" : "open" }))}>
                 <PlusIcon play="none" />
                 New {noun}
               </DropdownMenuItem>
               {can.groupCreate && table && (
-                <DropdownMenuItem onSelect={() => act.createGroup()}>
+                <DropdownMenuItem onSelect={() => setTimeout(() => act.createGroup())}>
                   <RowsIcon play="none" />
                   New group of {noun}s
                 </DropdownMenuItem>

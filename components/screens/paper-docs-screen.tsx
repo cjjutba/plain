@@ -6575,6 +6575,11 @@ export function PaperDocsScreen({
     if (made) shelf.of(made).set({ sel: caret(TITLE, 0), tick: 1 })
   }
 
+  /* A move can wait for older ones, and then your newest callback gets it. */
+  const sent = React.useRef(onPageMove)
+  React.useLayoutEffect(() => {
+    sent.current = onPageMove
+  })
   async function move(which: string, place: Place) {
     const inside = (list: DocPage[], root: string) => {
       const ids = new Set([root])
@@ -6584,27 +6589,31 @@ export function PaperDocsScreen({
       }
       return ids
     }
-    /* It runs again on lists that may have newer moves in them, so it goes above the first page that was under it and has not moved since. */
+    /* It goes above the first page that was under it and is still there, on the list as it is when the move is shown or saved. An older move can have failed by then. */
     const others = saved.current().filter((one) => one.id !== saved.currentId(which))
     const from = place.before ? others.findIndex((one) => one.id === saved.currentId(place.before!)) : -1
     const beside = (one: DocPage) => one.space === place.space && (one.parent ? saved.currentId(one.parent) : null) === (place.parent && saved.currentId(place.parent))
     const below = from < 0 ? [] : others.slice(from).filter(beside).map((one) => one.id)
+    const spot = (list: DocPage[], idNow: (id: string) => string) => below.map(idNow).find((id) => list.some((one) => one.id === id && beside(one))) ?? null
+    const was = saved.current().find((one) => one.id === saved.currentId(which))
+    /* A move counts from the pages around it, so your server gets the moves in one place in the order they were made. */
+    const queueOf = (at: { space: string; parent?: string | null }) => (at.parent ? `page ${saved.keyOf(at.parent)}` : `space ${at.space}`)
     const failed = await saved.change({
       ids: [which],
-      moves: true,
+      queues: [...new Set([...(was ? [queueOf(was)] : []), queueOf(place)])],
       after: [place.parent, place.before].filter((one) => one !== null),
-      apply: (list, idNow, newer = []) => {
+      apply: (list, idNow) => {
         const real = idNow(which)
         const moved = list.find((one) => one.id === real)
         if (!moved) return list
         const ids = inside(list, real)
         const rest = list.filter((one) => one.id !== real).map((one) => (ids.has(one.id) ? { ...one, space: place.space } : one))
-        const under = below.map(idNow).find((id) => !newer.includes(id) && rest.some((one) => one.id === id && beside(one)))
+        const under = spot(rest, idNow)
         const at = rest.findIndex((one) => one.id === under)
         const next = { ...moved, parent: place.parent ? idNow(place.parent) : null, space: place.space }
         return at < 0 ? [...rest, next] : [...rest.slice(0, at), next, ...rest.slice(at)]
       },
-      save: onPageMove && ((idNow) => onPageMove(idNow(which), { ...place, parent: place.parent && idNow(place.parent), before: place.before && idNow(place.before) })),
+      save: onPageMove && ((idNow, made) => sent.current?.(idNow(which), { ...place, parent: place.parent && idNow(place.parent), before: spot(made(), idNow) })),
     })
     if (failed && !failed.replaced) toast.error("The page was not moved", { description: failed.error })
   }

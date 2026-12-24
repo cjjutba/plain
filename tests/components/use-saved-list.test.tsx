@@ -377,3 +377,26 @@ test("the key of an item stays the same through every id it gets", async () => {
   await again("b", "12");
   await again("12", "5");
 });
+
+test("changes in one queue are saved in order, also after an onChange that throws", async () => {
+  const onChange = vi.fn().mockImplementationOnce(() => {
+    throw new Error("no room");
+  });
+  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST, onChange }));
+  const first = hand();
+  const sent: string[] = [];
+  const put = (id: string, save: Promise<void>) =>
+    result.current.change({ ids: [id], queues: ["q"], apply: patchItems<Item>([id], { done: true }), save: () => (sent.push(id), save) }).catch((why: Error) => why.message);
+  let answer: unknown;
+  await act(async () => {
+    put("a", first.promise).then((said) => (answer = said));
+    put("b", Promise.resolve());
+  });
+  expect(sent).toEqual(["a"]);
+  await act(async () => first.yes());
+  expect(answer).toBe("no room");
+  expect(sent).toEqual(["a", "b"]);
+  await act(async () => void (await put("c", Promise.resolve())));
+  expect(sent).toEqual(["a", "b", "c"]);
+  expect(result.current.items.every((item) => item.done)).toBe(true);
+});
