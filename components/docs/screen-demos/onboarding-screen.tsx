@@ -7,7 +7,7 @@ import { ListChecksIcon } from "@/components/icons/list-checks";
 import { RocketIcon } from "@/components/icons/rocket";
 import { OnboardingScreen, type Use } from "@/components/screens/onboarding-screen";
 
-import { Fresh, later, useGo } from "./shared";
+import { checkCode, Fresh, later, useGo } from "./shared";
 
 /* What people come here to do. */
 const USES: Use[] = [
@@ -25,6 +25,9 @@ function OnboardingDemo() {
       email="jo@acme.dev"
       uses={USES}
       domain="acme.app/"
+      onVerify={checkCode}
+      onResend={() => later()}
+      onChangeEmail={() => go("/sign-in")}
       onCheck={async (slug) => {
         await later(400);
         return slug !== "acme";

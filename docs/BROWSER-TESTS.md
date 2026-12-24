@@ -40,7 +40,8 @@ docker run --rm --init --network host --ipc=host -v $PWD:$PWD -w $PWD \
   npx playwright test --project=webkit
 ```
 
-On your own computer `pnpm exec playwright install` gets all three.
+On your own computer `pnpm exec playwright install` gets all three. GitHub runs the tests
+in the same image, in the version of `@playwright/test` that is installed.
 
 "WebKit" is Safari's engine on Linux. It finds most of what breaks in Safari, but it
 is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
