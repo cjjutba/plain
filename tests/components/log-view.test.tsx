@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Activity, useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -175,5 +175,21 @@ describe("LogView", () => {
     expect(picked()).toEqual(["l:c"]);
     await userEvent.click(screen.getByText("Pick two"));
     expect(picked()).toEqual(["l:a", "l:b"]);
+  });
+
+  it("ignores a scroll that arrives after its page is put away", () => {
+    const thrown = vi.fn((event: ErrorEvent) => event.preventDefault());
+    window.addEventListener("error", thrown);
+    const view = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <LogView lines={many(50)} aria-label="Build log" />
+      </Activity>
+    );
+    const { rerender } = render(view("visible"));
+    const box = log();
+    rerender(view("hidden"));
+    fireEvent.scroll(box);
+    window.removeEventListener("error", thrown);
+    expect(thrown).not.toHaveBeenCalled();
   });
 });
