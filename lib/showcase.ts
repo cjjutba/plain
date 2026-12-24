@@ -3,6 +3,7 @@ import { ClipboardIcon } from "@/components/icons/clipboard";
 import { GitPullRequestIcon } from "@/components/icons/git-pull-request";
 import { ImageIcon } from "@/components/icons/image";
 import { KeyIcon } from "@/components/icons/key";
+import { LineChartIcon } from "@/components/icons/line-chart";
 import { MessageIcon } from "@/components/icons/message";
 import { PRO_PRODUCTS, type ProFlow, type ProProduct } from "@/lib/pro";
 import type { Screen } from "@/lib/screens";
@@ -32,6 +33,7 @@ export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview", signIn: "circuit-auth-screen" },
   "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", cover: "look-around", signIn: "gallery-auth-screen" },
   "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", cover: "overview", signIn: "lattice-auth-screen" },
+  "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", cover: "home", signIn: "sky-auth-screen" },
   "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", cover: "check", signIn: "dialog-auth-screen" },
 };
 

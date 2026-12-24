@@ -103,11 +103,36 @@ const first = (link: string, skip = 0) => async (page: Page) => {
 
 const press = (name: string) => (page: Page) => page.getByRole("button", { name, exact: true }).filter({ visible: true }).first().click();
 
+/** One thing, and then another. */
+const both = (one: (page: Page) => Promise<void>, two: (page: Page) => Promise<void>) => async (page: Page) => {
+  await one(page);
+  await two(page);
+};
+
 /** Makes a link to the open page, and goes to what someone with the link sees. */
 async function share(page: Page) {
   await press("Share")(page);
   await page.getByRole("button", { name: "Make a link" }).click();
   await page.goto(await page.getByRole("dialog").locator('input[value*="/s/"]').inputValue());
+  await page.waitForTimeout(1500);
+}
+
+/** The same in the analytics app, which writes the link out. */
+async function shareDashboard(page: Page) {
+  await press("Share")(page);
+  await press("Make a link")(page);
+  await page.goto((await page.getByRole("dialog").getByText("/vane/s/").first().innerText()).trim());
+  await page.waitForTimeout(1500);
+}
+
+/** Someone who does not pay yet makes a project, and goes on to the card. */
+async function payForAnalytics(page: Page) {
+  await page.getByRole("textbox", { name: "Name" }).fill("Clementine");
+  await press("Continue")(page);
+  await press("I will do this later")(page);
+  await press("Open the project")(page);
+  await page.waitForURL((url) => !url.pathname.endsWith("/welcome"));
+  await page.goto(page.url().replace(/\/vane.*/, "/vane/settings/pay"));
   await page.waitForTimeout(1500);
 }
 
@@ -139,14 +164,32 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "weft-review-screen": { path: "/weft/reviews", act: first("/weft/reviews/", 1) },
   "weft-repository-screen": { path: "/weft/repositories", act: first("/weft/repositories/") },
   "weft-checkout-screen": { path: "/weft/checkout?cycle=monthly" },
+  "vane-insight-screen": { path: "/vane/insights/week-planners" },
+  "vane-dashboard-screen": { path: "/vane/dashboards/monday" },
+  "vane-person-screen": { path: "/vane/people", act: first("/vane/people/") },
+  "vane-cohort-screen": { path: "/vane/cohorts/planners" },
+  "vane-group-screen": { path: "/vane/homes/h077" },
+  "vane-flag-screen": { path: "/vane/flags/aisle-list" },
+  "vane-experiment-screen": { path: "/vane/experiments/short-form" },
+  "vane-survey-screen": { path: "/vane/surveys/planning" },
+  "vane-query-screen": { path: "/vane/queries/daily" },
+  "vane-pipe-screen": { path: "/vane/sources/groceries" },
+  "vane-plans-screen": { path: "/vane/settings/plans" },
+  "vane-pay-screen": { path: "/vane/welcome", act: payForAnalytics },
+  "vane-shared-screen": { path: "/vane/dashboards/monday", act: shareDashboard },
+  "vane-profile-screen": { path: "/vane/settings/you" },
+  "vane-replay-screen": { path: "/vane/replays", act: first("/vane/replays/") },
   "sorrel-visit-screen": { path: "/sorrel/visits?show=check", act: first("/sorrel/visits/") },
-  "sorrel-visit-approved": { path: "/sorrel/visits?show=done", act: first("/sorrel/visits/") },
+  "sorrel-sign-up": { path: "/sorrel/sign-in", act: (page) => page.getByText("Create one").click() },
+  "sorrel-visit-planned": { path: "/sorrel/visits", act: first("/sorrel/visits/") },
+  "sorrel-visit-letter": { path: "/sorrel/visits?show=done", act: both(first("/sorrel/visits/"), press("Make a letter")) },
+  "sorrel-visit-ask": { path: "/sorrel/visits?show=done", act: both(first("/sorrel/visits/"), (page) => page.getByRole("tab", { name: "Ask" }).filter({ visible: true }).first().click()) },
   "sorrel-patient-screen": { path: "/sorrel/patients", act: first("/sorrel/patients/") },
   "sorrel-template-form-screen": { path: "/sorrel/templates", act: first("/sorrel/templates/") },
   "sorrel-checkout-screen": { path: "/sorrel/checkout?cycle=monthly" },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "sorrel-flow-letters": "sorrel-visit-approved", "sorrel-flow-ask": "sorrel-visit-approved" };
+const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "vane-flow-insights": "vane-insight-screen", "vane-flow-dashboards": "vane-dashboard-screen", "vane-flow-replays": "vane-replay-screen", "vane-flow-people": "vane-person-screen", "vane-flow-cohorts": "vane-cohort-screen", "vane-flow-groups": "vane-group-screen", "vane-flow-flags": "vane-flag-screen", "vane-flow-experiments": "vane-experiment-screen", "vane-flow-surveys": "vane-survey-screen", "vane-flow-queries": "vane-query-screen", "sorrel-flow-sign-up": "sorrel-sign-up", "sorrel-flow-record": "sorrel-visit-planned", "sorrel-flow-letters": "sorrel-visit-letter", "sorrel-flow-ask": "sorrel-visit-ask" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];
@@ -224,6 +267,11 @@ async function take(browser: Browser, shot: Shot) {
     await page.evaluate(() => {
       if (!document.querySelector("[role=dialog], [role=menu], [role=listbox]")) (document.activeElement as HTMLElement | null)?.blur();
     });
+    /* A link that a page writes out has the address of this computer in it. */
+    await page.evaluate((here) => {
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) texts.currentNode.nodeValue = texts.currentNode.nodeValue!.replaceAll(here, "https://app.example.com");
+    }, URL);
     const box = element && typeof element === "object" && "screenshot" in element ? (element as ReturnType<Page["locator"]>) : null;
     const { png, width, height } = await (async () => {
       if (box) return cutOut(await box.screenshot());

@@ -13,10 +13,10 @@
  * The pictures are a second step, because they need Plain Pro running:
  * scripts/pro-pictures.ts.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { tsImport } from "tsx/esm/api";
 
 import type { ProCatalogue, ProFlow, ProPart, ProProduct, ProScreen, ProSet } from "@/lib/pro";
 import { proFolder } from "@/lib/pro-folder";
@@ -37,10 +37,10 @@ type TheirProduct = {
 };
 
 /* The screen that says most about a product. Without a line here, it is the one its first flow starts on. */
-const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen" };
+const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen", vane: "vane-home-screen" };
 
 /* Products that are in Plain Pro but not finished yet. Take one out when it is. */
-const UNFINISHED = ["vane"];
+const UNFINISHED: string[] = [];
 
 /* The same for a set. The sets come in this order, what most products need first, and a new one after them. */
 const SET_COVERS: Record<string, string> = {
@@ -54,10 +54,13 @@ const SET_COVERS: Record<string, string> = {
 
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/* Read with the paths of Plain Pro, or an "@/" in its lists would look for the file here. */
 async function load<T>(folder: string, file: string): Promise<Partial<T>> {
   const path = join(folder, file);
-  /* With the paths of Plain Pro, or an "@/" in its lists would look for the file here. */
-  return existsSync(path) ? tsImport(pathToFileURL(path).href, { parentURL: import.meta.url, tsconfig: join(folder, "tsconfig.json") }) : {};
+  if (!existsSync(path)) return {};
+  const read = `console.log(JSON.stringify(await import(${JSON.stringify(pathToFileURL(path).href)})))`;
+  const env = { ...process.env, TSX_TSCONFIG_PATH: join(folder, "tsconfig.json") };
+  return JSON.parse(execFileSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", read], { encoding: "utf8", env, maxBuffer: 1e8 }));
 }
 
 /** The steps or views a demo can open, read from its source, the way e2e/pages.ts does for the free ones. */
