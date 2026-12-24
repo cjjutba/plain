@@ -1646,7 +1646,7 @@ function Toolbar({
             <DropdownMenuTrigger aria-label="More to add" className={cn(filledButton, "w-7 rounded-s-none border-s border-(--press) px-0 active:scale-100")}>
               <ChevronDownIcon size={14} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent data-density="comfortable" className={menu} onCloseAutoFocus={(event) => event.preventDefault()}>
+            <DropdownMenuContent data-density="comfortable" className={menu} onCloseAutoFocus={backIfLost}>
               <DropdownMenuItem onSelect={() => act.create({ first: true, then: table ? "name" : "open" })}>
                 <PlusIcon play="none" />
                 New {noun}
@@ -2342,6 +2342,11 @@ function TableView({
   )
 }
 
+/** The focus goes back to the button of a menu, unless what was picked has taken it. */
+const backIfLost = (event: Event) => {
+  if (document.activeElement !== document.body) event.preventDefault()
+}
+
 /** Opens the one menu of the table under a button, as a right click on the row would. */
 function openMenu(el: HTMLElement) {
   const r = el.getBoundingClientRect()
@@ -2735,7 +2740,7 @@ function HeadRow({ block, checked, some, active, renaming, line }: { block: Bloc
             <DropdownMenuTrigger aria-label="Add a column" tabIndex={tab("add")} data-cell="add" className={cn(square, "size-7 max-md:size-9")}>
               <PlusIcon />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" data-density="comfortable" className={cn(menu, "grid min-w-[320px] grid-cols-2 gap-x-1 p-3 [&_[role^=menuitem]]:h-10")} onCloseAutoFocus={(event) => event.preventDefault()}>
+            <DropdownMenuContent align="end" data-density="comfortable" className={cn(menu, "grid min-w-[320px] grid-cols-2 gap-x-1 p-3 [&_[role^=menuitem]]:h-10")} onCloseAutoFocus={backIfLost}>
               <DropdownMenuLabel className="col-span-2">Add a column</DropdownMenuLabel>
               {(Object.keys(NAMES) as RainbowKind[]).map((kind) => (
                 <DropdownMenuItem key={kind} onSelect={() => setTimeout(() => act.createColumn(kind))}>
@@ -4796,7 +4801,7 @@ function OwnMenu({ one, onPostChange, onPostDelete, onEdit }: Talk & { one: Rain
       <DropdownMenuTrigger aria-label="Options for this update" className={square}>
         <Dots small />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" data-density="comfortable" className={menu} onCloseAutoFocus={(event) => event.preventDefault()}>
+      <DropdownMenuContent align="end" data-density="comfortable" className={menu} onCloseAutoFocus={backIfLost}>
         {onPostChange && (
           <DropdownMenuItem onSelect={() => setTimeout(onEdit)}>
             <PencilIcon play="none" />
@@ -4920,7 +4925,7 @@ function Composer({ open, setOpen, text: before = "", label, send, onSend }: { o
             <SmileIcon />
             Emoji
           </DropdownMenuTrigger>
-          <DropdownMenuContent data-density="comfortable" className={cn(pop, "grid w-[216px] min-w-0 grid-cols-6 p-2")} onCloseAutoFocus={(event) => event.preventDefault()}>
+          <DropdownMenuContent data-density="comfortable" className={cn(pop, "grid w-[216px] min-w-0 grid-cols-6 p-2")} onCloseAutoFocus={backIfLost}>
             {EMOJI.map((emoji) => (
               <DropdownMenuItem key={emoji} onSelect={() => insert(emoji)} className="justify-center rounded-[4px] px-0 text-[18px] max-md:h-10">
                 {emoji}
@@ -4933,7 +4938,7 @@ function Composer({ open, setOpen, text: before = "", label, send, onSend }: { o
             <AtSignIcon />
             Mention
           </DropdownMenuTrigger>
-          <DropdownMenuContent data-density="comfortable" className={cn(menu, "max-h-[280px] [&_[role^=menuitem]]:h-10")} onCloseAutoFocus={(event) => event.preventDefault()}>
+          <DropdownMenuContent data-density="comfortable" className={cn(menu, "max-h-[280px] [&_[role^=menuitem]]:h-10")} onCloseAutoFocus={backIfLost}>
             {people.map((one) => (
               <DropdownMenuItem key={one.id} onSelect={() => insert(`@${one.name} `)}>
                 <Face person={one} size={26} />

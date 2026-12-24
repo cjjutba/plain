@@ -1928,6 +1928,11 @@ function StepRow({ step, onSave, onDrop, onNext }: { step: PastelStep; onSave: (
   )
 }
 
+/** The focus goes back to the button of a menu, unless what was picked has taken it. */
+const backIfLost = (event: Event) => {
+  if (document.activeElement !== document.body) event.preventDefault()
+}
+
 function MoveTo({ lists, at, onMove }: { lists: PastelList[]; at?: string; onMove: (list?: string) => void }) {
   return (
     <DropdownMenuSub>
@@ -3983,7 +3988,7 @@ function PastelCalendarScreen({
                     <PlusIcon className="size-[18px]" />
                   </DropdownMenuTrigger>
                 </Named>
-                <DropdownMenuContent {...menuProps} side="right" align="start" className={cn(menu, "w-[196px]")} onCloseAutoFocus={(event) => event.preventDefault()}>
+                <DropdownMenuContent {...menuProps} side="right" align="start" className={cn(menu, "w-[196px]")} onCloseAutoFocus={backIfLost}>
                   {canEvent && <Row icon={<CalendarIcon variant="solid" />} keys="E" onPick={newEvent}>New event</Row>}
                   {todos.can.create && <Row icon={<ListChecksIcon />} keys="N" onPick={writeTodo}>New todo</Row>}
                   <Row icon={<SparklesIcon variant="solid" />} keys="Q" onPick={writeWords}>In plain words</Row>

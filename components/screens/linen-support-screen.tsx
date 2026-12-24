@@ -2707,6 +2707,11 @@ const joined = (before: Draft, since?: Draft): Draft => ({ ...before, text: [bef
 type Pen = { write: (kind: Draft["kind"]) => void; insert: (what: { text: string; kind: Draft["kind"]; actions: SupportAction[]; macro?: string }) => void; send: (then: Then) => void; /** A draft that was not sent comes back. */ restore: (draft: Draft) => void }
 type Suggest = { sign: "@" | ":"; words: string; from: number }
 
+/** The focus goes back to the button of a menu, unless what was picked has taken it. */
+const backIfLost = (event: Event) => {
+  if (document.activeElement !== document.body) event.preventDefault()
+}
+
 function Composer({
   ref,
   channel,
@@ -3007,7 +3012,7 @@ function Composer({
           <PopoverTrigger aria-label="Emoji" className={cn("grid size-8 place-items-center rounded-full hover:bg-ink/6 focus-ring aria-expanded:bg-ink/6 max-md:size-10", quietUntilUsed)}>
             <SmileIcon />
           </PopoverTrigger>
-          <PopoverContent side="top" align="start" data-density="comfortable" className={cn(look, popup, "w-[292px] p-2")} onCloseAutoFocus={(event) => event.preventDefault()}>
+          <PopoverContent side="top" align="start" data-density="comfortable" className={cn(look, popup, "w-[292px] p-2")} onCloseAutoFocus={backIfLost}>
             <EmojiGrid onPick={(sign) => { setEmoji(false); put(sign) }} />
           </PopoverContent>
         </Popover>
@@ -3028,7 +3033,7 @@ function Composer({
             <DropdownMenuTrigger aria-label={`More ways to ${isNote ? "add it" : "send"}`} className="grid w-9 place-items-center rounded-e-full focus-ring max-md:w-10">
               <ChevronDownIcon size={14} play="none" strokeWidth={2} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-[285px] [&_[data-slot=dropdown-menu-item]]:h-8")} onCloseAutoFocus={(event) => event.preventDefault()}>
+            <DropdownMenuContent side="top" align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-[285px] [&_[data-slot=dropdown-menu-item]]:h-8")} onCloseAutoFocus={backIfLost}>
               <DropdownMenuItem disabled={!ready} onSelect={() => send({ close: true })}>
                 <SendCloseSign /> {words} and close <Keys signs={[mod, "Shift", "Enter"]} />
               </DropdownMenuItem>
