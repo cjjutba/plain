@@ -1,91 +1,101 @@
 import type { Metadata } from "next";
 
-import { Cta } from "@/components/site/cta";
 import { Faq, type QA } from "@/components/site/faq";
-import { Heading, PageHeader } from "@/components/site/frame";
-import { PricingCards } from "@/components/site/pricing";
-import { ProBadge } from "@/components/site/pro-badge";
+import { Inside } from "@/components/site/inside";
+import { PlanTable, PricingCards } from "@/components/site/pricing";
 import { Section } from "@/components/site/section";
+import { BLOCK_COUNT } from "@/lib/blocks";
+import { COUNT } from "@/lib/catalog";
+import { ICONS } from "@/lib/icons";
+import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { PRICE } from "@/lib/pricing";
-import { PRO_SETS } from "@/lib/pro";
+import { PRO_COUNT, PRO_PRODUCTS, PRO_SETS, picturesOf } from "@/lib/pro";
+import { SCREEN_COUNT } from "@/lib/screens";
+import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: `Plain is free. Plain Pro has a whole product and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once, or $${PRICE.early} for the first ${PRICE.earlyBuyers} buyers. It is not on sale yet.`,
+  description: `Plain is free. Plain Pro is $${PRICE.full} once, or $${PRICE.early} for the first ${PRICE.earlyBuyers} buyers, or $${PRICE.yearly} a year. It is not on sale yet.`,
 };
 
-/* What the free kit has for the same job as a Pro set. */
-const FREE_FOR: Record<string, string> = {
-  billing: "A plans screen and billing blocks",
-  booking: "Calendars and a date picker",
-  studio: "An AI chat",
-  console: "Code editor, data grid, diff, JSON tree and log",
-};
+const [FIRST] = PRO_PRODUCTS;
+/* One product shows its pages. With more, each product shows its cover. */
+const PRODUCT =
+  PRO_PRODUCTS.length === 1
+    ? { title: FIRST.title, text: "A whole product, from sign up to billing.", href: `/products/${FIRST.slug}`, stops: tourOf(FIRST, ["ask", "sign-in", "pictures", "projects", "upgrade", "settings"]) }
+    : {
+        title: `${PRO_PRODUCTS.length} whole products`,
+        text: "Every page, from sign up to billing.",
+        href: "/products",
+        stops: PRO_PRODUCTS.map((one) => ({ id: one.slug, title: one.title, text: one.description, href: `/products/${one.slug}`, pictures: picturesOf(one.cover) })),
+      };
 
-/* What someone needs, and where it is. */
-const NEEDS: { need: string; free?: string; pro?: string }[] = [
-  { need: "Sign up and sign in", free: "Whole flows in several looks", pro: "In the look of the app" },
-  { need: "Onboarding", free: "Whole flows in several looks", pro: "In the look of the app" },
-  { need: "The pages behind the login", free: "Workspace screens", pro: "A whole AI assistant app" },
-  ...PRO_SETS.map((set) => ({ need: set.label, free: FREE_FOR[set.id], pro: `${set.screens.length} screens` })),
-  { need: "Help for your AI agent", free: "An MCP server", pro: "Four skills to design, build and test" },
-  { need: "A server, a database and payments", free: "You connect your own", pro: "You connect your own" },
+const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];
+const CLIENTS = AGENTS.flatMap((id) => {
+  const client = MCP_CLIENTS.find((one) => one.id === id);
+  const code = client?.blocks.find((block) => block.name === "terminal")?.code;
+  return client && code ? { id, label: client.label, code } : [];
+});
+
+const SETS = PRO_SETS.map((set) => ({ id: set.id, label: set.label, pictures: picturesOf(set.cover) }));
+
+const ROWS = [
+  { need: "Sign up and onboarding", free: true, pro: true },
+  { need: "Workspace screens", free: true, pro: true },
+  { need: "Screens", free: SCREEN_COUNT, pro: SCREEN_COUNT + PRO_COUNT.screens },
+  { need: "Blocks", free: BLOCK_COUNT, pro: BLOCK_COUNT + PRO_COUNT.blocks },
+  { need: "Components", free: COUNT, pro: COUNT + PRO_COUNT.components },
+  { need: "Animated icons", free: ICONS.length, pro: ICONS.length },
+  { need: "MCP server", free: true, pro: true },
+  { need: "Whole products", free: false, pro: PRO_PRODUCTS.length },
+  { need: "Skills for your agent", free: false, pro: 4 },
 ];
 
 const FAQ: QA[] = [
-  { q: "Is the free kit really free?", a: "Yes. You may use it in products you sell." },
   { q: "When can I buy Pro?", a: "Not yet, and there is no date." },
-  { q: "Is it a subscription?", a: `No. You pay $${PRICE.full} once. The first ${PRICE.earlyBuyers} buyers pay $${PRICE.early}.` },
+  { q: "Yearly or once?", a: "Both have everything in Pro. Yearly costs less today. Once costs less than two years of it, and nothing renews." },
+  { q: "What happens if I stop paying yearly?", a: "You keep the code you have. New products and updates stop." },
+  { q: "Is the free kit really free?", a: "Yes. You may use it in products you sell." },
   { q: "Does Pro come with a server?", a: "No. It is the interface. You connect your own accounts, database, payments and emails." },
   { q: "Which agents do the skills work with?", a: "We tested Claude Sonnet 5.6 and Claude Haiku 5.5. Other agents may work." },
-  { q: "Can I buy only the app or one set?", a: "Not for now. Pro is one offer." },
 ];
+
+const TITLE = "text-center text-[clamp(28px,3.6vw,44px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance";
 
 export default function PricingPage() {
   return (
     <>
-      <PageHeader title="Pricing" text="The kit is free. Pro is one payment." />
+      <header className="px-5 pt-14 pb-10 text-center sm:pt-18 sm:pb-12">
+        <h1 className="mx-auto text-[clamp(38px,5.4vw,64px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">Start free. Pay once.</h1>
+        <p className="mt-4 text-[17px] text-balance text-ink-2">Or go yearly and pay less today.</p>
+      </header>
       <Section first className="pt-0 sm:pt-0">
         <PricingCards />
       </Section>
-      <Section id="compare">
-        <Heading title="What you get." />
-        <div className="mt-10 overflow-x-auto">
-          <table className="w-full min-w-[640px] table-fixed text-left text-[14.5px] leading-relaxed">
-            <thead>
-              <tr className="text-[13.5px]">
-                <th scope="col" className="w-[30%] py-3 pr-6 font-medium">
-                  You need
-                </th>
-                <th scope="col" className="py-3 pr-6 font-medium">
-                  Plain
-                </th>
-                <th scope="col" className="py-3 font-medium">
-                  <span className="flex items-center gap-2">
-                    Plain <ProBadge />
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {NEEDS.map((row) => (
-                <tr key={row.need} className="border-t border-line align-top">
-                  <th scope="row" className="py-4 pr-6 font-medium">
-                    {row.need}
-                  </th>
-                  <td className="py-4 pr-6 text-ink-2">{row.free ?? "No"}</td>
-                  <td className="py-4 text-ink-2">{row.pro ?? "No"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <Section id="inside">
+        <h2 className={TITLE}>See what you get</h2>
+        <div className="mt-10 sm:mt-12">
+          <Inside product={PRODUCT} clients={CLIENTS} sets={SETS} screens={PRO_COUNT.screens} />
         </div>
       </Section>
-      <Section id="faq" inner="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-        <Heading title="Questions." className="lg:sticky lg:top-24 lg:self-start" />
-        <Faq items={FAQ} />
+      <Section id="compare">
+        <h2 className={TITLE}>Plain and Pro, side by side</h2>
+        <div className="mt-10 sm:mt-12">
+          <PlanTable rows={ROWS} />
+        </div>
       </Section>
-      <Cta />
+      <Section id="faq" className="pb-24 sm:pb-32">
+        <h2 className={TITLE}>Questions</h2>
+        <div className="mx-auto mt-8 max-w-[760px] sm:mt-10">
+          <Faq items={FAQ} />
+          <p className="mt-8 text-center text-[15px] text-ink-2">
+            Something else?{" "}
+            <a href="https://github.com/cjjutba/plain/issues" className="rounded-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring">
+              Ask on GitHub
+            </a>
+          </p>
+        </div>
+      </Section>
     </>
   );
 }
