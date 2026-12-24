@@ -3477,6 +3477,11 @@
           "path": "components/icons/icon.tsx",
           "type": "registry:component",
           "target": "@components/icons/icon.tsx"
+        },
+        {
+          "path": "components/icons/icon-frame.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/icon-frame.tsx"
         }
       ]
     },

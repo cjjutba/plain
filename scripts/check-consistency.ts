@@ -188,7 +188,7 @@ same("screens", "lib/screens.ts", screenNames, "components/docs/screen-demos/ind
 /* Icons: the four places AGENTS.md names. */
 const iconNames = ICONS.map((i) => i.name as string);
 duplicates("icons", "lib/icons.ts", iconNames);
-same("icons", "lib/icons.ts", iconNames, "components/icons/", filesIn("components/icons").filter((f) => f !== "icon"));
+same("icons", "lib/icons.ts", iconNames, "components/icons/", filesIn("components/icons").filter((f) => f !== "icon" && f !== "icon-frame"));
 same("icons", "lib/icons.ts", iconNames, "components/docs/icon-drawings.ts", objectKeys("components/docs/icon-drawings.ts", "export const DRAWINGS"));
 same(
   "icons",
