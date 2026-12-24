@@ -27,7 +27,7 @@ export function library(): Entry[] {
     ]),
     ...SCREENS.map((screen): Entry => ({ kind: "screen", title: screen.title, from: SCREEN_CATEGORIES.find((c) => c.id === screen.category)!.label, href: `/screens/${screen.name}`, pro: false, words: CATEGORY_WORDS[screen.category] ?? "" })),
     ...PRO_SETS.flatMap((set): Entry[] => [
-      { kind: "set", title: set.label, from: "", href: `/screens#${set.id}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "" },
+      { kind: "set", title: set.label, from: "", href: `/screens/${set.id}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "" },
       ...set.screens.map((screen) => ({ kind: "screen" as const, title: screen.title, from: set.label, href: `/screens/${screen.name}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "" })),
     ]),
     ...BLOCKS.map((block): Entry => ({ kind: "block", title: block.title, from: "Blocks", href: `/blocks/${block.name}`, pro: false, words: "" })),

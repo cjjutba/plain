@@ -1,9 +1,9 @@
 import { CATEGORY_WORDS } from "@/lib/find-words";
-import { PRO_PRODUCTS, PRO_SETS, partsOfKind, picturesOf, piecesOf, type ProGroup } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SETS, partsOfKind, picturesOf, piecesOf } from "@/lib/pro";
 
 /* What the sidebar needs to list Pro beside what is free. */
 export type ProNavItem = { href: string; title: string; words?: string; /** Shown when it is pointed at. */ picture?: string };
-export type ProNavGroup = { id: string; label: string; items: ProNavItem[] };
+export type ProNavGroup = { id: string; label: string; items: ProNavItem[]; /** The page of the group, where it has one. */ href?: string };
 export type ProNav = {
   components: ProNavGroup[];
   blocks: ProNavGroup[];
@@ -14,23 +14,22 @@ export type ProNav = {
 const LABELS = { flow: "Flows", screen: "Screens", block: "Blocks", component: "Components" };
 
 export function proNav(): ProNav {
-  const partsIn = (kind: ProGroup["kind"]): ProNavGroup[] =>
+  const partsIn = (kind: "block" | "component"): ProNavGroup[] =>
     PRO_PRODUCTS.map((product) => ({
       id: product.slug,
       label: product.title,
-      items: partsOfKind(product, kind).map((part) => ({ href: `/products/${product.slug}/${part.slug}`, title: part.title, words: part.words, picture: kind === "screen" ? picturesOf(part.name).light?.src : undefined })),
+      items: partsOfKind(product, kind).map((part) => ({ href: `/products/${product.slug}/${part.slug}`, title: part.title, words: part.words })),
     }));
   return {
-    components: partsIn("component"),
+    components: partsIn("component").map((group) => ({ ...group, href: `/components#${group.id}` })),
     blocks: partsIn("block"),
-    screens: [
-      ...PRO_SETS.map((set) => ({
-        id: set.id,
-        label: set.label,
-        items: set.screens.map((screen) => ({ href: `/screens/${screen.name}`, title: screen.title, words: CATEGORY_WORDS[set.id], picture: picturesOf(screen.name)[screen.mode]?.src })),
-      })),
-      ...partsIn("screen"),
-    ],
+    /* The screens of a product are on its own page. They only work together, as the whole app. */
+    screens: PRO_SETS.map((set) => ({
+      id: set.id,
+      label: set.label,
+      href: `/screens/${set.id}`,
+      items: set.screens.map((screen) => ({ href: `/screens/${screen.name}`, title: screen.title, words: CATEGORY_WORDS[set.id], picture: picturesOf(screen.name)[screen.mode]?.src })),
+    })),
     products: PRO_PRODUCTS.map((product) => {
       const pieces = piecesOf(product);
       const href = `/products/${product.slug}`;
