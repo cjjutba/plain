@@ -1,13 +1,19 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The lens slides out to focus and back in. */
+/* The lens slides out to focus as the body gives, and both spring back. */
 const motion: IconMotion = {
   lens: {
-    easing: EASE_OUT,
     frames: [
-      { transform: "none" },
-      { transform: "translateX(1px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.5px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
+    ],
+  },
+  body: {
+    frames: [
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-0.6px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

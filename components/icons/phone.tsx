@@ -1,15 +1,17 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It shakes the way a phone rings. */
+/* It jumps as it rings and shakes, less each time. */
 const motion: IconMotion = {
   phone: {
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-11deg)" },
-      { transform: "rotate(10deg)" },
-      { transform: "rotate(-7deg)" },
-      { transform: "rotate(4deg)" },
-      { transform: "rotate(0deg)" },
+      { transform: "translateY(0px) rotate(0deg)" },
+      { transform: "translateY(-1px) rotate(-14deg)", offset: 0.14 },
+      { transform: "translateY(-1px) rotate(12deg)", offset: 0.3 },
+      { transform: "translateY(-0.6px) rotate(-9deg)", offset: 0.46 },
+      { transform: "translateY(-0.3px) rotate(6deg)", offset: 0.62 },
+      { transform: "translateY(0px) rotate(-3deg)", offset: 0.8 },
+      { transform: "translateY(0px) rotate(0deg)" },
     ],
   },
 }

@@ -1,15 +1,17 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The head bobs as it picks up a voice. */
+/* The head jumps with the voice, less each time, and lands back in the stand. */
 const motion: IconMotion = {
   head: {
-    origin: "8px 9.75px",
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "scaleY(0.84)" },
-      { transform: "scaleY(1.06)" },
-      { transform: "scaleY(0.92)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.75px)", offset: 0.2, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.4, easing: EASE_OUT },
+      { transform: "translateY(-1px)", offset: 0.56, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.72, easing: EASE_OUT },
+      { transform: "translateY(-0.4px)", offset: 0.86, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
 }

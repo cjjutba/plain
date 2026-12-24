@@ -1,14 +1,8 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line is drawn from left to right. */
+/* The line is wiped away and drawn again from left to right. */
 const motion: IconMotion = {
-  line: {
-    easing: EASE_OUT,
-    frames: [
-      { strokeDasharray: "0 13" },
-      { strokeDasharray: "13 13" },
-    ],
-  },
+  line: { draw: 13 },
 }
 
 function LineChartIcon({ variant = "outline", ...props }: IconProps) {

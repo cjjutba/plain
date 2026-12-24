@@ -1,14 +1,18 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It strikes and flickers. */
+/* It draws up, strikes, flickers and springs home. */
 const motion: IconMotion = {
   bolt: {
+    duration: 600,
     frames: [
-      { opacity: 1, transform: "none" },
-      { opacity: 0.25, transform: "translate(0.5px, -1px)" },
-      { opacity: 1, transform: "translate(-0.3px, 0.7px)" },
-      { opacity: 0.45, transform: "none" },
-      { opacity: 1, transform: "none" },
+      { transform: "translate(0px, 0px)", opacity: 1, easing: EASE_OUT },
+      { transform: "translate(0.6px, -1.5px)", opacity: 1, offset: 0.28, easing: EASE_IN },
+      { transform: "translate(-0.7px, 1.75px)", opacity: 1, offset: 0.48, easing: SPRING },
+      { opacity: 0.25, offset: 0.56 },
+      { opacity: 1, offset: 0.64 },
+      { opacity: 0.5, offset: 0.72 },
+      { opacity: 1, offset: 0.8 },
+      { transform: "translate(0px, 0px)", opacity: 1 },
     ],
   },
 }

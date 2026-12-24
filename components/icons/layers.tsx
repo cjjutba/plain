@@ -1,19 +1,35 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The sheets press together and spread out again. */
+/* The top sheets are lifted one after the other and drop back, and the pile gives under them. */
 const motion: IconMotion = {
   top: {
+    duration: 560,
     frames: [
-      { transform: "none" },
-      { transform: "translateY(0.8px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1.75px)", offset: 0.34, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.62, easing: EASE_OUT },
+      { transform: "translateY(-0.45px)", offset: 0.8, easing: EASE_IN },
+      { transform: "translateY(0px)" },
+    ],
+  },
+  middle: {
+    delay: 70,
+    duration: 490,
+    frames: [
+      { transform: "translateY(0px)", easing: EASE_OUT },
+      { transform: "translateY(-1px)", offset: 0.28, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.52, easing: EASE_OUT },
+      { transform: "translateY(0.4px)", offset: 0.66, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
   bottom: {
+    duration: 560,
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-0.8px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)" },
+      { transform: "translateY(0px)", offset: 0.56, easing: EASE_OUT },
+      { transform: "translateY(0.6px)", offset: 0.7, easing: SPRING },
+      { transform: "translateY(0px)" },
     ],
   },
 }

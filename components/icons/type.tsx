@@ -1,33 +1,10 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The letter is written, bar first and stem after. */
+/* The letter is wiped and written again, the bar first, then the stem and the foot. */
 const motion: IconMotion = {
-  bar: {
-    easing: EASE_OUT,
-    duration: 240,
-    frames: [
-      { strokeDasharray: "0 13" },
-      { strokeDasharray: "13 13" },
-    ],
-  },
-  stem: {
-    easing: EASE_OUT,
-    delay: 140,
-    duration: 260,
-    frames: [
-      { strokeDasharray: "0 11" },
-      { strokeDasharray: "11 11" },
-    ],
-  },
-  foot: {
-    easing: EASE_OUT,
-    delay: 220,
-    duration: 180,
-    frames: [
-      { strokeDasharray: "0 3", opacity: 0 },
-      { strokeDasharray: "3 3", opacity: 1 },
-    ],
-  },
+  bar: { draw: 13, duration: 460 },
+  stem: { draw: 11, delay: 70, duration: 460 },
+  foot: { draw: 2, delay: 140, duration: 460 },
 }
 
 function TypeIcon({ variant = "outline", ...props }: IconProps) {

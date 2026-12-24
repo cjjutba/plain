@@ -1,23 +1,27 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It is picked up by the handle and set down. */
+/* It is picked up by the handle, the case a beat behind, and dropped back down. */
 const motion: IconMotion = {
   handle: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-0.9px)" },
-      { transform: "none" },
+      { transform: "translateY(0px)", easing: EASE_IN_OUT },
+      { transform: "translateY(-1.75px)", offset: 0.32, easing: EASE_IN },
+      { transform: "translateY(0px)", offset: 0.6, easing: EASE_OUT },
+      { transform: "translateY(-0.45px)", offset: 0.8, easing: EASE_IN },
+      { transform: "translateY(0px)" },
     ],
   },
   case: {
-    easing: EASE_OUT,
-    delay: 40,
-    duration: 360,
+    origin: "8px 4px",
+    delay: 60,
+    duration: 540,
     frames: [
-      { transform: "none" },
-      { transform: "translateY(-0.5px) rotate(-3deg)" },
-      { transform: "none" },
+      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translateY(-1.4px) rotate(-4deg)", offset: 0.28, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(0deg)", offset: 0.58, easing: EASE_OUT },
+      { transform: "translateY(-0.4px) rotate(0deg)", offset: 0.78, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(0deg)" },
     ],
   },
 }

@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-type",
   "title": "Type icon",
-  "description": "The letter is written, bar first and stem after.",
+  "description": "The letter is wiped and written again, the bar first, then the stem and the foot.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/type.tsx",
-      "content": "import { EASE_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The letter is written, bar first and stem after. */\nconst motion: IconMotion = {\n  bar: {\n    easing: EASE_OUT,\n    duration: 240,\n    frames: [\n      { strokeDasharray: \"0 13\" },\n      { strokeDasharray: \"13 13\" },\n    ],\n  },\n  stem: {\n    easing: EASE_OUT,\n    delay: 140,\n    duration: 260,\n    frames: [\n      { strokeDasharray: \"0 11\" },\n      { strokeDasharray: \"11 11\" },\n    ],\n  },\n  foot: {\n    easing: EASE_OUT,\n    delay: 220,\n    duration: 180,\n    frames: [\n      { strokeDasharray: \"0 3\", opacity: 0 },\n      { strokeDasharray: \"3 3\", opacity: 1 },\n    ],\n  },\n}\n\nfunction TypeIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"bar\" d=\"M3.1 5V4.1A1.1 1.1 0 0 1 4.2 3h7.6a1.1 1.1 0 0 1 1.1 1.1V5\" strokeWidth={2.25} />\n          <path data-part=\"stem\" d=\"M8 3v10\" strokeWidth={2.25} />\n          <path data-part=\"foot\" d=\"M8 13H6.25M8 13h1.75\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"bar\" d=\"M3 4.75V4a1.25 1.25 0 0 1 1.25-1.25h7.5A1.25 1.25 0 0 1 13 4v.75\" />\n          <path data-part=\"stem\" d=\"M8 2.75v10.5\" />\n          <path data-part=\"foot\" d=\"M8 13.25H6M8 13.25h2\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { TypeIcon }\n",
+      "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The letter is wiped and written again, the bar first, then the stem and the foot. */\nconst motion: IconMotion = {\n  bar: { draw: 13, duration: 460 },\n  stem: { draw: 11, delay: 70, duration: 460 },\n  foot: { draw: 2, delay: 140, duration: 460 },\n}\n\nfunction TypeIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"bar\" d=\"M3.1 5V4.1A1.1 1.1 0 0 1 4.2 3h7.6a1.1 1.1 0 0 1 1.1 1.1V5\" strokeWidth={2.25} />\n          <path data-part=\"stem\" d=\"M8 3v10\" strokeWidth={2.25} />\n          <path data-part=\"foot\" d=\"M8 13H6.25M8 13h1.75\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"bar\" d=\"M3 4.75V4a1.25 1.25 0 0 1 1.25-1.25h7.5A1.25 1.25 0 0 1 13 4v.75\" />\n          <path data-part=\"stem\" d=\"M8 2.75v10.5\" />\n          <path data-part=\"foot\" d=\"M8 13.25H6M8 13.25h2\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { TypeIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/type.tsx"
     }

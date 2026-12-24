@@ -1,20 +1,23 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN_OUT, EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The hands run back a full turn and the arrow follows. */
+/* The hands draw in and run back a full turn, as the arrow winds up, goes back with them and springs home. */
 const motion: IconMotion = {
   arrow: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-35deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(10deg)", offset: 0.18, easing: EASE_IN_OUT },
+      { transform: "rotate(-35deg)", offset: 0.5, easing: SPRING },
       { transform: "rotate(0deg)" },
     ],
   },
   hands: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-360deg)" },
+      { transform: "rotate(0deg) scale(1)", easing: EASE_OUT },
+      { transform: "rotate(10deg) scale(0.65)", offset: 0.18, easing: EASE_IN_OUT },
+      { transform: "rotate(-370deg) scale(0.65)", offset: 0.8, easing: EASE_OUT },
+      { transform: "rotate(-360deg) scale(1)" },
     ],
   },
 }

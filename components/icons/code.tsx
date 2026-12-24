@@ -1,19 +1,26 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The brackets part around the slash. */
+/* The brackets part, the slash leans further over, and they spring back. */
 const motion: IconMotion = {
   left: {
     frames: [
-      { transform: "none" },
-      { transform: "translateX(-1px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(-1.5px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
+    ],
+  },
+  slash: {
+    frames: [
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(10deg)", offset: 0.34, easing: SPRING },
+      { transform: "rotate(0deg)" },
     ],
   },
   right: {
     frames: [
-      { transform: "none" },
-      { transform: "translateX(1px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.5px)", offset: 0.34, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

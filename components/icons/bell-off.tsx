@@ -1,12 +1,14 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line is drawn across the bell. */
+/* The line is wiped and drawn across again, and it drags the bell along a little. */
 const motion: IconMotion = {
-  slash: {
-    easing: EASE_OUT,
+  slash: { draw: 15 },
+  bell: {
     frames: [
-      { strokeDasharray: "0 17" },
-      { strokeDasharray: "17 17" },
+      { transform: "translate(0px, 0px)" },
+      { transform: "translate(0px, 0px)", offset: 0.3, easing: EASE_OUT },
+      { transform: "translate(0.8px, 0.8px)", offset: 0.52, easing: SPRING },
+      { transform: "translate(0px, 0px)" },
     ],
   },
 }

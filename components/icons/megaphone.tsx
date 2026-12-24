@@ -1,24 +1,24 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It kicks back a little as the sound comes out. */
+/* The horn draws back and kicks up as the sound flies off, and the next sound comes out of it. */
 const motion: IconMotion = {
   horn: {
     origin: "4px 9px",
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-7deg)" },
-      { transform: "rotate(2deg)" },
+      { transform: "rotate(0deg)", easing: EASE_OUT },
+      { transform: "rotate(5deg)", offset: 0.18, easing: EASE_IN_OUT },
+      { transform: "rotate(-10deg)", offset: 0.44, easing: SPRING },
       { transform: "rotate(0deg)" },
     ],
   },
   sound: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { opacity: 1, transform: "none" },
-      { opacity: 0.2, transform: "translateX(-0.8px)" },
-      { opacity: 1, transform: "translateX(0.8px)" },
-      { opacity: 1, transform: "none" },
+      { transform: "translateX(0px)", opacity: 1, easing: EASE_IN },
+      { transform: "translateX(2px)", opacity: 0, offset: 0.32 },
+      { transform: "translateX(-1px)", opacity: 0, offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)", opacity: 1 },
     ],
   },
 }
@@ -34,8 +34,8 @@ function MegaphoneIcon({ variant = "outline", ...props }: IconProps) {
         </>
       ) : (
         <>
-          <path data-part="horn" d="M1.5 6.55A1.3 1.3 0 0 1 2.8 5.25L5.48 5.25A1 1 0 0 0 5.98 5.12L9.8 2.93A0.8 0.8 0 0 1 11 3.63L11 10.37A0.8 0.8 0 0 1 9.8 11.07L5.98 8.88A1 1 0 0 0 5.48 8.75L2.8 8.75A1.3 1.3 0 0 1 1.5 7.45Z" />
-          <path data-part="horn" d="M3.5 8.75v3.2a1.65 1.65 0 0 0 3.3 0V9.4" />
+          <path data-part="horn" d="M2.45 5.35 9.6 2.3a1 1 0 0 1 1.4.92v7.56a1 1 0 0 1-1.4.92L2.45 8.65a1.15 1.15 0 0 1-.7-1.06V6.41a1.15 1.15 0 0 1 .7-1.06Z" />
+          <path data-part="horn" d="M4 9.3v2.65a1.75 1.75 0 0 0 3.5 0v-1.1" />
           <path data-part="sound" d="M13.4 5.1a2.55 2.55 0 0 1 0 3.8" />
         </>
       )}

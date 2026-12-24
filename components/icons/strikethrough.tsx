@@ -1,12 +1,14 @@
-import { EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line is drawn through the letter. */
+/* The line is drawn through the letter again and pulls it along a little. */
 const motion: IconMotion = {
-  line: {
-    easing: EASE_OUT,
+  line: { draw: 12 },
+  letter: {
     frames: [
-      { strokeDasharray: "0 12" },
-      { strokeDasharray: "12 12" },
+      { transform: "translateX(0px)" },
+      { transform: "translateX(0px)", offset: 0.3, easing: EASE_OUT },
+      { transform: "translateX(1.25px)", offset: 0.5, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

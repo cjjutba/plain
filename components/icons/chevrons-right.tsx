@@ -1,21 +1,22 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* Both arrows nudge to the right, the front one a little further. */
+/* Both arrows nudge to the right and spring back, the front one first and further. */
 const motion: IconMotion = {
   front: {
-    easing: EASE_OUT,
+    duration: 480,
     frames: [
-      { transform: "none" },
-      { transform: "translateX(1.5px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(2px)", offset: 0.32, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
   back: {
-    easing: EASE_OUT,
+    delay: 70,
+    duration: 410,
     frames: [
-      { transform: "none" },
-      { transform: "translateX(0.9px)" },
-      { transform: "none" },
+      { transform: "translateX(0px)", easing: EASE_OUT },
+      { transform: "translateX(1.25px)", offset: 0.24, easing: SPRING },
+      { transform: "translateX(0px)" },
     ],
   },
 }

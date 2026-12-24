@@ -1,14 +1,17 @@
 import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The cloth waves from the pole. */
+/* The cloth waves from the pole and dies down. */
 const motion: IconMotion = {
   cloth: {
     origin: "3px 6px",
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "skewY(7deg) scaleX(0.94)" },
-      { transform: "skewY(-6deg) scaleX(0.97)" },
-      { transform: "none" },
+      { transform: "skewY(0deg)" },
+      { transform: "skewY(10deg)", offset: 0.18 },
+      { transform: "skewY(-9deg)", offset: 0.42 },
+      { transform: "skewY(6deg)", offset: 0.64 },
+      { transform: "skewY(-2.5deg)", offset: 0.84 },
+      { transform: "skewY(0deg)" },
     ],
   },
 }

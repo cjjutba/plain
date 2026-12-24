@@ -1,33 +1,22 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The rings close in on the middle. */
+/* The rings close in on the middle, the inner one first, and spring back out. */
 const motion: IconMotion = {
   outer: {
-    easing: EASE_OUT,
+    delay: 70,
+    duration: 480,
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.92)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.86)", offset: 0.32, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
   inner: {
-    easing: EASE_OUT,
-    delay: 50,
-    duration: 350,
+    duration: 550,
     frames: [
-      { transform: "none" },
-      { transform: "scale(0.8)" },
-      { transform: "none" },
-    ],
-  },
-  middle: {
-    easing: EASE_OUT,
-    delay: 100,
-    duration: 300,
-    frames: [
-      { transform: "none" },
-      { transform: "scale(1.3)" },
-      { transform: "none" },
+      { transform: "scale(1)", easing: EASE_OUT },
+      { transform: "scale(0.72)", offset: 0.34, easing: SPRING },
+      { transform: "scale(1)" },
     ],
   },
 }
@@ -43,8 +32,10 @@ function TargetIcon({ variant = "outline", ...props }: IconProps) {
       ) : (
         <>
           <path data-part="outer" d="M8 1.75a6.25 6.25 0 1 0 0 12.5 6.25 6.25 0 0 0 0 -12.5Z" />
-          <path data-part="inner" d="M8 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0 -6.4Z" />
-          <path data-part="middle" d="M8 7a1 1 0 1 0 0 2 1 1 0 0 0 0 -2Z" {...SOLID} />
+          <g data-part="inner">
+            <path d="M8 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0 -6.4Z" />
+            <path d="M8 7a1 1 0 1 0 0 2 1 1 0 0 0 0 -2Z" {...SOLID} />
+          </g>
         </>
       )}
     </Icon>

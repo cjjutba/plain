@@ -1,14 +1,15 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The piece slides over and clicks into place. */
+/* The piece is lifted out at an angle, drops back into place and is pressed in. */
 const motion: IconMotion = {
   piece: {
-    easing: EASE_OUT,
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "translate(1px, -1px)" },
-      { transform: "translate(-0.3px, 0.3px)" },
-      { transform: "none" },
+      { transform: "translate(0px, 0px) rotate(0deg) scale(1)", easing: EASE_OUT },
+      { transform: "translate(1.25px, -1.5px) rotate(12deg) scale(1)", offset: 0.34, easing: EASE_IN },
+      { transform: "translate(0px, 0px) rotate(0deg) scale(1)", offset: 0.56, easing: EASE_OUT },
+      { transform: "translate(0px, 0px) rotate(0deg) scale(0.92)", offset: 0.66, easing: SPRING },
+      { transform: "translate(0px, 0px) rotate(0deg) scale(1)" },
     ],
   },
 }

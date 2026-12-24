@@ -1,12 +1,15 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It spins once like a coin. */
+/* It is tossed like a coin, turns over once and bounces as it lands. */
 const motion: IconMotion = {
   coin: {
+    duration: 600,
     frames: [
-      { transform: "none" },
-      { transform: "scaleX(0.25)" },
-      { transform: "none" },
+      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
+      { transform: "translateY(-2px) rotate(210deg)", offset: 0.4, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(360deg)", offset: 0.72, easing: EASE_OUT },
+      { transform: "translateY(-0.6px) rotate(360deg)", offset: 0.86, easing: EASE_IN },
+      { transform: "translateY(0px) rotate(360deg)" },
     ],
   },
 }
