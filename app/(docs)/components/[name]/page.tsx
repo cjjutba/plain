@@ -227,7 +227,7 @@ async function Content({ params }: Props) {
             </Table>
           )}
           <p>
-            {item.props ? "Every part also takes" : "It has no options of its own. It takes"} the props of{" "}
+            {item.props ? "Every part also takes" : "Its options are"} the props of{" "}
             {item.primitive ? (
               <>
                 its <A href={item.primitive.href}>{item.primitive.label}</A> part

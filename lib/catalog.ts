@@ -518,6 +518,10 @@ export function VerifyCode({ onComplete }: { onComplete: (code: string) => void 
       "aria-invalid on InputOTP turns every box red.",
       "The phone keyboard offers the code from the text message on its own.",
     ],
+    props: [
+      ["index", "number", "", "On InputOTPSlot, and required. Which character the box shows, from 0."],
+      ["containerClassName", "string", "", "On InputOTP. Classes for the row around the boxes. className goes to the input itself."],
+    ],
     primitive: { label: "input-otp", href: "https://input-otp.rodz.dev" },
   },
   {
@@ -1463,6 +1467,7 @@ export function Path() {
   )
 }`,
     notes: ["Use it on pages two or more levels deep.", "The last item is the current page and is not a link."],
+    props: [["asChild", "boolean", "false", "On BreadcrumbLink. Render the child instead, a router Link for example."]],
   },
   {
     name: "sidebar",
