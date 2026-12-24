@@ -1,6 +1,7 @@
 "use client";
 
 import { LilacAuthScreen, type LilacAuthStep } from "@/components/screens/lilac-auth-screen";
+import { PlainMark } from "@/components/site/logo";
 
 import { Asked, checkCode, later, useSteps } from "./shared";
 
@@ -71,7 +72,7 @@ function LilacAuthDemo() {
         defaultStep={from}
         defaultEmail={from === "log-in" ? "" : "jo@plain.dev"}
         onStepChange={setAt}
-        logo={<span aria-hidden className="block size-7 rounded-[7px] bg-ink" />}
+        logo={<PlainMark small={false} className="size-7" />}
         homeHref="#"
         termsHref="#"
         privacyHref="#"

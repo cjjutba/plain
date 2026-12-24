@@ -1,6 +1,7 @@
 "use client";
 
 import { DialogAuthScreen, type DialogAuthStep } from "@/components/screens/dialog-auth-screen";
+import { PlainMark } from "@/components/site/logo";
 
 import { Asked, checkCode, later, useSteps } from "./shared";
 
@@ -25,7 +26,7 @@ function DialogAuthDemo() {
     <>
       <DialogAuthScreen
         key={picked}
-        logo={<span className="size-[1em] rounded-[0.3em] bg-brand" />}
+        logo={<PlainMark small={false} className="size-[1.1em]" />}
         defaultStep={from}
         defaultEmail={from === "log-in" || from === "sign-up" ? "" : "jo@plain.dev"}
         onStepChange={setAt}
