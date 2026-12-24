@@ -5,6 +5,7 @@ import * as React from "react"
 import { ask, problemIn, useBusy, useFlow, useHandOver, useLatest, useOnce, useStepShown, useVisit, type Answer } from "@/lib/block-hooks"
 import type { ActionError } from "@/lib/block-utils"
 import { CreateWorkspace, type NewWorkspace } from "@/components/blocks/create-workspace"
+import { VerifyCode } from "@/components/blocks/verify-code"
 import { CheckIcon } from "@/components/icons/check"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader } from "@/components/ui/card"
@@ -18,13 +19,14 @@ type Use = { id: string; title: string; text: string; icon: React.ReactNode }
 
 const MAX_FILE = 10 * 1024 * 1024
 /* Every step there can be, in order. After the last one everything is done. */
-const ORDER = ["workspace", "use", "import", "over"]
+const ORDER = ["email", "workspace", "use", "import", "over"]
 
 /*
- * From a new account to a workspace that is ready to use: make it and invite
- * people, say what it is for, and bring in what you have. Only the first step
- * is needed, and the other two are there when you pass what they need. Once the
- * workspace is made there is no way back to that step, so nobody makes two.
+ * From a new account to a workspace that is ready to use: check the email, make
+ * the workspace and invite people, say what it is for, and bring in what you
+ * have. Only the workspace is needed, and the other steps are there when you
+ * pass what they need. There is no way back to a code that was used or a
+ * workspace that is made, so nobody makes two.
  */
 function OnboardingScreen({
   appName,
@@ -34,6 +36,9 @@ function OnboardingScreen({
   history = true,
   uses = [],
   domain,
+  onVerify,
+  onResend,
+  onChangeEmail,
   onCheck,
   onCreate,
   onUse,
@@ -47,7 +52,7 @@ function OnboardingScreen({
   logo?: React.ReactNode
   /** The account they signed up with. */
   email?: string
-  /** 0 for the first step. Pass 1 when the workspace is made already, for someone who comes back. With no step left it calls onDone and draws nothing. */
+  /** 0 for the first step. Count the steps you show: without onVerify, 1 is the step after the workspace. Pass it for someone who comes back. With no step left it calls onDone and draws nothing. */
   defaultStep?: number
   /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
   history?: boolean
@@ -55,6 +60,12 @@ function OnboardingScreen({
   uses?: Use[]
   /** Shown before the address, such as "acme.app/". */
   domain?: string
+  /** Check the code from the email. Return nothing when it worked, or the message to show. Leave out and there is no such step. */
+  onVerify?: (code: string) => Promise<Answer> | Answer
+  /** Send another code. Leave out to hide the button. */
+  onResend?: () => Promise<Answer> | Answer
+  /** Go back to where they typed their email. Leave out to hide the button. */
+  onChangeEmail?: () => void
   /** Return true if the address is free. Leave out to skip the check. */
   onCheck?: (slug: string) => Promise<boolean | ActionError>
   /** Make the workspace and send the invites. Return nothing when it worked, or the message to show. */
@@ -69,6 +80,7 @@ function OnboardingScreen({
   onSignOut?: () => void
 }) {
   const steps = [
+    ...(onVerify ? [{ id: "email", title: "Email" }] : []),
     { id: "workspace", title: "Workspace" },
     ...(onUse && uses.length > 0 ? [{ id: "use", title: "Your work" }] : []),
     ...(onImport ? [{ id: "import", title: "Issues" }] : []),
@@ -85,7 +97,7 @@ function OnboardingScreen({
   const told = React.useRef(false)
   /* The page is there to go on. While it is hidden, the next step is due when it comes back. */
   const shows = React.useRef(false)
-  const due = React.useRef(false)
+  const due = React.useRef("")
   const visit = useVisit(undefined, flow.visit)
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
@@ -108,14 +120,15 @@ function OnboardingScreen({
     flow.go(steps[next].id, how)
   }
 
-  /* There is no way back to a workspace that is made, so nobody makes two. */
-  const goOn = useLatest(() => {
-    due.current = false
-    if (id === "workspace") go(1, "close")
+  /* There is no way back to a code that was used or a workspace that is made, so nobody makes two. */
+  const goOn = useLatest((from: string) => {
+    due.current = ""
+    /* The same answer can come twice, for someone who left and came back. */
+    if (id === from) go(step + 1, "close")
   })
   React.useEffect(() => {
     shows.current = true
-    if (due.current) goOn()
+    if (due.current) goOn(due.current)
     return () => {
       shows.current = false
     }
@@ -147,7 +160,8 @@ function OnboardingScreen({
       </header>
 
       <main className="mx-auto grid w-full max-w-[480px] flex-1 content-start gap-8 px-4 pt-6 pb-12 sm:pt-12">
-        <h1 className="sr-only">Set up {appName ?? "your workspace"}</h1>
+        {/* The code step has a title of its own. */}
+        {id !== "email" && <h1 className="sr-only">Set up {appName ?? "your workspace"}</h1>}
         {steps.length > 1 && (
           <Stepper value={step} aria-label="Steps">
             {steps.map((s) => (
@@ -165,6 +179,23 @@ function OnboardingScreen({
           aria-label={`Step ${step + 1} of ${steps.length}, ${title}`}
           className="animate-in outline-none fade-in-0 duration-(--motion-slow) ease-plain"
         >
+          {id === "email" && onVerify && (
+            <VerifyCode
+              email={email}
+              autoFocus
+              onVerify={async (code) => {
+                const isHere = visit()
+                const message = await once("verify", code, () => onVerify(code))
+                if (problemIn(message)) return message
+                /* They left while it was checked, so it goes on when they are back. */
+                if (isHere() || shows.current) goOn("email")
+                else due.current = "email"
+              }}
+              onResend={onResend}
+              onChangeEmail={onChangeEmail}
+            />
+          )}
+
           {id === "workspace" && (
             <CreateWorkspace
               domain={domain}
@@ -173,11 +204,11 @@ function OnboardingScreen({
                 const isHere = visit()
                 const message = await once("create", JSON.stringify(workspace), () => onCreate(workspace))
                 if (problemIn(message)) return message
-                if (isHere()) goOn()
-                else if (steps.length > 1) {
+                if (isHere()) goOn("workspace")
+                else if (step + 1 < steps.length) {
                   /* They left while it was made, so it goes on when they are back. */
-                  if (shows.current) goOn()
-                  else due.current = true
+                  if (shows.current) goOn("workspace")
+                  else due.current = "workspace"
                 }
               }}
             />
@@ -230,7 +261,7 @@ function OnboardingScreen({
                 if (problemIn(message)) return message
                 if (isHere()) handOver(onDone)
               }}
-              onBack={step > 1 ? () => go(step - 1) : undefined}
+              onBack={steps[step - 1]?.id === "use" ? () => go(step - 1) : undefined}
               onSkip={() => handOver(onDone)}
               skip="Start empty"
               problem="The file was not imported. Try again."
