@@ -9,7 +9,11 @@ import { expect, test } from "vitest";
 import { flows } from "@/components/site/flows";
 import { BLOCKS } from "@/lib/blocks";
 import { SCREENS } from "@/lib/screens";
+<<<<<<< HEAD
 import { WALK, blockSize, cardShots, shotFile, shotModes, smallFile, stepFile } from "@/lib/shots";
+=======
+import { WALK, blockSize, cardShots, shotFile, shotModes, stepFile } from "@/lib/shots";
+>>>>>>> origin/main
 
 test("only the page of a thing and the sidebar run it live", () => {
   const live = ["app", "components"].flatMap((folder) =>
@@ -26,7 +30,11 @@ test("every free screen, block and step on a page has its picture, and no pictur
   const steps = flows().find((flow) => flow.name === WALK)!.steps;
   expect(steps.length).toBeGreaterThan(3);
   const wanted = [
+<<<<<<< HEAD
     ...SCREENS.flatMap(({ name, mode }) => shotModes(mode).flatMap((look) => [shotFile(name, look, "wide"), smallFile(shotFile(name, look, "wide")), shotFile(name, look, "phone")])),
+=======
+    ...SCREENS.flatMap(({ name, mode }) => shotModes(mode).flatMap((look) => [shotFile(name, look, "wide"), shotFile(name, look, "phone")])),
+>>>>>>> origin/main
     ...BLOCKS.flatMap(({ name, thumb }) => Object.values(cardShots(name, { size: blockSize(thumb) })).map(({ src }) => src)),
     ...steps.map(stepFile),
   ];
