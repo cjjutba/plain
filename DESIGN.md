@@ -285,6 +285,10 @@ the same rules, plus a few of its own:
   It also knows the names people use elsewhere ("modal" finds Dialog), and
   shows the word that matched on the right. Enter opens the first result. With
   no result it hands the words to the search, which covers the whole site.
+- The icons page shows and searches every icon itself, so its sidebar has no field
+  and lists only the categories, with the one in sight marked. On the page of an
+  icon its own category is open. Below 1024px the categories are one row above
+  the icons.
 - Resting the pointer on a block or a screen in the sidebar shows it live
   beside the list, after 350ms. It is a picture: `inert`, hidden from screen
   readers, one frame at a time, and never on touch, on the phone or when the

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -16,6 +16,7 @@ import { ICONS, ICON_CATEGORIES, ICON_PIXELS, ICON_STYLE, ICON_STYLES, findIcon,
 
 import type { Outline } from "./icon-outlines";
 import { IconStyleSync, useIconStyle } from "./icon-style";
+import { goToField, useSlashKey } from "./slash-key";
 
 /* The default style comes with the page. The code of the icons, which has every style, comes when someone reaches for another. */
 const loadDrawings = () => import("./icon-drawings").then((m) => m.DRAWINGS);
@@ -41,6 +42,30 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
   const [size, setSize] = useState("24");
   const [play, setPlay] = useState<IconPlay>("hover");
   const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useSlashKey(() => goToField(input.current));
+
+  const search = (words: string) => {
+    setQuery(words);
+    /* A category in the address belongs to the whole list. */
+    if (words && window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  };
+
+  /* A category is asked for while a search hides it: back to the whole list, then to its place. */
+  useEffect(() => {
+    const go = (hash: string) => {
+      if (!hash.startsWith("#icons-")) return;
+      setQuery("");
+      requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    };
+    const onClick = (e: MouseEvent) => {
+      const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href*="#icons-"]');
+      if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) go(link.hash);
+    };
+    go(window.location.hash);
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   /* An address with another style in it asks for the drawings too. */
   useEffect(() => {
@@ -63,7 +88,21 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
     <DrawingsContext value={drawings}>
       <IconStyleSync />
       <div className="mt-8 flex flex-wrap items-center gap-2.5" onPointerEnter={wantFull} onFocus={wantFull}>
-        <SearchField value={query} onValueChange={setQuery} placeholder="Search icons" aria-label="Search icons" className="w-full sm:w-64" />
+        <SearchField
+          ref={input}
+          value={query}
+          onValueChange={search}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !asked || !found.length || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            router.push(pageOf(found[0], style));
+          }}
+          placeholder="Search icons"
+          aria-label="Search icons"
+          aria-keyshortcuts="/"
+          shortcut="/"
+          className="w-full sm:w-64 max-lg:[&_kbd]:hidden"
+        />
         <Seg label="Style" value={style} onChange={setStyle} options={ICON_STYLES.map((s) => ({ value: s.id, label: s.label }))} />
         <Seg label="Size" value={size} onChange={setSize} options={ICON_PIXELS.map((s) => ({ value: String(s), label: `${s}px` }))} />
         <Seg
@@ -77,7 +116,7 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
         />
       </div>
       <p aria-live="polite" className="sr-only">
-        {asked && `${found.length} ${found.length === 1 ? "icon" : "icons"} found`}
+        {asked && `${found.length} ${found.length === 1 ? "icon" : "icons"} found.${found.length ? ` Enter opens ${found[0].title}.` : ""}`}
       </p>
 
       {asked && !found.length ? (
@@ -95,9 +134,9 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
         </EmptyState>
       ) : (
         groups.map((group) => (
-          <section key={group.id} aria-labelledby={`icons-${group.id}`} className="mt-10">
+          <section key={group.id} data-icon-category={asked ? undefined : group.id} aria-labelledby={`icons-${group.id}`} className="mt-10">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 id={`icons-${group.id}`} className="scroll-mt-24 text-[19px] font-semibold tracking-[-0.015em]">
+              <h2 id={`icons-${group.id}`} className="scroll-mt-6 text-[19px] font-semibold tracking-[-0.015em]">
                 {group.label}
               </h2>
               {group.text && <p className="text-[14px] text-ink-2">{group.text}</p>}
