@@ -2,7 +2,7 @@
  * The site URL and robots.txt per deployment. Install commands, the markdown
  * pages, llms.txt and the MCP server all build their URLs from lib/site.ts.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -74,6 +74,27 @@ test("the main part takes focus only for the skip link, and the page scrolls to 
   }
   expect(readFileSync("app/globals.css", "utf8")).toMatch(/html:has\(\[data-site-bar\]\) \{\s+scroll-padding-top: 4rem;/);
   expect(readFileSync("components/site/nav.tsx", "utf8")).toContain("<header data-site-bar ");
+});
+
+/* app/site.css leaves out the classes of the screens and the blocks, so one drawn straight on a page of the site has no styles. The two lists in lib hold example code as text. */
+test("only the demos draw a screen or a block, and only /view draws the demos", () => {
+  const files = ["app", "components", "lib"].flatMap((folder) =>
+    readdirSync(folder, { recursive: true, encoding: "utf8" })
+      .map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
+      .filter((file) => /\.tsx?$/.test(file) && !/^(app\/view|components\/(screens|blocks|docs\/(samples|(screen|block)-demos)))\//.test(file) && !/^lib\/(screens|blocks)\.ts$/.test(file)),
+  );
+  expect(files.length).toBeGreaterThan(200);
+  const inside = /(components|\.\.?)\/(screens|blocks|(docs\/)?(screen|block)-demos)(\/|$)/;
+  const draws = files.filter((file) => {
+    const source = readFileSync(file, "utf8");
+    /* Importing a type draws nothing. */
+    const typesOnly = (names: string) => /^(type\s|\{(\s*type\s+\w+,?)+\s*\}$)/.test(names.trim());
+    const fixed = [...source.matchAll(/^(?:import|export)\s+((?:(?!\sfrom\s)[^;"])*?)\s+from\s+"([^"]+)"/gm)].filter(([, names]) => !typesOnly(names)).map(([, , from]) => from);
+    const later = [...source.matchAll(/\bimport\(\s*"([^"]+)"/g)].map(([, from]) => from);
+    return [...fixed, ...later].some((from) => inside.test(from));
+  });
+  expect(draws).toEqual([]);
+  expect(readFileSync("app/view/layout.tsx", "utf8")).toContain('import "@/app/globals.css";');
 });
 
 test("the README counts the shared files and the ones that leave out parts", async () => {
