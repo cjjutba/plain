@@ -28,6 +28,10 @@ when a task leaves you a choice.
 ## Where things live
 
 - `registry/plain/tokens.css`: every colour, radius and density value.
+- `app/globals.css`: all the styles, for `/view`. `app/site.css` is the same
+  without the classes of the screens and the blocks, for every other page. So
+  draw a screen or a block in a `/view` frame or as a picture, never straight on
+  a page of the site.
 - `components/ui/`: the components that ship. Each one is a `registry.json`
   item. `pnpm registry:build` writes `public/r/`, and `pnpm build` runs it
   first.
@@ -71,7 +75,7 @@ when a task leaves you a choice.
   The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
   which opens it live. Put it on every new list of free pictures.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
-  the products, the showcase and Pro) and the
+  the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
 - `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
@@ -92,11 +96,6 @@ when a task leaves you a choice.
   overviews, the products page and its search show these, never a live frame: each
   frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
-- `public/apps/owed/`: Owed, the invoice app in the showcase, as a static
-  export. Never edit it here. Its source is its own project, `owed`, next to
-  this one, and `pnpm ship` there builds it and copies it in. The rewrites in
-  `next.config.ts` give its pages their addresses, and it reads the same saved
-  look as the site.
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
   (`/design-system`) and the component pages. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
@@ -288,8 +287,9 @@ when a task leaves you a choice.
   state.
 - Never copy code from paid kits (Kobra, uiarc Pro, transitions.dev Pro,
   libraries.dev Pro). MIT sources like shadcn may be adapted.
-- The showcase lists real apps only. Say which ones we made. Don't add a
-  made-up app, customer or quote.
+- The site shows real apps only. Don't add a made-up app, customer or quote.
+- The AI assistant app is the one product in Pro. The sets are screens, not
+  products, so don't count them as products or promise a server with them.
 - The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en

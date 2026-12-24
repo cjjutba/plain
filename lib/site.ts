@@ -22,8 +22,6 @@ export const MCP_URL = `${SITE_URL}/mcp`;
  */
 export const PRO_URL = process.env.NEXT_PUBLIC_PRO_URL;
 
-/** Where people can reach the maker of Plain. The showcase sends them there. */
-export const CONTACT_URL = "https://cjjutba.dev";
 
 /** The version the MCP server reports. package.json and the newest release have to match it. 0.0.0 means there is no release yet. */
 export const KIT_VERSION = "0.0.0";

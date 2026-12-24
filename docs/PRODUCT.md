@@ -21,7 +21,7 @@ protect.
 2. **Everyone can use it.** Keyboard, focus, contrast, reduced motion, light,
    dark and both densities are part of a component, not extras.
 3. **It looks finished.** The defaults are good enough to ship unchanged.
-4. **It is honest.** Real apps in the showcase, real numbers. Nothing made up.
+4. **It is honest.** Real apps, real numbers. Nothing made up.
 5. **There is more of it.** A new part comes after the first four hold for the
    parts we have.
 
@@ -30,9 +30,9 @@ When two of these pull apart, the higher one wins.
 ## What we decided
 
 - The components, blocks and screens in this repository are free and MIT. Pro is
-  whole products, sets of screens and a starter app, in a private repository. It
-  has one price, in `lib/pricing.ts`, and no licence or date yet.
-- The site shows products first, then their parts. People look for a finished
+  a whole AI assistant app and sets of screens, in a private repository. It has
+  one price, in `lib/pricing.ts`, and no licence or date yet.
+- The site shows the product first, then its parts. People look for a finished
   thing, or for one piece by what it does.
 - The kit is white and black with one blue accent. An app changes it through
   `--brand`. The main button stays ink.

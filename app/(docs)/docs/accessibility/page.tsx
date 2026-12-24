@@ -193,7 +193,6 @@ export function RightToLeft({ children }: { children: React.ReactNode }) {
           title: "What is still yours",
           body: (
             <>
-              <p>A component cannot know what it is for. These are the parts only you can write.</p>
               <List
                 items={[
                   <>

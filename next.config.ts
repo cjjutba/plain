@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   /*
    * Nothing here is private, so these are the plain defaults: no guessing at
    * file types, no full address sent to other sites, no framing by them, and
-   * no device access. /view and /apps/owed are framed by the site itself.
+   * no device access. /view is framed by the site itself.
    */
   async headers() {
     return [
@@ -37,6 +37,14 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
         ],
+      },
+      /*
+       * Without this a browser asks again for every picture on every visit. Their
+       * names stay the same when they are taken again, so it is a day and not for good.
+       */
+      {
+        source: "/:folder(pro|shots|people)/:file(.+\\.(?:avif|webp|jpg|png|svg))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       /* The page is the one to index, not its markdown copy. */
       ...["components", "blocks", "screens", "icons"].map((section) => ({
@@ -52,13 +60,13 @@ const nextConfig: NextConfig = {
       { source: "/blocks/:name([a-z0-9-]+).md", destination: "/api/markdown/blocks/:name" },
       { source: "/screens/:name([a-z0-9-]+).md", destination: "/api/markdown/screens/:name" },
       { source: "/icons/:name([a-z0-9-]+).md", destination: "/api/markdown/icons/:name" },
-      /* Owed, the showcase app: a static export in public/apps/owed. */
-      { source: "/apps/owed", destination: "/apps/owed/index.html" },
-      { source: "/apps/owed/:page([a-z]+)", destination: "/apps/owed/:page.html" },
     ];
   },
   async redirects() {
     return [
+      /* The showcase had one app, which is gone. */
+      { source: "/showcase", destination: "/products", permanent: false },
+      { source: "/apps/:path*", destination: "/products", permanent: false },
       { source: "/blocks/filter-table", destination: "/blocks/issue-table", permanent: true },
       /* The single sign in and sign up pages became whole flows. */
       { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens#auth", permanent: true },
