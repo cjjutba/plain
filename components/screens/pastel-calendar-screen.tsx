@@ -64,7 +64,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
+import { attempt, followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Created, type Failed } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
@@ -886,6 +886,47 @@ function useThings<T extends { id: string }>({ items, word, create, update, remo
       const back = Object.fromEntries(keys.map((key) => [key, before[key]])) as Partial<T>
       const forget = history.add({ undo: () => doUpdate(id, back, nameOf(before)), redo: () => doUpdate(id, next, nameOf(before)) })
       const ok = await doUpdate(id, next, nameOf(before))
+      if (!ok) forget()
+      return ok
+    },
+    /** Changes one and adds another as one step. Both are saved or neither is. */
+    async split(id: string, changes: Partial<T>, item: T) {
+      const before = find(id)
+      if (!before) return false
+      const back = Object.fromEntries(Object.keys(changes).map((key) => [key, before[key as keyof T]])) as Partial<T>
+      const title = nameOf(before)
+      const again = "Try once more."
+      /* When the second save fails, the first one is sent back too. */
+      async function both(first: () => unknown, second: () => unknown, undoFirst: () => unknown) {
+        const one = await attempt(first, again)
+        if (!one.ok) return { error: one.message }
+        const two = await attempt(second, again)
+        if (two.ok) return { value: two.value }
+        const undone = await attempt(undoFirst, again)
+        return { error: undone.ok ? two.message : `${two.message} Only half of it was saved, so load the page again.` }
+      }
+      const make = async () =>
+        say(title, await list.change({
+          ids: [id, item.id],
+          apply: (all, now) => addItem(item, true)(patchItems<T>([id], changes)(all, now), now),
+          save: (create || update) && (async (now) => {
+            const answer = await both(() => update?.(now(id), changes), () => create?.(item), () => update?.(now(id), back))
+            if ("error" in answer) return answer
+            return [{ id: now(id) }, (answer.value as T | undefined)?.id ? answer.value : { id: now(item.id) }]
+          }),
+          creates: true,
+        }))
+      const undo = async () =>
+        say(title, await list.change({
+          ids: [id, item.id],
+          apply: (all, now) => dropItems<T>([item.id])(patchItems<T>([id], back)(all, now), now),
+          save: (remove || update) && (async (now) => {
+            const answer = await both(() => update?.(now(id), back), () => remove?.(now(item.id)), () => update?.(now(id), changes))
+            return "error" in answer ? answer : undefined
+          }),
+        }))
+      const forget = !(remove || onChange) ? () => {} : history.add({ undo, redo: make })
+      const ok = await make()
       if (!ok) forget()
       return ok
     },
@@ -3425,14 +3466,11 @@ function PastelCalendarScreen({
     if (was.start === span.start && was.end === span.end && was.whole === span.whole) return
     const { repeat, skip, ...rest } = event
     const one: PastelEvent = { ...rest, id: newId("event"), ...spanText(span) }
-    history.batch(() => {
-      void events.update(id, { skip: [...(skip ?? []), day] })
-      void events.create(one)
-    })
+    void events.split(id, { skip: [...(skip ?? []), day] }, one).then((ok) => ok || toast.dismiss("pastel-once"))
     toast("Only this one was changed", {
       id: "pastel-once",
       description: `“${event.title}” repeats.`,
-      action: {
+      action: events.can.remove && {
         label: "Change all",
         onClick: () => {
           history.undo()

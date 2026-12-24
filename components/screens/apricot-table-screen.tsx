@@ -5384,6 +5384,9 @@ class BaseStore {
   state: BaseState
   private listeners = new Set<() => void>()
   private queue: Promise<unknown> = Promise.resolve()
+  /** What is saved, and the steps on their way that lie on top of it. */
+  private kept: BaseTable[]
+  private pending: { step: Step }[] = []
   private save: (step: Step) => Promise<Attempt<unknown>> = async () => ({ ok: true, value: undefined })
   private given: string
   private next: BaseTable[] | null = null
@@ -5396,6 +5399,7 @@ class BaseStore {
 
   constructor(tables: BaseTable[]) {
     this.given = JSON.stringify(tables)
+    this.kept = tables
     this.state = { tables, past: [], future: [], log: {}, waiting: 0, saved: false }
   }
 
@@ -5425,7 +5429,10 @@ class BaseStore {
     const back = new Map([...this.ids].map(([ours, theirs]) => [theirs, ours]))
     const mine = back.size ? renameIds(tables, back) : tables
     if (this.state.waiting) this.next = mine
-    else this.set({ tables: mine })
+    else {
+      this.kept = mine
+      this.set({ tables: mine })
+    }
   }
 
   serverId = (id: string) => this.ids.get(id) ?? id
@@ -5467,7 +5474,9 @@ class BaseStore {
 
   /** For what is saved on its own and is not undone, such as a comment. */
   patch(tableId: string, recordId: string, change: (record: TableRecord) => TableRecord) {
-    this.set({ tables: this.state.tables.map((t) => (t.id === tableId ? { ...t, records: t.records.map((r) => (r.id === recordId ? change(r) : r)) } : t)) })
+    const patched = (tables: BaseTable[]) => tables.map((t) => (t.id === tableId ? { ...t, records: t.records.map((r) => (r.id === recordId ? change(r) : r)) } : t))
+    this.kept = patched(this.kept)
+    this.set({ tables: patched(this.state.tables) })
   }
 
   private noted(steps: Step[]) {
@@ -5491,26 +5500,62 @@ class BaseStore {
   private send(step: Step, move: string) {
     this.set({ waiting: this.state.waiting + 1 })
     const before = step.kind === "add" ? this.places(step.table, step.records) : undefined
+    const mine = { step }
+    this.pending.push(mine)
     this.queue = this.queue.then(async () => {
+      /* An older step can have failed by now, and changed this one. */
+      const step = mine.step
       const ready = this.toServer(step.kind === "add" ? { ...step, before } : step)
       const answer: Attempt<unknown> = ready ? await this.save(ready) : { ok: true, value: undefined }
+      this.pending = this.pending.filter((one) => one !== mine)
       if (!answer.ok) {
         if (step.kind === "add") step.records.forEach((r) => this.gone.add(r.id))
         const drop = (list: Move[]) => list.filter((m) => m.id !== move)
-        this.set({ tables: takeBack(this.state.tables, step), past: drop(this.state.past), future: drop(this.state.future) })
+        const past = this.forget(step, drop(this.state.past))
+        this.set({ tables: this.replay(), past, future: drop(this.state.future) })
         toast.error(answer.message)
-      } else if (step.kind === "add" && Array.isArray(answer.value)) {
-        answer.value.forEach((saved: TableRecord | undefined, n) => {
-          const ours = step.records[n]
-          if (ours && saved?.id && saved.id !== ours.id) this.ids.set(ours.id, saved.id)
-        })
+      } else {
+        this.kept = applyStep(this.kept, step)
+        if (step.kind === "add" && Array.isArray(answer.value)) {
+          answer.value.forEach((saved: TableRecord | undefined, n) => {
+            const ours = step.records[n]
+            if (ours && saved?.id && saved.id !== ours.id) this.ids.set(ours.id, saved.id)
+          })
+        }
       }
       this.set({ waiting: this.state.waiting - 1, saved: true })
       if (!this.state.waiting && this.next) {
+        this.kept = this.next
         this.set({ tables: this.next })
         this.next = null
       }
     })
+  }
+
+  /** What is saved with the steps on their way on top. Comments are not steps, so they stay as they show. */
+  private replay() {
+    const shown = new Map(this.state.tables.map((t) => [t.id, new Map(t.records.map((r) => [r.id, r]))]))
+    return this.pending
+      .reduce((tables, { step }) => applyStep(tables, step), this.kept)
+      .map((t) => ({
+        ...t,
+        records: t.records.map((r) => {
+          const now = shown.get(t.id)?.get(r.id)
+          return now && now.comments !== r.comments ? { ...r, comments: now.comments } : r
+        }),
+      }))
+  }
+
+  /** Takes a step that failed out of the ones made after it, so none of them brings it back. Answers the undo list with the same steps in it. */
+  private forget(failed: Step, past: Move[]) {
+    const changed = new Map<Step, Step>()
+    const left = failed.kind === "cells" ? new Map(failed.cells.map((c) => [`${c.record}:${c.field}`, c.before])) : null
+    for (const one of this.pending) {
+      const next = without(one.step, failed, left)
+      if (next !== one.step) changed.set(one.step, next)
+      one.step = next
+    }
+    return changed.size ? past.map((move) => ({ ...move, steps: move.steps.map((step) => changed.get(step) ?? step) })) : past
   }
 
   private places(tableId: string, records: TableRecord[]) {
@@ -5627,17 +5672,24 @@ function applyStep(tables: BaseTable[], step: Step): BaseTable[] {
   return tables.map((t) => (t.id === step.table ? change(t) : t))
 }
 
-/** Takes back a step that could not be saved, and leaves what was changed after it. */
-function takeBack(tables: BaseTable[], step: Step): BaseTable[] {
-  if (step.kind !== "cells" && step.kind !== "fields" && step.kind !== "views") return applyStep(tables, invert(step))
-  return tables.map((table) => {
-    if (table.id !== step.table) return table
-    if (step.kind === "fields") return { ...table, fields: mergeBack(table.fields, step.before, step.after) }
-    if (step.kind === "views") return { ...table, views: mergeBack(table.views, step.before, step.after) }
-    const values = new Map(table.records.map((r) => [r.id, r.values]))
-    const back = step.cells.filter((c) => sameValue(values.get(c.record)?.[c.field] ?? null, c.after))
-    return { ...table, records: writeCells(table.records, back.map((c) => ({ ...c, before: c.after, after: c.before }))) }
-  })
+/** A step as it would be if an older one had never been made. `left` holds the cells of the older one that no step has written since. */
+function without(step: Step, failed: Step, left: Map<string, TableValue> | null): Step {
+  if (!("table" in step) || !("table" in failed) || step.table !== failed.table) return step
+  if (step.kind === "cells" && left) {
+    let same = true
+    const cells = step.cells.map((c) => {
+      const key = `${c.record}:${c.field}`
+      if (!left.has(key)) return c
+      const before = left.get(key)!
+      left.delete(key)
+      same = false
+      return { ...c, before }
+    })
+    return same ? step : { ...step, cells }
+  }
+  if (step.kind === "fields" && failed.kind === "fields") return { ...step, before: mergeBack(step.before, failed.before, failed.after), after: mergeBack(step.after, failed.before, failed.after) }
+  if (step.kind === "views" && failed.kind === "views") return { ...step, before: mergeBack(step.before, failed.before, failed.after), after: mergeBack(step.after, failed.before, failed.after) }
+  return step
 }
 
 function mergeBack<T extends { id: string }>(now: T[], before: T[], after: T[]): T[] {

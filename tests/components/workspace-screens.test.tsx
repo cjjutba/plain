@@ -1,12 +1,15 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
+import { ApricotTableScreen } from "@/components/screens/apricot-table-screen";
 import { CharcoalTimelineScreen, type TimelineTask } from "@/components/screens/charcoal-timeline-screen";
 import { CounterOrdersScreen, type Order } from "@/components/screens/counter-orders-screen";
+import { PaperDocsScreen } from "@/components/screens/paper-docs-screen";
 import { PastelCalendarScreen } from "@/components/screens/pastel-calendar-screen";
 import { PlumChatScreen } from "@/components/screens/plum-chat-screen";
 import { RecordCrmScreen } from "@/components/screens/record-crm-screen";
 import { StoneFilesScreen } from "@/components/screens/stone-files-screen";
+import { ThreadIssueScreen } from "@/components/screens/thread-issue-screen";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const soon = () => act(async () => void (await new Promise((yes) => setTimeout(yes, 20))));
@@ -146,4 +149,104 @@ test("a task has no delete button without its callback, and undo opens it again"
   await act(async () => void fireEvent.keyDown(document.body, { key: "z", ctrlKey: true }));
   await soon();
   expect(onTaskSave).toHaveBeenLastCalledWith(expect.objectContaining({ id: "t", done: false }));
+});
+
+/* ------------------------------------------------------------ Table */
+
+test("two edits of one cell that both fail go back to what was saved", async () => {
+  const answers: ((answer: { error: string }) => void)[] = [];
+  const onUpdateRecords = vi.fn(() => new Promise<{ error: string }>((yes) => void answers.push(yes)));
+  render(
+    <ApricotTableScreen
+      tables={[{ id: "t", name: "Pots", fields: [{ id: "n", name: "Name", type: "text" }, { id: "c", name: "Glaze", type: "text" }], views: [{ id: "v", name: "All", kind: "grid" }], records: [{ id: "r", values: { n: "Bowl", c: "red" } }] }]}
+      defaultRecord="r"
+      onUpdateRecords={onUpdateRecords}
+    />,
+    { wrapper: TooltipProvider },
+  );
+  await soon();
+  const box = () => within(screen.getByRole("dialog")).getByLabelText<HTMLInputElement>("Glaze");
+  for (const value of ["green", "blue"]) {
+    await act(async () => void fireEvent.focus(box()));
+    await act(async () => void fireEvent.change(box(), { target: { value } }));
+    await act(async () => void fireEvent.blur(box()));
+    await soon();
+  }
+  expect(box().value).toBe("blue");
+  await act(async () => answers[0]({ error: "No" }));
+  await soon();
+  expect(box().value).toBe("blue");
+  await act(async () => answers[1]({ error: "No" }));
+  await soon();
+  expect(onUpdateRecords).toHaveBeenCalledTimes(2);
+  expect(box().value).toBe("red");
+});
+
+/* ------------------------------------------------------------ Pages */
+
+test("the pages inside a page that is deleted for good go with it", async () => {
+  const page = (id: string, more = {}) => ({ id, title: id, blocks: [], space: "private", editedAt: "2026-12-01T10:00:00Z", ...more });
+  const onPageDelete = vi.fn();
+  render(<PaperDocsScreen now="2026-12-15T10:00:00Z" pages={[page("Home"), page("Old", { trashed: true }), page("Child", { parent: "Old" })]} onPageChange={vi.fn()} onPageDelete={onPageDelete} />, { wrapper: TooltipProvider });
+  await press(screen.getByRole("button", { name: "Trash" }));
+  await press(screen.getByRole("button", { name: "Delete Old for good" }));
+  await press(within(screen.getByRole("dialog", { name: "Delete this page for good?" })).getByRole("button", { name: "Delete page" }));
+  expect(onPageDelete).toHaveBeenCalledWith("Old");
+  expect(document.body.textContent).not.toContain("Child");
+});
+
+/* ------------------------------------------------------------ One of a repeating event */
+
+async function moveOne(answers: { update?: () => unknown; create?: () => unknown }) {
+  const onUpdateEvent = vi.fn(answers.update as () => void);
+  const onCreateEvent = vi.fn(answers.create as () => void);
+  render(
+    <PastelCalendarScreen
+      now="2026-12-15T10:00"
+      calendars={[{ id: "work", name: "Work", tone: "blue" }]}
+      events={[{ id: "e", title: "Standup", calendar: "work", start: "2026-12-14T09:00", end: "2026-12-14T10:00", repeat: "day" }]}
+      onUpdateEvent={onUpdateEvent}
+      onCreateEvent={onCreateEvent}
+      onDeleteEvent={vi.fn()}
+    />,
+    { wrapper: TooltipProvider },
+  );
+  await soon();
+  const shown = () => document.querySelectorAll("[data-entry]").length;
+  const before = shown();
+  const entry = document.querySelector<HTMLElement>('[data-entry*="2026-12-16"]')!;
+  entry.focus();
+  await act(async () => void fireEvent.keyDown(entry, { key: "ArrowDown", altKey: true }));
+  await soon();
+  return { onUpdateEvent, onCreateEvent, before, after: shown() };
+}
+
+test("a day of a repeating event comes back when its new time could not be saved", async () => {
+  const { onUpdateEvent, before, after } = await moveOne({ create: () => ({ error: "No" }) });
+  expect(onUpdateEvent.mock.calls).toEqual([["e", { skip: ["2026-12-16"] }], ["e", { skip: undefined }]]);
+  expect(after).toBe(before);
+});
+
+test("nothing new is made when the day could not be taken out of a repeating event", async () => {
+  const { onCreateEvent, before, after } = await moveOne({ update: () => ({ error: "No" }) });
+  expect(onCreateEvent).not.toHaveBeenCalled();
+  expect(after).toBe(before);
+});
+
+test("one day of a repeating event moves when both are saved", async () => {
+  const { onUpdateEvent, onCreateEvent, before, after } = await moveOne({ create: () => ({ id: "server" }) });
+  expect(onUpdateEvent).toHaveBeenCalledTimes(1);
+  expect(onCreateEvent).toHaveBeenCalledTimes(1);
+  expect(after).toBe(before);
+});
+
+/* ------------------------------------------------------------ Issues */
+
+test("a new issue opens under the id from the server", async () => {
+  render(<ThreadIssueScreen issues={[]} me={{ id: "jo", login: "jo", name: "Jo" }} defaultView="new" onCreateIssue={(issue) => ({ ...issue, id: "server" })} onUpdateIssue={vi.fn()} />, { wrapper: TooltipProvider });
+  await act(async () => void fireEvent.change(screen.getByPlaceholderText("Title"), { target: { value: "Door sticks" } }));
+  await press(screen.getAllByRole("button", { name: /^create/i })[0]);
+  await soon();
+  expect(document.body.textContent).not.toContain("This issue is not here");
+  expect(screen.getByRole("heading", { name: /Door sticks/ })).toBeTruthy();
 });

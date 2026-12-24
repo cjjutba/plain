@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { attempt, followLink, formatDate, initials, newId } from "@/lib/block-utils"
-import { useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
+import { addItem, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
@@ -527,7 +527,7 @@ export function ThreadIssueScreen({
     made.timeline = eventsFor({ ...made, labels: [], assignees: [], milestone: undefined, type: undefined, projects: [] }, draft, write)
     const problem = await list.change({
       ids: [id],
-      apply: (all) => (all.some((i) => i.id === id || i.id === list.idNow(id)) ? all : [made, ...all]),
+      apply: addItem(made),
       save: onCreateIssue && (() => onCreateIssue(made)),
       creates: true,
     })

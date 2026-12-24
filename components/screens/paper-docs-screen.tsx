@@ -6588,15 +6588,16 @@ export function PaperDocsScreen({
   React.useLayoutEffect(() => {
     sent.current = onPageMove
   })
-  async function move(which: string, place: Place) {
-    const inside = (list: DocPage[], root: string) => {
-      const ids = new Set([root])
-      for (let grew = true; grew; ) {
-        grew = false
-        for (const one of list) if (one.parent && ids.has(one.parent) && !ids.has(one.id)) grew = !!ids.add(one.id)
-      }
-      return ids
+  /** A page and every page under it. */
+  const inside = (list: DocPage[], root: string) => {
+    const ids = new Set([root])
+    for (let grew = true; grew; ) {
+      grew = false
+      for (const one of list) if (one.parent && ids.has(one.parent) && !ids.has(one.id)) grew = !!ids.add(one.id)
     }
+    return ids
+  }
+  async function move(which: string, place: Place) {
     /* It goes above the first page that was under it and is still there, on the list as it is when the move is shown or saved. An older move can have failed by then. */
     const others = saved.current().filter((one) => one.id !== saved.currentId(which))
     const from = place.before ? others.findIndex((one) => one.id === saved.currentId(place.before!)) : -1
@@ -6638,7 +6639,12 @@ export function PaperDocsScreen({
     if (!(await patch(which, { trashed: true }, "The page was not moved to the trash"))) toast.dismiss(`trash-${which}`)
   }
   async function deleteForGood(which: string) {
-    const failed = await saved.change({ ids: [which], apply: dropItems<DocPage>([which]), save: (idNow) => onPageDelete?.(idNow(which)) })
+    /* The pages inside go with it. Left behind, they would have no parent and show up as pages of their own. */
+    const failed = await saved.change({
+      ids: [which],
+      apply: (list, idNow) => dropItems<DocPage>([...inside(list, idNow(which))])(list, idNow),
+      save: (idNow) => onPageDelete?.(idNow(which)),
+    })
     if (failed) toast.error("The page was not deleted", { description: failed.error })
   }
   function duplicate(which: string) {
