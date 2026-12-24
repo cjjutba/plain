@@ -104,6 +104,7 @@ function LatticeAuthScreen({
   defaultStep = "log-in",
   defaultEmail = "",
   onStepChange,
+  history = true,
   caption = "The woven\nsystem",
   homeHref = "/",
   termsHref = "/terms",
@@ -121,6 +122,8 @@ function LatticeAuthScreen({
   defaultEmail?: string
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: LatticeAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** Two short lines beside the strings. Pass null to leave them out. */
   caption?: string | null
   homeHref?: string
@@ -128,8 +131,8 @@ function LatticeAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email, start: "log-in", name: "lattice-auth" })
   const [changed, setChanged] = React.useState(false)
   /* One of the provider buttons is working. */
   const [away, setAway] = React.useState(false)
@@ -137,6 +140,11 @@ function LatticeAuthScreen({
   const split = SPLIT.includes(step)
 
   /* The buttons of a step. SSO and email are steps of this screen, the rest are yours. */
+  function done() {
+    end()
+    actions.onDone?.()
+  }
+
   function others(verb: string, list: Provider[], busy: boolean) {
     /* Without onProvider only the two that are steps of this screen are left. */
     const shown = actions.onProvider ? list : list.filter((id) => id === "sso" || id === "email")
@@ -155,7 +163,7 @@ function LatticeAuthScreen({
           if (id === "email") return go("log-in")
           const message = problemIn(await actions.onProvider?.(id))
           if (message) return message
-          actions.onDone?.()
+          done()
         }}
       />
     )
@@ -195,7 +203,7 @@ function LatticeAuthScreen({
           onAccount={async (details) => {
             const message = problemIn(await actions.onLogIn(details))
             if (message) return message
-            actions.onDone?.()
+            done()
           }}
         >
           {(busy) =>
@@ -279,7 +287,7 @@ function LatticeAuthScreen({
             const message = problemIn(await actions.onVerify(code))
             if (message) return message
             setChanged(false)
-            go("done")
+            go("done", "close")
           }}
           onResend={() => actions.onResendCode(email)}
         />
@@ -336,7 +344,7 @@ function LatticeAuthScreen({
             const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
             setChanged(true)
-            go("done")
+            go("done", "close")
           }}
         />
         {backToLogIn}
@@ -350,7 +358,7 @@ function LatticeAuthScreen({
         <p className="mt-2 text-center text-[14px] leading-5 text-ink-2">
           {changed ? "You can log in with your new password now." : `Your email is confirmed. ${appName} is set up for you.`}
         </p>
-        <Button size="lg" autoFocus={false} className={cn(main, "mt-6")} onClick={() => (changed ? go("log-in") : actions.onDone?.())}>
+        <Button size="lg" autoFocus={false} className={cn(main, "mt-6")} onClick={() => (changed ? go("log-in", "close") : done())}>
           {changed ? "Log in" : "Continue"}
           <ArrowRightIcon className="size-3!" />
         </Button>

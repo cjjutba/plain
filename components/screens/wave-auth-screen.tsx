@@ -133,6 +133,7 @@ function WaveAuthScreen({
   defaultStep = "log-in",
   defaultEmail = "",
   onStepChange,
+  history = true,
   homeHref = "/",
   termsHref = "/terms",
   privacyHref = "/privacy",
@@ -155,13 +156,24 @@ function WaveAuthScreen({
   defaultEmail?: string
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: WaveAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   termsHref?: string
   privacyHref?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
+  /* What was typed on the way, for when they come back to it. */
+  const [remember, setRemember] = React.useState(true)
+  const [backupEmail, setBackupEmail] = React.useState("")
+  const [person, setPerson] = React.useState({ name: "", country: "United States", updates: false })
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, backupEmail, person.name, person.country, person.updates], start: "log-in", name: "wave-auth" })
+
+  function done() {
+    end()
+    actions.onDone?.()
+  }
 
   const createLine = (
     <>
@@ -196,7 +208,7 @@ function WaveAuthScreen({
         onCode={async (typed) => {
           const message = problemIn(await actions.onCode({ code: typed, method }))
           if (message) return message
-          actions.onDone?.()
+          done()
         }}
       />
       {method === "text" && actions.onSendCode && <Resend label="Send another code" justSent={moved} onResend={actions.onSendCode} plain />}
@@ -219,6 +231,9 @@ function WaveAuthScreen({
           onForgot={() => go("reset")}
           onMode={(sso) => go(sso ? "sso" : "log-in")}
           onTwoStep={() => go("code")}
+          remember={remember}
+          onRemember={setRemember}
+          onDone={done}
         />
       ),
       foot: createLine,
@@ -239,7 +254,7 @@ function WaveAuthScreen({
             onCode={async (typed) => {
               const message = problemIn(await actions.onCode({ code: typed, method: "backup" }))
               if (message) return message
-              actions.onDone?.()
+              done()
             }}
           />
           {back("Sign in another way", "another-way")}
@@ -275,7 +290,7 @@ function WaveAuthScreen({
                       run: async () => {
                         const message = problemIn(await actions.onProvider?.("passkey"))
                         if (message) return message
-                        actions.onDone?.()
+                        done()
                       },
                     },
                   ]
@@ -294,12 +309,17 @@ function WaveAuthScreen({
           focus={moved}
           email={email}
           countries={countries}
+          person={person}
+          onTyped={(typed, about) => {
+            setEmail(typed)
+            setPerson(about)
+          }}
           onProvider={
             actions.onProvider &&
             (async (provider) => {
               const message = problemIn(await actions.onProvider?.(provider))
               if (message) return message
-              actions.onDone?.()
+              done()
             })
           }
           onSignUp={async (account) => {
@@ -353,7 +373,7 @@ function WaveAuthScreen({
             )}{" "}
             Your account is ready to use.
           </Lead>
-          <Button size="lg" className={cn(primary, "mt-6")} onClick={() => actions.onDone?.()}>
+          <Button size="lg" className={cn(primary, "mt-6")} onClick={done}>
             Continue to {appName}
           </Button>
         </>
@@ -367,6 +387,9 @@ function WaveAuthScreen({
           <ResetForm
             focus={moved}
             email={email}
+            onTyped={setEmail}
+            backupEmail={backupEmail}
+            onBackupEmail={setBackupEmail}
             onReset={async (typed, backup) => {
               const message = problemIn(await actions.onSendLink(typed, "reset", backup))
               if (message) return message
@@ -400,7 +423,7 @@ function WaveAuthScreen({
             onPassword={async (password) => {
               const message = problemIn(await actions.onNewPassword(password))
               if (message) return message
-              go("changed")
+              go("changed", "close")
             }}
           />
         </>
@@ -410,7 +433,7 @@ function WaveAuthScreen({
       body: (
         <>
           <Title focus={moved}>You have successfully changed your password</Title>
-          <Button size="lg" className={cn(primary, "mt-6")} onClick={() => actions.onDone?.()}>
+          <Button size="lg" className={cn(primary, "mt-6")} onClick={done}>
             Continue to {appName}
           </Button>
         </>
@@ -540,20 +563,25 @@ function LogIn({
   onForgot,
   onMode,
   onTwoStep,
+  remember,
+  onRemember,
+  onDone,
 }: {
   sso: boolean
   focus: boolean
   email: string
   onEmail: (email: string) => void
   providers: Provider[]
-  actions: Pick<WaveAuthActions, "onLogIn" | "onSso" | "onProvider" | "onDone">
+  actions: Pick<WaveAuthActions, "onLogIn" | "onSso" | "onProvider">
+  remember: boolean
+  onRemember: (remember: boolean) => void
+  onDone: () => void
   onForgot: () => void
   onMode: (sso: boolean) => void
   onTwoStep: () => void
 }) {
   const { pending, error, setError, call } = useCall()
   const [emailError, setEmailError] = React.useState("")
-  const [remember, setRemember] = React.useState(true)
   const [filled, setFilled] = React.useState({ email: email !== "", password: false })
   const [waiting, setWaiting] = React.useState(false)
   const emailField = React.useRef<HTMLInputElement>(null)
@@ -604,7 +632,7 @@ function LogIn({
             const message = problemIn(answer)
             if (message) return message
             if (answer && typeof answer === "object" && "twoStep" in answer && answer.twoStep) onTwoStep()
-            else actions.onDone?.()
+            else onDone()
           })
           if (problem) passwordField.current?.focus()
         }}
@@ -657,7 +685,7 @@ function LogIn({
             <Checkbox
               id={`${id}-remember`}
               checked={remember}
-              onCheckedChange={(on) => setRemember(on === true)}
+              onCheckedChange={(on) => onRemember(on === true)}
               className="size-3.5 rounded-[4px] border-(--edge) data-[state=checked]:border-brand [&_svg]:size-2.5"
             />
             <label htmlFor={`${id}-remember`} className="text-(--strong)">
@@ -696,7 +724,7 @@ function LogIn({
                 if (provider === "email") return onMode(false)
                 const message = problemIn(await actions.onProvider?.(provider))
                 if (message) return message
-                actions.onDone?.()
+                onDone()
               }}
             />
           </Glow>
@@ -815,7 +843,22 @@ function BackupForm({ focus, onCode }: { focus: boolean; onCode: (code: string) 
   )
 }
 
-function ResetForm({ focus, email, onReset }: { focus: boolean; email: string; onReset: (email: string, backup?: string) => Answer }) {
+function ResetForm({
+  focus,
+  email,
+  onTyped,
+  backupEmail,
+  onBackupEmail,
+  onReset,
+}: {
+  focus: boolean
+  email: string
+  /** Called when they leave the field, so it is there when they come back. */
+  onTyped: (email: string) => void
+  backupEmail: string
+  onBackupEmail: (email: string) => void
+  onReset: (email: string, backup?: string) => Answer
+}) {
   const { pending, error, setError, call } = useCall()
   const [emailError, setEmailError] = React.useState("")
   const [backupError, setBackupError] = React.useState("")
@@ -859,6 +902,7 @@ function ResetForm({ focus, email, onReset }: { focus: boolean; email: string; o
           setError("")
           setFilled(event.target.value !== "")
         }}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
       <div className="mt-6">
         <Field
@@ -870,7 +914,9 @@ function ResetForm({ focus, email, onReset }: { focus: boolean; email: string; o
           readOnly={pending}
           error={backupError}
           aria-describedby="wave-backup-help"
+          defaultValue={backupEmail}
           onChange={() => setBackupError("")}
+          onBlur={(event) => onBackupEmail(event.target.value.trim())}
         />
       </div>
       <p id="wave-backup-help" className="mt-6 leading-[18px] text-ink-2">
@@ -931,6 +977,8 @@ function SignUp({
   focus,
   email,
   countries,
+  person,
+  onTyped,
   onSignUp,
   onProvider,
 }: {
@@ -938,16 +986,19 @@ function SignUp({
   focus: boolean
   email: string
   countries: string[]
+  person: { name: string; country: string; updates: boolean }
+  /** Called when they leave a field, so it is there when they come back. */
+  onTyped: (email: string, person: { name: string; country: string; updates: boolean }) => void
   onSignUp: (account: NewAccount) => Answer
   onProvider?: (provider: Provider) => Answer
 }) {
   const { pending, error, call } = useCall()
   const [wrong, setWrong] = React.useState<{ email?: string; name?: string; password?: string }>({})
-  const [filled, setFilled] = React.useState({ email: email !== "", name: false })
+  const [filled, setFilled] = React.useState({ email: email !== "", name: person.name !== "" })
   const [password, setPassword] = React.useState("")
   /* Google is working, so the form waits. */
   const [away, setAway] = React.useState(false)
-  const [updates, setUpdates] = React.useState(false)
+  const [updates, setUpdates] = React.useState(person.updates)
   const emailField = React.useRef<HTMLInputElement>(null)
   const nameField = React.useRef<HTMLInputElement>(null)
   const passwordField = React.useRef<HTMLInputElement>(null)
@@ -977,6 +1028,9 @@ function SignUp({
         method="post"
         noValidate
         className="mt-5"
+        onBlur={() =>
+          onTyped(emailField.current?.value.trim() ?? "", { name: nameField.current?.value ?? "", country: country.current?.value ?? "", updates })
+        }
         onSubmit={async (event) => {
           event.preventDefault()
           if (pending || away || !emailField.current || !nameField.current) return
@@ -1017,6 +1071,7 @@ function SignUp({
             label="Full name"
             name="name"
             autoComplete="name"
+            defaultValue={person.name}
             readOnly={pending}
             error={wrong.name}
             onChange={(event) => {
@@ -1047,7 +1102,7 @@ function SignUp({
                 id={`${id}-country`}
                 name="country"
                 autoComplete="country-name"
-                defaultValue="United States"
+                defaultValue={person.country}
                 className="h-[46px] w-full cursor-pointer appearance-none rounded-[6px] border border-(--edge) bg-field pe-10 ps-3 text-base text-ink outline-none focus-visible:border-(--focus) focus-visible:outline-hidden focus-visible:shadow-[0_0_0_3px_var(--halo)] md:text-[14px]"
               >
                 {countries.map((name) => (
