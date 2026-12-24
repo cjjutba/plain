@@ -48,7 +48,7 @@ export default function ScreensPage() {
           </div>
           <div className="mt-5 grid gap-4 xl:grid-cols-2">
             {screensIn(c.id).map((s) => (
-              <FrameCard key={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} description={s.description} mode={s.mode} />
+              <FrameCard key={s.name} live={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} description={s.description} mode={s.mode} />
             ))}
           </div>
         </section>

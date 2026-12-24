@@ -340,3 +340,80 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await page.waitForURL("**/screens/mirror-booking-screen");
   });
 }
+
+for (const size of ["desktop", "phone"] as const)
+  test(`a screen opens from its picture and works, ${size}`, async ({ page }) => {
+    await page.setViewportSize(SIZES[size]);
+    await open(page, "/screens");
+    await page.getByRole("link", { name: "Try Pill auth", exact: true }).click();
+    await page.waitForURL("**/try/pill-auth-screen");
+    const screen = page.frameLocator("iframe");
+    await screen.getByRole("textbox", { name: "Email" }).fill("ada@example.com");
+    await expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("ada@example.com");
+    /* The window is the screen's own: nothing beside it scrolls. */
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    await page.getByRole("link", { name: "Get the code" }).click();
+    await page.waitForURL("**/screens/pill-auth-screen");
+    await page.getByRole("link", { name: "Open Pill auth in the whole window" }).click();
+    await page.waitForURL("**/try/pill-auth-screen");
+    await page.getByRole("link", { name: "All screens" }).click();
+    await page.waitForURL("**/screens");
+  });
+
+test("a step on the home page opens that step, live", async ({ page }) => {
+  await open(page, "/");
+  const step = page.locator('a[href*="?step="]').nth(1);
+  const asked = (await step.getAttribute("href"))!.split("?")[1];
+  await step.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForURL(`**?${asked}`);
+  await expect(page.locator("iframe")).toHaveAttribute("src", new RegExp(asked));
+});
+
+test("the picture in the middle of the home page can be tried, and a name nobody has is not found", async ({ page, request }) => {
+  await open(page, "/");
+  const slide = page.getByRole("link", { name: /^Try / }).first();
+  await slide.click();
+  await page.waitForURL("**/try/*");
+  await expect(page.locator("iframe")).toBeVisible();
+  expect((await request.get("/try/nope")).status()).toBe(404);
+  expect((await request.get("/try/till-checkout-screen")).status()).toBe(404);
+});
+
+test("the bar over a screen follows it, and a change of mode keeps what was typed", async ({ page }) => {
+  await open(page, "/screens");
+  await open(page, "/try/pill-auth-screen?mode=dark");
+  const screen = page.frameLocator("iframe");
+  const dark = page.getByRole("radio", { name: "Dark mode" });
+  const light = page.getByRole("radio", { name: "Light mode" });
+  await screen.getByRole("textbox", { name: "Email" }).fill("ada@example.com");
+  await expect(dark).toBeChecked();
+  await light.click();
+  await expect(screen.locator("html")).not.toHaveClass(/dark/);
+  await expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("ada@example.com");
+  /* D on the bar, and D in the screen, change both. */
+  await light.press("d");
+  await expect(screen.locator("html")).toHaveClass(/dark/);
+  await screen.getByRole("button", { name: "Continue", exact: true }).press("d");
+  await expect(light).toBeChecked();
+  await page.goBack();
+  await page.waitForURL("**/screens");
+
+  await open(page, "/try/issues-screen");
+  await screen.getByRole("link", { name: "Inbox" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
+  await page.getByRole("link", { name: "Get the code" }).click();
+  await page.waitForURL("**/screens/inbox-screen");
+  await expect(page.locator('iframe[title$=", live"]')).toHaveCount(0);
+});
+
+for (const width of [1024, 768, 320])
+  test(`the bar over a preview fits, ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/screens/pill-auth-screen");
+    const card = page.locator('[data-slot="tabs"]').filter({ has: page.getByRole("radio", { name: "Dark mode" }) });
+    const bar = card.getByRole("radio", { name: "Dark mode" });
+    const [inner, outer] = [(await bar.boundingBox())!, (await card.boundingBox())!];
+    expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
+  });
