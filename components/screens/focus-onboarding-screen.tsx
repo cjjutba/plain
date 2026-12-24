@@ -4,6 +4,7 @@ import "@fontsource-variable/inter/opsz.css"
 
 import * as React from "react"
 
+import { useBusy, useLatest, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { BarChartIcon } from "@/components/icons/bar-chart"
@@ -232,7 +233,14 @@ function FocusOnboardingScreen({
   const [came, setCame] = React.useState<keyof typeof come>()
   const timer = React.useRef<number>(undefined)
   const save = useSave()
-  React.useEffect(() => () => window.clearTimeout(timer.current), [])
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
+  /* The set up that runs. Coming back to the page waits for it, and does not start another. */
+  const settingUp = React.useRef<Promise<Awaited<SaveAnswer>>>(undefined)
+  useVisit(() => {
+    window.clearTimeout(timer.current)
+    setLeaving(false)
+  })
 
   const dots = DOTS.filter((dot) => (dot.name !== "Code" || onConnect) && (dot.name !== "Team" || onInvite) && (dot.name !== "Updates" || updates.length > 0 || follow))
   const at = dots.findIndex((dot) => dot.steps.includes(step))
@@ -248,6 +256,7 @@ function FocusOnboardingScreen({
   function go(next: FocusOnboardingStep, how: keyof typeof come = "on") {
     if (leaving || save.pending) return
     const arrive = () => {
+      settingUp.current = undefined
       setLeaving(false)
       setCame(how)
       setStep(next)
@@ -279,7 +288,7 @@ function FocusOnboardingScreen({
         regions={regions}
         regionHelp={regionHelp}
         onSubmit={async (workspace) => {
-          if (await save.run(() => onWorkspace(workspace), "The workspace was not made. Try again.")) go(onSetUp ? "setting-up" : "welcome")
+          if (await save.run(() => once("workspace", JSON.stringify(workspace), () => onWorkspace(workspace)), "The workspace was not made. Try again.")) go(onSetUp ? "setting-up" : "welcome")
         }}
       />
     ),
@@ -290,7 +299,12 @@ function FocusOnboardingScreen({
         place={place}
         logo={logo}
         onStart={async () => {
-          if (await save.run(() => onSetUp?.(answers.workspace), "Your workspace is not ready yet.")) go("welcome")
+          const work = (settingUp.current ??= (async () => onSetUp?.(answers.workspace))())
+          const isReady = await save.run(() => work, "Your workspace is not ready yet.")
+          /* Another visit is waiting for the same work. */
+          if (isReady === undefined) return
+          if (isReady) go("welcome")
+          else settingUp.current = undefined
         }}
       />
     ),
@@ -413,7 +427,7 @@ function FocusOnboardingScreen({
         invited={answers.invited}
         onNext={goOn}
         onSend={async (emails) => {
-          if (await save.run(() => onInvite?.(emails), "The invites were not sent. Try again.")) {
+          if (await save.run(() => once("invite", emails.join(), () => onInvite?.(emails)), "The invites were not sent. Try again.")) {
             set({ invited: [...answers.invited, ...emails] })
             return true
           }
@@ -674,13 +688,11 @@ function WorkspaceStep({
 }
 
 function SettingUpStep({ focus, save, place, logo, onStart }: { focus: boolean; save: Save; place: string; logo: React.ReactNode; onStart: () => void }) {
-  const started = React.useRef(false)
   const [again, setAgain] = React.useState(false)
-  React.useEffect(() => {
-    if (started.current) return
-    started.current = true
-    onStart()
-  }, [onStart])
+  const start = useLatest(() => {
+    if (!save.problem) onStart()
+  })
+  React.useEffect(() => start(), [start])
 
   return (
     <Form
@@ -820,12 +832,12 @@ function KeysToPress({ onOpen }: { onOpen: () => void }) {
       <p className="px-4 text-[15px] leading-[23px] font-semibold">Press both keys to open it, or tap them:</p>
       <button
         type="button"
-        aria-label={`Open the command menu, ${mac ? "Command" : "Control"} K`}
+        aria-label={`Open the command menu, ${mac ? "Command" : "Ctrl"} K`}
         aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
         onClick={onOpen}
         className="group mt-[29px] flex cursor-pointer gap-3 rounded-[8px] pb-1 focus-ring"
       >
-        <span className={cap(held.mod)}>{mac ? <CommandIcon play="none" size={45} strokeWidth={1.45} /> : <span className="text-[26px]">Ctrl</span>}</span>
+        <span className={cap(held.mod)}>{mac ? <CommandIcon play="none" size={45} strokeWidth={1.45} /> : <span className="text-[26px]">Ctrl</span>}</span>{" "}
         <span className={cap(held.k)}>K</span>
       </button>
     </div>
@@ -1100,13 +1112,14 @@ function ReadyStep({
   place: string
   appName: string
   tips: FocusOnboardingTip[]
-  onOpen: () => Promise<boolean>
+  onOpen: () => Promise<boolean | undefined>
 }) {
-  const [open, setOpen] = React.useState(false)
+  /* It waits while the app opens, and works again when they come back to this page. */
+  const { busy: opening, finish } = useBusy()
   return (
     <Form
       onSubmit={async () => {
-        if (!open && (await onOpen())) setOpen(true)
+        if (!opening && (await onOpen())) finish()
       }}
     >
       <Title focus={focus}>{place ? `${place} is ready` : "You are ready"}</Title>
@@ -1125,7 +1138,7 @@ function ReadyStep({
         ))}
       </ul>
       <Problem className="mt-6 -mb-6">{save.problem}</Problem>
-      <MainButton pending={save.pending || open} waiting={`Opening ${appName}`} className="mt-12">
+      <MainButton pending={save.pending || opening !== null} waiting={`Opening ${appName}`} className="mt-12">
         Open {appName}
       </MainButton>
     </Form>
@@ -1330,19 +1343,18 @@ const ticket = (name: string) => (toAddress(name).replaceAll("-", "").slice(0, 3
 
 type Save = ReturnType<typeof useSave>
 
-/** One save at a time: its wait and what went wrong. `run` is true when it worked. */
+/** One save at a time for the whole flow: its wait and what went wrong. */
 function useSave() {
-  const [pending, setPending] = React.useState(false)
-  const [problem, setProblem] = React.useState<string>()
-  const clear = () => setProblem(undefined)
+  const { pending, error, setError, call } = useStepCall()
+  const problem = error || undefined
+  const clear = () => setError("")
+  /** True when it worked, false when it did not, and undefined when it did not count. */
   async function run(work: () => SaveAnswer, fallback: string) {
-    if (pending) return false
-    setPending(true)
-    clear()
-    const done = await attempt(work, fallback)
-    setPending(false)
-    if (!done.ok) setProblem(done.message)
-    return done.ok
+    const message = await call(async () => {
+      const done = await attempt(work, fallback)
+      return done.ok ? undefined : done.message
+    })
+    return message === false ? undefined : message === undefined
   }
   return { pending, problem, clear, run }
 }

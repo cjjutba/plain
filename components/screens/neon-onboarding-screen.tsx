@@ -4,6 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/inter-tight"
 import "@fontsource-variable/noto-serif-display/wdth.css"
 
+import { useFileUrl, useHandOver, useLatest, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, money, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -199,7 +200,8 @@ function NeonOnboardingScreen({
   const [birth, setBirth] = React.useState(() => toBirth(answers.birthday))
   /* Genres they added themselves stay in the list when they come back to it. */
   const [added, setAdded] = React.useState(() => answers.genres.filter((g) => !genres.includes(g)))
-  const [photoUrl, setPhotoUrl] = React.useState("")
+  const photoUrl = useFileUrl(answers.photo)
+  const handOver = useHandOver()
   const [at, setAt] = React.useState<{ step: NeonOnboardingStep; from: NeonOnboardingStep | null; next: NeonOnboardingStep | null }>({
     step: defaultStep,
     from: null,
@@ -211,8 +213,11 @@ function NeonOnboardingScreen({
   const visit = React.useRef(0)
   const root = React.useRef<HTMLDivElement>(null)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
-  React.useEffect(() => () => clearTimeout(timer.current), [])
-  React.useEffect(() => () => URL.revokeObjectURL(photoUrl), [photoUrl])
+  useVisit(() => {
+    clearTimeout(timer.current)
+    visit.current += 1
+    setAt((now) => ({ ...now, next: null }))
+  })
   /* Out of view, as in a page with this screen in it, everything rests. */
   React.useEffect(() => {
     const seen = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting))
@@ -266,10 +271,7 @@ function NeonOnboardingScreen({
         answers={answers}
         photoUrl={photoUrl}
         onChange={change}
-        onPhoto={(photo, url) => {
-          setPhotoUrl(url)
-          change({ photo })
-        }}
+        onPhoto={(photo) => change({ photo })}
         onCheck={actions.onCheckUsername}
         onNext={(patch) => save(patch, "genres")}
       />
@@ -298,7 +300,7 @@ function NeonOnboardingScreen({
         onBack={() => go("invite")}
       />
     ),
-    ready: () => <ReadyStep focus={heading.focus} appName={appName} answers={answers} photoUrl={photoUrl} onDone={() => actions.onDone?.(answers)} />,
+    ready: () => <ReadyStep focus={heading.focus} appName={appName} answers={answers} photoUrl={photoUrl} onDone={() => handOver(() => actions.onDone?.(answers))} />,
   }
 
   return (
@@ -400,25 +402,6 @@ function Problem({ children, className }: { children: React.ReactNode; className
       {children}
     </p>
   )
-}
-
-/** Runs one save at a time and keeps what went wrong. */
-function useSaving() {
-  const [saving, setSaving] = React.useState(false)
-  const [problem, setProblem] = React.useState("")
-  const busy = React.useRef(false)
-
-  async function run(job: () => Promise<string | undefined | void>) {
-    if (busy.current) return
-    busy.current = true
-    setSaving(true)
-    setProblem("")
-    const message = await job()
-    busy.current = false
-    setSaving(false)
-    if (message) setProblem(message)
-  }
-  return { saving, problem, run }
 }
 
 /* ---------- the light ---------- */
@@ -575,7 +558,7 @@ function BirthdayStep({
   container: React.RefObject<HTMLDivElement | null>
   onNext: (birthday: string) => Promise<string | undefined>
 }) {
-  const { saving, problem, run } = useSaving()
+  const { pending: saving, error: problem, call: run } = useStepCall()
   const [invalid, setInvalid] = React.useState("")
   const month = React.useRef<HTMLInputElement>(null)
   const day = React.useRef<HTMLInputElement>(null)
@@ -740,7 +723,7 @@ function RoleStep({
   onValue,
   onNext,
 }: Heading & { roles: NeonRole[]; value: string; onValue: (role: string) => void; onNext: () => Promise<string | undefined> }) {
-  const { saving, problem, run } = useSaving()
+  const { pending: saving, error: problem, call: run } = useStepCall()
   const [missing, setMissing] = React.useState(false)
   const group = React.useRef<HTMLDivElement>(null)
   const id = React.useId()
@@ -817,11 +800,11 @@ function ProfileStep({
   answers: NeonOnboardingAnswers
   photoUrl: string
   onChange: (patch: Partial<NeonOnboardingAnswers>) => void
-  onPhoto: (photo: File | null, url: string) => void
+  onPhoto: (photo: File | null) => void
   onCheck?: (username: string) => SaveAnswer
   onNext: (patch: Partial<NeonOnboardingAnswers>) => Promise<string | undefined>
 }) {
-  const { saving, problem, run } = useSaving()
+  const { pending: saving, error: problem, call: run } = useStepCall()
   const [errors, setErrors] = React.useState<{ photo?: string; username?: string; fullName?: string }>({})
   /* The last username that was asked about, and what the answer was. */
   const [checked, setChecked] = React.useState<{ username: string; isFree: boolean } | null>(null)
@@ -829,13 +812,7 @@ function ProfileStep({
   const name = React.useRef<HTMLInputElement>(null)
   const file = React.useRef<HTMLInputElement>(null)
   const latest = React.useRef("")
-  const isHere = React.useRef(true)
-  React.useEffect(() => {
-    isHere.current = true
-    return () => {
-      isHere.current = false
-    }
-  }, [])
+  const visit = useVisit()
   const id = React.useId()
 
   /** Answers true when the username can be used. */
@@ -860,9 +837,10 @@ function ProfileStep({
     const fullName = answers.fullName.trim()
     const noName = fullName ? undefined : "Tell us your name."
     setErrors((all) => ({ ...all, fullName: noName }))
+    const isHere = visit()
     const isFree = await check(username)
     /* They went back while it was being checked. */
-    if (!isHere.current) return
+    if (!isHere()) return
     if (!isFree || noName) {
       ;(isFree ? name : handle).current?.focus()
       return
@@ -875,7 +853,7 @@ function ProfileStep({
     const why = !photo.type.startsWith("image/") ? "That file is not a picture." : photo.size > MAX_PHOTO * 1024 * 1024 ? `Pick a picture under ${MAX_PHOTO} MB.` : ""
     setErrors((all) => ({ ...all, photo: why }))
     if (why) return
-    onPhoto(photo, URL.createObjectURL(photo))
+    onPhoto(photo)
   }
 
   return (
@@ -895,7 +873,7 @@ function ProfileStep({
         pattern={answers.pattern}
         url={photoUrl}
         onBroken={() => {
-          onPhoto(null, "")
+          onPhoto(null)
           setErrors((all) => ({ ...all, photo: "That picture could not be opened." }))
         }}
       />
@@ -908,7 +886,7 @@ function ProfileStep({
           variant="secondary"
           className={cn(quiet, "max-sm:px-6")}
           onClick={() => {
-            onPhoto(null, "")
+            onPhoto(null)
             setErrors((all) => ({ ...all, photo: undefined }))
             onChange({ pattern: answers.pattern + 1 })
           }}
@@ -1058,7 +1036,7 @@ function GenresStep({
   onAdd,
   onNext,
 }: Heading & { genres: string[]; value: string[]; onValue: (genres: string[]) => void; onAdd: (name: string) => void; onNext: () => Promise<string | undefined> }) {
-  const { saving, problem, run } = useSaving()
+  const { pending: saving, error: problem, call: run } = useStepCall()
   const [adding, setAdding] = React.useState(false)
   /* One stop for Tab. The arrow keys go from one to the next. */
   const [stop, setStop] = React.useState(0)
@@ -1164,7 +1142,7 @@ function PlanStep({
   onYearly,
   onPlan,
 }: Heading & { plans: NeonPlan[]; currency: string; yearly: boolean; onYearly: (yearly: boolean) => void; onPlan: (plan: string) => Promise<string | undefined> }) {
-  const { saving, problem, run } = useSaving()
+  const { pending: saving, error: problem, call: run } = useStepCall()
   const [picked, setPicked] = React.useState("")
   const id = React.useId()
   const saves = Math.max(0, ...plans.map((p) => (p.monthly ? Math.round((1 - p.yearly / p.monthly) * 100) : 0)))
@@ -1283,7 +1261,7 @@ function Badge({ pink, children }: { pink?: boolean; children: React.ReactNode }
 }
 
 function InviteStep({ focus, progress, dots, url, onNext }: Heading & { url: string; onNext: () => Promise<string | undefined> }) {
-  const { saving, problem, run } = useSaving()
+  const { pending: saving, error: problem, call: run } = useStepCall()
   const [blocked, setBlocked] = React.useState(false)
   const id = React.useId()
   return (
@@ -1343,23 +1321,23 @@ function SetupStep({
   const [problem, setProblem] = React.useState("")
   const [line, setLine] = React.useState(0)
   const [tried, setTried] = React.useState(false)
-  const isHere = React.useRef(false)
-  const started = React.useRef(false)
+  const visit = useVisit()
+  /* The setup that runs. Coming back to the page waits for it, and does not start another. */
+  const work = React.useRef<ReturnType<typeof onSetup>>(undefined)
 
-  const start = React.useEffectEvent(async () => {
-    const answer = await onSetup()
-    if (!isHere.current) return
-    if (answer.ok) onReady()
-    else setProblem(answer.message)
-  })
+  async function run() {
+    const isHere = visit()
+    const answer = await (work.current ??= onSetup())
+    if (!isHere()) return
+    if (answer.ok) return onReady()
+    work.current = undefined
+    setProblem(answer.message)
+  }
+  const start = useLatest(() => void (problem || run()))
   React.useEffect(() => {
-    isHere.current = true
-    if (!started.current) start()
-    started.current = true
-    return () => {
-      isHere.current = false
-    }
-  }, [])
+    const soon = setTimeout(() => start())
+    return () => clearTimeout(soon)
+  }, [start])
 
   const isWaiting = !problem
   React.useEffect(() => {
@@ -1373,13 +1351,10 @@ function SetupStep({
     if (problem) again.current?.focus()
   }, [problem])
 
-  async function retry() {
+  function retry() {
     setProblem("")
     setTried(true)
-    const answer = await onSetup()
-    if (!isHere.current) return
-    if (answer.ok) onReady()
-    else setProblem(answer.message)
+    void run()
   }
 
   return (
