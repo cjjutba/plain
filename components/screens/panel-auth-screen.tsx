@@ -119,6 +119,7 @@ function PanelAuthScreen({
   defaultEmail = "",
   defaultReason = "reset",
   onStepChange,
+  history = true,
   homeHref = "/",
   contactHref,
   termsHref = "/terms",
@@ -153,6 +154,8 @@ function PanelAuthScreen({
   defaultReason?: LinkReason
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: PanelAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   /** Shows "Have a question?" at the top. */
   contactHref?: string
@@ -160,11 +163,19 @@ function PanelAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [reason, setReason] = React.useState(defaultReason)
+  /* What was picked on the way to an account, for when they come back to it. */
+  const [agreed, setAgreed] = React.useState(false)
+  const [picked, setPicked] = React.useState<string[]>([])
   const [email, setEmail] = React.useState(defaultEmail)
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, agreed, ...picked], start: "log-in", name: "panel-auth" })
   /* A provider button is working, so the form waits. */
   const [away, setAway] = React.useState(false)
+
+  function done() {
+    end()
+    actions.onDone?.()
+  }
 
   function sent(to: string, why: LinkReason) {
     setEmail(to)
@@ -175,7 +186,7 @@ function PanelAuthScreen({
   async function provide(provider: Provider) {
     const message = problemIn(await actions.onProvider?.(provider))
     if (message) return message
-    actions.onDone?.()
+    done()
   }
 
   const name = (
@@ -230,7 +241,7 @@ function PanelAuthScreen({
           onPassword={async (password) => {
             const message = problemIn(await actions.onLogIn({ email, password }))
             if (message) return message
-            actions.onDone?.()
+            done()
           }}
         />
         {under("Use another email", "log-in")}
@@ -268,6 +279,10 @@ function PanelAuthScreen({
         termsHref={termsHref}
         privacyHref={privacyHref}
         onTyped={setEmail}
+        agreed={agreed}
+        onAgreed={setAgreed}
+        picked={picked}
+        onPicked={setPicked}
         onAccount={async (details) => {
           const message = problemIn(await actions.onSignUp(details))
           if (message) return message
@@ -321,7 +336,7 @@ function PanelAuthScreen({
           onPassword={async (password) => {
             const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
-            go("changed")
+            go("changed", "close")
           }}
         />
       </>
@@ -331,7 +346,7 @@ function PanelAuthScreen({
         <Title focus={moved} text="You can log in with your new password now.">
           Password changed
         </Title>
-        <Button size="lg" className={cn(button, "mt-8 hover:bg-(--press)")} onClick={() => go("log-in")}>
+        <Button size="lg" className={cn(button, "mt-8 hover:bg-(--press)")} onClick={() => go("log-in", "close")}>
           Log in
         </Button>
       </>
@@ -528,6 +543,10 @@ function SignUpForm({
   termsHref,
   privacyHref,
   onTyped,
+  agreed,
+  onAgreed,
+  picked,
+  onPicked,
   onAccount,
 }: {
   focus: boolean
@@ -536,13 +555,15 @@ function SignUpForm({
   termsHref: string
   privacyHref: string
   onTyped: (email: string) => void
+  agreed: boolean
+  onAgreed: (agreed: boolean) => void
+  picked: string[]
+  onPicked: (picked: string[]) => void
   onAccount: PanelAuthActions["onSignUp"]
 }) {
   const { pending, error, setError, call } = useCall()
   const [email, setEmail] = React.useState(defaultEmail)
   const [password, setPassword] = React.useState("")
-  const [agreed, setAgreed] = React.useState(false)
-  const [on, setOn] = React.useState<string[]>([])
   const [open, setOpen] = React.useState(false)
   const [wrong, setWrong] = React.useState<{ email?: string; password?: string; terms?: string }>({})
   const emailField = React.useRef<HTMLInputElement>(null)
@@ -567,7 +588,7 @@ function SignUpForm({
         if (found.email) return emailField.current.focus()
         if (found.password) return passwordField.current?.focus()
         if (found.terms) return terms.current?.focus()
-        const details = { email: emailField.current.value, password, choices: on }
+        const details = { email: emailField.current.value, password, choices: picked }
         if (await call(() => onAccount(details))) emailField.current?.focus()
       }}
     >
@@ -610,7 +631,7 @@ function SignUpForm({
           aria-invalid={wrong.terms ? true : undefined}
           aria-describedby={wrong.terms ? `${id}-terms-error` : undefined}
           onCheckedChange={(checked) => {
-            setAgreed(checked === true)
+            onAgreed(checked === true)
             setWrong({ ...wrong, terms: "" })
           }}
         />
@@ -655,8 +676,8 @@ function SignUpForm({
                     <span>{choice.label}</span>
                     <Switch
                       className={cn("mt-px", ring)}
-                      checked={on.includes(choice.id)}
-                      onCheckedChange={(checked) => setOn(checked ? [...on, choice.id] : on.filter((one) => one !== choice.id))}
+                      checked={picked.includes(choice.id)}
+                      onCheckedChange={(checked) => onPicked(checked ? [...picked, choice.id] : picked.filter((one) => one !== choice.id))}
                     />
                   </label>
                 ))}
