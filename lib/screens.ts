@@ -2546,6 +2546,1636 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
     height: 840,
   },
   {
+    name: "focus-issues-screen",
+    title: "Focus issues",
+    category: "workspace",
+    description: "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data. Studied from Linear.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { FocusIssuesScreen, type FocusIssue, type FocusNotification, type FocusPerson } from "@/components/screens/focus-issues-screen"
+
+async function send(method: string, url: string, body: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "Your change was not saved. Try again." }
+  return response.json()
+}
+
+export function IssuesPage({ issues, inbox, people, me }: { issues: FocusIssue[]; inbox: FocusNotification[]; people: FocusPerson[]; me: FocusPerson }) {
+  const router = useRouter()
+
+  return (
+    <FocusIssuesScreen
+      appName="Acme"
+      team={{ name: "Web", key: "WEB" }}
+      issues={issues}
+      notifications={inbox}
+      people={people}
+      me={me}
+      onCreate={(issue) => send("POST", "/api/issues", issue)}
+      onUpdate={(id, values, entry) => send("PATCH", "/api/issues/" + id, { values, entry })}
+      onDelete={(ids) => send("DELETE", "/api/issues", { ids })}
+      onRestore={(gone) => send("POST", "/api/issues/restore", { ids: gone.map((issue) => issue.id) })}
+      onNotificationUpdate={(ids, values) => send("PATCH", "/api/inbox", { ids, values })}
+      onNotificationDelete={(ids) => send("DELETE", "/api/inbox", { ids })}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "The list, the board, the issue page and the inbox read one list of issues. A status you change in the inbox is changed in the list too.",
+      "Every property of a row opens its picker with a click or a key: S, A, P, L, and Shift with P, D or E. A number takes the value beside it. Press ? for all the keys.",
+      "Each change shows at once and saves through onUpdate, one call for each issue. When a save fails, only that issue goes back, and a toast says why.",
+      "onUpdate also gets the line the screen wrote in the activity, such as a comment or a new status. Save it with the issue, or write your own on the server.",
+      "Command Z takes back the last change. Without onRestore a deleted issue can't come back, so the screen asks before it deletes.",
+      "A callback you leave out takes its controls away. With no callbacks the screen only reads. onChange alone turns every change on.",
+      "You can drag rows between groups, and inside a group when the order is Manual. Option, Shift and an arrow key do the same.",
+      "It has a look of its own, set at the top of the file, light and dark. It changes nothing outside this screen. Inter comes from a font package.",
+      "On a phone the sidebar is a drawer and a bar at the bottom has the pages. Hold a row for its menu, and choose Select there to change many.",
+      "Projects, views and goals in the sidebar are links to pages of yours. The screen does not have those pages.",
+    ],
+    props: [
+      ["me", "FocusPerson", "", "The person who is signed in. Needed."],
+      ["issues", "FocusIssue[]", "[]", "Every issue of the team. New data in it shows."],
+      ["notifications", "FocusNotification[]", "[]", "What is in the inbox. Each one names the issue it is about."],
+      ["statuses", "FocusStatus[]", "six samples", "id, name, kind and progress, in the order work goes through them."],
+      ["people", "FocusPerson[]", "[]", "Who issues can be given to."],
+      ["labels", "FocusLabel[]", "[]", "id, name and color."],
+      ["projects", "FocusProject[]", "[]", "id, name and color."],
+      ["team", "FocusTeam", "{ name: \"Issues\", key: \"ISS\" }", "Its name, the letters before a number, and its mark."],
+      ["onCreate", "(issue: FocusDraft) => FocusIssue | SaveAnswer", "", "Save a new issue. Answer the saved one, so it gets the id and the key of your server. May be async."],
+      ["onUpdate", "(id: string, values: Partial<FocusIssue>, entry?: FocusActivity) => SaveAnswer", "", "Save new values of one issue. entry is the line for its activity. May be async."],
+      ["onDelete", "(ids: string[]) => SaveAnswer", "", "Delete them. May be async."],
+      ["onRestore", "(issues: FocusIssue[]) => FocusIssue[] | SaveAnswer", "", "Bring back what was deleted. Without it Delete asks first."],
+      ["onChange", "(issues: FocusIssue[]) => void", "", "Called with every issue once a change is saved. On its own it turns every change on."],
+      ["onNotificationUpdate", "(ids: string[], values: Partial<FocusNotification>) => SaveAnswer", "", "Read, unread or snoozed."],
+      ["onNotificationDelete", "(ids: string[]) => SaveAnswer", "", "Take them out of the inbox."],
+      ["onNotificationRestore", "(notifications: FocusNotification[]) => FocusNotification[] | SaveAnswer", "", "Bring them back, for Undo."],
+      ["onPlaceChange", "(place: FocusPlace) => void", "", "The page, the tab and the open issue. Put it in the address."],
+      ["onDisplayChange", "(display: FocusDisplay) => void", "", "Save it, and pass it as defaultDisplay next time."],
+      ["issueHref", "(issue: FocusIssue) => string", "\"/issues/\" and its key", "The address of an issue, for the links people copy."],
+      ["defaultPage", "\"issues\" | \"mine\" | \"inbox\"", "\"issues\"", "Where it starts."],
+      ["defaultTab", "FocusTab", "\"all\", or \"assigned\" on mine", "all, active or backlog. On mine: assigned, created or subscribed."],
+      ["defaultOpenId", "string | null", "null", "The issue it starts with."],
+      ["defaultNotificationId", "string | null", "null", "The notification it starts with, on the inbox."],
+      ["defaultFilters", "FocusFilter[]", "[]", "field, values and not."],
+      ["defaultDisplay", "Partial<FocusDisplay>", "a list by status", "Layout, grouping, order, and what a row shows."],
+      ["defaultSelected", "string[]", "[]", "Issues that start selected."],
+      ["defaultPanel", "FocusPanel", "", "What starts open: create, command, display, filter, menu or keys."],
+      ["loading", "boolean", "false", "Shows grey rows in place of the list."],
+      ["error", "string", "", "Why the issues did not load."],
+      ["onRetry", "() => void", "", "Shows Try again under the error."],
+      ["now", "string", "the browser's clock", "The moment to count from, ISO."],
+      ["timeZone", "string", "\"UTC\"", "Where the days begin, such as Asia/Manila."],
+      ["links", "FocusLinks[]", "[]", "More links in the sidebar, in sections."],
+      ["teamLinks", "FocusLinks[\"links\"]", "[]", "More links under the team."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page of your app. Without it the links are plain links."],
+      ["onSignOut", "() => void", "", "Shows Log out in the menu at the top."],
+      ["appName", "string", "\"Plain\"", "The name at the top."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["className", "string", "", "On the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Linear's issue list, issue page and inbox",
+      href: "https://linear.app/homepage",
+      text: "The layout, the sizes, the spacing and the colours were measured on captures of the app, light and dark. The app itself needs an account and was not opened. The font, the speed of a highlight, the focus ring and the shortcuts were read in December 2026 on the public home page and in the public docs. The words, the drawn marks, the icons, the sample data, a few darker greys and the slower motions are ours.",
+    },
+  },
+  {
+    name: "thread-issue-screen",
+    title: "Thread issue",
+    category: "workspace",
+    description: "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one. Studied from GitHub.",
+    usage: `"use client"
+
+import * as React from "react"
+import { useRouter } from "next/navigation"
+
+import { ThreadIssueScreen, type ThreadIssue, type ThreadLabel, type ThreadPerson } from "@/components/screens/thread-issue-screen"
+
+async function send(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "The server did not save it." }
+}
+
+type Props = { issues: ThreadIssue[]; me: ThreadPerson; people: ThreadPerson[]; labels: ThreadLabel[]; open?: string }
+
+export function IssuesPage({ issues, me, people, labels, open }: Props) {
+  const router = useRouter()
+
+  return (
+    <ThreadIssueScreen
+      issues={issues}
+      me={me}
+      people={people}
+      labels={labels}
+      owner="acme"
+      repo="website"
+      defaultView={open ? "issue" : "list"}
+      defaultIssue={open}
+      onNavigate={(href) => router.push(href)}
+      onCreateIssue={(issue) => send("POST", "/api/issues", issue)}
+      onUpdateIssue={(id, changes, events) => send("PATCH", \`/api/issues/\${id}\`, { changes, events })}
+      onDeleteIssue={(id) => send("DELETE", \`/api/issues/\${id}\`)}
+      onCreateComment={(issue, comment) => send("POST", \`/api/issues/\${issue}/comments\`, comment)}
+      onUpdateComment={(issue, comment, changes) => send("PATCH", \`/api/issues/\${issue}/comments/\${comment}\`, changes)}
+      onDeleteComment={(issue, comment) => send("DELETE", \`/api/issues/\${issue}/comments/\${comment}\`)}
+      onReact={(issue, comment, reaction, on) => send(on ? "PUT" : "DELETE", \`/api/issues/\${issue}/reactions\`, { comment, reaction })}
+    />
+  )
+}`,
+    notes: [
+      "One install has the issue, the list and the page for a new issue. defaultView and defaultIssue open it on any of them, and onViewChange says when the person moves, so you can keep the address in step.",
+      "Pass issues and the screen keeps the list. Pass items instead when your app keeps it. Every change shows at once. If your callback throws or answers { error }, the screen puts the old value back and shows the message.",
+      "onUpdateIssue gets the lines for the timeline as its third value, such as who added which label. Save them with the change, or the line is gone after a reload.",
+      "Answer { id } from onCreateIssue or onCreateComment, and the id of your server takes the place of the one made in the browser.",
+      "The text is markdown. A small renderer in the file draws headings, lists, task lists, tables, code, quotes, notes, links, pictures, @people and #numbers as React elements. It never writes HTML from a string, so tags in a comment show as text. Links with any other address than http, https, mailto, tel, / or # stay plain text.",
+      "Labels and types take any color of six digits. The screen works out text that can be read on it, in light and dark.",
+      "The query of the list knows is, state, author, assignee, label, milestone, project, type, mentions, no and sort. A minus before a word leaves it out. All of it runs in the browser on the issues you pass.",
+      "Without onUpload nobody can add a file. The other controls also go away when nothing would save them, so a page for reading needs no other version.",
+      "Single keys work while no field has the focus: C, L, A, M, P, T, E, R and U, and J, K and X in the list. The question mark shows them all.",
+      "It has a look of its own, set at the top of the file, for light and dark. It changes nothing outside this screen. The font is the one of the device.",
+      "The page scrolls with the window. Put the screen on a page of its own, without another header above it.",
+    ],
+    props: [
+      ["issues", "ThreadIssue[]", "[]", "The list to start with, when the screen keeps it."],
+      ["items", "ThreadIssue[]", "", "Your list, when your app keeps it. Use it with onChange."],
+      ["onChange", "(issues: ThreadIssue[]) => void", "", "The whole list after each change."],
+      ["me", "ThreadPerson", "", "The person signed in. Without it nobody can comment or react."],
+      ["people", "ThreadPerson[]", "[]", "id, login and name, and if you like a color, an avatar and a role such as Maintainer."],
+      ["labels", "ThreadLabel[]", "[]", "id, name, color and description."],
+      ["milestones", "ThreadMilestone[]", "[]", "id, title, a due day and the progress from 0 to 100."],
+      ["types", "ThreadType[]", "[]", "id, name, color and description, such as Bug."],
+      ["projects", "ThreadProject[]", "[]", "id, title and statuses."],
+      ["pulls", "ThreadPull[]", "[]", "The pull requests an issue can be linked to."],
+      ["savedReplies", "ThreadReply[]", "[]", "Texts behind the last button of the toolbar."],
+      ["template", "string", "\"\"", "Fills in the text of a new issue."],
+      ["owner, repo", "string", "\"\", \"Project\"", "The name at the top."],
+      ["private", "boolean", "false", "Draws a lock before the name."],
+      ["repos", "ThreadLink[]", "[]", "The other projects, behind the arrow beside the name."],
+      ["tabs", "ThreadLink[]", "[]", "The tabs under the name. The one with href issues is this screen. The ones that do not fit go behind More."],
+      ["shortcuts", "ThreadLink[]", "[]", "The square buttons at the top."],
+      ["links, accountLinks", "ThreadLink[]", "[]", "The menu behind the first button, and the one behind the picture of the person signed in."],
+      ["appName, logo, homeHref", "string, ReactNode, string", "\"Plain\", none, \"/\"", "The mark at the top and where it goes."],
+      ["loading", "boolean", "false", "Shows the shape of the page."],
+      ["error, onRetry", "string, () => void", "", "Why the issues did not load, and what Try again does."],
+      ["defaultView", "\"issue\" | \"list\" | \"new\"", "\"issue\"", "Where it starts. Without defaultIssue it starts on the list."],
+      ["defaultIssue", "string", "", "The id of the issue to open."],
+      ["defaultQuery", "string", "\"is:issue state:open\"", "The query of the list."],
+      ["defaultDraft", "string", "", "A comment that was typed and not sent, for the issue that opens first."],
+      ["defaultPanel", "ThreadIssuePanel", "", "Opens a panel at the start: labels, assignees, close, edit, preview, sub-issue, search, keys or selected."],
+      ["now", "string", "the clock of the device", "The time it is, as an ISO time."],
+      ["issueHref", "(number: number) => string", "/issues/ and the number", "The address of an issue, for links and Copy link."],
+      ["onNavigate", "(href: string) => void", "", "Called for links that leave the screen."],
+      ["onViewChange", "(view: ThreadIssueView, issue?: string) => void", "", "Called when the screen shows another page."],
+      ["onCreateIssue", "(issue: ThreadIssue) => SaveAnswer | { id }", "", "Save a new issue. It may answer the saved one."],
+      ["onUpdateIssue", "(id: string, changes: ThreadIssueChanges, events: ThreadEvent[]) => SaveAnswer", "", "Save what changed, and the lines it adds to the timeline."],
+      ["onDeleteIssue", "(id: string) => SaveAnswer", "", "Delete an issue. The screen has asked first."],
+      ["onCreateComment", "(issue: string, comment: ThreadComment) => SaveAnswer | { id }", "", "Save a new comment."],
+      ["onUpdateComment", "(issue: string, comment: string, changes: Partial<ThreadComment>) => SaveAnswer", "", "Save a comment that was edited, hidden or shown again."],
+      ["onDeleteComment", "(issue: string, comment: string) => SaveAnswer", "", "Delete a comment. The screen has asked first."],
+      ["onReact", "(issue: string, comment: string | null, reaction: ThreadReaction, on: boolean) => SaveAnswer", "", "Add or take back a reaction. comment is null for the text at the top."],
+      ["onUpload", "(file: File) => Promise<string>", "", "Save a file and answer its address. Without it no files can be added."],
+      ["className", "string", "", "Classes for the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "GitHub's issue page, issue list and new issue page",
+      href: "https://github.com/primer/react/issues",
+      text: "The layout, sizes, type, colours and motion of the issue page and the list were read signed out on public repositories in December 2026, in light and dark. The controls of a person who is signed in, such as the pickers, the composer and the page for a new issue, were measured on captures of the app. The words, the sample issue, the icons, the darker edges of the fields and the parts of the phone that need an account are ours.",
+    },
+  },
+  {
+    name: "wallpaper-board-screen",
+    title: "Wallpaper board",
+    category: "workspace",
+    description: "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner. Studied from Trello.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { WallpaperBoardScreen, type BoardLabel, type BoardList, type BoardPerson, type WallpaperBoard, type WallpaperCard } from "@/components/screens/wallpaper-board-screen"
+
+async function send(url: string, method: string, body: object = {}) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "The server did not answer." }
+  return response.json()
+}
+
+type Data = { board: WallpaperBoard; boards: WallpaperBoard[]; lists: BoardList[]; cards: WallpaperCard[]; labels: BoardLabel[]; people: BoardPerson[]; me: string }
+
+export function BoardPage({ board, boards, lists, cards, labels, people, me }: Data) {
+  const router = useRouter()
+
+  return (
+    <WallpaperBoardScreen
+      appName="Acme"
+      board={board}
+      boards={boards}
+      defaultLists={lists}
+      defaultCards={cards}
+      defaultLabels={labels}
+      people={people}
+      me={me}
+      onCardCreate={(card, before) => send("/api/cards", "POST", { card, before })}
+      onCardUpdate={(id, values) => send(\`/api/cards/\${id}\`, "PATCH", values)}
+      onCardMove={(id, place) => send(\`/api/cards/\${id}/place\`, "PUT", place)}
+      onCardDelete={(id) => send(\`/api/cards/\${id}\`, "DELETE")}
+      onListCreate={(list, before) => send("/api/lists", "POST", { list, before })}
+      onListUpdate={(id, values) => send(\`/api/lists/\${id}\`, "PATCH", values)}
+      onListMove={(id, before) => send(\`/api/lists/\${id}/place\`, "PUT", { before })}
+      onBoardUpdate={(values) => send(\`/api/boards/\${board.id}\`, "PATCH", values)}
+      onBoardOpen={(id) => router.push(\`/boards/\${id}\`)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "One install has the board, the table, the inbox, the planner, the card window, quick edit, the filter, the menus and the board window. They all read the same cards, so a step you tick in the window counts on the card behind it.",
+      "Drag a card or a list with the mouse, or hold it for a moment with a finger. The board scrolls by itself near an edge, and Escape puts it back. Without a mouse, Shift and an arrow moves the card that has the focus.",
+      "Every change shows at once and is saved after. If your callback throws or answers { error }, the change goes back and a toast says why. Answer the saved card from onCardCreate, and its id replaces the temporary one.",
+      "A control whose callback is missing is not drawn. Without onCardMove no card can be dragged, and with no callbacks at all the board is one to read.",
+      "The ten wallpapers are code: six drawings and four gradients, no image files. Pass your own in wallpapers. background takes any CSS background, so a photo works too. Set tone to light when dark words read better on it.",
+      "The inbox is a list with the id inbox. Give a card that listId and only the inbox shows it. Filter those cards to the person who is signed in on your server.",
+      "Days are strings such as 2026-12-14, and times such as 2026-12-18T17:00, in the time of the reader. Change them to your own time zone where you save them.",
+      "description takes headings, lists, bold, italic, code and links, written as plain text. The screen builds the elements itself and never puts your HTML on the page. A link opens only when it starts with http, https, mailto, tel, / or #.",
+      "Press ? for all the keys. They work on the card under the pointer or the one with the focus, and they are off while you type. Undo with Z covers cards and lists until the page reloads.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, corners and shadows. The font is Inter from its own package. Nothing outside this screen changes.",
+      "The board draws every card it gets. We dragged with 526 cards and it held 60 frames a second. For thousands, archive the old ones or send fewer.",
+    ],
+    props: [
+      ["board", "WallpaperBoard", "", "The open board: id, title, wallpaper, starred, visibility, team and recent. A new id starts the screen again."],
+      ["defaultLists", "BoardList[]", "[]", "id, title, color, folded and archived for each list, in order."],
+      ["defaultCards", "WallpaperCard[]", "[]", "Every card, in order. listId says which list it is in, and inbox is the inbox. It can hold a description, labelIds, memberIds, start, due, done, a cover, checklists, links, notes and a plan."],
+      ["defaultLabels", "BoardLabel[]", "[]", "id, name and one of ten colours for each label."],
+      ["boards", "WallpaperBoard[]", "[]", "Every board, for the board window and the search."],
+      ["people", "BoardPerson[]", "[]", "id, name, handle and color for everybody on the board."],
+      ["me", "string", "", "The id of the person who is signed in. Without it nobody can comment or join a card."],
+      ["events", "PlannerEvent[]", "[]", "What is in their calendar. The planner shows it and changes nothing about it."],
+      ["wallpapers", "Wallpaper[]", "ten drawn ones", "id, name, background and tone for each."],
+      ["covers", "{ id: string; name: string; background: string }[]", "[]", "Pictures the cover menu offers beside the colours."],
+      ["now", "string", "the clock", "The local time, such as 2026-12-16T10:30. It decides what is late."],
+      ["onCardCreate", "(card: WallpaperCard, before: string | null) => Created<WallpaperCard>", "", "Save a new card. before is the card it goes above, or null for the end. Answer the saved card."],
+      ["onCardUpdate", "(id: string, values: Partial<WallpaperCard>) => SaveAnswer", "", "Save the values that changed: the title, labels, dates, checklists, comments, done or archived."],
+      ["onCardMove", "(id: string, place: CardPlace) => SaveAnswer", "", "Save the new place: listId, and the card it is above."],
+      ["onCardDelete", "(id: string) => SaveAnswer", "", "Delete an archived card for good."],
+      ["onListCreate", "(list: BoardList, before: string | null) => Created<BoardList>", "", "Save a new list. Answer the saved list."],
+      ["onListUpdate", "(id: string, values: Partial<BoardList>) => SaveAnswer", "", "Save the title, the colour, folded or archived."],
+      ["onListMove", "(id: string, before: string | null) => SaveAnswer", "", "Save the new place of a list."],
+      ["onLabelCreate", "(label: BoardLabel) => Created<BoardLabel>", "", "Save a new label. Answer the saved label."],
+      ["onLabelUpdate", "(id: string, values: Partial<BoardLabel>) => SaveAnswer", "", "Save the name or the colour of a label."],
+      ["onLabelDelete", "(id: string) => SaveAnswer", "", "Delete a label. It goes from every card."],
+      ["onCardsChange", "(cards: WallpaperCard[]) => void", "", "Every card, once a change is saved. On its own it turns on every change to cards, for an app that saves the whole board."],
+      ["onListsChange", "(lists: BoardList[]) => void", "", "The same for lists."],
+      ["onLabelsChange", "(labels: BoardLabel[]) => void", "", "The same for labels."],
+      ["onBoardUpdate", "(values: Partial<WallpaperBoard>) => SaveAnswer", "", "Save the title, the wallpaper, the star or who can see it."],
+      ["onBoardOpen", "(id: string) => void", "", "Another board was picked. Load it and pass its data."],
+      ["onBoardCreate", "(board: { title: string; wallpaper: string }) => SaveAnswer", "", "Make a board. Without it there is no Create a board."],
+      ["onInvite", "(email: string) => SaveAnswer", "", "Send an invitation. Without it there is no Share button."],
+      ["onNotifications", "() => void", "", "Shows the bell, and runs when it is pressed."],
+      ["unread", "boolean", "false", "Puts a dot on the bell."],
+      ["onViewChange", "(view: WallpaperBoardView) => void", "", "Called with board or table, to keep the address in step."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
+      ["homeHref", "string", "", "Where the grid button at the top goes."],
+      ["helpHref", "string", "", "Where the question mark goes."],
+      ["accountHref", "string", "", "Where your picture at the top goes."],
+      ["loading", "boolean", "false", "Shows grey lists while the board loads."],
+      ["error", "string", "", "Why the board did not open. It takes the place of the lists."],
+      ["onRetry", "() => void", "", "Shows Try again under the error."],
+      ["defaultView", "\"board\" | \"table\"", "\"board\"", "Where it starts."],
+      ["defaultPanes", "(\"inbox\" | \"planner\" | \"board\")[]", "[\"board\"]", "Which panes are open at the start. A phone shows one at a time."],
+      ["defaultOpenId", "string | null", "null", "The card that is open at the start, from the address."],
+      ["defaultNames", "boolean", "false", "Start with the names on the labels."],
+      ["defaultFilter", "Partial<BoardFilter>", "", "Start with a filter: words, members, status, due and labels."],
+      ["defaultShow", "WallpaperBoardShow", "", "What is open at the start: filter, menu, wallpapers, boards, create, share, list, compose, quick or keys."],
+      ["appName", "string", "\"Plain\"", "The name at the top."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["className", "string", "", "Classes for the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Trello's public boards, signed out",
+      href: "https://trello.com/b/nC8QJJoZ/trello-development-roadmap",
+      text: "The board bar, the lists, the cards, the labels, the badges, the card window, the filter, the board menu, the colours and the motion of what opens follow live public boards, read signed out in December 2026. The top bar, the inbox, the planner, the table, quick edit, the list menu and the board window come from captures of the app. The wallpapers, the drawings, the words, the timing of the drag and the phone layout are ours.",
+    },
+  },
+  {
+    name: "rainbow-projects-screen",
+    title: "Rainbow projects",
+    category: "workspace",
+    description: "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts. Studied from monday.com.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { RainbowProjectsScreen, type RainbowColumn, type RainbowGroup, type RainbowItem, type RainbowPerson } from "@/components/screens/rainbow-projects-screen"
+
+async function send(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "The change was not saved. Try again." }
+}
+
+type Data = { items: RainbowItem[]; groups: RainbowGroup[]; columns: RainbowColumn[]; people: RainbowPerson[] }
+
+export function BoardPage({ me, data }: { me: string; data: Data }) {
+  const router = useRouter()
+
+  return (
+    <RainbowProjectsScreen
+      {...data}
+      board={{ name: "Night market" }}
+      me={me}
+      noun="task"
+      views={[
+        { id: "main", name: "Main table", kind: "table" },
+        { id: "kanban", name: "Kanban", kind: "kanban" },
+      ]}
+      onCreate={(item) => send("POST", "/api/items", item)}
+      onUpdate={(id, changes) => send("PATCH", \`/api/items/\${id}\`, changes)}
+      onDelete={(ids) => send("DELETE", "/api/items", { ids })}
+      onRestore={(items) => send("POST", "/api/items/restore", { items })}
+      onPost={(item, update, to) => send("POST", \`/api/items/\${item}/updates\`, { ...update, to })}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "One install has the table, the timeline, the gantt, the kanban, the charts and the item panel. They share one list of items, so a change in one tab shows in the others.",
+      "You choose the columns. A column is people, a status, a date, a timeline, a number, a text or a checkbox. values in an item holds one value for each column, by the id of the column.",
+      "Mark one label of a status with done. The date next to it is then struck through, a late one stops being late, and the progress in the charts counts it.",
+      "The sum, the average or the count under a number follows what you can see, so it changes with the filter.",
+      "Every callback may be async. The board shows the change at once. If the save throws or answers { error }, the old value comes back and a toast says why. In the demo a budget over $50,000 fails, so you can see it.",
+      "A control without its callback is not drawn. Without onUpdate the board is read only.",
+      "Undo works for cells, names, moves, new rows and deleted rows. A deleted row comes back through onRestore, or through onCreate if you leave that out.",
+      "Filters, sorting and hidden columns stay with a tab until the page is left. onViewsChange saves them into the tab or into a new one.",
+      "Items, groups and columns are sorted by order. A moved one gets a number between its neighbours, so only that one is saved.",
+      "Labels, groups and people take one of 28 colours by name. Text on a fill that white cannot be read on, such as green, orange or sky, is a deep shade of the same colour.",
+      "With several rows selected, a change to one of their cells changes all of them. The bar at the bottom copies, exports, moves and deletes them, and sets their status.",
+      "Paste a list of lines into the last row of a group and every line becomes a row.",
+      "On a phone the names stay in view while the table scrolls, a round button adds a row, and an item covers the page. Rows are moved from their menu there, not by dragging.",
+      "It has a look of its own, light and dark, set at the top of the file. It loads Figtree and Poppins and changes nothing outside this screen.",
+    ],
+    props: [
+      ["items", "RainbowItem[]", "[]", "The rows: id, name, group, order and values. updates and log fill the panel at the side."],
+      ["groups", "RainbowGroup[]", "[]", "id, name, color and order for each group."],
+      ["columns", "RainbowColumn[]", "[]", "id, name, kind and order. labels for a status, unit and summary for a number, help for the small i, width in pixels."],
+      ["people", "RainbowPerson[]", "[]", "id, name, color and role. They are in the people cells, the person filter and the mentions."],
+      ["me", "string", "", "The id of the person who is signed in."],
+      ["board", "{ name: string; about?: string; starred?: boolean }", "", "The head of the page."],
+      ["views", "RainbowView[]", "one table", "The tabs: id, name and kind, which is table, timeline, gantt, kanban or chart. Saved filters, people, sort and hidden columns go here too."],
+      ["noun", "string", "\"item\"", "What one row is called, such as task or order."],
+      ["start", "RainbowStart", "", "Where it opens: view, item, selected, cell, menu, search or adding."],
+      ["now", "string", "the browser's clock", "The time now as ISO. Today, the deadlines and the ages follow from it."],
+      ["loading", "boolean", "false", "Shows the board as grey shapes."],
+      ["error", "string", "", "Why the board did not load."],
+      ["onRetry", "() => void", "", "Shows Try again under the error."],
+      ["onCreate", "(item: RainbowItem) => Created<RainbowItem>", "", "A new row, or a copy. Answer the saved item and its id is used."],
+      ["onUpdate", "(id: string, changes: RainbowChanges) => Answer", "", "name, group, order or values. values has only the cells that changed."],
+      ["onDelete", "(ids: string[]) => Answer", "", "One row or many."],
+      ["onRestore", "(items: RainbowItem[]) => Restored<RainbowItem>", "", "Brings deleted rows back after an undo."],
+      ["onGroupCreate", "(group: RainbowGroup) => Created<RainbowGroup>", "", "A new group."],
+      ["onGroupUpdate", "(id: string, changes: Partial<RainbowGroup>) => Answer", "", "A name, a colour or a place."],
+      ["onGroupDelete", "(id: string) => Answer", "", "Delete its rows with it."],
+      ["onColumnCreate", "(column: RainbowColumn) => Created<RainbowColumn>", "", "Shows the plus after the last column."],
+      ["onColumnUpdate", "(id: string, changes: Partial<RainbowColumn>) => Answer", "", "A name, a width, a place, a summary or the labels."],
+      ["onColumnDelete", "(id: string) => Answer", "", "Delete what the rows hold in it too."],
+      ["onViewsChange", "(views: RainbowView[]) => Answer", "", "All tabs after one was added, renamed, saved or deleted."],
+      ["onBoardChange", "(changes: { name?: string; about?: string; starred?: boolean }) => Answer", "", "Makes the title, the description and the star change in place."],
+      ["onPost", "(item: string, update: RainbowUpdate, to?: string) => Answer", "", "An update on an item. to is the update it replies to."],
+      ["onPostChange", "(item: string, update: string, changes: { text?: string; likes?: string[] }) => Answer", "", "An edited text, or a like."],
+      ["onPostDelete", "(item: string, update: string) => Answer", "", "Deletes your own update or reply."],
+      ["onInvite", "() => void", "", "Shows the invite button."],
+      ["onNavigate", "(href: string) => void", "", "Called for every link, for the router of your app. Without it they are plain links."],
+      ["onSignOut", "() => void", "", "Shows Log out in the menu of the person."],
+      ["appName, appKind", "string", "\"Plain\"", "The name at the top, and a lighter word after it."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["offer", "{ label: string; href: string }", "", "The outlined button after the name."],
+      ["tools", "RainbowLink[]", "[]", "Icons at the end of the top bar. count puts a red number on one."],
+      ["links", "RainbowLink[]", "[]", "The first links of the sidebar."],
+      ["workspace", "{ name: string; color?: RainbowColor }", "", "The name over the list of boards."],
+      ["boards", "RainbowLink[]", "[]", "The boards in the sidebar. current marks the open one."],
+      ["onBoardCreate", "() => void", "", "Shows the plus beside the search of the sidebar."],
+      ["actions", "RainbowLink[]", "[]", "Links at the end of the tabs."],
+      ["className", "string", "", "Classes for the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "monday.com's boards",
+      href: "https://monday.com/w/use-cases/ai-project-management-software",
+      text: "The colours, the type, the corners and the times of the motion were read in December 2026 from the public design system of the product. The layout, the sizes and the menus were measured from captures of the app, because a board needs an account. The dark cells, the collapsed groups, the bar for selected rows, the list behind a chart and the phone layout are ours, and so are the words and the drawings.",
+    },
+  },
+  {
+    name: "charcoal-timeline-screen",
+    title: "Charcoal timeline",
+    category: "workspace",
+    description: "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project. Studied from Asana.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { CharcoalTimelineScreen, type TimelinePerson, type TimelineProject, type TimelineSection, type TimelineTask } from "@/components/screens/charcoal-timeline-screen"
+
+async function send(url: string, method: string, body: object = {}) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "The server did not answer." }
+  return response.json()
+}
+
+type Data = { project: TimelineProject; projects: TimelineProject[]; sections: TimelineSection[]; tasks: TimelineTask[]; people: TimelinePerson[]; me: string }
+
+export function ProjectPage({ project, projects, sections, tasks, people, me }: Data) {
+  const router = useRouter()
+
+  return (
+    <CharcoalTimelineScreen
+      key={project.id}
+      appName="Acme"
+      project={project}
+      projects={projects}
+      defaultSections={sections}
+      defaultTasks={tasks}
+      people={people}
+      me={me}
+      links={{ home: "/", tasks: "/tasks", inbox: "/inbox" }}
+      onTaskCreate={(task, before) => send("/api/tasks", "POST", { task, before })}
+      onTaskUpdate={(id, values) => send(\`/api/tasks/\${id}\`, "PATCH", values)}
+      onTaskMove={(id, place) => send(\`/api/tasks/\${id}/place\`, "PUT", place)}
+      onTaskDelete={(id) => send(\`/api/tasks/\${id}\`, "DELETE")}
+      onSectionCreate={(section) => send("/api/sections", "POST", section)}
+      onSectionUpdate={(id, values) => send(\`/api/sections/\${id}\`, "PATCH", values)}
+      onStatusPost={(id, status) => send(\`/api/projects/\${id}/statuses\`, "POST", status)}
+      onProjectOpen={(id) => router.push(\`/projects/\${id}\`)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "One install has the timeline, the list, the overview, the page of all projects, the task pane, the filter, the options and the windows for a status, an invitation and a new task. They read the same tasks, so a date you change in the pane moves the bar behind it.",
+      "Drag a bar to move it, an edge to change its length, and a dot to link it to another task. The row of weeks shows the new dates while you drag. Drag over empty days to add a task there. With a finger, hold a bar for a moment first.",
+      "An arrow turns red when a task starts before the one it waits for ends. A link that would make two tasks wait for each other is refused, and a toast says so.",
+      "Customize has three answers for when a task moves: leave the others, move what would clash, or keep every gap. Each task that moves comes to onTaskUpdate as its own call.",
+      "Every change shows at once and is saved after. If your callback throws or answers { error }, the change goes back and a toast says why. Answer the saved task from onTaskCreate, and its id takes the place of the temporary one, in the links too.",
+      "Undo brings a deleted task back through onTaskCreate, with its subtasks, and then saves what waited for it again through onTaskUpdate. If your server gives it a new id, the links follow.",
+      "A control whose callback is missing is not drawn. Without onTaskUpdate no bar can be dragged, and with no callbacks at all the project is one to read.",
+      "Days are strings such as 2026-09-25 and belong to no time zone. Times in comments are local, such as 2026-09-24T10:05. Pass today to draw the same day on your server and in the browser.",
+      "Copy the link writes the address of the page with ?task= and the id. Read it on your page and pass it as defaultOpenId.",
+      "Press ? for all the keys. The arrows walk between bars, Alt with an arrow moves one a day, and Shift and Alt change its end. Single letters are off while you type.",
+      "A bar takes the colour of its section, its priority or its person. Section colours come from section.color, and one is picked when it is left out.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, corners and shadows. It uses the font of the system. Nothing outside this screen changes.",
+    ],
+    props: [
+      ["project", "TimelineProject", "", "The open project: id, name, color, ownerId, start, due, starred, memberIds, description and statuses, the newest first."],
+      ["projects", "TimelineProject[]", "[]", "Every project, for the sidebar, the search and the page of all projects. doneCount and taskCount fill the bar there."],
+      ["defaultSections", "TimelineSection[]", "[]", "id, title and color for each section, in order."],
+      ["defaultTasks", "TimelineTask[]", "[]", "Every task, in order. sectionId says where it is, parentId makes it a subtask, and after holds the ids it waits for. It can have start, due, done, milestone, assigneeId, priority, description, notes, memberIds and likes."],
+      ["people", "TimelinePerson[]", "[]", "id, name, email and color for everybody on the project."],
+      ["me", "string", "", "The id of the person who is signed in. Without it nobody can comment, like or follow a task."],
+      ["today", "string", "the clock", "Today, such as 2026-09-25. It decides what is late and where the line stands."],
+      ["weekStartsOn", "0 | 1", "0", "0 starts a week on Sunday, 1 on Monday."],
+      ["onTaskCreate", "(task: TimelineTask, before: string | null) => Created<TimelineTask>", "", "Save a new task. before is the task it goes above, or null for the end. Answer the saved task."],
+      ["onTaskUpdate", "(id: string, values: Partial<TimelineTask>) => SaveAnswer", "", "Save the values that changed: dates, words, a person, what it waits for, done or comments."],
+      ["onTaskMove", "(id: string, place: TaskPlace) => SaveAnswer", "", "Save the new place in the list: sectionId, and the task it is above."],
+      ["onTaskDelete", "(id: string) => SaveAnswer", "", "Delete a task. Its subtasks come as their own calls."],
+      ["onTasksChange", "(tasks: TimelineTask[]) => void", "", "Every task, once a change is saved. On its own it turns on every change to tasks, for an app that saves the whole project."],
+      ["onSectionCreate", "(section: TimelineSection) => Created<TimelineSection>", "", "Save a new section. Answer the saved section."],
+      ["onSectionUpdate", "(id: string, values: Partial<TimelineSection>) => SaveAnswer", "", "Save the title or the colour of a section."],
+      ["onSectionDelete", "(id: string) => SaveAnswer", "", "Delete a section with no tasks in it."],
+      ["onSectionsChange", "(sections: TimelineSection[]) => void", "", "Every section, once a change is saved. On its own it turns on every change to sections."],
+      ["onProjectUpdate", "(id: string, values: Partial<TimelineProject>) => SaveAnswer", "", "Save the name, the star, the colour or the description of a project."],
+      ["onStatusPost", "(projectId: string, status: ProjectStatus) => SaveAnswer", "", "Post a status update. Without it nobody can set a status."],
+      ["onProjectOpen", "(id: string) => void", "", "Another project was picked. Load it and pass its data."],
+      ["onInvite", "(email: string) => SaveAnswer", "", "Send an invitation to the project."],
+      ["onViewSave", "(settings: TimelineSettings) => SaveAnswer", "", "Keep the zoom, the colours, the filter and the sorting. Pass them back in defaultSettings."],
+      ["onViewChange", "(view: CharcoalTimelineView) => void", "", "Called with overview, list, timeline or projects, to keep the address in step."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
+      ["links", "Partial<Record<\"home\" | \"tasks\" | \"inbox\" | \"reports\" | \"goals\", string>>", "", "Where the links in the sidebar go. One that is left out is not drawn."],
+      ["unread", "boolean", "false", "Puts a dot on the inbox."],
+      ["accountHref", "string", "", "Where your picture at the top goes."],
+      ["workspace", "string", "", "The name of the company, in the sidebar."],
+      ["trial", "{ name: string; daysLeft: number; days: number; label: string; href: string }", "", "A card at the foot of the sidebar about a trial."],
+      ["loading", "boolean", "false", "Shows grey bars while the project loads."],
+      ["error", "string", "", "Why the project did not open. It takes the place of the timeline."],
+      ["onRetry", "() => void", "", "Shows Try again under the error."],
+      ["defaultView", "\"overview\" | \"list\" | \"timeline\" | \"projects\"", "\"timeline\"", "Where it starts."],
+      ["defaultSettings", "Partial<TimelineSettings>", "", "What Save view kept: zoom, color, shift, critical, sort, filter and hidden columns."],
+      ["defaultOpenId", "string | null", "null", "The task whose pane is open at the start, from the address."],
+      ["defaultUnfolded", "string[]", "[]", "Tasks whose subtasks are in sight at the start."],
+      ["defaultShow", "CharcoalTimelineShow", "", "What is open at the start: filter, undated, options, fields, create, status, keys, people or menu."],
+      ["appName", "string", "\"Plain\"", "The name of your app."],
+      ["logo", "ReactNode", "", "Your mark, before the name."],
+      ["className", "string", "", "Classes for the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Asana's project timeline",
+      href: "https://asana.com/features/project-management/project-views",
+      text: "The rules of the timeline, the zooms, the dependency lines, the tray for tasks with no date and the list of keys were read on Asana's public pages and help articles in December 2026, signed out. The app itself needs an account, so its layout, sizes and colours come from captures of the app. The sample project, the words, the motion, dark mode, the phone layout and most of the keys are ours.",
+    },
+  },
+  {
+    name: "pastel-calendar-screen",
+    title: "Pastel calendar",
+    category: "workspace",
+    description: "A week of soft blocks with your todos beside it: drag to make, move and resize events, drop a todo on an hour, and write \"lunch fri 1pm\" in plain words. Studied from Amie.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PastelCalendarScreen, type PastelCalendar, type PastelEvent, type PastelList, type PastelTodo } from "@/components/screens/pastel-calendar-screen"
+
+async function save(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "Nothing was changed. Try again." }
+}
+
+export function CalendarPage({ events, todos, lists, calendars }: { events: PastelEvent[]; todos: PastelTodo[]; lists: PastelList[]; calendars: PastelCalendar[] }) {
+  const router = useRouter()
+
+  return (
+    <PastelCalendarScreen
+      appName="Acme"
+      me={{ id: "jo", name: "Jo Rivera", email: "jo@plain.dev" }}
+      events={events}
+      todos={todos}
+      lists={lists}
+      calendars={calendars}
+      zone="New York"
+      onCreateEvent={(event) => save("POST", "/api/events", event)}
+      onUpdateEvent={(id, changes) => save("PATCH", \`/api/events/\${id}\`, changes)}
+      onDeleteEvent={(id) => save("DELETE", \`/api/events/\${id}\`)}
+      onCreateTodo={(todo) => save("POST", "/api/todos", todo)}
+      onUpdateTodo={(id, changes) => save("PATCH", \`/api/todos/\${id}\`, changes)}
+      onDeleteTodo={(id) => save("DELETE", \`/api/todos/\${id}\`)}
+      onUpdateCalendar={(id, changes) => save("PATCH", \`/api/calendars/\${id}\`, changes)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "Drag over empty hours to make an event, drag a block to move it, and pull its top or bottom edge to change its length. It snaps to 15 minutes and Escape lets go. On a phone, hold for a quarter of a second first, so a swipe still scrolls.",
+      "Drag a todo onto an hour or a whole day and it is planned there. Drag it back to the column and it has no time again. A todo with a time is on the calendar with a small box.",
+      "The bar at the bottom reads plain words: \"lunch with Ana fri 1pm at the harbour\", \"gym tomorrow 7-8am\", \"offsite dec 18 to 20\". It shows what it read as chips and draws the event on the week before you press Enter. It runs in the browser and calls no server. It knows English only.",
+      "Every change shows at once and is saved after. When a callback throws or answers { error }, the block goes back and a message says why. Cmd Z takes back moves, edits and deletes.",
+      "Times are what the clock says, such as \"2026-12-16T10:30\", in the zone you name in zone. Nothing is converted, so send times that are already in that zone.",
+      "An event with repeat is one item. Moving one of its days adds that day to skip and makes a new event for it, and the message has a button to change all of them instead.",
+      "Blocks that start close together share the width. One that starts later lies on the one under it, and the words of the lower one go around it. When two calendars have the same event, pass the others in also and their colours peek out behind it.",
+      "answer \"declined\" strikes a block through, \"maybe\" makes it striped, and \"waiting\" gives it a mark. A calendar with readOnly can be opened and not changed.",
+      "Share lists the free hours of the next five working days and copies them as text. It makes no booking page.",
+      "Leave a callback out and its control is not drawn. onEventsChange and onTodosChange are enough on their own when you keep the whole list yourself.",
+      "It has a look of its own, set at the top of the file: colours for light and dark, the 11 colours an event can have, and Inter. It changes nothing outside this screen.",
+      "Press ? for all the keys. They wait while you type in a field.",
+    ],
+    props: [
+      ["events", "PastelEvent[]", "[]", "id, title, start, end and calendar. Also tone, also, note, where, call, guests, answer, done, free, private, remind, repeat and skip."],
+      ["todos", "PastelTodo[]", "[]", "id and title. Also note, list, start, minutes, due, done and steps."],
+      ["lists", "PastelList[]", "[]", "id, name and tone. A todo without a list is in the inbox."],
+      ["calendars", "PastelCalendar[]", "[]", "id, name and tone. Also group, hidden and readOnly."],
+      ["people", "PastelPerson[]", "[]", "Who can be invited, and who the plain words know by name."],
+      ["me", "PastelPerson", "", "Shows your menu at the bottom of the rail."],
+      ["appName", "string", "\"Calendar\"", "In the heading of the page, and the first letter of it when there is no logo."],
+      ["logo", "ReactNode", "", "24px, at the top of the rail."],
+      ["zone", "string", "", "The name of the time zone the times are in."],
+      ["zones", "PastelZone[]", "[]", "Other zones, with the minutes they are ahead. One can be shown beside the hours."],
+      ["now", "string", "the browser's clock", "What the clock says, such as 2026-12-15T10:00."],
+      ["defaultDate", "string", "today", "The day it opens on, an ISO date."],
+      ["defaultMode", "\"week\" | \"day\" | \"month\" | \"agenda\"", "\"week\"", "What shows first. A week is three days on a phone."],
+      ["defaultHour", "number", "8", "The hour at the top when it opens."],
+      ["defaultMinutes", "number", "60", "How long a new event is."],
+      ["defaultOpen", "string", "", "The id of an event that starts open."],
+      ["defaultList", "string", "\"all\"", "The list that starts open: all, inbox, today or an id."],
+      ["defaultSelected", "string[]", "[]", "Ids of todos that start chosen."],
+      ["defaultTodo", "string", "", "The id of a todo that starts open."],
+      ["defaultWindow", "PastelWindow", "", "What starts open: calendars, display, view, search, shortcuts, free-times or schedule."],
+      ["defaultWords", "string", "", "What is in the bar at the bottom at the start."],
+      ["weekStart", "0 | 1", "0", "0 for Sunday, 1 for Monday."],
+      ["cardPlace", "\"beside\" | \"corner\"", "\"beside\"", "Where the card of an event opens: beside its block, or in the bottom corner as the product has it."],
+      ["pages", "PastelPage[]", "[]", "label, href and icon for each page of your app in the rail."],
+      ["currentHref", "string", "", "Which of the pages this is."],
+      ["settingsHref", "string", "", "Adds Settings to your menu."],
+      ["onCreateEvent", "(event: PastelEvent) => Created<PastelEvent>", "", "Save a new event. Answer the saved one, or its id, to use the id of your server."],
+      ["onUpdateEvent", "(id: string, changes: Partial<PastelEvent>) => SaveAnswer", "", "Only what changed. A value of undefined clears it."],
+      ["onDeleteEvent", "(id: string) => SaveAnswer", "", "Delete an event. The message has an undo, which creates it again."],
+      ["onEventsChange", "(events: PastelEvent[]) => void", "", "Every event, once a change is saved."],
+      ["onCreateTodo", "(todo: PastelTodo) => Created<PastelTodo>", "", "Save a new todo."],
+      ["onUpdateTodo", "(id: string, changes: Partial<PastelTodo>) => SaveAnswer", "", "Done, planned, renamed or moved to another list."],
+      ["onDeleteTodo", "(id: string) => SaveAnswer", "", "Delete a todo."],
+      ["onTodosChange", "(todos: PastelTodo[]) => void", "", "Every todo, once a change is saved."],
+      ["onUpdateCalendar", "(id: string, changes: Partial<PastelCalendar>) => SaveAnswer", "", "Hidden or shown. Without it the menu still hides calendars until the page is loaded again."],
+      ["onCreateList", "(list: PastelList) => Created<PastelList>", "", "Save a new list. Without it there is no button for one."],
+      ["onMeet", "() => void", "", "Start a call now. Without it there is no Meet button."],
+      ["onSignOut", "() => void", "", "Adds Sign out to your menu."],
+      ["onNavigate", "(href: string) => void", "", "Follow a link with your router. Without it links load the page."],
+      ["onModeChange, onDateChange", "(mode: PastelMode) => void, (day: string) => void", "", "Called when they look at something else, to keep the address in step."],
+      ["loading", "boolean", "false", "Shows grey blocks and rows."],
+      ["error, onRetry", "string, () => void", "", "Why the calendar did not load, and the button that tries again."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Amie",
+      href: "https://amie.so/calendar",
+      text: "The font, some sizes and the motion were read from the styles of the public pages in December 2026. The layout, the sizes of the week and the colours were measured from captures of the app, because the app needs an account. The card beside its block, the plain words, the free times and the phone are ours.",
+    },
+  },
+  {
+    name: "paper-docs-screen",
+    title: "Paper docs",
+    category: "workspace",
+    description: "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page. Studied from Notion.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PaperDocsScreen, type DocPage, type Person, type Team } from "@/components/screens/paper-docs-screen"
+
+async function send(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "Your change was not saved. Try again." }
+  return response.json()
+}
+
+export function DocsPage({ pages, people, teams, me }: { pages: DocPage[]; people: Person[]; teams: Team[]; me: Person }) {
+  const router = useRouter()
+
+  return (
+    <PaperDocsScreen
+      appName="Acme"
+      workspace={{ name: "Acme" }}
+      me={me}
+      people={people}
+      teams={teams}
+      pages={pages}
+      pageHref={(id) => "/docs/" + id}
+      onPageChange={(id, change) => send("PATCH", "/api/pages/" + id, change)}
+      onPageCreate={(page) => send("POST", "/api/pages", page)}
+      onPageMove={(id, place) => send("PATCH", "/api/pages/" + id + "/place", place)}
+      onPageDelete={(id) => send("DELETE", "/api/pages/" + id)}
+      onInvite={(page, emails, role) => send("POST", "/api/pages/" + page + "/invite", { emails, role })}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "The editor is in this file and needs no package. A page is a list of blocks. Each block has an id, a type, a depth and its text as spans with marks, so you can save it as JSON as it is.",
+      "The browser writes the letters and moves the caret. A line is drawn again only when it differs from the model, so accents, Japanese, Korean and Chinese typing work and the caret stays.",
+      "Type / for the list of blocks. Signs work too: # for a heading, - for a list, [] for a to-do, > for a toggle, three backticks for code, and **bold**, *italic*, ~~struck~~ or `code` inside a line.",
+      "Each page has one undo history, for its words, blocks, tables and databases. It stays when you open another page and come back.",
+      "Words are saved 0.7 seconds after the last letter, through onPageChange with title and blocks. When that fails the words stay on the page, the top bar says so and offers to try again. Other changes go back to what they were.",
+      "Paste takes plain text, Markdown and HTML. HTML is read into blocks and never put on the page, and a link is kept only when it starts with http, https, mailto, tel, / or #.",
+      "A comment is a mark on the text with the id of its thread, so it moves with the words. From a window of 1400px the cards stand in the margin, and below that they open from the words.",
+      "It is for one writer at a time in a page. Two people who type in the same page overwrite each other, unless your server merges the blocks. viewers only shows who is there.",
+      "The screen keeps no versions itself. Save one on your server when you want to, and pass them in versions of the page. Restoring is a change you can undo.",
+      "It has a look of its own, set at the top of the file: warm greys, one blue and nine colours for text, light and dark. It changes nothing outside this screen. The font is the one of the device, so there is nothing to load.",
+    ],
+    props: [
+      ["pages", "DocPage[]", "[]", "Every page, in the order of the sidebar: id, title, icon, cover, blocks, parent, space, editedAt, and more that you may leave out."],
+      ["people, me", "Person[], Person", "", "Who can be named, and who is signed in. A person is an id, a name, an email and a colour."],
+      ["teams", "Team[]", "[]", "The sections between your favorites and your private pages."],
+      ["workspace", "{ name: string; icon?: string }", "", "The name at the top of the sidebar."],
+      ["appName, logo", "string, ReactNode", "\"Docs\"", "Your product, for screen readers, and a mark of 20px."],
+      ["templates", "Template[]", "[]", "Blocks to start a new page from. They show at the foot of an empty page."],
+      ["covers", "Cover[]", "[]", "Your own covers, besides the eight drawn ones in the file."],
+      ["recent", "string[]", "[]", "The pages opened last, the newest first."],
+      ["unread, onRead", "string[], (threads: string[]) => void", "", "The threads with something new, and what to do when they were read."],
+      ["viewers", "string[]", "[]", "The people who have the open page open too."],
+      ["onPageChange", "(id: string, change: Partial<DocPage>) => SaveAnswer", "", "Saves whatever changed: the words, the look, comments, access, favorite or trashed. Without it the pages can only be read."],
+      ["onPageCreate", "(page: DocPage) => Created<DocPage>", "", "Saves a new page or a copy. Answer the saved page to use your own id. Without it there is no New page."],
+      ["onPageMove", "(id: string, place: Place) => SaveAnswer", "", "Saves a new place: the space, the parent and the page it comes before. Without it pages can't be dragged or moved."],
+      ["onPageDelete", "(id: string) => SaveAnswer", "", "Deletes a page in the trash for good. The screen asks first."],
+      ["onPageOpen", "(id: string) => void", "", "Called with each page that is opened, to keep the address in step."],
+      ["onInvite", "(page: string, emails: string[], role: Role) => SaveAnswer", "", "Sends the invitations. Without it the share panel has no field."],
+      ["onNavigate", "(href: string) => void", "", "Gets each link in a page that does not lead to another page. Without it the browser follows it."],
+      ["onSettings, onSignOut", "() => void", "", "Rows in the menu of the workspace. A row without its callback is not drawn."],
+      ["pageHref", "(id: string) => string", "", "The address of a page, for the links people copy."],
+      ["loading, error, onRetry", "boolean, string, () => void", "false", "The skeleton, and the message with Try again."],
+      ["defaultPage, defaultView", "string, PaperDocsView", "the first of recent, \"page\"", "What it opens on: page, slash, format, block-menu, comments, share, page-menu, history, search, database, trash or inbox."],
+      ["now", "string", "the browser's clock", "The time as an ISO date, for \"4m ago\"."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Notion's page editor",
+      href: "https://www.notion.com/product/docs",
+      text: "The sizes, the type and the spacing of the text, lists, toggles, callouts and quotes were measured on public pages that open without an account, in December 2026. The sidebar, the menus, the comments, the history and the database follow captures of the app. The words, the drawings, the phone layout and some darker colours are ours.",
+    },
+  },
+  {
+    name: "record-crm-screen",
+    title: "Record CRM",
+    category: "workspace",
+    description: "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions. Studied from Attio.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { RecordCrmScreen, type CrmMember, type CrmRecord, type CrmView } from "@/components/screens/record-crm-screen"
+
+async function save(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "Check your connection." }
+}
+
+export function CrmPage({ companies, people, deals, views, members, me }: { companies: CrmRecord[]; people: CrmRecord[]; deals: CrmRecord[]; views: CrmView[]; members: CrmMember[]; me: CrmMember }) {
+  const router = useRouter()
+
+  return (
+    <RecordCrmScreen
+      appName="Acme"
+      companies={companies}
+      people={people}
+      deals={deals}
+      views={views}
+      members={members}
+      me={me}
+      onCreate={(object, record) => save("POST", \`/api/\${object}\`, record)}
+      onUpdate={(object, ids, change) => save("PATCH", \`/api/\${object}\`, { ids, change })}
+      onDelete={(object, ids) => save("DELETE", \`/api/\${object}\`, { ids })}
+      onViewSave={(view) => save("PUT", \`/api/views/\${view.id}\`, view)}
+      onEmailSend={(email) => save("POST", "/api/emails", email)}
+      onNoteSave={(note) => save("PUT", \`/api/notes/\${note.id}\`, note)}
+      onTaskSave={(task) => save("PUT", \`/api/tasks/\${task.id}\`, task)}
+      onNavigate={router.push}
+    />
+  )
+}`,
+    notes: [
+      "One install has the table, the record page, the board, tasks, notes, emails and quick actions. All of them read the same records, so a change in a cell also shows on the page of that company.",
+      "A record is an id, a name, createdAt and values, by the id of a field. Pass your own list of fields for each kind. CRM_FIELDS is the one it starts with, and it is exported so you can add to it.",
+      "A field with source lookup gets the violet tint and a star in its header. When somebody changes the value by hand, that cell loses the tint and the record lists the field in byHand. A field with source mail stays tinted, and nobody can edit it if you set readOnly.",
+      "Every change shows at once. If your callback throws or answers { error }, the old value comes back and a toast says why. Command and Z takes back the last change.",
+      "Sorts, filters, widths and hidden columns are a draft of the view until somebody presses Save. Then onViewSave gets the whole view. Without onViewSave the draft lasts until the page is loaded again.",
+      "The table sorts and filters the records you passed, in the browser. It draws every row, so load a very long list in parts.",
+      "A control with no callback is not drawn. Leave onUpdate out and every cell is read only. Leave onEmailSend out and there is no compose window.",
+      "In a cell, letters replace the value, Enter opens it and Tab keeps it and moves on. In a header, Option with an arrow moves the column and Shift with an arrow changes its width. The ? key lists them all.",
+      "Emails and activity are lists you pass. This screen does not connect to a mailbox. onEmailSend gets the message, and your server sends it.",
+      "The font is Inter, loaded by the screen's own file. The colours are set at the top of the file for light and dark, and nothing outside the screen changes.",
+    ],
+    props: [
+      ["companies, people, deals", "CrmRecord[]", "[]", "id, name, createdAt and values by the id of a field, with byHand, star and order. A person or a deal points at its company by id."],
+      ["fields", "Partial<Record<CrmObject, CrmField[]>>", "CRM_FIELDS", "The fields of each kind: id, name and type, with options, ordered, width, format, source, readOnly and icon."],
+      ["marks", "Record<string, ReactNode>", "{}", "A logo for a company, by its id. Without one it gets its first letter."],
+      ["members, me", "CrmMember[], CrmMember", "[], the first member", "The people who work here, and which of them is signed in: id and name, with email and color."],
+      ["views", "CrmView[]", "one for each kind", "Saved views: name, object, layout (table or board), columns, sorts, filters, width and folded."],
+      ["emails, notes, tasks, comments, events", "CrmEmail[], CrmNote[], CrmTask[], CrmComment[], CrmEvent[]", "[]", "What belongs to a record, by its id. A task can stand alone. Events are the lines of the activity."],
+      ["onCreate", "(object: CrmObject, record: CrmRecord) => Created<CrmRecord>", "", "Save a new record. Answer the saved one and its id is used."],
+      ["onUpdate", "(object: CrmObject, ids: string[], change: CrmChange) => Answer", "", "A change to one record or to many. change has only what is different."],
+      ["onDelete, onRestore", "(object: CrmObject, ids: string[]) => Answer, (object: CrmObject, records: CrmRecord[]) => Restored<CrmRecord>", "", "Delete records, and put them back after Undo. Without onRestore there is no Undo for it."],
+      ["onViewSave, onViewDelete", "(view: CrmView) => Created<CrmView>, (id: string) => Answer", "", "Save a view that is new, changed or renamed, and delete one."],
+      ["onEmailSend", "(email: CrmEmail) => Created<CrmEmail>", "", "Send an email. If it fails, the window opens again with what was written."],
+      ["onNoteSave, onNoteDelete", "(note: CrmNote) => Created<CrmNote>, (id: string) => Answer", "", "Save a note that is new or changed, and delete one."],
+      ["onTaskSave, onTaskDelete", "(task: CrmTask) => Created<CrmTask>, (id: string) => Answer", "", "Save a task that is new, changed or done, and delete one."],
+      ["onCommentAdd", "(comment: CrmComment) => Created<CrmComment>", "", "Add a comment to a record."],
+      ["onImport", "(object: CrmObject) => void", "", "Open your own import. Without it there is no Import."],
+      ["links", "CrmLink[]", "[]", "More pages of your app in the sidebar: label and href, with icon and count."],
+      ["onNavigate", "(href: string) => void", "", "Gets the address of a link to your own pages, for your router."],
+      ["defaultPlace", "CrmPlace", "the companies", "Where it opens: page, with view, record and tab."],
+      ["defaultPanel", "CrmPanel", "", "A window or a menu that starts open: create, command, compose, views, column, filter or keys."],
+      ["defaultSelected", "string[]", "[]", "The rows that start selected."],
+      ["onPlaceChange", "(place: CrmPlace) => void", "", "Where they are now, to keep in the address."],
+      ["currency", "string", "\"USD\"", "The currency of every money field."],
+      ["now", "string", "the real time", "ISO. The time for Today and 2 hours ago."],
+      ["appName, logo, footer", "string, ReactNode, ReactNode", "\"Plain\"", "The name and the mark over the sidebar, and what stands at its foot."],
+      ["loading", "boolean", "false", "Shows the shape of the table while the first load runs."],
+      ["error, onRetry", "string, () => void", "", "Why the records did not load, and what Try again does."],
+      ["onSignOut", "() => void", "", "Without it the workspace menu has no Sign out."],
+      ["className", "string", "", "On the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Attio",
+      href: "https://attio.com/help",
+      text: "The public pages and the help pages were read live in December 2026, and so was the way a card lifts and lands, on the board in the home page. The app is behind an account, so its layout, sizes and colours follow captures of the app from two of its versions. The page of a record has its details on the right, where the newest version has them on the left. The dark colours, the times of the other motion, the shortcuts in a column header and the whole phone are ours.",
+    },
+  },
+  {
+    name: "plum-chat-screen",
+    title: "Plum chat",
+    category: "workspace",
+    description: "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls. Studied from Slack.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { PlumChatScreen, type ChatChannel, type ChatMessage, type ChatPerson } from "@/components/screens/plum-chat-screen"
+
+async function save(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "Check your connection." }
+}
+
+export function ChatPage({ me, people, channels, messages, read }: { me: string; people: ChatPerson[]; channels: ChatChannel[]; messages: ChatMessage[]; read: Record<string, string> }) {
+  const router = useRouter()
+
+  return (
+    <PlumChatScreen
+      workspace="Acme"
+      me={me}
+      people={people}
+      channels={channels}
+      messages={messages}
+      read={read}
+      messageHref={(message) => \`/chat/\${message.channel}?message=\${message.id}\`}
+      onSend={async ({ files, ...message }) => {
+        const body = new FormData()
+        body.set("message", JSON.stringify(message))
+        files.forEach((file) => body.append("files", file))
+        const response = await fetch("/api/messages", { method: "POST", body })
+        return response.ok ? response.json() : { error: "Check your connection." }
+      }}
+      onEdit={(id, text) => save("PATCH", \`/api/messages/\${id}\`, { text })}
+      onDelete={(id) => save("DELETE", \`/api/messages/\${id}\`)}
+      onReact={(id, emoji, on) => save(on ? "PUT" : "DELETE", \`/api/messages/\${id}/reactions\`, { emoji })}
+      onRead={(conversation, message) => save("PUT", \`/api/read/\${conversation}\`, { message })}
+      onDraft={(conversation, text) => save("PUT", \`/api/drafts/\${conversation}\`, { text })}
+      onNavigate={router.push}
+    />
+  )
+}`,
+    notes: [
+      "One install brings the whole app: channels, direct messages, threads, activity, files, saved messages, drafts, search, the windows and the phone. It fills the height of the window.",
+      "Pass messages again when one comes in, from a socket or a fetch. The list stays at its end if they were there. If they scrolled up it stays where it is and says how many are new.",
+      "A message shows at once. If onSend fails it stays in the list with Try again and Delete. Keep the id you get as sentAs, and a message that also comes back over a socket never shows twice.",
+      "Text is plain text with marks: **bold**, _italic_, a list, a quote, a code block, <@person> and <#channel>. It is never read as HTML, and only http, https, mailto, tel and your own paths become links. Clean it on your server too.",
+      "A control with no callback is not drawn. Leave onJoinCall out and there are no calls. Leave onSave out and there is no bookmark.",
+      "Calls are the card, the buttons and who is in it. The sound and the picture are yours to connect.",
+      "The search looks through the messages you passed. For a long history, pass the ones you found on your server as well.",
+      "The colours are set at the top of the file for light and dark. THEMES has six frames, and Preferences switches between them. Nothing outside the screen changes.",
+      "The phone was drawn for this screen: one page at a time, bars at the foot, and a sheet when they hold a message. Enter starts a new line there.",
+      "The shortcuts are listed in the app under Command and /. They stop while a window is open, and Command becomes Control away from a Mac.",
+    ],
+    props: [
+      ["me", "string", "", "The id of who is signed in. They have to be in people."],
+      ["people", "ChatPerson[]", "[]", "id and name, and if you have them title, email, phone, color, picture, presence, status and timeZone."],
+      ["channels", "ChatChannel[]", "[]", "id, kind (channel, private or dm) and people, with name, topic, about, starred and notify. A direct message needs no name."],
+      ["messages", "ChatMessage[]", "[]", "id, channel, from, at and text, with files, reactions, replyTo, alsoInChannel, edited, pinnedBy and kind."],
+      ["read", "Record<string, string>", "{}", "The last message they have read in each conversation, by id. A thread goes by the id of its first message."],
+      ["saved", "ChatSaved[]", "[]", "The messages they keep for later: id, remindAt and done."],
+      ["drafts", "Record<string, string>", "{}", "What was typed and not sent, by conversation."],
+      ["scheduled", "ChatScheduled[]", "[]", "What goes out later: id, channel, text and at."],
+      ["typing", "Record<string, string[]>", "{}", "Who is typing where, by the id of the channel or of the first message of a thread."],
+      ["calls", "ChatCall[]", "[]", "The calls that are on: channel, people and startedAt."],
+      ["onSend", "(message: SendInfo) => Promise<ChatMessage | { error: string } | void>", "", "Send a message. Answer the saved one, and its id and time are used."],
+      ["onEdit", "(id: string, text: string) => SaveAnswer", "", "Save a changed message. It goes back when this fails."],
+      ["onDelete", "(id: string) => SaveAnswer", "", "Delete a message, after they said yes."],
+      ["onReact", "(id: string, emoji: string, on: boolean) => SaveAnswer", "", "Add or take away their reaction."],
+      ["onPin", "(id: string, on: boolean) => SaveAnswer", "", "Pin a message to its conversation, or take it off."],
+      ["onSave", "(id: string, saved: { remindAt?: string; done?: boolean } | null) => SaveAnswer", "", "Keep a message for later. Null takes it off the list."],
+      ["onRead", "(conversation: string, message: string | null) => SaveAnswer", "", "They have read up to this message. Null is nothing."],
+      ["onDraft", "(conversation: string, text: string) => SaveAnswer", "", "What they typed, a moment after the last key."],
+      ["onTyping", "(conversation: string) => void", "", "They are typing. At most every three seconds."],
+      ["onSchedule, onUnschedule", "(message: Omit<ChatScheduled, \"id\">) => Promise<ChatScheduled | { error: string } | void>, (id: string) => SaveAnswer", "", "Send a message later, and take one off that list."],
+      ["onCreateChannel", "(channel: ChatChannel) => Promise<ChatChannel | { error: string } | void>", "", "A new channel, or the first message to someone."],
+      ["onUpdateChannel, onLeaveChannel", "(id: string, values: Partial<ChatChannel>) => SaveAnswer, (id: string) => SaveAnswer", "", "The name, topic, description, star, notifications and people of a channel, and leaving it."],
+      ["onStatus, onPresence, onPause", "(status: ChatStatus) => SaveAnswer, (presence: \"active\" | \"away\") => SaveAnswer, (until: string | null) => SaveAnswer", "", "Their status, whether they are there, and no notifications until a time."],
+      ["onJoinCall, onLeaveCall, onCallDevice", "(channel: string) => SaveAnswer, (channel: string) => SaveAnswer, (device: \"microphone\" | \"camera\", on: boolean) => void", "", "Start, join and leave a call, and its two switches."],
+      ["onSettings", "(settings: PlumChatSettings) => SaveAnswer", "", "The theme of the frame, compact messages, and what Enter does."],
+      ["onSignOut", "() => void", "", "Without it their menu has no Sign out."],
+      ["defaultView", "PlumChatView", "\"home\"", "Where it opens: home, dms, activity, files, later, threads, drafts, search or new."],
+      ["defaultChannel, defaultThread", "string", "the first conversation", "The conversation that is open, and the first message of the thread beside it."],
+      ["defaultQuery", "string", "\"\"", "What is searched, when it opens on search."],
+      ["defaultOpen", "PlumChatDialog", "", "A window that starts open: details, create, settings, shortcuts, search or status."],
+      ["defaultSettings", "Partial<PlumChatSettings>", "plum, with faces, Enter sends", "What they picked last time."],
+      ["now", "string", "the real time", "ISO. The time for Today and 2 hours ago."],
+      ["timeZone", "string", "", "Needed when your times end in Z and the page is made on a server."],
+      ["workspace", "string", "\"Acme\"", "The company, over the list."],
+      ["appName, logo", "string, ReactNode", "\"Plain\"", "The name for a screen reader, and the mark in the rail."],
+      ["messageHref", "(message: ChatMessage) => string", "", "The address of a message, for Copy link. Without it there is none."],
+      ["onNavigate", "(href: string) => void", "", "Gets the address of a link to your own pages, for your router."],
+      ["loading", "boolean", "false", "Shows the shape of the page while the first load runs."],
+      ["error, onRetry", "string, () => void", "", "Why the messages did not load, and what Try again does."],
+      ["className", "string", "", "On the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Slack",
+      href: "https://slack.com/help/articles/201374536-Slack-keyboard-shortcuts",
+      text: "The shortcuts and the marks for writing were read live from its public help pages, in December 2026. The layout, the sizes and the colours in light and dark follow captures of the app, which is behind an account, and the way a new message comes in follows a film of it. The words, the emoji picker's search words, the five frames beside plum, the times of the other motion and the whole phone are ours.",
+    },
+  },
+  {
+    name: "orchid-mail-screen",
+    title: "Orchid mail",
+    category: "workspace",
+    description: "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty. Studied from Superhuman Mail.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { OrchidMailScreen, type MailLabel, type MailPerson, type MailThread } from "@/components/screens/orchid-mail-screen"
+
+async function send(url: string, method: string, body: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "The server did not answer." }
+  return response.json()
+}
+
+export function MailPage({ me, threads, people, labels }: { me: MailPerson; threads: MailThread[]; people: MailPerson[]; labels: MailLabel[] }) {
+  const router = useRouter()
+
+  return (
+    <OrchidMailScreen
+      appName="Acme"
+      me={me}
+      defaultThreads={threads}
+      people={people}
+      labels={labels}
+      splits={[{ id: "important", name: "Important" }, { id: "other", name: "Other" }]}
+      onUpdate={(ids, values) => send("/api/threads", "PATCH", { ids, values })}
+      onSend={(mail) => send("/api/messages", "POST", mail)}
+      onCreate={(thread) => send("/api/drafts", "POST", thread)}
+      onNavigate={router.push}
+    />
+  )
+}`,
+    notes: [
+      "Everything is a value of the conversation: done is a folder, a reminder is snoozedUntil, a draft is draft. So onUpdate(ids, values) is the one callback for all of it. A value that is taken away comes as null, an empty list or false.",
+      "A change shows at once. If its save throws or answers { error }, the conversation goes back to where it was and a notice says why.",
+      "onSend runs when the time to take a message back is over, five seconds unless the settings say otherwise, or when the page closes. If it fails, the words go back to the drafts and the notice opens them.",
+      "Your server does what happens later: it sends a mail at its sendAt, and it brings back a conversation with snoozeIfNoReply when an answer comes. A reminder that is due shows up on its own, because the screen has a clock.",
+      "Reminders and send later read words: tomorrow, sat 9 am, in 3 days, 2h, aug 7, end of month, someday. The reader is readWhen, at the end of the file, and it knows English only.",
+      "Search reads from:, to:, subject:, has:attachment, in:, is:, before:, after:, older_than: and newer_than:, a phrase in quotes, and a minus in front of any of them. It looks through the conversations it was given, not on your server.",
+      "Pass now and timeZone from your server, so it draws the same dates as the browser. Without them the first draw uses UTC and the time of the newest message, and corrects itself.",
+      "summary, points and replies are texts you give each conversation. The screen writes none of them. Without them nothing is drawn.",
+      "A control without its callback is not there: without onUpdate the list can only be read, without onSend there is nothing to write with, without onAttach there is no paperclip.",
+      "The look, the light and dark colours and the colours of labels are at the top of the file. Instrument Sans and Fira Code come with it. The drawing at the end has four palettes, for morning, day, evening and night.",
+    ],
+    props: [
+      ["me", "MailPerson", "", "Who is signed in: name and email. Messages from this address read as Me."],
+      ["defaultThreads", "MailThread[]", "[]", "The conversations, each with its messages. New data replaces what shows."],
+      ["people", "MailPerson[]", "[]", "Names for the addresses, and what the column at the end says about somebody."],
+      ["labels", "MailLabel[]", "[]", "id, name and tone: yellow, lilac, mint, pink, blue, orange or grey."],
+      ["splits", "{ id: string; name: string }[]", "[]", "The tabs of the inbox. A conversation goes to the one in its split, or to the last."],
+      ["snippets", "MailSnippet[]", "[]", "Texts to put in a message. {name} becomes the first name of who it goes to."],
+      ["now", "string", "the newest message, then the clock", "The time it is, ISO. It runs on from there."],
+      ["timeZone", "string", "that of the browser", "Such as Asia/Manila."],
+      ["loading, error, onRetry", "boolean, string, () => void", "", "For the first load."],
+      ["onUpdate", "(ids: string[], values: Partial<MailThread>) => SaveAnswer", "", "Save new values of one or more conversations."],
+      ["onSend", "(mail: OutgoingMail) => Created<MailThread>", "", "Send a message, or keep it until its sendAt. Answer the saved conversation, or its id."],
+      ["onCreate", "(thread: MailThread) => Created<MailThread>", "", "Save a new conversation that is only a draft."],
+      ["onCreateLabel", "(label: MailLabel) => Created<MailLabel>", "", "Without it no label can be made."],
+      ["onAttach", "(file: File) => Promise<MailFile | { error: string }>", "", "Upload a file and answer it."],
+      ["onChange", "(threads: MailThread[]) => void", "", "The whole list, once a change is saved."],
+      ["onPlaceChange", "(place: MailPlace, split?: string) => void", "", "Called with the folder, label or tab that opens."],
+      ["onOpenChange", "(id: string | null) => void", "", "Called with the conversation that opens, or null for the list."],
+      ["defaultSettings", "Partial<MailSettings>", "", "next, opens, hints, tips and undoSend, in seconds."],
+      ["onSettingsChange", "(settings: MailSettings) => void", "", "Save what they switched."],
+      ["defaultPlace", "MailPlace", "\"inbox\"", "A folder, or label: and the id of a label."],
+      ["defaultSplit", "string", "the first tab", "The tab it starts on."],
+      ["defaultOpenId", "string | null", "null", "The conversation it starts on."],
+      ["defaultSelected", "string[]", "[]", "Conversations that are selected at the start."],
+      ["defaultSearch", "string", "", "Starts in the search, with these words."],
+      ["defaultOpen", "OrchidMailOpen", "", "A window or panel to start with: command, remind, label, move, menu, shortcuts, settings, compose, reply or send-later."],
+      ["onNavigate", "(href: string) => void", "", "Your router, for links that leave the screen."],
+      ["calendarHref", "string", "", "Shows the button of your calendar."],
+      ["onInvite", "() => void", "", "Shows a button to invite someone."],
+      ["workspace", "string", "", "The name at the bottom of the column at the end."],
+      ["appName, logo", "string, ReactNode", "\"Mail\"", "Your name, and your mark at the top of the narrow strip."],
+      ["className", "string", "", "For the outer element. It is as tall as the window."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Superhuman Mail",
+      href: "https://superhuman.com/mail",
+      text: "The layout, the sizes, the colours and the dark theme follow captures of the app, which is behind an account. The way a finished row slides out was read from the film on its public page, in December 2026. The words, the drawing, the view of several selected conversations and the phone are ours.",
+    },
+  },
+  {
+    name: "linen-support-screen",
+    title: "Linen support",
+    category: "workspace",
+    description: "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant. Studied from Intercom.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import {
+  LinenSupportScreen,
+  type SupportConversation,
+  type SupportCustomer,
+  type SupportMacro,
+  type SupportPerson,
+  type SupportTeam,
+} from "@/components/screens/linen-support-screen"
+
+async function call(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "The server did not answer." }
+}
+
+export function SupportPage({ me, conversations, customers, people, teams, macros }: {
+  me: SupportPerson
+  conversations: SupportConversation[]
+  customers: SupportCustomer[]
+  people: SupportPerson[]
+  teams: SupportTeam[]
+  macros: SupportMacro[]
+}) {
+  const router = useRouter()
+
+  return (
+    <LinenSupportScreen
+      appName="Acme"
+      me={me}
+      defaultConversations={conversations}
+      customers={customers}
+      people={people}
+      teams={teams}
+      macros={macros}
+      onUpdate={(ids, values, event) => call("/api/conversations", "PATCH", { ids, values, event })}
+      onSend={(id, outgoing) => call(\`/api/conversations/\${id}/parts\`, "POST", outgoing)}
+      onCreate={(conversation) => call("/api/conversations", "POST", conversation)}
+      onUpdateCustomer={(id, values) => call(\`/api/customers/\${id}\`, "PATCH", values)}
+      onAsk={async (question, { id }) => {
+        const response = await fetch(\`/api/conversations/\${id}/ask\`, { method: "POST", body: JSON.stringify({ question }) })
+        return response.ok ? response.json() : { error: "The assistant did not answer." }
+      }}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "One install brings the inbox as a list or a table, search, a dashboard, a new conversation, the command and macro windows and the phone design.",
+      "Every change shows at once in the list, the counts and the details. When a save throws or answers an error, it goes back and says why. An answer that was not sent is back in the write box.",
+      "onSend gets the message and everything that changes with it in one call: closed, snoozed until when, tags, who has it. Save them together.",
+      "Leave a callback out and its control is not drawn. Without onUpdate nobody can close, snooze, tag or assign. Without onAsk there is no Assistant tab.",
+      "A macro fills in {first name} and {my name}, and can close, snooze, tag, assign, move to a team or mark a priority. Those show as chips over the send button, and each can be taken off before it is sent.",
+      "Snoozing reads words: fri 2pm, in 3 days, next week, 9 jan. Bring the conversation back on your server when the time comes. The screen does not do it.",
+      "replying says who is writing right now. Send it from your own live connection. New messages reach the screen through a new key or by loading again.",
+      "An answer of the assistant is plain text with its sources, and can carry a draft. Nothing it writes goes to a customer until somebody presses send.",
+      "Messages are plain text. Bold, italic, links, lists and names with an @ are drawn as elements, never as HTML, so what a customer writes cannot run.",
+      "Keys work everywhere outside a field: R answers, N writes a note, Z snoozes, A assigns, J and K move, X ticks. The question mark lists all of them.",
+      "It has a look of its own, set at the top of the file for light and dark, and the Inter font comes with it. It changes nothing outside this screen.",
+    ],
+    props: [
+      ["me", "SupportPerson", "", "The teammate who is signed in: id, name, email, away."],
+      ["defaultConversations", "SupportConversation[]", "[]", "The conversations to start with, each with its messages, notes and events in parts."],
+      ["customers", "SupportCustomer[]", "[]", "Who wrote them, with the data, tags and notes for the details."],
+      ["people", "SupportPerson[]", "[]", "Everyone on the team, you too. For assigning, mentions and the dashboard."],
+      ["teams", "SupportTeam[]", "[]", "The team inboxes. sign is an emoji or a letter."],
+      ["views", "SupportView[]", "[]", "Lists people saved: by channel, team, tag or priority."],
+      ["macros", "SupportMacro[]", "[]", "Answers to use again, with what else they do. often puts one at the top."],
+      ["tags", "string[]", "[]", "The tags to choose from. A new one can be written too."],
+      ["attributes", "SupportAttribute[]", "[]", "The fields of a conversation, in order. One with options is a menu, one without is a text field."],
+      ["replying", "Record<string, string>", "", "Who is writing an answer right now: the id of the conversation and of the teammate."],
+      ["now", "string", "", "The time it is, as ISO. It runs on from there. Without it, the time of the newest message."],
+      ["timeZone", "string", "", "Where the clock is, such as Europe/Lisbon. Without it, the zone of the reader's own computer."],
+      ["loading", "boolean", "false", "Shows grey shapes in the panels."],
+      ["error", "string", "", "Why the conversations could not be loaded."],
+      ["onRetry", "() => void", "", "Adds Try again to the error."],
+      ["onUpdate", "(ids: string[], values: Partial<SupportConversation>, event?: SupportPart) => SaveAnswer", "", "Save new values of one or more conversations. event is the line it adds to them."],
+      ["onSend", "(id: string, outgoing: OutgoingPart) => SaveAnswer", "", "Send an answer or keep a note, with what else changes, in one go. Without it people can only read."],
+      ["onCreate", "(conversation: SupportConversation) => Created<SupportConversation>", "", "Start a conversation. Answer the saved one, so it gets the id of your server."],
+      ["onDeleteNote", "(id: string, partId: string) => SaveAnswer", "", "Take back a note you wrote."],
+      ["onUpdateCustomer", "(id: string, values: Partial<SupportCustomer>) => SaveAnswer", "", "Save the tags of a customer and the notes on them."],
+      ["onCreateView", "(view: SupportView) => Created<SupportView>", "", "Save a new view."],
+      ["onAttach", "(file: File) => Promise<SupportFile | { error: string }>", "", "Upload a file and answer it. Without it there is no paperclip."],
+      ["onAsk", "(question: string, conversation: SupportConversation) => Promise<SupportAnswer | { error: string }>", "", "Ask the assistant about the open conversation. Answer the text, its sources and maybe a draft."],
+      ["onAwayChange", "(away: boolean) => SaveAnswer", "", "Adds Away to the menu under your face."],
+      ["onChange", "(conversations: SupportConversation[]) => void", "", "Called with the whole list once a change is saved."],
+      ["onOpenChange", "(id: string | null) => void", "", "Called when another conversation opens, to keep it in the address."],
+      ["defaultPage", "\"inbox\" | \"search\" | \"dashboard\" | \"new\"", "\"inbox\"", "The page to start on."],
+      ["defaultPlace", "SupportPlace", "\"all\"", "The inbox to start in: mine, mentions, created, all, unassigned, spam, or team:, person: and view: with an id."],
+      ["defaultStatus", "\"open\" | \"snoozed\" | \"closed\"", "\"open\"", "The status the list starts with."],
+      ["defaultLayout", "\"list\" | \"table\"", "\"list\"", "The list beside the conversation, or a table over the whole width."],
+      ["defaultOpenId", "string | null", "", "The conversation to start with. Without it the first one opens on a wide window. Null opens none."],
+      ["defaultSelected", "string[]", "[]", "Conversations that start ticked."],
+      ["defaultSearch", "string", "\"\"", "The words the search starts with."],
+      ["defaultTab", "\"details\" | \"assistant\"", "\"details\"", "The tab at the end."],
+      ["defaultQuestion", "string", "", "A question the Assistant tab starts with."],
+      ["defaultDraft", "string", "", "What is already written in the open conversation."],
+      ["defaultOpen", "LinenSupportOpen", "", "A window or menu to start with: commands, macros, snooze, assign, tag, send-menu, note or shortcuts."],
+      ["apps", "{ label: string; href?: string; icon: ReactNode; here?: boolean }[]", "[]", "The other parts of your app, in the bar at the start. here marks the inbox."],
+      ["settingsHref", "string", "", "Adds the settings to that bar."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
+      ["notice", "ReactNode", "", "A strip over the panels, for a trial or a warning."],
+      ["appName", "string", "\"Support\"", "The name a screen reader hears for the bar and the logo."],
+      ["logo", "ReactNode", "", "Your mark, 20px high."],
+      ["className", "string", "", "Added to the outer element. Set a height here if it sits under a header of yours."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Intercom",
+      href: "https://www.intercom.com/helpdesk",
+      text: "The panels, sizes, colours, type and order of things come from captures of the app, because the inbox needs an account. Its public help desk page and help articles were read live in December 2026 for the motion, the shortcuts and the dark colours. The assistant's words, the dashboard, the phone design and most of the motion are ours.",
+    },
+  },
+  {
+    name: "stone-files-screen",
+    title: "Stone files",
+    category: "workspace",
+    description: "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments. Studied from Dropbox.",
+    usage: `"use client"
+
+import { StoneFilesScreen, type StoneFilesItem, type StoneFilesPerson } from "@/components/screens/stone-files-screen"
+
+async function send(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "Try again." }
+}
+
+export function FilesPage({ files, people, me }: { files: StoneFilesItem[]; people: StoneFilesPerson[]; me: string }) {
+  return (
+    <StoneFilesScreen
+      appName="Acme"
+      workspace="Acme"
+      items={files}
+      people={people}
+      me={me}
+      storage={{ total: 2 * 1024 ** 4 }}
+      linkTo={(file) => \`/f/\${file.id}\`}
+      onCreate={(items) => send("/api/files", "POST", { items })}
+      onUpdate={(ids, values) => send("/api/files", "PATCH", { ids, values })}
+      onMove={(ids, folder) => send("/api/files/move", "POST", { ids, folder })}
+      onDelete={(ids) => send("/api/files", "DELETE", { ids })}
+      onRestore={(ids) => send("/api/files/restore", "POST", { ids })}
+      onUpload={async (upload, { signal, progress }) => {
+        const response = await fetch(\`/api/files/upload?name=\${encodeURIComponent(upload.name)}&folder=\${upload.parent ?? ""}\`, { method: "POST", body: upload.file, signal })
+        if (!response.ok) return { error: "It was not saved." }
+        progress(1)
+        return response.json()
+      }}
+    />
+  )
+}`,
+    notes: [
+      "One flat list holds everything. A folder is an item with kind set to folder, and parent is the id of the folder an item is in. A deleted item stays in the list with deleted set, and the page for deleted files shows it.",
+      "A control is only drawn when its callback is there. Pass only items and you get a browser that reads.",
+      "Every change shows at once. If your callback throws or answers { error }, the files go back to how they were and a message says why. Rename, move, delete, star and tags have Undo.",
+      "onUpload gets one file at a time, and three run together. Call progress with 0 to 1, and stop when signal says so. Answer with what your server knows, such as id, src and thumbnail. A file that failed stays in the tray with Retry.",
+      "fetch can't tell how much of a file has been sent. Use XMLHttpRequest or the client of your storage if you want the bar to move.",
+      "Pictures and videos come from thumbnail and src. renderPreview draws the rest, such as the pages of a document, and it wins over both. Without either one a file shows its icon.",
+      "A new document, sheet or presentation reaches onCreate as an empty item. Make the real file on your server.",
+      "Access goes down from a folder to what is in it, until an item has its own access. The screen only shows it. Check it on your server for each call.",
+      "A password for a link goes to onUpdate once, inside link. Send back locked and never the password.",
+      "Click, Shift and Cmd click, a drag box, the arrows and typing a name all pick files, as on a desktop. Move in the menu does what dragging does. On a phone, hold a file to pick it. Press ? for all the keys.",
+      "It has a look of its own at the top of the file, light and dark, with two fonts from Fontsource. It changes nothing outside this screen.",
+    ],
+    props: [
+      ["items", "StoneFilesItem[]", "[]", "Every folder and file, the deleted ones too."],
+      ["people", "StoneFilesPerson[]", "[]", "id, name, email and image. Access, comments and activity name people by id."],
+      ["me", "string", "", "The id of the person who is signed in. Without it nobody can write a comment."],
+      ["workspace", "string", "\"\"", "The name of the team, above the sidebar."],
+      ["suggested", "string[]", "[]", "Ids for the row of cards on the first page."],
+      ["sections", "StoneFilesSection[]", "[]", "The groups under Quick access: id, name and the ids of their items. Starred files have their own group."],
+      ["activity", "StoneFilesActivity[]", "[]", "What others did. unread puts a number on the bell."],
+      ["comments", "StoneFilesComment[]", "[]", "time is the second of a video, and reply is the id of the comment it answers."],
+      ["storage", "{ total: number; used?: number; href?: string }", "", "In bytes. Without used it adds up the sizes of the items."],
+      ["steps", "{ label: string; done: boolean; href?: string }[]", "[]", "The Get started card. Leave it out and there is no card."],
+      ["links", "StoneFilesNavLink[]", "[]", "More places in the sidebar that are pages of your app."],
+      ["apps", "StoneFilesNavLink[]", "[]", "The same, under More in the rail."],
+      ["defaultUploads", "StoneFilesUpload[]", "[]", "Uploads that start when the screen opens."],
+      ["renderPreview", "(item: StoneFilesItem, at: { page?: number; time?: number }) => ReactNode", "", "Draws a file, small in a tile and large on its page. Answer null to use its picture or icon."],
+      ["linkTo", "(item: StoneFilesItem) => string", "", "The address people get when they copy a link. Without it nothing copies one."],
+      ["onItemsChange", "(items: StoneFilesItem[]) => void", "", "The whole list after each change."],
+      ["onCreate", "(items: StoneFilesItem[]) => SaveAnswer | StoneFilesItem[]", "", "New folders, documents, web shortcuts and copies. Answer the saved items to use the ids of your server."],
+      ["onUpdate", "(ids: string[], values: Partial<StoneFilesItem>) => SaveAnswer", "", "A new name, a star, tags, who has access, or the link."],
+      ["onMove", "(ids: string[], folder: string | undefined) => SaveAnswer", "", "No folder means the first page."],
+      ["onDelete, onRestore, onDeleteForever", "(ids: string[]) => SaveAnswer", "", "Into the deleted files, back from them, and gone for good."],
+      ["onUpload", "(upload: StoneFilesUpload, by: { progress: (part: number) => void; signal: AbortSignal }) => Promise<Partial<StoneFilesItem> | { error: string } | void>", "", "Sends one file."],
+      ["onDownload", "(ids: string[]) => void", "", "Start the download in your app."],
+      ["onSectionsChange", "(sections: StoneFilesSection[]) => SaveAnswer", "", "All the groups under Quick access after a change."],
+      ["onReadActivity", "(ids: string[]) => SaveAnswer", "", "The ones that were marked as read."],
+      ["onComment, onUpdateComment, onDeleteComment", "(comment) => SaveAnswer, (id, values) => SaveAnswer, (ids) => SaveAnswer", "", "Write or answer, edit or resolve, and delete with its answers."],
+      ["onInvite", "(people: string[], role: \"edit\" | \"view\", message: string) => SaveAnswer", "", "Asks people to join the team, by email address."],
+      ["onInstallApp, onSignOut", "() => void", "", "The button for your desktop app, and signing out."],
+      ["onNavigate", "(href: string) => void", "", "Use your own router for the links."],
+      ["loading", "boolean", "false", "Shows grey shapes where the files will be."],
+      ["error, onRetry", "string, () => void", "", "Why the files did not load, and the button that tries again."],
+      ["defaultView", "\"files\" | \"shared\" | \"deleted\"", "\"files\"", "The page it starts on."],
+      ["defaultFolder, defaultFile", "string", "", "The id of the folder or the file that starts open."],
+      ["defaultLayout", "\"tiles\" | \"list\"", "tiles, a list on a phone", "How the files are shown at first."],
+      ["defaultSelected", "string[]", "[]", "The files that start picked."],
+      ["defaultQuery", "string", "\"\"", "Starts with a search."],
+      ["defaultOpen", "StoneFilesOpen", "", "Starts with something open: new, activity, folder, share, settings, move, menu, info, comments, keys or people."],
+      ["now", "string", "the clock", "The time now, as an ISO text."],
+      ["appName, logo", "string, ReactNode", "\"Plain\"", "Your name, and your mark at the top of the rail."],
+      ["className", "string", "", "On the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Dropbox's files page",
+      href: "https://www.dropbox.com",
+      text: "The colours, the type sizes, the round corners and the times of the motion were read on the public pages, signed out, in December 2026. Its help pages gave part of the keys. The layout and the sizes come from captures of the app, because the files page needs an account. The files, the drawings, the words, the dark colours, the phone layout and the other keys are ours.",
+    },
+  },
+  {
+    name: "violet-analytics-screen",
+    title: "Violet analytics",
+    category: "workspace",
+    description: "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange. Studied from Mixpanel.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import {
+  VioletAnalyticsScreen,
+  type AnalyticsBoard,
+  type AnalyticsReport,
+  type PropertyInfo,
+  type ReportAnswer,
+} from "@/components/screens/violet-analytics-screen"
+
+async function send(url: string, method: string, body?: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "That was not saved. Try again." }
+}
+
+async function ask(report: AnalyticsReport): Promise<ReportAnswer | { error: string }> {
+  const response = await fetch("/api/query", { method: "POST", body: JSON.stringify(report) })
+  if (!response.ok) return { error: "The numbers did not load." }
+  return response.json()
+}
+
+export function AnalyticsPage({
+  reports,
+  boards,
+  properties,
+  now,
+}: {
+  reports: AnalyticsReport[]
+  boards: AnalyticsBoard[]
+  properties: PropertyInfo[]
+  now: string
+}) {
+  const router = useRouter()
+
+  return (
+    <VioletAnalyticsScreen
+      appName="Acme"
+      project="Acme"
+      now={now}
+      properties={properties}
+      defaultReports={reports}
+      defaultBoards={boards}
+      onQuery={ask}
+      onCreateReport={(report) => send("/api/reports", "POST", report)}
+      onUpdateReport={(id, report) => send(\`/api/reports/\${id}\`, "PUT", report)}
+      onDeleteReport={(id) => send(\`/api/reports/\${id}\`, "DELETE")}
+      onCreateBoard={(board) => send("/api/boards", "POST", board)}
+      onUpdateBoard={(id, change) => send(\`/api/boards/\${id}\`, "PATCH", change)}
+      onDeleteBoard={(id) => send(\`/api/boards/\${id}\`, "DELETE")}
+      linkTo={(page) => ("id" in page ? \`/analytics/\${page.at}/\${page.id}\` : \`/analytics/\${page.at}\`)}
+      onPageChange={(page) => router.replace("id" in page ? \`/analytics/\${page.at}/\${page.id}\` : \`/analytics/\${page.at}\`)}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "Pass events and it works out every chart, table and tooltip in the browser. That is quick for tens of thousands of events. For more, pass onQuery and answer on your server.",
+      "onQuery gets the whole report and answers { kind, buckets, series } for insights, or groups for a funnel or retention. The types are in the file. Return { error } to show why it failed, with a button to try again. If you change the question while it waits, the old answer is dropped.",
+      "The events, users and names pages read events and users, and so does See who on a point. With onQuery alone, pass the newest events for those pages.",
+      "Times are read in the time of the project. A zone at the end is not read, so convert them first. Pass now from the server, or a page that is drawn there can differ from the browser.",
+      "A change to a question is a draft until Save. Undo and redo step through it, and a draft stays while you look at another page. When a save fails, the draft stays and the reason shows.",
+      "Metrics have letters. Add a formula such as A / B * 100 to work with them. It is read by a small parser in the file, never run as code.",
+      "The eight colours of a chart stay apart for people who are colour blind, any two of them, in light and dark. They are --s1 to --s8 at the top of the file. Check them again when you change one. After eight, the colours come round again with a dashed line.",
+      "A dotted end means that the hour, day, week or month is not over yet. It is left out of the average, and a comparison is cut to the same moment.",
+      "There is one axis. Two metrics of a very different size read better as two reports, or with the log scale.",
+      "The chart works with the keyboard: arrows move along it, Enter opens the menu of a point, Escape leaves it. Drag across a chart to zoom in on those days. Cards on a board move and resize from their menu too.",
+      "It has a look of its own, set at the top of the file, light and dark. It changes nothing outside this screen. The fonts are DM Sans and Fira Code.",
+    ],
+    props: [
+      ["events", "AnalyticsEvent[]", "[]", "id, name, time, user and props for each one, in any order."],
+      ["users", "AnalyticsUser[]", "[]", "id, name, email and props. A filter or a breakdown reads these props too."],
+      ["eventInfo", "EventInfo[]", "[]", "A description and a group for each event, shown in the picker."],
+      ["properties", "PropertyInfo[]", "[]", "The keys in props, with a label, a description, text or number, and a sign such as $."],
+      ["groups", "{ property: string; label: string }[]", "[]", "Properties you can count instead of people, such as the company."],
+      ["onQuery", "(report: AnalyticsReport) => Promise<ReportAnswer | { error: string }>", "", "Answers a report on your server. Without it every number comes from events."],
+      ["reports, defaultReports", "AnalyticsReport[]", "[]", "The saved reports. Pass reports when your app keeps the list, defaultReports when the screen does. boards and notes work the same way."],
+      ["onReportsChange", "(reports: AnalyticsReport[]) => void", "", "The new list after each change."],
+      ["onCreateReport", "(report: AnalyticsReport) => Created<AnalyticsReport>", "", "Save a new report. Answer the saved one to use the id of your server. Without it there is no Create report, and no Save as new."],
+      ["onUpdateReport", "(id: string, report: AnalyticsReport) => SaveAnswer", "", "Save the changes to a report."],
+      ["onDeleteReport", "(id: string) => SaveAnswer", "", "Delete it. The boards lose its card."],
+      ["boards, defaultBoards", "AnalyticsBoard[]", "[]", "Boards with their cards. A card holds a report or a text, with a width of 12 columns and a height."],
+      ["onBoardsChange", "(boards: AnalyticsBoard[]) => void", "", "The new list after each change."],
+      ["onCreateBoard, onUpdateBoard, onDeleteBoard", "functions that save", "", "Update gets the id and only what changed. It runs when a card is added, moved, resized or taken off."],
+      ["notes, defaultNotes", "AnalyticsNote[]", "[]", "Something that happened on a day. It shows under the chart."],
+      ["onNotesChange", "(notes: AnalyticsNote[]) => void", "", "The new list after each change."],
+      ["onCreateNote, onUpdateNote, onDeleteNote", "functions that save", "", "Without them the notes can only be read."],
+      ["people, me", "AnalyticsPerson[], { id?: string; name: string; email?: string }", "", "Who made a report, and who is signed in."],
+      ["project, projectNote", "string", "projectNote \"All project data\"", "The two lines at the top of the sidebar."],
+      ["projects, onProjectChange", "{ id: string; name: string }[], (id: string) => void", "", "A list to change to another project."],
+      ["now", "string", "the newest event", "The time in the project, ISO. Every range counts back from it."],
+      ["defaultPage", "AnalyticsPage", "{ at: \"home\" }", "Where it starts: home, events, users, properties, reports, or a report or board with its id."],
+      ["onPageChange", "(page: AnalyticsPage) => void", "", "Called with each new page, to keep the address in step."],
+      ["linkTo", "(page: AnalyticsPage) => string", "", "The address of a page. Without it there is no button to copy a link."],
+      ["defaultOpen", "VioletAnalyticsOpen", "", "Starts with something open, such as metric, dates, chart-menu or search."],
+      ["upgradeHref, setupHref", "string", "", "The button for a bigger plan, and the page about sending events."],
+      ["onNavigate", "(href: string) => void", "", "Opens a link with your router."],
+      ["onSignOut", "() => void", "", "Shows Log out in the menu of the project."],
+      ["loading, error, onRetry", "boolean, string, () => void", "", "Skeletons, or a message with a button to try again."],
+      ["appName, logo", "string, ReactNode", "\"Plain\"", "The name and the mark at the top."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Mixpanel's report builder",
+      href: "https://docs.mixpanel.com/docs/reports/insights",
+      text: "The layout, the sizes and the spacing come from captures of the app and the pictures in its public help pages, read in December 2026. The app needs an account, so it was not seen live. The chart colours, the dark colours, the words and the motion are ours.",
+    },
+  },
+  {
+    name: "apricot-table-screen",
+    title: "Apricot table",
+    category: "workspace",
+    description: "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data. Studied from Airtable.",
+    usage: `"use client"
+
+import { ApricotTableScreen, type BaseTable, type TablePerson } from "@/components/screens/apricot-table-screen"
+
+async function send(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "That was not saved. Try again." }
+}
+
+export function BasePage({ tables, people, me }: { tables: BaseTable[]; people: TablePerson[]; me: string }) {
+  return (
+    <ApricotTableScreen
+      baseName="Winter collection"
+      tables={tables}
+      people={people}
+      me={me}
+      hrefFor={({ table, view, record }) => \`/base/\${table}/\${view}\${record ? \`/\${record}\` : ""}\`}
+      onUpdateRecords={(table, patches) => send("PATCH", \`/api/tables/\${table}/records\`, patches)}
+      onCreateRecords={(table, records, place) => send("POST", \`/api/tables/\${table}/records\`, { records, ...place })}
+      onDeleteRecords={(table, ids) => send("DELETE", \`/api/tables/\${table}/records\`, ids)}
+      onMoveRecords={(table, ids) => send("PUT", \`/api/tables/\${table}/order\`, ids)}
+      onFieldsChange={(table, fields) => send("PUT", \`/api/tables/\${table}/fields\`, fields)}
+      onViewsChange={(table, views) => send("PUT", \`/api/tables/\${table}/views\`, views)}
+      onComment={(table, record, comment) => send("POST", \`/api/tables/\${table}/records/\${record}/comments\`, comment)}
+    />
+  )
+}`,
+    notes: [
+      "One install has the grid, the kanban, the gallery and the open record, with their menus, empty states and waits. All of them read the same records, so an edit in one shows in the others.",
+      "A table is a list of fields and a list of records. A select holds the id of its option, a date is yyyy-mm-dd, a person and a link hold lists of ids, and a percent of 40 is 40.",
+      "Copy writes tab separated text and an HTML table, so cells go to a spreadsheet and come back. A paste reads each value for the type of its column, adds rows when there are more, and says how many values it left out.",
+      "Undo and redo cover records, fields, views and tables while the page is open. An undo calls the same callbacks as an edit, so your server needs nothing extra.",
+      "Saves go one after another in the order they were made. When one fails, the screen takes back that change and shows your message.",
+      "Only the rows on screen are drawn. The demo has a table of 420 orders. Sorting, filtering and grouping run in the browser, so for many thousands of records send a part of the table.",
+      "For a link that shows on both sides, set table on the field and back on the field it points at. A change to one side also sends the records on the other.",
+      "Leave out a callback and its controls are gone. With no save callbacks at all you have a base people can read, filter and sort.",
+      "Views change for this visit even without onViewsChange. Pass it to save them.",
+      "It has a look of its own, set at the top of the file, light and dark. Change --tint, --tint-2 and --stripe for a base in another colour. The font is the one of the device, so there is nothing to load.",
+      "Pictures in cells are drawn by renderFile. Without it a file shows its url as a picture, or the end of its name.",
+    ],
+    props: [
+      ["tables", "BaseTable[]", "[]", "Every table, with its fields, records and views. The first field names the record."],
+      ["people", "TablePerson[]", "[]", "Who a person field and a comment can name: id, name, email and color."],
+      ["me", "string", "", "The id of the person who is signed in."],
+      ["baseName, appName, homeHref", "string", "\"Untitled base\", \"Plain\", \"#\"", "The name of the base, the name of your app, and where the mark goes."],
+      ["logo", "ReactNode", "", "Your mark, at the top of the rail."],
+      ["sections", "(TableLink & { current?: boolean })[]", "", "The pages of the base in the middle of the top bar."],
+      ["plan, launch", "TableLink", "", "The line about the plan, and the button beside Share."],
+      ["accountLinks", "TableLink[]", "", "The links in the account menu."],
+      ["notes", "TableNote[]", "", "What the bell lists. A note can open a record."],
+      ["today", "string", "the day in the browser", "The day it is, as yyyy-mm-dd, for the filters on dates."],
+      ["defaultTable, defaultView, defaultRecord", "string", "the first table and view", "Ids of what is open at the start."],
+      ["defaultPanel", "ApricotTablePanel", "", "A panel that is open at the start, such as filter, group or addField."],
+      ["defaultCells", "{ from: { record: string; field: string }; to?: { record: string; field: string } }", "", "The cells that are selected at the start."],
+      ["loading, error, onRetry", "boolean, string, () => void", "", "Shows the skeleton, or your message with a button to try again."],
+      ["onNavigate", "(href: string) => void", "", "Your router. Without it the links load the page."],
+      ["hrefFor", "(at: { table: string; view: string; record?: string }) => string", "", "The address of a view or a record. Without it the copy link buttons are hidden."],
+      ["renderFile", "(file: TableFile) => ReactNode", "", "Draws a file in a cell, on a card and in the record."],
+      ["onUpdateRecords", "(table: string, patches: TablePatch[]) => SaveAnswer", "", "Saves values. A paste or a fill comes as one call. Without it nothing can be edited."],
+      ["onCreateRecords", "(table: string, records: TableRecord[], place: TablePlace) => Answer<TableRecord[]>", "", "Saves new records. Answer them in the same order to use your own ids."],
+      ["onDeleteRecords", "(table: string, ids: string[]) => SaveAnswer", "", "Deletes records."],
+      ["onMoveRecords", "(table: string, ids: string[]) => SaveAnswer", "", "Every id of the table in its new order."],
+      ["onFieldsChange", "(table: string, fields: TableField[]) => SaveAnswer", "", "Every field, after one was added, edited, copied or deleted."],
+      ["onViewsChange", "(table: string, views: TableView[]) => SaveAnswer", "", "Every view, with its filters, sorts, groups, widths and hidden fields."],
+      ["onCreateTable, onRenameTable, onDeleteTable", "(table: BaseTable | string, name?: string) => SaveAnswer", "", "Adding, renaming and deleting a table. Create gets the table, the other two get its id."],
+      ["onRenameBase", "(name: string) => SaveAnswer", "", "Saves a new name for the base."],
+      ["onComment", "(table: string, record: string, comment: TableComment) => Answer<TableComment>", "", "Saves a comment. It may answer the saved one."],
+      ["onDeleteComment", "(table: string, record: string, comment: string) => SaveAnswer", "", "Deletes one of your own comments."],
+      ["onAttach", "(files: File[]) => Answer<TableFile[]>", "", "Stores files and answers what to keep in the cell."],
+      ["onInvite, onReadNotes, onSignOut", "(email: string) => SaveAnswer, () => SaveAnswer, () => void", "", "Inviting by email, marking the notes as read, and signing out."],
+      ["className", "string", "", "Added to the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Airtable's data view, its shared views and its product catalog template",
+      href: "https://www.airtable.com/templates/product-catalog-and-orders/expZvMLT9L6c4yeBX",
+      text: "The grid, its cells, its panels and its cards follow live shared views, read signed out in December 2026. The top bar, the table tabs, the sidebar and the open record are measured from captures of the app. The data, the words, the drawings, the dark colours and the phone layout are ours.",
+    },
+  },
+  {
+    name: "counter-orders-screen",
+    title: "Counter orders",
+    category: "workspace",
+    description: "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts. Studied from Shopify.",
+    usage: `"use client"
+
+import { CounterOrdersScreen, type Order, type OrderCustomer, type OrderProduct, type OrderStaff } from "@/components/screens/counter-orders-screen"
+
+async function send(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: JSON.stringify(body) })
+  if (!response.ok) return { error: "That was not saved. Try again." }
+}
+
+export function OrdersPage({ orders, products, customers, staff, me }: { orders: Order[]; products: OrderProduct[]; customers: OrderCustomer[]; staff: OrderStaff[]; me: OrderStaff }) {
+  return (
+    <CounterOrdersScreen
+      appName="Acme"
+      defaultOrders={orders}
+      products={products}
+      customers={customers}
+      staff={staff}
+      me={me}
+      currency="USD"
+      tax={{ name: "Sales tax", rate: 8.875 }}
+      shippingRates={[{ name: "Standard", price: 600 }]}
+      carriers={[{ name: "Parcel Post", href: "https://parcelpost.example/track/{number}" }]}
+      onUpdate={(order, action) => send("POST", \`/api/orders/\${order.id}/actions\`, action)}
+      onCreate={(order) => send("POST", "/api/orders", order)}
+      onDeleteDraft={(id) => send("DELETE", \`/api/drafts/\${id}\`)}
+      onViewsChange={(views) => send("PUT", "/api/order-views", views)}
+    />
+  )
+}`,
+    notes: [
+      "One install has the list, an order, the refund, the edit, the drafts and a new order, with their windows, empty states and waits. All of them read the same orders, so a refund also changes the list and the numbers above it.",
+      "Every amount is a whole number in the smallest unit of the currency, so 1850 is $18.50. You never pass a total. orderSums works out the subtotal, the discount, the tax and the balance from the lines, payments and refunds, and you can import it for your own pages.",
+      "onUpdate gets the whole order and an action that says what was done, such as fulfill, refund or tags. Save the action, and not the whole order, when more people work in one shop.",
+      "The screen only records a refund, a payment, an invoice or a message to a customer. Your server has to move the money and send the email. Check the amounts there again.",
+      "A change shows at once. When its save fails, the screen puts the order back and shows your message. In the demo that happens when you mark order #1044 as fulfilled.",
+      "Notes, tags and a new order wait for Save in the black bar. Leaving with changes that are not saved asks first, on the refund and the edit too. Closing the tab asks in the words of the browser.",
+      "Leave out a callback and its controls are gone. Without onUpdate, onCreate and onDeleteDraft people can read, search, print and export the orders.",
+      "The dates are in the time of the shop and have no zone. Pass now in the same time, or the numbers for today count the wrong orders.",
+      "Search, filters, sorting and pages run in the browser. For many thousands of orders, send the last few months.",
+      "Restocking changes the counts in the product window until the page reloads. The action has the lines, so your server can keep the real count.",
+      "Print makes a packing slip for each order, with no prices. Export makes a CSV file in the browser.",
+      "It has a look of its own, set at the top of the file, light and dark. --bar is the black top bar, and --wait, --owed, --done and --new are the colours of the badges.",
+    ],
+    props: [
+      ["defaultOrders", "Order[]", "[]", "The orders and the drafts to start with, when the screen keeps the list. A draft has draft set."],
+      ["orders, onOrdersChange", "Order[], (orders: Order[]) => void", "", "For an app that keeps the list itself."],
+      ["onUpdate", "(order: Order, action: OrderAction) => Promise<SaveAnswer> | SaveAnswer", "", "Save one change to an order. Answer { error } to take it back."],
+      ["onCreate", "(order: Order) => Promise<Order | SaveAnswer> | Order | SaveAnswer", "", "Save a new order or a new draft. Answer the saved one to use its id and number."],
+      ["onDeleteDraft", "(id: string) => Promise<SaveAnswer> | SaveAnswer", "", "Delete a draft."],
+      ["onCreateLabel", "(order: Order) => void", "", "Shows Create shipping label. Open your own page for it."],
+      ["products", "OrderProduct[]", "[]", "What can be added to an order: a title, an image and variants with a price and a stock."],
+      ["customers", "OrderCustomer[]", "[]", "Who a new order can be for. The customers of the orders are added to them."],
+      ["staff", "OrderStaff[]", "[]", "Who did what on the timeline, and who a comment can mention."],
+      ["me", "OrderStaff", "{ id: \"me\", name: \"You\" }", "Who is signed in. People can change only their own comments."],
+      ["views", "OrderView[]", "five views", "The tabs over the list. A view with fixed set can be copied, but not renamed or deleted."],
+      ["onViewsChange", "(views: OrderView[]) => Promise<SaveAnswer> | SaveAnswer", "", "Save the views. Without it nobody can make one."],
+      ["currency", "string", "\"USD\"", "The code of the currency."],
+      ["weightUnit", "string", "\"lb\"", "The unit of the weights."],
+      ["tax", "{ name: string; rate: number }", "", "The tax on a new order, in percent."],
+      ["shippingRates", "{ name: string; price: number }[]", "[]", "The rates to pick from for shipping."],
+      ["carriers", "{ name: string; href?: string }[]", "[]", "Who brings the parcels. {number} in href becomes the tracking number."],
+      ["now", "string", "the time of the device", "Now, in the time of the shop, such as 2026-12-24T14:30:00. The clock goes on from there."],
+      ["pageSize", "number", "25", "How many orders a page has."],
+      ["defaultPlace", "OrdersPlace", "{ page: \"orders\" }", "Where it opens: orders, drafts, order, refund, edit or create, with a filter, a selection or a window."],
+      ["onPlaceChange", "(place: OrdersPlace) => void", "", "Called on each move, to keep the address in step."],
+      ["links, channels, footerLinks", "ShopLink[]", "", "The other pages in the sidebar: label, href, icon and count."],
+      ["accountLinks", "ShopLink[]", "", "The links in the account menu."],
+      ["onNavigate", "(href: string) => void", "", "Called for each link that leaves the screen. Give it your router."],
+      ["helpHref", "string", "", "Shows the link under the list."],
+      ["mapHref", "(address: OrderAddress) => string", "", "Shows View map under an address."],
+      ["loading", "boolean", "false", "Shows the skeleton."],
+      ["error, onRetry", "string, () => void", "", "Shows what went wrong instead of the page, with Try again."],
+      ["appName, logo", "string, ReactNode", "\"Acme\"", "Your name and mark in the top bar."],
+      ["className", "string", "", "On the outer element."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Shopify's admin, the orders pages",
+      href: "https://www.shopify.com",
+      text: "The layout, the sizes and the light colours follow captures of the app, measured in December 2026. The admin needs an account, so nobody opened it. The times of most motion come from the public stylesheet of its design system. The dark colours, the phone layout, the keys on the list and on an order, the words, the drawings and the sample shop are ours.",
+    },
+  },
+  {
+    name: "meadow-home-screen",
+    title: "Meadow home",
+    category: "workspace",
+    description: "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks. Studied from Basecamp.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { MeadowHomeScreen, type HomeActivity, type HomeList, type HomePerson, type HomeProject, type HomeTodo } from "@/components/screens/meadow-home-screen"
+
+async function save(method: string, url: string, body?: object) {
+  const response = await fetch(url, { method, body: body && JSON.stringify(body) })
+  if (!response.ok) return { error: "That was not saved. Try again." }
+}
+
+export function HomePage(props: { me: HomePerson; people: HomePerson[]; projects: HomeProject[]; lists: HomeList[]; todos: HomeTodo[]; activity: HomeActivity[]; now: string }) {
+  const router = useRouter()
+
+  return (
+    <MeadowHomeScreen
+      company="Acme"
+      me={props.me}
+      people={props.people}
+      defaultProjects={props.projects}
+      defaultLists={props.lists}
+      defaultTodos={props.todos}
+      activity={props.activity}
+      now={props.now}
+      timeZone="Europe/Lisbon"
+      onCreateProject={(project) => save("POST", "/api/projects", project)}
+      onUpdateProject={(id, values) => save("PATCH", \`/api/projects/\${id}\`, values)}
+      onOrderProjects={(ids) => save("PUT", "/api/projects/order", ids)}
+      onCreateTodo={(todo) => save("POST", "/api/todos", todo)}
+      onUpdateTodo={(id, values) => save("PATCH", \`/api/todos/\${id}\`, values)}
+      onOrderTodos={(listId, ids) => save("PUT", \`/api/lists/\${listId}/order\`, ids)}
+      onComment={(comment) => save("POST", "/api/comments", comment)}
+      toolHref={(project, tool) => \`/projects/\${project}/\${tool}\`}
+      onNavigate={(href) => router.push(href)}
+    />
+  )
+}`,
+    notes: [
+      "One install has the home page and the pages behind it: a project, its messages, one message, to-dos with the curve, one to-do, the chat, the schedule and all activity. Your own tasks, events, bookmarks, activity and notes open from the bar at the bottom.",
+      "Everything is in one list of its kind, and points at its project or its list by id. Comments are one list too: on is the id of a message, a to-do, a question or a talk. The chat of a project uses the id of the project.",
+      "Every change shows at once and is saved after. When a callback throws or answers { error }, the change goes back and the reason is shown. A create may answer the saved item, so your own id is used.",
+      "Leave a callback out and its control is not drawn. Without any of them the screen only reads.",
+      "Projects and to-dos are dragged with the mouse, with a finger after holding it for a moment, or with Alt and an arrow key. Escape puts back what you hold. The dots on the curve and the hand of the gauge take the arrow keys, Page Up, Page Down, Home and End.",
+      "Hold Shift for a moment and the keys appear beside what they open. Shift with J searches, Cmd or Ctrl with J or K does too. The menu under your face lists them all.",
+      "Files, the card board and the questions are cards on the project. They have no page here: toolHref says where they go. Messages take plain text with **bold**, lists and links, never HTML.",
+      "now is the time on your server. It keeps the greeting, the days and the ages of things the same on the server and in the browser. Pass timeZone with it.",
+      "The green, the paper and the colours of the cards are at the top of the file, light and dark. The drop under the buttons goes through five papers. It changes nothing outside this screen. The font is Public Sans, which is free.",
+      "It is as tall as the window and scrolls inside. Below 1180px the activity goes under the projects and the news lies over the page. On a phone the bar at the bottom has icons.",
+    ],
+    props: [
+      ["me", "HomePerson", "a person called You", "Who is signed in: id, name and role."],
+      ["people", "HomePerson[]", "[]", "Everyone, you too. Their initials are drawn on a colour that stays the same for each id."],
+      ["defaultProjects", "HomeProject[]", "[]", "id, name, about, client, hue, people, everyone, starred, visitedAt, starts, ends and tools."],
+      ["defaultLists", "HomeList[]", "[]", "The to-do lists of all projects. onCurve puts one on the curve as a dot in its hue."],
+      ["defaultTodos", "HomeTodo[]", "[]", "listId, title, people, due, notes, done, by, and next for the ones on top of your own tasks."],
+      ["defaultMessages", "HomeMessage[]", "[]", "projectId, title, kind, by, at and text."],
+      ["defaultComments", "HomeComment[]", "[]", "What people wrote, with on for the thing it is about. The chats and the talks are in here too."],
+      ["defaultCheers", "HomeCheer[]", "[]", "A word or an emoji on a message or a comment, up to 16 letters."],
+      ["defaultEvents", "HomeEvent[]", "[]", "projectId, title, day, from, to and people. Without from it lasts all day."],
+      ["defaultCurves", "HomeCurve[]", "[]", "Every update of the curve: the place of each list from 0 to 100, who moved it and a note. The newest one counts."],
+      ["defaultProgress", "HomeProgress[]", "[]", "Every update of how far along a project is: value, mood and a note. The newest one counts."],
+      ["defaultNews", "HomeNews[]", "[]", "What is new for you, with the place it opens. read moves it down."],
+      ["defaultTalks", "HomeTalk[]", "[]", "Direct talks: the other people, and how much is unread."],
+      ["defaultBookmarks", "HomeBookmark[]", "[]", "The ids of messages, to-dos and projects."],
+      ["defaultNotes", "string", "\"\"", "The text of My notes. It is saved a moment after you stop typing."],
+      ["activity", "HomeActivity[]", "[]", "What happened, the newest first. What you do here goes on top until you pass a new list."],
+      ["files, columns, questions", "HomeFile[], HomeColumn[], HomeQuestion[]", "[]", "What the cards for the files, the card board and the questions show."],
+      ["now, timeZone", "string, string", "the newest activity, \"UTC\"", "The time it is, as ISO, and where the clock is."],
+      ["loading", "boolean", "false", "Draws the page in grey blocks."],
+      ["error, onRetry", "string, () => void", "", "Why it did not load, and what Try again does."],
+      ["onCreateProject", "(project: HomeProject) => Created<HomeProject>", "", "Shows Make a new project."],
+      ["onUpdateProject", "(id: string, values: Partial<HomeProject>) => SaveAnswer", "", "The star, the name, the dates, the people and the tools."],
+      ["onOrderProjects", "(ids: string[]) => SaveAnswer", "", "The starred projects in their new order. Turns on dragging them."],
+      ["onCreateList, onUpdateList", "(list: HomeList) => Created<HomeList>, (id: string, values: Partial<HomeList>) => SaveAnswer", "", "A new list, its colour, and whether it is on the curve."],
+      ["onCreateTodo", "(todo: HomeTodo) => Created<HomeTodo>", "", "Shows Add a to-do."],
+      ["onUpdateTodo", "(id: string, values: Partial<HomeTodo>) => SaveAnswer", "", "Ticked off, words, people, day, notes, another list, or up next."],
+      ["onDeleteTodo", "(id: string) => SaveAnswer", "", "Undo after it makes the to-do again with onCreateTodo."],
+      ["onOrderTodos", "(listId: string, ids: string[]) => SaveAnswer", "", "The open to-dos of one list in their new order."],
+      ["onCreateMessage, onUpdateMessage", "(message: HomeMessage) => Created<HomeMessage>, (id: string, values: Partial<HomeMessage>) => SaveAnswer", "", "Post a message, and edit your own."],
+      ["onComment, onUpdateComment, onDeleteComment", "(comment: HomeComment) => Created<HomeComment>, (id: string, text: string) => SaveAnswer, (id: string) => SaveAnswer", "", "Comments, chat and talks. You edit and delete only your own."],
+      ["onCheer, onDeleteCheer", "(cheer: HomeCheer) => Created<HomeCheer>, (id: string) => SaveAnswer", "", "Shows the smile, and lets you take your own back."],
+      ["onCreateEvent", "(event: HomeEvent) => Created<HomeEvent>", "", "Shows New event."],
+      ["onMoveCurve", "(curve: HomeCurve) => Created<HomeCurve>", "", "Lets the dots be dragged. Called once, on Save this update."],
+      ["onProgress", "(progress: HomeProgress) => Created<HomeProgress>", "", "Lets the hand of the gauge be moved."],
+      ["onReadNews", "(ids: string[], read: boolean) => SaveAnswer", "", "One, or all of them with Mark all read."],
+      ["onReadTalk, onCreateTalk", "(id: string) => SaveAnswer, (talk: HomeTalk) => Created<HomeTalk>", "", "A talk was opened, and a new one with somebody."],
+      ["onBookmark", "(id: string, on: boolean) => SaveAnswer", "", "Shows Bookmark on messages, to-dos and projects."],
+      ["onSaveNotes", "(text: string) => SaveAnswer", "", "Lets My notes be written in."],
+      ["defaultTint, onTintChange", "HomeTint, (tint: HomeTint) => void", "\"green\"", "The paper of the page: green, blue, cream, pink or purple."],
+      ["defaultPlace, onPlaceChange", "HomePlace, (place: HomePlace) => void", "the home page", "The page it starts on, with the id of the project, the message or the to-do, and each new one to keep the address in step."],
+      ["defaultMine", "HomeMine", "", "Starts with one of your own things open: tasks, events, bookmarks, activity or notes."],
+      ["defaultOpen, defaultSearch", "HomeOpen, string", "", "Starts with a window open: jump, news, progress or new-project. The second is typed in the jump box."],
+      ["defaultDay", "string", "today", "The day picked in the calendar on the home page, yyyy-mm-dd."],
+      ["toolHref", "(projectId: string, tool: HomeTool) => string", "", "Where the files, the card board and the questions go. Without it their titles are no links."],
+      ["links", "{ label: string; href: string }[]", "[]", "In the menu under your face."],
+      ["inviteHref", "string", "", "Shows Invite people."],
+      ["onNavigate", "(href: string) => void", "", "Go to a page with your router, in place of a full page load."],
+      ["company", "string", "the app name", "On top of the projects."],
+      ["appName, logo", "string, ReactNode", "\"Plain\"", "Your name and mark at the top."],
+      ["className", "string", "", "For the outer element. It is as tall as the window."],
+    ],
+    height: 900,
+    mode: "light",
+    source: {
+      name: "Basecamp",
+      href: "https://basecamp.com/features",
+      text: "Version 5, new in 2026. The sizes, the colours and the pages come from captures of the app from June 2026. The jump box at the top, the keys on Shift and the sheets for your own things come from the pictures on its help pages, read in December 2026. The app itself is behind an account and was not used. The font, the dark theme, the phone, the times of the motion and all words are ours, and the coloured top is on project cards, where the product has it on folders.",
+    },
+  },
+  {
     name: "ask-screen",
     title: "AI start",
     category: "ai",

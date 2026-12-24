@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-table",
+  "title": "Table icon",
+  "description": "The column is dragged wider and springs back, then the row does the same.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/table.tsx",
+      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The column is dragged wider and springs back, then the row does the same. */\nconst motion: IconMotion = {\n  column: {\n    frames: [\n      { transform: \"translateX(0px)\", easing: EASE_OUT },\n      { transform: \"translateX(1.5px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateX(0px)\" },\n    ],\n  },\n  row: {\n    delay: 70,\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(1.25px)\", offset: 0.32, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n}\n\nfunction TableIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"head\" d=\"M4 2h8a2.75 2.75 0 0 1 2.75 2.75v0.6a0.4 0.4 0 0 1 -0.4 0.4h-12.7a0.4 0.4 0 0 1 -0.4 -0.4v-0.6a2.75 2.75 0 0 1 2.75 -2.75Z\" {...SOLID} />\n          <path d=\"M1.65 6.75h3.95a0.4 0.4 0 0 1 0.4 0.4v1.95a0.4 0.4 0 0 1 -0.4 0.4h-3.95a0.4 0.4 0 0 1 -0.4 -0.4v-1.95a0.4 0.4 0 0 1 0.4 -0.4Z\" {...SOLID} />\n          <path data-part=\"column\" d=\"M7.4 6.75h6.95a0.4 0.4 0 0 1 0.4 0.4v1.95a0.4 0.4 0 0 1 -0.4 0.4h-6.95a0.4 0.4 0 0 1 -0.4 -0.4v-1.95a0.4 0.4 0 0 1 0.4 -0.4Z\" {...SOLID} />\n          <g data-part=\"row\">\n            <path d=\"M1.65 10.5h3.95a0.4 0.4 0 0 1 0.4 0.4v2.7a0.4 0.4 0 0 1 -0.4 0.4h-1.6a2.75 2.75 0 0 1 -2.75 -2.75v-0.35a0.4 0.4 0 0 1 0.4 -0.4Z\" {...SOLID} />\n            <path data-part=\"column\" d=\"M7.4 10.5h6.95a0.4 0.4 0 0 1 0.4 0.4v0.35a2.75 2.75 0 0 1 -2.75 2.75h-4.6a0.4 0.4 0 0 1 -0.4 -0.4v-2.7a0.4 0.4 0 0 1 0.4 -0.4Z\" {...SOLID} />\n          </g>\n        </>\n      ) : (\n        <>\n          <path data-part=\"frame\" d=\"M4.25 2.75h7.5a2.25 2.25 0 0 1 2.25 2.25v6a2.25 2.25 0 0 1 -2.25 2.25h-7.5a2.25 2.25 0 0 1 -2.25 -2.25v-6a2.25 2.25 0 0 1 2.25 -2.25Z\" />\n          <path d=\"M2 6.25h12\" />\n          <path data-part=\"row\" d=\"M2 9.75h12\" />\n          <path data-part=\"column\" d=\"M6.5 6.25v7\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { TableIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/table.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

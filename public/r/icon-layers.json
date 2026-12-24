@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-layers",
+  "title": "Layers icon",
+  "description": "The top sheets are lifted one after the other and drop back, and the pile gives under them.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/layers.tsx",
+      "content": "import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The top sheets are lifted one after the other and drop back, and the pile gives under them. */\nconst motion: IconMotion = {\n  top: {\n    duration: 560,\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(-1.75px)\", offset: 0.34, easing: EASE_IN },\n      { transform: \"translateY(0px)\", offset: 0.62, easing: EASE_OUT },\n      { transform: \"translateY(-0.45px)\", offset: 0.8, easing: EASE_IN },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n  middle: {\n    delay: 70,\n    duration: 490,\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(-1px)\", offset: 0.28, easing: EASE_IN },\n      { transform: \"translateY(0px)\", offset: 0.52, easing: EASE_OUT },\n      { transform: \"translateY(0.4px)\", offset: 0.66, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n  bottom: {\n    duration: 560,\n    frames: [\n      { transform: \"translateY(0px)\" },\n      { transform: \"translateY(0px)\", offset: 0.56, easing: EASE_OUT },\n      { transform: \"translateY(0.6px)\", offset: 0.7, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n}\n\nfunction LayersIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"top\" d=\"M7.32 1.2A1.55 1.55 0 0 1 8.68 1.2L13.55 3.59A1.4 1.4 0 0 1 13.55 6.11L8.68 8.5A1.55 1.55 0 0 1 7.32 8.5L2.45 6.11A1.4 1.4 0 0 1 2.45 3.59Z\" {...SOLID} />\n          <path data-part=\"middle\" d=\"M1.9 8.1L7.65 10.93A0.8 0.8 0 0 0 8.35 10.93L14.1 8.1\" strokeWidth={1.75} />\n          <path data-part=\"bottom\" d=\"M1.9 11.3L7.65 14.13A0.8 0.8 0 0 0 8.35 14.13L14.1 11.3\" strokeWidth={1.75} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"top\" d=\"M7.65 1.87A0.8 0.8 0 0 1 8.35 1.87L13.22 4.27A0.65 0.65 0 0 1 13.22 5.43L8.35 7.83A0.8 0.8 0 0 1 7.65 7.83L2.78 5.43A0.65 0.65 0 0 1 2.78 4.27Z\" />\n          <path data-part=\"middle\" d=\"M1.9 8.05L7.65 10.88A0.8 0.8 0 0 0 8.35 10.88L14.1 8.05\" />\n          <path data-part=\"bottom\" d=\"M1.9 11.15L7.65 13.98A0.8 0.8 0 0 0 8.35 13.98L14.1 11.15\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { LayersIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/layers.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

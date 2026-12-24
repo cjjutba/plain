@@ -116,3 +116,56 @@ export function useSteps<Step extends string>(steps: { value: Step; label: strin
   );
   return { from, picked, setAt, finish, picker };
 }
+
+/*
+ * For a screen that is one place and not a flow: opens it in one of its views,
+ * or on ?view=. `view` is the one that was picked, and `picked` is a key that
+ * starts the screen again. `place` keeps the menu off what the screen has there.
+ */
+export function useViews<View extends string>(
+  views: readonly { value: View; label: string }[],
+  place: "bottom-left" | "bottom-right" | "bottom" | "top" | "top-right" | "above-bar" = "bottom-left"
+) {
+  const asked = useSearchParams().get("view");
+  const [view, setView] = useState(views.find((v) => v.value === asked)?.value ?? views[0].value);
+  const [picked, setPicked] = useState(0);
+  /* Not part of the screen. */
+  const picker = (
+    <div
+      className={cn(
+        "fixed z-40",
+        place === "bottom-left" && "bottom-4 left-4",
+        place === "bottom-right" && "right-4 bottom-4",
+        place === "bottom" && "inset-x-0 bottom-4 mx-auto w-fit",
+        place === "top" && "inset-x-0 top-2 mx-auto w-fit",
+        place === "top-right" && "top-4 right-4",
+        /* A bar and a message box can be at the bottom of a phone. */
+        place === "above-bar" && "right-3 bottom-32"
+      )}
+    >
+      <Select
+        value={view}
+        onValueChange={(value) => {
+          setView(value as View);
+          setPicked((n) => n + 1);
+        }}
+      >
+        {/* On a phone only the arrow, so it covers as little of the screen as it can. */}
+        <SelectTrigger
+          aria-label="View to show"
+          className="shadow-float max-md:size-9 max-md:justify-center max-md:p-0 max-md:*:data-[slot=select-value]:hidden"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {views.map((v) => (
+            <SelectItem key={v.value} value={v.value}>
+              {v.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+  return { view, picked, picker };
+}

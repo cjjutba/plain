@@ -2462,6 +2462,1243 @@
       ]
     },
     {
+      "name": "focus-issues-screen",
+      "type": "registry:block",
+      "title": "Focus issues",
+      "description": "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data. Studied from Linear.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
+        "@plain/calendar",
+        "@plain/command",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-archive",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-bell-off",
+        "@plain/icon-box",
+        "@plain/icon-check",
+        "@plain/icon-check-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-filter",
+        "@plain/icon-git-branch",
+        "@plain/icon-grid",
+        "@plain/icon-inbox",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-locate",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-more",
+        "@plain/icon-panel-left",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/focus-issues-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/focus-issues-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "thread-issue-screen",
+      "type": "registry:block",
+      "title": "Thread issue",
+      "description": "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one. Studied from GitHub.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/alert-dialog",
+        "@plain/checkbox",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/radio-group",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-bell-off",
+        "@plain/icon-bold",
+        "@plain/icon-book-open",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-x",
+        "@plain/icon-clock",
+        "@plain/icon-code",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-corner-down-left",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-filter",
+        "@plain/icon-git-branch",
+        "@plain/icon-git-commit",
+        "@plain/icon-git-merge",
+        "@plain/icon-git-pull-request",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-info",
+        "@plain/icon-italic",
+        "@plain/icon-key",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-list-ordered",
+        "@plain/icon-lock",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-more",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-pin",
+        "@plain/icon-plus",
+        "@plain/icon-quote",
+        "@plain/icon-reply",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-smile",
+        "@plain/icon-sparkles",
+        "@plain/icon-table",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-type",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/thread-issue-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/thread-issue-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "wallpaper-board-screen",
+      "type": "registry:block",
+      "title": "Wallpaper board",
+      "description": "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a planner. Studied from Trello.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-align-left",
+        "@plain/icon-archive",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-chevrons-right",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-credit-card",
+        "@plain/icon-expand",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-filter",
+        "@plain/icon-globe",
+        "@plain/icon-grid",
+        "@plain/icon-image",
+        "@plain/icon-inbox",
+        "@plain/icon-kanban",
+        "@plain/icon-layers",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-lock",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-more",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/wallpaper-board-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/wallpaper-board-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rainbow-projects-screen",
+      "type": "registry:block",
+      "title": "Rainbow projects",
+      "description": "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts. Studied from monday.com.",
+      "dependencies": [
+        "@fontsource-variable/figtree@^5",
+        "@fontsource/poppins@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
+        "@plain/calendar",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/tooltip",
+        "@plain/toast",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bar-chart",
+        "@plain/icon-bold",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-clock",
+        "@plain/icon-cloud-alert",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-eye-off",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-info",
+        "@plain/icon-italic",
+        "@plain/icon-kanban",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-list-ordered",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-minus",
+        "@plain/icon-palette",
+        "@plain/icon-panel-left",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-reply",
+        "@plain/icon-rows",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-sliders",
+        "@plain/icon-smile",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-strikethrough",
+        "@plain/icon-table",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/rainbow-projects-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/rainbow-projects-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "charcoal-timeline-screen",
+      "type": "registry:block",
+      "title": "Charcoal timeline",
+      "description": "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project. Studied from Asana.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/calendar",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-check",
+        "@plain/icon-copy",
+        "@plain/icon-expand",
+        "@plain/icon-filter",
+        "@plain/icon-folder",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-home",
+        "@plain/icon-line-chart",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-message",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-star",
+        "@plain/icon-target",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/charcoal-timeline-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/charcoal-timeline-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pastel-calendar-screen",
+      "type": "registry:block",
+      "title": "Pastel calendar",
+      "description": "A week of soft blocks with your todos beside it: drag to make, move and resize events, drop a todo on an hour, and write \\",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/skeleton",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-clipboard",
+        "@plain/icon-clock",
+        "@plain/icon-cloud-alert",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-flag",
+        "@plain/icon-inbox",
+        "@plain/icon-list-checks",
+        "@plain/icon-lock",
+        "@plain/icon-log-out",
+        "@plain/icon-map-pin",
+        "@plain/icon-menu",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-plus",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-sliders",
+        "@plain/icon-sparkles",
+        "@plain/icon-sun",
+        "@plain/icon-trash",
+        "@plain/icon-user",
+        "@plain/icon-video",
+        "@plain/icon-x",
+        "@plain/icon-zap"
+      ],
+      "files": [
+        {
+          "path": "components/screens/pastel-calendar-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/pastel-calendar-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "paper-docs-screen",
+      "type": "registry:block",
+      "title": "Paper docs",
+      "description": "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page. Studied from Notion.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/skeleton",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-bold",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-chevrons-right",
+        "@plain/icon-clipboard",
+        "@plain/icon-code",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-file",
+        "@plain/icon-file-text",
+        "@plain/icon-filter",
+        "@plain/icon-forward",
+        "@plain/icon-globe",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-history",
+        "@plain/icon-home",
+        "@plain/icon-inbox",
+        "@plain/icon-info",
+        "@plain/icon-italic",
+        "@plain/icon-kanban",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-list-ordered",
+        "@plain/icon-lock",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-palette",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-quote",
+        "@plain/icon-redo",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-strikethrough",
+        "@plain/icon-table",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-underline",
+        "@plain/icon-undo",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/paper-docs-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/paper-docs-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "record-crm-screen",
+      "type": "registry:block",
+      "title": "Record CRM",
+      "description": "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions. Studied from Attio.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-briefcase",
+        "@plain/icon-building",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-corner-down-left",
+        "@plain/icon-dollar-sign",
+        "@plain/icon-download",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-file",
+        "@plain/icon-filter",
+        "@plain/icon-globe",
+        "@plain/icon-grid",
+        "@plain/icon-hash",
+        "@plain/icon-history",
+        "@plain/icon-kanban",
+        "@plain/icon-link",
+        "@plain/icon-list-checks",
+        "@plain/icon-log-out",
+        "@plain/icon-mail",
+        "@plain/icon-map-pin",
+        "@plain/icon-message",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-panel-left",
+        "@plain/icon-pencil",
+        "@plain/icon-phone",
+        "@plain/icon-plus",
+        "@plain/icon-reply",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-send",
+        "@plain/icon-sliders",
+        "@plain/icon-sparkles",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-users",
+        "@plain/icon-x",
+        "@plain/icon-zap",
+        "@plain/calendar",
+        "@plain/checkbox",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/toast",
+        "@plain/tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/screens/record-crm-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/record-crm-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "plum-chat-screen",
+      "type": "registry:block",
+      "title": "Plum chat",
+      "description": "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls. Studied from Slack.",
+      "dependencies": [
+        "@fontsource/lato@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/alert-dialog",
+        "@plain/button",
+        "@plain/checkbox",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/input",
+        "@plain/popover",
+        "@plain/radio-group",
+        "@plain/sheet",
+        "@plain/skeleton",
+        "@plain/switch",
+        "@plain/tabs",
+        "@plain/textarea",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-bell-off",
+        "@plain/icon-bold",
+        "@plain/icon-bookmark",
+        "@plain/icon-braces",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-code",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-file-text",
+        "@plain/icon-file-up",
+        "@plain/icon-forward",
+        "@plain/icon-hash",
+        "@plain/icon-headphones",
+        "@plain/icon-home",
+        "@plain/icon-image",
+        "@plain/icon-italic",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-list-ordered",
+        "@plain/icon-lock",
+        "@plain/icon-mail",
+        "@plain/icon-megaphone",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-mic",
+        "@plain/icon-moon",
+        "@plain/icon-more",
+        "@plain/icon-palette",
+        "@plain/icon-pencil",
+        "@plain/icon-phone",
+        "@plain/icon-pin",
+        "@plain/icon-plus",
+        "@plain/icon-quote",
+        "@plain/icon-reply",
+        "@plain/icon-search",
+        "@plain/icon-send",
+        "@plain/icon-settings",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-strikethrough",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-underline",
+        "@plain/icon-undo",
+        "@plain/icon-user-plus",
+        "@plain/icon-video",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/plum-chat-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/plum-chat-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "orchid-mail-screen",
+      "type": "registry:block",
+      "title": "Orchid mail",
+      "description": "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty. Studied from Superhuman Mail.",
+      "dependencies": [
+        "@fontsource-variable/fira-code@^5",
+        "@fontsource-variable/instrument-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/tooltip",
+        "@plain/icon-arrow-left",
+        "@plain/icon-bell-off",
+        "@plain/icon-braces",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-check-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-filter",
+        "@plain/icon-folder",
+        "@plain/icon-forward",
+        "@plain/icon-inbox",
+        "@plain/icon-link",
+        "@plain/icon-mail",
+        "@plain/icon-menu",
+        "@plain/icon-paperclip",
+        "@plain/icon-reply",
+        "@plain/icon-reply-all",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-square-pen",
+        "@plain/icon-star",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-undo",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-x",
+        "@plain/icon-zap"
+      ],
+      "files": [
+        {
+          "path": "components/screens/orchid-mail-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/orchid-mail-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "linen-support-screen",
+      "type": "registry:block",
+      "title": "Linen support",
+      "description": "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant. Studied from Intercom.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-at-sign",
+        "@plain/icon-bar-chart",
+        "@plain/icon-book-open",
+        "@plain/icon-bookmark",
+        "@plain/icon-building",
+        "@plain/icon-check",
+        "@plain/icon-check-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-clock",
+        "@plain/icon-copy",
+        "@plain/icon-expand",
+        "@plain/icon-file-text",
+        "@plain/icon-forward",
+        "@plain/icon-inbox",
+        "@plain/icon-list",
+        "@plain/icon-mail",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-message-text",
+        "@plain/icon-moon",
+        "@plain/icon-more",
+        "@plain/icon-paperclip",
+        "@plain/icon-pencil",
+        "@plain/icon-phone",
+        "@plain/icon-plus",
+        "@plain/icon-reply",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-smartphone",
+        "@plain/icon-smile",
+        "@plain/icon-sparkles",
+        "@plain/icon-star",
+        "@plain/icon-tag",
+        "@plain/icon-thumbs-up",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x",
+        "@plain/icon-zap"
+      ],
+      "files": [
+        {
+          "path": "components/screens/linen-support-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/linen-support-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stone-files-screen",
+      "type": "registry:block",
+      "title": "Stone files",
+      "description": "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments. Studied from Dropbox.",
+      "dependencies": [
+        "@fontsource-variable/mona-sans@^5",
+        "@fontsource-variable/public-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/switch",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-at-sign",
+        "@plain/icon-bell",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-check",
+        "@plain/icon-circle-help",
+        "@plain/icon-circle-x",
+        "@plain/icon-clock",
+        "@plain/icon-columns",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-file-text",
+        "@plain/icon-file-up",
+        "@plain/icon-folder",
+        "@plain/icon-folder-open",
+        "@plain/icon-folder-plus",
+        "@plain/icon-globe",
+        "@plain/icon-grid",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-info",
+        "@plain/icon-link",
+        "@plain/icon-list",
+        "@plain/icon-loader",
+        "@plain/icon-lock",
+        "@plain/icon-log-out",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-minus",
+        "@plain/icon-monitor",
+        "@plain/icon-more",
+        "@plain/icon-panel-left",
+        "@plain/icon-pause",
+        "@plain/icon-pencil",
+        "@plain/icon-play",
+        "@plain/icon-plus",
+        "@plain/icon-rocket",
+        "@plain/icon-rotate-ccw",
+        "@plain/icon-search",
+        "@plain/icon-settings",
+        "@plain/icon-share",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-upload",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/stone-files-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/stone-files-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "violet-analytics-screen",
+      "type": "registry:block",
+      "title": "Violet analytics",
+      "description": "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange. Studied from Mixpanel.",
+      "dependencies": [
+        "@fontsource-variable/dm-sans@^5",
+        "@fontsource-variable/fira-code@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/calendar",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/use-saved-list",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-help",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-filter",
+        "@plain/icon-grid",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-home",
+        "@plain/icon-layers",
+        "@plain/icon-link",
+        "@plain/icon-menu",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-pin",
+        "@plain/icon-plus",
+        "@plain/icon-redo",
+        "@plain/icon-search",
+        "@plain/icon-sliders",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-type",
+        "@plain/icon-undo",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/violet-analytics-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/violet-analytics-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "apricot-table-screen",
+      "type": "registry:block",
+      "title": "Apricot table",
+      "description": "A base with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data. Studied from Airtable.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/alert-dialog",
+        "@plain/calendar",
+        "@plain/context-menu",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/switch",
+        "@plain/toast",
+        "@plain/tooltip",
+        "@plain/icon-align-left",
+        "@plain/icon-app-window",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-right",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-arrow-up-right",
+        "@plain/icon-bell",
+        "@plain/icon-box",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-up",
+        "@plain/icon-circle-check",
+        "@plain/icon-circle-help",
+        "@plain/icon-columns",
+        "@plain/icon-command",
+        "@plain/icon-copy",
+        "@plain/icon-dollar-sign",
+        "@plain/icon-download",
+        "@plain/icon-expand",
+        "@plain/icon-eye-off",
+        "@plain/icon-file",
+        "@plain/icon-filter",
+        "@plain/icon-forward",
+        "@plain/icon-grid",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-history",
+        "@plain/icon-kanban",
+        "@plain/icon-layers",
+        "@plain/icon-link",
+        "@plain/icon-list-checks",
+        "@plain/icon-menu",
+        "@plain/icon-message",
+        "@plain/icon-minus",
+        "@plain/icon-more",
+        "@plain/icon-palette",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-redo",
+        "@plain/icon-rows",
+        "@plain/icon-search",
+        "@plain/icon-star",
+        "@plain/icon-table",
+        "@plain/icon-trash",
+        "@plain/icon-triangle-alert",
+        "@plain/icon-type",
+        "@plain/icon-undo",
+        "@plain/icon-upload",
+        "@plain/icon-user",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/apricot-table-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/apricot-table-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "counter-orders-screen",
+      "type": "registry:block",
+      "title": "Counter orders",
+      "description": "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts. Studied from Shopify.",
+      "dependencies": [
+        "@fontsource-variable/inter@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/checkbox",
+        "@plain/command",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/radio-group",
+        "@plain/select",
+        "@plain/sheet",
+        "@plain/spinner",
+        "@plain/tooltip",
+        "@plain/icon-archive",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-arrow-up-down",
+        "@plain/icon-at-sign",
+        "@plain/icon-calendar",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-up-down",
+        "@plain/icon-circle-alert",
+        "@plain/icon-circle-x",
+        "@plain/icon-columns",
+        "@plain/icon-copy",
+        "@plain/icon-download",
+        "@plain/icon-eye",
+        "@plain/icon-eye-off",
+        "@plain/icon-filter",
+        "@plain/icon-grip-vertical",
+        "@plain/icon-hash",
+        "@plain/icon-image",
+        "@plain/icon-inbox",
+        "@plain/icon-mail",
+        "@plain/icon-menu",
+        "@plain/icon-message-text",
+        "@plain/icon-more",
+        "@plain/icon-package-check",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-printer",
+        "@plain/icon-receipt",
+        "@plain/icon-search",
+        "@plain/icon-smile",
+        "@plain/icon-square-pen",
+        "@plain/icon-tag",
+        "@plain/icon-trash",
+        "@plain/icon-truck",
+        "@plain/icon-undo",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/counter-orders-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/counter-orders-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "meadow-home-screen",
+      "type": "registry:block",
+      "title": "Meadow home",
+      "description": "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks. Studied from Basecamp.",
+      "dependencies": [
+        "@fontsource-variable/public-sans@^5"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens",
+        "@plain/block-utils",
+        "@plain/use-saved-list",
+        "@plain/calendar",
+        "@plain/checkbox",
+        "@plain/dialog",
+        "@plain/dropdown-menu",
+        "@plain/popover",
+        "@plain/tooltip",
+        "@plain/icon-arrow-down",
+        "@plain/icon-arrow-left",
+        "@plain/icon-arrow-up",
+        "@plain/icon-bell",
+        "@plain/icon-bookmark",
+        "@plain/icon-calendar",
+        "@plain/icon-check",
+        "@plain/icon-chevron-down",
+        "@plain/icon-chevron-left",
+        "@plain/icon-chevron-right",
+        "@plain/icon-circle-help",
+        "@plain/icon-cloud-alert",
+        "@plain/icon-columns",
+        "@plain/icon-expand",
+        "@plain/icon-file-text",
+        "@plain/icon-folder",
+        "@plain/icon-folder-plus",
+        "@plain/icon-history",
+        "@plain/icon-home",
+        "@plain/icon-line-chart",
+        "@plain/icon-list",
+        "@plain/icon-list-checks",
+        "@plain/icon-megaphone",
+        "@plain/icon-message",
+        "@plain/icon-more",
+        "@plain/icon-pencil",
+        "@plain/icon-plus",
+        "@plain/icon-search",
+        "@plain/icon-smile",
+        "@plain/icon-star",
+        "@plain/icon-trash",
+        "@plain/icon-user",
+        "@plain/icon-user-plus",
+        "@plain/icon-users",
+        "@plain/icon-x"
+      ],
+      "files": [
+        {
+          "path": "components/screens/meadow-home-screen.tsx",
+          "type": "registry:component",
+          "target": "@components/screens/meadow-home-screen.tsx"
+        }
+      ]
+    },
+    {
       "name": "settings-screen",
       "type": "registry:block",
       "title": "Settings",
@@ -3745,6 +4982,22 @@
       ]
     },
     {
+      "name": "icon-bell-off",
+      "type": "registry:component",
+      "title": "Bell off icon",
+      "description": "The line is wiped and drawn across again, and it drags the bell along a little.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/bell-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bell-off.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-bell-ring",
       "type": "registry:component",
       "title": "Bell ringing icon",
@@ -3873,6 +5126,22 @@
       ]
     },
     {
+      "name": "icon-briefcase",
+      "type": "registry:component",
+      "title": "Briefcase icon",
+      "description": "It is picked up by the handle, the case a beat behind, and dropped back down.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/briefcase.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/briefcase.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-bug",
       "type": "registry:component",
       "title": "Bug icon",
@@ -3885,6 +5154,22 @@
           "path": "components/icons/bug.tsx",
           "type": "registry:component",
           "target": "@components/icons/bug.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-building",
+      "type": "registry:component",
+      "title": "Building icon",
+      "description": "It sinks into the ground and springs back up to its full height.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/building.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/building.tsx"
         }
       ]
     },
@@ -4001,6 +5286,38 @@
       ]
     },
     {
+      "name": "icon-chevrons-left",
+      "type": "registry:component",
+      "title": "Chevrons left icon",
+      "description": "Both arrows nudge to the left and spring back, the front one first and further.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/chevrons-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-left.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-chevrons-right",
+      "type": "registry:component",
+      "title": "Chevrons right icon",
+      "description": "Both arrows nudge to the right and spring back, the front one first and further.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/chevrons-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-right.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-chevrons-up-down",
       "type": "registry:component",
       "title": "Chevrons up down icon",
@@ -4081,6 +5398,38 @@
       ]
     },
     {
+      "name": "icon-circle-help",
+      "type": "registry:component",
+      "title": "Help icon",
+      "description": "The question mark tilts its head, waits, and tilts it the other way.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/circle-help.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-help.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-circle-x",
+      "type": "registry:component",
+      "title": "Circle x icon",
+      "description": "The cross makes a quarter turn that runs a little past and rocks back.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/circle-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-x.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-clipboard",
       "type": "registry:component",
       "title": "Clipboard icon",
@@ -4125,6 +5474,22 @@
           "path": "components/icons/cloud-alert.tsx",
           "type": "registry:component",
           "target": "@components/icons/cloud-alert.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-code",
+      "type": "registry:component",
+      "title": "Code icon",
+      "description": "The brackets part, the slash leans further over, and they spring back.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/code.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/code.tsx"
         }
       ]
     },
@@ -4205,6 +5570,22 @@
           "path": "components/icons/credit-card.tsx",
           "type": "registry:component",
           "target": "@components/icons/credit-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-dollar-sign",
+      "type": "registry:component",
+      "title": "Dollar sign icon",
+      "description": "It is tossed like a coin, turns over once and bounces as it lands.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/dollar-sign.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/dollar-sign.tsx"
         }
       ]
     },
@@ -4369,6 +5750,22 @@
       ]
     },
     {
+      "name": "icon-flag",
+      "type": "registry:component",
+      "title": "Flag icon",
+      "description": "The cloth waves from the pole and dies down.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/flag.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flag.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-folder",
       "type": "registry:component",
       "title": "Folder icon",
@@ -4397,6 +5794,22 @@
           "path": "components/icons/folder-open.tsx",
           "type": "registry:component",
           "target": "@components/icons/folder-open.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-folder-plus",
+      "type": "registry:component",
+      "title": "Folder plus icon",
+      "description": "It leans open with the plus on its front and springs shut.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/folder-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-plus.tsx"
         }
       ]
     },
@@ -4445,6 +5858,22 @@
           "path": "components/icons/git-commit.tsx",
           "type": "registry:component",
           "target": "@components/icons/git-commit.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-git-merge",
+      "type": "registry:component",
+      "title": "Git merge icon",
+      "description": "The tip pops and the branch runs from it into the trunk again.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/git-merge.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/git-merge.tsx"
         }
       ]
     },
@@ -4557,6 +5986,22 @@
           "path": "components/icons/headphones.tsx",
           "type": "registry:component",
           "target": "@components/icons/headphones.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-history",
+      "type": "registry:component",
+      "title": "History icon",
+      "description": "The hands draw in and run back a full turn, as the arrow winds up, goes back with them and springs home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/history.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/history.tsx"
         }
       ]
     },
@@ -4689,6 +6134,22 @@
       ]
     },
     {
+      "name": "icon-layers",
+      "type": "registry:component",
+      "title": "Layers icon",
+      "description": "The top sheets are lifted one after the other and drop back, and the pile gives under them.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/layers.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/layers.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-layout",
       "type": "registry:component",
       "title": "Layout icon",
@@ -4701,6 +6162,22 @@
           "path": "components/icons/layout.tsx",
           "type": "registry:component",
           "target": "@components/icons/layout.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-line-chart",
+      "type": "registry:component",
+      "title": "Line chart icon",
+      "description": "The line is wiped away and drawn again from left to right.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/line-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/line-chart.tsx"
         }
       ]
     },
@@ -4865,6 +6342,22 @@
       ]
     },
     {
+      "name": "icon-megaphone",
+      "type": "registry:component",
+      "title": "Megaphone icon",
+      "description": "The horn draws back and kicks up as the sound flies off, and the next sound comes out of it.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/megaphone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/megaphone.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-menu",
       "type": "registry:component",
       "title": "Menu icon",
@@ -4909,6 +6402,22 @@
           "path": "components/icons/message-text.tsx",
           "type": "registry:component",
           "target": "@components/icons/message-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-mic",
+      "type": "registry:component",
+      "title": "Mic icon",
+      "description": "The head jumps with the voice, less each time, and lands back in the stand.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/mic.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mic.tsx"
         }
       ]
     },
@@ -4993,6 +6502,22 @@
       ]
     },
     {
+      "name": "icon-palette",
+      "type": "registry:component",
+      "title": "Palette icon",
+      "description": "The palette tips one way and the other, less each time.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/palette.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/palette.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-panel-left",
       "type": "registry:component",
       "title": "Sidebar icon",
@@ -5057,6 +6582,22 @@
       ]
     },
     {
+      "name": "icon-phone",
+      "type": "registry:component",
+      "title": "Phone icon",
+      "description": "It jumps as it rings and shakes, less each time.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/phone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/phone.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-pin",
       "type": "registry:component",
       "title": "Pin icon",
@@ -5117,6 +6658,38 @@
           "path": "components/icons/printer.tsx",
           "type": "registry:component",
           "target": "@components/icons/printer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-puzzle",
+      "type": "registry:component",
+      "title": "Puzzle icon",
+      "description": "The piece is lifted out at an angle, drops back into place and is pressed in.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/puzzle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/puzzle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-quote",
+      "type": "registry:component",
+      "title": "Quote icon",
+      "description": "The two marks hop and bounce, one after the other.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/quote.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/quote.tsx"
         }
       ]
     },
@@ -5393,6 +6966,22 @@
       ]
     },
     {
+      "name": "icon-smile",
+      "type": "registry:component",
+      "title": "Smile icon",
+      "description": "It laughs: the face bobs and rocks, less each time.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/smile.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/smile.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-sparkles",
       "type": "registry:component",
       "title": "Sparkles icon",
@@ -5473,6 +7062,22 @@
       ]
     },
     {
+      "name": "icon-strikethrough",
+      "type": "registry:component",
+      "title": "Strikethrough icon",
+      "description": "The line is drawn through the letter again and pulls it along a little.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/strikethrough.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/strikethrough.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-sun",
       "type": "registry:component",
       "title": "Sun icon",
@@ -5505,6 +7110,22 @@
       ]
     },
     {
+      "name": "icon-table",
+      "type": "registry:component",
+      "title": "Table icon",
+      "description": "The column is dragged wider and springs back, then the row does the same.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/table.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/table.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-tablet",
       "type": "registry:component",
       "title": "Tablet icon",
@@ -5533,6 +7154,22 @@
           "path": "components/icons/tag.tsx",
           "type": "registry:component",
           "target": "@components/icons/tag.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-target",
+      "type": "registry:component",
+      "title": "Target icon",
+      "description": "The rings close in on the middle, the inner one first, and spring back out.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/target.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/target.tsx"
         }
       ]
     },
@@ -5649,6 +7286,22 @@
       ]
     },
     {
+      "name": "icon-type",
+      "type": "registry:component",
+      "title": "Type icon",
+      "description": "The letter is wiped and written again, the bar first, then the stem and the foot.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/type.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/type.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-underline",
       "type": "registry:component",
       "title": "Underline icon",
@@ -5761,6 +7414,22 @@
       ]
     },
     {
+      "name": "icon-video",
+      "type": "registry:component",
+      "title": "Video icon",
+      "description": "The lens slides out to focus as the body gives, and both spring back.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/video.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/video.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-x",
       "type": "registry:component",
       "title": "Close icon",
@@ -5773,6 +7442,22 @@
           "path": "components/icons/x.tsx",
           "type": "registry:component",
           "target": "@components/icons/x.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-zap",
+      "type": "registry:component",
+      "title": "Zap icon",
+      "description": "It draws up, strikes, flickers and springs home.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/zap.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/zap.tsx"
         }
       ]
     },
@@ -5797,6 +7482,7 @@
         "@plain/icon-at-sign",
         "@plain/icon-bar-chart",
         "@plain/icon-bell",
+        "@plain/icon-bell-off",
         "@plain/icon-bell-ring",
         "@plain/icon-blocks",
         "@plain/icon-bold",
@@ -5805,7 +7491,9 @@
         "@plain/icon-bot",
         "@plain/icon-box",
         "@plain/icon-braces",
+        "@plain/icon-briefcase",
         "@plain/icon-bug",
+        "@plain/icon-building",
         "@plain/icon-calendar",
         "@plain/icon-check",
         "@plain/icon-check-check",
@@ -5813,19 +7501,25 @@
         "@plain/icon-chevron-left",
         "@plain/icon-chevron-right",
         "@plain/icon-chevron-up",
+        "@plain/icon-chevrons-left",
+        "@plain/icon-chevrons-right",
         "@plain/icon-chevrons-up-down",
         "@plain/icon-circle-alert",
         "@plain/icon-circle-check",
         "@plain/icon-circle-dashed",
         "@plain/icon-circle-dot",
+        "@plain/icon-circle-help",
+        "@plain/icon-circle-x",
         "@plain/icon-clipboard",
         "@plain/icon-clock",
         "@plain/icon-cloud-alert",
+        "@plain/icon-code",
         "@plain/icon-columns",
         "@plain/icon-command",
         "@plain/icon-copy",
         "@plain/icon-corner-down-left",
         "@plain/icon-credit-card",
+        "@plain/icon-dollar-sign",
         "@plain/icon-download",
         "@plain/icon-expand",
         "@plain/icon-eye",
@@ -5836,11 +7530,14 @@
         "@plain/icon-file-text",
         "@plain/icon-file-up",
         "@plain/icon-filter",
+        "@plain/icon-flag",
         "@plain/icon-folder",
         "@plain/icon-folder-open",
+        "@plain/icon-folder-plus",
         "@plain/icon-forward",
         "@plain/icon-git-branch",
         "@plain/icon-git-commit",
+        "@plain/icon-git-merge",
         "@plain/icon-git-pull-request",
         "@plain/icon-globe",
         "@plain/icon-graduation-cap",
@@ -5848,6 +7545,7 @@
         "@plain/icon-grip-vertical",
         "@plain/icon-hash",
         "@plain/icon-headphones",
+        "@plain/icon-history",
         "@plain/icon-home",
         "@plain/icon-image",
         "@plain/icon-inbox",
@@ -5856,7 +7554,9 @@
         "@plain/icon-kanban",
         "@plain/icon-key",
         "@plain/icon-landmark",
+        "@plain/icon-layers",
         "@plain/icon-layout",
+        "@plain/icon-line-chart",
         "@plain/icon-link",
         "@plain/icon-list",
         "@plain/icon-list-checks",
@@ -5867,22 +7567,28 @@
         "@plain/icon-log-out",
         "@plain/icon-mail",
         "@plain/icon-map-pin",
+        "@plain/icon-megaphone",
         "@plain/icon-menu",
         "@plain/icon-message",
         "@plain/icon-message-text",
+        "@plain/icon-mic",
         "@plain/icon-minus",
         "@plain/icon-monitor",
         "@plain/icon-moon",
         "@plain/icon-more",
         "@plain/icon-package-check",
+        "@plain/icon-palette",
         "@plain/icon-panel-left",
         "@plain/icon-paperclip",
         "@plain/icon-pause",
         "@plain/icon-pencil",
+        "@plain/icon-phone",
         "@plain/icon-pin",
         "@plain/icon-play",
         "@plain/icon-plus",
         "@plain/icon-printer",
+        "@plain/icon-puzzle",
+        "@plain/icon-quote",
         "@plain/icon-receipt",
         "@plain/icon-redo",
         "@plain/icon-reply",
@@ -5900,15 +7606,19 @@
         "@plain/icon-shirt",
         "@plain/icon-sliders",
         "@plain/icon-smartphone",
+        "@plain/icon-smile",
         "@plain/icon-sparkles",
         "@plain/icon-square",
         "@plain/icon-square-pen",
         "@plain/icon-star",
         "@plain/icon-store",
+        "@plain/icon-strikethrough",
         "@plain/icon-sun",
         "@plain/icon-swatch-book",
+        "@plain/icon-table",
         "@plain/icon-tablet",
         "@plain/icon-tag",
+        "@plain/icon-target",
         "@plain/icon-terminal",
         "@plain/icon-thumbs-down",
         "@plain/icon-thumbs-up",
@@ -5916,6 +7626,7 @@
         "@plain/icon-triangle-alert",
         "@plain/icon-trophy",
         "@plain/icon-truck",
+        "@plain/icon-type",
         "@plain/icon-underline",
         "@plain/icon-undo",
         "@plain/icon-upload",
@@ -5923,7 +7634,9 @@
         "@plain/icon-user-minus",
         "@plain/icon-user-plus",
         "@plain/icon-users",
-        "@plain/icon-x"
+        "@plain/icon-video",
+        "@plain/icon-x",
+        "@plain/icon-zap"
       ]
     }
   ]

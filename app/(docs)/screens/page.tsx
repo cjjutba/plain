@@ -16,7 +16,7 @@ export default function ScreensPage() {
         <div>
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">Screens</h1>
           <p className="mt-3.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-2">
-            Whole pages, built from the blocks and free like them. Together they are one small app, and the links in each preview go to the next.
+            Whole pages, free like the blocks. The ones in the look of Plain are built from the blocks, and together they are one small app. The others are each studied from one real product and have a look of their own.
           </p>
         </div>
         <div className="flex min-w-0 max-w-full flex-col items-start gap-2">
