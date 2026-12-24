@@ -14,13 +14,11 @@ import { NearDemo } from "./near";
 export function PreviewCard({
   name,
   title,
-  description,
   now,
   className,
 }: {
   name: string;
   title: string;
-  description: string;
   /** Draw the preview with the page, and not when the card comes near. For the first cards. */
   now?: boolean;
   className?: string;
@@ -41,7 +39,6 @@ export function PreviewCard({
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[14.5px] font-medium">{title}</span>
-          <span className="mt-0.5 block truncate text-[13px] text-ink-2">{description}</span>
         </span>
         <ArrowUpRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover/card:text-ink" />
       </Link>

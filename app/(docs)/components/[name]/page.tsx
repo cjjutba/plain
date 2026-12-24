@@ -84,10 +84,10 @@ async function Content({ params }: Props) {
   if (!item) notFound();
 
   const at = COMPONENTS.indexOf(item);
-  const step = (c?: (typeof COMPONENTS)[number]) => c && { href: `/components/${c.name}`, title: c.title, text: c.description };
+  const step = (c?: (typeof COMPONENTS)[number]) => c && { href: `/components/${c.name}`, title: c.title };
   const details = componentDetails(name);
 
-  const { files, packages, parts, icons } = componentInfo(item);
+  const { files, packages, parts } = componentInfo(item);
   const sources = files.map((file) => ({ file, code: readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), file), "utf8") }));
   const prompt = componentPrompt(item);
 
@@ -134,7 +134,7 @@ async function Content({ params }: Props) {
         <>
           <InstallCommand items={`@plain/${name}`} />
           <p>
-            The command writes{" "}
+            It writes{" "}
             {files.map((file, n) => (
               <span key={file}>
                 {n > 0 && ", "}
@@ -158,7 +158,7 @@ async function Content({ params }: Props) {
             {parts.length > 0 && (
               <>
                 {" "}
-                It also brings{" "}
+                It brings{" "}
                 {parts.map((p, n) => (
                   <span key={p}>
                     {n > 0 && (n === parts.length - 1 ? " and " : ", ")}
@@ -166,12 +166,6 @@ async function Content({ params }: Props) {
                   </span>
                 ))}
                 .
-              </>
-            )}
-            {icons.length > 0 && (
-              <>
-                {" "}
-                The <A href="/icons">icons</A> it uses come along.
               </>
             )}{" "}
             New to Plain? <A href="/docs/installation">Add the registry first</A>.
@@ -280,7 +274,7 @@ async function Content({ params }: Props) {
         <div className="rounded-xl border border-line bg-surface shadow-card">
           <div className="flex items-center gap-3 border-b border-line py-2 pr-2 pl-4">
             <BotIcon aria-hidden className="size-4 text-ink-3" />
-            <p className="mr-auto text-[13px] text-ink-2">Rules to hand a coding agent along with the component.</p>
+            <p className="mr-auto text-[13px] text-ink-2">Rules for your coding agent.</p>
             <CopyButton value={details.ai.map((n) => `- ${n}`).join("\n")} label="Copy the notes" />
           </div>
           <ol className="grid gap-2.5 p-4 text-[14px]">
@@ -308,10 +302,7 @@ async function Content({ params }: Props) {
                   href={`/components/${n}`}
                   className="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] font-medium text-ink">{r.title}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-ink-2">{r.description}</span>
-                  </span>
+                  <span className="min-w-0 flex-1 text-[14.5px] font-medium text-ink">{r.title}</span>
                   <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
                 </Link>
               </li>
@@ -325,7 +316,6 @@ async function Content({ params }: Props) {
       title: "Source",
       body: (
         <>
-          <p>{sources.length > 1 ? "These are the files" : "This is the file"} the CLI copies into your repo.</p>
           {sources.map((s) => (
             <Snippet
               key={s.file}
@@ -344,7 +334,7 @@ async function Content({ params }: Props) {
       toc
       markdown={`/components/${name}.md`}
       title={item.title}
-      text={item.description}
+      text={item.summary ?? item.description}
       top={
         <Stage
           name={name}

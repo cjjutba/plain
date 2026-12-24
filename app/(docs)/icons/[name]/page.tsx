@@ -19,7 +19,7 @@ import { ICON_PROPS, iconInfo, iconPrompt, installCommand } from "@/lib/agent";
 import { findBlock } from "@/lib/blocks";
 import { findComponent } from "@/lib/catalog";
 import { iconSvg } from "@/lib/icon-svg";
-import { ICONS, ICON_CATEGORIES, ICON_PIXELS, ICON_STYLES, findIcon, iconStyles, iconUsage, relatedIcons, type IconItem } from "@/lib/icons";
+import { ICONS, ICON_PIXELS, ICON_STYLES, findIcon, iconStyles, iconUsage, relatedIcons, type IconItem } from "@/lib/icons";
 import { usersOf } from "@/lib/registry";
 import { findScreen } from "@/lib/screens";
 
@@ -60,7 +60,7 @@ function usesOf(name: string) {
     .filter((group) => group.links.length > 0);
 }
 
-const step = (icon?: IconItem) => icon && { href: `/icons/${icon.name}`, title: icon.title, text: ICON_CATEGORIES.find((c) => c.id === icon.category)!.label };
+const step = (icon?: IconItem) => icon && { href: `/icons/${icon.name}`, title: icon.title };
 
 async function Content({ params }: Props) {
   const icon = findIcon((await params).name);
@@ -81,7 +81,7 @@ async function Content({ params }: Props) {
         <>
           <InstallCommand items={`@plain/${info.item}`} />
           <p>
-            The command writes <Code>{info.file}</Code> and the two files every icon shares. It installs no packages. New to Plain?{" "}
+            It writes <Code>{info.file}</Code> and the two files every icon shares. New to Plain?{" "}
             <A href="/docs/installation">Add the registry first</A>.
           </p>
         </>
@@ -152,12 +152,11 @@ async function Content({ params }: Props) {
       body: (
         <List
           items={[
-            info.motion,
+            "It plays once when its button, link or menu item is hovered, tapped or focused.",
             <>
-              It plays once when its button, link or menu item is hovered, tapped or focused. To choose the moment yourself, set <Code>play=&quot;none&quot;</Code> and call{" "}
-              <Code>play()</Code> on its ref.
+              To choose the moment yourself, set <Code>play=&quot;none&quot;</Code> and call <Code>play()</Code> on its ref.
             </>,
-            "It stays still for people who ask their system for less motion.",
+            "It stays still for people who ask for less motion.",
           ]}
         />
       ),
@@ -167,7 +166,7 @@ async function Content({ params }: Props) {
       title: "SVG",
       body: (
         <>
-          <p>The same drawings as files, without the motion. They take the text colour around them.</p>
+          <p>The same drawings, without the motion.</p>
           {ICON_STYLES.map((s) => {
             const svg = iconSvg(name, s.id);
             const file = `${name}-${s.id}.svg`;
@@ -248,7 +247,6 @@ async function Content({ params }: Props) {
       title: "Source",
       body: (
         <>
-          <p>This is the file the CLI copies into your repo.</p>
           <Snippet
             name={info.file}
             code={readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), info.file), "utf8")}
@@ -263,7 +261,7 @@ async function Content({ params }: Props) {
     <DocShell
       wide
       title={title}
-      text={`${info.motion} In ${iconStyles()}, drawn for 16px.`}
+      text={info.motion}
       top={
         <IconStage
           name={name}

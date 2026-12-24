@@ -14,6 +14,7 @@ import { COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { COLOUR_GROUPS, DENSITY, DURATIONS, EASINGS, SHADOWS } from "@/lib/design-tokens";
 import { exampleSource } from "@/lib/examples";
 import { ICONS } from "@/lib/icons";
+import { PRO_PRODUCTS, PRO_SCREENS, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
 import { UNRELEASED, readNotes, readReleases } from "@/lib/releases";
 import { KIT_VERSION } from "@/lib/site";
@@ -254,6 +255,21 @@ for (const place of ["app", "components", "content", "docs", "lib", "registry", 
     if (found) fail("references", `${file} says "${found.replace(/[\s*]+/g, " ")}". Keep what a screen was measured on in the private files`);
   }
 }
+
+/* The one line under a title: `summary`, or a `description` that is short enough. */
+const LINE_WORDS = 12;
+type Line = { name: string; summary?: string; description: string };
+const lines: [string, Line[]][] = [
+  ["lib/catalog.ts", COMPONENTS],
+  ["lib/blocks.ts", BLOCKS],
+  ["lib/screens.ts", SCREENS],
+  ["content/pro/catalogue.json", [...PRO_SCREENS, ...PRO_PRODUCTS.flatMap((product) => [product, ...piecesOf(product).map((piece) => ({ name: piece.slug, description: piece.description }))])]],
+];
+for (const [file, items] of lines)
+  for (const { name, summary, description } of items) {
+    const count = (summary ?? description).split(/\s+/).length;
+    if (count > LINE_WORDS) fail("length", `the line of '${name}' in ${file} has ${count} words. Write a summary of at most ${LINE_WORDS}`);
+  }
 
 /* README: the component count it states by hand. */
 const readmeCount = read("README.md").match(/\*\*(\d+) components\.\*\*/)?.[1];

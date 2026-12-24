@@ -28,7 +28,10 @@ export type Item = {
   name: string;
   title: string;
   category: Category;
+  /** All of it, for agents and search engines. */
   description: string;
+  /** The one line on its page, at most twelve words. Left out when the description is that short. */
+  summary?: string;
   /** A short example, shown on the Code tab and under Usage. */
   usage: string;
   /** When to reach for it, and what to use otherwise. */
@@ -57,6 +60,7 @@ export const COMPONENTS: Item[] = [
     title: "Button",
     category: "actions",
     description: "Pill buttons in six variants and five sizes, with a spring press and an optional ripple. Ink marks the one main action on a view.",
+    summary: "Pill buttons in six variants and five sizes.",
     usage: `import { PlusIcon } from "@/components/icons/plus"
 import { Button } from "@/components/ui/button"
 
@@ -92,6 +96,7 @@ export function Toolbar() {
     title: "Copy button",
     category: "actions",
     description: "Copies a value to the clipboard and shows a green check for a moment, or a red cross if it could not.",
+    summary: "Copies a value and shows a green check.",
     usage: `import { CopyButton } from "@/components/ui/copy-button"
 
 export function ApiKey({ value }: { value: string }) {
@@ -120,6 +125,7 @@ export function ApiKey({ value }: { value: string }) {
     title: "Toggle group",
     category: "actions",
     description: "One grey track with raised segments, for a single choice or several at once.",
+    summary: "Raised segments for one choice or several.",
     usage: `import { AlignCenterIcon } from "@/components/icons/align-center"
 import { AlignLeftIcon } from "@/components/icons/align-left"
 import { AlignRightIcon } from "@/components/icons/align-right"
@@ -177,6 +183,7 @@ export function SearchHint() {
     title: "Button group",
     category: "actions",
     description: "Buttons joined into one control. Only the two ends keep their round corners.",
+    summary: "Buttons joined into one control.",
     usage: `import { ChevronDownIcon } from "@/components/icons/chevron-down"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
@@ -271,6 +278,7 @@ export function Description() {
     title: "Label",
     category: "forms",
     description: "The name of a field. Clicking it focuses the control it points at.",
+    summary: "The name of a field.",
     usage: `import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 
@@ -290,6 +298,7 @@ export function Updates() {
     title: "Select",
     category: "forms",
     description: "A select that looks like Input and opens the same panel as the dropdown menu.",
+    summary: "Pick one value from a list.",
     usage: `import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export function Status() {
@@ -355,6 +364,7 @@ export function Digest() {
     title: "Field",
     category: "forms",
     description: "A label, a control, a hint and an error, laid out as one unit. Stack them, or put a switch on the right.",
+    summary: "A label, a control, a hint and an error.",
     usage: `import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
@@ -412,6 +422,7 @@ export function Plan() {
     title: "Slider",
     category: "forms",
     description: "Pick a number, or a range, by dragging. One thumb for each value you pass.",
+    summary: "Pick a number or a range by dragging.",
     usage: `import { Slider } from "@/components/ui/slider"
 
 export function Volume() {
@@ -448,6 +459,7 @@ export function PriceRange() {
     title: "Number field",
     category: "forms",
     description: "A number input with minus and plus buttons. It formats currency and percent, and holds the value inside min and max.",
+    summary: "A number input with minus and plus buttons.",
     usage: `import { Label } from "@/components/ui/label"
 import {
   NumberField,
@@ -481,6 +493,7 @@ export function Seats() {
     title: "Input OTP",
     category: "forms",
     description: "One box per digit for a code sent by email or text. It is a single input, so paste and autofill work.",
+    summary: "One box per digit for a code.",
     usage: `import { REGEXP_ONLY_DIGITS } from "input-otp"
 
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp"
@@ -516,6 +529,7 @@ export function VerifyCode({ onComplete }: { onComplete: (code: string) => void 
     title: "Input group",
     category: "forms",
     description: "An input with text, an icon or a button inside its border, on either side.",
+    summary: "An input with text, an icon or a button inside.",
     usage: `import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 
 export function Amount() {
@@ -539,6 +553,7 @@ export function Amount() {
     title: "Search field",
     category: "forms",
     description: "A search input with the icon in front, a clear button once there is text, and an optional key hint.",
+    summary: "A search input with a clear button.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -576,6 +591,7 @@ export function IssueSearch() {
     title: "Combobox",
     category: "forms",
     description: "A select you can type into. It filters a list as you type and only accepts a value from it.",
+    summary: "A select you can type into.",
     usage: `import {
   Combobox,
   ComboboxContent,
@@ -624,6 +640,7 @@ export function Assignee() {
     title: "Autocomplete",
     category: "forms",
     description: "A text input that suggests as you type. The value is whatever was typed, so a suggestion is only a shortcut.",
+    summary: "A text input that suggests as you type.",
     usage: `import {
   Autocomplete,
   AutocompleteContent,
@@ -668,6 +685,7 @@ export function LabelInput() {
     title: "Tag input",
     category: "forms",
     description: "Several short values in one field. Enter or a comma adds one, and Backspace removes the last.",
+    summary: "Several short values in one field.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -702,6 +720,7 @@ export function Labels() {
     title: "Composer",
     category: "forms",
     description: "The box people write a message in. It grows with the text, sends on Enter and can stop a reply.",
+    summary: "The box people write a message in.",
     usage: `"use client"
 
 import { Composer, ComposerBar, ComposerInput, ComposerSend } from "@/components/ui/composer"
@@ -774,6 +793,7 @@ export function DueDay() {
     title: "Date picker",
     category: "forms",
     description: "A field that opens a calendar and closes once a day is picked.",
+    summary: "A field that opens a calendar.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -820,6 +840,7 @@ export function DueDate() {
     title: "File upload",
     category: "forms",
     description: "A drop area that is also a button. Chosen files list below it with their size and a remove button.",
+    summary: "A drop area that is also a button.",
     usage: `"use client"
 
 import { FileUpload } from "@/components/ui/file-upload"
@@ -863,6 +884,7 @@ export function Attachments({ onFiles }: { onFiles: (files: File[]) => void }) {
     title: "Form",
     category: "forms",
     description: "A form that checks itself with the browser's own rules and shows a message under the field that failed.",
+    summary: "A form that shows what is wrong under each field.",
     usage: `import { Button } from "@/components/ui/button"
 import { Form, FormControl, FormField, FormLabel, FormMessage, FormSubmit } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
@@ -899,6 +921,7 @@ export function Invite({ action }: { action: (data: FormData) => void }) {
     title: "Dialog",
     category: "overlays",
     description: "A card on a dimmed page with a title, a description and actions at the bottom right.",
+    summary: "A card on a dimmed page, with actions.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -975,6 +998,7 @@ export function RenameProject({ name, onRename }: { name: string; onRename: (nam
     title: "Sheet",
     category: "overlays",
     description: "A panel that slides in from an edge, over the same overlay as Dialog.",
+    summary: "A panel that slides in from an edge.",
     usage: `import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -1109,6 +1133,7 @@ export function RowActions() {
     title: "Tooltip",
     category: "overlays",
     description: "An ink chip that names a control, with the shortcut in mono. No arrow.",
+    summary: "A small chip that names a control.",
     usage: `import { StarIcon } from "@/components/icons/star"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -1224,6 +1249,7 @@ toast.success("Invoice sent", {
     title: "Alert dialog",
     category: "overlays",
     description: "A dialog that has to be answered. It does not close on an outside click, and focus starts on Cancel.",
+    summary: "A dialog that has to be answered.",
     usage: `import {
   AlertDialog,
   AlertDialogAction,
@@ -1273,6 +1299,7 @@ export function DeleteWorkspace({ onDelete }: { onDelete: () => void }) {
     title: "Hover card",
     category: "overlays",
     description: "A preview that opens when the pointer rests on a link: a person, a repository, a page.",
+    summary: "A preview that opens over a link.",
     usage: `import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 
 export function Author() {
@@ -1300,6 +1327,7 @@ export function Author() {
     title: "Drawer",
     category: "overlays",
     description: "A panel that slides up from the bottom of the screen and can be dragged down to close.",
+    summary: "A panel that slides up and can be dragged down.",
     usage: `import { Button } from "@/components/ui/button"
 import {
   Drawer,
@@ -1346,6 +1374,7 @@ export function Filters() {
     title: "Context menu",
     category: "overlays",
     description: "The dropdown menu, opened by a right click or a long press on whatever the trigger wraps.",
+    summary: "A menu on right click or long press.",
     usage: `import {
   ContextMenu,
   ContextMenuContent,
@@ -1387,6 +1416,7 @@ export function FileRow({ children }: { children: React.ReactNode }) {
     title: "Tabs",
     category: "navigation",
     description: "Tabs in three looks: pill for views, segmented for small settings, line for page sections.",
+    summary: "Tabs in three looks: pill, segmented and line.",
     usage: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function IssueViews() {
@@ -1454,6 +1484,7 @@ export function Path() {
     title: "Sidebar",
     category: "navigation",
     description: "The app sidebar: groups, a raised pill for the active item, counts and a 64px icon rail.",
+    summary: "The sidebar of an app, with an icon rail.",
     usage: `import { InboxIcon } from "@/components/icons/inbox"
 import { SettingsIcon } from "@/components/icons/settings"
 import {
@@ -1511,6 +1542,7 @@ export function AppSidebar({ collapsed }: { collapsed: boolean }) {
     title: "Pagination",
     category: "navigation",
     description: "Page links for a list that is split across pages, with previous, next and a gap for the pages in between.",
+    summary: "Links for a list split across pages.",
     usage: `import {
   Pagination,
   PaginationContent,
@@ -1563,6 +1595,7 @@ export function Pages() {
     title: "Navigation menu",
     category: "navigation",
     description: "Site navigation with panels of links that open under the bar. One panel resizes as you move between items.",
+    summary: "Site navigation with panels that open under the bar.",
     usage: `import {
   NavigationMenu,
   NavigationMenuContent,
@@ -1605,6 +1638,7 @@ export function SiteNav() {
     title: "Menubar",
     category: "navigation",
     description: "A row of menus, as at the top of a desktop app: File, Edit, View.",
+    summary: "A row of menus, like a desktop app.",
     usage: `import {
   Menubar,
   MenubarContent,
@@ -1646,6 +1680,7 @@ export function EditorMenu() {
     title: "Stepper",
     category: "navigation",
     description: "Where someone is in a fixed sequence. Finished steps show a check, and later steps are grey.",
+    summary: "Where someone is in a fixed sequence.",
     usage: `import { Stepper, StepperItem } from "@/components/ui/stepper"
 
 export function Setup({ step }: { step: number }) {
@@ -1704,6 +1739,7 @@ export function Labels() {
     title: "Avatar",
     category: "display",
     description: "A photo or initials in four sizes, with a status dot and groups.",
+    summary: "A photo or initials, with a status dot.",
     usage: `import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 export function Owner() {
@@ -1724,6 +1760,7 @@ export function Owner() {
     title: "Card",
     category: "display",
     description: "A surface card with a header, an action slot, content and right-aligned footer actions.",
+    summary: "A surface with a header, content and actions.",
     usage: `import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -1755,6 +1792,7 @@ export function Plan() {
     title: "Alert",
     category: "display",
     description: "A note inside the page. The card stays surface and the icon takes the state colour.",
+    summary: "A note inside the page.",
     usage: `import { TriangleAlertIcon } from "@/components/icons/triangle-alert"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
@@ -1778,6 +1816,7 @@ export function TrialEnding() {
     title: "Accordion",
     category: "display",
     description: "Stacked sections that open one at a time or all at once. The plus turns into a cross.",
+    summary: "Stacked sections that open and close.",
     usage: `import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 export function Faq() {
@@ -1828,6 +1867,7 @@ export function Advanced() {
     title: "Code block",
     category: "display",
     description: "A file or terminal snippet in a card, with its name and a copy button.",
+    summary: "A file or a command, with a copy button.",
     usage: `import { CodeBlock } from "@/components/ui/code-block"
 
 export function Install() {
@@ -1859,6 +1899,7 @@ export function Install() {
     title: "Log view",
     category: "display",
     description: "A log that streams in: levels, times, folding groups, search marks and lines you can pick. It stays quick with ten thousand lines.",
+    summary: "A log that streams in, and stays quick when long.",
     usage: `import { LogView, type LogLine } from "@/components/ui/log-view"
 
 export function BuildLog({ lines, running }: { lines: LogLine[]; running: boolean }) {
@@ -1922,6 +1963,7 @@ export function BuildLog({ lines, running }: { lines: LogLine[]; running: boolea
     title: "Diff view",
     category: "display",
     description: "The changes in one file, unified or in two columns, with folded context, coloured code and room for comments between the lines.",
+    summary: "The changes in one file, unified or side by side.",
     usage: `"use client"
 
 import * as React from "react"
@@ -1995,6 +2037,7 @@ export function Change({ before, after }: { before: string; after: string }) {
     title: "Code editor",
     category: "display",
     description: "A small editor for a query, a body or a config: coloured code, line numbers, suggestions and marks under what is wrong.",
+    summary: "A small editor for a query, a body or a config.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -2061,6 +2104,7 @@ export function Query() {
     title: "JSON tree",
     category: "display",
     description: "A JSON value as a tree that folds, searches, copies a value or its path, and tells you which one was picked.",
+    summary: "A JSON value as a tree you can search and copy.",
     usage: `"use client"
 
 import { JsonTree } from "@/components/ui/json-tree"
@@ -2111,6 +2155,7 @@ export function Body() {
     title: "Data grid",
     category: "display",
     description: "A spreadsheet of typed cells you edit in place, with ranges, copy and paste, pending changes and thousands of rows.",
+    summary: "A spreadsheet of typed cells you edit in place.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -2237,6 +2282,7 @@ export function Meta() {
     title: "Scroll area",
     category: "display",
     description: "A scrolling box with a thin thumb that looks the same in every browser.",
+    summary: "A scrolling box that looks the same in every browser.",
     usage: `import { ScrollArea } from "@/components/ui/scroll-area"
 
 export function Members({ names }: { names: string[] }) {
@@ -2269,6 +2315,7 @@ export function Members({ names }: { names: string[] }) {
     title: "Table",
     category: "display",
     description: "A plain data table. Hairlines between rows, a small grey header, and a row height that follows the density.",
+    summary: "A plain table of data.",
     usage: `import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 export function Invoices({ rows }: { rows: { id: string; customer: string; amount: string }[] }) {
@@ -2311,6 +2358,7 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
     title: "Data table",
     category: "display",
     description: "A table that sorts, filters, pages and selects on its own. Give it rows and columns.",
+    summary: "A table that sorts, filters, pages and selects.",
     usage: `"use client"
 
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
@@ -2358,6 +2406,7 @@ export function Invoices({ rows, query }: { rows: Invoice[]; query: string }) {
     title: "Spinner",
     category: "display",
     description: "A ring that turns while something loads. It takes the text colour and sits inside a button.",
+    summary: "A ring that turns while something loads.",
     usage: `import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -2383,6 +2432,7 @@ export function Save({ saving }: { saving: boolean }) {
     title: "Progress",
     category: "display",
     description: "How far a task has got, as a bar. Without a value, the bar slides from side to side.",
+    summary: "How far a task has got, as a bar.",
     usage: `import { Progress } from "@/components/ui/progress"
 
 export function Upload({ percent }: { percent: number }) {
@@ -2407,6 +2457,7 @@ export function Upload({ percent }: { percent: number }) {
     title: "Meter",
     category: "display",
     description: "A measurement inside a known range, with a label and the value: storage used, seats taken.",
+    summary: "A measurement inside a known range.",
     usage: `import { Meter, MeterLabel, MeterTrack, MeterValue } from "@/components/ui/meter"
 
 export function Storage({ used }: { used: number }) {
@@ -2431,6 +2482,7 @@ export function Storage({ used }: { used: number }) {
     title: "Empty state",
     category: "display",
     description: "What a list shows before it has anything in it: an icon, a title, one line and the first action.",
+    summary: "What a list shows before anything is in it.",
     usage: `import { InboxIcon } from "@/components/icons/inbox"
 import { Button } from "@/components/ui/button"
 import {
@@ -2501,6 +2553,7 @@ export function Churn() {
     title: "Timeline",
     category: "display",
     description: "Events in order, joined by a line. Each has a mark, a title, a time and an optional body.",
+    summary: "Events in order, joined by a line.",
     usage: `import { RocketIcon } from "@/components/icons/rocket"
 import {
   Timeline,
@@ -2546,6 +2599,7 @@ export function Activity() {
     title: "Tree view",
     category: "display",
     description: "A nested list with branches that open and close: files, a page outline, categories.",
+    summary: "A nested list with branches that open and close.",
     usage: `"use client"
 
 import { TreeView, type TreeNode } from "@/components/ui/tree-view"
@@ -2586,6 +2640,7 @@ export function Files({ onOpen }: { onOpen: (id: string) => void }) {
     title: "Carousel",
     category: "display",
     description: "Slides in a row that scroll sideways and snap into place, with arrows and dots.",
+    summary: "Slides that scroll sideways and snap into place.",
     usage: `import {
   Carousel,
   CarouselContent,
@@ -2627,6 +2682,7 @@ export function Screens({ images }: { images: { src: string; alt: string }[] }) 
     title: "Resizable",
     category: "display",
     description: "Panels that share a box and can be dragged wider or narrower, side by side or stacked.",
+    summary: "Panels you drag wider or narrower.",
     usage: `import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 
 export function Workspace() {

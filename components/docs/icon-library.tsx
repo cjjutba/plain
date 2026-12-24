@@ -56,7 +56,7 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
   const asked = query.trim();
   const found = asked ? searchIcons(asked) : ICONS;
   const groups = asked
-    ? [{ id: "found", label: found.length === 1 ? "1 match" : `${found.length} matches`, text: "", icons: found }]
+    ? [{ id: "found", label: found.length === 1 ? "1 match" : `${found.length} matches`, icons: found }]
     : ICON_CATEGORIES.map((c) => ({ ...c, icons: ICONS.filter((i) => i.category === c.id) }));
 
   return (
@@ -96,12 +96,9 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
       ) : (
         groups.map((group) => (
           <section key={group.id} aria-labelledby={`icons-${group.id}`} className="mt-10">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 id={`icons-${group.id}`} className="scroll-mt-24 text-[19px] font-semibold tracking-[-0.015em]">
-                {group.label}
-              </h2>
-              {group.text && <p className="text-[14px] text-ink-2">{group.text}</p>}
-            </div>
+            <h2 id={`icons-${group.id}`} className="scroll-mt-24 text-[19px] font-semibold tracking-[-0.015em]">
+              {group.label}
+            </h2>
             <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5">
               {group.icons.map((icon) => (
                 <li key={icon.name}>
@@ -122,7 +119,7 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
       )}
 
       <h2 className="mt-16 text-[20px] font-semibold tracking-[-0.015em]">
-        In an app <span className="font-normal text-ink-2">at 16px, where the selected item turns solid.</span>
+        In an app
       </h2>
       <InUse play={play} selected={selected} />
     </DrawingsContext>

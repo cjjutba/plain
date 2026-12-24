@@ -15,8 +15,8 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   const pro = findProScreen(name)?.screen;
-  if (pro) return ogImage({ kind: "Screen", title: pro.title, text: pro.description, foot: "Part of Plain Pro" });
+  if (pro) return ogImage({ kind: "Screen", title: pro.title, text: pro.summary ?? pro.description, foot: "Part of Plain Pro" });
   const item = findScreen(name);
   if (!item) notFound();
-  return ogImage({ kind: "Screen", title: item.title, text: item.description, foot: `npx shadcn@latest add @plain/${item.name}` });
+  return ogImage({ kind: "Screen", title: item.title, text: item.summary ?? item.description, foot: `npx shadcn@latest add @plain/${item.name}` });
 }

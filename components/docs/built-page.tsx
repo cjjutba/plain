@@ -12,7 +12,7 @@ import { findBlock, type Block } from "@/lib/blocks";
 import { findComponent } from "@/lib/catalog";
 import type { Screen } from "@/lib/screens";
 
-type Item = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props" | "height"> & Pick<Screen, "mode">;
+type Item = Pick<Block, "name" | "title" | "description" | "summary" | "usage" | "notes" | "props" | "height"> & Pick<Screen, "mode">;
 
 /* "Avatar, Button and Card", each one a link to its page. */
 function Parts({ names }: { names: string[] }) {
@@ -45,7 +45,7 @@ export function BuiltPage<T extends Item>({
 }) {
   const { name } = item;
   const at = all.indexOf(item);
-  const step = (i?: T) => i && { href: `/${kind}s/${i.name}`, title: i.title, text: i.description };
+  const step = (i?: T) => i && { href: `/${kind}s/${i.name}`, title: i.title };
   const source = readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), info.file), "utf8");
   const blocks = info.parts.filter((p) => findBlock(p));
   const components = info.parts.filter((p) => !findBlock(p));
@@ -54,7 +54,7 @@ export function BuiltPage<T extends Item>({
     <DocShell
       wide
       title={item.title}
-      text={item.description}
+      text={item.summary ?? item.description}
       top={
         <Stage
           name={name}
@@ -79,36 +79,7 @@ export function BuiltPage<T extends Item>({
             <>
               <InstallCommand items={`@plain/${name}`} />
               <p>
-                The command writes <Code>{info.file}</Code>, the token file and{" "}
-                {blocks.length > 0 ? (
-                  <>
-                    the {blocks.length === 1 ? "block" : "blocks"} it is built from: <Parts names={blocks} />
-                    {components.length > 0 && (
-                      <>
-                        . It also brings <Parts names={components} />
-                      </>
-                    )}
-                    , and the components those blocks use
-                  </>
-                ) : (
-                  <>
-                    the components it is built from: <Parts names={components} />
-                  </>
-                )}
-                .
-                {info.helpers.length > 0 && (
-                  <>
-                    {" "}
-                    The {info.helpers.length === 1 ? "helper" : "helpers"} it shares with other blocks {info.helpers.length === 1 ? "lands" : "land"} in{" "}
-                    <Code>lib</Code>.
-                  </>
-                )}
-                {info.icons.length > 0 && (
-                  <>
-                    {" "}
-                    The <A href="/icons">icons</A> it uses come along.
-                  </>
-                )}{" "}
+                It writes <Code>{info.file}</Code> and the token file. It brings <Parts names={[...blocks, ...components]} />.{" "}
                 New to Plain? <A href="/docs/installation">Add the registry first</A>.
               </p>
             </>

@@ -15,7 +15,6 @@ export function FrameCard({
   name,
   title,
   label,
-  description,
   width,
   mode,
 }: {
@@ -24,7 +23,6 @@ export function FrameCard({
   title: string;
   /** A small word beside the title. */
   label?: string;
-  description: string;
   /** The width it is laid out at before it is scaled down. */
   width: number;
   /** The mode the picture is in, for a screen with a look of its own. Left out, it follows the site. */
@@ -42,7 +40,6 @@ export function FrameCard({
             {title}
             {label && <span className="text-[12.5px] font-normal text-ink-2">{label}</span>}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-ink-2">{description}</span>
         </span>
         <ArrowUpRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover/card:text-ink" />
       </Link>

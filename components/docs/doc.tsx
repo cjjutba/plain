@@ -19,7 +19,7 @@ export function DocPage({ href, top, sections }: { href: string; top?: React.Rea
       top={top}
       sections={sections}
       prev={ORDER[at - 1]}
-      next={ORDER[at + 1] ?? { href: "/components", title: "Components", text: "Every component, with a live preview." }}
+      next={ORDER[at + 1] ?? { href: "/components", title: "Components" }}
     />
   );
 }
