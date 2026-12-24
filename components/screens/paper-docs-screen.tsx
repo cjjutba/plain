@@ -6584,16 +6584,23 @@ export function PaperDocsScreen({
       }
       return ids
     }
+    /* It runs again on lists that may have newer moves in them, so it goes above the first page that was under it and has not moved since. */
+    const others = saved.current().filter((one) => one.id !== saved.currentId(which))
+    const from = place.before ? others.findIndex((one) => one.id === saved.currentId(place.before!)) : -1
+    const beside = (one: DocPage) => one.space === place.space && (one.parent ? saved.currentId(one.parent) : null) === (place.parent && saved.currentId(place.parent))
+    const below = from < 0 ? [] : others.slice(from).filter(beside).map((one) => one.id)
     const failed = await saved.change({
       ids: [which],
+      moves: true,
       after: [place.parent, place.before].filter((one) => one !== null),
-      apply: (list, idNow) => {
+      apply: (list, idNow, newer = []) => {
         const real = idNow(which)
         const moved = list.find((one) => one.id === real)
         if (!moved) return list
         const ids = inside(list, real)
         const rest = list.filter((one) => one.id !== real).map((one) => (ids.has(one.id) ? { ...one, space: place.space } : one))
-        const at = place.before ? rest.findIndex((one) => one.id === idNow(place.before!)) : -1
+        const under = below.map(idNow).find((id) => !newer.includes(id) && rest.some((one) => one.id === id && beside(one)))
+        const at = rest.findIndex((one) => one.id === under)
         const next = { ...moved, parent: place.parent ? idNow(place.parent) : null, space: place.space }
         return at < 0 ? [...rest, next] : [...rest.slice(0, at), next, ...rest.slice(at)]
       },

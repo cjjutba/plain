@@ -538,11 +538,14 @@ function Screen({
     const row = list.filter((card) => card.listId === own?.listId)
     return { listId: own?.listId ?? "", before: row[row.findIndex((card) => card === own) + 1]?.id ?? null }
   }
+  const inList = (id: string) => (card: WallpaperCard) => lists.currentId(card.listId) === lists.currentId(id)
   async function saveMove(id: string, place: CardPlace, event?: CardNote) {
+    const put = placeItem(cards.current(), cards.currentId(id), place.before && cards.currentId(place.before), { listId: place.listId }, inList(place.listId))
     const failed = await cards.change({
       ids: [id],
+      moves: true,
       after: place.before ? [place.before] : [],
-      apply: (list, idNow) => withEvent(event, id)(placeItem<WallpaperCard>(id, place.before, { listId: place.listId })(list, idNow), idNow),
+      apply: (list, idNow, moved) => withEvent(event, id)(put(list, idNow, moved), idNow),
       save: async (idNow) => onCardMove?.(idNow(id), { listId: await listNow(place.listId), before: place.before && idNow(place.before) }),
     })
     return fail("The card went back", failed)
@@ -561,7 +564,7 @@ function Screen({
       ids: [card.id],
       after: before ? [before] : [],
       creates: true,
-      apply: insertItem(card, before),
+      apply: insertItem(cards.current(), card, before && cards.currentId(before), inList(card.listId)),
       save: async (idNow) => onCardCreate?.({ ...card, listId: await listNow(card.listId) }, before && idNow(before)),
     })
     return fail("The card was not added", failed)
@@ -602,7 +605,7 @@ function Screen({
 
   function addList(title: string, before: string | null = null, color?: PaintName) {
     const list: BoardList = { id: newId("list"), title: title.trim(), ...(color && { color }) }
-    const saving = lists.change({ ids: [list.id], after: before ? [before] : [], creates: true, apply: insertItem(list, before), save: (idNow) => onListCreate?.(list, before && idNow(before)) }).then((failed) => {
+    const saving = lists.change({ ids: [list.id], after: before ? [before] : [], creates: true, apply: insertItem(lists.current(), list, before && lists.currentId(before)), save: (idNow) => onListCreate?.(list, before && idNow(before)) }).then((failed) => {
       fail("The list was not added", failed)
       const real = lists.currentId(list.id)
       const inside = cards.current().filter((card) => card.listId === list.id)
@@ -625,7 +628,8 @@ function Screen({
     void saveList(id, values).then((ok) => ok || forget(step))
   }
   async function saveListMove(id: string, before: string | null) {
-    return fail("The list went back", await lists.change({ ids: [id], after: before ? [before] : [], apply: placeItem<BoardList>(id, before), save: (idNow) => onListMove?.(idNow(id), before && idNow(before)) }))
+    const put = placeItem(lists.current(), lists.currentId(id), before && lists.currentId(before))
+    return fail("The list went back", await lists.change({ ids: [id], moves: true, after: before ? [before] : [], apply: put, save: (idNow) => onListMove?.(idNow(id), before && idNow(before)) }))
   }
   function moveList(id: string, before: string | null) {
     const row = lists.current().filter((list) => !list.archived)
@@ -5012,20 +5016,30 @@ function useNow(given?: string) {
   return given ?? clock
 }
 
-/* Puts one at the end of its list, or above another one. */
-function placeItem<T extends { id: string }>(id: string, before: string | null, values?: Partial<T>) {
-  return (list: T[], now: (id: string) => string) => {
+/**
+ * Puts one above another, or at the end. `all` is the list it is moved in, and
+ * `near` says which of the others share its group. It runs again on every new
+ * list, which may already have this move and newer ones in it. So it goes above
+ * the first one that was under it and has not moved since.
+ */
+function placeItem<T extends { id: string }>(all: T[], id: string, before: string | null, values?: Partial<T>, near: (other: T) => boolean = () => true) {
+  const others = all.filter((item) => item.id !== id)
+  const from = before === null ? -1 : others.findIndex((item) => item.id === before)
+  const below = from < 0 ? [] : others.slice(from).filter(near).map((item) => item.id)
+  return (list: T[], now: (id: string) => string, moved: string[] = []) => {
     const own = list.find((item) => item.id === now(id))
     if (!own) return list
     const rest = list.filter((item) => item !== own)
-    const at = before === null ? -1 : rest.findIndex((item) => item.id === now(before))
-    rest.splice(at < 0 ? rest.length : at, 0, { ...own, ...values })
+    const under = below.map(now).find((other) => !moved.includes(other) && rest.some((item) => item.id === other && near(item)))
+    const at = under === undefined ? rest.length : rest.findIndex((item) => item.id === under)
+    rest.splice(at, 0, { ...own, ...values })
     return rest
   }
 }
 /* Adds one in the same way. */
-function insertItem<T extends { id: string }>(item: T, before: string | null) {
-  return (list: T[], now: (id: string) => string) => placeItem<T>(item.id, before)(addItem(item, true)(list, now), now)
+function insertItem<T extends { id: string }>(all: T[], item: T, before: string | null, near?: (other: T) => boolean) {
+  const place = placeItem<T>(all, item.id, before, undefined, near)
+  return (list: T[], now: (id: string) => string, moved?: string[]) => place(addItem(item, true)(list, now), now, moved)
 }
 const pick = <T extends object>(from: T, like: Partial<T>) => Object.fromEntries((Object.keys(like) as (keyof T)[]).map((key) => [key, from[key]])) as Partial<T>
 const without = <T,>(list: T[] | undefined, item: T) => (list ?? []).filter((other) => other !== item)

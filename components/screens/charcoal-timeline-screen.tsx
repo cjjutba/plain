@@ -582,12 +582,13 @@ function Screen({
     say(list.length === 1 ? `${list[0].name} is ${to ? "complete" : "not complete"}` : `${list.length} tasks are ${to ? "complete" : "not complete"}`)
   }
 
+  const inSection = (id: string) => (task: TimelineTask) => sections.currentId(task.sectionId) === sections.currentId(id)
   async function addTask(task: TimelineTask, before: string | null) {
     const failed = await tasks.change({
       ids: [task.id],
       after: [...(before ? [before] : []), ...(task.parentId ? [task.parentId] : [])],
       creates: true,
-      apply: insertItem(task, before),
+      apply: insertItem(tasks.current(), task, before && tasks.currentId(before), inSection(task.sectionId)),
       save: async (idNow) => onTaskCreate?.({ ...task, sectionId: await sectionNow(task.sectionId), ...(task.parentId && { parentId: idNow(task.parentId) }) }, before && idNow(before)),
     })
     return fail("The task was not added", failed)
@@ -649,8 +650,9 @@ function Screen({
   async function saveMove(id: string, place: TaskPlace) {
     const failed = await tasks.change({
       ids: [id],
+      moves: true,
       after: place.before ? [place.before] : [],
-      apply: placeItem<TimelineTask>(id, place.before, { sectionId: place.sectionId }),
+      apply: placeItem(tasks.current(), tasks.currentId(id), place.before && tasks.currentId(place.before), { sectionId: place.sectionId }, inSection(place.sectionId)),
       save: async (idNow) => onTaskMove?.(idNow(id), { sectionId: await sectionNow(place.sectionId), before: place.before && idNow(place.before) }),
     })
     return fail("The task went back", failed)
@@ -5870,14 +5872,23 @@ function compare(a: TimelineTask, b: TimelineTask, by: TimelineSort, people: Tim
   return first
 }
 
-/** Puts one at the end of its list, or above another one. */
-function placeItem<T extends { id: string }>(id: string, before: string | null, values?: Partial<T>) {
-  return (list: T[], now: (id: string) => string) => {
+/**
+ * Puts one above another, or at the end. `all` is the list it is moved in, and
+ * `near` says which of the others share its group. It runs again on every new
+ * list, which may already have this move and newer ones in it. So it goes above
+ * the first one that was under it and has not moved since.
+ */
+function placeItem<T extends { id: string }>(all: T[], id: string, before: string | null, values?: Partial<T>, near: (other: T) => boolean = () => true) {
+  const others = all.filter((item) => item.id !== id)
+  const from = before === null ? -1 : others.findIndex((item) => item.id === before)
+  const below = from < 0 ? [] : others.slice(from).filter(near).map((item) => item.id)
+  return (list: T[], now: (id: string) => string, moved: string[] = []) => {
     const own = list.find((item) => item.id === now(id))
     if (!own) return list
     const rest = list.filter((item) => item !== own)
-    const at = before === null ? -1 : rest.findIndex((item) => item.id === now(before))
-    rest.splice(at < 0 ? rest.length : at, 0, { ...own, ...values })
+    const under = below.map(now).find((other) => !moved.includes(other) && rest.some((item) => item.id === other && near(item)))
+    const at = under === undefined ? rest.length : rest.findIndex((item) => item.id === under)
+    rest.splice(at, 0, { ...own, ...values })
     return rest
   }
 }
@@ -5907,14 +5918,12 @@ function withIds(list: TimelineTask[], task: (id: string) => string, section: (i
 const newest = (ids: string[], now: (id: string) => string) => (ids.some((id) => now(id) !== id) ? ids.map(now) : ids)
 const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((one) => one !== id) : [...ids, id])
 
-function insertItem<T extends { id: string }>(item: T, before: string | null) {
-  return (list: T[], now: (id: string) => string) => {
+/** Adds one in the same way. One that is there already stays where it is. */
+function insertItem<T extends { id: string }>(all: T[], item: T, before: string | null, near?: (other: T) => boolean) {
+  const place = placeItem<T>(all, item.id, before, undefined, near)
+  return (list: T[], now: (id: string) => string, moved?: string[]) => {
     const id = now(item.id)
-    if (list.some((other) => other.id === id)) return list
-    const at = before === null ? -1 : list.findIndex((other) => other.id === now(before))
-    const next = [...list]
-    next.splice(at < 0 ? next.length : at, 0, { ...item, id })
-    return next
+    return list.some((other) => other.id === id) ? list : place([...list, { ...item, id }], now, moved)
   }
 }
 
