@@ -694,8 +694,6 @@ function TilesOnboardingScreen({
     running.current = false
     setBusy(null)
   }, drawn)
-  /* The plan that was started, so a second try after a failed save never starts it twice. */
-  const started = React.useRef("")
 
   const platform = platforms.find((p) => p.value === answers.platform) ?? platforms[0]
   const makesAgent = platform?.ends === "agent"
@@ -732,12 +730,10 @@ function TilesOnboardingScreen({
   function following(): TilesOnboardingStep {
     return questions[questions.findIndex((s) => s === step) + 1] ?? (actions.onSetup ? "setup" : ending)
   }
+  const isLast = step === questions[questions.length - 1]
 
-  /** There is no way back to the questions once the app stands ready. */
-  function goOn() {
-    const next = following()
-    return go(next, next === ending ? "close" : undefined)
-  }
+  /** There is no way back to the questions once the setup runs. */
+  const goOn = () => go(following(), isLast ? "close" : undefined)
 
   function goBack() {
     if (running.current) return
@@ -766,7 +762,7 @@ function TilesOnboardingScreen({
       if (!isHere()) return
       if (!saved.ok) return setProblem(saved.message)
       setAnswers(all)
-      return go(next, next === "done" || next === ending ? "close" : undefined)
+      return go(next, next === "done" || isLast ? "close" : undefined)
     })
   }
 
@@ -795,13 +791,10 @@ function TilesOnboardingScreen({
   function choosePlan(plan: string) {
     const all = { ...answers, plan }
     void hold(plan, async (isHere) => {
-      const order = `${plan} ${all.yearly}`
-      if (started.current !== order) {
-        const chosen = await attempt(() => actions.onPlan?.(plan, all.yearly), "That plan could not be started. Try again.")
-        if (chosen.ok) started.current = order
-        if (!isHere()) return
-        if (!chosen.ok) return setProblem(chosen.message)
-      }
+      /* A second try after a failed save never starts it twice. */
+      const chosen = await attempt(() => once("plan", `${plan} ${all.yearly}`, () => actions.onPlan?.(plan, all.yearly)), "That plan could not be started. Try again.")
+      if (!isHere()) return
+      if (!chosen.ok) return setProblem(chosen.message)
       setAnswers(all)
       const saved = await attempt(() => actions.onSave?.(given(all), "plan"), "That was not saved. Try again.")
       if (!isHere()) return

@@ -226,8 +226,8 @@ function NeonOnboardingScreen({
   const shown = COUNTED.filter((s) => s !== "plan" || plans.length > 0)
   const change = (patch: Partial<NeonOnboardingAnswers>) => setAnswers((all) => ({ ...all, ...patch }))
 
-  /** There is no way back from the last page. */
-  const go = (to: NeonOnboardingStep) => flow.go(to, to === "ready" ? "close" : undefined)
+  /** The browser has no way back once things are being set up. */
+  const go = (to: NeonOnboardingStep) => flow.go(to, to === "setup" || to === "ready" ? "close" : undefined)
 
   /** Keeps the answers, saves them, and goes on when that worked. Answers what went wrong. */
   async function save(patch: Partial<NeonOnboardingAnswers>, to: NeonOnboardingStep) {

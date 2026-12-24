@@ -381,7 +381,13 @@ function FocusOnboardingScreen({
       <Form
         onSubmit={async () => {
           if (answers.connected) return goOn()
-          if (await save.run(() => onConnect?.(), `${host.name} was not connected. Try again.`)) set({ connected: true })
+          const problem = `${host.name} was not connected. Try again.`
+          await save.run(async () => {
+            const done = await attempt(() => once("connect", host.name, () => onConnect?.()), problem)
+            if (!done.ok) return { error: done.message }
+            /* It is connected, also for somebody who went back meanwhile. */
+            set({ connected: true })
+          }, problem)
         }}
       >
         <span aria-hidden className="relative text-ink-2 [&>svg:first-child]:size-10">

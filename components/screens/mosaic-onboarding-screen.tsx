@@ -305,8 +305,8 @@ function MosaicOnboardingScreen({
 
   function go(next: MosaicOnboardingStep) {
     setProblem(null)
-    /* There is no way back once the feed is made. */
-    flow.go(next, next === "ready" ? "close" : undefined)
+    /* The browser has no way back once the feed is being made. */
+    flow.go(next, next === "tuning" || next === "ready" ? "close" : undefined)
   }
 
   /* What is being saved stays as it was sent. */

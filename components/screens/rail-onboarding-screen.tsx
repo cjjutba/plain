@@ -403,6 +403,9 @@ function RailOnboardingScreen({
     setPending(null)
     setOpen(null)
   }, drawn)
+  const isOpen = useVisit()
+  /* What was sent can't be changed. */
+  const sent = useLatest(() => flow.go("submitted", "close"))
 
   React.useEffect(() => {
     if (!moved) return
@@ -437,8 +440,7 @@ function RailOnboardingScreen({
     setProblem("")
     setSaved(false)
     setTold("")
-    /* What was sent can't be changed. */
-    flow.go(next, next === "submitted" ? "close" : undefined)
+    flow.go(next)
   }
 
   /** Once they have seen the last page, a chapter leads back to it. */
@@ -523,7 +525,10 @@ function RailOnboardingScreen({
       setSaved(false)
       setPending("next")
       const isHere = stay()
+      const isStillOpen = isOpen()
       const answer = await attempt(() => (step === "submit" ? once("submit", JSON.stringify(all, (name, value) => (name === "url" ? undefined : value)), () => onSubmit?.(all)) : onSave?.(all, step)), "That was not saved. Try again.")
+      /* It is sent, also for somebody who went back while it was on its way. */
+      if (step === "submit" && answer.ok) return void (isStillOpen() && sent())
       if (!isHere()) return
       setPending(null)
       if (!answer.ok) return ask(answer.message)

@@ -481,6 +481,85 @@ describe("the rest of what they do", () => {
     expect(document.activeElement?.textContent).toMatch(/legal form/i)
   })
 
+  test("midnight shows that it was sent to someone who went back while it was on its way", async () => {
+    const { call, answer } = held()
+    const onStepChange = vi.fn()
+    const done = {
+      country: "DE",
+      type: "GmbH",
+      company: { name: "Toys", number: "HRB 1234", founded: "2020-01-01" },
+      address: { line1: "1 Main St", line2: "", city: "Berlin", region: "", postcode: "10115", country: "DE" },
+      role: "representative",
+      activity: "We make and sell wooden toys to shops and to families in Europe.",
+      industry: "retail",
+      customers: ["people"],
+      volume: { currency: "EUR", from: 0, to: 1000 },
+      owners: [{ id: "a", firstName: "Ada", lastName: "Lane", alias: "", director: true, shareholder: true, share: 100 }],
+    }
+    show({ ...flow("midnight"), answers: done }, { defaultStep: "owners", documents: [], onSubmit: call, onStepChange })
+    await press(/^continue/i)
+    await pass(1000)
+    expect(onStepChange).toHaveBeenLastCalledWith("review")
+    await act(async () => fireEvent.click(screen.getByRole("checkbox")))
+    await press(/send the application/i)
+    expect(call).toHaveBeenCalledOnce()
+    await travel("back")
+    expect(onStepChange).toHaveBeenLastCalledWith("owners")
+    await answer(0)
+    await pass(1000)
+    expect(onStepChange).toHaveBeenLastCalledWith("submitted")
+  })
+
+  test("tiles starts a plan once for someone who went back while it was started", async () => {
+    const { call, answer } = held()
+    show(flow("tiles"), { defaultStep: "uses", onPlan: call })
+    await press(/skip/i)
+    await pass(1000)
+    const plan = () => screen.getAllByRole("button").filter((one) => one.closest("main") && /start|choose|get|try/i.test(one.textContent ?? ""))[0]
+    await act(async () => fireEvent.click(plan()))
+    expect(call).toHaveBeenCalledOnce()
+    await travel("back")
+    await press(/skip/i)
+    await pass(1000)
+    await act(async () => fireEvent.click(plan()))
+    await answer(0)
+    await pass(1000)
+    expect(call).toHaveBeenCalledOnce()
+  })
+
+  test("focus remembers what was connected for someone who went back meanwhile", async () => {
+    const { call, answer } = held()
+    show(flow("focus"), { defaultStep: "command", onConnect: call })
+    await press(/^continue/i)
+    await pass(1000)
+    await press(/^connect/i)
+    await travel("back")
+    await answer(0)
+    await press(/^continue/i)
+    await pass(1000)
+    expect(screen.getByText(/is connected$/)).toBeTruthy()
+    expect(call).toHaveBeenCalledOnce()
+  })
+
+  test("paper puts the focus on the step after the wait", async () => {
+    show(flow("paper"), { defaultStep: "workspace", defaultAnswers: { name: "Ada", workspace: { name: "Lab", icon: "" } }, onWorkspace: nothing })
+    await press(/continue/i)
+    await pass(1000)
+    expect(document.activeElement).not.toBe(document.body)
+    expect(document.activeElement?.closest("[inert]")).toBeNull()
+  })
+
+  test("the short flow never shows the workspace again when its step goes away", async () => {
+    const onDone = vi.fn()
+    const uses = [{ id: "one", title: "One", text: "", icon: null }]
+    const { rerender } = render(<OnboardingScreen onCreate={nothing} uses={uses} onUse={nothing} onImport={nothing} onDone={onDone} defaultStep={1} />)
+    rerender(<OnboardingScreen onCreate={nothing} uses={[]} onUse={nothing} onImport={nothing} onDone={onDone} defaultStep={1} />)
+    expect(screen.getByText("Bring in your issues")).toBeTruthy()
+    rerender(<OnboardingScreen onCreate={nothing} uses={[]} onUse={nothing} onDone={onDone} defaultStep={1} />)
+    expect(onDone).toHaveBeenCalledOnce()
+    expect(screen.queryByRole("button", { name: /create workspace/i })).toBeNull()
+  })
+
   test("deck keeps its place in the history when the name is saved", async () => {
     const onStepChange = vi.fn()
     show(flow("deck"), { defaultStep: "name", onStepChange })

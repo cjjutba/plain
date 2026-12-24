@@ -587,7 +587,7 @@ function CoralOnboardingScreen({
               root.current?.querySelector<HTMLElement>("[data-next]")?.focus()
             }}
           >
-            <Building lines={buildLines} onBuild={() => attempt(() => actions.onBuild?.(answers), "We could not get everything ready. Your answers are safe. Try again.")} onBuilt={() => go("done")} />
+            <Building lines={buildLines} onBuild={() => attempt(() => once("build", JSON.stringify(answers), () => actions.onBuild?.(answers)), "We could not get everything ready. Your answers are safe. Try again.")} onBuilt={() => go("done")} />
           </Panel>
         </Dialog>
       </div>

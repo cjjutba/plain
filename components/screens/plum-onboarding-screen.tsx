@@ -229,8 +229,9 @@ function PlumOnboardingScreen({
   const [first] = React.useState(answers)
   const photoUrl = useFileUrl(answers.photo)
   const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify(answers), answers.photo], name: "plum-onboarding" })
+  const { step, leaving: isLeaving, visit: drawn } = useDrawn(flow, flow.step === "ready" ? 0 : LEAVE)
   /* The finished page is the last question, so nothing leaves for it. */
-  const { step, leaving, visit: drawn } = useDrawn(flow, flow.step === "ready" ? 0 : LEAVE)
+  const leaving = isLeaving && flow.step !== "ready"
   /* The app opens by itself at the end, unless they are gone by then. */
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useVisit(() => clearTimeout(timer.current))
@@ -239,7 +240,7 @@ function PlumOnboardingScreen({
   /* They went to another step, and the old one is still moving out. */
   const moving = React.useRef(false)
   React.useLayoutEffect(() => {
-    moving.current = leaving
+    moving.current = isLeaving
   })
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */

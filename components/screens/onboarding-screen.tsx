@@ -17,8 +17,8 @@ import { Stepper, StepperItem } from "@/components/ui/stepper"
 type Use = { id: string; title: string; text: string; icon: React.ReactNode }
 
 const MAX_FILE = 10 * 1024 * 1024
-/* Every step is done already. */
-const OVER = "over"
+/* Every step there can be, in order. After the last one everything is done. */
+const ORDER = ["workspace", "use", "import", "over"]
 
 /*
  * From a new account to a workspace that is ready to use: make it and invite
@@ -75,11 +75,12 @@ function OnboardingScreen({
   ]
   const [use, setUse] = React.useState("")
   const [file, setFile] = React.useState<File>()
-  const flow = useFlow<string>(steps[defaultStep]?.id ?? OVER, undefined, { history, about: [use, file], name: "onboarding" })
+  const flow = useFlow<string>(steps[defaultStep]?.id ?? "over", undefined, { history, about: [use, file], name: "onboarding" })
+  /* When a step goes away while they are on it, the one after it takes its place. */
+  const step = steps.findIndex((one) => ORDER.indexOf(one.id) >= ORDER.indexOf(flow.step))
   /* Someone who comes back with nothing left to do. The first step again would make a second workspace. */
-  const over = flow.step === OVER
-  const step = Math.max(0, steps.findIndex((one) => one.id === flow.step))
-  const { id, title } = steps[step]
+  const over = step < 0
+  const { id, title } = steps[over ? 0 : step]
   const main = React.useRef<HTMLDivElement>(null)
   const told = React.useRef(false)
   /* The page is there to go on. While it is hidden, the next step is due when it comes back. */

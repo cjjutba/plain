@@ -339,8 +339,8 @@ function ChunkyOnboardingScreen({
   function go(next: ChunkyOnboardingStep) {
     if (leaving) return
     setProblem("")
-    /* There is no way back once the course is saved. */
-    const leave = () => flow.go(next, next === "done" ? "close" : undefined)
+    /* The browser has no way back once the course is being saved. */
+    const leave = () => flow.go(next, next === "saving" || next === "done" ? "close" : undefined)
     if (step !== "ready" || next !== "source" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return leave()
     setShowOff(true)
     timer.current = setTimeout(leave, SHOW_OFF)

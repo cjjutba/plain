@@ -3,7 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
-import { useFlow, useFrom, useHandOver, useOnce, useStepShown, useVisit } from "@/lib/block-hooks"
+import { useFlow, useFrom, useHandOver, useLatest, useOnce, useStepShown, useVisit } from "@/lib/block-hooks"
 import { attempt, formatDate, initials, localDay, minorUnits, money, newId, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -1416,6 +1416,8 @@ function MidnightOnboardingScreen({
     flow.go(step === "upload" ? within("documents") : (editing ?? order[at + 1]))
   }
 
+  /* What was sent can't be changed. */
+  const sent = useLatest(() => flow.go("submitted", "close"))
   async function submit() {
     if (working.current) return
     const first = order.find((s) => problemsOf(s, a, { ...rules, today: localDay() }).length)
@@ -1427,15 +1429,16 @@ function MidnightOnboardingScreen({
     if (uploading) return setProblem(UPLOADING)
     working.current = true
     const isHere = stay()
+    const isOpen = visit()
     setProblem("")
     setBusy("button")
     const answer = await attempt(() => once("submit", JSON.stringify(a), () => onSubmit?.(a)), "The application was not sent. Your answers are still here, so try again.")
+    /* It is sent, also for somebody who went back while it was on its way. */
+    if (answer.ok) return void (isOpen() && sent())
     if (!isHere()) return
     working.current = false
     setBusy("")
-    if (!answer.ok) return setProblem(answer.message)
-    /* What was sent can't be changed. */
-    flow.go("submitted", "close")
+    setProblem(answer.message)
   }
 
   async function send(item: Sending) {

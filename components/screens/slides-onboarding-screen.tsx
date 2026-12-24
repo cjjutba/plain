@@ -813,8 +813,8 @@ export function SlidesOnboardingScreen({
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
 
-  /** There is no way back once the deck is made. */
-  const go = (to: SlidesOnboardingStep) => flow.go(to, to === "ready" ? "close" : undefined)
+  /** The browser has no way back once the deck is being made. */
+  const go = (to: SlidesOnboardingStep) => flow.go(to, to === "setup" || to === "ready" ? "close" : undefined)
 
   const change = (patch: Partial<SlidesOnboardingAnswers>) => setAnswers((now) => ({ ...now, ...patch }))
 

@@ -747,7 +747,12 @@ export function PaperOnboardingScreen({
   const [billing, setBilling] = React.useState<Billing>({ name: "", business: "", method: "card", email: "", country: countries.includes("United States") ? "United States" : (countries[0] ?? ""), postcode: "" })
   const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify([answers, billing]), answers.photo], name: "paper-onboarding" })
   /* The old step leaves first. */
-  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE, free)
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE, () => {
+    free()
+    /* In the same turn as the new step, which can't take the focus under the cover. */
+    setSaving(false)
+    setCover("")
+  })
   /* Nothing may happen after the step or the screen is gone. */
   const visit = useVisit(() => {
     setSaving(false)

@@ -313,8 +313,8 @@ function LimeOnboardingScreen({
     return { isOn, goOn: (next: LimeOnboardingStep) => isOn() && go(next) }
   }
 
-  /** There is no way back to a code that was used, or once the account is open. */
-  const go = (next: LimeOnboardingStep) => flow.go(next, next === "done" || (step === "code" && next === "about") ? "close" : undefined)
+  /** There is no way back to a code that was used, or once the account is being opened. */
+  const go = (next: LimeOnboardingStep) => flow.go(next, next === "opening" || next === "done" || (step === "code" && next === "about") ? "close" : undefined)
   useStepShown(flow.visit, () => root.current?.scrollIntoView({ block: "start" }))
 
   /** Keeps the answers, saves them, and goes on when that worked. Answers what went wrong. */
