@@ -12,7 +12,7 @@ import sitemap from "@/app/sitemap";
 import { matchScore } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
-import { SCREENS } from "@/lib/screens";
+import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 import { SHOWCASE } from "@/lib/showcase";
 import { NextRequest } from "next/server";
 
@@ -94,11 +94,18 @@ test("every page the search leads to is one the site answers", () => {
 
 test("the old address of every set goes to its group on the screens page", async () => {
   const rules = (await nextConfig.redirects!()).filter((rule) => rule.source.startsWith("/products/:set"));
-  expect(rules).toEqual([{ source: `/products/:set(${PRO_SETS.map((s) => s.id).join("|")})`, destination: "/screens#:set", permanent: true }]);
+  expect(rules).toEqual([{ source: `/products/:set(${PRO_SETS.map((s) => s.id).join("|")})`, destination: "/screens/:set", permanent: true }]);
+});
+
+test("a group of screens never has the name of one, and every group has a page", () => {
+  const groups = [...SCREEN_CATEGORIES, ...PRO_SETS].map(({ id }) => `/screens/${id}`);
+  const taken = [...SCREENS, ...PRO_SCREENS].map(({ name }) => `/screens/${name}`);
+  expect(new Set([...groups, ...taken]).size).toBe(groups.length + taken.length);
+  for (const href of groups) expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
 });
 
 test("only what comes with Pro is marked as Pro", () => {
-  const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`), ...PRO_SETS.map((s) => `/screens#${s.id}`)]);
+  const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`), ...PRO_SETS.map((s) => `/screens/${s.id}`)]);
   for (const entry of library()) expect(entry.pro, entry.href).toBe(entry.href.startsWith("/products/") || pro.has(entry.href));
 });
 

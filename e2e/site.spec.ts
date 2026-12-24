@@ -77,8 +77,8 @@ test.describe("desktop", () => {
 
   test("the old address of a set of screens opens its group", async ({ page }) => {
     await page.goto("/products/booking");
-    await page.waitForURL("**/screens#booking");
-    await expect(page.getByRole("heading", { level: 2, name: "Booking", exact: true })).toBeInViewport();
+    await page.waitForURL("**/screens/booking");
+    await expect(page.getByRole("heading", { level: 1, name: "Booking", exact: true })).toBeInViewport();
   });
 
   test("a wrong product address is a real 404", async ({ request }) => {
@@ -100,7 +100,7 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/components");
   const list = page.getByRole("navigation", { name: "Components", exact: true });
-  const forms = list.getByRole("button", { name: /^Forms/ });
+  const forms = list.getByRole("button", { name: "List Forms" });
   const checkbox = list.getByRole("link", { name: "Checkbox", exact: true });
   await expect(forms).toHaveAttribute("aria-expanded", "true");
   await forms.press("Enter");
@@ -119,6 +119,71 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await checkbox.click();
   await page.waitForURL("**/components/checkbox");
   await expect(checkbox).toBeVisible();
+});
+
+test("the filter keeps what someone picked while the page was still loading", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  let ready = () => {};
+  const waiting = new Promise<void>((done) => (ready = done));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto("/screens", { waitUntil: "commit" });
+  const main = page.getByRole("main");
+  await main.getByText(/^Free/).click();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+  ready();
+  await expect(page).toHaveURL(/\?show=free$/);
+  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+});
+
+for (const [kind, title, group, inside, href] of [
+  ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
+]) {
+  test(`the ${kind} page shows only what is free or only Pro, and a group opens its page`, async ({ page }) => {
+    await page.setViewportSize(SIZES.desktop);
+    await open(page, `/${kind}`);
+    const main = page.getByRole("main");
+    const free = main.getByRole("heading", { level: 2, name: "Auth" });
+    const pro = main.getByRole("heading", { level: 2, name: group });
+    await main.getByRole("radio", { name: /^All/ }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+    await expect(free).toBeVisible();
+    await expect(pro).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+    await expect(free).toBeHidden();
+    await expect(pro).toBeVisible();
+    /* The address has it, so a link can open the page filtered. */
+    await expect(page).toHaveURL(new RegExp(`/${kind}\\?show=pro$`));
+    await page.reload();
+    await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
+    await expect(free).toBeHidden();
+
+    const list = page.getByRole("navigation", { name: title, exact: true });
+    const item = list.getByRole("link", { name: inside, exact: true });
+    const name = list.getByRole("link", { name: new RegExp(`^${group}`) });
+    await expect(item).toBeHidden();
+    await list.getByRole("button", { name: `List ${group}` }).press("Enter");
+    await expect(item).toBeVisible();
+    await page.reload();
+    await ready(page);
+    await expect(item).toBeVisible();
+    await name.click();
+    await page.waitForURL(`**${href}`);
+    await expect(page.getByRole("heading", { level: 1, name: group })).toBeVisible();
+    await expect(name).toHaveAttribute("aria-current", "page");
+  });
+}
+
+test("a phone has the groups as links at the top", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/screens");
+  await page.getByRole("navigation", { name: "Groups" }).getByRole("link", { name: "Onboarding" }).click();
+  await page.waitForURL("**/screens/onboarding");
+  await expect(page.getByRole("main").getByRole("link", { name: /^Midnight onboarding/ })).toBeVisible();
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {
