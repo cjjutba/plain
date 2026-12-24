@@ -7,82 +7,150 @@ import { Button } from "@/components/ui/button";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
+import { MARK } from "@/lib/mark";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { PRO_COUNT, PRO_PRODUCTS, PRO_SETS } from "@/lib/pro";
+import { PRO_COUNT, PRO_PRODUCTS } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";
+import { cn } from "@/lib/utils";
 
-const FREE = [
-  `${SCREEN_COUNT} screens, with whole sign in and onboarding flows`,
-  `${BLOCK_COUNT} blocks and ${COUNT} components`,
-  `${ICONS.length} animated icons`,
-  "Light, dark and two densities from one token file",
-  "An MCP server for your coding agent",
-];
+const FREE = [`${SCREEN_COUNT} screens`, `${BLOCK_COUNT} blocks`, `${COUNT} components`, `${ICONS.length} animated icons`, "MCP server for your agent"];
 
 const PRO = [
-  ...PRO_PRODUCTS.map((product) => `The whole ${product.title.replace(/^[A-Z][a-z]/, (start) => start.toLowerCase())}, from sign up to settings`),
-  `${PRO_COUNT.screens} screens, ${PRO_SETS.length} sets of them included`,
-  `${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components in the look of the app`,
-  "The code of all of it, as files you own",
-  "Four skills for your AI agent",
+  PRO_PRODUCTS.length === 1 ? `The whole ${PRO_PRODUCTS[0].title}` : `${PRO_PRODUCTS.length} whole products`,
+  `${PRO_COUNT.screens} more screens`,
+  `${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components`,
+  "Four skills for your agent",
 ];
 
-function Points({ items }: { items: string[] }) {
+function Plan({ name, was, price, per, note, points, children, className, checks = "text-ink-2" }: { name: React.ReactNode; /** The price after this one, crossed out. */ was?: number; price: number; per?: string; note: string; points: string[]; children: React.ReactNode; className?: string; checks?: string }) {
   return (
-    <ul className="mt-7 grid gap-3 border-t border-line pt-6">
-      {items.map((item) => (
-        <li key={item} className="flex gap-2.5 text-[14.5px] leading-snug">
-          <CheckIcon className="mt-px size-4 shrink-0 text-ok-ink" />
-          {item}
-        </li>
-      ))}
+    <li className={cn("relative flex flex-col overflow-hidden rounded-composer border p-7 lg:min-h-[500px]", className)}>
+      <h2 className="flex h-7 items-center gap-2 text-[17px] font-semibold">{name}</h2>
+      <p className="mt-6 flex h-[60px] items-baseline gap-2.5 tabular-nums">
+        {was && (
+          <s className="text-[26px] font-medium tracking-[-0.02em] opacity-75">
+            <span className="sr-only">Full price </span>${was}
+          </s>
+        )}
+        <span className="text-[60px] leading-none font-semibold tracking-[-0.04em]">${price}</span>
+        {per && <span className="text-[16px]">{per}</span>}
+      </p>
+      <p className="mt-3 text-[14.5px]">{note}</p>
+      <ul className="mt-7 mb-9 grid gap-3">
+        {points.map((point) => (
+          <li key={point} className="flex gap-2.5 text-[15px] leading-snug">
+            <CheckIcon className={cn("mt-0.5 size-4 shrink-0", checks)} />
+            {point}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto">{children}</div>
+    </li>
+  );
+}
+
+/*
+ * Plain, and the two ways to pay for Pro. The one-time card is the one that
+ * stands out. It is always in the light tokens, so the blue is the deep one
+ * and the words on it are white in both modes.
+ */
+export function PricingCards() {
+  return (
+    <ul className="grid gap-4 lg:grid-cols-3">
+      <Plan name="Plain" price={0} note="Free, also in products you sell." points={FREE} className="border-line">
+        <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
+          <Link href="/docs/installation">Get started</Link>
+        </Button>
+        <p className="mt-3.5 text-center text-[13.5px] text-ink-2">No account needed</p>
+      </Plan>
+      <Plan
+        name={
+          <>
+            Pro, once <span className="rounded-pill border border-current px-2.5 py-0.5 text-[12.5px] font-medium">First {PRICE.earlyBuyers} buyers</span>
+          </>
+        }
+        was={PRICE.full}
+        price={PRICE.early}
+        per="once"
+        note={`Then $${PRICE.full}. Nothing renews.`}
+        points={[...PRO, "Every future update"]}
+        checks="text-brand-ink"
+        className="light isolate border-transparent bg-brand text-brand-ink [--focus:var(--brand-ink)]!"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden className="absolute -right-24 -bottom-10 -z-1 size-[380px] fill-brand-ink opacity-[0.07]">
+          <path d={MARK.body} />
+          <path d={MARK.stone} />
+        </svg>
+        <Button asChild variant="secondary" className="h-12 w-full bg-page text-[15px]">
+          <Link href="/pro">
+            Look inside Pro
+            <ArrowRightIcon />
+          </Link>
+        </Button>
+        {!ON_SALE && <p className="mt-3.5 text-center text-[13.5px]">Not on sale yet</p>}
+      </Plan>
+      <Plan name="Pro, yearly" price={PRICE.yearly} per="/ year" note="Renews each year." points={["Everything in Pro", "New products while it runs", "Updates while it runs", "Keep the code if you stop"]} className="border-line">
+        <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
+          <Link href="/pro">Look inside Pro</Link>
+        </Button>
+        {!ON_SALE && <p className="mt-3.5 text-center text-[13.5px] text-ink-2">Not on sale yet</p>}
+      </Plan>
     </ul>
   );
 }
 
-export function PricingCards() {
+type Cell = string | number | boolean;
+
+function Value({ value }: { value: Cell }) {
+  if (value === true)
+    return (
+      <>
+        <CheckIcon className="mx-auto size-4" />
+        <span className="sr-only">Yes</span>
+      </>
+    );
+  if (value === false)
+    return (
+      <>
+        <span aria-hidden className="mx-auto block h-px w-3 bg-ink-3" />
+        <span className="sr-only">No</span>
+      </>
+    );
+  return value;
+}
+
+/** What Plain has and what Pro adds, side by side. It fits a phone with no sideways scroll. */
+export function PlanTable({ rows }: { rows: { need: string; free: Cell; pro: Cell }[] }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <div className="flex flex-col rounded-card border border-line bg-surface p-7 shadow-card">
-        <h2 className="flex h-6 items-center text-[17px] font-semibold">Plain</h2>
-        <p className="mt-6 text-[48px] leading-none font-semibold tracking-[-0.03em] tabular-nums">$0</p>
-        <p className="mt-2 text-ink-2">Everything on this site without the Pro badge.</p>
-        <Points items={FREE} />
-        <div className="mt-auto flex flex-wrap gap-2 pt-8">
-          <Button asChild size="lg">
-            <Link href="/docs/installation">
-              Get started
-              <ArrowRightIcon />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="ghost">
-            <Link href="/screens">Browse screens</Link>
-          </Button>
-        </div>
-      </div>
-      <div className="flex flex-col rounded-card border border-line bg-surface p-7 shadow-card">
-        <h2 className="flex h-6 items-center gap-2 text-[17px] font-semibold">
-          Plain <ProBadge />
-        </h2>
-        <p className="mt-6 flex items-baseline gap-2.5">
-          <span className="text-[48px] leading-none font-semibold tracking-[-0.03em] tabular-nums">${PRICE.full}</span>
-          <span className="text-[16px] text-ink-2">once</span>
-        </p>
-        <p className="mt-2 text-ink-2">
-          <span className="text-ink">${PRICE.early}</span> for the first {PRICE.earlyBuyers} buyers. No subscription.
-        </p>
-        <Points items={PRO} />
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-8">
-          {!ON_SALE && (
-            <Button size="lg" disabled>
-              Not on sale yet
-            </Button>
-          )}
-          <Button asChild size="lg" variant="ghost">
-            <Link href="/pro">See what is in it</Link>
-          </Button>
-        </div>
-      </div>
-    </div>
+    <table className="mx-auto w-full max-w-[760px] table-fixed text-[15px]">
+      <thead>
+        <tr>
+          <td className="w-1/2" />
+          <th scope="col" className="pb-4 font-medium">
+            Plain
+          </th>
+          <th scope="col" className="pb-4 font-medium">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="max-sm:sr-only">Plain</span> <ProBadge />
+            </span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.need} className="border-t border-line">
+            <th scope="row" className="py-3.5 pr-3 text-left font-normal">
+              {row.need}
+            </th>
+            <td className="py-3.5 text-center text-ink-2 tabular-nums">
+              <Value value={row.free} />
+            </td>
+            <td className="py-3.5 text-center tabular-nums">
+              <Value value={row.pro} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

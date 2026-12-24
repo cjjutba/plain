@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ScreensPage() {
-  return <Overview title="Screens" text="Whole pages, with every step, error and wait." noun="screens" href="/screens" groups={screenGroups()} first={2} />;
+  return <Overview title="Screens" text="Whole pages, with every step, error and wait." kind="screen" href="/screens" groups={screenGroups()} first={2} />;
 }

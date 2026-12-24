@@ -19,7 +19,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       <SkipLink />
       <ModeHotkey />
       <div className="min-h-dvh bg-page text-ink">
-        <Nav wide index={index} menu={<DocsSidebar menu index={index} pro={pro} icons={icons} aliases={ALIASES} />} />
+        <Nav wide menu={<DocsSidebar menu index={index} pro={pro} icons={icons} aliases={ALIASES} />} />
         <div className="lg:flex">
           <DocsSidebar index={index} pro={pro} icons={icons} aliases={ALIASES} />
           {/* As tall as the window under the bar, so the footer rests at the bottom of a short page. */}
