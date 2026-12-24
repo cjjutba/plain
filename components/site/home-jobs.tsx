@@ -38,9 +38,13 @@ export function Jobs({ jobs }: { jobs: Job[] }) {
     wait.current = null;
   };
   useEffect(() => forget, []);
+  /* Where the mouse was. Scrolling the list under a still mouse is no move, and `movementX` stays 0 in some browsers. */
+  const mouse = useRef<{ x: number; y: number } | null>(null);
   const point = (n: number, event: React.PointerEvent) => {
-    /* Scrolling the list under a still mouse is no move. Where the pictures sit in the list, only a press opens them. */
-    if (event.pointerType !== "mouse" || !(event.movementX || event.movementY) || !window.matchMedia("(min-width: 1024px)").matches) return;
+    const from = mouse.current;
+    if (event.pointerType !== "mouse" || !from || (from.x === event.clientX && from.y === event.clientY)) return;
+    /* Where the pictures sit in the list, only a press opens them. */
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
     if (wait.current?.n === n) return;
     forget();
     wait.current = { n, timer: setTimeout(() => setAt(n), 120) };
@@ -55,7 +59,11 @@ export function Jobs({ jobs }: { jobs: Job[] }) {
   };
 
   return (
-    <div className="grid gap-x-14 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div
+      className="grid gap-x-14 lg:grid-cols-[300px_minmax(0,1fr)]"
+      onPointerMove={(event) => (mouse.current = { x: event.clientX, y: event.clientY })}
+      onPointerLeave={() => (mouse.current = null)}
+    >
       <ul className="flex flex-col justify-between [overflow-anchor:none]">
         {jobs.map((one, n) => {
           const on = n === at;

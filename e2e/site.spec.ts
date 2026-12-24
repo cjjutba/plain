@@ -307,6 +307,7 @@ test("the home page shows a product, the screens for a job and parts that work, 
   /* A mouse that crosses a word on its way to the pictures changes nothing. One that rests on it does. */
   const showing = screens.getByRole("button", { pressed: true });
   const pictures = screens.getByRole("link", { name: "See all" }).filter({ visible: true });
+  await pictures.hover();
   await screens.getByRole("button", { name: "Money" }).hover();
   await pictures.hover();
   await expect(showing).toHaveText(/^Booking/);
