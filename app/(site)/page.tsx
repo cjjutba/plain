@@ -9,15 +9,13 @@ import { Cta } from "@/components/site/cta";
 import { Faq, type QA } from "@/components/site/faq";
 import { flows, stepLabel, type Flow } from "@/components/site/flows";
 import { Code, Heading } from "@/components/site/frame";
-import { Steps } from "@/components/site/install";
+import { InstallCommand } from "@/components/site/install";
 import { Parts } from "@/components/site/parts";
 import { PricingCards } from "@/components/site/pricing";
-import { SetGrid } from "@/components/site/products";
+import { CardGrid, SetGrid } from "@/components/site/products";
 import { Section } from "@/components/site/section";
-import { Shot } from "@/components/site/shot";
 import { Slides, type Slide } from "@/components/site/slides";
 import { Strip } from "@/components/site/strip";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TOOL_COUNT } from "@/lib/mcp-tools";
 import { PRICE } from "@/lib/pricing";
@@ -49,8 +47,15 @@ const HERO: { screen: string; title: string; text: string }[] = [
 const WALK = "sky-auth-screen";
 const CODE = "pill-auth-screen";
 
-/* What comes after the login: one large, two small. The rest are links. */
-const APP = ["overview-screen", "board-screen", "chat-screen"];
+/* What comes after the login. The link under them goes to the rest. */
+const APP: { screen: string; text: string }[] = [
+  { screen: "overview-screen", text: "The numbers, what is waiting, and the steps to set up." },
+  { screen: "wallpaper-board-screen", text: "Cards to drag, with covers, labels and dates." },
+  { screen: "plum-chat-screen", text: "Channels, threads and reactions for a team." },
+  { screen: "paper-docs-screen", text: "Pages to write in, with a tree of them beside it." },
+  { screen: "stone-files-screen", text: "Folders and previews, with search and sharing." },
+  { screen: "violet-analytics-screen", text: "Ask a question of your data and read the chart." },
+];
 
 function heroSlides(): Slide[] {
   const [product] = PRO_PRODUCTS;
@@ -132,48 +137,58 @@ function Walk({ flow }: { flow: Flow }) {
   );
 }
 
-function YourFile() {
-  const screen = findScreen(CODE);
-  if (!screen) return null;
+function RestOfTheApp() {
+  const cards = APP.flatMap(({ screen, text }) => {
+    const found = findScreen(screen);
+    return found ? [{ href: `/screens/${screen}`, title: found.title, text, ...shotOf(screen) }] : [];
+  });
   return (
-    <Section id="code">
-      <Heading title="One command, and it is your file." detail="It handles the typing, the errors and the waits. You connect your server." />
-      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-2">
-        <Steps stacked items={`@plain/${CODE}`} />
-        <Snippet
-          name="app/log-in/page.tsx"
-          // A page in Next.js is a default export. The usage in the catalog is a plain component.
-          code={screen.usage.replace("export function", "export default function")}
-          className="min-w-0 self-start"
-        />
-      </div>
+    <Section id="app">
+      <Heading title="Then the pages behind it." detail="Dashboards, boards, chat, docs and files. Free as well." />
+      <CardGrid className="mt-10" cards={cards} />
+      <Button asChild size="lg" variant="outline" className="mt-9">
+        <Link href="/screens">
+          See all {SCREENS.length} free screens
+          <ArrowRightIcon />
+        </Link>
+      </Button>
     </Section>
   );
 }
 
-function RestOfTheApp() {
-  const rest = SCREENS.filter((s) => s.category !== "auth" && !APP.includes(s.name));
-  const [large, ...small] = APP;
+/** What a page looks like with a screen in it. The page of the screen has all of its props. */
+const PAGE_CODE = `import { PillAuthScreen } from "@/components/screens/pill-auth-screen"
+import { checkCode, logIn, sendCode, signUp } from "./actions"
+
+export default function LogInPage() {
   return (
-    <Section id="app">
-      <Heading title="Then the pages behind it." detail="White and black, with one accent you can change. Free as well." />
-      <div className="mt-10 grid gap-x-5 gap-y-8 lg:grid-cols-[minmax(0,1.98fr)_minmax(0,1fr)]">
-        <Shot name={large} height={888} />
-        <div className="grid content-between gap-x-5 gap-y-8 sm:max-lg:grid-cols-2">
-          {small.map((name) => (
-            <Shot key={name} name={name} height={760} />
-          ))}
+    <PillAuthScreen
+      appName="Acme"
+      onLogIn={logIn}
+      onSignUp={signUp}
+      onSendCode={sendCode}
+      onCheckCode={checkCode}
+    />
+  )
+}`;
+
+function YourFile() {
+  return (
+    <Section id="code">
+      <Heading title="One command, and it is your file." detail="It handles the typing, the errors and the waits. You connect your server." />
+      <div className="mt-10 grid items-start gap-x-12 gap-y-8 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-4">
+          <InstallCommand items={`@plain/${CODE}`} />
+          <p className="max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
+            It brings the parts, the colours and the sizes it needs. In a new project,{" "}
+            <Link href="/docs/installation" className="rounded-sm text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink focus-ring">
+              add the registry first
+            </Link>
+            .
+          </p>
         </div>
+        <Snippet name="app/log-in/page.tsx" code={PAGE_CODE} className="min-w-0" />
       </div>
-      <ul aria-label="More screens" className="mt-8 flex flex-wrap gap-2">
-        {rest.map((s) => (
-          <li key={s.name}>
-            <Badge asChild>
-              <Link href={`/screens/${s.name}`}>{s.title}</Link>
-            </Badge>
-          </li>
-        ))}
-      </ul>
     </Section>
   );
 }
@@ -249,8 +264,8 @@ export default function Home() {
       <Sets />
       <Free all={all} />
       {walk && <Walk flow={walk} />}
-      <YourFile />
       <RestOfTheApp />
+      <YourFile />
       <Section id="parts">
         <Heading title="Take a whole screen, or one part of it." detail="Everything a screen is made of installs on its own." className="mb-12" />
         <Parts />
