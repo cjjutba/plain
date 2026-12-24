@@ -1052,7 +1052,7 @@ function DataGrid<R>({
     if (onSave) {
       setSent((now) => patch(now, edits.map((e) => ({ ...e, drop: false }))))
       setBefore((now) => patch(now, edits.map((e) => ({ ...e, value: valueOf(columns[columnOf.get(e.columnId)!], rows[indexOf.get(e.rowId)!]), drop: false }))))
-      setSaving((now) => countSaves(now, edits, 1, 1))
+      setSaving((now) => countSaves(now, edits, 1, 1, false))
       void attempt(() => onSave(edits), words.saveFailed).then((result) => {
         setSaving((now) => countSaves(now, edits, -1, result.ok ? 0 : -1))
         if (result.ok) return

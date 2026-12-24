@@ -249,6 +249,22 @@ describe("DataGrid", () => {
     expect(cell(1, 0).textContent).toContain("JOAN");
   });
 
+  it("keeps an edit made after the row moved, until the rows show it", async () => {
+    const answer: (() => void)[] = [];
+    const props: Props = { onSave: () => new Promise<void>((done) => void answer.push(done)), defaultActiveCell: { rowId: "1", columnId: "name" } };
+    const named = (name: string) => people.map((row) => (row.id === "1" ? { ...row, name } : row));
+    const { rerender } = show(props);
+    await userEvent.tab();
+    await userEvent.keyboard("Grace{Enter}{ArrowUp}Joan{Enter}{ArrowUp}");
+    rerender(<DataGrid aria-label="People" columns={columns} rows={named("GRACE")} rowId={rowId} {...props} />);
+    await userEvent.keyboard("King{Enter}");
+    for (const each of answer) await act(async () => each());
+    expect(answer).toHaveLength(3);
+    expect(cell(1, 0).textContent).toContain("King");
+    rerender(<DataGrid aria-label="People" columns={columns} rows={named("KING")} rowId={rowId} {...props} />);
+    expect(cell(1, 0).textContent).toContain("KING");
+  });
+
   it("does not take pending changes back when it is read only", async () => {
     const onChangesChange = vi.fn();
     const props = { onChangesChange, defaultActiveCell: { rowId: "1", columnId: "name" } };
