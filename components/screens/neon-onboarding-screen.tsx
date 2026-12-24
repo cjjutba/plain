@@ -4,7 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/inter-tight"
 import "@fontsource-variable/noto-serif-display/wdth.css"
 
-import { useFileUrl, useHandOver, useLatest, useStepCall, useVisit } from "@/lib/block-hooks"
+import { useDrawn, useFileUrl, useFlow, useHandOver, useLatest, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, money, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -168,6 +168,7 @@ function NeonOnboardingScreen({
   defaultStep = "birthday",
   defaultAnswers,
   onStepChange,
+  history = true,
   className,
   ...actions
 }: NeonOnboardingActions & {
@@ -194,6 +195,8 @@ function NeonOnboardingScreen({
   defaultAnswers?: Partial<Omit<NeonOnboardingAnswers, "photo">>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: NeonOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   className?: string
 }) {
   const [answers, setAnswers] = React.useState<NeonOnboardingAnswers>({ ...EMPTY, ...defaultAnswers })
@@ -202,22 +205,17 @@ function NeonOnboardingScreen({
   const [added, setAdded] = React.useState(() => answers.genres.filter((g) => !genres.includes(g)))
   const photoUrl = useFileUrl(answers.photo)
   const handOver = useHandOver()
-  const [at, setAt] = React.useState<{ step: NeonOnboardingStep; from: NeonOnboardingStep | null; next: NeonOnboardingStep | null }>({
-    step: defaultStep,
-    from: null,
-    next: null,
+  const flow = useFlow(defaultStep, onStepChange, {
+    history,
+    about: [JSON.stringify({ ...answers, birth }), answers.photo],
+    name: "neon-onboarding",
   })
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE, () => root.current?.scrollIntoView({ block: "start" }))
   const [paused, setPaused] = React.useState(false)
   const [away, setAway] = React.useState(false)
-  /* Goes up with each change of step, so a save or a check that ends after they went back is dropped. */
-  const visit = React.useRef(0)
   const root = React.useRef<HTMLDivElement>(null)
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
-  useVisit(() => {
-    clearTimeout(timer.current)
-    visit.current += 1
-    setAt((now) => ({ ...now, next: null }))
-  })
+  /* A save or a check that ends after they went back is dropped. */
+  const visit = useVisit(undefined, flow.visit)
   /* Out of view, as in a page with this screen in it, everything rests. */
   React.useEffect(() => {
     const seen = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting))
@@ -225,29 +223,20 @@ function NeonOnboardingScreen({
     return () => seen.disconnect()
   }, [])
 
-  const { step, from, next } = at
   const shown = COUNTED.filter((s) => s !== "plan" || plans.length > 0)
   const change = (patch: Partial<NeonOnboardingAnswers>) => setAnswers((all) => ({ ...all, ...patch }))
 
-  function go(to: NeonOnboardingStep) {
-    clearTimeout(timer.current)
-    visit.current += 1
-    setAt((now) => ({ ...now, next: to }))
-    timer.current = setTimeout(() => {
-      setAt({ step: to, from: step, next: null })
-      root.current?.scrollIntoView({ block: "start" })
-      onStepChange?.(to)
-    }, LEAVE)
-  }
+  /** The browser has no way back once things are being set up. */
+  const go = (to: NeonOnboardingStep) => flow.go(to, to === "setup" || to === "ready" ? "close" : undefined)
 
   /** Keeps the answers, saves them, and goes on when that worked. Answers what went wrong. */
   async function save(patch: Partial<NeonOnboardingAnswers>, to: NeonOnboardingStep) {
-    const mine = visit.current
+    const isHere = visit()
     const all = { ...answers, ...patch }
     change(patch)
     if (actions.onSave) {
       const saved = await attempt(() => actions.onSave?.(all, step), WRONG)
-      if (mine !== visit.current) return
+      if (!isHere()) return
       if (!saved.ok) return saved.message
     }
     go(to)
@@ -255,9 +244,11 @@ function NeonOnboardingScreen({
 
   const place = shown.indexOf(step)
   const previous = step === "ready" || step === "setup" ? null : shown[place - 1]
-  const heading = { focus: from !== null, progress: place < 0 ? "" : `Step ${place + 1} of ${shown.length}` }
+  const heading = { focus: moved, progress: place < 0 ? "" : `Step ${place + 1} of ${shown.length}` }
   const dots = <Dots count={shown.length} at={place} from={from ? shown.indexOf(from) : -1} />
-  const forwards = (a: NeonOnboardingStep, b: NeonOnboardingStep) => ORDER.indexOf(b) > ORDER.indexOf(a)
+  /* While the old step leaves, the way is to the next one. After that it is from the one before. */
+  const [last, next] = leaving ? [step, flow.step] : [from ?? step, step]
+  const isForward = ORDER.indexOf(next) > ORDER.indexOf(last)
 
   const steps: Record<NeonOnboardingStep, () => React.ReactNode> = {
     birthday: () => (
@@ -313,7 +304,7 @@ function NeonOnboardingScreen({
       <style href="neon-onboarding" precedence="default">
         {MOTION}
       </style>
-      <Light step={next ?? step} />
+      <Light step={flow.step} />
 
       <header className="absolute inset-x-0 top-0 z-10 mx-auto flex h-[72px] w-full max-w-[1012px] items-center gap-2 px-7 max-sm:h-16 max-sm:px-5">
         <a href={homeHref} className="me-auto flex items-center gap-2.5 rounded-[6px] text-[21px] leading-6 font-semibold tracking-[-0.02em] focus-ring [&_svg]:size-6">
@@ -321,7 +312,7 @@ function NeonOnboardingScreen({
           {appName}
         </a>
         {previous && (
-          <Button type="button" variant="ghost" className="h-9 px-3.5 text-[15px] text-ink" onClick={() => !next && go(previous)}>
+          <Button type="button" variant="ghost" className="h-9 px-3.5 text-[15px] text-ink" onClick={() => !leaving && go(previous)}>
             <ArrowLeftIcon />
             Back
           </Button>
@@ -337,14 +328,14 @@ function NeonOnboardingScreen({
         </Button>
       </header>
 
-      {/* Keyed by the step, so each one starts clean and comes in from its own side. */}
+      {/* Keyed by the visit, so each step starts clean and comes in from its own side. */}
       <main
-        key={step}
-        inert={next !== null}
+        key={drawn}
+        inert={leaving}
         className={cn(
           "relative flex min-h-dvh w-full flex-col items-center justify-center px-5 pt-[83px] pb-[72px]",
-          forwards(next ? step : (from ?? step), next ?? step) ? "[--side:24px] rtl:[--side:-24px]" : "[--side:-24px] rtl:[--side:24px]",
-          next ? "animate-[neon-out_140ms_ease-in_both]" : from && "animate-[neon-in_420ms_var(--motion-out)_backwards]"
+          isForward ? "[--side:24px] rtl:[--side:-24px]" : "[--side:-24px] rtl:[--side:24px]",
+          leaving ? "animate-[neon-out_140ms_ease-in_both]" : moved && "animate-[neon-in_420ms_var(--motion-out)_backwards]"
         )}
       >
         {steps[step]()}

@@ -3,7 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/dm-sans"
 
-import { useCall, useHandOver, useLatest, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
+import { useCall, useFlow, useFrom, useHandOver, useLatest, useOnce, useStepCall, useStepShown, useVisit } from "@/lib/block-hooks"
 import { attempt, minorUnits, money, newId, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -224,6 +224,7 @@ const UNSURE = {
 } satisfies Partial<Record<CoralOnboardingStep, Partial<CoralOnboardingAnswers>>>
 
 const FLOW: CoralOnboardingStep[] = ["reasons", "you", "trial", "plan", "connect", "hello", "priorities", "order", "connected", "debt", "insurance", "goals", "monthly"]
+const ORDER: CoralOnboardingStep[] = [...FLOW, "building", "done"]
 /* The ones with the round picture. Its sun climbs a little with each. */
 const PICTURED: CoralOnboardingStep[] = ["hello", "priorities", "order", "connected", "debt", "insurance"]
 
@@ -253,6 +254,7 @@ function CoralOnboardingScreen({
   defaultStep = "reasons",
   defaultAnswers,
   onStepChange,
+  history = true,
   className,
   ...actions
 }: CoralOnboardingActions & {
@@ -284,6 +286,8 @@ function CoralOnboardingScreen({
   defaultAnswers?: Partial<CoralOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: CoralOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   className?: string
 }) {
   const [answers, setAnswers] = React.useState<CoralOnboardingAnswers>(() => ({
@@ -303,20 +307,20 @@ function CoralOnboardingScreen({
     unsure: [],
     ...defaultAnswers,
   }))
-  const [at, setAt] = React.useState({ step: defaultStep, from: defaultStep, back: false, moved: false })
+  const flow = useFlow(defaultStep, onStepChange, { history, about: JSON.stringify(answers), name: "coral-onboarding" })
+  const { step, moved } = flow
+  const from = useFrom(flow) ?? step
+  const isBack = ORDER.indexOf(step) < ORDER.indexOf(from)
   /* The bank that is being connected. It goes on when they close the dialog or leave the step. */
   const [job, setJob] = React.useState<Job | null>(null)
   /* The plan the trial was started with, so going back and on does not start it again. */
   const [started, setStarted] = React.useState(defaultAnswers?.plan && FLOW.indexOf(defaultStep) > FLOW.indexOf("plan") ? defaultAnswers.plan : "")
   const root = React.useRef<HTMLDivElement>(null)
-  const exit = useCall()
+  const exit = useCall(undefined, flow.visit)
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
-  const visit = useVisit()
-  const { step, from, back, moved } = at
-  /* The page that shows now, for an answer that comes in late. */
-  const now = React.useRef(at)
+  const visit = useVisit(undefined, flow.visit)
 
   /* The newest answers, for a save that has been waiting while a bank added its accounts. */
   const latest = React.useRef(answers)
@@ -334,30 +338,27 @@ function CoralOnboardingScreen({
       if (s === "monthly") return all.goals.length > 0
       return true
     })
-  const flow = flowOf(answers)
-  const here = step === "building" ? flow.length - 1 : step === "done" ? flow.length : flow.indexOf(step)
-  const count = step === "done" ? "" : `Step ${here + 1} of ${flow.length}`
+  const pages = flowOf(answers)
+  const here = step === "building" ? pages.length - 1 : step === "done" ? pages.length : pages.indexOf(step)
+  const count = step === "done" ? "" : `Step ${here + 1} of ${pages.length}`
 
-  function go(next: CoralOnboardingStep, isBack = false) {
-    now.current = { step: next, from: step, back: isBack, moved: true }
-    setAt(now.current)
-    exit.setError("")
-    exit.free()
-    if (next !== "building") root.current?.scrollIntoView({ block: "start" })
-    onStepChange?.(next)
-  }
+  /** There is no way back from the last page. */
+  const go = (next: CoralOnboardingStep) => flow.go(next, next === "done" ? "close" : undefined)
+  useStepShown(flow.visit, () => {
+    if (step !== "building") root.current?.scrollIntoView({ block: "start" })
+  })
 
   /** Keeps the answers, saves them, and goes on when that worked. Answers what went wrong. */
   async function next(patch: Partial<CoralOnboardingAnswers> = {}, isHere = visit()) {
     /* Gone already, while something before this ran. */
-    if (!isHere() || now.current !== at) return
+    if (!isHere()) return
     update((all) => ({ unsure: all.unsure.filter((s) => s !== step), ...patch }))
     if (actions.onSave) {
       const saved = await attempt(() => actions.onSave?.(latest.current, step), WRONG)
       if (!saved.ok) return saved.message
     }
     /* They went back while it saved, or left. They may even be on this step again. */
-    if (!isHere() || now.current !== at) return
+    if (!isHere()) return
     const way = flowOf(latest.current)
     go(way[way.indexOf(step) + 1] ?? (actions.onBuild ? "building" : "done"))
   }
@@ -508,7 +509,7 @@ function CoralOnboardingScreen({
     done: () => <DoneStep appName={appName} answers={answers} onDone={() => handOver(() => actions.onDone?.(answers))} />,
   }
   /* The list of what is going on opens over the page before it. */
-  const page = step === "building" ? (flow[flow.length - 1] as Exclude<CoralOnboardingStep, "building">) : step
+  const page = step === "building" ? (pages[pages.length - 1] as Exclude<CoralOnboardingStep, "building">) : step
 
   return (
     <FlowContext value={{ moved, count, cash, read }}>
@@ -519,7 +520,7 @@ function CoralOnboardingScreen({
         <header className="sticky top-0 z-20 grid h-16 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 bg-page px-6 shadow-[0_1px_6px_rgb(11_35_96/0.06)] max-sm:px-3 dark:shadow-[0_1px_0_var(--line)]">
           <div>
             {here > 0 && step !== "done" && (
-              <HeaderButton onClick={() => go(flow[here - 1], true)}>
+              <HeaderButton onClick={() => go(pages[here - 1])}>
                 <ArrowLeftIcon className="size-3" strokeWidth={2} />
                 Back
               </HeaderButton>
@@ -554,14 +555,14 @@ function CoralOnboardingScreen({
               role="progressbar"
               aria-label="Setup"
               aria-valuemin={1}
-              aria-valuemax={flow.length}
+              aria-valuemax={pages.length}
               aria-valuenow={here + 1}
               aria-valuetext={count}
               className="absolute inset-x-0 bottom-0 h-1 overflow-hidden"
             >
               <div
                 className="h-full rounded-e-full bg-(--coral) transition-[width] duration-[450ms] ease-out motion-reduce:transition-none"
-                style={{ width: `${((here + 1) / (flow.length + 1)) * 100}%` }}
+                style={{ width: `${((here + 1) / (pages.length + 1)) * 100}%` }}
               />
             </div>
           )}
@@ -574,11 +575,11 @@ function CoralOnboardingScreen({
         <main
           key={page}
           className={cn("flex min-w-0 flex-1 flex-col max-sm:pb-16", moved && "animate-[coral-in_280ms_cubic-bezier(0.22,1,0.36,1)]")}
-          style={{ "--from": back ? "-16px" : "16px" } as React.CSSProperties}
+          style={{ "--from": isBack ? "-16px" : "16px" } as React.CSSProperties}
         >
           {steps[page]()}
         </main>
-        <Dialog open={step === "building"} onOpenChange={(open) => !open && go(page, true)}>
+        <Dialog open={step === "building"} onOpenChange={(open) => !open && go(page)}>
           <Panel
             className="gap-0 p-0 sm:mt-[116px]"
             onCloseAutoFocus={(event) => {
@@ -586,7 +587,7 @@ function CoralOnboardingScreen({
               root.current?.querySelector<HTMLElement>("[data-next]")?.focus()
             }}
           >
-            <Building lines={buildLines} onBuild={() => attempt(() => actions.onBuild?.(answers), "We could not get everything ready. Your answers are safe. Try again.")} onBuilt={() => now.current.step === "building" && go("done")} />
+            <Building lines={buildLines} onBuild={() => attempt(() => once("build", JSON.stringify(answers), () => actions.onBuild?.(answers)), "We could not get everything ready. Your answers are safe. Try again.")} onBuilt={() => go("done")} />
           </Panel>
         </Dialog>
       </div>

@@ -3,7 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
-import { useHandOver, useLatest, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
+import { useFlow, useFrom, useHandOver, useLatest, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, followLink, initials, money, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -351,6 +351,7 @@ function DeckOnboardingScreen({
   defaultStep,
   defaultAnswers,
   onStepChange,
+  history = true,
   className,
   ...actions
 }: DeckOnboardingActions & {
@@ -384,9 +385,10 @@ function DeckOnboardingScreen({
   defaultAnswers?: Partial<DeckOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: DeckOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   className?: string
 }) {
-  const [step, setStep] = React.useState<DeckOnboardingStep>(defaultStep ?? questions[0]?.id ?? "guide")
   const [picks, setPicks] = React.useState<Record<string, string[]>>(defaultAnswers?.picks ?? {})
   const [skipped, setSkipped] = React.useState(defaultAnswers?.skipped ?? false)
   const [storeName, setStoreName] = React.useState(defaultAnswers?.storeName ?? "")
@@ -394,8 +396,9 @@ function DeckOnboardingScreen({
   const groups = guide ? guide(picks) : guideFor(picks, plans.length > 0)
   const taskIds = groups.flatMap((group) => group.tasks.map((task) => task.id))
   const [done, setDone] = React.useState<string[]>(defaultAnswers?.done ?? (defaultStep === "done" ? taskIds : []))
+  const flow = useFlow<DeckOnboardingStep>(defaultStep ?? questions[0]?.id ?? "guide", onStepChange, { history, about: JSON.stringify(picks), name: "deck-onboarding" })
   /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
+  const { step, moved } = flow
   const [trialOpen, setTrialOpen] = React.useState(step === questions[0]?.id)
   const [banner, setBanner] = React.useState(true)
 
@@ -404,28 +407,20 @@ function DeckOnboardingScreen({
   const shownName = storeName || "My store"
   const onTrial = plans.length > 0 && !plan
 
-  /* Counts the moves. A save that ends after they left leaves them there, also when they are on this step again. */
-  const moves = React.useRef(0)
-  const visit = useVisit()
+  useFrom(flow, () => setTrialOpen(false))
+
+  /* A save that ends after they left leaves them there, also when they are on this step again. */
+  const visit = useVisit(undefined, flow.visit)
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
 
   /** Take it before a wait. It goes on only when they are still where they were. */
   function onward() {
-    const from = moves.current
     const isHere = visit()
-    return (next: DeckOnboardingStep) => {
-      if (isHere() && moves.current === from) go(next)
+    return (next: DeckOnboardingStep, how?: "close") => {
+      if (isHere()) flow.go(next, how)
     }
-  }
-
-  function go(next: DeckOnboardingStep) {
-    moves.current += 1
-    setMoved(true)
-    setStep(next)
-    setTrialOpen(false)
-    onStepChange?.(next)
   }
 
   function mark(id: string, isDone: boolean) {
@@ -458,21 +453,22 @@ function DeckOnboardingScreen({
         <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-x-clip">
           {onDeck && (
             <Deck
+              visit={flow.visit}
               questions={questions}
               at={at}
               picks={picks}
               moved={moved}
               onPick={(id, chosen) => setPicks((now) => ({ ...now, [id]: chosen }))}
-              onBack={() => go(questions[at - 1].id)}
-              onNext={() => go(questions[at + 1].id)}
+              onBack={() => flow.go(questions[at - 1].id)}
+              onNext={() => flow.go(questions[at + 1].id)}
               onFinish={async (skip) => {
                 const goOn = onward()
                 const answer = await attempt(() => actions.onAnswers?.({ picks, skipped: skip }), "Your answers were not saved. Try again.")
                 if (!answer.ok) return answer.message
                 setSkipped(skip)
-                goOn(skip ? "guide" : "ready")
+                goOn(skip ? "guide" : "ready", "close")
               }}
-              onReady={() => go("guide")}
+              onReady={() => flow.go("guide", "close")}
             />
           )}
           {(step === "guide" || step === "name") && (
@@ -484,12 +480,12 @@ function DeckOnboardingScreen({
               storeName={shownName}
               banner={
                 onTrial && banner ? (
-                  <Banner trialEnds={trialEnds} onPlan={() => go("plan")} onClose={hideBanner} />
+                  <Banner trialEnds={trialEnds} onPlan={() => flow.go("plan")} onClose={hideBanner} />
                 ) : null
               }
               onTask={async (id, which) => {
-                if (id === NAME_TASK && which === "action") return void go("name")
-                if (id === PLAN_TASK && which === "action") return void go("plan")
+                if (id === NAME_TASK && which === "action") return void flow.go("name")
+                if (id === PLAN_TASK && which === "action") return void flow.go("plan")
                 const answer = await attempt(() => actions.onTask?.(id, which), "That did not work. Try again.")
                 if (!answer.ok) return answer.message
                 if (answer.value === false) return false
@@ -500,7 +496,7 @@ function DeckOnboardingScreen({
                 if (!answer.ok) return answer.message
                 mark(id, isDone)
               }}
-              onFinished={() => go("done")}
+              onFinished={() => flow.go("done", "close")}
               onLeave={leave}
               naming={step === "name"}
               name={storeName}
@@ -512,7 +508,7 @@ function DeckOnboardingScreen({
                 mark(NAME_TASK, true)
                 goOn("guide")
               }}
-              onCloseName={() => go("guide")}
+              onCloseName={() => flow.go("guide")}
             />
           )}
           {step === "plan" && (
@@ -521,7 +517,7 @@ function DeckOnboardingScreen({
               currency={currency}
               current={plan}
               moved={moved}
-              onBack={() => go("guide")}
+              onBack={() => flow.go("guide")}
               onPlan={async (picked) => {
                 const goOn = onward()
                 const answer = await attempt(() => once("plan", JSON.stringify(picked), () => actions.onPlan?.(picked)), "The plan was not started. Try again.")
@@ -534,7 +530,7 @@ function DeckOnboardingScreen({
           )}
           {step === "done" && <Done storeName={shownName} groups={groups} moved={moved} onLeave={leave} />}
           {onTrial && (at >= 0 || step === "guide" || step === "name") && (
-            <Trial open={trialOpen} trialEnds={trialEnds} onOpenChange={setTrialOpen} onPlan={() => go("plan")} />
+            <Trial open={trialOpen} trialEnds={trialEnds} onOpenChange={setTrialOpen} onPlan={() => flow.go("plan")} />
           )}
         </main>
       </div>
@@ -736,8 +732,8 @@ function Trial({
 }
 
 /** One call at a time, and what it answered when it failed. True when it worked, and false when it failed, said no or had to wait its turn. */
-function useCall() {
-  const step = useStepCall()
+function useCall(visit?: number) {
+  const step = useStepCall(visit)
   /* Which of the buttons on the page it is about. */
   const [key, setKey] = React.useState("")
 
@@ -792,6 +788,7 @@ const DROP = [0, 12, 28]
 const INSET = 32
 
 function Deck({
+  visit,
   questions,
   at,
   picks,
@@ -802,6 +799,7 @@ function Deck({
   onFinish,
   onReady,
 }: {
+  visit: number
   questions: DeckOnboardingQuestion[]
   /** The question in front. -1 when all of them are answered. */
   at: number
@@ -814,7 +812,7 @@ function Deck({
   onFinish: (skip: boolean) => Promise<string | void>
   onReady: () => void
 }) {
-  const { pending, error, setError, call } = useCall()
+  const { pending, error, setError, call } = useCall(visit)
   const over = at < 0
   const front = over ? questions.length : at
   const waiting = Math.min(questions.length - 1 - front, DROP.length - 1)

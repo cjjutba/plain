@@ -407,13 +407,62 @@ export function useFlow<Step extends string>(first: Step, onStepChange?: (step: 
 }
 
 /**
+ * For a flow whose old step moves out before the new one comes. Give it what
+ * `useFlow` answers. It answers the same for the step to draw, with the step
+ * that was drawn before it (`from`) and `leaving`, which is true while the old
+ * one moves out. Key the step by this `visit`, and make it inert while it
+ * leaves. `onShow` runs right before the next step is drawn.
+ */
+export function useDrawn<Step extends string>({ step, visit, moved }: { step: Step; visit: number; moved: boolean }, delay: number, onShow?: (from: Step) => void) {
+  const [drawn, setDrawn] = React.useState({ step, visit, moved, from: undefined as Step | undefined })
+  const leaving = drawn.visit !== visit
+  const show = useLatest(() => {
+    onShow?.(drawn.step)
+    setDrawn({ step, visit, moved, from: drawn.step })
+  })
+  React.useEffect(() => {
+    if (!leaving) return
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const timer = setTimeout(show, still ? 0 : delay)
+    return () => clearTimeout(timer)
+  }, [leaving, visit, delay, show])
+  return { ...drawn, leaving }
+}
+
+/**
+ * The step a flow was on before this one, for a flow whose steps change at once.
+ * It is undefined on the first. `onStep` runs with each change, before the new
+ * step is drawn. Put the state back there that belonged to the old one, and do
+ * nothing else in it.
+ */
+export function useFrom<Step extends string>({ step, visit }: { step: Step; visit: number }, onStep?: (from: Step) => void) {
+  const [now, setNow] = React.useState({ step, visit, from: undefined as Step | undefined })
+  if (now.visit === visit) return now.from
+  setNow({ step, visit, from: now.step })
+  onStep?.(now.step)
+  return now.step
+}
+
+/** Runs once for each step after the first, when it is on the page. Not again when Next shows the page once more. */
+export function useStepShown(visit: number, onShown: () => void) {
+  const last = React.useRef(visit)
+  const shown = useLatest(onShown)
+  React.useEffect(() => {
+    if (last.current === visit) return
+    last.current = visit
+    shown()
+  }, [visit, shown])
+}
+
+/**
  * For a call or a timer that can outlive the visit it began in. Take a check
  * before you wait, and ask it after: `const isHere = visit()`, then
  * `if (!isHere()) return`. It is false once the screen is gone, and also after
  * Next hid the page and showed it again. `onLeave` runs at that moment. Undo
- * there what was under way, or the page comes back stuck in it.
+ * there what was under way, or the page comes back stuck in it. In a flow, give
+ * it the `visit` of `useFlow` too. Then going to another step ends it as well.
  */
-export function useVisit(onLeave?: () => void) {
+export function useVisit(onLeave?: () => void, step = 0) {
   const now = React.useRef(0)
   const leave = React.useRef(onLeave)
   React.useEffect(() => {
@@ -424,7 +473,7 @@ export function useVisit(onLeave?: () => void) {
       now.current++
       leave.current?.()
     },
-    []
+    [step]
   )
 
   return () => {
@@ -439,8 +488,9 @@ export function useVisit(onLeave?: () => void) {
  * undefined when it worked, the message when it did not, and false when it did
  * not count: one was running already, or the step was left in the meantime.
  * Unlike `useCall` it is free again after it worked, because the flow goes on.
+ * One that stays while the steps change needs the `visit` of `useFlow`.
  */
-export function useStepCall() {
+export function useStepCall(step = 0) {
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState("")
   const running = React.useRef(false)
@@ -451,7 +501,7 @@ export function useStepCall() {
     running.current = false
     setPending(false)
   }, [])
-  useVisit(free)
+  useVisit(free, step)
 
   /* A page the browser froze when it went to a provider, and shows again on Back. The answer may never come then. */
   React.useEffect(() => {

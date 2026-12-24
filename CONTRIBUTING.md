@@ -150,8 +150,8 @@ the `production` branch to the released commit.
 5. CI must pass and a maintainer must approve before it is merged. Pull
    requests are squash merged.
 
-Every branch gets a preview deployment, so reviewers can see the change
-running.
+A branch gets a preview deployment, so reviewers can see the change running.
+Branches that start with `claude/` hold unfinished work and get none.
 
 ## License
 
