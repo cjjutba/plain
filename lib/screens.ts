@@ -9,16 +9,13 @@
 import type { Prop } from "@/lib/catalog";
 import type { Mode } from "@/lib/look";
 
-export type ScreenCategory = "auth" | "onboarding" | "workspace" | "ai" | "settings" | "status";
+export type ScreenCategory = "auth" | "onboarding" | "workspace";
 
 /* In the order someone meets them in an app. */
 export const SCREEN_CATEGORIES: { id: ScreenCategory; label: string; text: string }[] = [
   { id: "auth", label: "Auth", text: "Signing in, signing up and getting back in." },
   { id: "onboarding", label: "Onboarding", text: "From a new account to a workspace that is ready." },
   { id: "workspace", label: "Workspace", text: "Where the work happens every day." },
-  { id: "ai", label: "AI", text: "Asking an agent and reading its answer." },
-  { id: "settings", label: "Settings and billing", text: "The account, the team and the plan." },
-  { id: "status", label: "Status", text: "When there is nothing to show, or something went wrong." },
 ];
 
 export type Screen = {
@@ -4017,7 +4014,7 @@ export function HomePage(props: { me: HomePerson; people: HomePerson[]; projects
   {
     name: "ask-screen",
     title: "AI start",
-    category: "ai",
+    category: "workspace",
     description: "Where a chat with an assistant starts: a box to write in, a few prompts and the chats from before.",
     usage: `"use client"
 
@@ -4082,7 +4079,7 @@ export function AskPage({ recent }: { recent: RecentChat[] }) {
   {
     name: "chat-screen",
     title: "AI chat",
-    category: "ai",
+    category: "workspace",
     description: "One chat with an agent: its steps, its answers, and a card where it stops and asks before it does something.",
     usage: `"use client"
 
@@ -4171,7 +4168,7 @@ export function ChatPage({ id, title, initial }: { id: string; title: string; in
   {
     name: "settings-screen",
     title: "Settings",
-    category: "settings",
+    category: "workspace",
     description: "Four settings pages in one: general, members, billing and API keys, with the danger zone at the end of the first.",
     usage: `"use client"
 
@@ -4251,7 +4248,7 @@ export function SettingsPage({ shell, groups, billing, members, keys }: Props) {
   {
     name: "plans-screen",
     title: "Choose a plan",
-    category: "settings",
+    category: "workspace",
     description: "The plans on a page of their own, with a table of what each one has and the questions people ask before they pay.",
     usage: `"use client"
 
@@ -4306,7 +4303,7 @@ export function PlansPage({ plans, compare, current, planned, seats, renews }: P
   {
     name: "status-screen",
     title: "Not found and errors",
-    category: "status",
+    category: "workspace",
     description: "One page for when there is no page: a wrong link, something that broke, or a page this account can't open.",
     usage: `"use client"
 
