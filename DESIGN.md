@@ -326,7 +326,11 @@ the same rules, plus a few of its own:
   name: on cards, in the sidebar, in the search and on its own page. Nothing has a
   "Free" badge.
 - Products come before parts. The products page and the home page start with a
-  whole product. The products page shows products only. A set of Pro screens is a
+  whole product. The products page shows products only: one large card each, with
+  the page standing on the lower edge of a `fill` panel, then the icon, the name and
+  one line. One product takes the whole row, more stand two in a row. A
+  product's own page has no sidebar: the icon, the name, one line, three facts and two
+  buttons, then tabs with the preview first. The pages of its parts have the sidebar. A set of Pro screens is a
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.

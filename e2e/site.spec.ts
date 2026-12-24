@@ -44,19 +44,35 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: /Onboarding/ })).toBeVisible();
   });
 
-  test("the products page finds a sign in, and the address keeps the words", async ({ page }) => {
+  test("the products page shows only products, and a card opens its product", async ({ page }) => {
     await open(page, "/products");
-    await expect(page.getByRole("heading", { name: "AI assistant app" })).toBeVisible();
-    await page.getByRole("searchbox", { name: "Search products" }).fill("sign in");
-    const results = page.getByRole("region", { name: "Results" });
-    await expect(results.getByRole("link", { name: /^Sign in Pro AI assistant app, Flow/ })).toBeVisible();
-    await page.getByRole("button", { name: /^Screens/ }).click();
-    await expect(results.getByRole("link", { name: /^Pill/ })).toBeVisible();
-    await page.waitForURL("**/products?q=sign%20in");
+    const cards = page.getByRole("main").getByRole("link");
+    await expect(cards).toHaveText(["AI assistant app"]);
+    await cards.first().press("Enter");
+    await page.waitForURL("**/products/ai-assistant-app");
+    await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
+  });
+
+  test("the tabs of a product work with the keyboard, and Back comes to the one that was open", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app");
+    const tab = (name: RegExp) => page.getByRole("tab", { name });
+    await expect(tab(/^Preview/)).toHaveAttribute("aria-selected", "true");
+    await tab(/^Preview/).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Flows/)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Screens/)).toBeFocused();
+    await page.waitForURL("**/products/ai-assistant-app#screens");
+    await page.getByRole("tabpanel", { name: /^Screens/ }).getByRole("link", { name: /^Checkout/ }).click();
+    await page.waitForURL("**/products/ai-assistant-app/checkout-screen");
+    await page.goBack();
+    await expect(tab(/^Screens/)).toHaveAttribute("aria-selected", "true");
+    /* The first tab has the bare address. */
+    await tab(/^Preview/).click();
+    await expect(page).toHaveURL(/\/products\/ai-assistant-app$/);
     await page.reload();
     await ready(page);
-    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue("sign in");
-    await expect(results).toBeVisible();
+    await expect(tab(/^Preview/)).toHaveAttribute("aria-selected", "true");
   });
 
   test("the old address of a set of screens opens its group", async ({ page }) => {
