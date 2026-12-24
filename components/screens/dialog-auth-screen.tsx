@@ -153,6 +153,7 @@ function DialogAuthScreen({
   defaultEmail = "",
   defaultMethods = ["app", "email", "sms"],
   onStepChange,
+  history = true,
   homeHref = "/",
   termsHref = "/terms",
   privacyHref = "/privacy",
@@ -180,15 +181,16 @@ function DialogAuthScreen({
   defaultMethods?: TwoStep[]
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: DialogAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   termsHref?: string
   privacyHref?: string
   className?: string
 }) {
-  const flow = useFlow(defaultStep, onStepChange)
-  const { step, moved } = flow
   const [email, setEmail] = React.useState(defaultEmail)
   const [details, setDetails] = React.useState<SignUpDetails>({ firstName: "", lastName: "", email: defaultEmail, country: countries[0]?.value ?? "" })
+  const [agreed, setAgreed] = React.useState(false)
   const [methods, setMethods] = React.useState(defaultMethods)
   const [method, setMethod] = React.useState<TwoStep>(defaultStep === "app-code" ? "app" : "email")
   /* What the last step is the end of. */
@@ -197,24 +199,32 @@ function DialogAuthScreen({
   const [away, setAway] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const shared = useCall()
+  const { step, moved, go, end } = useFlow(
+    defaultStep,
+    (next: DialogAuthStep) => {
+      /* This call belongs to the screen and not to a step, so it starts over with each one. */
+      shared.setError("")
+      shared.free()
+      onStepChange?.(next)
+    },
+    { history, about: email }
+  )
 
-  function go(next: DialogAuthStep) {
-    /* This call belongs to the screen and not to a step, so it starts over with each one. */
-    shared.setError("")
-    shared.free()
-    flow.go(next)
+  function done() {
+    end()
+    actions.onDone?.()
   }
 
   /* A second step, when the account asks for one. */
-  function secondStep(verify: TwoStep[]) {
+  function secondStep(verify: TwoStep[], how?: "close") {
     setMethods(verify)
-    go("method")
+    go("method", how)
   }
 
   async function provide(provider: Provider) {
     const message = problemIn(await actions.onProvider?.(provider))
     if (message) return message
-    actions.onDone?.()
+    done()
   }
 
   const mark = logo ?? <Mark />
@@ -247,6 +257,12 @@ function DialogAuthScreen({
             onPending={setBusy}
             focus={moved}
             details={details}
+            agreed={agreed}
+            onTyped={(typed, agreed) => {
+              setDetails(typed)
+              setAgreed(agreed)
+              setEmail(typed.email.trim())
+            }}
             countries={countries}
             appName={appName}
             termsHref={termsHref}
@@ -289,7 +305,7 @@ function DialogAuthScreen({
               const message = problemIn(await actions.onProfile(profile))
               if (message) return message
               setChanged(false)
-              go("done")
+              go("done", "close")
             }}
           />
         </>
@@ -345,7 +361,7 @@ function DialogAuthScreen({
               const message = problemIn(answer)
               if (message) return message
               if (answer && typeof answer === "object" && "verify" in answer) return secondStep(answer.verify)
-              actions.onDone?.()
+              done()
             }}
           />
           <p className="mt-6 text-center leading-6">
@@ -421,7 +437,7 @@ function DialogAuthScreen({
             onCode={async (code) => {
               const message = problemIn(await actions.onSecondStep(code, by))
               if (message) return message
-              actions.onDone?.()
+              done()
             }}
           />
           {by === "app" ? (
@@ -455,7 +471,7 @@ function DialogAuthScreen({
             onCode={async (code) => {
               const message = problemIn(await actions.onVerify(email, code))
               if (message) return message
-              go("set-password")
+              go("set-password", "close")
             }}
           />
           <Resend justSent={moved} onResend={() => actions.onSignUp({ ...details, email })} />
@@ -478,7 +494,7 @@ function DialogAuthScreen({
             onPassword={async (password) => {
               const message = problemIn(await actions.onSetPassword(password))
               if (message) return message
-              go("profile")
+              go("profile", "close")
             }}
           />
         </>
@@ -495,7 +511,7 @@ function DialogAuthScreen({
             onCode={async (code) => {
               const message = problemIn(await actions.onCheckReset(email, code))
               if (message) return message
-              go("new-password")
+              go("new-password", "close")
             }}
           />
           <Resend justSent={moved} onResend={() => actions.onSendReset(email)} />
@@ -519,9 +535,9 @@ function DialogAuthScreen({
               const answer = await actions.onNewPassword(password)
               const message = problemIn(answer)
               if (message) return message
-              if (answer && typeof answer === "object" && "verify" in answer) return secondStep(answer.verify)
+              if (answer && typeof answer === "object" && "verify" in answer) return secondStep(answer.verify, "close")
               setChanged(true)
-              go("done")
+              go("done", "close")
             }}
           />
         </>
@@ -533,7 +549,7 @@ function DialogAuthScreen({
         <Title focus={moved} text={changed ? "Your new password is saved and you are logged in." : `Your ${appName} account is ready to use.`}>
           {changed ? "Password changed" : "You are all set"}
         </Title>
-        <Button size="lg" className={cn(solid, "mt-6 h-12")} onClick={() => actions.onDone?.()}>
+        <Button size="lg" className={cn(solid, "mt-6 h-12")} onClick={done}>
           Continue
         </Button>
       </>
@@ -656,6 +672,8 @@ function SignUpForm({
   onPending,
   focus,
   details,
+  agreed: before,
+  onTyped,
   countries,
   appName,
   termsHref,
@@ -666,6 +684,9 @@ function SignUpForm({
   onPending: (pending: boolean) => void
   focus: boolean
   details: SignUpDetails
+  agreed: boolean
+  /** Called when they leave a field, so it is there when they come back. */
+  onTyped: (details: SignUpDetails, agreed: boolean) => void
   countries: Option[]
   appName: string
   termsHref: string
@@ -674,7 +695,7 @@ function SignUpForm({
 }) {
   const form = useCall(onPending)
   const [value, setValue] = React.useState(details)
-  const [agreed, setAgreed] = React.useState(false)
+  const [agreed, setAgreed] = React.useState(before)
   const [wrong, setWrong] = React.useState<{ firstName?: string; lastName?: string; email?: string; agreed?: string }>({})
   const element = React.useRef<HTMLFormElement>(null)
   const countryId = React.useId()
@@ -692,6 +713,7 @@ function SignUpForm({
       method="post"
       ref={element}
       noValidate
+      onBlur={() => onTyped(value, agreed)}
       className="mt-4 grid gap-4"
       onSubmit={async (event) => {
         event.preventDefault()

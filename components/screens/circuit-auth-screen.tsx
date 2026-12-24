@@ -123,6 +123,7 @@ function CircuitAuthScreen({
   defaultStep = "log-in",
   defaultEmail = "",
   onStepChange,
+  history = true,
   homeHref = "/",
   supportHref = "/support",
   termsHref = "/terms",
@@ -142,6 +143,8 @@ function CircuitAuthScreen({
   defaultEmail?: string
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: CircuitAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   /** "Support", and "Get help" for someone who has no way left to sign in. */
   supportHref?: string
@@ -149,10 +152,13 @@ function CircuitAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
 
-  const done = () => actions.onDone?.()
+  function done() {
+    end()
+    actions.onDone?.()
+  }
   const split = step === "sign-up" || step === "verify"
   const who = email || "your address"
 
@@ -360,7 +366,7 @@ function CircuitAuthScreen({
         >
           Reset password
         </Title>
-        {code("reset", () => go("new-password"))}
+        {code("reset", () => go("new-password", "close"))}
         {under("Back", () => go("forgot"))}
       </>
     ),
@@ -374,7 +380,7 @@ function CircuitAuthScreen({
           onPassword={async (details) => {
             const message = problemIn(await actions.onNewPassword(details))
             if (message) return message
-            go("changed")
+            go("changed", "close")
           }}
         />
         {under("Back", () => go("log-in"))}

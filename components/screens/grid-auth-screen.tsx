@@ -79,6 +79,7 @@ function GridAuthScreen({
   defaultEmail = "",
   defaultReason = "reset",
   onStepChange,
+  history = true,
   homeHref = "/",
   termsHref = "/terms",
   privacyHref = "/privacy",
@@ -100,6 +101,8 @@ function GridAuthScreen({
   defaultReason?: LinkReason
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: GridAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   termsHref?: string
   privacyHref?: string
@@ -107,12 +110,17 @@ function GridAuthScreen({
   supportEmail?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [reason, setReason] = React.useState(defaultReason)
   const [email, setEmail] = React.useState(defaultEmail)
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
   /* A provider button is working, or the form beside them is. The other one waits. */
   const [away, setAway] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
+
+  function done() {
+    end()
+    actions.onDone?.()
+  }
 
   function sent(to: string, why: LinkReason) {
     setEmail(to)
@@ -141,7 +149,7 @@ function GridAuthScreen({
           if (id === "email") return go("sign-in")
           const message = problemIn(await actions.onProvider?.(id))
           if (message) return message
-          actions.onDone?.()
+          done()
         }}
       />
     )
@@ -168,7 +176,7 @@ function GridAuthScreen({
           onAccount={async (details) => {
             const message = problemIn(await actions.onSignIn(details))
             if (message) return message
-            actions.onDone?.()
+            done()
           }}
           onForgot={(typed) => {
             setEmail(typed)
@@ -183,7 +191,7 @@ function GridAuthScreen({
       <>
         <Title>{`Welcome back to ${appName}`}</Title>
         {/* It ends on another site, so there is no onDone. */}
-        <EmailForm away={away} onPending={setBusy} focus={moved} label="Work email" placeholder="you@company.com" submit="Sign in with SSO" onEmail={async (typed) => actions.onSso?.(typed)} />
+        <EmailForm away={away} onPending={setBusy} focus={moved} label="Work email" placeholder="you@company.com" submit="Sign in with SSO" defaultEmail={email} onTyped={setEmail} onEmail={async (typed) => actions.onSso?.(typed)} />
         {others("sso")}
         <Switch onClick={() => go("sign-up")}>Don&apos;t have an account?</Switch>
       </>
@@ -217,6 +225,7 @@ function GridAuthScreen({
           defaultEmail={email}
           submit="Send reset link"
           className="mt-6"
+          onTyped={setEmail}
           onEmail={async (typed) => {
             const message = problemIn(await actions.onSendLink(typed, "reset"))
             if (message) return message
@@ -261,7 +270,7 @@ function GridAuthScreen({
           onPassword={async (password) => {
             const message = problemIn(await actions.onNewPassword(password))
             if (message) return message
-            go("changed")
+            go("changed", "close")
           }}
         />
       </>
@@ -271,7 +280,7 @@ function GridAuthScreen({
         <Title focus={moved} text="You can sign in with your new password now.">
           Password changed
         </Title>
-        <Button size="lg" className={cn(square, "mt-6 h-12 w-full text-base hover:bg-(--press) hover:text-white")} onClick={() => go("sign-in")}>
+        <Button size="lg" className={cn(square, "mt-6 h-12 w-full text-base hover:bg-(--press) hover:text-white")} onClick={() => go("sign-in", "close")}>
           Sign in
         </Button>
       </>
@@ -435,6 +444,7 @@ function EmailForm({
   defaultEmail,
   submit,
   className,
+  onTyped,
   onEmail,
 }: {
   away?: boolean
@@ -445,6 +455,8 @@ function EmailForm({
   defaultEmail?: string
   submit: string
   className?: string
+  /** Called when they leave the field, so it is there when they come back. */
+  onTyped: (email: string) => void
   onEmail: (email: string) => Answer
 }) {
   const { pending, error, setError, call } = useCall(onPending)
@@ -476,6 +488,7 @@ function EmailForm({
         autoFocus={focus}
         error={error}
         onChange={() => setError("")}
+        onBlur={(event) => onTyped(event.target.value.trim())}
       />
       <Submit pending={pending} waiting={away} className={className ? "mt-6" : "mt-3"}>
         {submit}

@@ -153,6 +153,7 @@ function SkyAuthScreen({
   defaultStep = "log-in",
   defaultEmail = "",
   onStepChange,
+  history = true,
   homeHref = "/",
   termsHref = "/terms",
   privacyHref = "/privacy",
@@ -176,6 +177,8 @@ function SkyAuthScreen({
   defaultEmail?: string
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: SkyAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   termsHref?: string
   privacyHref?: string
@@ -183,8 +186,8 @@ function SkyAuthScreen({
   supportHref?: string
   className?: string
 }) {
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [email, setEmail] = React.useState(defaultEmail)
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
   const [picked, setPicked] = React.useState(regions[0]?.value ?? "")
   const [about, setAbout] = React.useState<"region" | "team" | null>(null)
   /* What had focus when the dialog opened, so it goes back there. */
@@ -195,6 +198,11 @@ function SkyAuthScreen({
   const at = region ?? picked
   const page = PAGE[step]
 
+  function done() {
+    end()
+    actions.onDone?.()
+  }
+
   function explain(what: "region" | "team") {
     asked.current = document.activeElement
     setAbout(what)
@@ -204,7 +212,7 @@ function SkyAuthScreen({
     if (provider === "sso") return go("sso")
     const message = problemIn(await actions.onProvider?.(provider))
     if (message) return message
-    go("done")
+    go("done", "close")
   }
 
   const shownProviders = providers.filter((one) => (one !== "sso" || actions.onSso) && (one !== "passkey" || page === "log-in"))
@@ -286,7 +294,8 @@ function SkyAuthScreen({
                   const answer = await actions.onLogIn({ email, password, region: at || undefined })
                   const message = problemIn(answer)
                   if (message) return message
-                  go(answer && typeof answer === "object" && "twoStep" in answer && answer.twoStep ? "two-step" : "done")
+                  if (answer && typeof answer === "object" && "twoStep" in answer && answer.twoStep) go("two-step")
+                  else go("done", "close")
                 }}
               />
               {others("or continue with")}
@@ -397,7 +406,7 @@ function SkyAuthScreen({
                   if (!actions.onCode) return "Codes can't be checked here. Log in another way."
                   const message = problemIn(await actions.onCode(code))
                   if (message) return message
-                  go("done")
+                  go("done", "close")
                 }}
               />
             </>
@@ -410,7 +419,7 @@ function SkyAuthScreen({
             <>
               <Heading title="Log in with SSO">Enter your work email to log in on your company&apos;s own page.</Heading>
               {/* It ends on another site, so there is no next step. */}
-              <OneField key="sso" moved={moved} defaultValue={email} submit="Continue with SSO" {...EMAIL} onValue={async (typed) => actions.onSso?.(typed)} />
+              <OneField key="sso" moved={moved} defaultValue={email} submit="Continue with SSO" {...EMAIL} onBlur={(event) => setEmail(event.target.value.trim())} onValue={async (typed) => actions.onSso?.(typed)} />
             </>
           ),
           under: back,
@@ -426,6 +435,7 @@ function SkyAuthScreen({
                 defaultValue={email}
                 submit="Continue"
                 {...EMAIL}
+                onBlur={(event) => setEmail(event.target.value.trim())}
                 onValue={async (typed) => {
                   const message = problemIn(await actions.onSendLink(typed, "reset"))
                   if (message) return message
@@ -463,7 +473,7 @@ function SkyAuthScreen({
                 onPassword={async (password) => {
                   const message = problemIn(await actions.onNewPassword(password))
                   if (message) return message
-                  go("changed")
+                  go("changed", "close")
                 }}
               />
             </>
@@ -476,7 +486,7 @@ function SkyAuthScreen({
               <Heading title="Password changed" focus={moved}>
                 You can log in with your new password now.
               </Heading>
-              <Button size="lg" className={mainButton} onClick={() => go("log-in")}>
+              <Button size="lg" className={mainButton} onClick={() => go("log-in", "close")}>
                 Log in
               </Button>
             </>
@@ -489,7 +499,7 @@ function SkyAuthScreen({
               <Heading title="You are in" focus={moved}>
                 Opening {appName} for you.
               </Heading>
-              <Progress onDone={actions.onDone} />
+              <Progress onDone={done} />
             </>
           ),
         }

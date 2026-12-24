@@ -159,6 +159,7 @@ function GalleryAuthScreen({
   defaultStep = "log-in",
   defaultEmail = "",
   onStepChange,
+  history = true,
   homeHref = "/",
   contactHref,
   termsHref = "/terms",
@@ -183,6 +184,8 @@ function GalleryAuthScreen({
   defaultEmail?: string
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: GalleryAuthStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   /** Shows "Need help?" under the reset. */
   contactHref?: string
@@ -191,12 +194,17 @@ function GalleryAuthScreen({
   className?: string
 }) {
   /* `step` is where they are going, `view` what is drawn until it has faded out. */
-  const { step, moved, go } = useFlow(defaultStep, onStepChange)
   const [view, setView] = React.useState(defaultStep)
   const [email, setEmail] = React.useState(defaultEmail)
+  const { step, moved, go, end } = useFlow(defaultStep, onStepChange, { history, about: email })
   const [password, setPassword] = React.useState("")
   const [profile, setProfile] = React.useState({ name: "", age: "" })
   const [picked, setPicked] = React.useState<string[]>([])
+
+  function done() {
+    end()
+    actions.onDone?.()
+  }
 
   React.useEffect(() => {
     if (view === step) return
@@ -240,7 +248,7 @@ function GalleryAuthScreen({
             setEmail(details.email)
             const message = problemIn(await actions.onLogIn(details))
             if (message) return message
-            actions.onDone?.()
+            done()
           }}
         />
       </>
@@ -307,7 +315,7 @@ function GalleryAuthScreen({
             if (message) return message
             /* The account is made, and nothing needs it any more. */
             setPassword("")
-            go("name")
+            go("name", "close")
           }}
         />
       </>
@@ -322,6 +330,7 @@ function GalleryAuthScreen({
           name="name"
           autoComplete="name"
           defaultValue={profile.name}
+          onBlur={(event) => setProfile({ ...profile, name: event.target.value })}
           check={(value) => (value ? undefined : "Enter your name")}
           onValue={async (name) => {
             setProfile({ ...profile, name })
@@ -342,6 +351,7 @@ function GalleryAuthScreen({
           autoComplete="off"
           maxLength={3}
           defaultValue={profile.age}
+          onBlur={(event) => setProfile({ ...profile, age: event.target.value })}
           check={(value) => {
             if (!value) return "Enter your age"
             if (!/^\d+$/.test(value) || Number(value) > 120) return "Use a number, like 28"
@@ -365,7 +375,7 @@ function GalleryAuthScreen({
         onSave={async () => {
           const message = problemIn(await actions.onProfile({ name: profile.name, age: Number(profile.age), interests: picked }))
           if (message) return message
-          go("done")
+          go("done", "close")
         }}
       />
     ),
@@ -374,7 +384,7 @@ function GalleryAuthScreen({
         <Title focus={moved} text="Your space is ready. Start by saving something you like.">
           {profile.name ? `Welcome, ${profile.name.split(" ")[0]}` : "You're all set"}
         </Title>
-        <Pill ready className="mt-6" onClick={() => actions.onDone?.()}>
+        <Pill ready className="mt-6" onClick={done}>
           Open {appName}
         </Pill>
       </>
@@ -391,6 +401,7 @@ function GalleryAuthScreen({
           autoComplete="username"
           submit="Send reset link"
           defaultValue={email}
+          onBlur={(event) => setEmail(event.target.value.trim())}
           check={checkEmail}
           onValue={async (typed) => {
             const message = problemIn(await actions.onSendLink(typed))
@@ -429,7 +440,7 @@ function GalleryAuthScreen({
           onPassword={async (typed) => {
             const message = problemIn(await actions.onNewPassword(typed))
             if (message) return message
-            go("changed")
+            go("changed", "close")
           }}
         />
       </>
@@ -439,7 +450,7 @@ function GalleryAuthScreen({
         <Title focus={moved} text="You can log in with your new password now.">
           Password updated
         </Title>
-        <Pill ready className="mt-6" onClick={() => go("log-in")}>
+        <Pill ready className="mt-6" onClick={() => go("log-in", "close")}>
           Log in
         </Pill>
       </>
