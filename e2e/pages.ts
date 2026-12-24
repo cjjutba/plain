@@ -18,7 +18,6 @@ export const SITE: Opened[] = [
   "/products/ai-assistant-app",
   "/products/ai-assistant-app/flow-upgrade",
   "/products/ai-assistant-app/button",
-  "/products/billing",
   "/screens/claret-checkout-screen",
   "/components",
   "/components/button",

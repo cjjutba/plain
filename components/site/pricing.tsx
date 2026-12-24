@@ -79,7 +79,7 @@ export function PricingCards() {
             </Button>
           )}
           <Button asChild size="lg" variant="ghost">
-            <Link href="/products">See what is in it</Link>
+            <Link href="/pro">See what is in it</Link>
           </Button>
         </div>
       </div>

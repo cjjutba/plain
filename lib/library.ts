@@ -33,7 +33,7 @@ export function library(): Entry[] {
     ]),
     ...SCREENS.map((screen): Entry => ({ kind: "screen", title: screen.title, text: screen.description, from: SCREEN_CATEGORIES.find((c) => c.id === screen.category)!.label, href: `/screens/${screen.name}`, pro: false, words: CATEGORY_WORDS[screen.category] ?? "", mode: screen.mode, pictures: cardShots(screen.name, screen) })),
     ...PRO_SETS.flatMap((set): Entry[] => [
-      { kind: "set", title: set.label, text: set.text, from: "", href: `/products/${set.id}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "", pictures: picturesOf(set.cover), mode: set.screens.find((screen) => screen.name === set.cover)?.mode },
+      { kind: "set", title: set.label, text: set.text, from: "", href: `/screens#${set.id}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "", pictures: picturesOf(set.cover), mode: set.screens.find((screen) => screen.name === set.cover)?.mode },
       ...set.screens.map((screen) => ({ kind: "screen" as const, title: screen.title, text: screen.description, from: set.label, href: `/screens/${screen.name}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "", pictures: picturesOf(screen.name), mode: screen.mode })),
     ]),
     ...BLOCKS.map((block): Entry => ({ kind: "block", title: block.title, text: block.description, from: "Blocks", href: `/blocks/${block.name}`, pro: false, words: "", pictures: cardShots(block.name, { size: blockSize(block.thumb) }) })),

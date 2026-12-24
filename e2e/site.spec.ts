@@ -59,6 +59,12 @@ test.describe("desktop", () => {
     await expect(results).toBeVisible();
   });
 
+  test("the old address of a set of screens opens its group", async ({ page }) => {
+    await page.goto("/products/booking");
+    await page.waitForURL("**/screens#booking");
+    await expect(page.getByRole("heading", { level: 2, name: "Booking", exact: true })).toBeInViewport();
+  });
+
   test("a wrong product address is a real 404", async ({ request }) => {
     for (const path of ["/products/nope", "/products/ai-assistant-app/nope", "/screens/nope"]) expect((await request.get(path)).status()).toBe(404);
   });
