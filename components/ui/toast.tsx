@@ -19,11 +19,13 @@ function watchMode(onChange: () => void) {
 
 type ClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>
 
+/* Sonner marks the focus with a shadow that ours covers, so each part gets the outline. */
 const classNames: ClassNames = {
-  toast: "shadow-(--elev-pop)! text-[length:var(--fs-ui)]!",
+  toast: "focus-ring! shadow-(--elev-pop)! text-[length:var(--fs-ui)]!",
   description: "text-ink-2!",
-  actionButton: "rounded-full! bg-ink! px-3! font-medium! text-page!",
-  cancelButton: "rounded-full! bg-fill! px-3! font-medium! text-ink!",
+  actionButton: "focus-ring! rounded-full! bg-ink! px-3! font-medium! text-page!",
+  cancelButton: "focus-ring! rounded-full! bg-fill! px-3! font-medium! text-ink!",
+  closeButton: "focus-ring!",
 }
 
 /*
@@ -60,6 +62,8 @@ function Toaster({ style, toastOptions, ...props }: ToasterProps) {
           "--normal-border": "var(--line)",
           "--border-radius": "14px",
           fontFamily: "inherit",
+          /* An open dialog switches off the pointer on the page, and a toast lies over it. */
+          pointerEvents: "auto",
           ...style,
         } as React.CSSProperties
       }

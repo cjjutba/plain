@@ -163,7 +163,7 @@ function MenubarLabel({ className, ...props }: React.ComponentProps<typeof Menub
   return (
     <MenubarPrimitive.Label
       data-slot="menubar-label"
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium wrap-anywhere text-ink-2", className)}
       {...props}
     />
   )
@@ -186,7 +186,7 @@ function MenubarShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-slot="menubar-shortcut"
-      className={cn("ms-auto ps-4 font-mono text-[11.5px] text-ink-2", className)}
+      className={cn("ms-auto shrink-0 ps-4 font-mono text-[11.5px] text-ink-2 [unicode-bidi:plaintext]", className)}
       {...props}
     />
   )

@@ -106,7 +106,7 @@ function StepperItem({
           </span>
         )}
       </div>
-      <div className="min-w-0 group-data-[orientation=horizontal]/stepper:pe-4 group-data-[orientation=vertical]/stepper:pt-0.5">
+      <div className="min-w-0 wrap-break-word group-data-[orientation=horizontal]/stepper:pe-4 group-data-[orientation=vertical]/stepper:pt-0.5">
         <p className="leading-tight font-medium text-ink group-data-[state=upcoming]/step:text-ink-2">
           {title}
           {state === "done" && <span className="sr-only"> ({doneLabel})</span>}

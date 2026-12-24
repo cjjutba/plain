@@ -100,7 +100,7 @@ export const DETAILS: Record<string, Details> = {
       { id: "InToolbar", title: "In a toolbar", text: "A starting value shows the clear button. The field shrinks while the buttons keep their size." },
     ],
     keyboard: [
-      ["Escape", "Clears the text and keeps focus in the field. With no text, or while a Japanese, Chinese or Korean word is being composed, it does nothing."],
+      ["Escape", "Clears the text and keeps focus in the field. In a dialog or a popover, that press leaves it open and the next one closes it. While a Japanese, Chinese or Korean word is being composed, it does nothing."],
       ["Enter", "Submits the form around it, if there is one. The field does nothing else."],
       ["Tab", "Moves on to the clear button when there is text."],
       ["Enter / Space", "On the clear button, clears the text and returns focus to the input."],
