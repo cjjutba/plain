@@ -79,7 +79,7 @@ function Agents({ clients }: { clients: Client[] }) {
   return (
     <Card title="MCP server" text="Your agent looks up every part." href="/docs/mcp" className="lg:col-span-2">
       <div className="flex flex-1 flex-col justify-end gap-6 p-7">
-        <div role="group" aria-label="Agent" className="grid grid-cols-3 gap-2">
+        <div role="group" aria-label="Agent" className="grid grid-cols-3 gap-2 sm:max-lg:grid-cols-6">
           {clients.map((one, n) => {
             const Logo = LOGOS[one.id];
             return (
