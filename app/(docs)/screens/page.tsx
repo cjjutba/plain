@@ -55,7 +55,7 @@ export default function ScreensPage() {
       ))}
 
       {PRO_SETS.map((set) => (
-        <ProGroupSection key={set.id} id={set.id} title={set.label} text={set.text} all={`/products/${set.id}`} columns={2}>
+        <ProGroupSection key={set.id} id={set.id} title={set.label} text={set.text} columns={2}>
           {set.screens.map((screen) => (
             <ProCard key={screen.name} href={`/screens/${screen.name}`} title={screen.title} description={screen.description} pictures={picturesOf(screen.name)} mode={screen.mode} />
           ))}

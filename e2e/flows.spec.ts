@@ -124,11 +124,32 @@ async function work(page: Page, { press, type }: Person) {
   await expect(row).toContainText("Open");
 }
 
+/** A press picks an icon and closes the list. The arrow keys pick one too, and leave it open. */
+async function icon(page: Page, { press }: Person, keys: boolean) {
+  await open(page, "/view/paper-onboarding-screen?step=workspace");
+  const list = page.getByRole("radiogroup", { name: "Workspace icon" });
+  await press(button(page, "Choose an icon"));
+  await expect(list).toBeVisible();
+  const second = list.getByRole("radio").nth(1);
+  if (keys) {
+    await expect(list.getByRole("radio").first()).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(second).toBeChecked();
+    await expect(list).toBeVisible();
+    await page.keyboard.press("Enter");
+  } else await list.locator("label").nth(1).click();
+  await expect(list).toBeHidden();
+
+  await press(button(page, "Choose an icon"));
+  await expect(second).toBeChecked();
+}
+
 for (const { name, person, use } of WAYS) {
   test.describe(name, () => {
     test.use(use);
     test("sign up with a password and a code", ({ page }) => signUp(page, person(page)));
     test("set up a workspace, with Back, a taken address and a wrong invite", ({ page }) => setUp(page, person(page)));
+    test("choose an icon for a workspace", ({ page }) => icon(page, person(page), name === "keyboard"));
     test("make, change and delete an issue, and undo it", ({ page }) => work(page, person(page)));
   });
 }

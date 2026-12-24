@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { CodeEditor, highlightVariables } from "@/components/ui/code-editor";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { tokenize } from "@/lib/code-tokens";
 
 /* jsdom has no layout, and no insert of its own. The editor asks for both. */
@@ -50,6 +51,47 @@ describe("CodeEditor", () => {
     expect(area.value).toBe("a\nb");
     await userEvent.keyboard("{Escape}{Tab}");
     expect(document.activeElement).not.toBe(area);
+  });
+
+  function inDialog(props: Partial<React.ComponentProps<typeof CodeEditor>> = {}) {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogTitle>Edit</DialogTitle>
+          <DialogDescription>The body.</DialogDescription>
+          <CodeEditor defaultValue="a" {...props} />
+        </DialogContent>
+      </Dialog>,
+    );
+    field().focus();
+  }
+
+  it("takes the first Escape in a dialog, so Tab can leave, and the next one closes the dialog", async () => {
+    inDialog();
+    await userEvent.keyboard("{Escape}{Tab}");
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    expect(field().value).toBe("a");
+    expect(document.activeElement).not.toBe(field());
+    field().focus();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("closes its suggestions with Escape before the dialog around it", async () => {
+    inDialog({ suggestions: () => [{ label: "alpha" }] });
+    await userEvent.keyboard("{Control>} {/Control}");
+    expect(await screen.findByRole("option", { name: /alpha/ })).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+  });
+
+  it.each([{ singleLine: true }, { readOnly: true }])("leaves Escape to the dialog when Tab is not taken: %o", async (props) => {
+    inDialog(props);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("does not take Tab when it is read only or one line", async () => {
