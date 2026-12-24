@@ -21,7 +21,7 @@ import { TOOL_COUNT } from "@/lib/mcp-tools";
 import { PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
 import { SCREENS, findScreen } from "@/lib/screens";
-import { shotOf } from "@/lib/shots";
+import { SHOT_SIZES, WALK, shotOf, stepFile } from "@/lib/shots";
 import { MCP_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -43,8 +43,7 @@ const HERO: { screen: string; title: string; text: string }[] = [
   { screen: "wharf-visa-screen", title: "Applications", text: "A long form in small steps, with the price always in sight." },
 ];
 
-/* The flow the strip walks through, and the one the code is for. */
-const WALK = "sky-auth-screen";
+/* The flow the code is for. The strip walks through WALK. */
 const CODE = "pill-auth-screen";
 
 /* What comes after the login. The link under them goes to the rest. */
@@ -131,7 +130,7 @@ function Walk({ flow }: { flow: Flow }) {
           />
         }
         colour={flow.colours[flow.mode].page}
-        steps={flow.steps.map((step) => ({ label: stepLabel(step), src: `/view/${flow.name}?mode=${flow.mode}&step=${step}` }))}
+        steps={flow.steps.map((step) => ({ label: stepLabel(step), picture: { src: stepFile(step), ...SHOT_SIZES.phone } }))}
       />
     </Section>
   );
@@ -258,7 +257,7 @@ const FAQ: QA[] = [
 
 export default function Home() {
   const all = flows();
-  const walk = all.find((f) => f.name === WALK) ?? all[0];
+  const walk = all.find((f) => f.name === WALK);
   return (
     <>
       <Hero />
