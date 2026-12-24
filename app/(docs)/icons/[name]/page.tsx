@@ -261,7 +261,7 @@ async function Content({ params }: Props) {
     <DocShell
       wide
       title={title}
-      text={info.motion}
+      text={info.motion.match(/^.*?\.(?=\s|$)/)?.[0] ?? info.motion}
       top={
         <IconStage
           name={name}
