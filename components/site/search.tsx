@@ -46,6 +46,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         want();
+        setQuery("");
         setOpen((v) => !v);
       }
     };
@@ -82,6 +83,7 @@ export function Search({ index, field = false }: { index: NavIndex; field?: bool
 
   const show = () => {
     want();
+    setQuery("");
     setOpen(true);
   };
 
