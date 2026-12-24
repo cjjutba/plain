@@ -42,7 +42,7 @@ import { filesOf, findItem, kindOf, landing, packageName, packagesOf } from "@/l
 import { SCREENS, findScreen } from "@/lib/screens";
 import { KIT_VERSION, SITE_URL } from "@/lib/site";
 
-const INSTRUCTIONS = `Plain is a black and white React UI kit, installed with the shadcn CLI. Use this server whenever you build or change interface code in a project that uses Plain, or when the user asks for Plain components.
+const INSTRUCTIONS = `Plain is a white and black React UI kit with one accent colour, installed with the shadcn CLI. Use this server whenever you build or change interface code in a project that uses Plain, or when the user asks for Plain components.
 
 How to work with it:
 1. Find it. Call search_components with what the user needs. It searches components, blocks, screens and icons at once and says which kind each result is. Prefer a screen or a block over building the same thing from components. list_components, list_blocks and list_screens show everything.

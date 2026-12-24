@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Plain
 
-Plain is a black and white UI kit (tokens, components, blocks and screens)
+Plain is a white and black UI kit (tokens, components, blocks and screens)
 shipped as a shadcn registry and built on Radix. This repo is the registry and the public site at https://plain.cjjutba.dev.
 
 Read `DESIGN.md` before building or restyling anything. `README.md` has the
@@ -134,9 +134,10 @@ when a task leaves you a choice.
   exceptions are the deliberately bad "generated" card in
   `components/site/compare.tsx`, the provider logos, and the `look` at the top
   of a screen that has its own.
-- The components, the blocks and the site are black and white. There are no
-  preset accents and no `data-brand`. `--brand` stays as one slot, ink by default, for a user's own
-  accent. Don't add colour presets back.
+- The components, the blocks and the site are white and black with one blue
+  accent, `--brand`. `DESIGN.md` says where it goes. The main button stays ink.
+  An app sets `--brand` for a colour of its own. There is no `data-brand`, and
+  don't add colour presets back.
 - The MCP server is read only and stateless. A new tool goes in
   `lib/mcp-tools.ts` (the docs page lists it from there) and in `lib/mcp.ts`.
   Anything a tool reads from disk must be listed for `/mcp` under

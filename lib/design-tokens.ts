@@ -45,11 +45,11 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
   {
     id: "accent",
     title: "Accent",
-    text: "The one slot for a colour of your own. It is ink until you set it, so the kit stays black and white.",
+    text: "One blue marks what is selected, linked or in progress. Set the token to use a colour of your own.",
     tokens: [
-      { name: "Brand", token: "--brand", light: "#0a0a0a", dark: "#ffffff", use: "The selected day, links, progress" },
-      { name: "Brand ink", token: "--brand-ink", light: "#ffffff", dark: "#000000", use: "Text on the accent" },
-      { name: "Focus", token: "--focus", light: "#0a0a0a", dark: "#ffffff", use: "The 2px focus outline. It follows the accent" },
+      { name: "Brand", token: "--brand", light: "#1d4fdb", dark: "#6f9bff", use: "Links, switches, progress, the open tab, today" },
+      { name: "Brand ink", token: "--brand-ink", light: "#ffffff", dark: "#0a0a0a", use: "Text on the accent" },
+      { name: "Focus", token: "--focus", light: "#1d4fdb", dark: "#6f9bff", use: "The 2px focus outline. It follows the accent" },
     ],
   },
   {

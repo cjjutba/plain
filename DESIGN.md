@@ -1,6 +1,6 @@
 # Plain design rules
 
-Plain is a black and white UI kit for web apps. These rules were picked on the
+Plain is a white and black UI kit for web apps, with one accent. These rules were picked on the
 preset page (`docs/reference/kit-presets.html`, preset "Blend"). Every value
 lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 
@@ -11,7 +11,7 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
 
 ## Colour
 
-- The interface is black and white. Primary buttons use `ink` on `page`, and
+- The interface is white and black. Primary buttons use `ink` on `page`, and
   flip in dark mode.
 - Colour means state. `ok` marks done, `warn` marks in progress, `danger`
   marks destructive actions. Label dots on pills are the only decorative
@@ -22,9 +22,12 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
 - `ink-2` is for anything people read: times, counts, codes, hints, table
   headers. `ink-3` is for placeholders, decoration and icons.
 - `tests/tokens.test.ts` holds these numbers in both modes.
-- There are no preset accents. `brand` is one slot, `ink` by default. An app
-  that sets it sees it on focus rings, links, progress bars, switches, the
-  selected row and charts. It never fills a button.
+- `brand` is the one accent, a blue. It marks what is selected, linked or in
+  progress: focus outlines, links, switches, checkboxes, progress, the main line
+  of a chart, the selected row, the open tab of the `line` look, today in a
+  calendar and the unread dot. It never fills a button, and headings, cards and
+  the sidebar stay grey. An app sets `--brand` for its own. There are no presets.
+- Text in `brand` is 4.5 to 1 on every surface and on its own tint.
 
 ## Surfaces
 

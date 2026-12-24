@@ -150,7 +150,7 @@ function Analytics({
                     aria-label={m.label}
                     onClick={() => setPicked(m.id)}
                     /* The corners of the card would cut a square outline. */
-                    className="absolute inset-0 z-10 focus-ring-inset focus-visible:rounded-(--card-radius) aria-pressed:shadow-[inset_0_-2px_0_var(--ink)]"
+                    className="absolute inset-0 z-10 focus-ring-inset focus-visible:rounded-(--card-radius) aria-pressed:shadow-[inset_0_-2px_0_var(--brand)]"
                   />
                   <Stat>
                     <StatLabel className={cn(on && "text-ink")}>{m.label}</StatLabel>

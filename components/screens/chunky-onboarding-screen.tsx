@@ -29,7 +29,7 @@ const look = [
   "[--ink:#4a4450] [--ink-2:#6f6875] [--danger:#d63649] [--danger-ink:#b8202f]",
   "[--face:#ff85b4] [--lip:#d4457c] [--off:#e5e2e8] [--off-ink:#68616e] [--mark:#8a4fd6]",
   "[--pick:#e0f3ff] [--pick-edge:#2f8fd0] [--pick-ink:#0f659f]",
-  "[--brand:#e1447e] [--brand-ink:#ffffff]",
+  "[--brand:#e1447e] [--brand-ink:#ffffff] [--focus:var(--ink)]",
   "dark:[--page:#1b1622] dark:[--surface:#1b1622] dark:[--hover:#29222f] dark:[--line:#3d3546] dark:[--edge:#7f748b]",
   "dark:[--ink:#f4f0f7] dark:[--ink-2:#b5acbd] dark:[--danger:#ff7a86] dark:[--danger-ink:#ff9aa3]",
   "dark:[--face:#ff85b4] dark:[--lip:#c04a78] dark:[--off:#3d3546] dark:[--off-ink:#aca2b5] dark:[--mark:#c9a2ff]",

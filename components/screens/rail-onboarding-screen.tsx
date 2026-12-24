@@ -80,7 +80,7 @@ const look = [
   "[--chip:#262626] [--chip-line:#4a4a4a] [--tile-hover:#333333] [--badge:#222222] dark:[--badge:#383838]",
   /* What sits on a photo, a map or a printed card is white with dark words in both modes. */
   "[--paper-ink:#222222] [--paper-ink-2:#6a6a6a] [--paper-danger:#b8321a]",
-  "[--go-from:#d92b4b] [--go-to:#bd1457] [--brand:var(--ink)] [--brand-ink:var(--page)] [--card-radius:20px] [--elev-card:none]",
+  "[--go-from:#d92b4b] [--go-to:#bd1457] [--brand:var(--ink)] [--focus:var(--ink)] [--brand-ink:var(--page)] [--card-radius:20px] [--elev-card:none]",
   "[--motion-press:0.96] [--motion-base:250ms] [--motion-spring:cubic-bezier(0.2,0,0,1)]",
   "[--spring:linear(0,0.16,0.42,0.63,0.78,0.875,0.93,0.965,0.985,1)] [--bounce:linear(0,0.18,0.49,0.76,0.93,1.01,1.036,1.032,1.02,1.008,1)]",
   "[--shift:48px] motion-reduce:[--shift:0px]",

@@ -17,6 +17,7 @@ function dark(token: string) {
 
 const PAGE = dark("--page");
 const INK = dark("--ink");
+const BRAND = dark("--brand");
 const INK_2 = dark("--ink-2");
 const LINE = dark("--line-strong");
 
@@ -26,7 +27,7 @@ export function ogImage({ kind, title, text, foot }: { kind: string; title: stri
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: PAGE, color: INK, padding: 72 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 32 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
-            <div style={{ width: 44, height: 44, borderRadius: 13, background: INK, display: "flex", alignItems: "center", justifyContent: "center", marginRight: 18 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 13, background: BRAND, display: "flex", alignItems: "center", justifyContent: "center", marginRight: 18 }}>
               <div style={{ width: 18, height: 18, borderRadius: 4, background: PAGE }} />
             </div>
             Plain
