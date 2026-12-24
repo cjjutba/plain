@@ -22,7 +22,7 @@
      "id": "sign-in",
      "title": "Sign in",
      "text": "Email and password, a provider, or a forgotten password.",
-     "words": "sign in login auth forgot reset password",
+     "words": "sign in login auth forgot reset password providers",
      "parts": [
       "loft-auth-screen"
      ],
@@ -42,7 +42,7 @@
      "id": "ask",
      "title": "Ask and read",
      "text": "Ask, attach files, and open the sources of an answer.",
-     "words": "chat workspace conversation prompt ai message",
+     "words": "chat workspace conversation prompt ai message write stop change question page",
      "parts": [
       "loft-home-screen",
       "loft-chat-screen"
@@ -227,7 +227,7 @@
        "slug": "field",
        "title": "Field",
        "description": "One line or many, with a label and an error.",
-       "words": "input textarea text password form"
+       "words": "input textarea text password form hint"
       },
       {
        "name": "loft-code-input",
@@ -263,7 +263,7 @@
        "slug": "answer",
        "title": "Answer",
        "description": "An answer with tables, code, links and numbered sources.",
-       "words": "markdown message chat ai response"
+       "words": "markdown message chat ai response document headings lists"
       },
       {
        "name": "loft-source",
@@ -277,7 +277,7 @@
        "slug": "notice",
        "title": "Notice",
        "description": "Something the page has to say.",
-       "words": "alert banner error warning"
+       "words": "alert banner error warning button"
       },
       {
        "name": "loft-meter",
@@ -334,7 +334,7 @@
        "slug": "dialog",
        "title": "Dialog",
        "description": "A dialog, and one that asks before deleting.",
-       "words": "modal confirm delete popup"
+       "words": "modal confirm delete popup buttons"
       },
       {
        "name": "loft-form-dialog",
@@ -356,7 +356,7 @@
        "slug": "sign-in-form",
        "title": "Sign in form",
        "description": "Sign in, sign up, the code and a new password.",
-       "words": "sign in sign up login register auth password reset forgot verify email google github"
+       "words": "sign in sign up login register auth password reset forgot verify email google github account column"
       }
      ]
     },
@@ -435,7 +435,7 @@
        "slug": "project",
        "title": "Project",
        "description": "A project in a list, and its form.",
-       "words": "project folder create instructions"
+       "words": "project folder create instructions dialog changes"
       },
       {
        "name": "loft-files",
@@ -449,7 +449,7 @@
        "slug": "images",
        "title": "Pictures",
        "description": "Ask for a picture, see them all, open one.",
-       "words": "image generation gallery ai art"
+       "words": "image generation gallery ai art form"
       },
       {
        "name": "loft-assistants",
@@ -463,7 +463,7 @@
        "slug": "scheduled",
        "title": "Scheduled",
        "description": "A task that repeats, and the form that sets it.",
-       "words": "schedule cron reminder task repeat automation"
+       "words": "schedule cron reminder task repeat automation next time runs dialog"
       }
      ]
     },
@@ -478,7 +478,7 @@
        "slug": "sidebar",
        "title": "Sidebar",
        "description": "Pages, projects, chats and the account menu.",
-       "words": "navigation nav menu drawer account"
+       "words": "navigation nav menu drawer account folds icons slides phone"
       },
       {
        "name": "loft-page",
@@ -492,7 +492,7 @@
        "slug": "chat-row",
        "title": "Chat row",
        "description": "One chat in a list, with its menu.",
-       "words": "history list conversation item"
+       "words": "history list conversation item share rename move pin archive delete"
       },
       {
        "name": "loft-search",
@@ -514,7 +514,7 @@
        "slug": "settings",
        "title": "Settings",
        "description": "Pages of settings, where each row saves on its own.",
-       "words": "preferences switch options"
+       "words": "preferences switch options rows text save"
       },
       {
        "name": "loft-members",
@@ -556,7 +556,7 @@
        "slug": "archive",
        "title": "Archive",
        "description": "Bring archived chats back, or clear them out.",
-       "words": "archived restore shared links delete"
+       "words": "archived restore shared links delete dialog"
       }
      ]
     },
@@ -600,7 +600,7 @@
        "slug": "auth-screen",
        "title": "Sign in",
        "description": "Sign in, sign up, the code and a new password.",
-       "words": "sign in sign up login register auth"
+       "words": "sign in sign up login register auth account"
       },
       {
        "name": "loft-welcome-screen",
@@ -621,7 +621,7 @@
        "slug": "chat-screen",
        "title": "Chat",
        "description": "One chat, with its sources beside it.",
-       "words": "conversation workspace ai messages"
+       "words": "conversation workspace ai messages answer page"
       },
       {
        "name": "loft-chats-screen",
@@ -705,7 +705,7 @@
        "slug": "settings-screen",
        "title": "Settings",
        "description": "The settings, over the page.",
-       "words": "preferences dialog account"
+       "words": "preferences dialog account phone"
       },
       {
        "name": "loft-shared-screen",
