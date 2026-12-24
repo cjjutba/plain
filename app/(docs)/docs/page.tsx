@@ -14,7 +14,7 @@ export const metadata: Metadata = docMeta("/docs");
 
 const START = [
   { href: "/docs/installation", title: "Installation", text: "Add the registry, then pull in components by name." },
-  { href: "/products", title: "Products", text: "A whole product and sets of screens, with a search over everything." },
+  { href: "/products", title: "Products", text: "Whole apps, ready to make your own." },
   { href: "/components", title: "Components", text: `All ${COUNT}, live, with their code.` },
   { href: "/blocks", title: "Blocks", text: "Parts of an app, built from the components." },
   { href: "/screens", title: "Screens", text: "Whole pages, built from the blocks." },
