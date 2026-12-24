@@ -21,7 +21,8 @@ export function ShadcnCommand({ args, className }: { args: string; className?: s
         <Tabs value={runner} onValueChange={(v) => setRunner(v as Runner)}>
           <TabsList variant="segmented" aria-label="Package manager" className="[&_button]:h-6 [&_button]:px-2 [&_button]:text-[12px]">
             {Object.keys(RUNNERS).map((r) => (
-              <TabsTrigger key={r} value={r}>
+              /* These change the command and have no panels, so there is nothing to point at. */
+              <TabsTrigger key={r} value={r} aria-controls={undefined}>
                 {r}
               </TabsTrigger>
             ))}

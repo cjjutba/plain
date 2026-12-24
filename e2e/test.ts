@@ -1,0 +1,96 @@
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
+
+/** Desktop and phone, as wide as the ones DESIGN.md is checked at. */
+export const SIZES = {
+  desktop: { width: 1280, height: 800 },
+  phone: { width: 390, height: 844 },
+} as const;
+
+/** Every test fails when the page logs an error, throws, or asks our server for something that is not there. */
+export const test = base.extend<{ problems: string[] }>({
+  problems: [
+    async ({ page, baseURL }, use) => {
+      const problems: string[] = [];
+      page.on("pageerror", (error) => problems.push(`The page threw: ${error.message}`));
+      page.on("console", (message) => {
+        if (message.type() === "error") problems.push(`The console says: ${message.text()}`);
+      });
+      page.on("response", (response) => {
+        if (response.status() >= 400 && response.url().startsWith(baseURL!)) problems.push(`${response.status()} for ${response.url()}`);
+      });
+      await use(problems);
+      expect(problems, "Errors in the page").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** Waits until React runs the page: a click before that does nothing, on a slow machine more than on a quick one. */
+export async function ready(page: Page) {
+  await page.waitForFunction(() => {
+    const parts = [...document.querySelectorAll("main, h1, button, input, textarea, a[href], [data-slot]")].filter((part) => part.checkVisibility() && !part.closest("[data-sonner-toaster]"));
+    return parts.length > 0 && parts.every((part) => Object.keys(part).some((key) => key.startsWith("__reactFiber$")));
+  });
+}
+
+/** Opens the page in one mode, as someone who picked it before. */
+export function pick(page: Page, mode: string) {
+  return page.addInitScript((look) => {
+    /* The scan opens frames that have no storage. */
+    if (origin !== "null") localStorage.setItem("plain-look", look);
+  }, JSON.stringify({ mode, density: "comfortable" }));
+}
+
+export async function open(page: Page, path: string) {
+  await page.goto(path);
+  await ready(page);
+}
+
+/** Waits for what fades or slides in to be there. Loops, such as a spinner, never end and are left out. */
+export async function settled(page: Page) {
+  await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== "running" || one.effect?.getComputedTiming().endTime === Infinity));
+}
+
+/** A person at the page: one who only has a keyboard, or one who points at things. */
+export type Person = {
+  /** Presses a button, a link or a choice. */
+  press: (target: Locator, key?: "Enter" | "Space") => Promise<void>;
+  /** Goes to a field and types in it, over what is there. */
+  type: (field: Locator, text: string) => Promise<void>;
+};
+
+export const PEOPLE = {
+  keyboard: (page: Page): Person => {
+    /* Tab until it has focus. A part that Tab never reaches fails here, and so does one that shows no focus. */
+    async function reach(target: Locator) {
+      await expect(target).toBeVisible();
+      await expect(target).toBeEnabled();
+      const there = () => target.evaluate((part) => part === document.activeElement);
+      for (let presses = 0; !(await there()); presses++) {
+        if (presses === 80) throw new Error(`Tab never reached ${target}`);
+        await page.keyboard.press("Tab");
+      }
+      expect(await target.evaluate((part) => part.matches(":focus-visible")), `${target} shows its focus`).toBe(true);
+    }
+    return {
+      press: async (target, key = "Enter") => {
+        await reach(target);
+        await page.keyboard.press(key);
+      },
+      type: async (field, text) => {
+        await reach(field);
+        await page.keyboard.press("ControlOrMeta+a");
+        await page.keyboard.type(text);
+      },
+    };
+  },
+  pointer: (): Person => ({
+    press: (target) => target.click(),
+    type: async (field, text) => {
+      await field.click();
+      await field.fill(text);
+    },
+  }),
+};
