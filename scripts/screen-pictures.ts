@@ -1,6 +1,6 @@
 /*
- * Takes the pictures of the free screens that the site shows, from this site
- * running on this computer. It takes the ones that are missing.
+ * Takes the pictures of the free screens and the blocks that the site shows,
+ * from this site running on this computer. It takes the ones that are missing.
  *
  *   pnpm screen:pictures                    the missing ones, from localhost:3000
  *   pnpm screen:pictures wave-auth-screen   these again, after a change to how they look
@@ -9,12 +9,13 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import type { Mode } from "@/lib/look";
+import { flows } from "@/components/site/flows";
+import { BLOCKS, type Block } from "@/lib/blocks";
 import { SCREENS, type Screen } from "@/lib/screens";
-import { SHOT_SIZES, shotFile, shotModes } from "@/lib/shots";
+import { SHOT_SIZES, WALK, blockSize, shotFile, shotModes, stepFile } from "@/lib/shots";
 
 const FOLDER = "public/shots";
 const AT_ONCE = 4;
@@ -27,12 +28,25 @@ const asked = new Set(args);
 /* The menu that picks a step is not part of the screen, and neither are the tools of the dev server. */
 const HIDE = '[data-react-grab], nextjs-portal, div:has(> [aria-label="View to show"]), div:has(> [aria-label="Step to show"]) { display: none !important }';
 
-type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; mode: Mode; size: keyof typeof SHOT_SIZES };
+/* What plays when it opens is taken at its end, which this gets to. */
+const READY: Record<string, (page: Page) => Promise<unknown>> = {
+  "agent-steps": (page) => page.getByRole("button", { name: /^Worked for/ }).click(),
+};
+
+type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; size: { width: number; height: number }; /** Pixels in the picture for each one of the page. */ scale: number };
 
 const shotsOfScreen = ({ name, mode }: Screen): Shot[] =>
-  shotModes(mode).flatMap((look) => (["wide", "phone"] as const).map((size) => ({ of: name, file: join("public", shotFile(name, look, size)), path: `/view/${name}?mode=${look}`, mode: look, size })));
+  shotModes(mode).flatMap((look) => (["wide", "phone"] as const).map((size) => ({ of: name, file: join("public", shotFile(name, look, size)), path: `/view/${name}?mode=${look}`, size: SHOT_SIZES[size], scale: size === "phone" ? 2 : 1.4 })));
 
-const all = SCREENS.flatMap(shotsOfScreen);
+/* A small block is taken sharper, because its card is nearly as wide as it is. */
+const shotsOfBlock = ({ name, thumb }: Block): Shot[] =>
+  shotModes().map((look) => ({ of: name, file: join("public", shotFile(name, look, "wide")), path: `/view/${name}?mode=${look}`, size: blockSize(thumb), scale: thumb > 1000 ? 1.4 : 2 }));
+
+const steps = flows()
+  .filter((flow) => flow.name === WALK)
+  .flatMap(({ name, mode, steps }) => steps.map((step): Shot => ({ of: name, file: join("public", stepFile(step)), path: `/view/${name}?mode=${mode}&step=${step}`, size: SHOT_SIZES.phone, scale: 2 })));
+
+const all = [...SCREENS.flatMap(shotsOfScreen), ...BLOCKS.flatMap(shotsOfBlock), ...steps];
 
 async function run() {
   mkdirSync(FOLDER, { recursive: true });
@@ -40,8 +54,8 @@ async function run() {
   console.log(`${queue.length} of ${all.length} pictures to take`);
   const browser = await chromium.launch();
   const failed: string[] = [];
-  const take = async ({ file, path, size }: Shot) => {
-    const context = await browser.newContext({ viewport: SHOT_SIZES[size], deviceScaleFactor: size === "phone" ? 2 : 1.4, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
+  const take = async ({ of, file, path, size, scale }: Shot) => {
+    const context = await browser.newContext({ viewport: size, deviceScaleFactor: scale, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
     try {
       const page = await context.newPage();
       const problems: string[] = [];
@@ -52,6 +66,8 @@ async function run() {
       await page.goto(URL + path);
       await page.evaluate(() => document.fonts.ready.then(() => {}));
       await page.waitForTimeout(1800);
+      await READY[of]?.(page);
+      if (READY[of]) await page.waitForTimeout(800);
       await page.addStyleTag({ content: HIDE });
       await page.evaluate(() => {
         if (!document.querySelector("[role=dialog]")) (document.activeElement as HTMLElement | null)?.blur();

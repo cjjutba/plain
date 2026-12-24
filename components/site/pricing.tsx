@@ -24,6 +24,7 @@ const PRO = [
   `${PRO_COUNT.screens} screens, ${PRO_SETS.length} sets of them included`,
   `${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components in the look of the app`,
   "The code of all of it, as files you own",
+  "Four skills for your AI agent",
 ];
 
 function Points({ items }: { items: string[] }) {
