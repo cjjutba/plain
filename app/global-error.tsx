@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { FONTS } from "@/app/fonts";
 import { DEFAULT_LOOK, getLook, subscribeLook } from "@/lib/look";
 
-import "./globals.css";
+import "./site.css";
 
 /*
  * The root layout itself failed, or a page outside the bar and the footer, so
