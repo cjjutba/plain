@@ -4,7 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/instrument-sans/index.css"
 import "@fontsource-variable/inter/index.css"
 
-import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
+import { useDrawn, useFlow, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
@@ -367,6 +367,7 @@ function PeachOnboardingScreen({
   defaultStep = "welcome",
   defaultAnswers,
   onStepChange,
+  history = true,
   signOutHref = "/sign-out",
   className,
   ...actions
@@ -400,6 +401,8 @@ function PeachOnboardingScreen({
   defaultAnswers?: Partial<PeachOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: PeachOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   signOutHref?: string
   className?: string
 }) {
@@ -407,7 +410,6 @@ function PeachOnboardingScreen({
   const root = React.useRef<HTMLDivElement>(null)
   const { panel, scene, shapes, copy, foot, copyOut, take, play } = useMorph()
 
-  const [step, setStep] = React.useState(defaultStep)
   const [answers, setAnswers] = React.useState<PeachOnboardingAnswers>({ ...EMPTY, ...defaultAnswers })
   const [rows, setRows] = React.useState<string[]>(() => {
     const given = defaultAnswers?.invites ?? []
@@ -415,6 +417,13 @@ function PeachOnboardingScreen({
   })
   const [problems, setProblems] = React.useState<Record<string, string>>({})
   const [pending, setPending] = React.useState(false)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify(answers), JSON.stringify(rows)], name: "peach-onboarding" })
+  /* The old step does not wait to go, but it has to be measured before the next one is drawn. */
+  const { step, leaving } = useDrawn(flow, 0, (last) => {
+    work.current = undefined
+    setProblems({})
+    move(placeOf(flow.step) >= placeOf(last) ? 1 : -1)
+  })
   /* How many lines of the last step are done. */
   const [made, setMade] = React.useState(0)
   /* Which way the last change went, and a number that grows with each. 0 is the first page, which stays still. */
@@ -423,7 +432,8 @@ function PeachOnboardingScreen({
   const steps = (["welcome", "name", "company", "goal", "connect", "capture", "invite", "trial"] as const).filter(
     (one) => (one !== "connect" || actions.onConnect) && (one !== "capture" || actions.onExtension) && (one !== "trial" || actions.onTrial)
   )
-  const place = step === "ready" ? steps.length : steps.indexOf(step)
+  const placeOf = (one: PeachOnboardingStep) => (one === "ready" ? steps.length : steps.indexOf(one))
+  const place = placeOf(step)
   const tone = TONES[step]
   const goal = goals.find((one) => one.id === answers.goal) ?? goals[goals.length - 1]
   const invites = rows.map((row) => row.trim()).filter(Boolean)
@@ -432,11 +442,14 @@ function PeachOnboardingScreen({
 
   /* A new number for each save and each change of step, so an answer that comes late is dropped. */
   const run = React.useRef(0)
-  /* How often they went to another step. */
-  const moves = React.useRef(0)
   useVisit(() => {
     run.current += 1
     setPending(false)
+  }, flow.visit)
+  /* The visit that shows now, for an account that is connected after they went on. */
+  const shown = React.useRef(flow.visit)
+  React.useLayoutEffect(() => {
+    shown.current = flow.visit
   })
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
@@ -454,25 +467,18 @@ function PeachOnboardingScreen({
     root.current?.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true })
   }, [turn])
 
-  /** Changes what the panel shows, with the move. */
-  function change(way: number, update: () => void) {
+  /** Call it in the same turn as a change to what the panel shows, so that change moves. */
+  function move(way: number) {
     take()
-    update()
     setTurn((now) => ({ way, count: now.count + 1 }))
   }
 
-  function go(next: PeachOnboardingStep) {
-    run.current += 1
-    moves.current += 1
-    work.current = undefined
-    setPending(false)
-    setProblems({})
-    const to = next === "ready" ? steps.length : steps.indexOf(next)
-    change(to >= place ? 1 : -1, () => setStep(next))
-    onStepChange?.(next)
+  /** There is no way back once the space is being made. */
+  function onward() {
+    const next = steps[place + 1]
+    if (next) flow.go(next)
+    else flow.go("ready", "close")
   }
-
-  const onward = () => go(steps[place + 1] ?? "ready")
 
   function set(patch: Partial<PeachOnboardingAnswers>) {
     setAnswers((now) => ({ ...now, ...patch }))
@@ -503,7 +509,7 @@ function PeachOnboardingScreen({
 
   async function next(event: React.FormEvent) {
     event.preventDefault()
-    if (pending) return
+    if (pending || leaving) return
     const { firstName, lastName, companyType, companySize, seats: people } = answers
     const found: Record<string, string> = {}
 
@@ -553,17 +559,16 @@ function PeachOnboardingScreen({
 
   async function connect(provider: Provider) {
     const mine = (run.current += 1)
-    const from = moves.current
     const answer = await attempt(() => actions.onConnect?.(provider), "That did not connect. Try again.")
     /* Skipped while the provider's page was open. */
-    if (from !== moves.current) return
+    if (shown.current !== flow.visit) return
     if (!answer.ok) return answer.message
     const value: unknown = answer.value
     const address = typeof value === "object" && value !== null && "email" in value && typeof value.email === "string" ? value.email : email
     const add = () => setAnswers((now) => ({ ...now, connected: [...now.connected, { provider, email: address }] }))
     /* They left the page and came back while it was open. It is connected all the same. */
-    if (mine === run.current) change(1, add)
-    else add()
+    if (mine === run.current) move(1)
+    add()
   }
 
   const tasks = [
@@ -651,7 +656,7 @@ function PeachOnboardingScreen({
           <div className="md:col-start-1 md:row-start-1">
             <div ref={copy} className="px-6 pt-5 pb-5 md:px-8 md:pt-[30px] md:pb-4 lg:px-10">
               {place > 0 && step !== "ready" && (
-                <button type="button" onClick={() => go(steps[place - 1])} className={cn(small, "-ms-2 -mt-2.5 mb-1 flex h-9 items-center gap-0.5 rounded-full ps-1.5 pe-2.5 text-ink-2 hover:text-ink focus-ring md:-mt-1 md:mb-[10px] md:h-7 md:ps-2")}>
+                <button type="button" onClick={() => flow.go(steps[place - 1])} className={cn(small, "-ms-2 -mt-2.5 mb-1 flex h-9 items-center gap-0.5 rounded-full ps-1.5 pe-2.5 text-ink-2 hover:text-ink focus-ring md:-mt-1 md:mb-[10px] md:h-7 md:ps-2")}>
                   <ChevronLeftIcon className="size-3.5" />
                   Back
                 </button>

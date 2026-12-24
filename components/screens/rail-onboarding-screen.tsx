@@ -3,7 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/wix-madefor-display"
 
-import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
+import { useDrawn, useFlow, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, initials, newId, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { AppWindowIcon } from "@/components/icons/app-window"
@@ -155,6 +155,9 @@ const FLOW: RailOnboardingStep[] = [
 ]
 /* One offering is made in these. They start from the list, and end there. */
 const MAKE: RailOnboardingStep[] = ["offering-kind", "offering-photo", "offering-title", "offering-text", "offering-price"]
+/* The steps of an offering lie between the list they start from and the rest. An offering that is saved goes on to that list. */
+const placeOf = (step: RailOnboardingStep) => (MAKE.includes(step) ? FLOW.indexOf("offerings") + (MAKE.indexOf(step) + 1) / 10 : FLOW.indexOf(step))
+const isBefore = (step: RailOnboardingStep, other: RailOnboardingStep) => placeOf(step) < placeOf(other) && !(other === "offering-price" && step === "offerings")
 
 type Chapter = "about" | "location" | "photos" | "service" | "offerings" | "details"
 
@@ -322,6 +325,7 @@ function RailOnboardingScreen({
   defaultStep = "service",
   defaultAnswers,
   onStepChange,
+  history = true,
   onSave,
   onUpload,
   onSubmit,
@@ -360,16 +364,13 @@ function RailOnboardingScreen({
   defaultAnswers?: Partial<RailAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: RailOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   className?: string
 }) {
   const [answers, setAnswers] = React.useState<RailAnswers>(() => ({ ...EMPTY, ...defaultAnswers }))
-  const [step, setStep] = React.useState(defaultStep)
   const [furthest, setFurthest] = React.useState(() => FLOW.indexOf(MAKE.includes(defaultStep) ? "offerings" : defaultStep))
   const [draft, setDraft] = React.useState<RailOffering>(() => answers.draft ?? answers.offerings[0] ?? blank(units[0]))
-  const [leaving, setLeaving] = React.useState(false)
-  const [backwards, setBackwards] = React.useState(false)
-  /* The first step leaves focus alone. Every step after it takes it. */
-  const [moved, setMoved] = React.useState(false)
   const [pending, setPending] = React.useState<"next" | "exit" | null>(null)
   const [problem, setProblem] = React.useState("")
   const [saved, setSaved] = React.useState(false)
@@ -379,7 +380,17 @@ function RailOnboardingScreen({
   const [wide, setWide] = React.useState(false)
   const root = React.useRef<HTMLDivElement>(null)
   const [picked, setPicked] = React.useState<DOMRect | null>(null)
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: JSON.stringify([answers, draft]), name: "rail-onboarding" })
+  /* The old step goes first, and the new one comes after it. The first step leaves focus alone. Every step after it takes it. */
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, 140, (last) => {
+    setFurthest((now) => Math.max(now, FLOW.indexOf(flow.step)))
+    setProblem("")
+    setSaved(false)
+    setTold("")
+    /* The tile that was pressed grows into the next page, and only there. */
+    if (last !== "service" || flow.step !== "start") setPicked(null)
+  })
+  const backwards = leaving ? isBefore(flow.step, step) : isBefore(step, from ?? step)
   const urls = usePreviews((fresh) => {
     setAnswers((now) => ({ ...now, photos: now.photos.map((photo) => ({ ...photo, url: fresh.get(photo.url) ?? photo.url })) }))
   })
@@ -387,13 +398,11 @@ function RailOnboardingScreen({
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
 
-  /* An answer that comes after the screen is gone moves nothing. */
+  /* An answer that comes after the step or the screen is gone moves nothing. */
   const stay = useVisit(() => {
-    clearTimeout(timer.current)
-    setLeaving(false)
     setPending(null)
     setOpen(null)
-  })
+  }, drawn)
 
   React.useEffect(() => {
     if (!moved) return
@@ -402,7 +411,7 @@ function RailOnboardingScreen({
     first?.focus({ preventScroll: true })
     box?.querySelector("[data-scroll]")?.scrollTo(0, 0)
     if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView()
-  }, [step, moved])
+  }, [drawn, moved])
 
   const service = services.find((one) => one.id === answers.service) ?? services[0]
   const kind = service?.kinds.find((one) => one.id === draft.kind)
@@ -423,22 +432,13 @@ function RailOnboardingScreen({
     setProblem("")
   }
 
-  /* The old step goes first, and the new one comes after it. */
-  function go(next: RailOnboardingStep, back = false) {
+  function go(next: RailOnboardingStep) {
     if (leaving || pending) return
-    if (next !== "start" || back) setPicked(null)
-    setBackwards(back)
     setProblem("")
     setSaved(false)
     setTold("")
-    setLeaving(true)
-    timer.current = setTimeout(() => {
-      setLeaving(false)
-      setMoved(true)
-      setStep(next)
-      setFurthest((now) => Math.max(now, FLOW.indexOf(next)))
-      onStepChange?.(next)
-    }, 140)
+    /* What was sent can't be changed. */
+    flow.go(next, next === "submitted" ? "close" : undefined)
   }
 
   /** Once they have seen the last page, a chapter leads back to it. */
@@ -609,7 +609,7 @@ function RailOnboardingScreen({
   function visit(to: Chapter) {
     const target = CHAPTERS.find((one) => one.id === to)!
     if (target.first === step) return
-    go(target.first, CHAPTERS.indexOf(target) < at || step === "submit")
+    go(target.first)
   }
 
   const mark = (
@@ -649,7 +649,7 @@ function RailOnboardingScreen({
         <header className="flex h-[100px] shrink-0 items-center justify-between px-5 max-md:h-[72px] md:px-11">
           {mark}
           {step === "start" && (
-            <Button type="button" variant="secondary" className={cn(quiet, "px-7")} onClick={() => go("service", true)}>
+            <Button type="button" variant="secondary" className={cn(quiet, "px-7")} onClick={() => go("service")}>
               Back
             </Button>
           )}
@@ -709,7 +709,7 @@ function RailOnboardingScreen({
           {!isSent && leave}
         </header>
         <main className="mx-auto flex w-full max-w-[1002px] flex-1 items-start justify-between gap-12 px-5 pt-3.5 pb-10 max-lg:flex-col max-lg:items-center max-lg:gap-8 md:px-10 lg:px-0">
-          <div key={step} className={cn("w-full max-w-[560px] lg:max-w-[600px]", motion)}>
+          <div key={drawn} className={cn("w-full max-w-[560px] lg:max-w-[600px]", motion)}>
             <h1 tabIndex={-1} className="text-[40px] leading-11 font-semibold tracking-[-0.036em] text-balance outline-none md:text-[58px] md:leading-[64px]">
               {isSent ? "Your listing is in" : "Send in your listing"}
             </h1>
@@ -1156,7 +1156,7 @@ function RailOnboardingScreen({
         }}
       >
         <header className="relative flex h-[60px] shrink-0 items-center justify-between gap-2 px-4 md:h-20 md:px-6">
-          <Button type="button" variant="secondary" size="icon" aria-label="Back" aria-disabled={pending !== null || undefined} className="size-10 rounded-full text-ink aria-disabled:opacity-100" onClick={() => go(before(step), true)}>
+          <Button type="button" variant="secondary" size="icon" aria-label="Back" aria-disabled={pending !== null || undefined} className="size-10 rounded-full text-ink aria-disabled:opacity-100" onClick={() => go(before(step))}>
             <ArrowLeftIcon size={16} className="rtl:-scale-x-100" />
           </Button>
           {step !== "offerings-intro" && (
@@ -1172,7 +1172,7 @@ function RailOnboardingScreen({
         <span role="status" className="sr-only">
           {told || (moved && `${CHAPTERS[at]?.label}, step ${at + 1} of ${CHAPTERS.length}`)}
         </span>
-        <main data-scroll key={step} className={cn("relative flex min-h-0 flex-1 flex-col md:overflow-y-auto md:overscroll-contain", motion)}>
+        <main data-scroll key={drawn} className={cn("relative flex min-h-0 flex-1 flex-col md:overflow-y-auto md:overscroll-contain", motion)}>
           {steps[step]?.()}
         </main>
         <footer className={cn("sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-b-[20px] border-t border-line bg-page px-4 py-3 max-md:rounded-none md:px-6 md:pb-6", isMaking ? "md:pt-3" : "md:pt-6")}>

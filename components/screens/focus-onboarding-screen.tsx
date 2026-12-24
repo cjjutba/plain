@@ -4,7 +4,7 @@ import "@fontsource-variable/inter/opsz.css"
 
 import * as React from "react"
 
-import { useBusy, useLatest, useOnce, useStepCall, useVisit } from "@/lib/block-hooks"
+import { useBusy, useDrawn, useFlow, useLatest, useOnce, useStepCall } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { BarChartIcon } from "@/components/icons/bar-chart"
@@ -147,6 +147,8 @@ const DOTS: { name: string; steps: [FocusOnboardingStep, ...FocusOnboardingStep[
   { name: "Ready", steps: ["ready"] },
 ]
 
+const ORDER: FocusOnboardingStep[] = ["workspace", "setting-up", ...DOTS.flatMap((dot) => dot.steps)]
+
 function FocusOnboardingScreen({
   appName = "Plain",
   logo = <Mark />,
@@ -164,6 +166,7 @@ function FocusOnboardingScreen({
   defaultStep = "workspace",
   defaultAnswers,
   onStepChange,
+  history = true,
   onWorkspace,
   onSetUp,
   onThemeChange,
@@ -203,6 +206,8 @@ function FocusOnboardingScreen({
   defaultAnswers?: Partial<FocusOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: FocusOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** Make the workspace. Answer `{ error }` when the address is taken, and it shows under the address. */
   onWorkspace: (workspace: FocusOnboardingAnswers["workspace"]) => SaveAnswer
   /** Fill the new workspace. The screen waits for it. Leave out to skip that step. */
@@ -227,46 +232,37 @@ function FocusOnboardingScreen({
     workspace: { name: "", url: "", region: regions[0]?.value ?? "", ...defaultAnswers?.workspace },
   }))
   const [draft, setDraft] = React.useState("")
-  const [step, setStep] = React.useState(defaultStep)
-  const [leaving, setLeaving] = React.useState(false)
-  /* How the step came in. The first one was here already, so it does not move and leaves focus alone. */
-  const [came, setCame] = React.useState<keyof typeof come>()
-  const timer = React.useRef<number>(undefined)
-  const save = useSave()
+  const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify(answers), draft], name: "focus-onboarding" })
+  const save = useSave(flow.visit)
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
   /* The set up that runs. Coming back to the page waits for it, and does not start another. */
   const settingUp = React.useRef<Promise<Awaited<SaveAnswer>>>(undefined)
-  useVisit(() => {
-    window.clearTimeout(timer.current)
-    setLeaving(false)
-  })
 
   const dots = DOTS.filter((dot) => (dot.name !== "Code" || onConnect) && (dot.name !== "Team" || onInvite) && (dot.name !== "Updates" || updates.length > 0 || follow))
+  const [reached, setReached] = React.useState(() => dots.findIndex((dot) => dot.steps.includes(defaultStep)))
+  /* The menu opens at once, over the step that shows its keys. */
+  const opens = flow.step === "command-try"
+  /* The first step was here already, so it does not move and leaves focus alone. */
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, opens ? 0 : LEAVE_MS, () => {
+    settingUp.current = undefined
+    save.clear()
+    setReached((most) => Math.max(most, dots.findIndex((dot) => dot.steps.includes(flow.step))))
+  })
+  /* How the step came in. */
+  const came: keyof typeof come = opens ? "open" : ORDER.indexOf(step) < ORDER.indexOf(from ?? step) ? "back" : "on"
   const at = dots.findIndex((dot) => dot.steps.includes(step))
-  const [reached, setReached] = React.useState(at)
 
   const pageIsDark = React.useSyncExternalStore(watchPage, isPageDark, () => false)
   const theme = answers.theme ?? (pageIsDark ? "dark" : "light")
-  const moved = came !== undefined
   const place = answers.workspace.name.trim()
 
   const set = (more: Partial<FocusOnboardingAnswers>) => setAnswers((now) => ({ ...now, ...more }))
 
-  function go(next: FocusOnboardingStep, how: keyof typeof come = "on") {
+  function go(next: FocusOnboardingStep, how?: "close") {
     if (leaving || save.pending) return
-    const arrive = () => {
-      settingUp.current = undefined
-      setLeaving(false)
-      setCame(how)
-      setStep(next)
-      setReached((most) => Math.max(most, dots.findIndex((dot) => dot.steps.includes(next))))
-    }
     save.clear()
-    onStepChange?.(next)
-    if (how === "open") return arrive()
-    setLeaving(true)
-    timer.current = window.setTimeout(arrive, LEAVE_MS)
+    flow.go(next, how)
   }
 
   /** The first step behind the next dot, so a step that was left out is passed over. */
@@ -288,7 +284,7 @@ function FocusOnboardingScreen({
         regions={regions}
         regionHelp={regionHelp}
         onSubmit={async (workspace) => {
-          if (await save.run(() => once("workspace", JSON.stringify(workspace), () => onWorkspace(workspace)), "The workspace was not made. Try again.")) go(onSetUp ? "setting-up" : "welcome")
+          if (await save.run(() => once("workspace", JSON.stringify(workspace), () => onWorkspace(workspace)), "The workspace was not made. Try again.")) go(onSetUp ? "setting-up" : "welcome", "close")
         }}
       />
     ),
@@ -303,7 +299,7 @@ function FocusOnboardingScreen({
           const isReady = await save.run(() => work, "Your workspace is not ready yet.")
           /* Another visit is waiting for the same work. */
           if (isReady === undefined) return
-          if (isReady) go("welcome")
+          if (isReady) go("welcome", "close")
           else settingUp.current = undefined
         }}
       />
@@ -336,7 +332,7 @@ function FocusOnboardingScreen({
       <Form onSubmit={goOn}>
         <Title focus={moved}>One menu for everything</Title>
         <Words>Type what you want to do and press Enter. It saves you the search.</Words>
-        <KeysToPress onOpen={() => go("command-try", "open")} />
+        <KeysToPress onOpen={() => go("command-try")} />
         <Button type="submit" variant="ghost" className={cn(quiet, "mt-12 text-ink")}>
           Continue
         </Button>
@@ -355,7 +351,7 @@ function FocusOnboardingScreen({
           },
         ]}
         chip={`${ticket(place || appName)}-1 Set up ${appName}`}
-        onClose={() => go("command", "back")}
+        onClose={() => go("command")}
         onSkip={goOn}
         onPick={(id) => {
           if (id === "theme") pickTheme(theme === "dark" ? "light" : "dark")
@@ -368,7 +364,7 @@ function FocusOnboardingScreen({
       const ran = commands.find((command) => command.id === answers.command)
       return (
         <Form onSubmit={goOn}>
-          <OpenKey onOpen={() => go("command-try", "open")} />
+          <OpenKey onOpen={() => go("command-try")} />
           <Title focus={moved}>That is all it takes</Title>
           <Words className="max-w-[480px]">
             Press <ModKey /> <Key>K</Key> to open it again.
@@ -494,15 +490,15 @@ function FocusOnboardingScreen({
         )}
         <main className={cn("flex flex-1 flex-col items-center justify-center px-5", PLACE[step] ?? "py-6")}>
           <div
-            key={step}
+            key={drawn}
             inert={leaving}
-            className={cn("flex w-full flex-col items-center text-center", leaving ? leave : came && come[came])}
+            className={cn("flex w-full flex-col items-center text-center", leaving ? leave : moved && come[came])}
           >
             {steps[step]()}
           </div>
         </main>
         {at >= 0 && (
-          <Pager dots={dots.map((dot) => dot.name)} at={at} reached={reached} disabled={leaving || save.pending} onPick={(n) => go(dots[n].steps[0], n < at ? "back" : "on")} />
+          <Pager dots={dots.map((dot) => dot.name)} at={at} reached={reached} disabled={leaving || save.pending} onPick={(n) => go(dots[n].steps[0])} />
         )}
       </div>
     </div>
@@ -1344,8 +1340,8 @@ const ticket = (name: string) => (toAddress(name).replaceAll("-", "").slice(0, 3
 type Save = ReturnType<typeof useSave>
 
 /** One save at a time for the whole flow: its wait and what went wrong. */
-function useSave() {
-  const { pending, error, setError, call } = useStepCall()
+function useSave(visit: number) {
+  const { pending, error, setError, call } = useStepCall(visit)
   const problem = error || undefined
   const clear = () => setError("")
   /** True when it worked, false when it did not, and undefined when it did not count. */

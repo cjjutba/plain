@@ -7,7 +7,7 @@ import "@fontsource-variable/inter"
 import "@fontsource-variable/source-serif-4"
 
 import { cn } from "@/lib/utils"
-import { useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
+import { useDrawn, useFlow, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, money, type SaveAnswer } from "@/lib/block-utils"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
 import { CheckIcon } from "@/components/icons/check"
@@ -744,6 +744,8 @@ export type SlidesOnboardingScreenProps = SlidesOnboardingActions & {
   setupLines?: string[]
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: SlidesOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   className?: string
 }
 
@@ -782,6 +784,7 @@ export function SlidesOnboardingScreen({
   starts = STARTS,
   setupLines = SETUP_LINES,
   onStepChange,
+  history = true,
   onWorkspace,
   onTeam,
   onKinds,
@@ -791,42 +794,27 @@ export function SlidesOnboardingScreen({
   onDone,
   className,
 }: SlidesOnboardingScreenProps) {
-  const [step, setStep] = React.useState(defaultStep)
-  /* Where it goes next while the old step leaves. The panel and the ticks are already there. */
-  const [leaving, setLeaving] = React.useState<{ to: SlidesOnboardingStep; back: boolean } | null>(null)
-  const [cameBack, setCameBack] = React.useState(false)
-  const [moved, setMoved] = React.useState(false)
-  const [busy, setBusy] = React.useState(false)
   const [answers, setAnswers] = React.useState<SlidesOnboardingAnswers>(() => ({ ...EMPTY, start: starts[0]?.value ?? "", ...defaultAnswers }))
+  const [busy, setBusy] = React.useState(false)
   /* The kind they picked last is the slide on the screen. */
   const [lastKind, setLastKind] = React.useState("")
   /* The setup failed, so the row slows down again. */
   const [stopped, setStopped] = React.useState(false)
-  /* Nothing may happen after the screen is gone. */
-  const visit = useVisit(() => {
-    setLeaving(null)
-    setBusy(false)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: JSON.stringify(answers), name: "slides-onboarding" })
+  /* The old step leaves first. The panel and the ticks are at the next one already. */
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE, () => {
+    setStopped(false)
+    window.scrollTo({ top: 0 })
   })
+  const at = flow.step
+  /* Nothing may happen after the step or the screen is gone. */
+  const visit = useVisit(() => setBusy(false), drawn)
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
 
-  const at = leaving?.to ?? step
-
-  async function go(to: SlidesOnboardingStep, back = false) {
-    setLeaving({ to, back })
-    setStopped(false)
-    onStepChange?.(to)
-    const isHere = visit()
-    await wait(LEAVE)
-    if (!isHere()) return
-    setStep(to)
-    setCameBack(back)
-    setMoved(true)
-    setLeaving(null)
-    setBusy(false)
-    window.scrollTo({ top: 0 })
-  }
+  /** There is no way back once the deck is made. */
+  const go = (to: SlidesOnboardingStep) => flow.go(to, to === "ready" ? "close" : undefined)
 
   const change = (patch: Partial<SlidesOnboardingAnswers>) => setAnswers((now) => ({ ...now, ...patch }))
 
@@ -843,11 +831,11 @@ export function SlidesOnboardingScreen({
         return saved.message
       }
     }
-    await go(PATH[PATH.indexOf(step) + 1])
+    go(PATH[PATH.indexOf(step) + 1])
   }
 
   const index = PATH.indexOf(step)
-  const props: StepProps = { answers, change, save, busy, focus: moved, back: index > 0 ? () => !busy && !leaving && go(PATH[index - 1], true) : undefined }
+  const props: StepProps = { answers, change, save, busy, focus: moved, back: index > 0 ? () => !busy && !leaving && go(PATH[index - 1]) : undefined }
 
   const name = answers.workspace.trim() || appName
   const kind = kinds.find((one) => one.value === lastKind && answers.kinds.includes(one.value)) ?? kinds.find((one) => one.value === answers.kinds[answers.kinds.length - 1])
@@ -869,7 +857,7 @@ export function SlidesOnboardingScreen({
   const wide = step === "plan"
   const tick = TICKS.indexOf(at)
   const said = tick < 0 ? "Setup" : `Step ${tick + 1} of ${TICKS.length}`
-  const shift = leaving ? leaving.back : cameBack
+  const shift = PATH.indexOf(at) < PATH.indexOf(leaving ? step : (from ?? step))
 
   return (
     <div data-density="comfortable" className={cn(look, "relative isolate flex min-h-dvh flex-col overflow-x-clip bg-page text-[14px] leading-5 text-ink", className)}>
@@ -921,11 +909,11 @@ export function SlidesOnboardingScreen({
       />
 
       <main
-        inert={Boolean(leaving)}
+        inert={leaving}
         className={cn("flex flex-1 flex-col px-6 lg:px-14", wide ? "pt-2 pb-10 lg:pt-[111px] lg:pb-3.5 xl:px-20" : "justify-start pt-9 pb-24 sm:items-center lg:w-[calc(50%-36px)] lg:justify-center lg:py-24")}
       >
         <div
-          key={step}
+          key={drawn}
           className={cn(
             "w-full",
             /* The plans only fade. A box that moves would take Skip out of the corner of the page. */

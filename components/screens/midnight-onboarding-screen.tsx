@@ -3,7 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
-import { useHandOver, useOnce, useVisit } from "@/lib/block-hooks"
+import { useFlow, useFrom, useHandOver, useOnce, useStepShown, useVisit } from "@/lib/block-hooks"
 import { attempt, formatDate, initials, localDay, minorUnits, money, newId, type ActionError, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -1204,6 +1204,15 @@ const ORDER: MidnightOnboardingStep[] = ["country", "type", "company", "address"
 /* A press on these is the answer, so they have no button. */
 const PRESSED: MidnightOnboardingStep[] = ["role", "industry", "volume"]
 
+/* A step on its own, or one that was opened from the list of answers to change it. */
+type Place = MidnightOnboardingStep | `${"review" | "submitted"}:${MidnightOnboardingStep}`
+const stepOf = (place: Place) => place.slice(place.indexOf(":") + 1) as MidnightOnboardingStep
+/** How far along it is, to know which way a step comes in. */
+function rank(place: Place) {
+  const step = stepOf(place)
+  return (place === step ? 0 : 100) + (step === "submitted" ? 50 : step === "upload" ? ORDER.indexOf("documents") + 0.5 : ORDER.indexOf(step))
+}
+
 function MidnightOnboardingScreen({
   appName = "Plain",
   logo,
@@ -1220,6 +1229,7 @@ function MidnightOnboardingScreen({
   defaultStep = "country",
   defaultApplication,
   onStepChange,
+  history = true,
   onSave,
   onSearchCompany,
   onSearchAddress,
@@ -1257,6 +1267,8 @@ function MidnightOnboardingScreen({
   defaultStep?: MidnightOnboardingStep
   defaultApplication?: Partial<MidnightApplication>
   onStepChange?: (step: MidnightOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   onSave?: (step: MidnightOnboardingStep, application: MidnightApplication) => SaveAnswer
   onSearchCompany?: (query: string, country: string) => Promise<MidnightCompanyResult[] | ActionError>
   onSearchAddress?: (query: string, country: string) => Promise<MidnightAddress[] | ActionError>
@@ -1274,10 +1286,7 @@ function MidnightOnboardingScreen({
   className?: string
 }) {
   const id = React.useId()
-  const [step, setStep] = React.useState(defaultStep)
-  const [forward, setForward] = React.useState(true)
-  /* Where an answer that is being changed goes back to. */
-  const [editing, setEditing] = React.useState<"review" | "submitted" | null>(null)
+  const field = (name: string) => `${id}-${name}`
   const [a, setA] = React.useState<MidnightApplication>({ ...EMPTY, ...defaultApplication })
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [problem, setProblem] = React.useState("")
@@ -1297,26 +1306,40 @@ function MidnightOnboardingScreen({
   const once = useOnce()
   /* The uploads that are under way, to stop them when the screen goes away. */
   const uploads = React.useRef(new Set<AbortController>())
-  /* What to focus on the next step. Empty on the first one, so the page does not take the focus when it loads. */
-  const focusOn = React.useRef("")
   /* What to focus when a dialog closes, if it is not what opened it. */
   const landOn = React.useRef("")
 
   const visit = useVisit(() => {
     uploads.current.forEach((stop) => stop.abort())
     uploads.current.clear()
-    working.current = false
-    setBusy("")
     /* When they come back, each of them can be sent again. */
     setSending((all) => all.map((s) => (s.error ? s : { ...s, error: STOPPED })))
   })
-  React.useEffect(() => {
-    if (!focusOn.current) return
-    const target = document.getElementById(focusOn.current) ?? title.current
-    focusOn.current = ""
+
+  const flow = useFlow<Place>(defaultStep, (place) => onStepChange?.(stepOf(place)), { history, about: JSON.stringify(a), name: "midnight-onboarding" })
+  const step = stepOf(flow.step)
+  /* Where an answer that is being changed goes back to. */
+  const editing = flow.step === step ? null : (flow.step.slice(0, flow.step.indexOf(":")) as "review" | "submitted")
+  const from = useFrom(flow, () => {
+    setErrors({})
+    setProblem("")
+    setFinder(null)
+    setOwner(null)
+  })
+  const isForward = !from || rank(flow.step) > rank(from)
+  /* A save that ends after they went to another step changes nothing there. An upload goes on. */
+  const stay = useVisit(() => {
+    working.current = false
+    setBusy("")
+  }, flow.visit)
+  useStepShown(flow.visit, () => {
+    const last = from ? stepOf(from) : step
+    /* Back from a detail, they are on the row it belongs to. */
+    const row = step === "documents" && last === "upload" ? `paper-${paper}` : from === `${step}:${last}` ? `edit-${last}` : "title"
+    const target = document.getElementById(field(row)) ?? title.current
     window.scrollTo({ top: 0, behavior: "instant" })
     target?.focus()
-  }, [step])
+  })
 
   const country = countries.find((c) => c.code === a.country)
   const rules = { country, minText, minShare }
@@ -1330,7 +1353,6 @@ function MidnightOnboardingScreen({
   const files = filesOf(paper)
   const onTheWay = sending.filter((s) => s.document === paper)
   const uploading = sending.some((s) => !s.error)
-  const field = (name: string) => `${id}-${name}`
   /* A file that is on its way counts, so it can arrive after they said yes. */
   const listed = documents.map((d) => {
     const names = [...filesOf(d.id), ...sending.flatMap((s) => (s.document === d.id && !s.error ? s.file : []))].map((f) => `${f.name} ${f.size}`)
@@ -1352,30 +1374,14 @@ function MidnightOnboardingScreen({
     setProblem("")
   }
 
-  function go(to: MidnightOnboardingStep, ahead: boolean, focus?: string) {
-    focusOn.current = focus ?? field("title")
-    setForward(ahead)
-    setErrors({})
-    setProblem("")
-    setFinder(null)
-    setOwner(null)
-    setStep(to)
-    onStepChange?.(to)
-  }
+  /** The same step for somebody who is changing an answer, who goes back to the list after it. */
+  const within = (to: MidnightOnboardingStep): Place => (editing ? `${editing}:${to}` : to)
 
   function back() {
     if (working.current) return
-    if (step === "upload") return go("documents", false, field(`paper-${paper}`))
-    if (editing) {
-      setEditing(null)
-      return go(editing, false, field(`edit-${step}`))
-    }
-    if (at > 0) go(order[at - 1], false)
-  }
-
-  function edit(from: "review" | "submitted", to: MidnightOnboardingStep) {
-    setEditing(from)
-    go(to, true)
+    if (step === "upload") return flow.go(within("documents"))
+    if (editing) return flow.go(editing)
+    if (at > 0) flow.go(order[at - 1])
   }
 
   function tell(list: Problem[]) {
@@ -1398,7 +1404,7 @@ function MidnightOnboardingScreen({
       return tell(hidden ? [["find", step === "company" ? "Find your company first, or press the search and enter it yourself." : "Find the address first, or press the search and enter it yourself."]] : list)
     }
     working.current = true
-    const isHere = visit()
+    const isHere = stay()
     setProblem("")
     setErrors({})
     setBusy(key)
@@ -1407,12 +1413,7 @@ function MidnightOnboardingScreen({
     working.current = false
     setBusy("")
     if (!answer.ok) return setProblem(answer.message)
-    if (step === "upload") return go("documents", false, field(`paper-${paper}`))
-    if (editing) {
-      setEditing(null)
-      return go(editing, false, field(`edit-${step}`))
-    }
-    go(order[at + 1], true)
+    flow.go(step === "upload" ? within("documents") : (editing ?? order[at + 1]))
   }
 
   async function submit() {
@@ -1425,7 +1426,7 @@ function MidnightOnboardingScreen({
     if (!sure) return tell([["sure", "Tick this before you send it."]])
     if (uploading) return setProblem(UPLOADING)
     working.current = true
-    const isHere = visit()
+    const isHere = stay()
     setProblem("")
     setBusy("button")
     const answer = await attempt(() => once("submit", JSON.stringify(a), () => onSubmit?.(a)), "The application was not sent. Your answers are still here, so try again.")
@@ -1433,7 +1434,8 @@ function MidnightOnboardingScreen({
     working.current = false
     setBusy("")
     if (!answer.ok) return setProblem(answer.message)
-    go("submitted", true)
+    /* What was sent can't be changed. */
+    flow.go("submitted", "close")
   }
 
   async function send(item: Sending) {
@@ -1602,7 +1604,7 @@ function MidnightOnboardingScreen({
             </div>
           )}
 
-          <div key={step} style={{ "--from": forward ? "24px" : "-24px" } as React.CSSProperties} className={cn("flex flex-1 animate-[midnight-in_300ms_cubic-bezier(0.15,0.5,0.5,1)] flex-col pb-8", lastStep ? "pt-8" : "pt-[11px]")}>
+          <div key={flow.visit} style={{ "--from": isForward ? "24px" : "-24px" } as React.CSSProperties} className={cn("flex flex-1 animate-[midnight-in_300ms_cubic-bezier(0.15,0.5,0.5,1)] flex-col pb-8", lastStep ? "pt-8" : "pt-[11px]")}>
             {lastStep ? (
               <div className="pb-6 text-center">
                 <SentForm>{logo ?? appName.slice(0, 1)}</SentForm>
@@ -1818,7 +1820,7 @@ function MidnightOnboardingScreen({
                             onClick={() => {
                               if (working.current) return
                               setPaper(d.id)
-                              go("upload", true)
+                              flow.go(within("upload"))
                             }}
                           />
                         )
@@ -1899,7 +1901,7 @@ function MidnightOnboardingScreen({
                                     <span className="line-clamp-2 wrap-anywhere">{papers ? `${wanted.length} of ${wanted.length} added` : saysOf[s]}</span>
                                   )
                                 }
-                                onClick={() => !working.current && edit("review", s)}
+                                onClick={() => !working.current && flow.go(`review:${s}`)}
                               />
                             )
                           })}
@@ -1940,7 +1942,7 @@ function MidnightOnboardingScreen({
                       lead={<Tile><FileTextIcon variant="solid" size={20} /></Tile>}
                       title="Documents"
                       text={missing.length ? <span className="text-warn-ink">{missing.length} still needed</span> : "Sent"}
-                      onClick={() => edit("submitted", "documents")}
+                      onClick={() => flow.go("submitted:documents")}
                     />
                   )}
                   <li className="flex min-h-[76px] items-center gap-4 px-4 py-3">

@@ -3,7 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter/opsz.css"
 
-import { useFileUrl, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
+import { useFileUrl, useFlow, useFrom, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, initials, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
@@ -205,6 +205,7 @@ const EMPTY: PreviewOnboardingAnswers = {
 
 /** The steps that count. "sync-check" is a question on top of "sync". */
 const COUNTED = ["profile", "workspace", "sync", "customize", "invite"] as const
+const ORDER: PreviewOnboardingStep[] = [...COUNTED, "setup", "trial", "done"]
 type FormStep = (typeof COUNTED)[number]
 
 const TITLES: Record<FormStep, string> = {
@@ -284,6 +285,7 @@ function PreviewOnboardingScreen({
   defaultStep = "profile",
   defaultAnswers,
   onStepChange,
+  history = true,
   owner,
   homeHref = "/",
   privacyHref = "/privacy",
@@ -320,6 +322,8 @@ function PreviewOnboardingScreen({
   defaultAnswers?: Partial<PreviewOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: PreviewOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** Who owns the product, in the line at the bottom. It says `appName` when left out. */
   owner?: string
   homeHref?: string
@@ -332,7 +336,6 @@ function PreviewOnboardingScreen({
   const id = React.useId()
   const root = React.useRef<HTMLDivElement>(null)
   const pane = React.useRef<HTMLDivElement>(null)
-  const [step, setStep] = React.useState(defaultStep)
   const [answers, setAnswers] = React.useState<PreviewOnboardingAnswers>(() => ({ ...EMPTY, sharing: sharing[0]?.id ?? "", ...defaultAnswers }))
   const [rows, setRows] = React.useState<Invite[]>(() => {
     const given = defaultAnswers?.invites ?? []
@@ -352,6 +355,15 @@ function PreviewOnboardingScreen({
   const [fill, setFill] = React.useState(defaultStep === "trial" || defaultStep === "done" ? FILLS : 0)
   const [setupProblem, setSetupProblem] = React.useState("")
 
+  const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify([answers, rows]), answers.photo, answers.companyLogo], name: "preview-onboarding" })
+  const { step } = flow
+  useFrom(flow, (last) => {
+    const place = (one: PreviewOnboardingStep) => ORDER.indexOf(one === "sync-check" ? "sync" : one)
+    if (place(step) !== place(last)) setWay(place(step) > place(last) ? 1 : -1)
+    setProblems({})
+    setAt("")
+  })
+
   const finishing = step === "setup" || step === "trial" || step === "done"
   const formStep: FormStep = finishing ? "invite" : step === "sync-check" ? "sync" : step
   const count = COUNTED.indexOf(formStep) + 1
@@ -359,10 +371,8 @@ function PreviewOnboardingScreen({
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
-  const visit = useVisit(() => {
-    setPending(false)
-    setLeaving(false)
-  })
+  const visit = useVisit(() => setPending(false), flow.visit)
+  useVisit(() => setLeaving(false))
 
   /* The first thing to fill in takes the focus, or the title where there is a choice to read first. */
   React.useEffect(() => {
@@ -374,14 +384,8 @@ function PreviewOnboardingScreen({
     if (step === "trial" || step === "done") root.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true })
   }, [step])
 
-  function go(next: PreviewOnboardingStep) {
-    const place = (one: PreviewOnboardingStep) => [...COUNTED, "setup", "trial", "done"].indexOf(one === "sync-check" ? "sync" : one)
-    if (place(next) !== place(step)) setWay(place(next) > place(step) ? 1 : -1)
-    setProblems({})
-    setAt("")
-    setStep(next)
-    onStepChange?.(next)
-  }
+  /** There is no way back to the questions once the workspace is being made. */
+  const go = (next: PreviewOnboardingStep) => flow.go(next, next === "setup" || next === "trial" || next === "done" ? "close" : undefined)
 
   function set(patch: Partial<PreviewOnboardingAnswers>) {
     /* What is on its way to the app stays as it was sent. */

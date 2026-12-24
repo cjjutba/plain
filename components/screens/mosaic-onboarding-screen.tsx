@@ -4,7 +4,7 @@ import "@fontsource-variable/instrument-sans"
 
 import * as React from "react"
 
-import { useBusy, useHandOver, useLatest, useVisit } from "@/lib/block-hooks"
+import { useBusy, useDrawn, useFlow, useHandOver, useLatest, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -209,6 +209,8 @@ type MosaicOnboardingScreenProps = {
   defaultAnswers?: Partial<MosaicAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: MosaicOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   /** After each page, before the next one comes. `step` is the one they just answered. */
   onAnswer?: (answers: MosaicAnswers, step: MosaicOnboardingStep) => SaveAnswer
   /** Make the feed. The pictures turn until this is done. */
@@ -235,17 +237,13 @@ function MosaicOnboardingScreen({
   defaultStep = "name",
   defaultAnswers,
   onStepChange,
+  history = true,
   onAnswer,
   onFinish,
   onDone,
   className,
 }: MosaicOnboardingScreenProps) {
-  const [step, setStep] = React.useState(defaultStep)
   const [answers, setAnswers] = React.useState<MosaicAnswers>({ ...NOTHING, ...defaultAnswers })
-  const [leaving, setLeaving] = React.useState(false)
-  const [back, setBack] = React.useState(false)
-  /* The first page does not slide in and does not take the focus. */
-  const [moved, setMoved] = React.useState(false)
   const [pending, setPending] = React.useState(false)
   const [problem, setProblem] = React.useState<Problem | null>(null)
   /* The gender page goes on by itself when you point at an answer. With the keyboard you walk past the others first, so there is a button. */
@@ -259,6 +257,17 @@ function MosaicOnboardingScreen({
   const title = React.useRef<HTMLHeadingElement>(null)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const pointed = React.useRef(false)
+  /* The feed that is being made. Coming back to the page waits for it, and does not start another. */
+  const making = React.useRef<ReturnType<typeof attempt>>(undefined)
+  const flow = useFlow(defaultStep, onStepChange, { history, about: JSON.stringify(answers), name: "mosaic-onboarding" })
+  /* The first page does not slide in and does not take the focus. */
+  const { step, from, moved, leaving, visit: drawn } = useDrawn(flow, LEAVE, () => {
+    making.current = undefined
+    setMade(false)
+    setProblem(null)
+    setByHand(answers.identity !== null)
+  })
+  const back = ORDER.indexOf(flow.step) < ORDER.indexOf(leaving ? step : (from ?? step))
   const id = React.useId()
   const still = useStill(root)
 
@@ -266,13 +275,10 @@ function MosaicOnboardingScreen({
   const visit = useVisit(() => {
     clearTimeout(timer.current)
     setPending(false)
-    setLeaving(false)
-  })
-  /* The feed that is being made. Coming back to the page waits for it, and does not start another. */
-  const making = React.useRef<ReturnType<typeof attempt>>(undefined)
+  }, flow.visit)
   React.useEffect(() => {
     if (moved) title.current?.focus({ preventScroll: true })
-  }, [moved, step])
+  }, [moved, drawn])
   /* A problem sends the focus to what caused it. */
   React.useEffect(() => {
     if (problem?.at) root?.querySelector<HTMLElement>(`[data-field=${problem.at}]`)?.focus()
@@ -297,22 +303,10 @@ function MosaicOnboardingScreen({
   const wide = step === "interests" || step === "tuning" || step === "ready"
   const count = COUNTED.indexOf(step === "describe" ? "identify" : step) + 1
 
-  function arrive(next: MosaicOnboardingStep) {
-    making.current = undefined
-    setStep(next)
-    setLeaving(false)
-    setMoved(true)
-    setMade(false)
-    setByHand(answers.identity !== null)
-    onStepChange?.(next)
-  }
-
   function go(next: MosaicOnboardingStep) {
     setProblem(null)
-    setBack(ORDER.indexOf(next) < ORDER.indexOf(step))
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return arrive(next)
-    setLeaving(true)
-    timer.current = setTimeout(() => arrive(next), LEAVE)
+    /* There is no way back once the feed is made. */
+    flow.go(next, next === "ready" ? "close" : undefined)
   }
 
   /* What is being saved stays as it was sent. */
@@ -414,7 +408,7 @@ function MosaicOnboardingScreen({
     if (step !== "tuning") return
     const start = setTimeout(() => finishing())
     return () => clearTimeout(start)
-  }, [step, finishing])
+  }, [step, drawn, finishing])
 
   const goBack = {
     name: null,
@@ -603,7 +597,7 @@ function MosaicOnboardingScreen({
         >
           {step !== "ready" && <Bar step={step} count={count} made={made} failed={!!problem} />}
           <form
-            key={step}
+            key={drawn}
             noValidate
             onSubmit={next}
             style={{ "--way": back ? -1 : 1 } as React.CSSProperties}
@@ -619,7 +613,6 @@ function MosaicOnboardingScreen({
                   type="button"
                   aria-label="Back"
                   onClick={() => {
-                    /* While a page leaves, the timer is what brings the next one. */
                     if (pending || leaving) return
                     clearTimeout(timer.current)
                     go(goBack)

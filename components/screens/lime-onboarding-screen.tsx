@@ -4,7 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/inter"
 import "@fontsource-variable/mona-sans/wdth.css"
 
-import { useHandOver, useLatest, useStepCall, useVisit } from "@/lib/block-hooks"
+import { useFlow, useFrom, useHandOver, useLatest, useStepCall, useStepShown, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
@@ -240,6 +240,7 @@ function LimeOnboardingScreen({
   defaultStep = "confirmed",
   defaultAnswers,
   onStepChange,
+  history = true,
   homeHref = "/",
   policyHref = "/acceptable-use",
   countriesHref = "/countries",
@@ -275,6 +276,8 @@ function LimeOnboardingScreen({
   defaultAnswers?: Partial<LimeOnboardingAnswers>
   /** Called with each new step, to keep the address in step or to count them. */
   onStepChange?: (step: LimeOnboardingStep) => void
+  /** Lets the browser's Back button go one step back. Turn it off for a flow in a dialog. */
+  history?: boolean
   homeHref?: string
   policyHref?: string
   countriesHref?: string
@@ -285,7 +288,6 @@ function LimeOnboardingScreen({
   className?: string
 }) {
   const [answers, setAnswers] = React.useState<LimeOnboardingAnswers>({ ...EMPTY, ...defaultAnswers })
-  const [at, setAt] = React.useState({ step: defaultStep, back: false, moved: false })
   const [channel, setChannel] = React.useState(channels[0])
   /* When the last code went out, so the wait goes on behind another step. */
   const [sentAt, setSentAt] = React.useState<number | null>(null)
@@ -294,29 +296,26 @@ function LimeOnboardingScreen({
   const [typed, setTyped] = React.useState<Record<string, string>>({})
   const type = React.useCallback((name: string, value: string) => setTyped((all) => ({ ...all, [name]: value })), [])
   const root = React.useRef<HTMLDivElement>(null)
-  /* The page that shows now, for an answer that comes in late. */
-  const shown = React.useRef(at)
-  const visit = useVisit()
+  const flow = useFlow(defaultStep, onStepChange, { history, about: JSON.stringify([answers, typed]), name: "lime-onboarding" })
+  const { step, moved } = flow
+  const from = useFrom(flow) ?? step
+  const back = ORDER.indexOf(step) < ORDER.indexOf(from)
+  const visit = useVisit(undefined, flow.visit)
   const handOver = useHandOver()
   const handNext = useHandOver()
-  const { step, back, moved } = at
 
   /**
    * Take it before a wait and call it after. It goes on, unless they left or
    * went to another step in the meantime, even when they are on this one again.
    */
   function onward() {
-    const isHere = visit()
-    const isOn = () => isHere() && shown.current === at
+    const isOn = visit()
     return { isOn, goOn: (next: LimeOnboardingStep) => isOn() && go(next) }
   }
 
-  function go(next: LimeOnboardingStep) {
-    shown.current = { step: next, back: ORDER.indexOf(next) < ORDER.indexOf(step), moved: true }
-    setAt(shown.current)
-    root.current?.scrollIntoView({ block: "start" })
-    onStepChange?.(next)
-  }
+  /** There is no way back to a code that was used, or once the account is open. */
+  const go = (next: LimeOnboardingStep) => flow.go(next, next === "done" || (step === "code" && next === "about") ? "close" : undefined)
+  useStepShown(flow.visit, () => root.current?.scrollIntoView({ block: "start" }))
 
   /** Keeps the answers, saves them, and goes on when that worked. Answers what went wrong. */
   async function save(patch: Partial<LimeOnboardingAnswers>, next: LimeOnboardingStep, { isOn, goOn } = onward()) {
@@ -587,9 +586,9 @@ function LimeOnboardingScreen({
           onClose={actions.onClose && (() => actions.onClose?.(answers))}
         />
       )}
-      {/* Keyed by the step, so each one starts clean and comes in from its own side. */}
+      {/* Keyed by the visit, so each step starts clean and comes in from its own side. */}
       <main
-        key={step}
+        key={flow.visit}
         className={cn(
           "flex w-full flex-1 flex-col",
           moved && !isForest && (back ? "[--from:-24px]" : "[--from:24px]"),

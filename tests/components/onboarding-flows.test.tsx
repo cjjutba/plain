@@ -237,7 +237,18 @@ function show(flow: Flow, props: Record<string, unknown>) {
   }
 }
 
-const pass = (ms = 6000) => act(() => vi.advanceTimersByTimeAsync(ms))
+const later = globalThis.setTimeout
+/** Long enough for the browser to go back or forward, which it does on a clock of its own. */
+const settled = () => act(() => new Promise<void>((done) => void later(done, 20)))
+async function pass(ms = 6000) {
+  await act(() => vi.advanceTimersByTimeAsync(ms))
+  await settled()
+}
+async function travel(way: "back" | "forward") {
+  await act(async () => window.history[way]())
+  await settled()
+  await pass(1000)
+}
 const button = (name: RegExp) => screen.getAllByRole("button", { name })[0]
 /** Presses it the way a browser does: a button of a form sends the form. */
 async function press(name: RegExp, times = 1) {
@@ -249,6 +260,8 @@ async function press(name: RegExp, times = 1) {
 beforeEach(() => {
   vi.useFakeTimers()
   vi.stubGlobal("scrollTo", nothing)
+  /* A page of its own, with none of the steps another test put in the history. */
+  window.history.pushState(null, "")
 })
 afterEach(() => vi.useRealTimers())
 
@@ -368,8 +381,126 @@ describe.each(FLOWS)("$name", (flow) => {
   })
 })
 
+/* Two steps with a way back between them, and the button that goes from one to the other. */
+const STEPS: Record<string, { step: string; next: string; go: RegExp; answers?: object }> = {
+  chunky: { step: "level", next: "promise", go: /^continue$/i },
+  coral: { step: "hello", next: "priorities", go: /get started/i },
+  deck: { step: "guide", next: "plan", go: /plan/i },
+  focus: { step: "welcome", next: "style", go: /get started/i },
+  lime: { step: "features", next: "phone", go: /continue/i, answers: { country: "DE" } },
+  midnight: { step: "activity", next: "industry", go: /continue/i },
+  mosaic: { step: "name", next: "identify", go: /continue/i },
+  neon: { step: "role", next: "profile", go: /continue|next/i, answers: { role: "artist" } },
+  paper: { step: "profile", next: "use", go: /continue/i },
+  peach: { step: "name", next: "company", go: /next/i },
+  plum: { step: "workspace", next: "name", go: /next/i },
+  preview: { step: "profile", next: "workspace", go: /continue/i },
+  rail: { step: "title", next: "expertise", go: /next/i },
+  slides: { step: "workspace", next: "team", go: /next/i },
+  tiles: { step: "platform", next: "about", go: /continue/i },
+}
+
+describe.each(FLOWS)("$name and the browser", (flow) => {
+  const { step, next, go, answers = flow.answers } = STEPS[flow.name]
+
+  test("Back goes one step back, and Forward opens the step again", async () => {
+    const onStepChange = vi.fn()
+    show({ ...flow, answers }, { defaultStep: step, onStepChange })
+    const length = window.history.length
+    await press(go)
+    await pass(1000)
+    expect(onStepChange.mock.calls).toEqual([[next]])
+    expect(window.history.length).toBe(length + 1)
+    await travel("back")
+    expect(onStepChange.mock.calls).toEqual([[next], [step]])
+    expect(button(go).closest("[inert]")).toBeNull()
+    await travel("forward")
+    expect(onStepChange.mock.calls).toEqual([[next], [step], [next]])
+    await travel("back")
+    await press(go)
+    await pass(1000)
+    expect(onStepChange.mock.calls).toEqual([[next], [step], [next], [step], [next]])
+  })
+
+  test("leaves the history alone when it is told to", async () => {
+    const onStepChange = vi.fn()
+    show({ ...flow, answers }, { defaultStep: step, onStepChange, history: false })
+    const length = window.history.length
+    await press(go)
+    await pass(1000)
+    expect(onStepChange).toHaveBeenCalledWith(next)
+    expect(window.history.length).toBe(length)
+    expect(window.history.state).toBeNull()
+  })
+
+  test.runIf(flow.setup && !flow.setup.ready)("Back does not open what is set up already", async () => {
+    const onStepChange = vi.fn()
+    show(flow, { defaultStep: flow.setup!.step, onStepChange, [flow.setup!.call]: nothing })
+    await pass(8000)
+    expect(onStepChange).toHaveBeenCalledExactlyOnceWith(flow.setup!.next)
+    await travel("back")
+    expect(onStepChange).toHaveBeenCalledOnce()
+  })
+})
+
 describe("the rest of what they do", () => {
   const flow = (name: string) => FLOWS.find((one) => one.name === name)!
+
+  test.each([
+    { name: "coral", send: /not sure|don.t know/i },
+    { name: "midnight", send: /shops/i },
+    { name: "mosaic", send: /skip/i },
+  ])("$name drops an answer that comes after the browser's Back, and can send again", async ({ name, send }) => {
+    const { step, next, go } = STEPS[name]
+    const one = flow(name)
+    const { call, answer } = held()
+    call.mockResolvedValueOnce(undefined)
+    const onStepChange = vi.fn()
+    show(one, { defaultStep: step, [one.call]: call, onStepChange })
+    await press(go)
+    await pass(1000)
+    await press(send)
+    expect(call).toHaveBeenCalledTimes(2)
+    await travel("back")
+    await answer(0)
+    await pass(1000)
+    expect(onStepChange.mock.calls).toEqual([[next], [step]])
+    call.mockResolvedValue(undefined)
+    await press(go)
+    await pass(1000)
+    expect(onStepChange).toHaveBeenLastCalledWith(next)
+  })
+
+  test("midnight goes back to the list from an answer that was opened to change it", async () => {
+    const onStepChange = vi.fn()
+    show(flow("midnight"), { defaultStep: "review", onStepChange })
+    await press(/legal form/i)
+    expect(onStepChange).toHaveBeenLastCalledWith("type")
+    await travel("back")
+    expect(onStepChange.mock.calls).toEqual([["type"], ["review"]])
+    expect(document.activeElement?.textContent).toMatch(/legal form/i)
+  })
+
+  test("deck keeps its place in the history when the name is saved", async () => {
+    const onStepChange = vi.fn()
+    show(flow("deck"), { defaultStep: "name", onStepChange })
+    fireEvent.change(screen.getByLabelText(/name/i, { selector: "input" }), { target: { value: "Ada's" } })
+    await press(/^save/i)
+    await pass(1000)
+    expect(onStepChange.mock.calls).toEqual([["guide"]])
+  })
+
+  test("Forward stays shut once an earlier answer changed", async () => {
+    const onStepChange = vi.fn()
+    show(flow("peach"), { defaultStep: "name", onStepChange })
+    await press(/next/i)
+    await pass(1000)
+    await travel("back")
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: "Grace" } })
+    await travel("forward")
+    expect(onStepChange.mock.calls).toEqual([["company"], ["name"]])
+    expect(screen.getByLabelText<HTMLInputElement>(/first name/i).value).toBe("Grace")
+  })
 
   /* An answer for a visit to a step does not count for the next visit to the same step. */
   test.each([
@@ -380,8 +511,10 @@ describe("the rest of what they do", () => {
     const { call, answer } = held()
     const onStepChange = vi.fn()
     show(one, { defaultStep: one.step, [one.call]: call, onStepChange, ...(name === "lime" && { defaultAnswers: { ...one.answers, address: { line: "1 Main St", extra: "", city: "Berlin", region: "", postcode: "10115" } } }) })
+    await pass(0)
     await press(one.send)
     await press(away)
+    await settled()
     await press(/continue|next|skip/i)
     await answer(1)
     await pass(1000)
