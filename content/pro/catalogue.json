@@ -3453,6 +3453,16 @@
      "href": "/coffer/receipts"
     },
     {
+     "id": "claims",
+     "title": "Pay people back",
+     "text": "Someone paid with their own money and asks for it back.",
+     "words": "reimbursement reimburse expense claim money back out of pocket",
+     "parts": [
+      "coffer-claims-screen"
+     ],
+     "href": "/coffer/claims"
+    },
+    {
      "id": "bills",
      "title": "Pay a bill",
      "text": "Add a bill with its file, and pay it from there.",
@@ -3789,6 +3799,13 @@
      "kind": "block",
      "parts": [
       {
+       "name": "coffer-claims",
+       "slug": "claims",
+       "title": "Money back",
+       "description": "Ask for money back, and a yes or a no.",
+       "words": "reimbursement expense claim"
+      },
+      {
        "name": "coffer-bills",
        "slug": "bills",
        "title": "Bills",
@@ -3841,9 +3858,9 @@
       {
        "name": "coffer-rules",
        "slug": "rules",
-       "title": "Approval rule",
-       "description": "From which amount someone else has to say yes, and how many.",
-       "words": "approval limit policy"
+       "title": "Rules",
+       "description": "From which amount a payment needs a yes, or a receipt.",
+       "words": "approval limit policy receipt"
       },
       {
        "name": "coffer-security",
@@ -3922,6 +3939,13 @@
        "title": "Missing receipts",
        "description": "What still needs a file, by who paid.",
        "words": "receipts expenses upload"
+      },
+      {
+       "name": "coffer-claims-screen",
+       "slug": "claims-screen",
+       "title": "Money back",
+       "description": "What people paid themselves: what waits and what is done.",
+       "words": "reimbursement expense claims list"
       },
       {
        "name": "coffer-pay-screen",
