@@ -15,7 +15,7 @@ const RECEIPT = { id: "order-1", date: "2026-12-24T09:00:00Z", amount: 7900, cur
 const YEARLY: Purchase = { pro: true, key: KEY, plan: "yearly", renewal: { state: "on", until: "2027-12-24T09:00:00Z" }, receipts: [RECEIPT] };
 
 async function server(page: Page, start: { email?: string; saved?: string[]; purchase?: Purchase } = {}) {
-  const now = { email: start.email, news: false, saved: start.saved ?? [], purchase: start.purchase, down: false, bought: [] as unknown[], asked: [] as string[] };
+  const now = { email: start.email, news: false, saved: start.saved ?? [], purchase: start.purchase && { ...start.purchase }, down: false, bought: [] as unknown[], asked: [] as string[] };
   await page.route(/\/api\/(account|auth|code|bought)\b/, async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -43,7 +43,7 @@ async function server(page: Page, start: { email?: string; saved?: string[]; pur
     if (what === "PUT /news") now.news = body.on;
     if (what === "POST /key") return answer({ key: (now.purchase!.key = "PLAIN-SAMPLE-NEW1") });
     if (what === "POST /claim" && body.key) return answer({ error: "This key is on another account. Use the email you paid with." }, 409);
-    if (what === "POST /claim") now.purchase = YEARLY;
+    if (what === "POST /claim") now.purchase = { ...YEARLY };
     if (what === "DELETE ") now.email = undefined;
     if (name) now.saved = request.method() === "PUT" ? [name, ...now.saved.filter((one) => one !== name)] : now.saved.filter((one) => one !== name);
     return answer({ ok: true });
