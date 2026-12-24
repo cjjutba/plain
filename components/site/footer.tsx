@@ -45,7 +45,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
         <div className="grid gap-10 py-14 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Logo />
-            <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-2">A whole product, screens and parts for React, as code you own.</p>
+            <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-2">React screens and parts you own.</p>
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title}>

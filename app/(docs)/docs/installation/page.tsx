@@ -17,21 +17,18 @@ export default function Page() {
       sections={[
         {
           id: "requirements",
-          title: "Before you start",
+          title: "What you need first",
           body: (
-            <>
-              <p>Plain installs into a project that already has these three.</p>
-              <List
-                items={[
-                  "React 19",
-                  "Tailwind CSS v4",
-                  <>
-                    shadcn, which means a <Code>components.json</Code> at the root. Run <Code>npx shadcn@latest init</Code> if you don&apos;t have
-                    one.
-                  </>,
-                ]}
-              />
-            </>
+            <List
+              items={[
+                "React 19",
+                "Tailwind CSS v4",
+                <>
+                  shadcn, which means a <Code>components.json</Code> at the root. Run <Code>npx shadcn@latest init</Code> if you don&apos;t have
+                  one.
+                </>,
+              ]}
+            />
           ),
         },
         {

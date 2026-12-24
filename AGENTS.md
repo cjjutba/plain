@@ -28,6 +28,10 @@ when a task leaves you a choice.
 ## Where things live
 
 - `registry/plain/tokens.css`: every colour, radius and density value.
+- `app/globals.css`: all the styles, for `/view`. `app/site.css` is the same
+  without the classes of the screens and the blocks, for every other page. So
+  draw a screen or a block in a `/view` frame or as a picture, never straight on
+  a page of the site.
 - `components/ui/`: the components that ship. Each one is a `registry.json`
   item. `pnpm registry:build` writes `public/r/`, and `pnpm build` runs it
   first.
@@ -104,6 +108,8 @@ when a task leaves you a choice.
 - `lib/design-tokens.ts`: the values the design system pages list, and the
   counts on its overview cards. Keep it in step with `tokens.css`. The pages
   draw them with `TokenList` and `TokenRow` from `components/docs/tokens.tsx`.
+  Their sections are in `components/docs/design/`, a file per topic, and a page
+  puts together the topics that belong with each other.
 - `lib/catalog.ts`: every component (category, description, usage, props),
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site
