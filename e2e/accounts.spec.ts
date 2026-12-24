@@ -51,9 +51,12 @@ async function server(page: Page, start: { email?: string; saved?: string[]; pur
   return now;
 }
 
-/* An answer that says no is part of these tests, and a browser logs each one as an error. */
+/*
+ * An answer that says no is part of these tests, and a browser logs each one as an error.
+ * Safari's engine also reports a question that was still open when the page was left.
+ */
 test.afterEach(({ problems }) => {
-  const rest = problems.filter((one) => !/^(\d{3} for \S+\/api\/|The console says: Failed to load resource)/.test(one));
+  const rest = problems.filter((one) => !/^(\d{3} for \S+\/api\/|The console says: Failed to load resource|The page threw: \S+\/api\/\S+ due to access control checks\.$)/.test(one));
   problems.splice(0, problems.length, ...rest);
 });
 

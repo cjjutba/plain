@@ -13,7 +13,7 @@ export const test = base.extend<{ problems: string[] }>({
       const problems: string[] = [];
       page.on("pageerror", (error) => {
         /* Safari's engine reports a page Next was fetching ahead as an error when the reader leaves first. */
-        if (browserName === "webkit" && /\?_rsc=\S+ due to access control checks\.$/.test(error.message)) return;
+        if (browserName === "webkit" && /[?&]_rsc=\S+ due to access control checks\.$/.test(error.message)) return;
         problems.push(`The page threw: ${error.message}`);
       });
       page.on("console", (message) => {
