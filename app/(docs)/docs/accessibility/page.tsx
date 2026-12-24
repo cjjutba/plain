@@ -91,7 +91,7 @@ export default function Page() {
                   "Dialogs, sheets and drawers hold focus while open and give it back when they close.",
                   "Controls announce their role and state: a switch says on or off, a branch says open or closed.",
                   <>
-                    Focus is one solid 2px outline, well above 3 to 1 in both modes. The <A href="/design-system/focus">Focus</A> page shows it on
+                    Focus is one solid 2px outline, well above 3 to 1 in both modes. The <A href="/design-system/iconography#focus">Icons and focus</A> page shows it on
                     each kind of control.
                   </>,
                   <>
