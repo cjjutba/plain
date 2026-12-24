@@ -719,6 +719,860 @@
    ]
   },
   {
+   "name": "gantry",
+   "slug": "developer-cloud",
+   "title": "Developer cloud",
+   "description": "A complete hosting product, from sign up to the bill.",
+   "href": "/gantry",
+   "cover": "gantry-service-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "Email and password, a link by email, or one of the providers.",
+     "words": "sign up register create account auth verify email",
+     "parts": [
+      "gantry-auth-screen"
+     ],
+     "href": "/gantry/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "Email, a provider or a company login, and a new password.",
+     "words": "sign in login auth sso forgot reset password",
+     "parts": [
+      "gantry-auth-screen"
+     ],
+     "href": "/gantry/sign-in"
+    },
+    {
+     "id": "welcome",
+     "title": "First setup",
+     "text": "Name the workspace, then start with your code or a sample.",
+     "words": "onboarding welcome first run workspace",
+     "parts": [
+      "gantry-welcome-screen"
+     ],
+     "href": "/gantry/welcome"
+    },
+    {
+     "id": "new-service",
+     "title": "Put an app online",
+     "text": "Pick the code, how it runs and a size. See the price.",
+     "words": "deploy new service web app website worker cron job create hosting",
+     "parts": [
+      "gantry-new-service-screen",
+      "gantry-pickers"
+     ],
+     "href": "/gantry/new/web"
+    },
+    {
+     "id": "deploy",
+     "title": "Follow a deploy",
+     "text": "Four steps beside the log. Stop it, or open the app.",
+     "words": "build log pipeline release live output",
+     "parts": [
+      "gantry-deploy-screen",
+      "gantry-log",
+      "gantry-deploy"
+     ],
+     "href": "/gantry/services/shop-web"
+    },
+    {
+     "id": "fix",
+     "title": "Fix a failed deploy",
+     "text": "The broken line is marked. Add what is missing and deploy again.",
+     "words": "error failed retry rollback roll back debug",
+     "parts": [
+      "gantry-deploy-screen",
+      "gantry-service-screen",
+      "gantry-service-variables-screen"
+     ],
+     "href": "/gantry/services/order-mailer"
+    },
+    {
+     "id": "projects",
+     "title": "Projects and environments",
+     "text": "Keep services together, with a second place to try things.",
+     "words": "project folder environment staging production guard",
+     "parts": [
+      "gantry-project-screen",
+      "gantry-projects-screen"
+     ],
+     "href": "/gantry"
+    },
+    {
+     "id": "watch",
+     "title": "See how it runs",
+     "text": "The log as it comes in, and charts of what matters.",
+     "words": "logs metrics monitoring charts observability",
+     "parts": [
+      "gantry-logs-screen",
+      "gantry-metrics"
+     ],
+     "href": "/gantry/services/shop-web/logs"
+    },
+    {
+     "id": "variables",
+     "title": "Variables",
+     "text": "Keys and settings, one by one, from an env file, or shared.",
+     "words": "env environment variables secrets keys shared group",
+     "parts": [
+      "gantry-service-variables-screen",
+      "gantry-groups-screen",
+      "gantry-group-screen"
+     ],
+     "href": "/gantry/services/shop-web/variables"
+    },
+    {
+     "id": "domains",
+     "title": "A domain of your own",
+     "text": "Add it, copy the record, and check until it works.",
+     "words": "domain dns cname certificate https custom",
+     "parts": [
+      "gantry-service-domains-screen",
+      "gantry-domains"
+     ],
+     "href": "/gantry/services/shop-web/domains"
+    },
+    {
+     "id": "scaling",
+     "title": "More power",
+     "text": "A bigger size or more copies, with what that costs.",
+     "words": "scale autoscaling instances size copies",
+     "parts": [
+      "gantry-service-scaling-screen",
+      "gantry-scaling"
+     ],
+     "href": "/gantry/services/shop-web/scaling"
+    },
+    {
+     "id": "previews",
+     "title": "Previews",
+     "text": "Every pull request gets an address of its own.",
+     "words": "preview pull request branch deploy",
+     "parts": [
+      "gantry-previews"
+     ],
+     "href": "/gantry/services/shop-web/previews"
+    },
+    {
+     "id": "database",
+     "title": "Databases",
+     "text": "Make one, connect to it, say who may, bring a backup back.",
+     "words": "postgres database redis cache backup restore connection string",
+     "parts": [
+      "gantry-database-screen",
+      "gantry-new-database-screen",
+      "gantry-database-settings-screen",
+      "gantry-database"
+     ],
+     "href": "/gantry/databases/shop-db"
+    },
+    {
+     "id": "setup-file",
+     "title": "Everything in one file",
+     "text": "Write down your services, and see each change before it happens.",
+     "words": "infrastructure as code yaml blueprint plan apply",
+     "parts": [
+      "gantry-setup-screen",
+      "gantry-setup"
+     ],
+     "href": "/gantry/setup"
+    },
+    {
+     "id": "connections",
+     "title": "Connections",
+     "text": "Webhooks with their last calls, logs sent elsewhere, and private links.",
+     "words": "webhook integrations log drain private network",
+     "parts": [
+      "gantry-connections-screen",
+      "gantry-connections"
+     ],
+     "href": "/gantry/connections"
+    },
+    {
+     "id": "team",
+     "title": "People and activity",
+     "text": "Invite people, give them roles, and see who did what.",
+     "words": "team members invite roles audit log activity workspace",
+     "parts": [
+      "gantry-workspace-screen",
+      "gantry-activity-screen"
+     ],
+     "href": "/gantry/workspace"
+    },
+    {
+     "id": "billing",
+     "title": "Billing",
+     "text": "What each service cost, a limit, the card and the invoices.",
+     "words": "billing usage cost invoice spend limit",
+     "parts": [
+      "gantry-billing-screen",
+      "gantry-billing"
+     ],
+     "href": "/gantry/billing"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, and see that it worked.",
+     "words": "pricing upgrade checkout payment subscribe plan",
+     "parts": [
+      "gantry-plans-screen",
+      "gantry-checkout"
+     ],
+     "href": "/gantry/plans"
+    },
+    {
+     "id": "account",
+     "title": "Your account",
+     "text": "Profile, password, two steps, sessions, and keys for scripts.",
+     "words": "profile security two factor 2fa sessions api key ssh",
+     "parts": [
+      "gantry-account-screen",
+      "gantry-keys"
+     ],
+     "href": "/gantry/account"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Square, in four kinds and three sizes, with a waiting state.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "gantry-choice",
+       "slug": "choice",
+       "title": "Choice",
+       "description": "One of a few, each with a hint and a price.",
+       "words": "radio card option select"
+      },
+      {
+       "name": "gantry-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "The pages of one thing, as links. Scrolls on a phone.",
+       "words": "tab switch view navigation"
+      },
+      {
+       "name": "gantry-copy",
+       "slug": "copy",
+       "title": "Copy",
+       "description": "A value to copy, hidden first when it is a secret.",
+       "words": "clipboard secret reveal key token"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input textarea text password form command"
+      },
+      {
+       "name": "gantry-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "gantry-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-status",
+       "slug": "status",
+       "title": "Status",
+       "description": "How a service is doing, as a small square and a word.",
+       "words": "state live failed building badge indicator"
+      },
+      {
+       "name": "gantry-table",
+       "slug": "table",
+       "title": "Table",
+       "description": "Rows that open a page, in two lines on a phone.",
+       "words": "list rows columns data responsive"
+      },
+      {
+       "name": "gantry-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "gantry-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used. Amber when almost full, red when full.",
+       "words": "progress usage limit quota disk"
+      },
+      {
+       "name": "gantry-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label"
+      },
+      {
+       "name": "gantry-time",
+       "slug": "time",
+       "title": "Time",
+       "description": "How long ago, with the exact time when pointed at.",
+       "words": "date relative ago duration"
+      },
+      {
+       "name": "gantry-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "The initials of a person or a workspace, in a square.",
+       "words": "profile user initials"
+      },
+      {
+       "name": "gantry-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "gantry-grid",
+       "slug": "grid",
+       "title": "Grid",
+       "description": "The broken grid behind the sign in and the empty pages.",
+       "words": "background pattern decoration"
+      },
+      {
+       "name": "gantry-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "over",
+     "title": "Over the page",
+     "text": "What opens, asks and closes again.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A question, a form, or something that can't be undone.",
+       "words": "modal popup confirm form delete"
+      },
+      {
+       "name": "gantry-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, links and choices, with a line under some.",
+       "words": "dropdown context actions"
+      }
+     ]
+    },
+    {
+     "id": "services",
+     "title": "Services",
+     "text": "What runs, and everything that is set on it.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-service",
+       "slug": "service",
+       "title": "Services",
+       "description": "The list of what runs: its state, kind, language and region.",
+       "words": "apps list hosting web worker cron database"
+      },
+      {
+       "name": "gantry-service-frame",
+       "slug": "service-frame",
+       "title": "Service frame",
+       "description": "The head of a service: state, address, deploy button and tabs.",
+       "words": "header tabs deploy pause danger zone"
+      },
+      {
+       "name": "gantry-pickers",
+       "slug": "pickers",
+       "title": "Pickers",
+       "description": "Pick a repository, a size and a name, with the price.",
+       "words": "repository git size plan price instance"
+      },
+      {
+       "name": "gantry-variables",
+       "slug": "variables",
+       "title": "Variables",
+       "description": "Hidden until asked. Change them, or paste an env file.",
+       "words": "env environment secrets keys dotenv"
+      },
+      {
+       "name": "gantry-domains",
+       "slug": "domains",
+       "title": "Domains",
+       "description": "Addresses with the record to set, and rules for paths.",
+       "words": "dns cname certificate redirect rewrite headers"
+      },
+      {
+       "name": "gantry-scaling",
+       "slug": "scaling",
+       "title": "Scaling",
+       "description": "A fixed number of copies, or more when it is busy.",
+       "words": "autoscale instances copies cpu"
+      },
+      {
+       "name": "gantry-previews",
+       "slug": "previews",
+       "title": "Previews",
+       "description": "When pull requests go online, and the ones that are.",
+       "words": "pull request branch preview environment"
+      }
+     ]
+    },
+    {
+     "id": "running",
+     "title": "Deploys and logs",
+     "text": "What happened, and what is happening now.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-deploy",
+       "slug": "deploy",
+       "title": "Deploys",
+       "description": "Every version, a way back to it, and its four steps.",
+       "words": "releases history rollback build steps pipeline"
+      },
+      {
+       "name": "gantry-log",
+       "slug": "log",
+       "title": "Log",
+       "description": "Lines as they come in. Find, keep only errors, pause, copy.",
+       "words": "console output terminal logs stream tail"
+      },
+      {
+       "name": "gantry-chart",
+       "slug": "chart",
+       "title": "Chart",
+       "description": "Lines over time, read with the pointer or the arrow keys.",
+       "words": "graph line area metric time series"
+      },
+      {
+       "name": "gantry-metrics",
+       "slug": "metrics",
+       "title": "Metrics",
+       "description": "The charts of a service, by hour, day or week.",
+       "words": "monitoring cpu memory requests latency"
+      }
+     ]
+    },
+    {
+     "id": "data",
+     "title": "Databases",
+     "text": "Connecting to data, and getting it back.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-database",
+       "slug": "database",
+       "title": "Database",
+       "description": "The addresses to connect to, who may, and the backups.",
+       "words": "postgres connection string backup restore allow list"
+      }
+     ]
+    },
+    {
+     "id": "projects",
+     "title": "Projects and sharing",
+     "text": "What belongs together.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-project",
+       "slug": "project",
+       "title": "Projects",
+       "description": "Every project with how its services are doing.",
+       "words": "project list health folder"
+      },
+      {
+       "name": "gantry-groups",
+       "slug": "groups",
+       "title": "Variable groups",
+       "description": "Variables that several services read, and the form for a new group.",
+       "words": "shared secrets env group"
+      },
+      {
+       "name": "gantry-setup",
+       "slug": "setup",
+       "title": "Setup",
+       "description": "What a setup file will add, change and delete.",
+       "words": "plan apply diff infrastructure as code yaml"
+      },
+      {
+       "name": "gantry-connections",
+       "slug": "connections",
+       "title": "Connections",
+       "description": "Webhooks, places that logs go to, and private links.",
+       "words": "webhook deliveries log drain private network"
+      }
+     ]
+    },
+    {
+     "id": "moving",
+     "title": "Moving around",
+     "text": "Finding the way.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-shell",
+       "slug": "shell",
+       "title": "Shell",
+       "description": "The menu, the path to where you are, and the search.",
+       "words": "sidebar navigation layout breadcrumb workspace switcher"
+      },
+      {
+       "name": "gantry-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title of a page, its button, way back and sections.",
+       "words": "layout header title details"
+      },
+      {
+       "name": "gantry-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Jumps to a service, a project or a page. Opens with ⌘K.",
+       "words": "command palette find shortcut"
+      },
+      {
+       "name": "gantry-help",
+       "slug": "help",
+       "title": "Help",
+       "description": "Ask a person, about one service or in general.",
+       "words": "support contact feedback message"
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "People and settings",
+     "text": "Who is in, and what they may do.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in, their roles, invites, and who has two steps on.",
+       "words": "team people invite roles admin"
+      },
+      {
+       "name": "gantry-events",
+       "slug": "events",
+       "title": "Events",
+       "description": "Who did what, by day, with a search.",
+       "words": "activity audit log history"
+      },
+      {
+       "name": "gantry-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, two steps, and where someone is signed in.",
+       "words": "two factor 2fa password sessions devices"
+      },
+      {
+       "name": "gantry-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "API keys that are shown once, and SSH keys.",
+       "words": "api key token ssh public key"
+      },
+      {
+       "name": "gantry-setting",
+       "slug": "setting",
+       "title": "Settings",
+       "description": "Rows with a text, a list or a switch that save alone.",
+       "words": "preferences options form"
+      }
+     ]
+    },
+    {
+     "id": "money",
+     "title": "Plans and billing",
+     "text": "Choosing a plan and paying for what runs.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans side by side, with the one someone has.",
+       "words": "pricing tiers compare upgrade"
+      },
+      {
+       "name": "gantry-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "A card with its checks, beside what is paid today.",
+       "words": "payment card credit form"
+      },
+      {
+       "name": "gantry-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The bill so far by service, a limit, and the invoices.",
+       "words": "cost usage invoice spend limit"
+      }
+     ]
+    },
+    {
+     "id": "start-screens",
+     "title": "Getting in",
+     "text": "From the first visit to the first deploy.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in screen",
+       "description": "Sign in, sign up, company login and new password, on the grid.",
+       "words": "auth login register sso reset"
+      },
+      {
+       "name": "gantry-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome screen",
+       "description": "Name the workspace and choose where to start.",
+       "words": "onboarding first run"
+      },
+      {
+       "name": "gantry-new-service-screen",
+       "slug": "new-service-screen",
+       "title": "New service screen",
+       "description": "Three steps from code to online, with the price beside them.",
+       "words": "create deploy wizard steps"
+      },
+      {
+       "name": "gantry-new-database-screen",
+       "slug": "new-database-screen",
+       "title": "New database screen",
+       "description": "Name, region, version, size and disk, with the price.",
+       "words": "create postgres cache"
+      }
+     ]
+    },
+    {
+     "id": "project-screens",
+     "title": "Projects",
+     "text": "Everything that runs, and what needs someone.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-projects-screen",
+       "slug": "projects-screen",
+       "title": "Projects screen",
+       "description": "All projects, with what failed on top.",
+       "words": "home dashboard overview list"
+      },
+      {
+       "name": "gantry-project-screen",
+       "slug": "project-screen",
+       "title": "Project screen",
+       "description": "The services of a project, one environment at a time.",
+       "words": "environment staging production services"
+      },
+      {
+       "name": "gantry-groups-screen",
+       "slug": "groups-screen",
+       "title": "Shared variables screen",
+       "description": "All groups, and the page for a new one.",
+       "words": "env group secrets"
+      },
+      {
+       "name": "gantry-group-screen",
+       "slug": "group-screen",
+       "title": "Variable group screen",
+       "description": "What is in a group, and which services read it.",
+       "words": "env group secrets readers"
+      },
+      {
+       "name": "gantry-setup-screen",
+       "slug": "setup-screen",
+       "title": "Setup file screen",
+       "description": "The files that describe a project, and what each will change.",
+       "words": "infrastructure as code yaml plan"
+      }
+     ]
+    },
+    {
+     "id": "service-screens",
+     "title": "A service",
+     "text": "The pages behind the tabs of a service.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-service-screen",
+       "slug": "service-screen",
+       "title": "Service screen",
+       "description": "How it runs, its deploys, and what went wrong last.",
+       "words": "deploys history overview"
+      },
+      {
+       "name": "gantry-deploy-screen",
+       "slug": "deploy-screen",
+       "title": "Deploy screen",
+       "description": "The steps and the log of one deploy, during and after.",
+       "words": "build log live steps"
+      },
+      {
+       "name": "gantry-logs-screen",
+       "slug": "logs-screen",
+       "title": "Log screen",
+       "description": "The log of a service as it comes in.",
+       "words": "logs tail stream console"
+      },
+      {
+       "name": "gantry-service-variables-screen",
+       "slug": "service-variables-screen",
+       "title": "Service variables screen",
+       "description": "Its own variables, and the groups it reads.",
+       "words": "env secrets"
+      },
+      {
+       "name": "gantry-service-domains-screen",
+       "slug": "service-domains-screen",
+       "title": "Service domains screen",
+       "description": "Its addresses, and for a website the rules for paths and headers.",
+       "words": "dns custom domain redirect"
+      },
+      {
+       "name": "gantry-service-scaling-screen",
+       "slug": "service-scaling-screen",
+       "title": "Service size screen",
+       "description": "Its size and how many copies there are.",
+       "words": "scale instance autoscaling"
+      },
+      {
+       "name": "gantry-service-settings-screen",
+       "slug": "service-settings-screen",
+       "title": "Service settings screen",
+       "description": "Name, branch, commands, when it deploys, and deleting it.",
+       "words": "build command start command settings"
+      },
+      {
+       "name": "gantry-waking-screen",
+       "slug": "waking-screen",
+       "title": "Waking screen",
+       "description": "What a visitor sees while a free app wakes up.",
+       "words": "cold start sleep loading"
+      }
+     ]
+    },
+    {
+     "id": "database-screens",
+     "title": "A database",
+     "text": "The pages behind the tabs of a database.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-database-screen",
+       "slug": "database-screen",
+       "title": "Database screen",
+       "description": "How full it is, how to connect, and who may from outside.",
+       "words": "postgres connection string disk"
+      },
+      {
+       "name": "gantry-database-settings-screen",
+       "slug": "database-settings-screen",
+       "title": "Database settings screen",
+       "description": "Its name, disk, second copy and size, and deleting it.",
+       "words": "resize storage replica standby"
+      }
+     ]
+    },
+    {
+     "id": "workspace-screens",
+     "title": "Workspace and account",
+     "text": "People, money and the person.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-connections-screen",
+       "slug": "connections-screen",
+       "title": "Connections screen",
+       "description": "Webhooks, log streams and private links, one at a time.",
+       "words": "webhook integrations"
+      },
+      {
+       "name": "gantry-activity-screen",
+       "slug": "activity-screen",
+       "title": "Activity screen",
+       "description": "Who did what in the workspace.",
+       "words": "audit log history"
+      },
+      {
+       "name": "gantry-workspace-screen",
+       "slug": "workspace-screen",
+       "title": "Workspace screen",
+       "description": "People, settings, and deleting the workspace.",
+       "words": "team members settings"
+      },
+      {
+       "name": "gantry-billing-screen",
+       "slug": "billing-screen",
+       "title": "Billing screen",
+       "description": "The bill so far, the limit, the card and the invoices.",
+       "words": "cost usage invoices"
+      },
+      {
+       "name": "gantry-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans screen",
+       "description": "Compare the plans, pay for one, and see that it worked.",
+       "words": "pricing checkout payment"
+      },
+      {
+       "name": "gantry-account-screen",
+       "slug": "account-screen",
+       "title": "Account screen",
+       "description": "Profile, security and keys.",
+       "words": "profile two factor api keys"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "parley",
    "slug": "forms-and-surveys-app",
    "title": "Forms and surveys app",

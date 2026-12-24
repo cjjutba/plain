@@ -25,6 +25,7 @@ export const SITE: Opened[] = [
   "/products/clinic-notes-app",
   "/products/forms-and-surveys-app",
   "/products/business-account-app",
+  "/products/developer-cloud",
   "/screens/claret-checkout-screen",
   "/components",
   "/components/button",

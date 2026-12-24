@@ -1,5 +1,6 @@
 import type { AppWindowIcon } from "@/components/icons/app-window";
 import { ClipboardIcon } from "@/components/icons/clipboard";
+import { CloudIcon } from "@/components/icons/cloud";
 import { GitPullRequestIcon } from "@/components/icons/git-pull-request";
 import { ImageIcon } from "@/components/icons/image";
 import { KeyIcon } from "@/components/icons/key";
@@ -32,6 +33,7 @@ type Show = {
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures", signIn: "pill-auth-screen" },
+  "developer-cloud": { icon: CloudIcon, line: "Put apps online from their code.", cover: "deploy", signIn: "grid-auth-screen" },
   "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", cover: "answer", signIn: "panel-auth-screen" },
   "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", cover: "home", signIn: "sky-auth-screen" },
   "business-account-app": { icon: WalletIcon, line: "A complete money app for a small business.", cover: "overview", signIn: "lilac-auth-screen" },
