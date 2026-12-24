@@ -32,8 +32,7 @@ export default function Page() {
           body: (
             <>
               <p>
-                The smaller the thing and the more often it opens, the faster it moves. Closing is faster than opening. Hover a row to see each
-                one.
+                Small things move faster, and closing is faster than opening. Hover a row to see it.
               </p>
               <TokenList>
                 {DURATIONS.map((d) => (
@@ -41,7 +40,6 @@ export default function Page() {
                 ))}
               </TokenList>
               <GroupLabel>Recipes</GroupLabel>
-              <p>Every component uses one of these, so things of the same kind move the same way.</p>
               <TokenList>
                 {OVERLAY_TIMES.map((t) => (
                   <TokenRow

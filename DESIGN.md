@@ -307,10 +307,13 @@ the same rules, plus a few of its own:
   `ink-2`, in one sentence run.
 - No textures. A component preview sits on plain `page`, so nothing competes
   with the component. No gradients, glows, grids, dots or blurred blobs.
-- Live components, not screenshots. Every preview of something free is the real
-  component and responds to the mode and density switches. No mock
-  app windows. A whole app only shows up as one of the screens the kit ships,
-  live and with working links.
+- Live components, not mock-ups. The cards on the components page and the preview
+  on every page of something free are the real thing, and respond to the mode and
+  density switches. No mock app windows. A whole app only shows up as one of the
+  screens the kit ships.
+- A list of blocks or screens shows pictures, taken from the real thing. A live
+  frame is a whole page to load, so there is one at a time: on the block's or
+  screen's own page, or beside the sidebar.
 - Plain Pro is the exception: it shows as pictures, because a live preview would
   send its code to everyone. A picture is AVIF, follows the site's mode or keeps
   the mode of a screen with its own look, and is never touched up. On a phone it is
@@ -324,11 +327,10 @@ the same rules, plus a few of its own:
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Motion does four jobs. A section fades up 16px the first time it scrolls
   into view. The active pill slides between nav links when the page changes.
-  The hero tile rows drift sideways and pause on hover. Overlays keep the
-  kit's own open and close. Nothing bounces, and nothing moves on a loop
-  except the tile rows.
+  An animated icon moves when its control is used. Overlays keep the kit's own
+  open and close. Nothing bounces, and nothing moves on a loop.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
-- Under `prefers-reduced-motion` the tile rows stop, the pill jumps instead
-  of sliding, and sections only fade. With JavaScript off, every section is
+- Under `prefers-reduced-motion` the pill jumps instead of sliding, and
+  sections only fade. With JavaScript off, every section is
   visible from the start.
