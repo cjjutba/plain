@@ -24,7 +24,7 @@ function ImageIcon({ variant = "outline", ...props }: IconProps) {
         <>
           <path data-part="frame" d="M4.75 2.5h6.5a2.25 2.25 0 0 1 2.25 2.25v6.5a2.25 2.25 0 0 1-2.25 2.25h-6.5a2.25 2.25 0 0 1-2.25-2.25v-6.5A2.25 2.25 0 0 1 4.75 2.5Z" />
           <path data-part="ground" d="m5 13.25 4.85-4.9a1 1 0 0 1 1.4 0l2.1 2.1" />
-          <path data-part="sun" d="M5.75 4.95a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z" />
+          <path data-part="sun" d="M5.75 4.65a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z" {...SOLID} />
         </>
       )}
     </Icon>
