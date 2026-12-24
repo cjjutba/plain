@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 
 import { MenuIcon } from "@/components/icons/menu";
 import { Button } from "@/components/ui/button";
+import { ACCOUNTS_ON } from "@/lib/accounts";
 import { addRecent } from "@/lib/recent";
 import { cn } from "@/lib/utils";
 
+import { NavAccount } from "./account/nav-account";
 import { FRAME } from "./frame";
 import { Logo } from "./logo";
 import { ModePair } from "./look";
@@ -115,10 +117,13 @@ function Bar({ path, wide = false, menu }: NavProps & { path: string }) {
         </nav>
         <div className="ml-auto flex min-w-0 items-center justify-end gap-2 lg:ml-0">
           <Search field={wide} />
-          <ModePair />
-          <Button asChild className={cn("hidden sm:inline-flex", !wide && "lg:hidden xl:inline-flex")}>
-            <Link href="/docs/installation">Get started</Link>
-          </Button>
+          {/* "Join free" needs the room on a small phone. The menu has the switch then. */}
+          <ModePair className={cn(ACCOUNTS_ON && "max-[400px]:hidden")} />
+          <NavAccount className={cn("max-sm:hidden", wide ? "lg:max-2xl:hidden" : "lg:max-xl:hidden")}>
+            <Button asChild className={cn("hidden sm:inline-flex", !wide && "lg:hidden xl:inline-flex")}>
+              <Link href="/docs/installation">Get started</Link>
+            </Button>
+          </NavAccount>
           <Button
             variant="secondary"
             size="icon"

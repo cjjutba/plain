@@ -7,7 +7,8 @@ The pages where people join, see their license key and land after paying: `/sign
 
 Until CJ approves selling, these pages answer 404 on the live site, and nothing links to
 them. They are built everywhere else, so tests and previews have them.
-`NEXT_PUBLIC_ACCOUNTS=1` in the build turns them on. The switch is in `lib/accounts.ts`.
+`NEXT_PUBLIC_ACCOUNTS=1` in the build turns them on. It also shows "Join free", the button
+to save a page and the buttons that lead to the checkout, which are off everywhere without it. The switch is in `lib/accounts.ts`.
 
 ## Who answers
 

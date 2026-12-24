@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { BuyNotice } from "@/components/site/account/buy-notice";
 import { Faq, type QA } from "@/components/site/faq";
 import { Inside } from "@/components/site/inside";
 import { PlanTable, PricingCards } from "@/components/site/pricing";
 import { Section } from "@/components/site/section";
+import { ACCOUNTS_ON } from "@/lib/accounts";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
@@ -70,6 +73,11 @@ export default function PricingPage() {
         <p className="mt-4 text-[17px] text-balance text-ink-2">Or go yearly and pay less today.</p>
       </header>
       <Section first className="pt-0 sm:pt-0">
+        {ACCOUNTS_ON && (
+          <Suspense>
+            <BuyNotice />
+          </Suspense>
+        )}
         <PricingCards />
       </Section>
       <Section id="inside">

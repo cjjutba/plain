@@ -18,6 +18,7 @@ type Step = { href: string; title: string };
 export function DocShell({
   title,
   badge,
+  aside,
   above,
   text,
   top,
@@ -32,6 +33,8 @@ export function DocShell({
   title: string;
   /** Beside the title. */
   badge?: React.ReactNode;
+  /** After the badge, such as a button to save the page. */
+  aside?: React.ReactNode;
   /** A small line over the title. */
   above?: React.ReactNode;
   text: string;
@@ -57,6 +60,7 @@ export function DocShell({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{title}</h1>
             {badge}
+            {aside}
           </div>
           <p className="mt-3.5 max-w-[60ch] text-[16.5px] leading-relaxed text-ink-2">{text}</p>
         </div>

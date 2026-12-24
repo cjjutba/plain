@@ -245,3 +245,32 @@ test("the page after paying waits for the key, and says so when the payment fail
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
   }
 });
+
+test("someone who is signed in has a menu in the header, and saves a page", async ({ page, context, baseURL }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await open(page, "/screens/pill-auth-screen");
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await save.click();
+  await expect(page.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => now.saved).toEqual(["screens/pill-auth-screen"]);
+  const menu = page.getByRole("button", { name: "Your account" });
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu").getByText("mara@example.com")).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "License key" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Saved" }).click();
+  await page.waitForURL("**/account#saved");
+  await expect(page.getByRole("link", { name: "Pill auth" })).toBeVisible();
+});
+
+test("a visitor sees nothing about accounts while they are off", async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_ACCOUNTS === "1", "They are on in this build");
+  const now = await server(page);
+  await open(page, "/screens/pill-auth-screen");
+  await expect(page.getByRole("button", { name: /^(Save|Join free|Your account)$/ })).toHaveCount(0);
+  expect(now.asked).toEqual([]);
+});

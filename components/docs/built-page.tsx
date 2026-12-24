@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { A, DocShell, List, Table } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Stage } from "@/components/docs/stage";
+import { SaveButton } from "@/components/site/account/save-button";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,6 +59,7 @@ export function BuiltPage<T extends Item>({
       wide
       above={above}
       title={item.title}
+      aside={<SaveButton title={item.title} />}
       text={item.summary ?? item.description}
       top={
         <Stage
