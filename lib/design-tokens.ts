@@ -18,6 +18,7 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
       { name: "Field", token: "--field", light: "#ffffff", dark: "#0a0a0a", use: "Inputs" },
       { name: "Hover", token: "--hover", light: "#e9e9e9", dark: "#2a2a2a", use: "Row hover, and the highlighted row of a menu or list" },
       { name: "Raised", token: "--raised", light: "#ffffff", dark: "#303030", use: "Active nav item and segment" },
+      { name: "Overlay", token: "--overlay", light: "rgb(0 0 0 / 0.24)", dark: "rgb(0 0 0 / 0.6)", use: "The dim behind a dialog, a sheet or a drawer" },
     ],
   },
   {
@@ -150,13 +151,6 @@ export const FOCUS_KINDS = [
   { on: "Items in a menu or a list", look: "The hover grey, with no outline", cls: "focus:bg-hover", sample: "rounded-md bg-hover" },
 ];
 
-export const SURFACES = [
-  { name: "Canvas", cls: "bg-canvas", light: "#f5f5f5", dark: "#0d0d0d", use: "The sidebar and the app background" },
-  { name: "Page", cls: "bg-page", light: "#ffffff", dark: "#000000", use: "The main content" },
-  { name: "Surface", cls: "bg-surface", light: "#ffffff", dark: "#141414", use: "Cards, menus, dialogs" },
-  { name: "Overlay", cls: "bg-overlay", light: "rgb(0 0 0 / 0.24)", dark: "rgb(0 0 0 / 0.6)", use: "The dim behind a dialog, a sheet or a drawer" },
-];
-
 export const Z_LAYERS = [
   { value: "z-10", name: "Inside a component", use: "A focused button in a group, the grip on a resize handle, the dot on a timeline" },
   { value: "z-40", name: "Your sticky parts", use: "Headers and sidebars. Keep them at 40 or below" },
@@ -165,13 +159,8 @@ export const Z_LAYERS = [
 
 /** How many values each page shows, for the overview cards. */
 export const TOKEN_COUNTS: Record<string, number> = {
-  "/design-system/colour": COLOUR_GROUPS.reduce((n, g) => n + g.tokens.length, 0),
-  "/design-system/typography": FONTS.length + WEIGHTS.length + 1,
-  "/design-system/spacing": SPACING.length + DENSITY.length,
-  "/design-system/radius": RADII.length,
-  "/design-system/shadows": SHADOWS.length,
+  "/design-system/colour": COLOUR_GROUPS.reduce((n, g) => n + g.tokens.length, 0) + SHADOWS.length + Z_LAYERS.length,
+  "/design-system/typography": FONTS.length + WEIGHTS.length + 1 + SPACING.length + DENSITY.length + RADII.length,
   "/design-system/motion": DURATIONS.length + EASINGS.length,
-  "/design-system/iconography": ICON_SIZES.length,
-  "/design-system/focus": FOCUS_KINDS.length,
-  "/design-system/layers": SURFACES.length + Z_LAYERS.length,
+  "/design-system/iconography": ICON_SIZES.length + FOCUS_KINDS.length,
 };

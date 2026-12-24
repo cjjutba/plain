@@ -99,7 +99,7 @@ export default function Page() {
               </p>
               <Snippet name="app/layout.tsx" code={`<html lang="en" className="dark" data-density="compact">`} />
               <p>
-                <A href="/docs/dark-mode">Dark mode</A> has a page, and so do <A href="/design-system/spacing">spacing and density</A>.
+                <A href="/docs/dark-mode">Dark mode</A> has a page, and so do <A href="/design-system/typography">type and spacing</A>.
               </p>
             </>
           ),

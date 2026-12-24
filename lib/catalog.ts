@@ -2681,18 +2681,13 @@ export const DOC_PAGES: DocLink[] = [
   { href: "/docs/changelog", title: "Changelog", text: "What shipped and when." },
 ];
 
-/* The design system under /design-system: one page per kind of token. */
+/* The design system under /design-system. Its sections are in components/docs/design/, a file per kind of token. */
 export const DESIGN_PAGES: DocLink[] = [
   { href: "/design-system", title: "Overview", text: "The rules behind the kit, and the tokens that carry them." },
-  { href: "/design-system/colour", title: "Colour", text: "Every colour token in light and dark." },
-  { href: "/design-system/typography", title: "Typography", text: "Two fonts, three weights." },
-  { href: "/design-system/spacing", title: "Spacing and density", text: "A 4px grid and two sizes of control." },
-  { href: "/design-system/radius", title: "Radius", text: "Five radii, and what each one is for." },
-  { href: "/design-system/shadows", title: "Shadows", text: "Four shadows. Most things have none." },
+  { href: "/design-system/colour", title: "Colour and depth", text: "Every colour, the shadows, and what sits above what." },
+  { href: "/design-system/typography", title: "Type and spacing", text: "Fonts, sizes, density, spacing and corners." },
   { href: "/design-system/motion", title: "Motion", text: "Short, and only where it explains something." },
-  { href: "/design-system/iconography", title: "Iconography", text: "Plain's own icons: three sizes, two styles, one motion each." },
-  { href: "/design-system/focus", title: "Focus", text: "The outline every control shows from the keyboard." },
-  { href: "/design-system/layers", title: "Layers", text: "What sits above what." },
+  { href: "/design-system/iconography", title: "Icons and focus", text: "Plain's own icons, and the outline that shows keyboard focus." },
 ];
 
 /*
