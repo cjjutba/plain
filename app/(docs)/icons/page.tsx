@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { IconLibrary } from "@/components/docs/icon-library";
 import { OUTLINES, SELECTED } from "@/components/docs/icon-outlines";
 import { A, List, Table } from "@/components/docs/page";
-import { Jump } from "@/components/docs/pro-page";
+import { Jump } from "@/components/docs/jump";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
@@ -22,12 +22,15 @@ export default function IconsPage() {
         <div>
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">Icons</h1>
           <p className="mt-3.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-2">
-            {ICONS.length} animated icons, drawn for 16px in {iconStyles()}. Most have a small gap that shows the part that moves. Open one for its code, or take them all.
+            {ICONS.length} free animated icons, in {iconStyles()}.
           </p>
         </div>
         <InstallCommand items="@plain/icons" />
       </header>
-      <Jump items={ICON_CATEGORIES.map((c) => ({ href: `#icons-${c.id}`, label: c.label, count: ICONS.filter((i) => i.category === c.id).length }))} />
+      {/* On a computer the sidebar has them. Here they are one row that scrolls, so the icons start high on the page. */}
+      <div className="-mx-5 sm:-mx-8 lg:hidden [&_a]:shrink-0 [&_nav]:mt-6 [&_nav]:[scrollbar-width:none] [&_nav]:flex-nowrap [&_nav]:overflow-x-auto [&_nav]:px-5 [&_nav]:py-1 sm:[&_nav]:px-8">
+        <Jump items={ICON_CATEGORIES.map((c) => ({ href: `#icons-${c.id}`, label: c.label, count: ICONS.filter((i) => i.category === c.id).length }))} />
+      </div>
       <IconLibrary outlines={OUTLINES} selected={SELECTED} />
 
       <section aria-labelledby="using" className="mt-16 grid gap-x-10 gap-y-5 lg:grid-cols-2">

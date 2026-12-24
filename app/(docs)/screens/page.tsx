@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { FrameCard } from "@/components/docs/frame-card";
 import { ProCard } from "@/components/docs/pro-card";
 import { ProGroupSection, ProParts } from "@/components/docs/pro-parts";
-import { Jump } from "@/components/docs/pro-page";
+import { Jump } from "@/components/docs/jump";
 import { Command, RegistryFirst } from "@/components/site/copy";
 import { PRO_PRODUCTS, PRO_SETS, partsOfKind, picturesOf } from "@/lib/pro";
 import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
