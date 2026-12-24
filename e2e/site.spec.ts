@@ -422,7 +422,7 @@ test("the home page shows a product, the screens for a job and parts that work, 
 
   const screens = page.locator("#screens");
   await screens.getByRole("button", { name: "Booking" }).press("Enter");
-  await expect(screens.getByRole("link", { name: "See all" }).filter({ visible: true })).toHaveAttribute("href", "/screens#booking");
+  await expect(screens.getByRole("link", { name: "See all" }).filter({ visible: true })).toHaveAttribute("href", "/screens/booking");
   await expect(screens.getByRole("listitem").getByRole("link").filter({ visible: true })).toHaveCount(3);
 
   /* A mouse that rests on a word picks it. One that only crosses it changes nothing, so the events come at once, with no time between them. */

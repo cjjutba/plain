@@ -94,7 +94,7 @@ const JOBS = PICKS.map(({ id, title, screens }): Job => {
     title,
     pro: Boolean(set),
     count: (set?.screens ?? screensIn(id as ScreenCategory)).length,
-    href: `/screens#${id}`,
+    href: `/screens/${id}`,
     screens: screens.map((name) => ({ name, title: (findProScreen(name)?.screen ?? findScreen(name))!.title, picture: set ? picturesOf(name).phone! : shotOf(name).phone })),
   };
 });
