@@ -4,10 +4,12 @@ import { DocPage, docMeta } from "@/components/docs/doc";
 import { A, List } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
-import { InstallCommand, ShadcnCommand } from "@/components/site/install";
-import { REGISTRY_ADD, TOKEN_IMPORT } from "@/lib/install";
+import { REGISTRY_ADD, RUNNERS, TOKEN_IMPORT } from "@/lib/install";
 
 export const metadata: Metadata = docMeta("/docs/first-page");
+
+/* create-next-app makes an npm project, so the whole guide stays with npm. */
+const SHADCN = `${RUNNERS.npm} shadcn@latest`;
 
 const SESSION = `import { cookies } from "next/headers"
 
@@ -112,7 +114,7 @@ export default function Page() {
           body: (
             <>
               <p>
-                You need <A href="https://nodejs.org">Node.js</A>. If you already have a Next.js app with shadcn, go to step 3.
+                You need <A href="https://nodejs.org">Node.js</A>. If you already have a Next.js app, start at step 2.
               </p>
               <Snippet name="terminal" lang="bash" code={`npx create-next-app@latest my-app --yes\ncd my-app`} />
             </>
@@ -123,9 +125,11 @@ export default function Page() {
           title: "2. Add shadcn and Plain",
           body: (
             <>
-              <p>Run every command inside your app. The first one sets up shadcn, the second tells it where Plain is.</p>
-              <ShadcnCommand args="init -b radix -p nova" />
-              <ShadcnCommand args={REGISTRY_ADD} />
+              <p>
+                Run every command inside your app. The first one sets up shadcn, so skip it if you have a <Code>components.json</Code>. The second tells
+                shadcn where Plain is.
+              </p>
+              <Snippet name="terminal" lang="bash" code={`${SHADCN} init -b radix -p nova\n${SHADCN} ${REGISTRY_ADD}`} />
             </>
           ),
         },
@@ -137,7 +141,7 @@ export default function Page() {
               <p>
                 This brings the screen and every part it uses. If it asks to replace <Code>button.tsx</Code>, say yes.
               </p>
-              <InstallCommand items="@plain/pill-auth-screen" />
+              <Snippet name="terminal" lang="bash" code={`${SHADCN} add @plain/pill-auth-screen`} />
               <p>
                 Then import the colours and sizes, below the other imports. Leave the rest of the file as it is.
               </p>
