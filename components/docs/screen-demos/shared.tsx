@@ -11,16 +11,16 @@ import { cn } from "@/lib/utils";
 export const later = (ms = 900) => new Promise<void>((done) => setTimeout(done, ms));
 
 /*
- * Where a link of the settings, the plans, the chat and the status pages goes:
- * the screen for that page, inside the same window.
+ * The screens are one small app. A link in one of them goes to the next
+ * inside the same window, so the frame on a screen's page is that app too.
  */
 export const ROUTES: Record<string, string> = {
-  "/overview": "/view/meadow-home-screen",
-  "/inbox": "/view/focus-issues-screen?view=inbox",
-  "/issues": "/view/focus-issues-screen",
-  "/board": "/view/wallpaper-board-screen",
-  "/projects": "/view/charcoal-timeline-screen",
-  "/calendar": "/view/pastel-calendar-screen",
+  "/overview": "/view/overview-screen",
+  "/inbox": "/view/inbox-screen",
+  "/issues": "/view/issues-screen",
+  "/board": "/view/board-screen",
+  "/projects": "/view/projects-screen",
+  "/calendar": "/view/calendar-screen",
   "/ask": "/view/ask-screen",
   "/settings": "/view/settings-screen",
   "/settings/members": "/view/settings-screen?page=members",
@@ -34,8 +34,9 @@ export function useGo() {
   const router = useRouter();
   return (href: string) => {
     if (href.startsWith("/ask/")) return router.push("/view/chat-screen");
-    if (href.startsWith("/issues/")) return router.push("/view/thread-issue-screen");
-    if (href.startsWith("/projects/")) return router.push(ROUTES["/projects"]);
+    if (href.startsWith("/issues/")) return router.push(`/view/issue-detail-screen?id=${href.slice(8)}`);
+    /* A project is its issues. */
+    if (href.startsWith("/projects/")) return router.push("/view/issues-screen");
     if (href === "#") return;
     /* Anything else is a page the demo does not have, which has a screen too. */
     router.push(ROUTES[href] ?? "/view/status-screen");

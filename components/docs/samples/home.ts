@@ -8,6 +8,8 @@ import type { Model } from "@/components/blocks/chat-composer";
 import type { Notice } from "@/components/blocks/notification-panel";
 import type { RecentChat } from "@/components/screens/ask-screen";
 import type { Turn } from "@/components/screens/chat-screen";
+import type { InboxItem } from "@/components/screens/inbox-screen";
+import type { Task } from "@/components/screens/overview-screen";
 
 /** What happened in the workspace, newest first. */
 export const ACTIVITY: Activity[] = [
@@ -133,4 +135,98 @@ export const TURNS: Turn[] = [
     text: "I wrote an email to Sam, who owns their account. It says the payment did not go through and links to the billing page.",
     approval: APPROVAL,
   },
+];
+
+/** The inbox, newest first. */
+export const INBOX: InboxItem[] = [
+  {
+    id: "7",
+    who: "Maya Chen",
+    did: "mentioned you in",
+    what: "Export fails for accounts with no invoices",
+    href: "/issues/PLN-142",
+    time: "12m",
+    text: "The date range comes back null when the workspace has no invoices yet, and the export stops with a 500.",
+    thread: [
+      { id: "1", who: "Maya Chen", text: "I can reproduce it with an empty workspace.", time: "2h ago" },
+      { id: "2", who: "Jo Rivera", text: "An empty file is fine. Can it go out this week?", time: "1h ago" },
+      { id: "3", who: "Maya Chen", text: "@jo can you check the date range here? I think it should be the whole month.", time: "12m ago" },
+    ],
+  },
+  {
+    id: "6",
+    who: "Priya Nair",
+    did: "assigned you",
+    what: "Webhook retries stop after the third try",
+    href: "/issues/PLN-139",
+    time: "2h",
+    text: "The docs promise five tries. Either retry five times or fix the page.",
+    thread: [
+      { id: "1", who: "Priya Nair", text: "Could we make the number of tries a setting?", time: "Yesterday" },
+      { id: "2", who: "Priya Nair", did: "assigned it to Jo Rivera", time: "2h ago" },
+    ],
+  },
+  {
+    id: "5",
+    who: "Tomas Silva",
+    did: "asked for your review of",
+    what: "Audit log shows UTC for every viewer",
+    href: "/issues/PLN-141",
+    time: "3h",
+    text: "Show the time in the reader's own time zone. Keep UTC in the CSV export.",
+    thread: [{ id: "1", who: "Tomas Silva", text: "It reads the time zone from the browser now. Could you try it from yours?", time: "3h ago" }],
+  },
+  {
+    id: "4",
+    who: "Maya Chen",
+    did: "shared",
+    what: "Website redesign",
+    href: "/projects/website-redesign",
+    time: "5h",
+    text: "New pages for the product, pricing and the docs, before the launch in February.",
+    thread: [],
+  },
+  {
+    id: "3",
+    who: "Jonas Weber",
+    did: "closed",
+    what: "Password reset link opens twice",
+    href: "/issues/PLN-124",
+    time: "Yesterday",
+    read: true,
+    text: "Some mail apps open every link to check it, which uses up the reset link before the person clicks.",
+    thread: [
+      { id: "1", who: "Jonas Weber", text: "The link now opens a page with a button, and only the button uses it up.", time: "Yesterday" },
+      { id: "2", who: "Jonas Weber", did: "moved it to Done", time: "Yesterday" },
+    ],
+  },
+  {
+    id: "2",
+    who: "Priya Nair",
+    did: "replied to you in",
+    what: "CSV import drops the last row",
+    href: "/issues/PLN-130",
+    time: "Dec 18",
+    read: true,
+    text: "Only when the file does not end with a line break.",
+    thread: [
+      { id: "1", who: "Jo Rivera", text: "Is there a file I can test with?", time: "Dec 18" },
+      { id: "2", who: "Priya Nair", text: "I put one on the issue. It has three rows, and two of them arrive.", time: "Dec 18" },
+    ],
+  },
+];
+
+/** What is assigned to the reader. */
+export const TASKS: Task[] = [
+  { id: "PLN-139", title: "Webhook retries stop after the third try", href: "/issues/PLN-139", dueLabel: "Today" },
+  { id: "PLN-142", title: "Export fails for accounts with no invoices", href: "/issues/PLN-142", dueLabel: "Tomorrow" },
+  { id: "PLN-128", title: "Search ignores archived projects", href: "/issues/PLN-128", dueLabel: "Jan 8" },
+];
+
+/** The first steps in a new workspace. */
+export const SETUP = [
+  { id: "workspace", title: "Name your workspace", text: "People see the name when you invite them.", action: "Name it", done: true },
+  { id: "invite", title: "Invite your team", text: "Add the people you work with. They get an email with a link to join.", action: "Invite people" },
+  { id: "import", title: "Bring in your issues", text: "Import a CSV file, or start from an empty list.", action: "Import a file" },
+  { id: "notify", title: "Choose your notifications", text: "Pick what you get by email and what stays in the inbox.", action: "Open settings" },
 ];

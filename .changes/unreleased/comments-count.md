@@ -2,4 +2,4 @@
 type: new
 ---
 
-Comments takes a `count` for the number beside its title. Pass it when the list holds changes as well as comments.
+Comments takes a `count` for the number beside its title. The issue page passes it, so the number beside Activity covers changes as well as comments.

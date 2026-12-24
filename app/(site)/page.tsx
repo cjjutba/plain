@@ -36,7 +36,7 @@ const WALK = "sky-auth-screen";
 const CODE = "pill-auth-screen";
 
 /* What comes after the login: one large, two small. The rest are links. */
-const APP = ["focus-issues-screen", "wallpaper-board-screen", "orchid-mail-screen"];
+const APP = ["overview-screen", "board-screen", "chat-screen"];
 
 function Hero({ all }: { all: Flow[] }) {
   return (
@@ -193,7 +193,7 @@ function RestOfTheApp() {
   const [large, ...small] = APP;
   return (
     <Section id="app">
-      <Heading title="Then the pages behind the login." detail="Issues, boards, mail, files, orders and more. Each is studied from one product people already use, and works in the preview." />
+      <Heading title="Then the pages behind the login." detail="These are our own, in black and white, with one slot for your accent." />
       <div className="mt-10 grid gap-x-5 gap-y-8 lg:grid-cols-[minmax(0,1.98fr)_minmax(0,1fr)]">
         <Shot name={large} width={1280} height={888} />
         <div className="grid content-between gap-x-5 gap-y-8 sm:max-lg:grid-cols-2">
