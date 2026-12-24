@@ -14,6 +14,8 @@ export type ProScreen = {
   name: string;
   title: string;
   description: string;
+  /** The one line on its page. */
+  summary?: string;
   /** The mode it is shown in first. */
   mode: Mode;
   /** What its address calls a view. */

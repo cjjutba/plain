@@ -275,6 +275,11 @@ when a task leaves you a choice.
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
+- Keep the site short. A title has at most six words, and one sentence of at most
+  twelve goes under it, or nothing. A section heading is one short sentence. A
+  card with a preview shows only its name. A longer `description` is for agents and
+  search engines, so give it a `summary` for the page.
+  `pnpm check:consistency` counts the words of that line.
 
 ## Skills
 

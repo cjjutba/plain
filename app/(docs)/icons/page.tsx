@@ -22,7 +22,7 @@ export default function IconsPage() {
         <div>
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">Icons</h1>
           <p className="mt-3.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-2">
-            {ICONS.length} animated icons, drawn for 16px in {iconStyles()}. Most have a small gap that shows the part that moves. Open one for its code, or take them all.
+            {ICONS.length} animated icons, in {iconStyles()}.
           </p>
         </div>
         <InstallCommand items="@plain/icons" />
@@ -38,15 +38,10 @@ export default function IconsPage() {
           <List
             items={[
               <>
-                The whole control sets an icon off, not only the icon. It looks for the button, link, menu item, option or tab it sits in. To make
-                something else the trigger, give it <Code>data-icon-trigger</Code>.
+                An icon plays when its button, link or tab is hovered or focused. Give another element <Code>data-icon-trigger</Code> to make it the trigger.
               </>,
-              "A motion plays once, in about half a second, and always finishes. Leaving early never snaps it back.",
-              "Nothing moves for people who ask their system for less motion.",
-              "The motion is the browser's own animation API. There is no animation package to install.",
-              <>
-                Each icon is a file in <Code>components/icons</Code> that you own. The frame they share comes along with the first one.
-              </>,
+              "Nothing moves for people who ask for less motion.",
+              "There is no animation package to install.",
               <>
                 New to Plain? <A href="/docs/installation">Add the registry first</A>.
               </>,

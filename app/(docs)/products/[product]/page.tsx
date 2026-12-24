@@ -117,7 +117,7 @@ function Product({ product }: { product: ProProduct }) {
           </div>
           <div className={group.kind === "screen" ? "mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-3" : "mt-5 grid gap-4 md:grid-cols-2"}>
             {group.parts.map((part) => (
-              <ProCard key={part.name} part={group.kind !== "screen"} href={`${home}/${part.slug}`} title={part.title} description={part.description} pictures={picturesOf(part.name)} />
+              <ProCard key={part.name} part={group.kind !== "screen"} href={`${home}/${part.slug}`} title={part.title} pictures={picturesOf(part.name)} />
             ))}
           </div>
         </section>
@@ -133,7 +133,7 @@ function SetPage({ set }: { set: ProSet }) {
       <Head title={set.label} text={set.text} facts={`${set.screens.length} screens with ${views} pages and states between them. Each has a look of its own.`} />
       <div className="mt-10 grid gap-4 xl:grid-cols-2">
         {set.screens.map((screen) => (
-          <ProCard key={screen.name} href={`/screens/${screen.name}`} title={screen.title} description={screen.description} pictures={picturesOf(screen.name)} mode={screen.mode} />
+          <ProCard key={screen.name} href={`/screens/${screen.name}`} title={screen.title} pictures={picturesOf(screen.name)} mode={screen.mode} />
         ))}
       </div>
     </div>

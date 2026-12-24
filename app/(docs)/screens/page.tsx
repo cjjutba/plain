@@ -20,7 +20,7 @@ export default function ScreensPage() {
         <div>
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">Screens</h1>
           <p className="mt-3.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-2">
-            Whole pages with their steps, errors and waits. The ones in the look of Plain are built from the blocks, and together they are one small app. The others each have a look of their own.
+            Whole pages, with every step, error and wait.
           </p>
         </div>
         <div className="flex min-w-0 max-w-full flex-col items-start gap-2">
@@ -39,24 +39,21 @@ export default function ScreensPage() {
 
       {SCREEN_CATEGORIES.map((c) => (
         <section key={c.id} aria-labelledby={c.id} className="mt-14">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 id={c.id} className="scroll-mt-8 text-[19px] font-semibold tracking-[-0.015em]">
-              {c.label}
-            </h2>
-            <p className="text-[14px] text-ink-2">{c.text}</p>
-          </div>
+          <h2 id={c.id} className="scroll-mt-8 text-[19px] font-semibold tracking-[-0.015em]">
+            {c.label}
+          </h2>
           <div className="mt-5 grid gap-4 xl:grid-cols-2">
             {screensIn(c.id).map((s) => (
-              <FrameCard key={s.name} href={`/screens/${s.name}`} name={s.name} title={s.title} description={s.description} width={1280} mode={s.mode} />
+              <FrameCard key={s.name} href={`/screens/${s.name}`} name={s.name} title={s.title} width={1280} mode={s.mode} />
             ))}
           </div>
         </section>
       ))}
 
       {PRO_SETS.map((set) => (
-        <ProGroupSection key={set.id} id={set.id} title={set.label} text={set.text} all={`/products/${set.id}`} columns={2}>
+        <ProGroupSection key={set.id} id={set.id} title={set.label} all={`/products/${set.id}`} columns={2}>
           {set.screens.map((screen) => (
-            <ProCard key={screen.name} href={`/screens/${screen.name}`} title={screen.title} description={screen.description} pictures={picturesOf(screen.name)} mode={screen.mode} />
+            <ProCard key={screen.name} href={`/screens/${screen.name}`} title={screen.title} pictures={picturesOf(screen.name)} mode={screen.mode} />
           ))}
         </ProGroupSection>
       ))}
