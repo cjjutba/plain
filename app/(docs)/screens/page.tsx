@@ -7,6 +7,7 @@ import { Jump } from "@/components/docs/pro-page";
 import { Command, RegistryFirst } from "@/components/site/copy";
 import { PRO_PRODUCTS, PRO_SETS, partsOfKind, picturesOf } from "@/lib/pro";
 import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
+import { cardShots } from "@/lib/shots";
 
 export const metadata: Metadata = {
   title: "Screens",
@@ -47,7 +48,7 @@ export default function ScreensPage() {
           </div>
           <div className="mt-5 grid gap-4 xl:grid-cols-2">
             {screensIn(c.id).map((s) => (
-              <FrameCard key={s.name} href={`/screens/${s.name}`} name={s.name} title={s.title} description={s.description} width={1280} mode={s.mode} />
+              <FrameCard key={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} description={s.description} mode={s.mode} />
             ))}
           </div>
         </section>

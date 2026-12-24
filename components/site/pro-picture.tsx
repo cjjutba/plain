@@ -11,7 +11,7 @@ function Img({ picture, alt, eager, className }: { picture: Picture; alt: string
 }
 
 /**
- * A picture of something in Plain Pro. It follows the site's light or dark
+ * A picture of something in Plain Pro, or of a free screen or block. It follows the site's light or dark
  * mode, or stays in `mode` for a screen with a look of its own.
  */
 export function ProPicture({ pictures, mode, alt, eager, className }: { pictures: Pictures; mode?: Mode; alt: string; eager?: boolean; className?: string }) {
