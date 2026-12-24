@@ -33,6 +33,9 @@ export const SITE: Opened[] = [
   "/try/issues-screen",
   "/icons",
   "/icons/lock",
+  "/signin",
+  "/welcome",
+  "/privacy",
   ...DOC_PAGES.map((page) => page.href),
   ...DESIGN_PAGES.map((page) => page.href),
 ].map((path) => ({ name: path, path }));

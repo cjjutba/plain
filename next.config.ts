@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { FORWARDED, forwardedPath } from "./lib/accounts";
 import { SITE_URL } from "./lib/site";
 
 /*
@@ -67,6 +68,8 @@ const nextConfig: NextConfig = {
       { source: "/blocks/:name([a-z0-9-]+).md", destination: "/api/markdown/blocks/:name" },
       { source: "/screens/:name([a-z0-9-]+).md", destination: "/api/markdown/screens/:name" },
       { source: "/icons/:name([a-z0-9-]+).md", destination: "/api/markdown/icons/:name" },
+      /* Accounts and buying are answered by a server of their own. docs/ACCOUNTS.md */
+      ...(process.env.ACCOUNTS_URL ? FORWARDED.map((path) => ({ source: path.replace("*", ":path*"), destination: `${process.env.ACCOUNTS_URL}${forwardedPath(path.replace("*", ":path*"))}` })) : []),
     ];
   },
   async redirects() {

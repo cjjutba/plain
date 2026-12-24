@@ -6,7 +6,8 @@
 @import "./globals.css";
 
 @source not "../components/screens";
-@source not "../components/blocks";
+/* All but the two that people sign in to this site with. */
+@source not "../components/blocks/!(provider-buttons|verify-code).tsx";
 @source not "../components/docs/screen-demos";
 @source not "../components/docs/block-demos";
 /* These hold copies of the same code, as text. */

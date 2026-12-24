@@ -102,7 +102,7 @@ async function worker() {
     conditions: ["workerd", "worker", "browser"],
     define: {
       "process.env.NODE_ENV": '"production"',
-      ...Object.fromEntries(["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_PREVIEW"].map((name) => [`process.env.${name}`, JSON.stringify(process.env[name] ?? "")])),
+      ...Object.fromEntries(["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_PREVIEW", "NEXT_PUBLIC_ACCOUNTS"].map((name) => [`process.env.${name}`, JSON.stringify(process.env[name] ?? "")])),
     },
   });
   for (const folder of ["components/ui", "components/blocks", "components/screens", "components/icons"]) cpSync(folder, join(WORKER, folder), { recursive: true });
@@ -117,6 +117,8 @@ async function main() {
     const next = spawnSync("pnpm", ["exec", "next", "build"], { stdio: "inherit", env: { ...process.env, PLAIN_STATIC: "1" } });
     if (next.status !== 0) process.exit(next.status ?? 1);
   }
+  /* An export writes a page that is off as a file, which would answer 200. */
+  if (!IS_PREVIEW && process.env.NEXT_PUBLIC_ACCOUNTS !== "1") for (const page of ["account", "privacy", "signin", "welcome"]) for (const file of [page, `${page}.html`, `${page}.txt`]) rmSync(join(OUT, file), { recursive: true, force: true });
   markdown();
   write("api/library", JSON.stringify(library()));
   write("llms.txt", llmsText());

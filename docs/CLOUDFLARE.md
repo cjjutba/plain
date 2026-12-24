@@ -4,7 +4,9 @@ The site can run on Cloudflare Workers next to Vercel. Vercel is still the live
 one until CJ switches the domain.
 
 Every page is a file, made once in the build. Cloudflare sends files for free with
-no daily limit. Only `/mcp` runs code, in `cloudflare-worker.ts`.
+no daily limit. Only `/mcp` runs code, in `cloudflare-worker.ts`. That Worker also passes the
+addresses of accounts and buying on to the Worker `plain-pro`, which has to be deployed
+first (`docs/ACCOUNTS.md`).
 
 ## Commands
 
