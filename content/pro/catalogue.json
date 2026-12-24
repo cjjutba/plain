@@ -4,7 +4,7 @@
    "name": "loft",
    "slug": "ai-assistant-app",
    "title": "AI assistant app",
-   "description": "A complete AI product: sign up, ask and get answers with sources, keep work in projects, make pictures and assistants, and pay for a plan.",
+   "description": "A complete AI chat product, from sign up to billing.",
    "href": "/loft",
    "cover": "loft-chat-screen",
    "flows": [
@@ -21,8 +21,8 @@
     {
      "id": "sign-in",
      "title": "Sign in",
-     "text": "Email and password, or one of two providers. A forgotten password gets a new one.",
-     "words": "sign in login auth forgot reset password",
+     "text": "Email and password, a provider, or a forgotten password.",
+     "words": "sign in login auth forgot reset password providers",
      "parts": [
       "loft-auth-screen"
      ],
@@ -41,8 +41,8 @@
     {
      "id": "ask",
      "title": "Ask and read",
-     "text": "Write, attach, stop, ask again, change a question, open the sources or the answer as a page.",
-     "words": "chat workspace conversation prompt ai message",
+     "text": "Ask, attach files, and open the sources of an answer.",
+     "words": "chat workspace conversation prompt ai message write stop change question page",
      "parts": [
       "loft-home-screen",
       "loft-chat-screen"
@@ -52,7 +52,7 @@
     {
      "id": "talk",
      "title": "Talk",
-     "text": "Say it instead of writing it. What was said stays in the chat.",
+     "text": "Say it instead of writing it.",
      "words": "voice speech talk",
      "parts": [
       "loft-voice-screen",
@@ -197,7 +197,7 @@
        "name": "loft-button",
        "slug": "button",
        "title": "Button",
-       "description": "Five kinds and three sizes, a waiting state, and an icon button that says its name.",
+       "description": "Five kinds and three sizes, with a waiting state.",
        "words": "icon button action submit"
       },
       {
@@ -226,8 +226,8 @@
        "name": "loft-field",
        "slug": "field",
        "title": "Field",
-       "description": "One line or many, with a label, a hint and an error. A password can be shown.",
-       "words": "input textarea text password form"
+       "description": "One line or many, with a label and an error.",
+       "words": "input textarea text password form hint"
       },
       {
        "name": "loft-code-input",
@@ -262,8 +262,8 @@
        "name": "loft-answer",
        "slug": "answer",
        "title": "Answer",
-       "description": "An answer as a document: headings, lists, tables, code, links and numbered sources.",
-       "words": "markdown message chat ai response"
+       "description": "An answer with tables, code, links and numbered sources.",
+       "words": "markdown message chat ai response document headings lists"
       },
       {
        "name": "loft-source",
@@ -276,14 +276,14 @@
        "name": "loft-notice",
        "slug": "notice",
        "title": "Notice",
-       "description": "Something the page has to say, with a button when there is something to do.",
-       "words": "alert banner error warning"
+       "description": "Something the page has to say.",
+       "words": "alert banner error warning button"
       },
       {
        "name": "loft-meter",
        "slug": "meter",
        "title": "Meter",
-       "description": "How much is used. Amber at 80 percent, red when it is full.",
+       "description": "How much of a limit is used.",
        "words": "progress usage limit quota"
       },
       {
@@ -326,21 +326,21 @@
        "name": "loft-menu",
        "slug": "menu",
        "title": "Menu",
-       "description": "Actions, a second menu beside the first, or one of a set with a line under each name.",
+       "description": "Actions, submenus, or one choice from a set.",
        "words": "dropdown context actions"
       },
       {
        "name": "loft-dialog",
        "slug": "dialog",
        "title": "Dialog",
-       "description": "A dialog with a title and buttons, and one that asks before something is gone for good.",
-       "words": "modal confirm delete popup"
+       "description": "A dialog, and one that asks before deleting.",
+       "words": "modal confirm delete popup buttons"
       },
       {
        "name": "loft-form-dialog",
        "slug": "form-dialog",
        "title": "Form dialog",
-       "description": "A dialog with a form in it. It waits, says what went wrong, and closes when it worked.",
+       "description": "A dialog with a form, a wait and an error.",
        "words": "modal form create edit"
       }
      ]
@@ -355,8 +355,8 @@
        "name": "loft-sign-in-form",
        "slug": "sign-in-form",
        "title": "Sign in form",
-       "description": "Email, password, a new account, the code and a new password, in one column.",
-       "words": "sign in sign up login register auth password reset forgot verify email google github"
+       "description": "Sign in, sign up, the code and a new password.",
+       "words": "sign in sign up login register auth password reset forgot verify email google github account column"
       }
      ]
     },
@@ -419,7 +419,7 @@
        "name": "loft-share",
        "slug": "share",
        "title": "Share",
-       "description": "Makes a link to a chat, brings it up to date, and turns it off.",
+       "description": "Makes a link to a chat, and turns it off.",
        "words": "share link public copy"
       }
      ]
@@ -434,8 +434,8 @@
        "name": "loft-project",
        "slug": "project",
        "title": "Project",
-       "description": "A project in a list, and the dialog that makes or changes one.",
-       "words": "project folder create instructions"
+       "description": "A project in a list, and its form.",
+       "words": "project folder create instructions dialog changes"
       },
       {
        "name": "loft-files",
@@ -448,8 +448,8 @@
        "name": "loft-images",
        "slug": "images",
        "title": "Pictures",
-       "description": "The form that asks for a picture, the pictures, and one shown large.",
-       "words": "image generation gallery ai art"
+       "description": "Ask for a picture, see them all, open one.",
+       "words": "image generation gallery ai art form"
       },
       {
        "name": "loft-assistants",
@@ -462,8 +462,8 @@
        "name": "loft-scheduled",
        "slug": "scheduled",
        "title": "Scheduled",
-       "description": "A task that repeats, with the next time it runs, and the dialog that sets it.",
-       "words": "schedule cron reminder task repeat automation"
+       "description": "A task that repeats, and the form that sets it.",
+       "words": "schedule cron reminder task repeat automation next time runs dialog"
       }
      ]
     },
@@ -477,28 +477,28 @@
        "name": "loft-sidebar",
        "slug": "sidebar",
        "title": "Sidebar",
-       "description": "Pages, projects and chats, with the account menu at its foot. It folds to icons, and slides in on a phone.",
-       "words": "navigation nav menu drawer account"
+       "description": "Pages, projects, chats and the account menu.",
+       "words": "navigation nav menu drawer account folds icons slides phone"
       },
       {
        "name": "loft-page",
        "slug": "page",
        "title": "Page",
-       "description": "A page beside the sidebar: its title, one button and what is on it.",
+       "description": "A page beside the sidebar, with a title and a button.",
        "words": "layout header title"
       },
       {
        "name": "loft-chat-row",
        "slug": "chat-row",
        "title": "Chat row",
-       "description": "One chat in a list, with a menu to share, rename, move, pin, archive and delete.",
-       "words": "history list conversation item"
+       "description": "One chat in a list, with its menu.",
+       "words": "history list conversation item share rename move pin archive delete"
       },
       {
        "name": "loft-search",
        "slug": "search",
        "title": "Search",
-       "description": "Finds a chat by what was said in it, and jumps to any page. Opens with ⌘K.",
+       "description": "Finds any chat or page, with ⌘K.",
        "words": "command palette find shortcut"
       }
      ]
@@ -513,8 +513,8 @@
        "name": "loft-settings",
        "slug": "settings",
        "title": "Settings",
-       "description": "The list of pages, and rows with a switch, a list or text that save on their own.",
-       "words": "preferences switch options"
+       "description": "Pages of settings, where each row saves on its own.",
+       "words": "preferences switch options rows text save"
       },
       {
        "name": "loft-members",
@@ -555,8 +555,8 @@
        "name": "loft-archive",
        "slug": "archive",
        "title": "Archive",
-       "description": "A list in a dialog, to bring things back or clear them out.",
-       "words": "archived restore shared links delete"
+       "description": "Bring archived chats back, or clear them out.",
+       "words": "archived restore shared links delete dialog"
       }
      ]
     },
@@ -577,7 +577,7 @@
        "name": "loft-checkout",
        "slug": "checkout",
        "title": "Checkout",
-       "description": "The card, the seats and what it costs, checked before it is sent.",
+       "description": "The card, the seats and what it costs.",
        "words": "payment pay card credit billing subscribe"
       },
       {
@@ -599,8 +599,8 @@
        "name": "loft-auth-screen",
        "slug": "auth-screen",
        "title": "Sign in",
-       "description": "The whole way in: sign in, a new account, the code and a new password.",
-       "words": "sign in sign up login register auth"
+       "description": "Sign in, sign up, the code and a new password.",
+       "words": "sign in sign up login register auth account"
       },
       {
        "name": "loft-welcome-screen",
@@ -620,8 +620,8 @@
        "name": "loft-chat-screen",
        "slug": "chat-screen",
        "title": "Chat",
-       "description": "One chat, with its sources or an answer as a page beside it.",
-       "words": "conversation workspace ai messages"
+       "description": "One chat, with its sources beside it.",
+       "words": "conversation workspace ai messages answer page"
       },
       {
        "name": "loft-chats-screen",
@@ -704,8 +704,8 @@
        "name": "loft-settings-screen",
        "slug": "settings-screen",
        "title": "Settings",
-       "description": "The settings over the page. On a phone the list is a page of its own.",
-       "words": "preferences dialog account"
+       "description": "The settings, over the page.",
+       "words": "preferences dialog account phone"
       },
       {
        "name": "loft-shared-screen",
@@ -717,19 +717,777 @@
      ]
     }
    ]
+  },
+  {
+   "name": "latch",
+   "slug": "user-accounts-app",
+   "title": "User accounts app",
+   "description": "A complete tool that gives other apps sign in and user accounts.",
+   "href": "/latch",
+   "cover": "latch-overview-screen",
+   "flows": [
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "An email, then a password or a code.",
+     "words": "sign in login sign up register auth",
+     "parts": [
+      "latch-auth-screen",
+      "latch-sign-in-box"
+     ],
+     "href": "/latch/sign-in"
+    },
+    {
+     "id": "new-app",
+     "title": "Make an app",
+     "text": "A name, the ways to sign in, and the first code.",
+     "words": "create app onboarding setup quickstart",
+     "parts": [
+      "latch-new-app-screen",
+      "latch-guide"
+     ],
+     "href": "/latch/new"
+    },
+    {
+     "id": "overview",
+     "title": "See how it goes",
+     "text": "Sign ins, new users, and what needs you.",
+     "words": "dashboard analytics overview",
+     "parts": [
+      "latch-overview-screen",
+      "latch-growth"
+     ],
+     "href": "/latch/a/kilnbook/live"
+    },
+    {
+     "id": "users",
+     "title": "Look after users",
+     "text": "Find, add, invite, block, delete, or save them as a file.",
+     "words": "user management table invite block",
+     "parts": [
+      "latch-users-screen",
+      "latch-users",
+      "latch-user-forms"
+     ],
+     "href": "/latch/a/kilnbook/live/users"
+    },
+    {
+     "id": "help",
+     "title": "Help one user",
+     "text": "A new password, a lost phone, a device to sign out.",
+     "words": "user detail support reset password sessions",
+     "parts": [
+      "latch-user-screen",
+      "latch-ways-in",
+      "latch-sessions",
+      "latch-timeline"
+     ],
+     "href": "/latch/a/kilnbook/live/users"
+    },
+    {
+     "id": "organizations",
+     "title": "Organizations",
+     "text": "Teams or companies that share your app, with members and invitations.",
+     "words": "teams companies tenants members",
+     "parts": [
+      "latch-organization-screen",
+      "latch-organizations",
+      "latch-people"
+     ],
+     "href": "/latch/a/kilnbook/live/organizations"
+    },
+    {
+     "id": "roles",
+     "title": "Roles and permissions",
+     "text": "Tick who may do what.",
+     "words": "roles permissions rbac access",
+     "parts": [
+      "latch-roles"
+     ],
+     "href": "/latch/a/kilnbook/live/roles"
+    },
+    {
+     "id": "ways",
+     "title": "Choose the ways in",
+     "text": "Passwords, codes, passkeys, a second step, and who may sign up.",
+     "words": "sign in settings passkey mfa waitlist",
+     "parts": [
+      "latch-sign-in-settings-screen"
+     ],
+     "href": "/latch/a/kilnbook/live/ways"
+    },
+    {
+     "id": "connections",
+     "title": "Services and companies",
+     "text": "Sign in with another account, or through a company.",
+     "words": "social oauth sso saml",
+     "parts": [
+      "latch-connections",
+      "latch-company-sign-in"
+     ],
+     "href": "/latch/a/kilnbook/live/connections"
+    },
+    {
+     "id": "safety",
+     "title": "Keep strangers out",
+     "text": "Too many tries, throwaway emails, and a list to block.",
+     "words": "security block allow lock",
+     "parts": [
+      "latch-safety-screen",
+      "latch-block-list"
+     ],
+     "href": "/latch/a/kilnbook/live/safety"
+    },
+    {
+     "id": "look",
+     "title": "Make the pages yours",
+     "text": "Colour, logo, corners and words, seen in light and dark.",
+     "words": "branding theme customize",
+     "parts": [
+      "latch-look-screen",
+      "latch-look-editor"
+     ],
+     "href": "/latch/a/kilnbook/live/look"
+    },
+    {
+     "id": "emails",
+     "title": "Change the emails",
+     "text": "Every email beside how it looks, and one sent to you.",
+     "words": "email templates",
+     "parts": [
+      "latch-emails-screen",
+      "latch-email-editor"
+     ],
+     "href": "/latch/a/kilnbook/live/emails"
+    },
+    {
+     "id": "developers",
+     "title": "Join it to your code",
+     "text": "Keys, webhooks with every message, a domain, and the logs.",
+     "words": "api keys webhooks logs dns domain",
+     "parts": [
+      "latch-webhook-screen",
+      "latch-keys",
+      "latch-webhooks",
+      "latch-domains",
+      "latch-logs"
+     ],
+     "href": "/latch/a/kilnbook/live/keys"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, see the invoices, and cancel.",
+     "words": "billing pricing checkout invoice",
+     "parts": [
+      "latch-plans-screen",
+      "latch-checkout-screen",
+      "latch-billing"
+     ],
+     "href": "/latch/plans"
+    },
+    {
+     "id": "visit-sign-in",
+     "title": "An app's user signs in",
+     "text": "The page your customers' people see. It follows every setting.",
+     "words": "hosted sign in page customer login",
+     "parts": [
+      "latch-sign-in-box",
+      "latch-auth-screen"
+     ],
+     "href": "/latch/visit/kilnbook/live/sign-in"
+    },
+    {
+     "id": "visit-account",
+     "title": "An app's user looks after their account",
+     "text": "Their name, password, passkeys, second step, devices and organizations.",
+     "words": "account portal profile security end user",
+     "parts": [
+      "latch-account-screen",
+      "latch-my-organizations-screen"
+     ],
+     "href": "/latch/visit/kilnbook/live/account"
+    }
+   ],
+   "groups": [
+    {
+     "id": "controls",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds, with a waiting state and an icon button.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "latch-choice",
+       "slug": "choice",
+       "title": "Choices",
+       "description": "Pick one, pick several, or switch between two or three views.",
+       "words": "radio checkbox segmented toggle"
+      },
+      {
+       "name": "latch-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "tab switch view"
+      },
+      {
+       "name": "latch-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "What to do with the thing beside it.",
+       "words": "dropdown actions more"
+      },
+      {
+       "name": "latch-pager",
+       "slug": "pager",
+       "title": "Pager",
+       "description": "Which part of a long list this is, and the next one.",
+       "words": "pagination next previous page"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input textarea text password form"
+      },
+      {
+       "name": "latch-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The six numbers from an email or an app, typed or pasted.",
+       "words": "otp verification two factor 2fa"
+      },
+      {
+       "name": "latch-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "latch-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      },
+      {
+       "name": "latch-value",
+       "slug": "value",
+       "title": "Value to copy",
+       "description": "A key, an id or an address you can copy.",
+       "words": "copy clipboard key secret id"
+      }
+     ]
+    },
+    {
+     "id": "showing",
+     "title": "Showing",
+     "text": "How a page says something.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture or the first letters, round or square.",
+       "words": "profile user photo logo"
+      },
+      {
+       "name": "latch-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "latch-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "latch-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a list says before there is anything in it.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "latch-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used, amber near the end and red when full.",
+       "words": "progress usage limit quota"
+      },
+      {
+       "name": "latch-provider-logo",
+       "slug": "provider-logo",
+       "title": "Service logo",
+       "description": "The mark of a service people sign in with.",
+       "words": "google apple github social brand"
+      }
+     ]
+    },
+    {
+     "id": "surfaces",
+     "title": "Surfaces",
+     "text": "What the rest stands in.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "latch-card",
+       "slug": "card",
+       "title": "Card",
+       "description": "A box with a title, a button and a strip under it.",
+       "words": "panel section box"
+      },
+      {
+       "name": "latch-row",
+       "slug": "row",
+       "title": "Rows",
+       "description": "A list with a picture, a name and something to press.",
+       "words": "list item table"
+      },
+      {
+       "name": "latch-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A window over the page, and one that asks first.",
+       "words": "modal confirm popup"
+      },
+      {
+       "name": "latch-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form in a dialog",
+       "description": "A few fields in a window, with waits and errors.",
+       "words": "modal form"
+      },
+      {
+       "name": "latch-traces",
+       "slug": "traces",
+       "title": "Traces",
+       "description": "Thin lines behind the sign in page, with a moving light.",
+       "words": "background circuit lines animation"
+      },
+      {
+       "name": "latch-mark",
+       "slug": "mark",
+       "title": "Logo",
+       "description": "Your logo in one place.",
+       "words": "brand logo mark"
+      }
+     ]
+    },
+    {
+     "id": "around",
+     "title": "Around the pages",
+     "text": "What holds the pages together.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "Every page of an app in groups, with test or live.",
+       "words": "navigation menu app switcher environment"
+      },
+      {
+       "name": "latch-top-bar",
+       "slug": "top-bar",
+       "title": "Top bar",
+       "description": "The mark, the pages and the account.",
+       "words": "header navigation"
+      },
+      {
+       "name": "latch-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title, the way back and the main button.",
+       "words": "layout header title"
+      },
+      {
+       "name": "latch-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Finds a user, an organization or a page from the keyboard.",
+       "words": "command palette quick find"
+      },
+      {
+       "name": "latch-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or a text.",
+       "words": "preferences form toggle"
+      },
+      {
+       "name": "latch-guide",
+       "slug": "guide",
+       "title": "First steps",
+       "description": "Steps from an empty app to the first user.",
+       "words": "onboarding checklist setup quickstart"
+      }
+     ]
+    },
+    {
+     "id": "door",
+     "title": "Signing in",
+     "text": "What people see at the door.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-sign-in-box",
+       "slug": "sign-in-box",
+       "title": "Sign in box",
+       "description": "The whole way in, which follows the settings.",
+       "words": "login register auth form mfa sso"
+      },
+      {
+       "name": "latch-ways-in",
+       "slug": "ways-in",
+       "title": "Ways in",
+       "description": "Someone's password, second step, passkeys and services.",
+       "words": "security password passkey mfa two factor"
+      },
+      {
+       "name": "latch-connections",
+       "slug": "connections",
+       "title": "Services",
+       "description": "Turn on the services people sign in with, and give your keys.",
+       "words": "social login oauth google apple github"
+      },
+      {
+       "name": "latch-company-sign-in",
+       "slug": "company-sign-in",
+       "title": "Company sign in",
+       "description": "Let a company sign its people in itself, step by step.",
+       "words": "sso saml oidc enterprise"
+      },
+      {
+       "name": "latch-look-editor",
+       "slug": "look-editor",
+       "title": "Look editor",
+       "description": "The colour, logo, corners and words of the sign in pages.",
+       "words": "theme branding customize color"
+      },
+      {
+       "name": "latch-block-list",
+       "slug": "block-list",
+       "title": "Block list",
+       "description": "Emails, domains and addresses that never get in, or always do.",
+       "words": "allowlist blocklist ban security"
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "People",
+     "text": "The users and who they belong to.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-users",
+       "slug": "users",
+       "title": "User table",
+       "description": "Find, sort, pick several, block, delete and save as a file.",
+       "words": "table list admin accounts csv export"
+      },
+      {
+       "name": "latch-user-forms",
+       "slug": "user-forms",
+       "title": "User forms",
+       "description": "Add a user, invite one, and change the details.",
+       "words": "create invite edit form"
+      },
+      {
+       "name": "latch-user-safety",
+       "slug": "user-safety",
+       "title": "Password and second step",
+       "description": "A new password, and a phone app as second step.",
+       "words": "two factor authenticator qr password"
+      },
+      {
+       "name": "latch-sessions",
+       "slug": "sessions",
+       "title": "Sessions",
+       "description": "Where someone is signed in, and how to sign them out.",
+       "words": "devices signed in active"
+      },
+      {
+       "name": "latch-timeline",
+       "slug": "timeline",
+       "title": "Timeline",
+       "description": "What someone did, the newest first.",
+       "words": "activity history events audit"
+      },
+      {
+       "name": "latch-organizations",
+       "slug": "organizations",
+       "title": "Organizations",
+       "description": "Teams or companies that share your app.",
+       "words": "teams workspaces tenants companies"
+      },
+      {
+       "name": "latch-people",
+       "slug": "people",
+       "title": "Members",
+       "description": "Who is in, what they may do, and an invitation.",
+       "words": "members team invite roles"
+      },
+      {
+       "name": "latch-roles",
+       "slug": "roles",
+       "title": "Roles",
+       "description": "Roles beside permissions in one table to tick.",
+       "words": "permissions rbac access rights matrix"
+      },
+      {
+       "name": "latch-data-editor",
+       "slug": "data-editor",
+       "title": "Notes as JSON",
+       "description": "Your own notes on a user, checked before they are saved.",
+       "words": "metadata json custom data"
+      }
+     ]
+    },
+    {
+     "id": "code",
+     "title": "For your code",
+     "text": "What a developer needs.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "A public key, and secret keys that are shown once.",
+       "words": "api key secret token"
+      },
+      {
+       "name": "latch-webhooks",
+       "slug": "webhooks",
+       "title": "Webhooks",
+       "description": "Addresses that hear what happens, with every message.",
+       "words": "events endpoint delivery replay"
+      },
+      {
+       "name": "latch-logs",
+       "slug": "logs",
+       "title": "Logs",
+       "description": "Every sign in, sign up and change, by result, kind and time.",
+       "words": "audit events history filter"
+      },
+      {
+       "name": "latch-domains",
+       "slug": "domains",
+       "title": "Domains",
+       "description": "Your own address, with the records to copy.",
+       "words": "dns cname records custom domain"
+      },
+      {
+       "name": "latch-email-editor",
+       "slug": "email-editor",
+       "title": "Email editor",
+       "description": "The words of an email beside how it looks.",
+       "words": "template transactional preview"
+      },
+      {
+       "name": "latch-growth",
+       "slug": "growth",
+       "title": "Chart",
+       "description": "Sign ins and new users by day, beside the days before.",
+       "words": "graph analytics chart statistics"
+      }
+     ]
+    },
+    {
+     "id": "money",
+     "title": "Plans and paying",
+     "text": "What your own customers pay for.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "latch-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans by month or by year, with the one they have.",
+       "words": "pricing table upgrade subscription"
+      },
+      {
+       "name": "latch-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "Pay by card, with the total beside it.",
+       "words": "payment card form"
+      },
+      {
+       "name": "latch-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices, and how to cancel.",
+       "words": "invoice subscription cancel"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, before they are joined to data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "latch-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in",
+       "description": "The whole way in on one page, in your look.",
+       "words": "sign in sign up login register auth"
+      },
+      {
+       "name": "latch-apps-screen",
+       "slug": "apps-screen",
+       "title": "Apps",
+       "description": "Every app you look after.",
+       "words": "projects dashboard list"
+      },
+      {
+       "name": "latch-new-app-screen",
+       "slug": "new-app-screen",
+       "title": "New app",
+       "description": "Name it and pick how people sign in.",
+       "words": "create onboarding setup"
+      },
+      {
+       "name": "latch-overview-screen",
+       "slug": "overview-screen",
+       "title": "Overview",
+       "description": "How an app is doing, what needs you, and who came last.",
+       "words": "dashboard home analytics"
+      },
+      {
+       "name": "latch-users-screen",
+       "slug": "users-screen",
+       "title": "Users",
+       "description": "Everyone, who is invited, and who waits.",
+       "words": "user management admin table"
+      },
+      {
+       "name": "latch-user-screen",
+       "slug": "user-screen",
+       "title": "User",
+       "description": "One user: details, ways in, devices, what happened, and notes.",
+       "words": "profile detail admin"
+      },
+      {
+       "name": "latch-organization-screen",
+       "slug": "organization-screen",
+       "title": "Organization",
+       "description": "One organization with its members and settings.",
+       "words": "team company tenant members"
+      },
+      {
+       "name": "latch-sign-in-settings-screen",
+       "slug": "sign-in-settings-screen",
+       "title": "Ways in",
+       "description": "How people sign in, with the page beside it.",
+       "words": "auth settings login options"
+      },
+      {
+       "name": "latch-safety-screen",
+       "slug": "safety-screen",
+       "title": "Safety",
+       "description": "Too many tries, new accounts, and who never gets in.",
+       "words": "security attack protection block"
+      },
+      {
+       "name": "latch-look-screen",
+       "slug": "look-screen",
+       "title": "Look",
+       "description": "Change the sign in page and see it in light and dark.",
+       "words": "branding theme customize"
+      },
+      {
+       "name": "latch-emails-screen",
+       "slug": "emails-screen",
+       "title": "Emails",
+       "description": "Every email the app sends, and one to change.",
+       "words": "email templates transactional"
+      },
+      {
+       "name": "latch-webhook-screen",
+       "slug": "webhook-screen",
+       "title": "Webhook",
+       "description": "One address with its secret and every message.",
+       "words": "endpoint delivery events"
+      },
+      {
+       "name": "latch-app-settings-screen",
+       "slug": "app-settings-screen",
+       "title": "App settings",
+       "description": "The name, where people go, organizations, and deleting it.",
+       "words": "project settings rename delete"
+      },
+      {
+       "name": "latch-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans on a page of their own.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "latch-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Paying for a plan, up to the page that says it worked.",
+       "words": "payment card success"
+      },
+      {
+       "name": "latch-account-screen",
+       "slug": "account-screen",
+       "title": "Account",
+       "description": "What an app's own user sees: details, sign in and devices.",
+       "words": "profile security settings end user"
+      },
+      {
+       "name": "latch-my-organizations-screen",
+       "slug": "my-organizations-screen",
+       "title": "My organizations",
+       "description": "What an app's own user sees: their organizations and people.",
+       "words": "teams members end user"
+      }
+     ]
+    }
+   ]
   }
  ],
  "sets": [
   {
    "id": "billing",
    "label": "Billing and upgrades",
-   "text": "Paying, changing the plan, watching what it costs, and leaving.",
+   "text": "Paying, changing the plan and leaving.",
    "cover": "brick-checkout-screen",
    "screens": [
     {
      "name": "claret-checkout-screen",
      "title": "Claret checkout",
      "description": "Upgrading on one page in two halves: the plan, seats and total stay editable at the left while you pay at the right, then the app, its plan settings, seats and invoices.",
+     "summary": "Change the plan at the left, pay at the right.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -795,6 +1553,7 @@
      "name": "till-checkout-screen",
      "title": "Till checkout",
      "description": "A one page checkout for a shop: contact, delivery or pick up, shipping methods, payment, discount codes and a tip, then the thank you and order status pages.",
+     "summary": "A one page checkout for a shop.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -856,6 +1615,7 @@
      "name": "onyx-credits-screen",
      "title": "Onyx credits",
      "description": "Prepaid credits inside the app: a balance on a black card, buying more, automatic top up, codes, plans in a side sheet and usage by day.",
+     "summary": "Prepaid credits, with automatic top up.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -921,6 +1681,7 @@
      "name": "popup-membership-screen",
      "title": "Popup membership",
      "description": "A membership popup on your own site: tiers, sign up, checkout, the account, plan changes, cancelling, gifts, one-off support and email settings.",
+     "summary": "A membership popup on your own site.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -986,6 +1747,7 @@
      "name": "grape-upgrade-screen",
      "title": "Grape upgrade",
      "description": "Upgrading a team: a locked feature, three plans, a checkout with a live estimate, and a billing page with history, people and downgrade.",
+     "summary": "A team upgrades, from a locked feature to a receipt.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1051,6 +1813,7 @@
      "name": "frost-billing-screen",
      "title": "Frost billing",
      "description": "Plans in a row with a pager, and all of billing in one tall window over the frosted page: checkout, yearly, upgrade, downgrade, cancel, invoices and details.",
+     "summary": "All of billing in one tall window.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1116,6 +1879,7 @@
      "name": "cinema-cancel-screen",
      "title": "Cinema cancel",
      "description": "The subscription pages of a service for films and plays: the plan, changing it, the card, payments, a pause, cancelling and coming back, and a payment that failed.",
+     "summary": "Change, pause or cancel a streaming plan.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -1181,6 +1945,7 @@
      "name": "hairline-membership-screen",
      "title": "Hairline membership",
      "description": "The membership pages of a studio: plans and class packs, checkout, credits, receipts, a freeze, cancelling and starting again.",
+     "summary": "Plans, class packs and credits for a studio.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -1238,6 +2003,7 @@
      "name": "meter-usage-screen",
      "title": "Meter usage",
      "description": "Billing by use for a workspace: what was used against each limit, a chart by day, plans with a size to pick, checkout, ways to pay, invoices, a payment that failed and cancelling.",
+     "summary": "Billing by use, with limits and a daily chart.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1295,6 +2061,7 @@
      "name": "sand-estimate-screen",
      "title": "Sand estimate",
      "description": "Prices by use from first look to invoice: a calculator with a slider and price steps for each product, the month so far with what it will come to, caps, a card, a bill that was not paid and the invoice.",
+     "summary": "Prices by use, from a calculator to the invoice.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1344,6 +2111,7 @@
      "name": "pebble-plan-screen",
      "title": "Pebble plan",
      "description": "The account pages of a tool with a plan and use on demand: overview with a year of days, changing plan, every text and its cost, a spending limit with alerts, people in the team, invoices, a payment that failed and cancelling.",
+     "summary": "A plan with extra use and a spending limit.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1409,6 +2177,7 @@
      "name": "almanac-trial-screen",
      "title": "Almanac trial",
      "description": "Starting a free trial for a team: how many people, the name and address of the space, billing with a tax ID and a coupon, a welcome, and the subscription page with the days that are left, cancelling and going on.",
+     "summary": "A free trial for a team, from start to end.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1466,6 +2235,7 @@
      "name": "glacier-checkout-screen",
      "title": "Glacier checkout",
      "description": "A hosted page that sells one product: a fixed price, by seat, pay what you want, free or by use, with a trial, a discount, your own questions and tax. Then a page that waits, a page with the key and the files, and a customer page for orders, subscriptions and invoices.",
+     "summary": "A hosted page that sells one product.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1531,6 +2301,7 @@
      "name": "brick-checkout-screen",
      "title": "Brick checkout",
      "description": "A shop for files and memberships in boxes with black lines: a cart with prices people choose, discount codes, a tip and a gift, an offer before the card is charged, a receipt that says what worked, a library with stars, and a membership to change or cancel.",
+     "summary": "A shop for files and memberships.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1592,6 +2363,7 @@
      "name": "stitch-checkout-screen",
      "title": "Stitch checkout",
      "description": "The checkout of a clothes shop in four steps on one page: contact, delivery or pick up, payment with gift cards, and review. A finished step folds to one line with Edit, the bag stays beside it with sizes and a promo code, and a placed order can become an account.",
+     "summary": "A clothes shop checkout in four steps.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1653,6 +2425,7 @@
      "name": "vellum-upgrade-screen",
      "title": "Vellum upgrade",
      "description": "Upgrading an AI app from inside the work: a long task stops when the credits run out, plans with a menu of credits open over the chat, and the task goes on by itself once it is paid. With credits to buy once, what used them, a team side, locked models and an invitation.",
+     "summary": "Upgrade an AI app without leaving the work.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1715,13 +2488,14 @@
   {
    "id": "booking",
    "label": "Booking",
-   "text": "Finding a time, a seat or a room, paying for it, and changing it later.",
+   "text": "Find a time, a seat or a room, and pay.",
    "cover": "mirror-booking-screen",
    "screens": [
     {
      "name": "slot-booking-screen",
      "title": "Slot booking",
      "description": "Book a meeting in one card that grows: a month, then the times of a day, then a short form and a receipt, with a week and columns for people who want to see more.",
+     "summary": "Book a meeting in one card that grows.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1795,6 +2569,7 @@
      "name": "cover-booking-screen",
      "title": "Cover booking",
      "description": "The page of one event, in colours and a title font that come from the event: pick a ticket, answer the host's questions, pay, then going, waiting for the host or on the waiting list, with a ticket code, a change and a refund.",
+     "summary": "An event page with tickets and a waiting list.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -1868,6 +2643,7 @@
      "name": "overlay-booking-screen",
      "title": "Overlay booking",
      "description": "Book a meeting on a week, with your own calendar laid over the open times so a clash shows before you pick. Click for a block, drag it to move it, pull it for another length, and fill in the form beside it.",
+     "summary": "Book a meeting with your own calendar laid over it.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -1941,6 +2717,7 @@
      "name": "coach-booking-screen",
      "title": "Coach booking",
      "description": "Train tickets from the search to the ticket: a day of trains with earlier and later ones, ticket types, a drawn coach to pick seats in, then another train or a refund.",
+     "summary": "Train tickets, with seats you pick in the coach.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2014,6 +2791,7 @@
      "name": "atrium-booking-screen",
      "title": "Atrium booking",
      "description": "Find a place to stay with photo cards beside a map of prices, open it, pick dates, pay or send a request, then change the trip or cancel it with the refund said first.",
+     "summary": "Find a place to stay, beside a map of prices.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2087,6 +2865,7 @@
      "name": "mirror-booking-screen",
      "title": "Mirror booking",
      "description": "A salon page that works as a price list. Pick services with options, who does them, a day and a time, pay a deposit, then move or cancel the appointment. A full day has a waiting list.",
+     "summary": "A salon price list you book from.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2164,6 +2943,7 @@
      "name": "fold-booking-screen",
      "title": "Fold booking",
      "description": "Books a meeting on a white card where the picked time splits in two and its other half is the next step, with a card step for a paid one.",
+     "summary": "Pick a time, and the card unfolds the next step.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2237,6 +3017,7 @@
      "name": "confetti-booking-screen",
      "title": "Confetti booking",
      "description": "A party invite you type on: eight themes that fill the page, things that drift over it, seven title fonts and three big round answers. It covers sharing it, answering with extra people, a guest list, a waiting list, a text to everyone, a changed answer and calling it off.",
+     "summary": "A party invite with themes and a guest list.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -2310,6 +3091,7 @@
      "name": "supper-booking-screen",
      "title": "Supper booking",
      "description": "A restaurant from its page to the table. Guests, a day and a time, a room or the counter, a set menu for each guest, then a deposit that is explained before the card. A full night has a bell for a cancelled table.",
+     "summary": "Book a table, with a menu for each guest.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2383,6 +3165,7 @@
      "name": "fares-booking-screen",
      "title": "Fares booking",
      "description": "Flights from the search to the trip: rows that open in place, a bar that says if the price is low, a grid of dates, then fares, passengers, bags, seats, payment, a change and a cancel.",
+     "summary": "Flights, from the search to the trip.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2456,6 +3239,7 @@
      "name": "band-booking-screen",
      "title": "Band booking",
      "description": "Search hotels, compare them in a dense list with filters and scores, pick rooms from a table with a running total, pay in three steps, then change the dates or cancel.",
+     "summary": "Compare hotels, pick rooms and pay.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2533,6 +3317,7 @@
      "name": "arena-booking-screen",
      "title": "Arena booking",
      "description": "Tickets for a theatre, with every seat drawn beside the list of what is for sale. Point at one and the other lights up, see the stage from a seat, hold it, pay, then send, swap, sell or give back the tickets.",
+     "summary": "Theatre tickets, with every seat drawn.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2606,6 +3391,7 @@
      "name": "indigo-booking-screen",
      "title": "Indigo booking",
      "description": "Hire a car from the person who owns it. A list beside a map, a car page with a trip card, a checkout with cover plans you can go without, and a trip you can change or cancel.",
+     "summary": "Hire a car from the person who owns it.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2679,6 +3465,7 @@
      "name": "asphalt-booking-screen",
      "title": "Asphalt booking",
      "description": "Book a ride on a map of a city drawn in code: places with stops between, now or later, the cars with their prices, then the driver on the way, the trip, the rating and the receipt.",
+     "summary": "Book a ride on a map of the city.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2752,6 +3539,7 @@
      "name": "pager-booking-screen",
      "title": "Pager booking",
      "description": "A studio's timetable, one day at a time, paid in credits. A row checks its place, says the rules, then turns into your place while the credits go down. With a plan of the room, a waiting list, late cancels, credit packs and ratings.",
+     "summary": "A studio's classes, paid in credits.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2825,6 +3613,7 @@
      "name": "ballot-booking-screen",
      "title": "Ballot booking",
      "description": "Finding a time with a group: everybody marks each date yes, maybe or no, and the host picks one and tells them.",
+     "summary": "Find a date that works for a group.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2898,6 +3687,7 @@
      "name": "courts-booking-screen",
      "title": "Courts booking",
      "description": "A grid of courts by half hours. Press free time for the lengths and prices, pay it all or split it, and get a door code. Join an open game by level, invite players, move the booking or cancel it.",
+     "summary": "Book a court, or join an open game.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -2971,6 +3761,7 @@
      "name": "buttercup-booking-screen",
      "title": "Buttercup booking",
      "description": "Find a doctor and book a visit. Say what you need, where and which plan you have, compare doctors by the days they are free next to a map, check the insurance, book, then fill in the forms, move the visit or ask for an earlier time.",
+     "summary": "Find a doctor and book a visit.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3049,13 +3840,14 @@
   {
    "id": "money",
    "label": "Money",
-   "text": "Holding it, sending it, investing it and keeping the books.",
+   "text": "Banking, transfers, investing and the books.",
    "cover": "cobalt-stocks-screen",
    "screens": [
     {
      "name": "ledger-bank-screen",
      "title": "Ledger bank",
      "description": "A bank for a small company: the balance over a soft chart, a dense table of transactions, a careful way to send money, and cards with limits.",
+     "summary": "A bank for a small company.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3121,6 +3913,7 @@
      "name": "lime-transfer-screen",
      "title": "Lime transfer",
      "description": "Send money to another country: type what you send or what they get, see the rate and the fee, check their bank details, approve it, and follow it until it arrives.",
+     "summary": "Send money to another country, and follow it.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3186,6 +3979,7 @@
      "name": "passport-check-screen",
      "title": "Passport check",
      "description": "Checks who somebody is, one small card at a time: the country, the document, a photo of each side with live hints, a selfie from three sides, and how it ended. A QR code moves it to a phone.",
+     "summary": "Check who somebody is, one step at a time.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3267,6 +4061,7 @@
      "name": "petal-swap-screen",
      "title": "Petal swap",
      "description": "Swap one token for another in a single card, set a limit order, or send. With token search, settings, a price chart, a review that follows the price, and a wallet panel.",
+     "summary": "Swap one token for another in a single card.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3332,6 +4127,7 @@
      "name": "iris-invest-screen",
      "title": "Iris invest",
      "description": "Invest in coins: what it is all worth over time, coins to look through, a page for each, and an order box that stays at the side. Buy, sell or swap, once or every month, with a price that is held while somebody decides.",
+     "summary": "Buy, sell and swap coins.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3377,6 +4173,7 @@
      "name": "midnight-business-screen",
      "title": "Midnight business",
      "description": "The money of a company: accounts in several currencies, transfers that wait for a second person, a new transfer with a check of the name, cards with limits, bills beside their file, and exchange with a rate that is held.",
+     "summary": "A company's accounts, transfers, cards and bills.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -3438,6 +4235,7 @@
      "name": "tide-trading-screen",
      "title": "Tide trading",
      "description": "A trading desk: a candle chart to zoom and move, a live order book and trades, market, limit and stop orders with leverage, and positions with a live gain or loss. It fits one window, and becomes tabs on a phone.",
+     "summary": "A trading desk with a chart and an order book.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -3479,6 +4277,7 @@
      "name": "cobalt-stocks-screen",
      "title": "Cobalt stocks",
      "description": "Buy and sell shares: what somebody owns, one stock with a live chart, its numbers and news, and an order ticket with a review. Market, limit and stop orders that wait and can be cancelled.",
+     "summary": "Buy and sell shares, with a live chart.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3532,6 +4331,7 @@
      "name": "dusk-budget-screen",
      "title": "Dusk budget",
      "description": "One person's money: what is left this month against a steady pace, new transactions to look at, categories with budgets, what comes back every month, and accounts. Details open beside the list.",
+     "summary": "One person's money, month by month.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3585,6 +4385,7 @@
      "name": "oat-expenses-screen",
      "title": "Oat expenses",
      "description": "Expenses of a team: a receipt that reads itself, by hand, by a drive or split between people, reports that go to someone for a yes, house rules that say what is wrong before anyone has to ask, and paying people back.",
+     "summary": "Team expenses, from the receipt to paying people back.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3642,6 +4443,7 @@
      "name": "indigo-payments-screen",
      "title": "Indigo payments",
      "description": "What a shop sees of its money: sales today against yesterday with reports to arrange, every payment with its fees and its story, refunds, disputes, payouts, links that take a payment, and a practice mode.",
+     "summary": "What a shop takes, refunds and pays out.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3699,6 +4501,7 @@
      "name": "ember-wealth-screen",
      "title": "Ember wealth",
      "description": "A household's money seen from far away: net worth over time, cash flow as a drawing from income to spending, a budget with what is left moving on, goals, and a forecast that runs for decades and is worked out again with every change.",
+     "summary": "A household's money, with a forecast for decades.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3752,6 +4555,7 @@
      "name": "harbor-books-screen",
      "title": "Harbor books",
      "description": "The books of a small company. What the bank says is matched with what the books say, one pair at a time, with suggestions, new entries, transfers, splits and rules. With invoices, bills, and profit and loss.",
+     "summary": "Match the bank with the books of a small company.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3806,13 +4610,14 @@
   {
    "id": "applications",
    "label": "Applications",
-   "text": "Long forms that end in a decision: loans, tax, visas and insurance.",
+   "text": "Loans, tax, visas and insurance.",
    "cover": "wharf-visa-screen",
    "screens": [
     {
      "name": "docket-tax-screen",
      "title": "Docket tax",
      "description": "File a tax return in US dollars from a checklist: one question to a page, loops for jobs and children, review, sign, send, and fix a return that was sent back.",
+     "summary": "File a tax return from a checklist.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -3910,6 +4715,7 @@
      "name": "meter-tax-screen",
      "title": "Meter tax",
      "description": "A tax return as a friendly interview: a refund counter that rolls, picture cards, a pay slip read from a photo, a gap check, signing and a refund tracker.",
+     "summary": "A tax return as a friendly interview.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4007,6 +4813,7 @@
      "name": "census-visa-screen",
      "title": "Census visa",
      "description": "A visa application from the first question to the decision: eligibility, a task list of one question a page, documents, a last look at the answers, payment and status.",
+     "summary": "A visa application, one question to a page.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4104,6 +4911,7 @@
      "name": "wharf-visa-screen",
      "title": "Wharf visa",
      "description": "A visa sold like a trip: a poster with a ticket, a passport that fills the form, travellers as cards, a photo check, and the visa followed day by day.",
+     "summary": "A visa sold like a trip, followed day by day.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4201,6 +5009,7 @@
      "name": "tern-visa-screen",
      "title": "Tern visa",
      "description": "A travel document bought like a checkout: passport and document, trip dates, travellers, speed and extras with an order summary that adds up, then the order with what is missing, the decision and the finished document.",
+     "summary": "A travel document bought like a checkout.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4298,6 +5107,7 @@
      "name": "bubble-insurance-screen",
      "title": "Bubble insurance",
      "description": "Home insurance asked as a conversation, one typed question at a time, to a price you shape, a signature, payment, the policy and a short claim.",
+     "summary": "Home insurance asked as a conversation.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4395,6 +5205,7 @@
      "name": "quoteboard-insurance-screen",
      "title": "Quoteboard insurance",
      "description": "Income cover from the first question to the decision: a short survey, live quotes to filter and compare, then the application, documents, signature and every outcome.",
+     "summary": "Compare quotes for income cover, then apply.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4492,6 +5303,7 @@
      "name": "fern-insurance-screen",
      "title": "Fern insurance",
      "description": "A life insurance application from the first question to the policy: goals, health with follow ups, a price that follows two sliders, who gets the money, signing, paying and the answer.",
+     "summary": "A life insurance application, from goals to policy.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4589,6 +5401,7 @@
      "name": "thistle-loan-screen",
      "title": "Thistle loan",
      "description": "A personal loan from the calculator to the money: an eligibility form with address history, check your answers, a soft check, a quote with every payment, proof of income, signing and what happens after.",
+     "summary": "A personal loan, from calculator to money.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4678,6 +5491,7 @@
      "name": "prism-loan-screen",
      "title": "Prism loan",
      "description": "A loan against a home from the first question to the money: a rate check, an offer you shape, proof, checks, signing, a notary time and the days to cancel.",
+     "summary": "A loan against a home, from offer to signing.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4775,6 +5589,7 @@
      "name": "hearth-mortgage-screen",
      "title": "Hearth mortgage",
      "description": "A home loan from the first question to the keys: a short funnel, a borrowing range that arrives in a letter, deals ranked by what they really cost, documents for two people and a winding timeline.",
+     "summary": "A home loan, from the first question to the keys.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4864,6 +5679,7 @@
      "name": "inkwell-signing-screen",
      "title": "Inkwell signing",
      "description": "A signing desk for the papers at the end of an application: documents, signers, fields placed on the page, then the signer's side and the finished copy with its trail.",
+     "summary": "Place the fields, sign, and keep the trail.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -4961,6 +5777,7 @@
      "name": "feed-images-screen",
      "title": "Feed images",
      "description": "Make pictures from words with the prompt bar at the top: four to a row in a feed, a large view to rework and enlarge, an editor, a library to sort and look boards.",
+     "summary": "Make pictures in a feed, then rework them.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5034,6 +5851,7 @@
      "name": "tracks-songs-screen",
      "title": "Tracks songs",
      "description": "Songs from a few words or from your own lyrics, two for every press, with a library, projects and a player that stays along the bottom.",
+     "summary": "Songs from a few words or your own lyrics.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -5107,6 +5925,7 @@
      "name": "camera-video-screen",
      "title": "Camera video",
      "description": "A video studio with pictures for subjects, camera, staging and grade, a prompt that takes @names, and a wall of clips with drafts, waits and a player.",
+     "summary": "A video studio with subjects, camera and grade.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -5180,6 +5999,7 @@
      "name": "verse-music-screen",
      "title": "Verse music",
      "description": "Write a song with a model as a page of text in named sections. Change a line, a length or the order, and only that part is made again and paid for.",
+     "summary": "Write a song as a page of text.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5253,6 +6073,7 @@
      "name": "script-editor-screen",
      "title": "Script editor",
      "description": "Edit a recording by its words: remove a word and its sound goes, the timeline closes up and the picture follows. With a tidy up for filler words and silences, pictures and clips from a prompt, captions, layouts, import and export.",
+     "summary": "Edit a recording by its words.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5326,6 +6147,7 @@
      "name": "bloom-session-screen",
      "title": "Bloom session",
      "description": "Say what you want, and each prompt becomes a run in a session: pictures, clips and sounds that you can start from, change with words, make similar ones of, or keep in folders.",
+     "summary": "Every prompt becomes a run in a session.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5399,6 +6221,7 @@
      "name": "vibe-images-screen",
      "title": "Vibe images",
      "description": "Make pictures and short clips from words: styles picked by eye in a card at the side, batches with their prompt, and an endless page that makes more while you scroll.",
+     "summary": "Pick a style by eye, then make pictures.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -5472,6 +6295,7 @@
      "name": "nodes-canvas-screen",
      "title": "Nodes canvas",
      "description": "A black canvas where words, pictures, clips and sound are nodes, a line carries one into the next, and the last node is a small film.",
+     "summary": "Words, pictures and clips as nodes on a canvas.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -5545,6 +6369,7 @@
      "name": "artboard-design-screen",
      "title": "Artboard design",
      "description": "Make pictures and vectors on a free canvas: frames, styles, colours, edits to a part, bigger edges, mockups, layers, export and a chat that changes what you choose.",
+     "summary": "Make pictures and vectors on a free canvas.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5618,6 +6443,7 @@
      "name": "clips-editor-screen",
      "title": "Clips editor",
      "description": "A video editor in the browser: a rail of panels, the picture on a stage, and a timeline where you trim, split and move clips, with subtitles, fixes made by a model and an export that shows how far it is.",
+     "summary": "A video editor in the browser.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5691,6 +6517,7 @@
      "name": "reel-footage-screen",
      "title": "Reel footage",
      "description": "A film maker's shelf: make a shot, find the finished footage and songs that fit it, and put them in a strip you can watch back to back.",
+     "summary": "Find footage and songs that fit your shot.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -5764,6 +6591,7 @@
      "name": "sketch-live-screen",
      "title": "Sketch live",
      "description": "Paint on the left and the finished picture follows on the right, with no button to press. Shapes, a brush, an eraser and pictures on layers, words, a style and a strength, a camera or a screen as the source, and a history.",
+     "summary": "Paint, and the finished picture follows.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5837,6 +6665,7 @@
      "name": "voice-speech-screen",
      "title": "Voice speech",
      "description": "Turn text into speech: a quiet page to write on, voices to explore, design from words or copy from a recording, two people in one talk, and a player that follows the words.",
+     "summary": "Turn text into speech, with voices to explore.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5910,6 +6739,7 @@
      "name": "slides-deck-screen",
      "title": "Slides deck",
      "description": "A deck maker: a few words become an outline you can edit, the slides build one by one, and an editor rearranges, rewrites, themes, presents and exports them.",
+     "summary": "A few words become a deck you can edit.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -5983,6 +6813,7 @@
      "name": "presets-effects-screen",
      "title": "Presets effects",
      "description": "A wall of ready effects with a form beside it: pick one, add a picture or a clip, set it up, then compare before and after under one line. With a history, a community page, assets, credits and a poster maker.",
+     "summary": "A wall of ready effects for your pictures.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -6056,6 +6887,7 @@
      "name": "atelier-product-screen",
      "title": "Atelier product",
      "description": "A studio for pictures of products: a shelf of tools at the left, the picture in the middle, the form of the chosen tool at the right and every version in a strip below, with a feed, notes, batches and shop sizes.",
+     "summary": "A studio for pictures of products.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -6130,13 +6962,14 @@
   {
    "id": "console",
    "label": "Developer console",
-   "text": "Shipping code, watching it run, and the data behind it.",
+   "text": "Deploys, logs, errors and databases.",
    "cover": "strata-deploy-screen",
    "screens": [
     {
      "name": "strata-deploy-screen",
      "title": "Strata deploy",
      "description": "A hosting console: deployments with build logs that stream and fail, make live and roll back, variables with .env paste, domains waiting on DNS and live request logs.",
+     "summary": "Deployments, logs, variables and domains.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6202,6 +7035,7 @@
      "name": "patch-review-screen",
      "title": "Patch review",
      "description": "One pull request from the first read to the merge: the discussion, commits, checks with their logs, and the changed files with line comments, suggested fixes and a review to send.",
+     "summary": "One pull request, from first read to merge.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6267,6 +7101,7 @@
      "name": "yard-canvas-screen",
      "title": "Yard canvas",
      "description": "A project as a map: service cards on a canvas you pan and zoom, arrows between them, a sheet for deployments, variables and metrics, and changes that wait until you deploy them together.",
+     "summary": "A project as a map of its services.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -6332,6 +7167,7 @@
      "name": "conveyor-build-screen",
      "title": "Conveyor build",
      "description": "A build console: builds grouped by branch, then one build as a step tree, table, graph and time chart, with the log of each step, retry, cancel, rebuild and a step that waits for a person.",
+     "summary": "Builds as a tree, a table, a graph or a chart.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6397,6 +7233,7 @@
      "name": "gilt-schema-screen",
      "title": "Gilt schema",
      "description": "Database changes handled like code: branches, a change request with its SQL diff, a queue, progress for each table, a switch over that waits for you, time to undo, and slow queries.",
+     "summary": "Database changes handled like code.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -6462,6 +7299,7 @@
      "name": "levers-flags-screen",
      "title": "Levers flags",
      "description": "Feature flags across environments: targeting read top to bottom, rollouts in steps with a guard, review before saving and the history of every change.",
+     "summary": "Feature flags across environments.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6527,6 +7365,7 @@
      "name": "frames-errors-screen",
      "title": "Frames errors",
      "description": "A feed of errors with a trend in each row, and one error with its graph, stack trace, steps before it and activity: resolve, archive, assign, merge, save views and set alerts.",
+     "summary": "A feed of errors, and one error in full.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6592,6 +7431,7 @@
      "name": "facet-logs-screen",
      "title": "Facet logs",
      "description": "A log screen: a search made of tokens, fields that count, a chart you drag across to zoom, patterns, groups, one log in a side panel, live view and alerts from a search.",
+     "summary": "Search logs, and drag the chart to zoom.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6653,6 +7493,7 @@
      "name": "ember-dashboard-screen",
      "title": "Ember dashboard",
      "description": "A monitoring console: a grid of chart panels under one time range, layout editing, a panel editor, a query page and alert rules with silences.",
+     "summary": "A monitoring dashboard you arrange, with alerts.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -6718,6 +7559,7 @@
      "name": "heat-trace-screen",
      "title": "Heat trace",
      "description": "Query traced events, box part of a heat map of request times, compare it with the rest, and open a trace as a waterfall of spans.",
+     "summary": "Find slow requests on a heat map.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6783,6 +7625,7 @@
      "name": "flare-incident-screen",
      "title": "Flare incident",
      "description": "Run an incident from the first page to the write-up: start, lead, update, page someone, resolve and follow up, with on-call schedules and alerts.",
+     "summary": "Run an incident, from first page to write-up.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6848,6 +7691,7 @@
      "name": "scrub-traces-screen",
      "title": "Scrub traces",
      "description": "A console for calls to AI models: a time strip you drag to zoom, a table of traces, each one as a tree, thread or timeline, hand scoring, test runs you can compare, and example sets.",
+     "summary": "Every call to an AI model, traced and scored.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -6913,6 +7757,7 @@
      "name": "receiver-webhooks-screen",
      "title": "Receiver webhooks",
      "description": "A webhook inspector: test addresses, requests arriving, one request with its headers, query, body and signature, passing on with retries, samples and comparing two.",
+     "summary": "Catch, read and replay webhooks.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -6974,6 +7819,7 @@
      "name": "hatch-workbench-screen",
      "title": "Hatch workbench",
      "description": "A developer console that slides up over your app: request charts, webhook receivers and deliveries, events, API logs, health, a look up tool and a command line that builds requests.",
+     "summary": "A developer console that slides over your app.",
      "mode": "light",
      "param": "view",
      "views": [
@@ -7039,6 +7885,7 @@
      "name": "cells-tables-screen",
      "title": "Cells tables",
      "description": "A database console: a list of tables, a typed grid with pending edits, a row form, a SQL editor over its results, and a tree of branches.",
+     "summary": "A database console with a grid and SQL.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -7104,6 +7951,7 @@
      "name": "emerald-database-screen",
      "title": "Emerald database",
      "description": "A hosted database console: project home, tables, schema map, users, access policies, functions, logs and API keys.",
+     "summary": "A hosted database: tables, users, policies and logs.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -7169,6 +8017,7 @@
      "name": "probe-request-screen",
      "title": "Probe request",
      "description": "A client for trying an API: request tabs, variables lit inside the address, params, body and authorization, the answer as a tree, and collections, environments, history and code at the side.",
+     "summary": "A client for trying an API.",
      "mode": "dark",
      "param": "view",
      "views": [
@@ -7234,6 +8083,7 @@
      "name": "ivory-playground-screen",
      "title": "Ivory playground",
      "description": "A console for a model API: a prompt editor with a live run, compare and versions, request logs, usage and budget, API keys and rate limits.",
+     "summary": "A prompt editor with runs, logs and a budget.",
      "mode": "light",
      "param": "view",
      "views": [

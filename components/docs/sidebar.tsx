@@ -17,7 +17,9 @@ import type { IconNav } from "@/lib/icons";
 import type { ProNav, ProNavGroup } from "@/lib/pro-nav";
 import { cn } from "@/lib/utils";
 
+import { IconSidebar } from "./icon-nav";
 import { usePeek, type PeekItem } from "./peek";
+import { goToField, useSlashKey } from "./slash-key";
 
 type Item = {
   href: string;
@@ -68,7 +70,7 @@ const withPro = (groups: Group[], pro: ProNavGroup[]) => [...groups, ...pro.map(
 const total = (groups: Group[]) => groups.reduce((n, g) => n + g.items.length, 0);
 
 /** The section a page is in. */
-function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): Section | null {
+function sectionAt(path: string, index: NavIndex, pro: ProNav): Section | null {
   const product = pro.products.find((p) => under(path, p.href));
   if (product)
     return {
@@ -138,14 +140,6 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): 
         pro.screens,
       ),
     };
-  if (under(path, "/icons"))
-    return {
-      id: "icons",
-      title: "Icons",
-      noun: "icons",
-      all: { href: "/icons", title: "All icons", count: index.icons },
-      groups: icons.map((g) => ({ id: g.id, label: g.label, href: `/icons#icons-${g.id}`, items: g.items.map((i) => ({ href: `/icons/${i.name}`, title: i.title, label: i.title, words: i.words })).sort(byTitle) })),
-    };
   if (under(path, "/docs") || under(path, "/design-system"))
     return {
       id: "docs",
@@ -197,9 +191,6 @@ function filter(groups: Group[], query: string, aliases: NavAliases): (Omit<Grou
   /* "modals" is "modal". */
   return found.length || !/\w{3,}s$/i.test(query) ? found : find(query.slice(0, -1));
 }
-
-/* Places where a slash is something you type. */
-const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 
 type TreeProps = { section: Section; path: string; aliases: NavAliases; /** In the phone menu: taller rows, and the menu scrolls. */ menu: boolean };
 
@@ -265,19 +256,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
     if (a.top < b.top + 40 || a.bottom > b.bottom - 8) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
   }, [path, asked, menu]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "/" || e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.target instanceof Element && e.target.closest(TYPING)) return;
-      /* Hidden on a small screen, and behind a dialog the key is not ours. */
-      if (!input.current?.checkVisibility() || input.current.closest("[aria-hidden=true], [inert]")) return;
-      e.preventDefault();
-      input.current.focus();
-      input.current.select();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useSlashKey(() => goToField(input.current));
 
   /* The arrow keys walk from the field through the group names and the links, and back. Tab still works on all of them. */
   const onArrow = (e: React.KeyboardEvent) => {
@@ -407,10 +386,10 @@ type Props = { index: NavIndex; pro: ProNav; icons: IconNav; aliases: NavAliases
 
 function Live({ index, pro, icons, aliases, menu = false }: Props) {
   const path = usePathname();
-  const section = useMemo(() => sectionAt(path, index, pro, icons), [path, index, pro, icons]);
-  if (!section) return null;
+  const section = useMemo(() => sectionAt(path, index, pro), [path, index, pro]);
+  if (!section && !under(path, "/icons")) return null;
   /* A new section starts at the top, with nothing typed. */
-  const tree = <Tree key={section.id} section={section} path={path} aliases={aliases} menu={menu} />;
+  const tree = section ? <Tree key={section.id} section={section} path={path} aliases={aliases} menu={menu} /> : <IconSidebar groups={icons} path={path} menu={menu} />;
   return menu ? (
     <Sidebar role="none" className="h-auto w-full border-e-0 border-t bg-transparent [--nav:40px] [--side:var(--surface)]">
       {tree}
@@ -435,7 +414,7 @@ function Rail({ children }: { children?: React.ReactNode }) {
  * the bar at the top already goes from one to the next: a filter, then every
  * page of that section under the name of its group. The name goes to the group.
  * The arrow beside it folds the group, and it stays that way (`lib/folds.ts`). Pointing at a
- * block or a screen shows it. With `menu` it is the same list in the phone menu.
+ * block or a screen shows it. The icons have a shorter list of their own. With `menu` it is the same list in the phone menu.
  */
 export function DocsSidebar(props: Props) {
   return (

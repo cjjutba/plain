@@ -14,7 +14,7 @@ export const screenGroups = (): Group[] => [
     ...c,
     href: `/screens/${c.id}`,
     pro: false,
-    cards: screensIn(c.id).map((s) => <FrameCard key={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} description={s.description} mode={s.mode} />),
+    cards: screensIn(c.id).map((s) => <FrameCard key={s.name} live={s.name} href={`/screens/${s.name}`} pictures={cardShots(s.name, s)} title={s.title} mode={s.mode} />),
   })),
   ...PRO_SETS.map((set) => ({
     id: set.id,
@@ -22,7 +22,7 @@ export const screenGroups = (): Group[] => [
     text: set.text,
     href: `/screens/${set.id}`,
     pro: true,
-    cards: set.screens.map((s) => <ProCard key={s.name} href={`/screens/${s.name}`} title={s.title} description={s.description} pictures={picturesOf(s.name)} mode={s.mode} />),
+    cards: set.screens.map((s) => <ProCard key={s.name} href={`/screens/${s.name}`} title={s.title} pictures={picturesOf(s.name)} mode={s.mode} />),
   })),
 ];
 
@@ -31,7 +31,7 @@ export const blockGroups = (): Group[] => [
     ...c,
     href: `/blocks/${c.id}`,
     pro: false,
-    cards: blocksIn(c.id).map((b) => <FrameCard key={b.name} href={`/blocks/${b.name}`} pictures={cardShots(b.name, { size: blockSize(b.thumb) })} title={b.title} description={b.description} />),
+    cards: blocksIn(c.id).map((b) => <FrameCard key={b.name} live={b.name} href={`/blocks/${b.name}`} pictures={cardShots(b.name, { size: blockSize(b.thumb) })} title={b.title} />),
   })),
   ...PRO_PRODUCTS.map((product) => ({
     id: product.slug,
@@ -39,6 +39,6 @@ export const blockGroups = (): Group[] => [
     text: `The parts of the ${product.title}, in one look.`,
     href: `/blocks/${product.slug}`,
     pro: true,
-    cards: partsOfKind(product, "block").map((part) => <ProCard key={part.name} part href={`/products/${product.slug}/${part.slug}`} title={part.title} description={part.description} pictures={picturesOf(part.name)} />),
+    cards: partsOfKind(product, "block").map((part) => <ProCard key={part.name} part href={`/products/${product.slug}/${part.slug}`} title={part.title} pictures={picturesOf(part.name)} />),
   })),
 ];

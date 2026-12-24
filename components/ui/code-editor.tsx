@@ -6,6 +6,7 @@ import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { tokenize, type CodeLanguage, type CodeToken } from "@/lib/code-tokens"
 import { cn } from "@/lib/utils"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
+import { wasSpared } from "@/components/ui/portal-container"
 
 /*
  * A real textarea over the same text drawn in colour. The browser keeps undo,
@@ -729,14 +730,15 @@ function CodeEditor({
     )
   }
 
-  const escaped = React.useRef(false)
+  /* After Escape, the next Tab leaves the editor and the next Escape closes a dialog around it. */
+  const [escaped, setEscaped] = React.useState(false)
   function keys(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     const { key } = event
     if (event.nativeEvent.isComposing) return
     const field = event.currentTarget
     const command = event.metaKey || event.ctrlKey
-    const leaving = escaped.current
-    if (!["Shift", "Control", "Alt", "Meta"].includes(key)) escaped.current = key === "Escape" && !menu
+    const leaving = escaped
+    if (!["Shift", "Control", "Alt", "Meta"].includes(key)) setEscaped(key === "Escape" && !menu)
 
     if (menu) {
       if (key === "ArrowDown" || key === "ArrowUp") {
@@ -987,9 +989,20 @@ function CodeEditor({
               onSelect?.(event)
               select()
             }}
+            /* Tells a dialog around it that Escape is taken. */
+            data-escape={menu || (trapsTab && !escaped) ? "" : undefined}
             onKeyDown={(event) => {
+              /* That dialog has prevented this one to stay open, so only a call of your own counts. */
+              const spared = wasSpared(event.nativeEvent)
+              const prevent = event.preventDefault
+              let yours = false
+              event.preventDefault = () => {
+                yours = true
+                prevent.call(event)
+              }
               onKeyDown?.(event)
-              if (!event.defaultPrevented) keys(event)
+              event.preventDefault = prevent
+              if (!yours && (!event.defaultPrevented || spared)) keys(event)
             }}
             onScroll={(event) => {
               onScroll?.(event)
@@ -998,7 +1011,7 @@ function CodeEditor({
             }}
             onBlur={(event) => {
               onBlur?.(event)
-              escaped.current = false
+              setEscaped(false)
               if (!document.getElementById(`${id}-menu`)?.contains(event.relatedTarget)) close()
             }}
             className={cn(

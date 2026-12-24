@@ -28,6 +28,10 @@ when a task leaves you a choice.
 ## Where things live
 
 - `registry/plain/tokens.css`: every colour, radius and density value.
+- `app/globals.css`: all the styles, for `/view`. `app/site.css` is the same
+  without the classes of the screens and the blocks, for every other page. So
+  draw a screen or a block in a `/view` frame or as a picture, never straight on
+  a page of the site.
 - `components/ui/`: the components that ship. Each one is a `registry.json`
   item. `pnpm registry:build` writes `public/r/`, and `pnpm build` runs it
   first.
@@ -36,7 +40,9 @@ when a task leaves you a choice.
 - `lib/blocks.ts`: every block (category, description, usage, notes, props,
   preview height). The sidebar, search, block pages, markdown and MCP server
   read it. The live demo is in `components/docs/block-demos/`, and
-  `app/view/[name]/` shows it alone for the preview frames.
+  `app/view/[name]/` shows it alone for the preview frames. `app/try/[name]/` is
+  where people use one: that frame as large as the window, under a thin bar
+  (`components/site/try-window.tsx`).
 - `components/screens/`: the screens that ship, one file each, built from
   `components/blocks/`. Their names end in `-screen`, so they never clash with
   a block. Each is a `registry:block` item in `registry.json`.
@@ -66,6 +72,8 @@ when a task leaves you a choice.
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
+  The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
+  which opens it live. Put it on every new list of free pictures.
 - `components/docs/overview.tsx`: the page with every screen or block, and the page
   of one group (`/screens/auth`, `/blocks/data`). `groups.tsx` says what the groups
   hold. A group never has the name of a block or a screen, because they share one
@@ -94,7 +102,11 @@ when a task leaves you a choice.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.
-- `public/shots/`: pictures of the free screens and the blocks. The home page, the
+- `components/site/home-*.tsx`: the parts of the home page under that row: a finished
+  product (`home-stage`), the screens for each job (`home-jobs`), free parts to try
+  (`home-play`) and the two ways to install (`home-start`). What they show is picked in
+  `app/(site)/page.tsx`. A new product in Plain Pro shows up in the first one.
+- `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
@@ -103,7 +115,8 @@ when a task leaves you a choice.
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
   `lib/folds.ts` keeps what someone folded. The name of a group opens the
-  group and the arrow folds it. Screens and blocks start folded. No
+  group and the arrow folds it. Screens and blocks start folded. The icons
+  have a shorter list of their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -111,6 +124,8 @@ when a task leaves you a choice.
 - `lib/design-tokens.ts`: the values the design system pages list, and the
   counts on its overview cards. Keep it in step with `tokens.css`. The pages
   draw them with `TokenList` and `TokenRow` from `components/docs/tokens.tsx`.
+  Their sections are in `components/docs/design/`, a file per topic, and a page
+  puts together the topics that belong with each other.
 - `lib/catalog.ts`: every component (category, description, usage, props),
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site
@@ -291,12 +306,18 @@ when a task leaves you a choice.
 - Never copy code from paid kits (Kobra, uiarc Pro, transitions.dev Pro,
   libraries.dev Pro). MIT sources like shadcn may be adapted.
 - The site shows real apps only. Don't add a made-up app, customer or quote.
-- The AI assistant app is the one product in Pro. The sets are screens, not
-  products, so don't count them as products or promise a server with them.
+- The products in Pro are the ones in `lib/showcase.ts`. Only a finished one is
+  added. The sets are screens, not products, so don't count them as products or
+  promise a server with them.
 - The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
+- Keep the site short. A title has at most six words, and one sentence of at most
+  twelve goes under it, or nothing. A section heading is one short sentence. A
+  card with a preview shows only its name. A longer `description` is for agents and
+  search engines, so give it a `summary` for the page.
+  `pnpm check:consistency` counts the words of that line.
 
 ## Skills
 

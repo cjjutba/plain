@@ -73,9 +73,9 @@ function Results({ kind, group, children }: ListPage & { children: React.ReactNo
           {found.map((entry) => (
             <div key={entry.href} className="grid">
               {entry.pro ? (
-                <ProCard href={entry.href} title={entry.title} description={entry.text} pictures={entry.pictures ?? {}} mode={entry.mode} part={kind === "block"} />
+                <ProCard href={entry.href} title={entry.title} pictures={entry.pictures ?? {}} mode={entry.mode} part={kind === "block"} />
               ) : (
-                <FrameCard href={entry.href} title={entry.title} description={entry.text} pictures={entry.pictures ?? {}} mode={entry.mode} />
+                <FrameCard live={entry.href.split("/").pop()} href={entry.href} title={entry.title} pictures={entry.pictures ?? {}} mode={entry.mode} />
               )}
             </div>
           ))}

@@ -28,11 +28,16 @@ export type Item = {
   name: string;
   title: string;
   category: Category;
+  /** All of it, for agents and search engines. */
   description: string;
+  /** The one line on its page, at most twelve words. Left out when the description is that short. */
+  summary?: string;
   /** A short example, shown on the Code tab and under Usage. */
   usage: string;
   /** When to reach for it, and what to use otherwise. */
   notes: string[];
+  /** Its CSS variables and slots, for a part with many of its own. Listed under Options. */
+  styling?: string[];
   /** Props Plain adds on top of the element or primitive. */
   props?: Prop[];
   /** The library that handles focus and keyboard behaviour. */
@@ -57,6 +62,7 @@ export const COMPONENTS: Item[] = [
     title: "Button",
     category: "actions",
     description: "Pill buttons in six variants and five sizes, with a spring press and an optional ripple. Ink marks the one main action on a view.",
+    summary: "Pill buttons in six variants and five sizes.",
     usage: `import { PlusIcon } from "@/components/icons/plus"
 import { Button } from "@/components/ui/button"
 
@@ -92,6 +98,7 @@ export function Toolbar() {
     title: "Copy button",
     category: "actions",
     description: "Copies a value to the clipboard and shows a green check for a moment, or a red cross if it could not.",
+    summary: "Copies a value and shows a green check.",
     usage: `import { CopyButton } from "@/components/ui/copy-button"
 
 export function ApiKey({ value }: { value: string }) {
@@ -120,6 +127,7 @@ export function ApiKey({ value }: { value: string }) {
     title: "Toggle group",
     category: "actions",
     description: "One grey track with raised segments, for a single choice or several at once.",
+    summary: "Raised segments for one choice or several.",
     usage: `import { AlignCenterIcon } from "@/components/icons/align-center"
 import { AlignLeftIcon } from "@/components/icons/align-left"
 import { AlignRightIcon } from "@/components/icons/align-right"
@@ -142,7 +150,6 @@ export function Align() {
 }`,
     notes: [
       "Use it for formatting and view options that apply at once.",
-      "To switch between views that each have content, use Tabs with the segmented look.",
     ],
     props: [
       ["type", '"single" | "multiple"', "", "One value, or each segment on its own."],
@@ -169,7 +176,7 @@ export function SearchHint() {
     </p>
   )
 }`,
-    notes: ["Use it for shortcuts in hints, menus and empty states.", "Inside a tooltip, pass the shortcut prop instead."],
+    notes: ["Use it for shortcuts in hints, menus and empty states."],
   },
 
   {
@@ -177,6 +184,7 @@ export function SearchHint() {
     title: "Button group",
     category: "actions",
     description: "Buttons joined into one control. Only the two ends keep their round corners.",
+    summary: "Buttons joined into one control.",
     usage: `import { ChevronDownIcon } from "@/components/icons/chevron-down"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
@@ -193,7 +201,6 @@ export function Merge() {
 }`,
     notes: [
       "Use it for actions that belong together: undo and redo, a main action and its menu.",
-      "To pick one of a set, use ToggleGroup. A button group is for actions, not for a choice.",
       "ButtonGroupText puts fixed text between the buttons, like a zoom level.",
     ],
     props: [["orientation", '"horizontal" | "vertical"', '"horizontal"', "Which way the buttons join."]],
@@ -215,8 +222,6 @@ export function Bold() {
 }`,
     notes: [
       "Use it in a toolbar for something that is on or off: bold, pin, mute.",
-      "In a form or a settings list, use Switch. It reads as a setting, and a toggle reads as a tool.",
-      "For several that exclude each other, use ToggleGroup.",
     ],
     props: [
       ["variant", '"default" | "outline"', '"default"', "outline adds a border and a white surface."],
@@ -271,6 +276,7 @@ export function Description() {
     title: "Label",
     category: "forms",
     description: "The name of a field. Clicking it focuses the control it points at.",
+    summary: "The name of a field.",
     usage: `import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 
@@ -290,6 +296,7 @@ export function Updates() {
     title: "Select",
     category: "forms",
     description: "A select that looks like Input and opens the same panel as the dropdown menu.",
+    summary: "Pick one value from a list.",
     usage: `import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export function Status() {
@@ -326,7 +333,7 @@ export function Terms() {
     </div>
   )
 }`,
-    notes: ["Use it when the choice is saved with a form.", "For a setting that applies at once, use Switch."],
+    notes: ["Use it when the choice is saved with a form."],
     primitive: radix("Checkbox", "checkbox"),
   },
   {
@@ -355,6 +362,7 @@ export function Digest() {
     title: "Field",
     category: "forms",
     description: "A label, a control, a hint and an error, laid out as one unit. Stack them, or put a switch on the right.",
+    summary: "A label, a control, a hint and an error.",
     usage: `import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
@@ -371,7 +379,6 @@ export function WorkspaceUrl({ error }: { error?: string }) {
     notes: [
       "Wrap every control that has a label in a Field, so the spacing between label, control and hint is the same on every form.",
       "FieldError renders nothing while it has no children, so you can leave it in place.",
-      "For a form that checks itself, use Form. Field only lays things out.",
     ],
     props: [
       ["orientation", '"vertical" | "horizontal"', '"vertical"', "horizontal puts the control on the right, for a switch or a checkbox."],
@@ -412,6 +419,7 @@ export function Plan() {
     title: "Slider",
     category: "forms",
     description: "Pick a number, or a range, by dragging. One thumb for each value you pass.",
+    summary: "Pick a number or a range by dragging.",
     usage: `import { Slider } from "@/components/ui/slider"
 
 export function Volume() {
@@ -431,7 +439,6 @@ export function PriceRange() {
 }`,
     notes: [
       "Use it when the rough position matters more than the exact number: volume, opacity, a price range.",
-      "When people need an exact value, use NumberField, or put one beside the slider.",
       "The value is always an array, even with one thumb.",
       "Name it with aria-label or aria-labelledby. A Label with htmlFor does not reach the thumb.",
     ],
@@ -448,6 +455,7 @@ export function PriceRange() {
     title: "Number field",
     category: "forms",
     description: "A number input with minus and plus buttons. It formats currency and percent, and holds the value inside min and max.",
+    summary: "A number input with minus and plus buttons.",
     usage: `import { Label } from "@/components/ui/label"
 import {
   NumberField,
@@ -481,6 +489,7 @@ export function Seats() {
     title: "Input OTP",
     category: "forms",
     description: "One box per digit for a code sent by email or text. It is a single input, so paste and autofill work.",
+    summary: "One box per digit for a code.",
     usage: `import { REGEXP_ONLY_DIGITS } from "input-otp"
 
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp"
@@ -509,6 +518,10 @@ export function VerifyCode({ onComplete }: { onComplete: (code: string) => void 
       "aria-invalid on InputOTP turns every box red.",
       "The phone keyboard offers the code from the text message on its own.",
     ],
+    props: [
+      ["index", "number", "", "On InputOTPSlot, and required. Which character the box shows, from 0."],
+      ["containerClassName", "string", "", "On InputOTP. Classes for the row around the boxes. className goes to the input itself."],
+    ],
     primitive: { label: "input-otp", href: "https://input-otp.rodz.dev" },
   },
   {
@@ -516,6 +529,7 @@ export function VerifyCode({ onComplete }: { onComplete: (code: string) => void 
     title: "Input group",
     category: "forms",
     description: "An input with text, an icon or a button inside its border, on either side.",
+    summary: "An input with text, an icon or a button inside.",
     usage: `import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 
 export function Amount() {
@@ -530,7 +544,6 @@ export function Amount() {
     notes: [
       "Use it for a unit, a fixed prefix like https://, or a small button that acts on the value.",
       "The group draws the border and the focus ring, so the whole thing reads as one field.",
-      "For a search box, use SearchField. It is this with the icon and the clear button built in.",
     ],
     props: [["align", '"inline-start" | "inline-end"', '"inline-start"', "On InputGroupAddon. Which side it sits on."]],
   },
@@ -539,6 +552,7 @@ export function Amount() {
     title: "Search field",
     category: "forms",
     description: "A search input with the icon in front, a clear button once there is text, and an optional key hint.",
+    summary: "A search input with a clear button.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -560,7 +574,6 @@ export function IssueSearch() {
 }`,
     notes: [
       "Use it to filter what is already on the page.",
-      "For search across the whole app, open a Command menu instead.",
       "Escape clears it. The shortcut prop only shows the key, so bind the key yourself.",
     ],
     props: [
@@ -576,6 +589,7 @@ export function IssueSearch() {
     title: "Combobox",
     category: "forms",
     description: "A select you can type into. It filters a list as you type and only accepts a value from it.",
+    summary: "A select you can type into.",
     usage: `import {
   Combobox,
   ComboboxContent,
@@ -606,8 +620,6 @@ export function Assignee() {
 }`,
     notes: [
       "Use it when the list is too long to scan: people, countries, repositories.",
-      "For fewer than about eight options, Select is quicker to use.",
-      "If people may type something that is not in the list, use Autocomplete.",
       "It works inside a Dialog, an Alert dialog, a Sheet and a Drawer. Escape closes the list first, then the dialog.",
       "Items can be objects with a label and a value. Pass the whole object as the item's value.",
     ],
@@ -624,6 +636,7 @@ export function Assignee() {
     title: "Autocomplete",
     category: "forms",
     description: "A text input that suggests as you type. The value is whatever was typed, so a suggestion is only a shortcut.",
+    summary: "A text input that suggests as you type.",
     usage: `import {
   Autocomplete,
   AutocompleteContent,
@@ -654,7 +667,6 @@ export function LabelInput() {
 }`,
     notes: [
       "Use it for free text with helpful suggestions: a label, a city, a recent search.",
-      "If the value must come from the list, use Combobox.",
       "It works inside a Dialog, an Alert dialog, a Sheet and a Drawer. Escape closes the list first, then the dialog.",
     ],
     props: [
@@ -668,6 +680,7 @@ export function LabelInput() {
     title: "Tag input",
     category: "forms",
     description: "Several short values in one field. Enter or a comma adds one, and Backspace removes the last.",
+    summary: "Several short values in one field.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -683,7 +696,6 @@ export function Labels() {
       "Use it for a short free list: labels, email addresses, keywords.",
       "Pasting text with commas adds every part at once. A value that is already there is skipped.",
       "With a name it posts one value per tag, as a group of checkboxes does. Read them with formData.getAll(name).",
-      "To pick several from a fixed list, use checkboxes.",
     ],
     props: [
       ["value", "string[]", "", "The tags, when you control them."],
@@ -702,6 +714,7 @@ export function Labels() {
     title: "Composer",
     category: "forms",
     description: "The box people write a message in. It grows with the text, sends on Enter and can stop a reply.",
+    summary: "The box people write a message in.",
     usage: `"use client"
 
 import { Composer, ComposerBar, ComposerInput, ComposerSend } from "@/components/ui/composer"
@@ -754,7 +767,6 @@ export function DueDay() {
 // <Calendar mode="range" numberOfMonths={2} selected={range} onSelect={setRange} />`,
     notes: [
       "Use it on its own when the calendar should stay on screen, as in a booking view.",
-      "Inside a form, use DatePicker, which keeps the calendar in a popover.",
       "It takes every react-day-picker prop: disabled days, a locale, the first day of the week. Your own classNames and components replace only the parts they name.",
       "For a day far away, like a birthday, captionLayout=\"dropdown\" turns the month and the year into lists.",
     ],
@@ -774,6 +786,7 @@ export function DueDay() {
     title: "Date picker",
     category: "forms",
     description: "A field that opens a calendar and closes once a day is picked.",
+    summary: "A field that opens a calendar.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -820,6 +833,7 @@ export function DueDate() {
     title: "File upload",
     category: "forms",
     description: "A drop area that is also a button. Chosen files list below it with their size and a remove button.",
+    summary: "A drop area that is also a button.",
     usage: `"use client"
 
 import { FileUpload } from "@/components/ui/file-upload"
@@ -863,6 +877,7 @@ export function Attachments({ onFiles }: { onFiles: (files: File[]) => void }) {
     title: "Form",
     category: "forms",
     description: "A form that checks itself with the browser's own rules and shows a message under the field that failed.",
+    summary: "A form that shows what is wrong under each field.",
     usage: `import { Button } from "@/components/ui/button"
 import { Form, FormControl, FormField, FormLabel, FormMessage, FormSubmit } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
@@ -899,6 +914,7 @@ export function Invite({ action }: { action: (data: FormData) => void }) {
     title: "Dialog",
     category: "overlays",
     description: "A card on a dimmed page with a title, a description and actions at the bottom right.",
+    summary: "A card on a dimmed page, with actions.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -959,9 +975,7 @@ export function RenameProject({ name, onRename }: { name: string; onRename: (nam
     notes: [
       "Use it for a short task or a decision that comes before anything else.",
       "Cancel comes first, the main action last.",
-      "To confirm a delete, use Alert dialog. A click outside closes a Dialog.",
       "It is never taller than the screen. Put what may be long in DialogBody, which scrolls while the title and the buttons stay.",
-      "For longer forms that keep the page in view, use Sheet.",
     ],
     props: [
       ["showCloseButton", "boolean", "true", "On DialogContent. The close button in the corner."],
@@ -975,6 +989,7 @@ export function RenameProject({ name, onRename }: { name: string; onRename: (nam
     title: "Sheet",
     category: "overlays",
     description: "A panel that slides in from an edge, over the same overlay as Dialog.",
+    summary: "A panel that slides in from an edge.",
     usage: `import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -1012,7 +1027,6 @@ export function EditIssue() {
 }`,
     notes: [
       "Use it for detail panels, filters and the mobile menu.",
-      "For a short yes or no question, use Dialog.",
       "Put what may be long in SheetBody. It scrolls, and the header and the footer stay put.",
       "It is 380px wide on the left and the right. A class such as w-[600px] or sm:w-[480px] on SheetContent changes that.",
     ],
@@ -1049,7 +1063,7 @@ export function Rename() {
     </Popover>
   )
 }`,
-    notes: ["Use it when the content has fields or more than a list of actions.", "For a list of actions, use Dropdown menu. For a hint, use Tooltip.", "Give PopoverContent an aria-label. It is a dialog, and it has no title of its own."],
+    notes: ["Use it when the content has fields or more than a list of actions.", "Give PopoverContent an aria-label. It is a dialog, and it has no title of its own."],
     primitive: radix("Popover", "popover"),
   },
   {
@@ -1109,6 +1123,7 @@ export function RowActions() {
     title: "Tooltip",
     category: "overlays",
     description: "An ink chip that names a control, with the shortcut in mono. No arrow.",
+    summary: "A small chip that names a control.",
     usage: `import { StarIcon } from "@/components/icons/star"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -1224,6 +1239,7 @@ toast.success("Invoice sent", {
     title: "Alert dialog",
     category: "overlays",
     description: "A dialog that has to be answered. It does not close on an outside click, and focus starts on Cancel.",
+    summary: "A dialog that has to be answered.",
     usage: `import {
   AlertDialog,
   AlertDialogAction,
@@ -1273,6 +1289,7 @@ export function DeleteWorkspace({ onDelete }: { onDelete: () => void }) {
     title: "Hover card",
     category: "overlays",
     description: "A preview that opens when the pointer rests on a link: a person, a repository, a page.",
+    summary: "A preview that opens over a link.",
     usage: `import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 
 export function Author() {
@@ -1291,7 +1308,6 @@ export function Author() {
     notes: [
       "The card is extra. It opens on hover and on keyboard focus, but touch and screen reader users never get it, so everything in it must also be on the page the link goes to.",
       "The trigger should be a link. For a button that opens a panel, use Popover.",
-      "For one short line of text, use Tooltip.",
     ],
     primitive: radix("Hover Card", "hover-card"),
   },
@@ -1300,6 +1316,7 @@ export function Author() {
     title: "Drawer",
     category: "overlays",
     description: "A panel that slides up from the bottom of the screen and can be dragged down to close.",
+    summary: "A panel that slides up and can be dragged down.",
     usage: `import { Button } from "@/components/ui/button"
 import {
   Drawer,
@@ -1346,6 +1363,7 @@ export function Filters() {
     title: "Context menu",
     category: "overlays",
     description: "The dropdown menu, opened by a right click or a long press on whatever the trigger wraps.",
+    summary: "A menu on right click or long press.",
     usage: `import {
   ContextMenu,
   ContextMenuContent,
@@ -1387,6 +1405,7 @@ export function FileRow({ children }: { children: React.ReactNode }) {
     title: "Tabs",
     category: "navigation",
     description: "Tabs in three looks: pill for views, segmented for small settings, line for page sections.",
+    summary: "Tabs in three looks: pill, segmented and line.",
     usage: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function IssueViews() {
@@ -1448,12 +1467,14 @@ export function Path() {
   )
 }`,
     notes: ["Use it on pages two or more levels deep.", "The last item is the current page and is not a link."],
+    props: [["asChild", "boolean", "false", "On BreadcrumbLink. Render the child instead, a router Link for example."]],
   },
   {
     name: "sidebar",
     title: "Sidebar",
     category: "navigation",
     description: "The app sidebar: groups, a raised pill for the active item, counts and a 64px icon rail.",
+    summary: "The sidebar of an app, with an icon rail.",
     usage: `import { InboxIcon } from "@/components/icons/inbox"
 import { SettingsIcon } from "@/components/icons/settings"
 import {
@@ -1511,6 +1532,7 @@ export function AppSidebar({ collapsed }: { collapsed: boolean }) {
     title: "Pagination",
     category: "navigation",
     description: "Page links for a list that is split across pages, with previous, next and a gap for the pages in between.",
+    summary: "Links for a list split across pages.",
     usage: `import {
   Pagination,
   PaginationContent,
@@ -1563,6 +1585,7 @@ export function Pages() {
     title: "Navigation menu",
     category: "navigation",
     description: "Site navigation with panels of links that open under the bar. One panel resizes as you move between items.",
+    summary: "Site navigation with panels that open under the bar.",
     usage: `import {
   NavigationMenu,
   NavigationMenuContent,
@@ -1605,6 +1628,7 @@ export function SiteNav() {
     title: "Menubar",
     category: "navigation",
     description: "A row of menus, as at the top of a desktop app: File, Edit, View.",
+    summary: "A row of menus, like a desktop app.",
     usage: `import {
   Menubar,
   MenubarContent,
@@ -1636,7 +1660,7 @@ export function EditorMenu() {
       "Most web apps do not need one. A few buttons and one DropdownMenu are easier to learn.",
     ],
     props: [
-      ["variant", '"default" | "danger"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
+      ["variant", '"default" | "danger" | "destructive"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
       ["inset", "boolean", "false", "On MenubarItem. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Menubar", "menubar"),
@@ -1646,6 +1670,7 @@ export function EditorMenu() {
     title: "Stepper",
     category: "navigation",
     description: "Where someone is in a fixed sequence. Finished steps show a check, and later steps are grey.",
+    summary: "Where someone is in a fixed sequence.",
     usage: `import { Stepper, StepperItem } from "@/components/ui/stepper"
 
 export function Setup({ step }: { step: number }) {
@@ -1661,7 +1686,6 @@ export function Setup({ step }: { step: number }) {
       "Use it for a flow with three to five steps in a fixed order: setup, checkout.",
       "It shows progress and does not change the step. Your Back and Continue buttons set value.",
       "Set value to the number of steps to mark them all done.",
-      "For views people can open in any order, use Tabs.",
     ],
     props: [
       ["value", "number", "", "The current step, counted from 0."],
@@ -1704,6 +1728,7 @@ export function Labels() {
     title: "Avatar",
     category: "display",
     description: "A photo or initials in four sizes, with a status dot and groups.",
+    summary: "A photo or initials, with a status dot.",
     usage: `import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 export function Owner() {
@@ -1724,6 +1749,7 @@ export function Owner() {
     title: "Card",
     category: "display",
     description: "A surface card with a header, an action slot, content and right-aligned footer actions.",
+    summary: "A surface with a header, content and actions.",
     usage: `import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -1755,6 +1781,7 @@ export function Plan() {
     title: "Alert",
     category: "display",
     description: "A note inside the page. The card stays surface and the icon takes the state colour.",
+    summary: "A note inside the page.",
     usage: `import { TriangleAlertIcon } from "@/components/icons/triangle-alert"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
@@ -1767,7 +1794,7 @@ export function TrialEnding() {
     </Alert>
   )
 }`,
-    notes: ["Use it for something the person should know before they go on.", "For something that already happened, use Toast."],
+    notes: ["Use it for something the person should know before they go on."],
     props: [
       ["variant", '"default" | "ok" | "warn" | "danger" | "destructive"', '"default"', "Colours the icon only. destructive is another name for danger."],
       ["role", "string", '"status" or "alert"', "warn and danger interrupt a screen reader. The others wait their turn. Pass note for a box that is there from the start."],
@@ -1778,6 +1805,7 @@ export function TrialEnding() {
     title: "Accordion",
     category: "display",
     description: "Stacked sections that open one at a time or all at once. The plus turns into a cross.",
+    summary: "Stacked sections that open and close.",
     usage: `import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 export function Faq() {
@@ -1794,7 +1822,7 @@ export function Faq() {
     </Accordion>
   )
 }`,
-    notes: ["Use it for FAQs and long settings that people open one at a time.", "For a single section, use Collapsible."],
+    notes: ["Use it for FAQs and long settings that people open one at a time."],
     props: [["level", "1 | 2 | 3 | 4 | 5 | 6", "3", "On AccordionTrigger. The level of the heading around the button, one below the heading above the accordion."]],
     primitive: radix("Accordion", "accordion"),
   },
@@ -1828,6 +1856,7 @@ export function Advanced() {
     title: "Code block",
     category: "display",
     description: "A file or terminal snippet in a card, with its name and a copy button.",
+    summary: "A file or a command, with a copy button.",
     usage: `import { CodeBlock } from "@/components/ui/code-block"
 
 export function Install() {
@@ -1859,6 +1888,7 @@ export function Install() {
     title: "Log view",
     category: "display",
     description: "A log that streams in: levels, times, folding groups, search marks and lines you can pick. It stays quick with ten thousand lines.",
+    summary: "A log that streams in, and stays quick when long.",
     usage: `import { LogView, type LogLine } from "@/components/ui/log-view"
 
 export function BuildLog({ lines, running }: { lines: LogLine[]; running: boolean }) {
@@ -1880,12 +1910,14 @@ export function BuildLog({ lines, running }: { lines: LogLine[]; running: boolea
       "Give it a height: --log-height (360px by default) or a height class. Only the lines in view are drawn.",
       "ANSI colour codes in text are read, all other escape codes are dropped, and nothing is set as HTML. A colour does not carry over to the next line.",
       "The browser's own find only sees the drawn lines. Use query or searchable.",
+      "parseAnsi(text) is exported too. It gives { plain, segments }.",
+    ],
+    styling: [
       "Size variables: --log-height, --log-fs, --log-row, --log-pad, --log-gap, --log-font, --log-number-w, --log-time-w, --log-source-w, --log-radius.",
       "Box variables: --log-bg (keep it opaque), --log-ink, --log-muted, --log-line, --log-head-bg, --log-hover, --log-picked-fill, --log-picked-bar.",
       "Level and group variables: --log-debug-ink, --log-ok-ink, --log-warn-fill, --log-warn-ink, --log-error-fill, --log-error-ink, --log-cause-fill, --log-cause-bar, --log-group-fill, --log-group-ink.",
       "Search variables: --log-mark-fill, --log-mark-ink, --log-match-fill, --log-match-ink.",
       "ANSI variables: --log-ansi-black, red, green, yellow, blue, magenta, cyan and white, and the same with bright- before the colour. Red, green and yellow follow danger, ok and warn; the rest are greys.",
-      "parseAnsi(text) is exported too. It gives { plain, segments }.",
     ],
     props: [
       ["lines", "LogLine[]", "", "The log, oldest first."],
@@ -1922,6 +1954,7 @@ export function BuildLog({ lines, running }: { lines: LogLine[]; running: boolea
     title: "Diff view",
     category: "display",
     description: "The changes in one file, unified or in two columns, with folded context, coloured code and room for comments between the lines.",
+    summary: "The changes in one file, unified or side by side.",
     usage: `"use client"
 
 import * as React from "react"
@@ -1949,6 +1982,8 @@ export function Change({ before, after }: { before: string; after: string }) {
       "An annotation sits under its side and line, line 0 above the first line. It is drawn only while its line is, so one inside folded lines shows once they are opened.",
       "Only the rows near the window are in the page, in chunks of 40. The browser's find and a mouse selection across a long stretch see only those. Use query and match to search, and the keyboard to copy a long range.",
       "Split always wraps and draws unified when the diff is narrower than splitFrom. Colours are worked out by lib/code-tokens, which colours code and does not parse it.",
+    ],
+    styling: [
       "Variables, all with a token as fallback: --diff-bg, --diff-line, --diff-radius, --diff-font, --diff-font-size, --diff-line-height, --diff-tab-size, --diff-gutter-width, --diff-gutter-bg, --diff-gutter-ink, --diff-add-bg, --diff-add-gutter-bg, --diff-add-word-bg, --diff-add-ink, --diff-del-bg, --diff-del-gutter-bg, --diff-del-word-bg, --diff-del-ink, --diff-empty-bg, --diff-hunk-bg, --diff-hunk-ink, --diff-selected-bg, --diff-selected-gutter-bg, --diff-match-bg, --diff-comment-bg, --diff-comment-ink, --diff-note-bg, --diff-note-width, --diff-header-bg, --diff-header-height, --diff-header-top, --diff-header-font-size, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name and --code-punctuation.",
     ],
     props: [
@@ -1995,6 +2030,7 @@ export function Change({ before, after }: { before: string; after: string }) {
     title: "Code editor",
     category: "display",
     description: "A small editor for a query, a body or a config: coloured code, line numbers, suggestions and marks under what is wrong.",
+    summary: "A small editor for a query, a body or a config.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -2023,10 +2059,12 @@ export function Query() {
       "Languages: sql, json, js (also ts and tsx), bash, html, css, yaml, python and text. The colouring comes from the small tokenizer in lib/code-tokens.ts, which does not parse, so problems come from you as marks.",
       "Past 300 lines only the lines in view are drawn. With wrap every line is drawn, so keep wrapped text short.",
       "It does not fold, find and replace, or edit with several carets. The browser's find does not scroll to text inside it.",
-      "Colour variables: --code-editor-bg, --code-editor-border, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name, --code-punctuation, --code-caret, --code-selection, --code-current-line, --code-line-number, --code-line-number-current, --code-bracket, --code-variable, --code-variable-fill, --code-mark-danger, --code-mark-warn, --code-mark-info.",
-      "Size variables: --code-editor-font, --code-editor-font-size, --code-editor-line-height, --code-editor-padding-x, --code-editor-padding-y, --code-editor-gutter, --code-editor-max-height, --code-editor-radius. On phones the text is never under 16px.",
       "Change type and spacing through the variables only. A class that restyles one of the two layers puts them out of line.",
       "The suggestion menu is drawn at the end of the page, outside the editor, so dress it with menuClassName.",
+    ],
+    styling: [
+      "Colour variables: --code-editor-bg, --code-editor-border, --code-plain, --code-keyword, --code-string, --code-number, --code-comment, --code-name, --code-punctuation, --code-caret, --code-selection, --code-current-line, --code-line-number, --code-line-number-current, --code-bracket, --code-variable, --code-variable-fill, --code-mark-danger, --code-mark-warn, --code-mark-info.",
+      "Size variables: --code-editor-font, --code-editor-font-size, --code-editor-line-height, --code-editor-padding-x, --code-editor-padding-y, --code-editor-gutter, --code-editor-max-height, --code-editor-radius. On phones the text is never under 16px.",
     ],
     props: [
       ["value, defaultValue", "string", '""', "The text, controlled or not."],
@@ -2061,6 +2099,7 @@ export function Query() {
     title: "JSON tree",
     category: "display",
     description: "A JSON value as a tree that folds, searches, copies a value or its path, and tells you which one was picked.",
+    summary: "A JSON value as a tree you can search and copy.",
     usage: `"use client"
 
 import { JsonTree } from "@/components/ui/json-tree"
@@ -2075,6 +2114,8 @@ export function Body() {
       "Only the rows in view are drawn. The tree scrolls inside itself, 26rem tall at most. Set --json-height to give it a set height, or --json-max-height: none to let it grow, which draws every row.",
       "Paths read $.items[0].name, and $[\"content-type\"] for a key that is not a plain name. jsonPaths(value, depth) lists the paths to open, and jsonText(value) is what Copy value writes.",
       "compare marks what differs from an older value. Objects are matched by key and arrays by position, so an item added in the middle of a list reads as changes after it.",
+    ],
+    styling: [
       "Size: --json-row, --json-font-size, --json-font, --json-indent, --json-padding, --json-height, --json-max-height.",
       "Text: --json-ink, --json-key, --json-string, --json-number, --json-boolean, --json-null, --json-punctuation, --json-summary, --json-link. Key, string, number, boolean, null and punctuation fall back to --code-* first.",
       "Fills: --json-hover, --json-selected-fill, --json-match-fill, --json-match-current-fill, --json-added-fill, --json-removed-fill, --json-changed-fill, --json-guide, --json-actions.",
@@ -2111,6 +2152,7 @@ export function Body() {
     title: "Data grid",
     category: "display",
     description: "A spreadsheet of typed cells you edit in place, with ranges, copy and paste, pending changes and thousands of rows.",
+    summary: "A spreadsheet of typed cells you edit in place.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -2139,6 +2181,8 @@ export function Users({ rows }: { rows: User[] }) {
       "The browser's own find only sees rows in view. Use query to mark matches and findInGrid with activeCell to step through them.",
       "countChanges(changes) counts the changed cells. findInGrid(rows, columns, rowId, query, changes) lists the cells that hold a text.",
       "A column is { id, header, name, type, typeLabel, icon, width, minWidth, options, editable, nullable, sortable, align, value, cell, editor, parse, action }. type is text, number, boolean, date, json, enum, uuid or array.",
+    ],
+    styling: [
       "Sizes: --grid-row (a row, --row), --grid-head (the header), --grid-max-height (32rem), --grid-font (--fs-ui), --grid-font-family, --grid-head-font (12px), --grid-pad (10px), --grid-gutter (44px, 68px with a row button), --grid-radius (0).",
       "Colours: --grid-bg, --grid-head-bg, --grid-ink, --grid-head-ink, --grid-type-ink, --grid-line, --grid-row-hover, --grid-row-selected, --grid-row-active, --grid-range-fill, --grid-active, --grid-null-ink, --grid-number-ink, --grid-boolean-ink.",
       "State colours: --grid-pending-fill, --grid-pending-mark, --grid-added-fill, --grid-deleted-fill, --grid-deleted-ink, --grid-error, --grid-match-fill. Each falls back to a Plain token.",
@@ -2211,7 +2255,7 @@ export function RowLoading() {
     </div>
   )
 }`,
-    notes: ["Match the size and shape of what will load, so the page doesn't jump.", "For an action in progress, disable the button instead."],
+    notes: ["Match the size and shape of what will load, so the page doesn't jump."],
   },
   {
     name: "separator",
@@ -2237,6 +2281,7 @@ export function Meta() {
     title: "Scroll area",
     category: "display",
     description: "A scrolling box with a thin thumb that looks the same in every browser.",
+    summary: "A scrolling box that looks the same in every browser.",
     usage: `import { ScrollArea } from "@/components/ui/scroll-area"
 
 export function Members({ names }: { names: string[] }) {
@@ -2255,7 +2300,6 @@ export function Members({ names }: { names: string[] }) {
     notes: [
       "Use it for lists inside cards, menus and panels.",
       "Give it a height, or a max height to let it grow with its content first.",
-      "Let the page itself scroll natively.",
     ],
     props: [
       ["viewportRef", "Ref<HTMLDivElement>", "", "The element that scrolls, to read or set its position."],
@@ -2269,6 +2313,7 @@ export function Members({ names }: { names: string[] }) {
     title: "Table",
     category: "display",
     description: "A plain data table. Hairlines between rows, a small grey header, and a row height that follows the density.",
+    summary: "A plain table of data.",
     usage: `import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 export function Invoices({ rows }: { rows: { id: string; customer: string; amount: string }[] }) {
@@ -2295,7 +2340,6 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
 }`,
     notes: [
       "Use it when rows come from the server already sorted and paged.",
-      "For sorting, filtering and selection in the browser, use DataTable, which is built on this.",
       "Align numbers to the end and give them tabular-nums so the digits line up.",
       "A wide table scrolls sideways inside its own box, so the page never does.",
       "For a header that stays in view, give that box a height with containerProps and pass sticky to TableHeader.",
@@ -2311,6 +2355,7 @@ export function Invoices({ rows }: { rows: { id: string; customer: string; amoun
     title: "Data table",
     category: "display",
     description: "A table that sorts, filters, pages and selects on its own. Give it rows and columns.",
+    summary: "A table that sorts, filters, pages and selects.",
     usage: `"use client"
 
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
@@ -2358,6 +2403,7 @@ export function Invoices({ rows, query }: { rows: Invoice[]; query: string }) {
     title: "Spinner",
     category: "display",
     description: "A ring that turns while something loads. It takes the text colour and sits inside a button.",
+    summary: "A ring that turns while something loads.",
     usage: `import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -2371,8 +2417,6 @@ export function Save({ saving }: { saving: boolean }) {
 }`,
     notes: [
       "Use it for a short wait with no known length, inside the thing that is waiting.",
-      "While a page or a list loads, show a Skeleton in the shape of what is coming.",
-      "When you know how far along it is, use Progress.",
       "Beside text that already says it, pass aria-hidden, so it is not said twice.",
       "It is 16px. Change the size with a size class, like size-6.",
     ],
@@ -2383,6 +2427,7 @@ export function Save({ saving }: { saving: boolean }) {
     title: "Progress",
     category: "display",
     description: "How far a task has got, as a bar. Without a value, the bar slides from side to side.",
+    summary: "How far a task has got, as a bar.",
     usage: `import { Progress } from "@/components/ui/progress"
 
 export function Upload({ percent }: { percent: number }) {
@@ -2393,7 +2438,6 @@ export function Upload({ percent }: { percent: number }) {
 // <Progress aria-label="Connecting" />`,
     notes: [
       "Use it for a task that will finish: an upload, an import, a setup flow.",
-      "For a level that just is what it is, like storage used, use Meter.",
       "Show the number beside it when people will wait long enough to care.",
     ],
     props: [
@@ -2407,6 +2451,7 @@ export function Upload({ percent }: { percent: number }) {
     title: "Meter",
     category: "display",
     description: "A measurement inside a known range, with a label and the value: storage used, seats taken.",
+    summary: "A measurement inside a known range.",
     usage: `import { Meter, MeterLabel, MeterTrack, MeterValue } from "@/components/ui/meter"
 
 export function Storage({ used }: { used: number }) {
@@ -2431,6 +2476,7 @@ export function Storage({ used }: { used: number }) {
     title: "Empty state",
     category: "display",
     description: "What a list shows before it has anything in it: an icon, a title, one line and the first action.",
+    summary: "What a list shows before anything is in it.",
     usage: `import { InboxIcon } from "@/components/icons/inbox"
 import { Button } from "@/components/ui/button"
 import {
@@ -2501,6 +2547,7 @@ export function Churn() {
     title: "Timeline",
     category: "display",
     description: "Events in order, joined by a line. Each has a mark, a title, a time and an optional body.",
+    summary: "Events in order, joined by a line.",
     usage: `import { RocketIcon } from "@/components/icons/rocket"
 import {
   Timeline,
@@ -2537,7 +2584,6 @@ export function Activity() {
     notes: [
       "Use it for a history: activity on an issue, the steps of a deploy, an order's status.",
       "Put the newest first when people come to see what just happened.",
-      "For steps someone still has to do, use Stepper.",
     ],
     props: [["tone", '"default" | "ok" | "warn" | "danger" | "brand"', '"default"', "On TimelineDot. The colour of the mark."]],
   },
@@ -2546,6 +2592,7 @@ export function Activity() {
     title: "Tree view",
     category: "display",
     description: "A nested list with branches that open and close: files, a page outline, categories.",
+    summary: "A nested list with branches that open and close.",
     usage: `"use client"
 
 import { TreeView, type TreeNode } from "@/components/ui/tree-view"
@@ -2569,7 +2616,6 @@ export function Files({ onOpen }: { onOpen: (id: string) => void }) {
       "It is one tab stop. Up and Down move, Right opens a branch or steps into it, Left closes it or steps out, and Enter selects.",
       "Clicking a branch opens or closes it. Only a leaf can be selected.",
       "The branches around the selected item open on their own, so it always shows. When you control expanded, opening them is up to you.",
-      "For one level of sections, use Accordion. For app navigation, use Sidebar.",
     ],
     props: [
       ["items", "TreeNode[]", "", "id, label, and optionally icon and children."],
@@ -2586,6 +2632,7 @@ export function Files({ onOpen }: { onOpen: (id: string) => void }) {
     title: "Carousel",
     category: "display",
     description: "Slides in a row that scroll sideways and snap into place, with arrows and dots.",
+    summary: "Slides that scroll sideways and snap into place.",
     usage: `import {
   Carousel,
   CarouselContent,
@@ -2618,7 +2665,6 @@ export function Screens({ images }: { images: { src: string; alt: string }[] }) 
       "The browser does the scrolling with CSS scroll snap, so swipe and trackpad work and there is no carousel library to install.",
       "It never moves on its own. A slide that changes while someone is reading it is one they miss.",
       "To show more than one slide at a time, set a basis on CarouselItem, like basis-1/2.",
-      "If every slide matters, lay them out in a grid instead. Most people only see the first.",
     ],
     props: [["dotLabel", "(slide: number, count: number) => string", "", "On CarouselDots. What a screen reader hears on each dot. Slide 1 of 5 unless you change it."]],
   },
@@ -2627,6 +2673,7 @@ export function Screens({ images }: { images: { src: string; alt: string }[] }) 
     title: "Resizable",
     category: "display",
     description: "Panels that share a box and can be dragged wider or narrower, side by side or stacked.",
+    summary: "Panels you drag wider or narrower.",
     usage: `import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 
 export function Workspace() {
@@ -2666,33 +2713,30 @@ export function byCategory(id: Category) {
   return COMPONENTS.filter((c) => c.category === id);
 }
 
-export type DocLink = { href: string; title: string; text: string };
+/** `words` also find the page in the search and the sidebar, on top of its title. */
+export type DocLink = { href: string; title: string; text: string; words?: string };
 
 /* The guides under /docs, in reading order. */
 export const DOC_PAGES: DocLink[] = [
   { href: "/docs", title: "Introduction", text: "What Plain is and how the pieces fit." },
-  { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI, and what happens to components you already have." },
-  { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in a few lines of your own CSS." },
+  { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI." },
+  { href: "/docs/first-page", title: "Build your first page", text: "From an empty folder to a working login." },
+  { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in your own CSS." },
   { href: "/docs/dark-mode", title: "Dark mode", text: "One class, and a script to stop the flash." },
   { href: "/docs/accessibility", title: "Accessibility", text: "What the kit handles for you, and what is still yours." },
-  { href: "/docs/ai-agents", title: "Using with AI agents", text: "Three ways to hand Plain to a coding agent or a chat." },
-  { href: "/docs/mcp", title: "MCP server", text: "One URL that gives your coding agent every component." },
+  { href: "/docs/ai-agents", title: "Using with AI agents", text: "Give Plain to a coding agent or a chat." },
+  { href: "/docs/mcp", title: "MCP server", text: "One URL that gives your coding agent the whole kit." },
   { href: "/docs/faq", title: "FAQ", text: "Short answers to common questions." },
   { href: "/docs/changelog", title: "Changelog", text: "What shipped and when." },
 ];
 
-/* The design system under /design-system: one page per kind of token. */
+/* The design system under /design-system. Its sections are in components/docs/design/, a file per kind of token. */
 export const DESIGN_PAGES: DocLink[] = [
   { href: "/design-system", title: "Overview", text: "The rules behind the kit, and the tokens that carry them." },
-  { href: "/design-system/colour", title: "Colour", text: "Every colour token in light and dark." },
-  { href: "/design-system/typography", title: "Typography", text: "Two fonts, three weights." },
-  { href: "/design-system/spacing", title: "Spacing and density", text: "A 4px grid and two sizes of control." },
-  { href: "/design-system/radius", title: "Radius", text: "Five radii, and what each one is for." },
-  { href: "/design-system/shadows", title: "Shadows", text: "Four shadows. Most things have none." },
+  { href: "/design-system/colour", title: "Colour and depth", text: "Every colour, the shadows, and what sits above what.", words: "color dark light surfaces accent shadows layers z-index overlay" },
+  { href: "/design-system/typography", title: "Type and spacing", text: "Fonts, sizes, density, spacing and corners.", words: "typography fonts weight text size density compact grid radius corners rounded" },
   { href: "/design-system/motion", title: "Motion", text: "Short, and only where it explains something." },
-  { href: "/design-system/iconography", title: "Iconography", text: "Plain's own icons: three sizes, two styles, one motion each." },
-  { href: "/design-system/focus", title: "Focus", text: "The outline every control shows from the keyboard." },
-  { href: "/design-system/layers", title: "Layers", text: "What sits above what." },
+  { href: "/design-system/iconography", title: "Icons and focus", text: "Plain's own icons, and the outline that shows keyboard focus.", words: "iconography ring keyboard outline" },
 ];
 
 /*
@@ -2700,7 +2744,7 @@ export const DESIGN_PAGES: DocLink[] = [
  * client parts (sidebar, search, filter chips) so the long strings above
  * stay on the server.
  */
-type NavLink = { href: string; title: string };
+type NavLink = { href: string; title: string; words?: string };
 
 export type NavIndex = {
   docs: NavLink[];
@@ -2718,7 +2762,7 @@ export type NavIndex = {
 export function navIndex(): NavIndex {
   return {
     docs: DOC_PAGES.map(({ href, title }) => ({ href, title })),
-    design: DESIGN_PAGES.map(({ href, title }) => ({ href, title })),
+    design: DESIGN_PAGES.map(({ href, title, words }) => ({ href, title, words })),
     groups: CATEGORIES.map((c) => ({
       id: c.id,
       label: c.label,

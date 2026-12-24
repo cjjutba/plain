@@ -1,4 +1,3 @@
-import { stepLabel, stepsOf } from "@/components/site/flows";
 import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { CATEGORY_WORDS } from "@/lib/find-words";
@@ -10,6 +9,7 @@ import { PRO_PRODUCTS, PRO_SETS, picturesOf, piecesOf, viewPictures, type Pictur
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 import { blockSize, cardShots } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
+import { stepLabel, stepsOf } from "@/lib/steps";
 import { viewThumb, type Thumb } from "@/lib/thumbs";
 
 /*
@@ -111,7 +111,7 @@ export function library(): Entry[] {
     ...COMPONENTS.map((item): Entry => ({ kind: "component", title: item.title, text: item.description, from: labelIn(CATEGORIES, item.category), href: `/components/${item.name}`, pro: false, words: "", names: NAMES.get(item.name), thumb: { name: item.name } })),
     ...ICONS.map((icon): Entry => ({ kind: "icon", title: icon.title, text: "", from: "", href: `/icons/${icon.name}`, pro: false, words: icon.words, shapes: iconShapes(icon.name, ICON_STYLE) })),
     ...LISTS.map(([name, text]): Entry => ({ kind: "doc", title: `All ${name}`, text, from: "", href: `/${name}`, pro: false, words: "overview library list", names: [[name, 0]] })),
-    ...DOC_PAGES.map((page): Entry => ({ kind: "doc", title: page.title, text: page.text, from: "Docs", href: page.href, pro: false, words: "docs guide" })),
-    ...DESIGN_PAGES.map((page): Entry => ({ kind: "doc", title: page.title, text: page.text, from: "Design system", href: page.href, pro: false, words: "design system tokens" })),
+    ...DOC_PAGES.map((page): Entry => ({ kind: "doc", title: page.title, text: page.text, from: "Docs", href: page.href, pro: false, words: `docs guide ${page.words ?? ""}` })),
+    ...DESIGN_PAGES.map((page): Entry => ({ kind: "doc", title: page.title, text: page.text, from: "Design system", href: page.href, pro: false, words: `design system tokens ${page.words ?? ""}` })),
   ];
 }

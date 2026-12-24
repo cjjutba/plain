@@ -5,7 +5,7 @@ import { PRO_PRODUCTS } from "@/lib/pro";
 
 export const metadata: Metadata = {
   title: "Products",
-  description: "A whole AI assistant app as React code: sign up, onboarding, the app itself, billing and settings in one look.",
+  description: "Whole apps as React code: sign up, onboarding, the app itself, billing and settings, each in a look of its own.",
 };
 
 export default function ProductsPage() {

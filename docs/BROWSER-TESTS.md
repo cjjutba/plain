@@ -31,8 +31,17 @@ A new screen, step or block is found by itself, from `lib/screens.ts`,
 
 In a cloud session Chromium is there: use `--project=chromium`. If Playwright says
 it is missing, add `E2E_CHROMIUM=/opt/pw-browsers/chromium`. The other two can't be
-downloaded there, so GitHub runs them. On your own computer
-`pnpm exec playwright install` gets all three.
+downloaded there, but Playwright's own image has them. Start `dockerd` if Docker does
+not answer, start the built site on port 3210, then:
+
+```bash
+docker run --rm --init --network host --ipc=host -v $PWD:$PWD -w $PWD \
+  -e E2E_URL=http://localhost:3210 mcr.microsoft.com/playwright:v<version of @playwright/test>-noble \
+  npx playwright test --project=webkit
+```
+
+On your own computer `pnpm exec playwright install` gets all three. GitHub runs the tests
+in the same image, in the version of `@playwright/test` that is installed.
 
 "WebKit" is Safari's engine on Linux. It finds most of what breaks in Safari, but it
 is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
@@ -45,7 +54,7 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
   console or a missing file, show words, pictures and fonts, and not scroll sideways.
 - **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;
   a whole onboarding with Back and Forward, an address that is taken and an invite
-  that fails; an issue made, changed, deleted and undone. Each by keyboard alone, with
+  that fails; an icon picked from a list; an issue made, changed, deleted and undone. Each by keyboard alone, with
   a mouse, and at the size of a phone. By keyboard, everything is reached with Tab
   or Shift and Tab, and has to show its focus.
 - **The site** (`site.spec.ts`): the links at the top, the search and the

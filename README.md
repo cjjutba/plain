@@ -162,15 +162,16 @@ The site's pages:
 | Route | What it shows |
 | --- | --- |
 | `/` | Home: what Plain is, screens from the kit and from Pro, how to install it, and the price |
-| `/components` | Every component as a live preview card, grouped by category |
+| `/components` | Every component on a card you can use it in, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
-| `/blocks` | Every block with a preview, grouped by category |
+| `/blocks` | Every block as a picture, grouped by category, with a link to try it |
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
-| `/screens` | Every screen with a preview, grouped by category |
+| `/screens` | Every screen by category, as a picture, with a link to try it |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches |
 | `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |
+| `/try/<name>` | One free block or screen to use, in the whole window |
 | `/view/<name>` | One block or screen alone, for the preview frames |
 | `/mcp` | The MCP server (Streamable HTTP, stateless, read only) |
 | any other address | A 404 page with the main sections |

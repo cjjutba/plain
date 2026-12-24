@@ -12,11 +12,10 @@ import { basename, join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import { flows } from "@/components/site/flows";
 import { BLOCKS, type Block } from "@/lib/blocks";
 import { SCALE, SMALL } from "@/lib/pro";
 import { SCREENS, type Screen } from "@/lib/screens";
-import { SHOT_SIZES, WALK, blockSize, shotFile, shotModes, smallFile, stepFile } from "@/lib/shots";
+import { SHOT_SIZES, blockSize, shotFile, shotModes, smallFile } from "@/lib/shots";
 
 const FOLDER = "public/shots";
 const AT_ONCE = 4;
@@ -52,11 +51,7 @@ const shotsOfScreen = ({ name, mode }: Screen): Shot[] =>
 const shotsOfBlock = ({ name, thumb }: Block): Shot[] =>
   shotModes().map((look) => ({ of: name, file: join("public", shotFile(name, look, "wide")), path: `/view/${name}?mode=${look}`, size: blockSize(thumb), scale: thumb > 1000 ? 1.4 : 2, middle: true }));
 
-const steps = flows()
-  .filter((flow) => flow.name === WALK)
-  .flatMap(({ name, mode, steps }) => steps.map((step): Shot => ({ of: name, file: join("public", stepFile(step)), path: `/view/${name}?mode=${mode}&step=${step}`, size: SHOT_SIZES.phone, scale: 2 })));
-
-const all = [...SCREENS.flatMap(shotsOfScreen), ...BLOCKS.flatMap(shotsOfBlock), ...steps];
+const all = [...SCREENS.flatMap(shotsOfScreen), ...BLOCKS.flatMap(shotsOfBlock)];
 
 const shrink = (file: string) => sharp(file).resize({ width: SMALL }).avif({ quality: 50, effort: 3 }).toFile(smallFile(file));
 

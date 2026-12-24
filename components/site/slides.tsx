@@ -11,11 +11,12 @@ import { cn } from "@/lib/utils";
 
 import { ProBadge } from "./pro-badge";
 import { ScreenPicture } from "./screen-picture";
+import { TryLink } from "./try-link";
 
 /* How wide a wide picture is, the same as --slide below. */
 const SIZES = "(min-width: 1327px) 1088px, 82vw";
 
-export type Slide = { id: string; title: string; text: string; href: string; pro?: boolean; wide: Picture; /** The same page at night, for a screen that follows the mode of the site. */ dark?: Picture; phone: Picture };
+export type Slide = { id: string; title: string; text?: string; href: string; pro?: boolean; wide: Picture; /** The same page at night, for a screen that follows the mode of the site. */ dark?: Picture; phone: Picture };
 
 /*
  * Screens in a row, one in the middle and the edges of the next ones beside it.
@@ -102,7 +103,7 @@ export function Slides({ label, slides, first = false }: { label: string; slides
           const middle = n === now;
           return (
             <li key={slide.id} className="group relative w-(--slide) shrink-0 snap-center snap-always">
-              <div className="aspect-[390/600] overflow-hidden rounded-card border border-line bg-fill sm:aspect-[1440/860]">
+              <div className="relative aspect-[390/600] overflow-hidden rounded-card border border-line bg-fill sm:aspect-[1440/860]">
                 {n <= seen &&
                   (slide.dark ? (
                     <>
@@ -113,6 +114,7 @@ export function Slides({ label, slides, first = false }: { label: string; slides
                   ) : (
                     <ScreenPicture sizes={SIZES} wide={slide.wide} phone={slide.phone} eager={first && n === 0} className="block" />
                   ))}
+                {!slide.pro && <TryLink name={slide.id} title={slide.title} className={cn("transition-opacity duration-300 ease-plain focus-visible:opacity-100 motion-reduce:transition-none", !middle && "opacity-0")} />}
               </div>
               <div className={cn("mt-4 px-1 text-center transition-opacity duration-300 ease-plain focus-within:opacity-100 motion-reduce:transition-none", !middle && "opacity-0")}>
                 <h3 className="flex items-center justify-center gap-2 text-[16px] font-medium">
@@ -123,7 +125,7 @@ export function Slides({ label, slides, first = false }: { label: string; slides
                   </Link>
                   {slide.pro && <ProBadge />}
                 </h3>
-                <p className="mx-auto mt-1 max-w-[52ch] text-[14.5px] leading-relaxed text-balance text-ink-2">{slide.text}</p>
+                {slide.text && <p className="mx-auto mt-1 max-w-[52ch] text-[14.5px] leading-relaxed text-balance text-ink-2">{slide.text}</p>}
               </div>
               {/* A press on a neighbour brings it to the middle. The link under it stays for the keyboard and a screen reader. */}
               {!middle && <button type="button" tabIndex={-1} aria-hidden onClick={() => go(n)} className="absolute inset-0 z-1 cursor-pointer" />}

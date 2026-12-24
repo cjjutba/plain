@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 export function ProCard({
   href,
   title,
-  description,
   from,
   pictures,
   mode,
@@ -22,7 +21,6 @@ export function ProCard({
 }: {
   href: string;
   title: string;
-  description: string;
   /** The product or set it belongs to, where that is not clear from the page. */
   from?: string;
   pictures: Pictures;
@@ -45,7 +43,6 @@ export function ProCard({
             <ProBadge className="shrink-0" />
             {from && <span className="truncate text-[12.5px] font-normal text-ink-2">{from}</span>}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-ink-2">{description}</span>
         </span>
         <ArrowUpRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover/card:text-ink" />
       </Link>

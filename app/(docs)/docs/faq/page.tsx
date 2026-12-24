@@ -17,9 +17,8 @@ const SETUP: QA[] = [
     q: "What happens to the shadcn components I already have?",
     a: (
       <>
-        Plain replaces the ones with the same file name. {SHARED_WITH_SHADCN.length} of its components share a name with shadcn&apos;s, such as button,
-        dialog and select, and they go in the same <Code>components/ui</Code> folder. The CLI asks before each one, and No keeps your file. Commit first,
-        and read <A href="/docs/installation#existing">the list and what differs</A>. The rest of yours stay, and pick up Plain&apos;s colours.
+        Plain replaces the {SHARED_WITH_SHADCN.length} with the same file name, such as button, dialog and select, and the CLI asks before each one. Commit
+        first, and read <A href="/docs/installation#existing">the list and what differs</A>.
       </>
     ),
   },
@@ -27,8 +26,8 @@ const SETUP: QA[] = [
     q: "Will an update overwrite my edits?",
     a: (
       <>
-        Only if you say yes. Nothing changes until you run <Code>add</Code> again, and then the CLI asks about each file that differs. Run it with{" "}
-        <Code>--diff</Code> first to see the changes. Nothing is written.
+        Only if you say yes: run <Code>add</Code> again and the CLI asks about each file that differs. With <Code>--diff</Code> it shows the changes and
+        writes nothing.
       </>
     ),
   },
@@ -64,8 +63,7 @@ const KIT: QA[] = [
     q: "Can I use my own colours?",
     a: (
       <>
-        Yes. Every colour is a variable. Set <Code>--brand</Code> for an accent, or any other token, in your own CSS below the import of{" "}
-        <Code>plain.css</Code>. <A href="/docs/theming">Theming</A> shows how.
+        Yes. Set <Code>--brand</Code> for the accent, or any other token, as <A href="/docs/theming">Theming</A> shows.
       </>
     ),
   },
@@ -73,8 +71,8 @@ const KIT: QA[] = [
     q: "What is Plain Pro?",
     a: (
       <>
-        A whole AI assistant app and more sets of screens, for one <A href="/pricing">price</A>. Everything in it has a Pro badge. It is not on sale
-        yet. You don&apos;t need it to use the free kit.
+        Whole apps and more sets of screens, for one <A href="/pricing">price</A>. It is not on sale yet, and the free kit
+        works without it.
       </>
     ),
   },

@@ -152,7 +152,7 @@ function usePortalHost(
       left.current = false
       onEscapeKeyDown?.(event)
       if (Array.from(popups.current).some((popup) => popup.hasAttribute("data-open"))) event.preventDefault()
-      /* A SearchField in it with text: Escape clears that first. One outside, that a popover hangs from, does not count. */
+      /* A SearchField with text or a CodeEditor in it: Escape is for that first. One outside, that a popover hangs from, does not count. */
       if (!event.defaultPrevented && container?.contains(event.target as Node) && (event.target as Partial<Element>).closest?.("[data-escape]")) {
         event.preventDefault()
         spared.add(event)

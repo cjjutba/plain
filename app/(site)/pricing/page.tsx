@@ -27,8 +27,9 @@ const FREE_FOR: Record<string, string> = {
 const NEEDS: { need: string; free?: string; pro?: string }[] = [
   { need: "Sign up, sign in, a forgotten password", free: "Whole flows in several looks", pro: "In the look of the app it belongs to" },
   { need: "Onboarding", free: "Whole flows in several looks", pro: "In the look of the app it belongs to" },
-  { need: "The pages behind the login", free: "Workspace screens you connect yourself", pro: "A whole AI assistant app, every page in one look" },
+  { need: "The pages behind the login", free: "Workspace screens you connect yourself", pro: "Whole apps, every page in one look" },
   ...PRO_SETS.map((set) => ({ need: set.label, free: FREE_FOR[set.id], pro: `${set.screens.length} screens. ${set.text}` })),
+  { need: "Help for your AI agent", free: "An MCP server, so it can look up every part", pro: "Four skills to design, build and test pages" },
   { need: "The server: accounts, a database, payments, emails", free: "You connect your own", pro: "You connect your own" },
 ];
 
@@ -37,6 +38,7 @@ const FAQ: QA[] = [
   { q: "When can I buy Pro?", a: "Not yet, and there is no date. This page will have the button when it is ready. Nothing on this site takes your card or your email." },
   { q: "Is it a subscription?", a: `No. You pay $${PRICE.full} once. The first ${PRICE.earlyBuyers} buyers pay $${PRICE.early}.` },
   { q: "Does Pro come with a server?", a: "No. It is the interface: the pages, the states between them and the parts. You connect your own accounts, database, payments and emails." },
+  { q: "Which agents do the skills work with?", a: "We tested them with Claude Sonnet 5.6 and Claude Haiku 5.5. Other agents may work, but we haven't tried them." },
   { q: "Can I buy only the app or one set?", a: "Not for now. There is one offer with all of it." },
   { q: "Will Pro change the free kit?", a: "No. The free parts install and work without Pro." },
 ];

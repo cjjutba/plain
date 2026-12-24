@@ -1194,6 +1194,8 @@ function InterestsStep({ answers, change, save, busy, focus, interests, onPick, 
 function WorkspaceStep({ answers, change, save, busy, focus, icons, onWorkspace }: StepProps & { icons: PaperWorkspaceIcon[] } & Pick<PaperOnboardingActions, "onWorkspace">) {
   const [error, setError] = React.useState("")
   const [open, setOpen] = React.useState(false)
+  /* Safari calls a press on the label a press with no pointer, like an arrow key, so the label remembers it. */
+  const pressed = React.useRef(false)
   const input = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
   const { name, icon } = answers.workspace
@@ -1258,7 +1260,7 @@ function WorkspaceStep({ answers, change, save, busy, focus, icons, onWorkspace 
               }}
             >
               {choices.map((one) => (
-                <label key={one.value} title={one.label} className="grid size-11 cursor-pointer place-items-center rounded-[5px] text-ink-2 hover:bg-hover hover:text-ink has-checked:bg-brand/12 has-checked:text-ink has-checked:shadow-[inset_0_0_0_2px_var(--brand)] has-focus-visible:focus-outline">
+                <label key={one.value} title={one.label} onClick={(event) => (pressed.current = !(event.target instanceof HTMLInputElement))} className="grid size-11 cursor-pointer place-items-center rounded-[5px] text-ink-2 hover:bg-hover hover:text-ink has-checked:bg-brand/12 has-checked:text-ink has-checked:shadow-[inset_0_0_0_2px_var(--brand)] has-focus-visible:focus-outline">
                   <input
                     type="radio"
                     name={`${id}-icon`}
@@ -1266,7 +1268,7 @@ function WorkspaceStep({ answers, change, save, busy, focus, icons, onWorkspace 
                     className="sr-only"
                     checked={icon === one.value}
                     onChange={() => change({ workspace: { name, icon: one.value } })}
-                    onClick={(event) => event.detail > 0 && setOpen(false)}
+                    onClick={(event) => (event.detail > 0 || pressed.current) && setOpen(false)}
                   />
                   {one.icon}
                 </label>

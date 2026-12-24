@@ -24,7 +24,7 @@ import { SCREENS } from "@/lib/screens";
 const OUT = "content/pro/catalogue.json";
 
 /* What Plain Pro has in its own lists. Only the fields read here are named. */
-type TheirScreen = Pick<ProScreen, "name" | "title" | "description" | "mode"> & { category: string };
+type TheirScreen = Pick<ProScreen, "name" | "title" | "description" | "summary" | "mode"> & { category: string };
 type TheirPart = Pick<ProPart, "name" | "title" | "description" | "words">;
 type TheirProduct = {
   name: string;
@@ -36,7 +36,7 @@ type TheirProduct = {
 };
 
 /* The screen that says most about a product. Without a line here, it is the one its first flow starts on. */
-const COVERS: Record<string, string> = { loft: "loft-chat-screen" };
+const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen" };
 
 /* The same for a set. The sets come in this order, what most products need first, and a new one after them. */
 const SET_COVERS: Record<string, string> = {
@@ -71,7 +71,7 @@ async function setsOf(folder: string): Promise<ProSet[]> {
   const free = new Set(SCREENS.map((screen) => screen.name));
   const pro = (theirs.SCREENS ?? []).filter((screen) => !free.has(screen.name));
   return (theirs.SCREEN_CATEGORIES ?? []).flatMap(({ id, label, text }) => {
-    const screens = pro.filter((screen) => screen.category === id).map(({ name, title, description, mode }) => ({ name, title, description, mode: mode ?? ("light" as const), ...views(folder, name) }));
+    const screens = pro.filter((screen) => screen.category === id).map(({ name, title, description, summary, mode }) => ({ name, title, description, summary, mode: mode ?? ("light" as const), ...views(folder, name) }));
     const cover = screens.some((screen) => screen.name === SET_COVERS[id]) ? SET_COVERS[id] : screens[0]?.name;
     return cover ? [{ id, label, text, cover, screens }] : [];
   });
