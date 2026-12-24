@@ -7,8 +7,8 @@ export const wordsOf = (text: string) => plain(text).split(/[^a-z0-9]+/).filter(
 const WHOLE = new Set(["in", "up", "on", "to", "an", "of"]);
 const fits = (one: string, asked: string) => (WHOLE.has(asked) ? one === asked : one.startsWith(asked));
 
-/* Whole products first, then what someone does in them, then the pieces. */
-const ORDER = { product: 0, flow: 1, screen: 2, block: 3, component: 4 };
+/* A whole product first, then the sets of screens, what someone does in them, then the pieces. */
+const ORDER = { product: 0, set: 1, flow: 2, screen: 3, block: 4, component: 5 };
 
 /**
  * What fits the words someone typed, best first. Every word has to be the start
