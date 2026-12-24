@@ -6,7 +6,7 @@ import { OTPInput, OTPInputContext } from "input-otp"
 import { cn } from "@/lib/utils"
 
 /* One code typed across several boxes. Paste fills them all at once. aria-invalid
-   here turns every box red. */
+   here turns every box red. A code reads left to right in every language. */
 function InputOTP({
   className,
   containerClassName,
@@ -17,7 +17,7 @@ function InputOTP({
   return (
     <OTPInput
       data-slot="input-otp"
-      containerClassName={cn("group/input-otp flex items-center gap-2 has-disabled:opacity-60", containerClassName)}
+      containerClassName={cn("group/input-otp flex items-center gap-2 has-disabled:opacity-60 rtl:not-[.justify-center,.justify-between]:justify-end rtl:[direction:ltr]", containerClassName)}
       className={cn("disabled:cursor-not-allowed", className)}
       {...props}
     />

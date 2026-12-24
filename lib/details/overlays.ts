@@ -24,7 +24,7 @@ export const DETAILS: Record<string, Details> = {
       "Focus moves into the dialog on open, stays inside while it is open and returns to the trigger on close. The page behind is hidden from screen readers.",
       "To hide the title or the description on screen, put sr-only on it or on DialogHeader. CommandDialog does this.",
       "The corner button reads as Close through a label for screen readers only. closeLabel changes the word.",
-      "Escape closes one thing at a time. A Combobox list open in the dialog closes first.",
+      "Escape closes one thing at a time. A Combobox list open in the dialog closes first, and a Search field with text in it is cleared first. A toast can be pressed while the dialog is open, and the dialog stays.",
     ],
     motion: [
       "The overlay fades in over 260ms and out over 180ms.",
@@ -105,7 +105,7 @@ export const DETAILS: Record<string, Details> = {
     ],
     keyboard: [
       ["Enter / Space", "On the trigger, opens or closes the popover."],
-      ["Escape", "Closes the popover and returns focus to the trigger. An open Combobox list inside it closes first."],
+      ["Escape", "Closes the popover and returns focus to the trigger. An open Combobox list inside it closes first, and a Search field with text is cleared first."],
       ["Tab", "Moves through the controls in the panel. From the last one it wraps to the first."],
       ["Shift Tab", "Moves to the previous control, wrapping the other way."],
     ],
@@ -169,7 +169,7 @@ export const DETAILS: Record<string, Details> = {
     responsive: [
       "The panel is at least 192px wide. Its height is capped at the space Radix finds on screen, and it scrolls past that. So do submenus.",
       "Radix flips and shifts the panel to keep it inside the screen.",
-      "Rows are 32px tall at every width. For a long list of actions on a phone, a Drawer is easier to hit.",
+      "Rows are 32px tall at every width, and a long name wraps. For a long list of actions on a phone, a Drawer is easier to hit.",
     ],
     ai: [
       "Open with DropdownMenuTrigger asChild around a Button. An icon-only trigger needs size=\"icon\" and an aria-label.",
@@ -291,6 +291,7 @@ export const DETAILS: Record<string, Details> = {
       "The region is labelled Notifications alt+T and set to aria-live polite. Screen readers read new toasts without moving focus.",
       "A toast lasts 4 seconds unless you set a duration. The timers pause while the stack is expanded, on hover or after Alt T.",
       "Action and cancel are real buttons. A toast leaves after 4 seconds, so never make it the only way to do something.",
+      "While a modal dialog is open a toast can be pressed, but the keyboard stays in the dialog. Close the dialog first to reach the toast with Alt T.",
     ],
     motion: [
       "Toasts slide up and fade over 400ms. Older ones shrink behind the newest, and a swipe sends one off in 200ms.",

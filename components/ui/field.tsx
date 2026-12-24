@@ -56,7 +56,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="field-description"
-      className={cn("text-[13px] leading-snug text-ink-2", className)}
+      className={cn("text-[13px] leading-snug wrap-break-word text-ink-2", className)}
       {...props}
     />
   )
@@ -70,7 +70,7 @@ function FieldError({ className, children, ...props }: React.ComponentProps<"p">
     <p
       role="alert"
       data-slot="field-error"
-      className={cn("text-[13px] leading-snug text-danger-ink animate-in fade-in-0 slide-in-from-top-1 duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!", className)}
+      className={cn("text-[13px] leading-snug wrap-break-word text-danger-ink animate-in fade-in-0 slide-in-from-top-1 duration-(--motion-base) ease-plain motion-reduce:[--tw-enter-translate-y:0]!", className)}
       {...props}
     >
       {children}

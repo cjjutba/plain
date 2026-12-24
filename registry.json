@@ -748,6 +748,10 @@
         {
           "path": "components/ui/search-field.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/portal-container.tsx",
+          "type": "registry:ui"
         }
       ]
     },

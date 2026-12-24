@@ -11,6 +11,14 @@ type Host = {
   track: (popup: HTMLElement) => () => void
 }
 
+/* The Escapes that a field in a dialog uses itself, so the dialog stayed open. */
+const spared = new WeakSet<Event>()
+
+/** Whether the dialog around it let this Escape go, and prevented it only to stay open. */
+function wasSpared(event: Event) {
+  return spared.has(event)
+}
+
 const PortalContainerContext = React.createContext<Host | null>(null)
 
 /* Gives `ref` the element too, and answers what to run when the element goes. */
@@ -124,6 +132,8 @@ function usePortalHost(
     ref: attach,
     onInteractOutside(event: OutsideEvent) {
       onInteractOutside?.(event)
+      /* A toast lies over everything, so pressing Undo on one is not leaving. */
+      if ((event.target as Element).closest("[data-sonner-toaster]")) return event.preventDefault()
       /* A modal one switches off the page under it, so a press beside it only closes it. */
       left.current = !event.defaultPrevented && !(event.target as Element).closest("[data-slot$=-overlay]") && document.body.style.pointerEvents !== "none"
     },
@@ -142,6 +152,11 @@ function usePortalHost(
       left.current = false
       onEscapeKeyDown?.(event)
       if (Array.from(popups.current).some((popup) => popup.hasAttribute("data-open"))) event.preventDefault()
+      /* A SearchField in it with text: Escape clears that first. One outside, that a popover hangs from, does not count. */
+      if (!event.defaultPrevented && container?.contains(event.target as Node) && (event.target as Partial<Element>).closest?.("[data-escape]")) {
+        event.preventDefault()
+        spared.add(event)
+      }
     },
   }
 }
@@ -217,4 +232,4 @@ function useScrollStop(ref: React.Ref<HTMLDivElement> | undefined) {
   return { ref: box, tabIndex: stop ? 0 : undefined }
 }
 
-export { PortalHost, usePortalContainer, usePortalHost, useScrollStop }
+export { PortalHost, usePortalContainer, usePortalHost, useScrollStop, wasSpared }
