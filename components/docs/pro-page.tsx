@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { A, DocShell, List } from "@/components/docs/page";
 import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { ProBadge } from "@/components/site/pro-badge";
@@ -120,19 +118,4 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
 /** "17 screens, 28 blocks and 18 components". */
 export function countsOf(product: ProProduct) {
   return `${product.flows.length} flows, ${partsOfKind(product, "screen").length} screens, ${partsOfKind(product, "block").length} blocks and ${partsOfKind(product, "component").length} components`;
-}
-
-/** The chips at the top of a long page that go to its parts. */
-export function Jump({ items }: { items: { href: string; label: string; count: number; pro?: boolean }[] }) {
-  return (
-    <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <Link key={item.href} href={item.href} className="inline-flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring">
-          {item.label}
-          <span className="font-mono text-[11.5px] text-ink-2 tabular-nums">{item.count}</span>
-          {item.pro && <ProBadge className="-mr-1.5 h-[18px] px-1.5 text-[11px]" />}
-        </Link>
-      ))}
-    </nav>
-  );
 }
