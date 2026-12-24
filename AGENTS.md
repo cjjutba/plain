@@ -105,6 +105,8 @@ when a task leaves you a choice.
 - `lib/design-tokens.ts`: the values the design system pages list, and the
   counts on its overview cards. Keep it in step with `tokens.css`. The pages
   draw them with `TokenList` and `TokenRow` from `components/docs/tokens.tsx`.
+  Their sections are in `components/docs/design/`, a file per topic, and a page
+  puts together the topics that belong with each other.
 - `lib/catalog.ts`: every component (category, description, usage, props),
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site

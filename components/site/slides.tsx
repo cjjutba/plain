@@ -16,6 +16,9 @@ import { TryLink } from "./try-link";
 /* How wide a wide picture is, the same as --slide below. */
 const SIZES = "(min-width: 1327px) 1088px, 82vw";
 
+/* How wide a wide picture is, the same as --slide below. */
+const SIZES = "(min-width: 1327px) 1088px, 82vw";
+
 export type Slide = { id: string; title: string; text: string; href: string; pro?: boolean; wide: Picture; /** The same page at night, for a screen that follows the mode of the site. */ dark?: Picture; phone: Picture };
 
 /*

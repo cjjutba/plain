@@ -76,12 +76,12 @@ test("the main part takes focus only for the skip link, and the page scrolls to 
   expect(readFileSync("components/site/nav.tsx", "utf8")).toContain("<header data-site-bar ");
 });
 
-/* app/site.css leaves out the classes of the screens and the blocks, so one drawn straight on a page of the site has no styles. The two lists in lib hold example code as text. */
+/* app/site.css leaves out the classes of the screens and the blocks, so one drawn straight on a page of the site has no styles. The two lists and the guide in lib hold example code as text. */
 test("only the demos draw a screen or a block, and only /view draws the demos", () => {
   const files = ["app", "components", "lib"].flatMap((folder) =>
     readdirSync(folder, { recursive: true, encoding: "utf8" })
       .map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
-      .filter((file) => /\.tsx?$/.test(file) && !/^(app\/view|components\/(screens|blocks|docs\/(samples|(screen|block)-demos)))\//.test(file) && !/^lib\/(screens|blocks)\.ts$/.test(file)),
+      .filter((file) => /\.tsx?$/.test(file) && !/^(app\/view|components\/(screens|blocks|docs\/(samples|(screen|block)-demos)))\//.test(file) && !/^lib\/(screens|blocks|first-page)\.ts$/.test(file)),
   );
   expect(files.length).toBeGreaterThan(200);
   const inside = /(components|\.\.?)\/(screens|blocks|(docs\/)?(screen|block)-demos)(\/|$)/;
