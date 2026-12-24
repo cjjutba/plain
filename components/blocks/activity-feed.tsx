@@ -78,7 +78,7 @@ function ActivityFeed({
   const id = React.useId()
 
   const day = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone })
-  const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone })
+  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone })
 
   const days: { label: string; items: Activity[] }[] = []
   for (const item of items) {
@@ -145,7 +145,7 @@ function ActivityFeed({
                           <span className="font-medium break-words text-ink">{item.what}</span>
                         ))}
                     </TimelineTitle>
-                    {formatDate(item.at, time) && <TimelineTime dateTime={item.at}>{formatDate(item.at, time)}</TimelineTime>}
+                    {formatDate(item.at, time) && <TimelineTime dateTime={item.at} className="shrink-0 whitespace-nowrap">{formatDate(item.at, time)}</TimelineTime>}
                   </div>
                   {item.text && (
                     <TimelineDescription className="mt-1 rounded-xl bg-fill px-3.5 py-2.5 text-ink">
