@@ -99,7 +99,8 @@ when a task leaves you a choice.
 - `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
 - `lib/site.ts`: the site URL, used for the registry URL, the MCP URL and
-  metadata. On a Vercel preview it is the preview's own branch URL, so never
+  metadata. On staging it is the short staging address, and on any other Vercel
+  preview the preview's own branch URL, so never
   write plain.cjjutba.dev by hand in a page, a tool or a markdown answer.
 - `lib/mcp.ts` and `app/mcp/route.ts`: the MCP server at `/mcp`. Tool names
   and descriptions are in `lib/mcp-tools.ts`, client setup in
