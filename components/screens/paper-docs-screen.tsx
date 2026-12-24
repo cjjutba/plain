@@ -7020,7 +7020,10 @@ export function PaperDocsScreen({
 
             <main ref={pane} data-pane="" data-foot={phone ? 56 : 0} className="@container relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
               {loading ? (
-                <PageSkeleton />
+                <>
+                  <h1 className="sr-only">Pages</h1>
+                  <PageSkeleton />
+                </>
               ) : error ? (
                 <Notice icon={<InfoIcon size={22} />} title="Your pages did not load" text={error} alert>
                   {onRetry && (

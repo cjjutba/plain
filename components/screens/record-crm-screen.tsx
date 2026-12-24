@@ -2526,7 +2526,9 @@ const Row = React.memo(function Row({
             data-col={col}
             tabIndex={rest === col ? 0 : -1}
             className={cn(
-              "relative flex min-w-0 cursor-default items-center border-e border-b border-line bg-(--cell) outline-none select-none",
+              "relative flex min-w-0 cursor-default items-center border-e border-b border-line bg-(--cell) select-none",
+              /* Tab lands here before a cell is active, and an active cell draws its own frame. */
+              on ? "outline-none" : "focus-ring-inset",
               col ? (f.type === "tags" ? "ps-2" : "px-3") : cn("sticky start-0 z-10 ps-6 pe-2.5", shade),
               on && !edit && "before:pointer-events-none before:absolute before:-inset-px before:z-10 before:rounded-[3px] before:border-2 before:border-brand"
             )}

@@ -1543,9 +1543,12 @@ function ViewRow({ table, view, current, nested, onOpen, setViews }: { table: Ba
 /** Said in the middle of a view that has nothing to show. The grid under it stays usable. */
 function Nothing({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 px-8 pt-10 text-center">
-      <h2 className="text-[17px] font-medium">{title}</h2>
-      <p className="max-w-[320px] text-pretty text-ink-2">{text}</p>
+    <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-1 px-8 pt-10 text-center">
+      {/* The line after the first column goes on behind this. */}
+      <div className="flex flex-col items-center gap-1 bg-canvas py-1">
+        <h2 className="text-[17px] font-medium">{title}</h2>
+        <p className="max-w-[320px] text-pretty text-ink-2">{text}</p>
+      </div>
       {children && <div className="pointer-events-auto mt-3">{children}</div>}
     </div>
   )
