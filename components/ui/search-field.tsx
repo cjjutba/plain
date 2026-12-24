@@ -6,10 +6,12 @@ import { SearchIcon } from "@/components/icons/search"
 import { XIcon } from "@/components/icons/x"
 import { cn } from "@/lib/utils"
 import { bareInputClasses, fieldWrapClasses } from "@/components/ui/input"
+import { wasSpared } from "@/components/ui/portal-container"
 
 /*
  * A search input: the icon in front, a clear button once there is text,
- * and an optional key hint while it is empty. Escape clears it too.
+ * and an optional key hint while it is empty. Escape clears it too, and a
+ * dialog around it closes on the next one.
  */
 function SearchField({
   className,
@@ -79,6 +81,8 @@ function SearchField({
         ref={input}
         type="search"
         data-slot="search-field-input"
+        /* Tells a dialog around it that Escape is taken. */
+        data-escape={text && !locked ? "" : undefined}
         value={text}
         disabled={disabled}
         readOnly={readOnly}
@@ -88,9 +92,17 @@ function SearchField({
           if (!event.defaultPrevented) set(event.target.value)
         }}
         onKeyDown={(event) => {
+          /* A dialog around it has prevented this one to stay open, so only a call of your own counts. */
+          const spared = wasSpared(event.nativeEvent)
+          const prevent = event.preventDefault
+          let yours = false
+          event.preventDefault = () => {
+            yours = true
+            prevent.call(event)
+          }
           onKeyDown?.(event)
           /* isComposing: Escape is cancelling a word in a Japanese or Chinese keyboard. Safari says 229 instead. */
-          if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return
+          if (yours || (event.defaultPrevented && !spared) || event.nativeEvent.isComposing || event.keyCode === 229) return
           if (event.key === "Escape" && text && !locked) {
             event.preventDefault()
             clear()
@@ -110,7 +122,7 @@ function SearchField({
       ) : (
         shortcut &&
         !text && (
-          <kbd className="shrink-0 rounded-md bg-fill px-1.5 py-0.5 font-mono text-[11.5px] text-ink-2 animate-in fade-in-0 duration-(--motion-base) ease-plain">{shortcut}</kbd>
+          <kbd className="shrink-0 rounded-md bg-fill px-1.5 py-0.5 font-mono text-[11.5px] text-ink-2 [unicode-bidi:plaintext] animate-in fade-in-0 duration-(--motion-base) ease-plain">{shortcut}</kbd>
         )
       )}
     </div>

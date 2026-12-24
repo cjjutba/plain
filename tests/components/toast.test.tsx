@@ -25,3 +25,11 @@ it("adds a class name to a part and keeps its own", async () => {
   expect(line?.classList.contains("mine")).toBe(true);
   expect(line?.classList.contains("text-ink-2!")).toBe(true);
 });
+
+it("marks the focus on the toast and each of its buttons", async () => {
+  render(<Toaster closeButton />);
+  act(() => void toast("Moved", { action: { label: "Undo", onClick: () => {} }, cancel: { label: "Not now", onClick: () => {} } }));
+  const card = (await screen.findByText("Moved")).closest("[data-sonner-toast]")!;
+  for (const part of [card, ...card.querySelectorAll("button")]) expect(part.classList.contains("focus-ring!")).toBe(true);
+  expect(card.querySelectorAll("button")).toHaveLength(3);
+});
