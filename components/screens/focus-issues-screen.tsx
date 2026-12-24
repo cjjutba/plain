@@ -92,7 +92,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "[font-family:'Inter_Variable',-apple-system,system-ui,'Segoe_UI',Roboto,sans-serif]",
   "[--page:#fdfdfd] [--canvas:#f3f3f3] [--surface:#ffffff] [--field:#ffffff] [--fill:#efefef] [--hover:#f0f0f0] [--raised:#e5e5e5]",
-  "[--line:#ececec] [--line-soft:#f0f0f0] [--line-strong:#dfdfdf] [--edge:#8c8c90] [--switch-off:#8e8e93]",
+  "[--line:#ececec] [--line-soft:#f0f0f0] [--line-strong:#dfdfdf] [--line-field:#dfdfdf] [--radius:10px] [--card-radius:18px] [--edge:#8c8c90] [--switch-off:#8e8e93]",
   "[--ink:#1b1b1c] [--ink-2:#5b5b5d] [--ink-3:#6a6a6d] [--danger:#eb5757] [--danger-ink:#c4262c] [--danger-fill:#c9343a]",
   "[--brand:#5e6ad2] [--brand-ink:#ffffff] [--focus:#5e6ad2] [--press:#525dc4]",
   "[--elev-raised:0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.07)] [--elev-card:0_0_0_1px_rgb(0_0_0/0.055),0_1px_2px_rgb(0_0_0/0.05)]",
@@ -100,7 +100,7 @@ const look = [
   "[--head:#f5f5f5] [--point:#f5f5f6] [--picked:#eceefa] [--column:#f8f8fa] [--chip:#ececec]",
   "[--todo:#929296] [--started:#eab308] [--review:#26a544] [--done:#5e6ad2] [--stopped:#83868f] [--hot:#e8590c] [--late:#dc3d43] [--mark-ink:#ffffff]",
   "dark:[--page:#0f0f0f] dark:[--canvas:#070707] dark:[--surface:#171718] dark:[--field:#1c1c1d] dark:[--fill:#222124] dark:[--hover:#262628] dark:[--raised:#1a1a1a]",
-  "dark:[--line:#1f1f20] dark:[--line-soft:#171717] dark:[--line-strong:#2c2c2e] dark:[--edge:#717176] dark:[--switch-off:#6b6b70]",
+  "dark:[--line:#1f1f20] dark:[--line-soft:#171717] dark:[--line-strong:#2c2c2e] dark:[--line-field:#2c2c2e] dark:[--edge:#717176] dark:[--switch-off:#6b6b70]",
   "dark:[--ink:#f7f8f8] dark:[--ink-2:#a0a0a3] dark:[--ink-3:#8d8d92] dark:[--danger:#eb5757] dark:[--danger-ink:#ff8080] dark:[--danger-fill:#c9343a]",
   "dark:[--brand:#5e6ad2] dark:[--brand-ink:#ffffff] dark:[--focus:#8089ea] dark:[--press:#6d78dc]",
   "dark:[--elev-raised:0_0_0_1px_rgb(255_255_255/0.07)] dark:[--elev-card:0_0_0_1px_#242426]",
@@ -1831,20 +1831,22 @@ function ListPage({
                 ) : (
                   <Table {...parts} ref={scroller} onScroll={(event) => onTop(event.currentTarget.scrollTop)}>
                     {hidden > 0 && (filters.length > 0 || !!query) && (
-                      <p className="flex h-14 items-center justify-center gap-2 text-[12px] text-ink-2">
-                        {count(hidden, "issue")} hidden
-                        <button
-                          type="button"
-                          className={cn(chip, "gap-1 hover:bg-hover hover:text-ink")}
-                          onClick={() => {
-                            onFilters(NONE)
-                            onQuery(null)
-                          }}
-                        >
-                          Clear filters
-                          <XIcon size={12} />
-                        </button>
-                      </p>
+                      <div role="row">
+                        <div role="gridcell" className="flex h-14 items-center justify-center gap-2 text-[12px] text-ink-2">
+                          {count(hidden, "issue")} hidden
+                          <button
+                            type="button"
+                            className={cn(chip, "gap-1 hover:bg-hover hover:text-ink")}
+                            onClick={() => {
+                              onFilters(NONE)
+                              onQuery(null)
+                            }}
+                          >
+                            Clear filters
+                            <XIcon size={12} />
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </Table>
                 )}
@@ -2557,7 +2559,7 @@ const picks = cn(
   "[&_[data-slot=command-input-wrapper]]:h-9 [&_[data-slot=command-input-wrapper]]:gap-2 [&_[data-slot=command-input-wrapper]]:px-3.5 [&_[data-slot=command-input-wrapper]>svg]:hidden",
   "[&_[data-slot=command-input]]:text-[13px] [&_[data-slot=command-input]]:font-[450] max-sm:[&_[data-slot=command-input]]:text-[16px] max-sm:[&_[data-slot=command-input-wrapper]]:h-11",
   "[&_[data-slot=command-list]]:h-auto [&_[data-slot=command-list]]:max-h-[min(340px,50svh)] [&_[data-slot=command-list]]:p-1.5",
-  "[&_[data-slot=command-item]]:h-8 [&_[data-slot=command-item]]:gap-2.5 [&_[data-slot=command-item]]:rounded-[6px] [&_[data-slot=command-item]]:px-2.5 max-sm:[&_[data-slot=command-item]]:h-11"
+  "[&_[data-slot=command-item]]:min-h-8 [&_[data-slot=command-item]]:gap-2.5 [&_[data-slot=command-item]]:rounded-[6px] [&_[data-slot=command-item]]:px-2.5 max-sm:[&_[data-slot=command-item]]:min-h-11"
 )
 const matches = (_: string, search: string, words?: string[]) => ((words ?? NONE).join(" ").toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0)
 
@@ -2645,7 +2647,7 @@ function Search({ value, onChange }: { value: string; onChange: (value: string |
             document.querySelector<HTMLElement>("[data-issue]")?.focus()
           }
         }}
-        className="w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-ink-3 max-sm:text-[16px]"
+        className="w-full min-w-0 bg-transparent text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px]"
       />
       {value && (
         <button type="button" aria-label="Clear the search" onClick={() => onChange(null)} className="-me-1 grid size-5 shrink-0 place-items-center rounded-full focus-ring hover:text-ink">
@@ -3278,7 +3280,7 @@ function CommandMenu({
         look,
         "top-[13%] rounded-[14px] border-0 bg-surface text-[13px] font-medium shadow-(--elev-pop) sm:max-w-[640px]",
         "[&_[data-slot=command]]:bg-transparent [&_[data-slot=command-input-wrapper]]:h-[52px] [&_[data-slot=command-input-wrapper]>svg]:hidden [&_[data-slot=command-input]]:text-[16px] [&_[data-slot=command-input]]:font-normal",
-        "[&_[data-slot=command-list]]:max-h-[min(400px,56svh)] [&_[data-slot=command-list]]:p-1.5 [&_[data-slot=command-item]]:h-10 [&_[data-slot=command-item]]:gap-3 [&_[data-slot=command-item]]:px-3"
+        "[&_[data-slot=command-list]]:max-h-[min(400px,56svh)] [&_[data-slot=command-list]]:p-1.5 [&_[data-slot=command-item]]:min-h-10 [&_[data-slot=command-item]]:gap-3 [&_[data-slot=command-item]]:px-3"
       )}
       onKeyDown={(event) => {
         if (event.key === "Backspace" && !query && field) {
@@ -3911,7 +3913,7 @@ function Grow({ value, onValue, className, ref, ...props }: Omit<React.Component
         rows={1}
         value={value}
         onChange={(event) => onValue(event.target.value)}
-        className="size-full resize-none overflow-hidden bg-transparent p-0 wrap-anywhere text-inherit outline-none [font:inherit] [letter-spacing:inherit] placeholder:text-ink-3"
+        className="size-full resize-none overflow-hidden bg-transparent p-0 wrap-anywhere text-inherit outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 [font:inherit] [letter-spacing:inherit] placeholder:text-ink-3"
         {...props}
       />
     </span>
@@ -4161,7 +4163,7 @@ function SubIssues({ issue, subs, desk, actions }: { issue: FocusIssue; subs: Fo
               setTitle(null)
               requestAnimationFrame(() => box?.querySelector<HTMLElement>("[data-more]")?.focus())
             }}
-            className="h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:text-ink-3 max-sm:text-[16px]"
+            className="h-full min-w-0 flex-1 bg-transparent font-medium outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px]"
           />
           <button type="submit" disabled={!title.trim()} className={cn(pill, "bg-field hover:bg-hover")}>
             Add

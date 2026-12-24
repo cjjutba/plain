@@ -84,7 +84,7 @@ import { cn } from "@/lib/utils"
 const look = cn(
   "subpixel-antialiased [font-family:'Figtree_Variable',Figtree,system-ui,'Segoe_UI',Roboto,sans-serif]",
   "[--page:#ffffff] [--canvas:#eceff8] [--surface:#ffffff] [--field:#ffffff] [--fill:#f6f7fb] [--hover:rgb(103_104_121/0.1)] [--raised:#e7e9ef]",
-  "[--line:#d0d4e4] [--line-soft:#e7e9ef] [--line-strong:#c3c6d4] [--line-field:#c3c6d4] [--edge:#7f849a]",
+  "[--line:#d0d4e4] [--line-soft:#e7e9ef] [--line-strong:#c3c6d4] [--line-field:#c3c6d4] [--radius:10px] [--card-radius:18px] [--edge:#7f849a]",
   "[--ink:#323338] [--ink-2:#676879] [--ink-3:#676879] [--danger:#d83a52] [--danger-ink:#b8293f] [--danger-fill:#d83a52]",
   "[--brand:#0073ea] [--brand-ink:#ffffff] [--focus:#0073ea] [--press:#0060b9] [--accent-ink:#0068d3] [--primary:#0073ea] [--primary-foreground:#ffffff]",
   "[--picked:#cce5ff] [--point:#f4f6fc] [--tip:#323338] [--tip-ink:#ffffff] [--blank:#c4c4c4] [--blank-ink:#323338] [--ok:#00854d] [--late:#d83a52] [--rest:#4a4c58] [--star:#c79200]",
@@ -191,7 +191,7 @@ const square = cn(base, press, "size-8 hover:bg-hover aria-expanded:bg-(--picked
 const outlined = cn(base, press, "h-8 gap-2 border border-(--line-strong) px-2 text-[14px] hover:bg-hover max-md:h-10")
 const filledButton = cn(base, press, "h-8 gap-2 bg-(--brand) px-4 text-[14px] text-(--brand-ink) hover:bg-(--press) max-md:h-10")
 const field =
-  "h-10 w-full min-w-0 rounded-[4px] border border-(--edge) bg-field px-3 text-[14px] text-ink outline-none placeholder:text-ink-2 hover:border-ink focus:border-(--focus) max-md:text-[16px]"
+  "h-10 w-full min-w-0 rounded-[4px] border border-(--edge) bg-field px-3 text-[14px] text-ink focus-ring-inset placeholder:text-ink-2 hover:border-ink max-md:text-[16px]"
 /** What every popup is: the look, and one flat panel. */
 const pop = cn(
   look,
@@ -199,7 +199,7 @@ const pop = cn(
 )
 const menu = cn(
   pop,
-  "min-w-[200px] p-2 [&_[role=separator]]:mx-0 [&_[role^=menuitem]]:h-8 [&_[role^=menuitem]]:rounded-[4px] [&_[role^=menuitem]]:text-[14px] max-md:[&_[role^=menuitem]]:h-10"
+  "min-w-[200px] p-2 [&_[role=separator]]:mx-0 [&_[role^=menuitem]]:min-h-8 [&_[role^=menuitem]]:rounded-[4px] [&_[role^=menuitem]]:text-[14px] max-md:[&_[role^=menuitem]]:min-h-10"
 )
 
 type RainbowColor = keyof typeof PALETTE
@@ -1420,7 +1420,7 @@ function BoardHead({
               <p className="max-w-[594px] truncate">{board.about || "Add a description, so people know what this board is for."}</p>
               <Popover open={aboutOpen} onOpenChange={setAboutOpen}>
                 <PopoverTrigger className={cn(base, "text-(--accent-ink) hover:underline")}>See more</PopoverTrigger>
-                <PopoverContent align="start" data-density="comfortable" className={cn(pop, "w-[440px] p-5")}>
+                <PopoverContent aria-label="About this board" align="start" data-density="comfortable" className={cn(pop, "w-[440px] p-5")}>
                   <h2 className={cn(heading, "text-[18px] leading-6")}>About this board</h2>
                   <About
                     text={board.about ?? ""}
@@ -1699,7 +1699,7 @@ function Toolbar({
           {settings.people.length ? <Faces people={settings.people.map(person)} size={20} /> : <UserRing />}
           Person
         </PopoverTrigger>
-        <PopoverContent {...popup} className={cn(pop, "w-[320px] p-5")}>
+        <PopoverContent aria-label="Filter by person" {...popup} className={cn(pop, "w-[320px] p-5")}>
           <div className="flex items-center justify-between">
             <h2 className="text-[16px] font-semibold">Filter by person</h2>
             {!!settings.people.length && (
@@ -1736,7 +1736,7 @@ function Toolbar({
           Filter{chosen ? ` / ${chosen}` : ""}
           <ChevronDownIcon size={14} className="ms-1" />
         </PopoverTrigger>
-        <PopoverContent {...popup} className={cn(pop, "flex max-h-[min(435px,var(--radix-popover-content-available-height))] w-[800px] flex-col overflow-hidden")}>
+        <PopoverContent aria-label="Filters" {...popup} className={cn(pop, "flex max-h-[min(435px,var(--radix-popover-content-available-height))] w-[800px] flex-col overflow-hidden")}>
           <FilterPanel {...{ settings, live, shownCount }} onSaveView={onSaveView} />
         </PopoverContent>
       </Popover>
@@ -1746,7 +1746,7 @@ function Toolbar({
             <ChevronsUpDownIcon />
             Sort{settings.sort.length ? ` / ${settings.sort.length}` : ""}
           </PopoverTrigger>
-          <PopoverContent {...popup} className={cn(pop, "w-[432px] p-4")}>
+          <PopoverContent aria-label="Sort" {...popup} className={cn(pop, "w-[432px] p-4")}>
             <SortPanel sort={settings.sort} onSaveView={onSaveView} />
           </PopoverContent>
         </Popover>
@@ -1757,7 +1757,7 @@ function Toolbar({
             <EyeOffIcon />
             Hide{settings.hidden.length ? ` / ${settings.hidden.length}` : ""}
           </PopoverTrigger>
-          <PopoverContent {...popup} className={cn(pop, "w-[320px] p-4")}>
+          <PopoverContent aria-label="Hide columns" {...popup} className={cn(pop, "w-[320px] p-4")}>
             <HidePanel hidden={settings.hidden} />
           </PopoverContent>
         </Popover>
@@ -1921,7 +1921,7 @@ function SortPanel({ sort, onSaveView }: { sort: RainbowSort[]; onSaveView?: (fr
                   <span className={cn("truncate", !col && "text-ink-2")}>{col?.name ?? "Choose column"}</span>
                   <ChevronDownIcon size={14} className="ms-auto shrink-0" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent data-density="comfortable" className={cn(menu, "min-w-[214px] [&_[role^=menuitem]]:h-10")}>
+                <DropdownMenuContent data-density="comfortable" className={cn(menu, "min-w-[214px] [&_[role^=menuitem]]:min-h-10")}>
                   {[...(col ? [col] : NONE), ...free].map((c) => (
                     <DropdownMenuItem key={c.id} onSelect={() => put(n, { ...one, column: c.id })}>
                       <KindTile kind={c.kind} name={c.id === NAME} />
@@ -2740,7 +2740,7 @@ function HeadRow({ block, checked, some, active, renaming, line }: { block: Bloc
             <DropdownMenuTrigger aria-label="Add a column" tabIndex={tab("add")} data-cell="add" className={cn(square, "size-7 max-md:size-9")}>
               <PlusIcon />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" data-density="comfortable" className={cn(menu, "grid min-w-[320px] grid-cols-2 gap-x-1 p-3 [&_[role^=menuitem]]:h-10")} onCloseAutoFocus={backIfLost}>
+            <DropdownMenuContent align="end" data-density="comfortable" className={cn(menu, "grid min-w-[320px] grid-cols-2 gap-x-1 p-3 [&_[role^=menuitem]]:min-h-10")} onCloseAutoFocus={backIfLost}>
               <DropdownMenuLabel className="col-span-2">Add a column</DropdownMenuLabel>
               {(Object.keys(NAMES) as RainbowKind[]).map((kind) => (
                 <DropdownMenuItem key={kind} onSelect={() => setTimeout(() => act.createColumn(kind))}>
@@ -3064,7 +3064,7 @@ function AddRow({ group, active, focus, name = "", line }: { group: string; acti
               event.preventDefault()
               add(lines.slice(0, 200))
             }}
-            className="absolute inset-y-[3px] start-[17px] end-1 rounded-[4px] border border-transparent bg-transparent px-2 text-ink outline-none placeholder:text-ink-2 hover:border-(--line-strong) focus:border-(--focus) focus:bg-field not-placeholder-shown:border-(--focus) not-placeholder-shown:bg-field max-md:start-1 max-md:text-[16px]"
+            className="absolute inset-y-[3px] start-[17px] end-1 rounded-[4px] border border-transparent bg-transparent px-2 text-ink focus-ring-inset placeholder:text-ink-2 hover:border-(--line-strong) focus:bg-field not-placeholder-shown:border-(--focus) not-placeholder-shown:bg-field max-md:start-1 max-md:text-[16px]"
           />
         </div>
       </div>
@@ -3363,7 +3363,7 @@ function LabelEditor({ drafts, setDrafts, onBack, onDone }: { drafts: RainbowLab
                   value={label.name}
                   onChange={(event) => patch(label.id, { name: event.target.value })}
                   onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && save()}
-                  className="h-full min-w-0 flex-1 bg-transparent px-2 outline-none max-md:text-[16px]"
+                  className="h-full min-w-0 flex-1 bg-transparent px-2 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 max-md:text-[16px]"
                 />
               </div>
               <button
@@ -4146,7 +4146,7 @@ function NewCard({ onAdd, noun }: { onAdd: (name: string) => void; noun: string 
           if (event.key === "Enter" && !event.nativeEvent.isComposing) add()
           if (event.key === "Escape") setText("")
         }}
-        className="h-8 w-full rounded-[4px] border border-transparent bg-transparent px-3 outline-none placeholder:text-ink-2 hover:border-(--line-strong) focus:border-(--focus) focus:bg-field max-md:h-11 max-md:text-[16px]"
+        className="h-8 w-full rounded-[4px] border border-transparent bg-transparent px-3 focus-ring-inset placeholder:text-ink-2 hover:border-(--line-strong) focus:bg-field max-md:h-11 max-md:text-[16px]"
       />
     </li>
   )
@@ -4782,7 +4782,7 @@ function ReplyField({ ref, open, setOpen, onSend }: { ref: React.Ref<HTMLTextAre
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void send()
         }}
-        className="max-h-40 min-h-9 min-w-0 flex-1 resize-none rounded-[18px] border border-(--edge) bg-field px-4 py-[7px] outline-none [field-sizing:content] placeholder:text-ink-2 focus:border-(--focus) max-md:text-[16px]"
+        className="max-h-40 min-h-9 min-w-0 flex-1 resize-none rounded-[18px] border border-(--edge) bg-field px-4 py-[7px] focus-ring-inset [field-sizing:content] placeholder:text-ink-2 max-md:text-[16px]"
       />
       {(open || text) && (
         <button type="button" disabled={!text.trim()} onClick={() => void send()} className={cn(filledButton, "h-9")}>
@@ -4916,7 +4916,7 @@ function Composer({ open, setOpen, text: before = "", label, send, onSend }: { o
           placeholder={`${label}...`}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          className="block max-h-[320px] min-h-[104px] w-full resize-none bg-field px-4 py-3 text-[16px] leading-6 outline-none [field-sizing:content] placeholder:text-ink-2"
+          className="block max-h-[320px] min-h-[104px] w-full resize-none bg-field px-4 py-3 text-[16px] leading-6 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 [field-sizing:content] placeholder:text-ink-2"
         />
       </div>
       <div className="mt-2 flex items-center gap-1">
@@ -4938,7 +4938,7 @@ function Composer({ open, setOpen, text: before = "", label, send, onSend }: { o
             <AtSignIcon />
             Mention
           </DropdownMenuTrigger>
-          <DropdownMenuContent data-density="comfortable" className={cn(menu, "max-h-[280px] [&_[role^=menuitem]]:h-10")} onCloseAutoFocus={backIfLost}>
+          <DropdownMenuContent data-density="comfortable" className={cn(menu, "max-h-[280px] [&_[role^=menuitem]]:min-h-10")} onCloseAutoFocus={backIfLost}>
             {people.map((one) => (
               <DropdownMenuItem key={one.id} onSelect={() => insert(`@${one.name} `)}>
                 <Face person={one} size={26} />
@@ -5196,7 +5196,7 @@ function Field({ value, label, fresh, onDone, className, ...props }: { value: st
           end(event.key === "Enter" ? text : null, event.key)
         }
       }}
-      className={cn("rounded-[4px] border border-(--focus) bg-field px-2 text-[14px] text-ink outline-none max-md:text-[16px]", className)}
+      className={cn("rounded-[4px] border border-(--focus) bg-field px-2 text-[14px] text-ink focus-ring-inset max-md:text-[16px]", className)}
     />
   )
 }

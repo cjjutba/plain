@@ -77,15 +77,15 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "font-['DM_Sans_Variable',system-ui,sans-serif]",
   "[--page:#ffffff] [--canvas:#f5f5f5] [--surface:#ffffff] [--fill:#f5f5f5] [--field:#ffffff] [--hover:#f4f2ff] [--raised:#ffffff] [--row-on:#e7e7e7] [--row-over:#ececec]",
-  "[--ink:#1f2023] [--ink-2:#5f5f64] [--ink-3:#6d6d72] [--line:#e6e6e6] [--line-soft:#f1f1f1] [--line-strong:#d4d4d8] [--edge:#88888e] [--switch-off:#85858b]",
+  "[--ink:#1f2023] [--ink-2:#5f5f64] [--ink-3:#6d6d72] [--line:#e6e6e6] [--line-soft:#f1f1f1] [--line-strong:#d4d4d8] [--line-field:#d4d4d8] [--radius:10px] [--card-radius:18px] [--edge:#88888e] [--switch-off:#85858b]",
   "[--brand:#4c42e0] [--brand-ink:#ffffff] [--focus:#4c42e0] [--violet:#4c42e0] [--tint:#f4f2ff] [--tint-2:#e5e3fb] [--tag:#0d7550] [--coral:#d8452a] [--teal:#0a8468]",
-  "[--ok-ink:#0d7550] [--danger-ink:#b42318] [--stop:#b42318] [--plan:#f8bc3b] [--plan-ink:#1f2023] [--deep:#28282c] [--deep-ink:#ffffff] [--heat:120_86_255]",
+  "[--ok-ink:#0d7550] [--danger:#d92d20] [--danger-ink:#b42318] [--stop:#b42318] [--plan:#f8bc3b] [--plan-ink:#1f2023] [--deep:#28282c] [--deep-ink:#ffffff] [--heat:120_86_255]",
   "[--s1:#7856ff] [--s2:#ff455e] [--s3:#0a9977] [--s4:#9d790c] [--s5:#aa1871] [--s6:#3d97f5] [--s7:#c36bbd] [--s8:#1b6131] [--s0:#85858b]",
   "[--elev-pop:0_1px_2px_rgb(0_0_0/0.06),0_8px_24px_rgb(0_0_0/0.13)] [--card-shadow:0_1px_1px_rgb(0_0_0/0.07)]",
   "dark:[--page:#18181b] dark:[--canvas:#111113] dark:[--surface:#1f1f23] dark:[--fill:#26262b] dark:[--field:#1f1f23] dark:[--hover:#2c2949] dark:[--raised:#232328] dark:[--row-on:#2c2c32] dark:[--row-over:#222227]",
-  "dark:[--ink:#f4f4f6] dark:[--ink-2:#b7b7be] dark:[--ink-3:#a0a0a8] dark:[--line:#313138] dark:[--line-soft:#28282e] dark:[--line-strong:#44444d] dark:[--edge:#85858f] dark:[--switch-off:#7c7c86]",
+  "dark:[--ink:#f4f4f6] dark:[--ink-2:#b7b7be] dark:[--ink-3:#a0a0a8] dark:[--line:#313138] dark:[--line-soft:#28282e] dark:[--line-strong:#44444d] dark:[--line-field:#44444d] dark:[--edge:#85858f] dark:[--switch-off:#7c7c86]",
   "dark:[--brand:#6156ec] dark:[--brand-ink:#ffffff] dark:[--focus:#a89eff] dark:[--violet:#b0a7ff] dark:[--tint:#262342] dark:[--tint-2:#353060] dark:[--tag:#5fd0a3] dark:[--coral:#ff8a73] dark:[--teal:#46cfae]",
-  "dark:[--ok-ink:#5fd0a3] dark:[--danger-ink:#ff9d94] dark:[--deep:#3a3a42] dark:[--heat:139_111_255]",
+  "dark:[--ok-ink:#5fd0a3] dark:[--danger:#ff7a70] dark:[--danger-ink:#ff9d94] dark:[--deep:#3a3a42] dark:[--heat:139_111_255]",
   "dark:[--s1:#8b6fff] dark:[--s2:#ca3c28] dark:[--s3:#08b983] dark:[--s4:#c59200] dark:[--s5:#8f4c8e] dark:[--s6:#3995c1] dark:[--s7:#fc43c4] dark:[--s8:#187d54] dark:[--s0:#8f8f98]",
   "dark:[--elev-pop:0_0_0_1px_rgb(255_255_255/0.05),0_12px_32px_rgb(0_0_0/0.5)] dark:[--card-shadow:0_1px_1px_rgb(0_0_0/0.4)]",
   "[--face-1:#e5dcff] [--face-1-ink:#40258f] [--face-2:#ffdcd3] [--face-2-ink:#8a2b14] [--face-3:#cdeee4] [--face-3-ink:#0b5744] [--face-4:#fbe6bb] [--face-4-ink:#664900]",
@@ -101,7 +101,7 @@ const button = "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rou
 const strong = "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[5px] bg-brand px-4 text-[13px] font-medium whitespace-nowrap text-brand-ink transition-colors duration-(--motion-fast) focus-ring hover:bg-[color-mix(in_srgb,var(--brand),black_12%)] disabled:pointer-events-none max-md:h-10"
 const quiet = "inline-flex size-7 shrink-0 items-center justify-center rounded-[5px] text-ink transition-colors duration-(--motion-fast) focus-ring hover:bg-(--row-over) data-[state=open]:bg-(--tint-2) data-[state=open]:text-(--violet) max-md:size-10"
 const word = "inline-flex min-w-0 items-center gap-1 rounded-[4px] px-1 py-0.5 text-start text-[12px] font-medium text-ink transition-colors duration-(--motion-fast) focus-ring hover:bg-(--tint) hover:text-(--violet) data-[state=open]:bg-(--tint-2) data-[state=open]:text-(--violet) max-md:min-h-10 max-md:px-2"
-const field = "h-9 w-full min-w-0 rounded-[5px] border border-edge bg-field px-2.5 text-[13px] text-ink outline-none placeholder:text-ink-3 focus:border-(--focus) focus:ring-1 focus:ring-(--focus) max-md:h-10 max-md:text-[16px]"
+const field = "h-9 w-full min-w-0 rounded-[5px] border border-edge bg-field px-2.5 text-[13px] text-ink focus-ring-inset placeholder:text-ink-3 max-md:h-10 max-md:text-[16px]"
 
 const MOTION = `
 @keyframes violet-draw{from{clip-path:inset(-20px 100% -40px 0)}to{clip-path:inset(-20px -20px -40px 0)}}
@@ -767,7 +767,7 @@ function Legend({ lines, room, onToggle, hint }: { lines: Drawn[]; room: number;
       {rest.length > 0 && (
         <Popover>
           <PopoverTrigger className="h-5 shrink-0 rounded-[4px] px-1 text-[11.5px] font-medium text-ink-2 focus-ring hover:text-ink max-md:h-8">+{rest.length} more</PopoverTrigger>
-          <PopoverContent className={cn(look, pop, "max-h-72 w-72 overflow-y-auto")} data-density="comfortable">{rest.map((line) => part(line, true))}</PopoverContent>
+          <PopoverContent aria-label="More lines" className={cn(look, pop, "max-h-72 w-72 overflow-y-auto")} data-density="comfortable">{rest.map((line) => part(line, true))}</PopoverContent>
         </Popover>
       )}
     </div>
@@ -1538,7 +1538,7 @@ function PickList({ items, picked, onPick, noun }: { items: PickItem[]; picked?:
               onPick(now.value)
             }
           }}
-          className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-ink-3 max-md:text-[16px]"
+          className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]"
         />
       </label>
       <div className="flex min-h-0 flex-1">
@@ -1831,7 +1831,7 @@ function Rename({ value, placeholder, label, onSave, className, editing, onDone 
           close(false, true)
         }
       }}
-      className={cn("min-w-0 rounded-[4px] bg-field px-1 text-start ring-1 ring-(--focus) outline-none max-md:text-[16px]", className)}
+      className={cn("min-w-0 rounded-[4px] bg-field px-1 text-start ring-1 ring-(--focus) focus-ring-inset max-md:text-[16px]", className)}
     />
   )
 }
@@ -2001,7 +2001,7 @@ function FunnelCard({ report, edit }: { report: AnalyticsReport; edit: Edit }) {
         <div className="flex flex-wrap items-center gap-1.5 px-2 pt-1.5 text-[12px] font-medium">
           <label className="flex items-center gap-1.5">
             Within
-            <input type="number" min={1} max={365} value={funnel.within || ""} onChange={(e) => put({ within: Math.min(365, Math.max(0, Math.round(Number(e.target.value)))) }, "within")} className="h-[25px] w-14 rounded-[5px] border border-edge bg-field px-2 outline-none focus:border-(--focus) focus:ring-1 focus:ring-(--focus) max-md:h-10 max-md:text-[16px]" />
+            <input type="number" min={1} max={365} value={funnel.within || ""} onChange={(e) => put({ within: Math.min(365, Math.max(0, Math.round(Number(e.target.value)))) }, "within")} className="h-[25px] w-14 rounded-[5px] border border-edge bg-field px-2 focus-ring-inset max-md:h-10 max-md:text-[16px]" />
           </label>
           <Choose label="Unit" value={funnel.unit} options={[{ value: "hour", label: "hours" }, { value: "day", label: "days" }, { value: "week", label: "weeks" }]} onChange={(unit) => put({ unit })} />
           <Popover>
@@ -2009,7 +2009,7 @@ function FunnelCard({ report, edit }: { report: AnalyticsReport; edit: Edit }) {
               More
               <ChevronDownIcon play="none" className="size-3.5" />
             </PopoverTrigger>
-            <PopoverContent align="end" className={cn(look, pop, "w-72")} data-density="comfortable">
+            <PopoverContent aria-label="More settings" align="end" className={cn(look, pop, "w-72")} data-density="comfortable">
               <SwitchRow label="Any order" hint="The steps may come in any order" on={!!funnel.anyOrder} onChange={(anyOrder) => put({ anyOrder })} />
               <SwitchRow label="Count every time" hint="Not each person once" on={!!funnel.every} onChange={(every) => put({ every })} />
               <div className="flex min-h-10 items-center gap-2 px-2 text-[13px] font-medium">
@@ -2590,7 +2590,7 @@ function InsightsTable({ report, answer, lines, shown, onToggle, total }: { repo
         <div className="flex shrink-0 items-center gap-2 ps-3 pb-2 max-md:ps-0">
           <label className="flex h-8 w-[300px] min-w-0 items-center gap-2.5 rounded-[6px] bg-fill px-2.5 focus-within:ring-1 focus-within:ring-(--focus) max-md:h-10 max-md:flex-1">
             <SearchIcon play="none" className="size-4 shrink-0 text-ink-2" />
-            <input aria-label="Search the table" placeholder="Search" value={words} onChange={(e) => setWords(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-ink-2 max-md:text-[16px]" />
+            <input aria-label="Search the table" placeholder="Search" value={words} onChange={(e) => setWords(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]" />
           </label>
           <SegmentMenu />
         </div>
@@ -3818,7 +3818,7 @@ function TextCard({ text, tall, editing, onEdit, onSave }: { text: string; tall:
 function TextEdit({ text, tall, onSave }: { text: string; tall: number; onSave: (text: string) => void }) {
   const [words, setWords] = React.useState(text)
   return (
-    <textarea autoFocus aria-label="Text" placeholder="Say what the numbers mean" value={words} onChange={(e) => setWords(e.target.value)} onBlur={() => onSave(words)} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), e.currentTarget.blur())} className="block w-full resize-none bg-surface p-5 text-[17px] leading-[27px] font-semibold outline-none ring-1 ring-(--focus) ring-inset rounded-[10px]" style={{ height: tall + 60 }} />
+    <textarea autoFocus aria-label="Text" placeholder="Say what the numbers mean" value={words} onChange={(e) => setWords(e.target.value)} onBlur={() => onSave(words)} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), e.currentTarget.blur())} className="block w-full resize-none bg-surface p-5 text-[17px] leading-[27px] font-semibold focus-ring-inset ring-1 ring-(--focus) ring-inset rounded-[10px]" style={{ height: tall + 60 }} />
   )
 }
 
@@ -3838,7 +3838,7 @@ function SearchField({ value, onChange, label }: { value: string; onChange: (val
   return (
     <label className="flex h-8 w-64 items-center gap-2.5 rounded-[6px] bg-fill px-2.5 focus-within:ring-1 focus-within:ring-(--focus) max-md:h-10 max-md:w-full">
       <SearchIcon play="none" className="size-4 text-ink-2" />
-      <input aria-label={label} placeholder={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-ink-2 max-md:text-[16px]" />
+      <input aria-label={label} placeholder={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]" />
     </label>
   )
 }
@@ -4824,7 +4824,7 @@ function SearchDialog({ open, onOpenChange, reports, boards, go, onNew, onUser, 
         {parts.map((p) => (
           <CommandGroup key={p.title} heading={p.title}>
             {p.list.map((i) => (
-              <CommandItem key={i.id} value={i.id} onSelect={() => run(i.run)} className="rounded-[5px] text-[13px] font-medium data-[selected=true]:text-(--violet) max-md:h-11">
+              <CommandItem key={i.id} value={i.id} onSelect={() => run(i.run)} className="rounded-[5px] text-[13px] font-medium data-[selected=true]:text-(--violet) max-md:min-h-11">
                 {i.mark}
                 <span className="truncate">{i.label}</span>
               </CommandItem>

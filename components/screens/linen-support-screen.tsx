@@ -86,16 +86,16 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "font-['Inter_Variable',system-ui,sans-serif]",
   "[--page:#eeeeea] [--canvas:#fafbf8] [--surface:#ffffff] [--popover:#ffffff] [--field:#ffffff] [--fill:#f4f4f1] [--hover:#f1f1ee] [--on:#ffffff]",
-  "[--ink:#1a1a1a] [--ink-2:#5f5f5c] [--ink-3:#696966] [--line:#e6e6e2] [--line-soft:#ececea] [--line-strong:#d9d9d5] [--edge:#8a8a86] [--switch-off:#85857f]",
+  "[--ink:#1a1a1a] [--ink-2:#5f5f5c] [--ink-3:#696966] [--line:#e6e6e2] [--line-soft:#ececea] [--line-strong:#d9d9d5] [--line-field:#d9d9d5] [--radius:10px] [--card-radius:18px] [--edge:#8a8a86] [--switch-off:#85857f]",
   "[--brand:#222222] [--brand-ink:#ffffff] [--focus:#2b63d9] [--link:#1b5cc4] [--orange:#d5500f] [--orange-ink:#b0420b]",
   "[--theirs:#f7f7f6] [--mine:#d9e7fe] [--note:#fcebb0] [--note-2:#fdeeb9] [--note-line:#e8cf7c] [--note-ink:#5b5a50] [--at:#f6d873] [--gold:#b97700] [--live:#1e8a4c] [--bars:#3f97d8]",
-  "[--ok-ink:#14713c] [--danger-ink:#b3261e] [--late:#fde4df] [--soon:#fbeecb] [--soon-ink:#7a4d00] [--found:#fde98f]",
+  "[--ok-ink:#14713c] [--danger:#c9372e] [--danger-ink:#b3261e] [--late:#fde4df] [--soon:#fbeecb] [--soon-ink:#7a4d00] [--found:#fde98f]",
   "[--panel:0_0_0_1px_rgb(40_40_20/0.035),0_1px_3px_rgb(40_40_20/0.06)] [--lift:0_0_0_1px_rgb(20_20_10/0.05),0_1px_4px_rgb(20_20_10/0.09)] [--elev-pop:0_10px_30px_-4px_rgb(20_20_10/0.18),0_2px_8px_rgb(20_20_10/0.06)]",
   "dark:[--page:#0d0d0c] dark:[--canvas:#181817] dark:[--surface:#1f1f1e] dark:[--popover:#272726] dark:[--field:#272726] dark:[--fill:#2a2a28] dark:[--hover:#333331] dark:[--on:#30302e]",
-  "dark:[--ink:#f4f4f1] dark:[--ink-2:#b4b4af] dark:[--ink-3:#a2a29d] dark:[--line:#333331] dark:[--line-soft:#2d2d2b] dark:[--line-strong:#454542] dark:[--edge:#8f8f89] dark:[--switch-off:#85857f]",
+  "dark:[--ink:#f4f4f1] dark:[--ink-2:#b4b4af] dark:[--ink-3:#a2a29d] dark:[--line:#333331] dark:[--line-soft:#2d2d2b] dark:[--line-strong:#454542] dark:[--line-field:#454542] dark:[--edge:#8f8f89] dark:[--switch-off:#85857f]",
   "dark:[--brand:#f4f4f1] dark:[--brand-ink:#1a1a1a] dark:[--focus:#86adff] dark:[--link:#93b8ff] dark:[--orange:#f2783a] dark:[--orange-ink:#ff9a66]",
   "dark:[--theirs:#2b2b29] dark:[--mine:#1f3a63] dark:[--note:#4b3d13] dark:[--note-2:#40350f] dark:[--note-line:#6d5a20] dark:[--note-ink:#d3cba9] dark:[--at:#75601c] dark:[--gold:#f0b93c] dark:[--live:#4fc47f] dark:[--bars:#4ba3e3]",
-  "dark:[--ok-ink:#7bd79d] dark:[--danger-ink:#ff9d92] dark:[--late:#55261f] dark:[--soon:#4b3a10] dark:[--soon-ink:#ffd98a] dark:[--found:#6d5a16]",
+  "dark:[--ok-ink:#7bd79d] dark:[--danger:#ff8278] dark:[--danger-ink:#ff9d92] dark:[--late:#55261f] dark:[--soon:#4b3a10] dark:[--soon-ink:#ffd98a] dark:[--found:#6d5a16]",
   "dark:[--panel:0_0_0_1px_rgb(255_255_255/0.045)] dark:[--lift:0_0_0_1px_rgb(255_255_255/0.08),0_1px_4px_rgb(0_0_0/0.4)] dark:[--elev-pop:0_0_0_1px_rgb(255_255_255/0.06),0_14px_36px_rgb(0_0_0/0.6)]",
   "[--face-1:#a9c8fb] [--face-2:#86e0d8] [--face-3:#8fdc8b] [--face-4:#f3a9c4] [--face-5:#f7c98b] [--face-6:#cdb8f5] [--face-7:#f3df7d] [--face-8:#f4aa95]",
   "[--face-9:#b7d3a2] [--face-ink:#1a1a1a]",
@@ -1126,7 +1126,7 @@ export function LinenSupportScreen({
 const panel = "overflow-hidden rounded-2xl shadow-(--panel) max-md:rounded-none max-md:shadow-none"
 const popup = "border-line text-[14px] leading-[18px] text-ink [--fs-ui:14px]"
 const menuBox = "rounded-xl p-1.5"
-const field = "h-9 w-full rounded-lg border border-(--edge) bg-field px-2.5 text-[14px] text-ink outline-none placeholder:text-ink-3 focus:border-(--focus) focus:shadow-[0_0_0_1px_var(--focus)] max-md:h-11 max-md:text-[16px]"
+const field = "h-9 w-full rounded-lg border border-(--edge) bg-field px-2.5 text-[14px] text-ink focus-ring-inset placeholder:text-ink-3 max-md:h-11 max-md:text-[16px]"
 const darkButton = "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-brand px-3.5 font-semibold text-brand-ink transition-opacity duration-150 hover:opacity-85 focus-ring disabled:opacity-40 max-md:h-10 max-md:px-4"
 const softButton = "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-fill px-3.5 font-semibold text-ink transition-colors duration-150 hover:bg-hover focus-ring max-md:h-10 max-md:px-4"
 
@@ -1561,7 +1561,7 @@ function AddView({ teams, tags, onAdd }: { teams: SupportTeam[]; tags: string[];
       <PopoverTrigger aria-label="New view" className={plusCircle}>
         <PlusIcon size={14} />
       </PopoverTrigger>
-      <PopoverContent align="start" side="right" data-density="comfortable" className={cn(look, popup, "w-[300px]")}>
+      <PopoverContent aria-label="New view" align="start" side="right" data-density="comfortable" className={cn(look, popup, "w-[300px]")}>
         <form onSubmit={submit} className="grid gap-3.5">
           <p className="text-[16px] leading-5 font-semibold">New view</p>
           <label className="grid gap-1.5" htmlFor={`${id}-name`}>
@@ -2137,7 +2137,7 @@ function TableView({
                     onQuery("")
                   }
                 }}
-                className="h-full min-w-0 flex-1 bg-transparent text-[18px] outline-none placeholder:text-ink-3 max-md:text-[16px]"
+                className="h-full min-w-0 flex-1 bg-transparent text-[18px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]"
               />
               {query && (
                 <button type="button" onClick={() => onQuery("")} className="h-8 rounded-md px-2 font-semibold hover:bg-fill focus-ring max-md:h-10">
@@ -2326,7 +2326,7 @@ function ConversationHeader({
           <DropdownMenuTrigger aria-label="More" className={cn("grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-150 focus-ring aria-expanded:bg-hover max-md:size-10", round)}>
             <MoreIcon />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-60 [&_[data-slot=dropdown-menu-item]]:h-9")}>
+          <DropdownMenuContent align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-60 [&_[data-slot=dropdown-menu-item]]:min-h-9")}>
             {canEdit && (
               <>
                 <DropdownMenuItem onSelect={() => onRun("priority")}>
@@ -2399,7 +2399,7 @@ function AddLink({ kind, label, onAdd, className, children }: { kind: LinkKind; 
       <PopoverTrigger aria-label={label} title={label} className={cn("grid shrink-0 place-items-center rounded-full transition-colors duration-150 focus-ring aria-expanded:bg-hover", className)}>
         {children}
       </PopoverTrigger>
-      <PopoverContent align="end" data-density="comfortable" className={cn(look, popup, "w-[320px]")}>
+      <PopoverContent aria-label={label} align="end" data-density="comfortable" className={cn(look, popup, "w-[320px]")}>
         <form
           className="grid gap-3"
           onSubmit={(event) => {
@@ -2922,7 +2922,7 @@ function Composer({
             {isNote ? "Note" : "Reply"}
             <Caret />
           </DropdownMenuTrigger>
-          <DropdownMenuContent data-density="comfortable" className={cn(look, popup, menuBox, "w-60 [&_[data-slot=dropdown-menu-checkbox-item]]:h-9")} onCloseAutoFocus={(event) => { event.preventDefault(); area.current?.focus() }}>
+          <DropdownMenuContent data-density="comfortable" className={cn(look, popup, menuBox, "w-60 [&_[data-slot=dropdown-menu-checkbox-item]]:min-h-9")} onCloseAutoFocus={(event) => { event.preventDefault(); area.current?.focus() }}>
             <DropdownMenuCheckboxItem checked={!isNote} onSelect={() => setKind("reply")}>
               <MessageTextIcon play="none" /> Reply by {CHANNELS[channel].name.toLowerCase()}
             </DropdownMenuCheckboxItem>
@@ -2988,7 +2988,7 @@ function Composer({
                 files.current?.click()
               }
             }}
-            className="absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent px-0.5 [overflow-wrap:anywhere] text-ink outline-none placeholder:text-ink-3"
+            className="absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent px-0.5 [overflow-wrap:anywhere] text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3"
           />
         </div>
       </div>
@@ -3029,7 +3029,7 @@ function Composer({
           <PopoverTrigger aria-label="Emoji" className={cn("grid size-8 place-items-center rounded-full hover:bg-ink/6 focus-ring aria-expanded:bg-ink/6 max-md:size-10", quietUntilUsed)}>
             <SmileIcon />
           </PopoverTrigger>
-          <PopoverContent side="top" align="start" data-density="comfortable" className={cn(look, popup, "w-[292px] p-2")} onCloseAutoFocus={backIfLost}>
+          <PopoverContent aria-label="Emoji" side="top" align="start" data-density="comfortable" className={cn(look, popup, "w-[292px] p-2")} onCloseAutoFocus={backIfLost}>
             <EmojiGrid onPick={(sign) => { setEmoji(false); put(sign) }} />
           </PopoverContent>
         </Popover>
@@ -3050,7 +3050,7 @@ function Composer({
             <DropdownMenuTrigger aria-label={`More ways to ${isNote ? "add it" : "send"}`} className="grid w-9 place-items-center rounded-e-full focus-ring max-md:w-10">
               <ChevronDownIcon size={14} play="none" strokeWidth={2} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-[285px] [&_[data-slot=dropdown-menu-item]]:h-8")} onCloseAutoFocus={backIfLost}>
+            <DropdownMenuContent side="top" align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-[285px] [&_[data-slot=dropdown-menu-item]]:min-h-8")} onCloseAutoFocus={backIfLost}>
               <DropdownMenuItem disabled={!ready} onSelect={() => send({ close: true })}>
                 <SendCloseSign /> {words} and close <Keys signs={[mod, "Shift", "Enter"]} />
               </DropdownMenuItem>
@@ -3145,7 +3145,7 @@ function NewConversation({ me, customers, now, onCancel, onStart }: { me: string
     })
   }
   const line = "flex min-h-12 items-center gap-3 border-b border-line-soft px-6 max-md:px-4"
-  const bare = "min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none placeholder:text-ink-3 max-md:text-[16px]"
+  const bare = "min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]"
   return (
     <section aria-label="New conversation" className="flex h-full flex-col">
       <header className="flex h-16 shrink-0 items-center gap-1 border-b border-line-soft ps-6 pe-5 max-md:h-14 max-md:px-2">
@@ -3232,7 +3232,7 @@ function NewConversation({ me, customers, now, onCancel, onStart }: { me: string
           if ((event.metaKey || event.ctrlKey) && event.key === "Enter") start()
           else if (event.key === "Escape") onCancel()
         }}
-        className="min-h-0 flex-1 resize-none bg-transparent px-6 py-4 outline-none placeholder:text-ink-3 max-md:px-4 max-md:text-[16px] max-md:leading-6"
+        className="min-h-0 flex-1 resize-none bg-transparent px-6 py-4 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:px-4 max-md:text-[16px] max-md:leading-6"
       />
       <footer className="flex items-center gap-2 border-t border-line-soft px-6 py-3 max-md:px-4">
         <button type="button" disabled={!can} onClick={start} className={darkButton}>
@@ -3567,7 +3567,7 @@ function Choice({ label, name, sign, options, none, value, onChange }: { label: 
             <DropdownMenuTrigger aria-label={`${label}: ${name}`} className="flex h-7 max-w-full items-center gap-1.5 rounded-md px-1.5 hover:bg-fill focus-ring aria-expanded:bg-fill max-md:h-10">
               {inside}
             </DropdownMenuTrigger>
-            <DropdownMenuContent data-density="comfortable" className={cn(look, popup, menuBox, "max-h-80 w-60 [&_[data-slot=dropdown-menu-checkbox-item]]:h-9")}>
+            <DropdownMenuContent data-density="comfortable" className={cn(look, popup, menuBox, "max-h-80 w-60 [&_[data-slot=dropdown-menu-checkbox-item]]:min-h-9")}>
               {options.map((option) => (
                 <DropdownMenuCheckboxItem key={option.id} checked={option.id === value} onSelect={() => option.id !== value && onChange(option.id)}>
                   {option.sign} <span className="truncate">{option.name}</span>
@@ -3631,7 +3631,7 @@ function Attribute({ attribute: { label, options }, value, onChange }: { attribu
               if (event.key === "Escape") event.currentTarget.value = value ?? ""
               event.currentTarget.blur()
             }}
-            className="-ms-1.5 h-7 w-full rounded-md border border-(--focus) bg-field px-[5px] outline-none max-md:h-10 max-md:text-[16px]"
+            className="-ms-1.5 h-7 w-full rounded-md border border-(--focus) bg-field px-[5px] focus-ring-inset max-md:h-10 max-md:text-[16px]"
           />
         ) : (
           <button type="button" autoFocus={writing === "left"} aria-label={`${label}: ${value || "empty"}. Change it`} onClick={() => { byKey.current = false; setWriting("yes") }} className={shape}>
@@ -3697,7 +3697,7 @@ function Chips({ label, values, options = NONE, onChange }: { label: string; val
           <PopoverTrigger aria-label={`Add a ${label}`} className="grid size-6 place-items-center rounded-full bg-fill hover:bg-hover focus-ring aria-expanded:bg-hover max-md:size-10">
             <PlusIcon size={14} />
           </PopoverTrigger>
-          <PopoverContent align="start" data-density="comfortable" className={cn(look, popup, "w-60 p-1.5")}>
+          <PopoverContent aria-label={`Add a ${label}`} align="start" data-density="comfortable" className={cn(look, popup, "w-60 p-1.5")}>
             <input
               aria-label={`Find or write a ${label}`}
               placeholder={`Find or write a ${label}`}
@@ -3747,7 +3747,7 @@ function CustomerNotes({ customer, book, now, onChange }: { customer?: SupportCu
     <div className="px-6 pb-4">
       {onChange && (
         <div className="mb-3 rounded-lg border border-(--edge) bg-field focus-within:border-(--focus)">
-          <textarea aria-label="A note on the customer" rows={2} placeholder="Good to know next time" value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => (event.metaKey || event.ctrlKey) && event.key === "Enter" && add()} className="block w-full resize-none bg-transparent px-2.5 pt-2 outline-none placeholder:text-ink-3 max-md:text-[16px]" />
+          <textarea aria-label="A note on the customer" rows={2} placeholder="Good to know next time" value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => (event.metaKey || event.ctrlKey) && event.key === "Enter" && add()} className="block w-full resize-none bg-transparent px-2.5 pt-2 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]" />
           {text.trim() && (
             <div className="flex justify-end p-1.5">
               <button type="button" onClick={add} className={cn(darkButton, "h-7 text-[13px]")}>
@@ -3852,7 +3852,7 @@ function Assistant({ name, questions, book, onAsk, onUse, onSend, onNavigate }: 
             event.preventDefault()
             ask(text)
           }}
-          className="max-h-32 min-h-8 flex-1 resize-none bg-transparent py-[7px] outline-none [field-sizing:content] placeholder:text-ink-3 max-md:min-h-10 max-md:text-[16px] max-md:leading-6"
+          className="max-h-32 min-h-8 flex-1 resize-none bg-transparent py-[7px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 [field-sizing:content] placeholder:text-ink-3 max-md:min-h-10 max-md:text-[16px] max-md:leading-6"
         />
         <button type="submit" aria-label="Ask" disabled={!text.trim() || waits} className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-brand-ink transition-opacity duration-150 focus-ring disabled:opacity-35 max-md:size-10">
           <ArrowUpIcon />
@@ -4318,7 +4318,7 @@ function useLines(count: number, run: (index: number) => void) {
   }
 }
 
-const windowField = "h-[52px] w-full shrink-0 border-b border-line-soft bg-transparent px-6 text-[17px] text-ink outline-none placeholder:text-ink-3"
+const windowField = "h-[52px] w-full shrink-0 border-b border-line-soft bg-transparent px-6 text-[17px] text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3"
 
 function Foot({ about }: { about?: string }) {
   return (
@@ -4499,7 +4499,7 @@ function Shortcuts({ commands, mac }: { commands: Command[]; mac: boolean }) {
     Screen: [["All commands", "mod+k"]],
   }
   return (
-    <div tabIndex={0} aria-label="All shortcuts" role="region" className="min-h-0 flex-1 columns-2 gap-10 overflow-y-auto px-6 py-5 outline-none max-sm:columns-1">
+    <div tabIndex={0} aria-label="All shortcuts" role="region" className="min-h-0 flex-1 columns-2 gap-10 overflow-y-auto px-6 py-5 focus-ring-inset max-sm:columns-1">
       {(Object.keys(extra) as Command["group"][]).map((group) => (
         <section key={group} className="mb-6 break-inside-avoid">
           <h3 className="mb-1.5 text-[13px] text-ink-2">{group}</h3>

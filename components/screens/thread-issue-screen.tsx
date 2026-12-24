@@ -106,7 +106,7 @@ const look = [
   "[&_svg[data-slot=icon]]:[transform:scale(1.12)] [&_svg[data-slot=icon]]:[stroke-width:1.34]",
   "[--mono:ui-monospace,SFMono-Regular,'SF_Mono',Menlo,Consolas,'Liberation_Mono',monospace]",
   "[--page:#ffffff] [--canvas:#f6f8fa] [--surface:#ffffff] [--popover:#ffffff] [--field:#ffffff] [--fill:#818b981f] [--hover:#818b981a] [--press:#818b9833] [--raised:#ffffff] [--head:#f6f8fa]",
-  "[--line:#d1d9e0] [--line-soft:#d1d9e0b3] [--line-strong:#d1d9e0] [--line-field:#818b98] [--edge:#818b98] [--switch-off:#818b98]",
+  "[--line:#d1d9e0] [--line-soft:#d1d9e0b3] [--line-strong:#d1d9e0] [--line-field:#818b98] [--radius:10px] [--card-radius:18px] [--edge:#818b98] [--switch-off:#818b98]",
   "[--ink:#1f2328] [--ink-2:#59636e] [--ink-3:#59636e] [--danger:#cf222e] [--danger-ink:#d1242f] [--danger-fill:#cf222e]",
   "[--brand:#0969da] [--brand-ink:#ffffff] [--focus:#0969da] [--link:#0969da] [--own:#ddf4ff] [--own-line:#54aeff66]",
   "[--button:#f6f8fa] [--button-hover:#eff2f5] [--button-press:#e6eaef] [--button-ink:#25292e]",
@@ -3536,7 +3536,7 @@ function Editor({
                 e.preventDefault()
                 put(a, b, `[${value.slice(a, b)}](${words})`)
               }}
-              className="block field-sizing-content max-h-[70dvh] w-full resize-y rounded-[6px] border border-edge bg-field px-2 py-2 text-[14px] leading-[21px] text-ink outline-none placeholder:text-ink-2 focus:border-(--focus) focus:shadow-[inset_0_0_0_1px_var(--focus)] max-sm:text-[16px]"
+              className="block field-sizing-content max-h-[70dvh] w-full resize-y rounded-[6px] border border-edge bg-field px-2 py-2 text-[14px] leading-[21px] text-ink focus-ring-inset placeholder:text-ink-2 max-sm:text-[16px]"
               style={{ minHeight }}
             />
             {listed && (
@@ -4743,7 +4743,7 @@ function QueryBox({ query, onQuery }: { query: string; onQuery: (query: string) 
                 choose(options[at].put)
               }
             }}
-            className={cn(letters, "absolute inset-y-0 start-0 h-full w-full bg-transparent pe-9 text-transparent caret-(--ink) outline-none selection:bg-(--link)/25 selection:text-transparent")}
+            className={cn(letters, "absolute inset-y-0 start-0 h-full w-full bg-transparent pe-9 text-transparent caret-(--ink) outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 selection:bg-(--link)/25 selection:text-transparent")}
           />
           {text && text.trim() !== OPEN && (
             <button
@@ -4893,7 +4893,7 @@ function Btn({ look: kind = "plain", busy = false, disabled, className, children
 }
 
 const field =
-  "h-8 w-full rounded-[6px] border border-edge bg-field px-2 text-[14px] text-ink outline-none placeholder:text-ink-2 focus:border-(--focus) focus:shadow-[inset_0_0_0_1px_var(--focus)] aria-invalid:border-(--danger-ink) max-sm:h-10 max-sm:text-[16px]"
+  "h-8 w-full rounded-[6px] border border-edge bg-field px-2 text-[14px] text-ink focus-ring-inset placeholder:text-ink-2 aria-invalid:border-(--danger-ink) max-sm:h-10 max-sm:text-[16px]"
 const check = "rounded-[3px] ease-linear duration-80 enabled:active:scale-100"
 
 function Tip({ label, keys, children }: { label: string; keys?: string; children: React.ReactElement }) {

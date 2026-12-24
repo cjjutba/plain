@@ -84,14 +84,14 @@ import { cn } from "@/lib/utils"
 const look = cn(
   "[font-family:'Inter_Variable',system-ui,sans-serif] tracking-normal",
   "[--page:#fafafa] [--canvas:#fafafa] [--surface:#ffffff] [--fill:#ebebeb] [--field:#f2f2f2] [--hover:#ebebeb] [--picked:#dedede]",
-  "[--glass:rgb(255_255_255/0.97)] [--weekend:#f6f6f6] [--line:#ebebeb] [--line-soft:#f2f2f2] [--line-strong:#dedede] [--edge:#757575]",
+  "[--glass:rgb(255_255_255/0.97)] [--weekend:#f6f6f6] [--line:#ebebeb] [--line-soft:#f2f2f2] [--line-strong:#dedede] [--line-field:#dedede] [--radius:10px] [--card-radius:18px] [--edge:#757575]",
   "[--ink:#0f0f0f] [--ink-2:#5c5c5c] [--ink-3:#707070] [--brand:#0b77bf] [--brand-ink:#ffffff] [--focus:#0b77bf] [--mark:#d5ecfb]",
-  "[--now:#fd2b38] [--now-soft:#fbd9d9] [--badge:#dd1f2c] [--danger-ink:#c4202c] [--on-tone:#111111] [--late:#8f5a00] [--go:#1d7f3e]",
+  "[--now:#fd2b38] [--now-soft:#fbd9d9] [--badge:#dd1f2c] [--danger:#e5484d] [--danger-ink:#c4202c] [--on-tone:#111111] [--late:#8f5a00] [--go:#1d7f3e]",
   "[--elev-pop:0_0_0_1px_rgb(0_0_0/0.05),0_1px_3px_rgb(0_0_0/0.16),0_8px_18px_rgb(0_0_0/0.1)] [--elev-float:0_0_0_1px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.08)]",
   "dark:[--page:#0f0f0f] dark:[--canvas:#0f0f0f] dark:[--surface:#2b2b2b] dark:[--fill:#2e2e2e] dark:[--field:#212121] dark:[--hover:#3c3c3c] dark:[--picked:#3d3d3d]",
-  "dark:[--glass:rgb(43_43_43/0.97)] dark:[--weekend:#131313] dark:[--line:#242424] dark:[--line-soft:#1b1b1b] dark:[--line-strong:#3a3a3a] dark:[--edge:#8f8f8f]",
+  "dark:[--glass:rgb(43_43_43/0.97)] dark:[--weekend:#131313] dark:[--line:#242424] dark:[--line-soft:#1b1b1b] dark:[--line-strong:#3a3a3a] dark:[--line-field:#3a3a3a] dark:[--edge:#8f8f8f]",
   "dark:[--ink:#f2f2f2] dark:[--ink-2:#b4b4b4] dark:[--ink-3:#a0a0a0] dark:[--brand:#52b9fa] dark:[--brand-ink:#08202f] dark:[--focus:#52b9fa] dark:[--mark:#17394e]",
-  "dark:[--now:#ff4d62] dark:[--now-soft:#4d2027] dark:[--badge:#d8234a] dark:[--danger-ink:#ff8790] dark:[--late:#f4b73d] dark:[--go:#8ae0a8]",
+  "dark:[--now:#ff4d62] dark:[--now-soft:#4d2027] dark:[--badge:#d8234a] dark:[--danger:#ff6166] dark:[--danger-ink:#ff8790] dark:[--late:#f4b73d] dark:[--go:#8ae0a8]",
   "dark:[--elev-pop:0_0_0_1px_rgb(255_255_255/0.07),0_10px_28px_rgb(0_0_0/0.5)] dark:[--elev-float:0_0_0_1px_rgb(255_255_255/0.09)]"
 )
 
@@ -120,11 +120,11 @@ const TONE_NAMES = Object.keys(TONES) as PastelTone[]
 /* What a menu, a card and a window are made of. `data-density` goes on each of them too. */
 const glass = "border-0 bg-(--glass) backdrop-blur-xl shadow-(--elev-pop)"
 const menu = cn(look, glass, "rounded-[10px] p-[5px] text-[13px]")
-const row = "h-[30px] rounded-[6px] px-2 text-[13px] pointer-coarse:h-10 [&_svg:not([class*='size-'])]:size-3.5"
+const row = "min-h-[30px] rounded-[6px] px-2 text-[13px] pointer-coarse:min-h-10 [&_svg:not([class*='size-'])]:size-3.5"
 const quiet = "inline-flex shrink-0 cursor-pointer items-center justify-center text-ink-2 transition-[background-color,color,scale] duration-150 ease-[ease] select-none hover:bg-hover hover:text-ink active:scale-[0.97] focus-ring disabled:pointer-events-none disabled:opacity-45 data-[state=open]:bg-(--picked) data-[state=open]:text-ink"
 const iconButton = cn(quiet, "size-7 rounded-[8px] max-md:size-10")
 const chip = "inline-flex h-7 shrink-0 cursor-pointer items-center gap-[5px] rounded-[8px] bg-surface px-2 text-[12px] font-semibold text-ink shadow-(--elev-float) transition-[background-color,scale] duration-150 ease-[ease] hover:bg-hover active:scale-[0.97] focus-ring max-md:h-10 dark:bg-fill"
-const bareField = "min-w-0 bg-transparent outline-none placeholder:text-ink-3 max-md:text-[16px]"
+const bareField = "min-w-0 bg-transparent outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]"
 
 /** The height of an hour at 100%, in pixels, and of a row at the top for whole days. */
 const HOUR_TALL = 69.4
@@ -1661,7 +1661,7 @@ function WordsField({ value, onChange, marks, offers, onSubmit, onLeave, label, 
         placeholder={placeholder}
         autoComplete="off"
         enterKeyHint="done"
-        className="relative block size-full truncate bg-transparent text-ink outline-none placeholder:text-ink-3"
+        className="relative block size-full truncate bg-transparent text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3"
       />
       {list.length > 0 && (
         <ul id={id} role="listbox" aria-label="Names and times" className={cn("absolute -start-3 z-50 max-h-[336px] w-[236px] animate-in overflow-y-auto p-[5px] text-[13px] duration-150 ease-[ease] fade-in-0 zoom-in-95 motion-reduce:animate-none", glass, "rounded-[10px]", above ? "bottom-[calc(100%+14px)] origin-bottom" : "top-[calc(100%+6px)] origin-top")}>
@@ -1965,7 +1965,7 @@ function DayPick({ day, onPick, clear, align = "start", children }: { day: numbe
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent align={align} data-density="compact" className={cn(menu, "w-auto rounded-[12px] p-0")}>
+      <PopoverContent aria-label="Date" align={align} data-density="compact" className={cn(menu, "w-auto rounded-[12px] p-0")}>
         <Calendar
           mode="single"
           selected={local}
@@ -2197,7 +2197,7 @@ function NewList({ onMake }: { onMake: (list: PastelList) => void }) {
           <PlusIcon className="size-4" />
         </PopoverTrigger>
       </Named>
-      <PopoverContent align="end" data-density="compact" className={cn(menu, "w-[252px] rounded-[12px] p-3")}>
+      <PopoverContent aria-label="New list" align="end" data-density="compact" className={cn(menu, "w-[252px] rounded-[12px] p-3")}>
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -2413,7 +2413,7 @@ function Planner({ now, free, onPick, onClose }: { now: number; free: number; on
           aria-activedescendant={choices.length ? `${id}-${chosen}` : undefined}
           placeholder="such as next friday"
           autoComplete="off"
-          className="h-9 min-w-0 flex-1 rounded-[8px] bg-fill px-3 text-ink outline-none placeholder:text-ink-3 max-md:h-11 max-md:text-[16px]"
+          className="h-9 min-w-0 flex-1 rounded-[8px] bg-fill px-3 text-ink focus-ring-inset placeholder:text-ink-3 max-md:h-11 max-md:text-[16px]"
         />
         <button type="button" onClick={() => onPick(null, false)} className="h-9 shrink-0 cursor-pointer rounded-[8px] px-3 font-medium text-ink-2 hover:bg-hover hover:text-ink focus-ring max-md:h-11">
           No time
@@ -2696,7 +2696,7 @@ function CardBody({ span, event, todo, draft, readOnly, people, calendars, lists
                     <Dot tone={event.tone ?? calendar?.tone} />
                   </PopoverTrigger>
                 </Named>
-                <PopoverContent align="start" side="top" data-density="compact" className={cn(menu, "w-[216px] rounded-[12px] p-2 max-md:w-[276px]")}>
+                <PopoverContent aria-label="Colour" align="start" side="top" data-density="compact" className={cn(menu, "w-[216px] rounded-[12px] p-2 max-md:w-[276px]")}>
                   <Tones value={event.tone ?? calendar?.tone} onPick={(tone) => onEvent({ tone: tone === calendar?.tone ? undefined : tone })} />
                 </PopoverContent>
               </Popover>
@@ -3061,9 +3061,9 @@ function Calendars({ calendars, onShow, open, onOpenChange, narrow }: { calendar
           <span className="ps-1 whitespace-nowrap max-xl:sr-only">{shown.length} calendars</span>
         </PopoverTrigger>
       </Named>
-      <PopoverContent align="end" sideOffset={4} data-density="compact" className={cn(menu, "flex w-[277px] flex-col p-0")}>
+      <PopoverContent aria-label="Calendars" align="end" sideOffset={4} data-density="compact" className={cn(menu, "flex w-[277px] flex-col p-0")}>
         <div className="flex shrink-0 items-center gap-2 p-1.5">
-          <input value={text} onChange={(event) => setText(event.target.value)} aria-label="Find a calendar" placeholder="Find a calendar" className="h-8 min-w-0 flex-1 rounded-[7px] bg-(--field) px-2.5 text-[13px] outline-none placeholder:text-ink-3 max-md:h-11 max-md:text-[16px]" />
+          <input value={text} onChange={(event) => setText(event.target.value)} aria-label="Find a calendar" placeholder="Find a calendar" className="h-8 min-w-0 flex-1 rounded-[7px] bg-(--field) px-2.5 text-[13px] focus-ring-inset placeholder:text-ink-3 max-md:h-11 max-md:text-[16px]" />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-[5px] pb-[5px]">
           {groups.map((group) => (
@@ -3101,7 +3101,7 @@ function FreeTimes({ free, zone, open, onOpenChange }: { free: { day: number; sp
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger className="h-7 shrink-0 cursor-pointer rounded-[8px] bg-brand px-[11px] text-[13px] font-semibold text-brand-ink transition-[opacity,scale] duration-150 ease-[ease] hover:opacity-90 focus-ring active:scale-[0.97] max-md:hidden">Share</PopoverTrigger>
-      <PopoverContent align="end" sideOffset={4} data-density="compact" className={cn(menu, "w-[320px] rounded-[12px] p-3.5")}>
+      <PopoverContent aria-label="Your free times" align="end" sideOffset={4} data-density="compact" className={cn(menu, "w-[320px] rounded-[12px] p-3.5")}>
         <h2 className="text-[13px] font-semibold">Your free times</h2>
         <p className="mt-0.5 text-[12px] text-ink-2">Working hours without an event{zone ? `, ${zone} time` : ""}.</p>
         <ul className="mt-3 grid gap-2 text-[12px] leading-4">

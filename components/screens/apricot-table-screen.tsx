@@ -165,7 +165,7 @@ const ON = {
 const pop = cn(look, "rounded-[6px] border-0 bg-surface p-0 text-[13px] text-ink shadow-(--elev-pop)")
 const menu = cn(
   look,
-  "min-w-[230px] rounded-[6px] border-0 bg-surface p-2 text-[13px] shadow-(--elev-pop) [&_[role^=menuitem]]:h-[34px] [&_[role^=menuitem]]:rounded-[3px] [&_[role^=menuitem]]:text-[13px] max-sm:[&_[role^=menuitem]]:h-10"
+  "min-w-[230px] rounded-[6px] border-0 bg-surface p-2 text-[13px] shadow-(--elev-pop) [&_[role^=menuitem]]:min-h-[34px] [&_[role^=menuitem]]:rounded-[3px] [&_[role^=menuitem]]:text-[13px] max-sm:[&_[role^=menuitem]]:min-h-10"
 )
 const iconButton =
   "relative inline-flex size-[26px] shrink-0 items-center justify-center rounded-[3px] text-ink-2 hover:bg-hover hover:text-ink aria-expanded:bg-hover aria-expanded:text-ink focus-ring disabled:pointer-events-none disabled:opacity-40 max-sm:size-10"
@@ -177,7 +177,7 @@ const solidButton =
   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[6px] bg-brand px-3 text-[13px] font-medium text-brand-ink hover:bg-(--press) focus-ring disabled:pointer-events-none disabled:opacity-50 max-sm:h-10 max-sm:px-4"
 const plainButton = "inline-flex h-8 shrink-0 items-center justify-center rounded-[6px] px-3 text-[13px] font-medium text-ink hover:bg-hover focus-ring max-sm:h-10 max-sm:px-4"
 const input =
-  "h-8 w-full min-w-0 rounded-[6px] bg-field px-2 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--line-field)] outline-none placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--focus)] max-sm:h-10 max-sm:text-[16px]"
+  "h-8 w-full min-w-0 rounded-[6px] bg-field px-2 text-[13px] text-ink shadow-[inset_0_0_0_1px_var(--line-field)] focus-ring-inset placeholder:text-ink-3 max-sm:h-10 max-sm:text-[16px]"
 const selectBox = "h-8 gap-1 rounded-[3px] border-0 bg-field ps-2 pe-1.5 text-[13px] shadow-[inset_0_0_0_1px_var(--line-field)] max-sm:h-10 md:text-[13px]"
 
 type TableTone = keyof typeof TONES
@@ -941,7 +941,7 @@ function Notes({ notes, onReadNotes, onOpenNote, side }: AccountProps & { side: 
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent side={side} align="end" data-density="compact" className={cn(pop, "w-[360px]")}>
+      <PopoverContent aria-label="Notifications" side={side} align="end" data-density="compact" className={cn(pop, "w-[360px]")}>
         <div className="flex h-12 items-center justify-between border-b border-line ps-4 pe-2">
           <h2 className="text-[15px] font-medium">Notifications</h2>
           {onReadNotes && unread > 0 && (
@@ -1066,7 +1066,7 @@ function TopBar({
               <span className="sr-only">Rename the base</span>
             </button>
           </PopoverTrigger>
-          <PopoverContent align="start" data-density="compact" className={cn(pop, "w-[320px] p-4")}>
+          <PopoverContent aria-label="Rename the base" align="start" data-density="compact" className={cn(pop, "w-[320px] p-4")}>
             <NameForm label="Name of the base" value={name} action="Rename" onDone={() => setRenaming(false)} onSave={onRename} />
           </PopoverContent>
         </Popover>
@@ -1165,7 +1165,7 @@ function Changes({ past, future, undo, redo, open, onOpenChange }: ChangesProps)
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="end" data-density="compact" className={cn(pop, "w-[300px]")}>
+      <PopoverContent aria-label="Your changes" align="end" data-density="compact" className={cn(pop, "w-[300px]")}>
         <div className="flex items-center gap-1 border-b border-line py-2 ps-4 pe-2">
           <h2 className="flex-1 text-[15px] font-medium">Your changes</h2>
           <button type="button" className={softButton} disabled={!past.length} onClick={undo}>
@@ -1222,7 +1222,7 @@ function Share({ onInvite, open, onOpenChange }: { onInvite?: (email: string) =>
           Share
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" data-density="compact" className={cn(pop, "w-[380px] p-4")}>
+      <PopoverContent aria-label="Share this base" align="end" data-density="compact" className={cn(pop, "w-[380px] p-4")}>
         <h2 className="mb-3 text-[17px] font-medium">Share this base</h2>
         {onInvite && (
           <form noValidate onSubmit={invite} className="mb-3">
@@ -1344,7 +1344,7 @@ function TableTabs({
                       )}
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  <PopoverContent align="start" data-density="compact" className={cn(pop, "w-[320px] p-4")}>
+                  <PopoverContent aria-label="Rename the table" align="start" data-density="compact" className={cn(pop, "w-[320px] p-4")}>
                     <NameForm label="Name of the table" value={t.name} action="Rename" onDone={() => setRenaming(false)} onSave={(next) => store.run(`Rename ${t.name}`, [{ kind: "rename", table: t.id, before: t.name, after: next }])} />
                   </PopoverContent>
                 </Popover>
@@ -1427,7 +1427,7 @@ function ViewList({
               <PlusIcon /> Create new…
             </button>
           </PopoverTrigger>
-          <PopoverContent side="bottom" align="start" data-density="compact" className={cn(pop, kind ? "w-[340px] p-4" : "w-[240px] p-2")}>
+          <PopoverContent aria-label="New view" side="bottom" align="start" data-density="compact" className={cn(pop, kind ? "w-[340px] p-4" : "w-[240px] p-2")}>
             {kind ? (
               <NameForm
                 key={kind}
@@ -1458,7 +1458,7 @@ function ViewList({
       <label className="mt-1 flex h-8 shrink-0 items-center gap-2 rounded-[3px] px-3 has-[input:focus-visible]:focus-outline-inset max-sm:h-11">
         <SearchIcon play="none" className="shrink-0 text-ink-2" />
         <span className="sr-only">Find a view</span>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a view" className="w-full min-w-0 bg-transparent outline-none placeholder:text-ink-2 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a view" className="w-full min-w-0 bg-transparent outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden" />
       </label>
       {starred.length > 0 && (
         <>
@@ -1531,7 +1531,7 @@ function ViewRow({ table, view, current, nested, onOpen, setViews }: { table: Ba
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-          <PopoverContent align="start" data-density="compact" className={cn(pop, "w-[300px] p-4")}>
+          <PopoverContent aria-label="Rename the view" align="start" data-density="compact" className={cn(pop, "w-[300px] p-4")}>
             <NameForm label="Name of the view" value={view.name} action="Rename" onDone={() => setRenaming(false)} onSave={(name) => edit({ name }, `Rename ${view.name}`)} />
           </PopoverContent>
         </Popover>
@@ -1739,7 +1739,7 @@ function ToolButton({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       {short === undefined ? <Tip label={label}>{button}</Tip> : button}
-      <PopoverContent align="end" sideOffset={4} data-density="compact" className={cn(pop, width)}>
+      <PopoverContent aria-label={label} align="end" sideOffset={4} data-density="compact" className={cn(pop, width)}>
         {children}
       </PopoverContent>
     </Popover>
@@ -1848,7 +1848,7 @@ function ViewBar({
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-        <PopoverContent align="start" data-density="compact" className={cn(pop, "w-[300px] p-4")}>
+        <PopoverContent aria-label="Rename the view" align="start" data-density="compact" className={cn(pop, "w-[300px] p-4")}>
           <NameForm label="Name of the view" value={view.name} action="Rename" onDone={() => setRenaming(false)} onSave={(name) => change({ name }, `Rename ${view.name}`)} />
         </PopoverContent>
       </Popover>
@@ -1965,7 +1965,7 @@ function FindBar({ find, hits, onFind, onClose }: { find: { text: string; at: nu
           }
           if (e.key === "Escape") close(e)
         }}
-        className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
       />
       <span role="status" className="px-1.5 whitespace-nowrap text-ink-2">
         {find.text.trim() ? (hits ? `${(((find.at % hits) + hits) % hits) + 1} of ${hits}` : "No results") : ""}
@@ -2203,7 +2203,7 @@ function FilterValue({ filter, field, lookup, onChange }: { filter: TableFilter;
             {exact ? showDate(day, field) : (DAYS.find((d) => d.value === day)?.label ?? "Pick a day")}
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" data-density="compact" className={cn(pop, "w-[270px] p-2")}>
+        <PopoverContent aria-label="Date" align="start" data-density="compact" className={cn(pop, "w-[270px] p-2")}>
           <ul className="mb-2 grid grid-cols-2 border-b border-line pb-2">
             {DAYS.map((d) => (
               <li key={d.value}>
@@ -2228,7 +2228,7 @@ function FilterValue({ filter, field, lookup, onChange }: { filter: TableFilter;
             {chosen.length ? chosen.map((id) => <Token key={id} id={id} field={field} lookup={lookup} />) : <span className="text-ink-3">{many ? "Pick some" : "Pick one"}</span>}
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" data-density="compact" className={cn(pop, "w-[240px]")}>
+        <PopoverContent aria-label={`Options of ${field.name}`} align="start" data-density="compact" className={cn(pop, "w-[240px]")}>
           <Picker label={`Options of ${field.name}`} choices={choicesOf(field, lookup, people)} value={chosen} many={many} onChange={(ids) => onChange(many ? ids : (ids[0] ?? ""))} onDone={() => setOpen(false)} />
         </PopoverContent>
       </Popover>
@@ -2338,7 +2338,7 @@ function Order({ kind, table, view, change, onCollapse }: { kind: "sorts" | "gro
               <PlusIcon /> {kind === "sorts" ? "Add another sort" : "Add a subgroup"}
             </button>
           </PopoverTrigger>
-          <PopoverContent align="start" data-density="compact" className={cn(pop, "w-[260px]")}>
+          <PopoverContent aria-label={kind === "sorts" ? "Add another sort" : "Add a subgroup"} align="start" data-density="compact" className={cn(pop, "w-[260px]")}>
             {picker}
           </PopoverContent>
         </Popover>
@@ -3286,7 +3286,7 @@ function Grid({
             <span data-size aria-hidden className="absolute inset-y-0 -end-[5px] z-10 w-[9px] cursor-col-resize touch-none after:absolute after:inset-y-0 after:start-[3px] after:w-[3px] after:bg-brand after:opacity-0 hover:after:opacity-100 max-sm:hidden" />
           </div>
         </PopoverAnchor>
-        <PopoverContent align="start" sideOffset={2} data-density="compact" className={cn(pop, "w-[400px]")}>
+        <PopoverContent aria-label={form && "field" in form ? "Edit field" : "New field"} align="start" sideOffset={2} data-density="compact" className={cn(pop, "w-[400px]")}>
           {formHere && <FieldForm key={field.id} table={table} field={form && "field" in form ? field : undefined} lookup={lookup} onSave={saveField} onClose={closeForm} />}
         </PopoverContent>
       </Popover>
@@ -3391,7 +3391,7 @@ function Grid({
                         <PlusIcon />
                       </button>
                     </PopoverTrigger>
-                    <PopoverContent align="end" sideOffset={2} data-density="compact" className={cn(pop, "w-[400px]")}>
+                    <PopoverContent aria-label="New field" align="end" sideOffset={2} data-density="compact" className={cn(pop, "w-[400px]")}>
                       <FieldForm table={table} lookup={lookup} onSave={saveField} onClose={closeForm} />
                     </PopoverContent>
                   </Popover>
@@ -3760,7 +3760,7 @@ function Summary({ field, width, kind, records, lookup, onPick }: { field: Table
           )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="end" data-density="compact" className={cn(menu, "min-w-[180px] [&_[role^=menuitem]]:h-7")}>
+      <DropdownMenuContent side="top" align="end" data-density="compact" className={cn(menu, "min-w-[180px] [&_[role^=menuitem]]:min-h-7")}>
         <DropdownMenuRadioGroup value={kind ?? "none"} onValueChange={(next) => onPick(next === "none" ? undefined : (next as TableSummary))}>
           {["none", ...summariesFor(field.type)].map((key) => (
             <DropdownMenuRadioItem key={key} value={key}>
@@ -4100,7 +4100,7 @@ function TypePicker({ types, onPick }: { types: TableFieldType[]; onPick: (type:
             e.preventDefault()
             if (found[0]) onPick(found[0])
           }}
-          className="w-full min-w-0 bg-transparent outline-none placeholder:text-ink-3 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
+          className="w-full min-w-0 bg-transparent outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
         />
       </label>
       <ul className="max-h-[300px] overflow-y-auto p-2">
@@ -4133,7 +4133,7 @@ function OptionList({ options, onChange }: { options: TableOption[]; onChange: (
                   </span>
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="start" data-density="compact" className={cn(pop, "w-auto p-2")}>
+              <PopoverContent aria-label="Color" align="start" data-density="compact" className={cn(pop, "w-auto p-2")}>
                 <div role="radiogroup" aria-label="Color" className="grid grid-cols-10 gap-1 max-sm:grid-cols-5">
                   {TONE_NAMES.map((tone) => (
                     <button key={tone} type="button" role="radio" aria-checked={tone === option.tone} aria-label={tone.replace("-", " ")} className={cn("flex size-6 items-center justify-center rounded-full focus-ring max-sm:size-10", TONES[tone])} onClick={() => edit(option, { tone })}>
@@ -4341,14 +4341,14 @@ function TextEditor({ field, value, seed, lookup, height, finish, cancel }: Edit
       }
     },
   }
-  const line = cn("absolute inset-0 w-full bg-surface px-[7px] text-[13px] outline-none shadow-[inset_0_0_0_2px_var(--focus)] max-sm:text-[16px]", bad && "shadow-[inset_0_0_0_2px_var(--danger)]")
+  const line = cn("absolute inset-0 w-full bg-surface px-[7px] text-[13px] focus-ring-inset shadow-[inset_0_0_0_2px_var(--focus)] max-sm:text-[16px]", bad && "shadow-[inset_0_0_0_2px_var(--danger)]")
   if (long) return <textarea {...shared} className={cn(line, "z-20 resize-none rounded-[3px] py-[6px] leading-[18px] shadow-[inset_0_0_0_2px_var(--focus),var(--elev-pop)]")} style={{ height: Math.max(124, height) }} />
   const box = <input {...shared} inputMode={isNumeric(field.type) ? "decimal" : field.type === "url" ? "url" : undefined} placeholder={field.type === "date" ? dateHint(field) : undefined} className={cn(line, "pb-px placeholder:text-ink-3", isNumeric(field.type) && "pe-[5px] text-end")} style={{ height: Math.min(height - 1, 40) }} />
   if (field.type !== "date") return box
   return (
     <Popover open>
       <PopoverAnchor asChild>{box}</PopoverAnchor>
-      <PopoverContent align="start" sideOffset={2} data-density="compact" className={cn(pop, "w-[264px] p-2")} onOpenAutoFocus={(e) => e.preventDefault()} onCloseAutoFocus={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}>
+      <PopoverContent aria-label={field.name} align="start" sideOffset={2} data-density="compact" className={cn(pop, "w-[264px] p-2")} onOpenAutoFocus={(e) => e.preventDefault()} onCloseAutoFocus={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}>
         <Calendar
           key={day?.slice(0, 7) ?? "now"}
           mode="single"
@@ -4390,7 +4390,7 @@ function ListEditor({ field, value, seed, lookup, height, finish }: EditorProps)
           ))}
         </div>
       </PopoverAnchor>
-      <PopoverContent
+      <PopoverContent aria-label={field.name}
         align="start"
         sideOffset={4}
         data-density="compact"
@@ -4449,7 +4449,7 @@ function FileEditor({ field, value, finish }: EditorProps) {
           ))}
         </div>
       </PopoverAnchor>
-      <PopoverContent
+      <PopoverContent aria-label={field.name}
         align="start"
         sideOffset={4}
         data-density="compact"
@@ -4699,7 +4699,7 @@ function RecordField({ field, value, first, lookup, write }: { field: TableField
   const picker = (trigger: React.ReactNode) => (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent align="start" sideOffset={4} data-density="compact" className={cn(pop, "w-[300px]")}>
+      <PopoverContent aria-label={field.name} align="start" sideOffset={4} data-density="compact" className={cn(pop, "w-[300px]")}>
         <Picker
           label={field.name}
           placeholder={field.type === "person" ? "Find a person" : field.type === "link" ? "Find a record" : "Find an option"}
@@ -4858,7 +4858,7 @@ function RecordText({ id, field, value, first, lookup, today, readOnly, write }:
   return (
     <>
       {first ? (
-        <textarea {...shared} rows={1} placeholder="Start typing" className="-mx-2 block field-sizing-content w-[calc(100%+1rem)] resize-none rounded-[6px] bg-transparent px-2 py-0.5 text-[23px] leading-8 font-medium outline-none placeholder:font-normal placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--focus)]" />
+        <textarea {...shared} rows={1} placeholder="Start typing" className="-mx-2 block field-sizing-content w-[calc(100%+1rem)] resize-none rounded-[6px] bg-transparent px-2 py-0.5 text-[23px] leading-8 font-medium focus-ring-inset placeholder:font-normal placeholder:text-ink-3" />
       ) : long ? (
         <textarea {...shared} rows={3} className={cn(input, "block field-sizing-content h-auto min-h-[76px] resize-none py-[7px] leading-[18px] max-sm:h-auto")} />
       ) : (
@@ -4876,7 +4876,7 @@ function RecordText({ id, field, value, first, lookup, today, readOnly, write }:
                   <ChevronDownIcon play="none" size={14} />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" sideOffset={6} data-density="compact" className={cn(pop, "w-[264px] p-2")}>
+              <PopoverContent aria-label={field.name} align="end" sideOffset={6} data-density="compact" className={cn(pop, "w-[264px] p-2")}>
                 <Calendar
                   mode="single"
                   selected={typeof value === "string" ? toDate(value) : undefined}
@@ -4985,7 +4985,7 @@ function Comments({ at, comments, word }: { at: Place; comments: TableComment[];
               aria-controls={names.length ? listId : undefined}
               aria-activedescendant={names.length ? `${listId}-${pick}` : undefined}
               placeholder="Leave a comment"
-              className="field-sizing-content max-h-32 min-h-[30px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-1.5 leading-[18px] outline-none placeholder:text-ink-3 max-sm:text-[16px]"
+              className="field-sizing-content max-h-32 min-h-[30px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-1.5 leading-[18px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px]"
               onChange={(e) => {
                 const next = e.target.value
                 setText(next)

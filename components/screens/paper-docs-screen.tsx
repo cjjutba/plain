@@ -101,15 +101,15 @@ const look = [
   "[font-family:ui-sans-serif,system-ui,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif,'Apple_Color_Emoji','Segoe_UI_Emoji']",
   "[--serif:'Iowan_Old_Style',Georgia,Cambria,'Times_New_Roman',serif] [--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation_Mono',monospace]",
   "[--page:#ffffff] [--canvas:#f9f8f7] [--surface:#ffffff] [--popover:#ffffff] [--field:#f9f8f7] [--fill:#f0efed] [--hover:#f0efed] [--raised:#f0efed]",
-  "[--ink:#2c2c2b] [--ink-2:#5f5e59] [--ink-3:#73716c] [--line:#e9e8e6] [--line-soft:#efeeec] [--line-strong:#dddcd9] [--line-field:#dddcd9] [--edge:#8b8983]",
-  "[--brand:#1f74c9] [--brand-ink:#ffffff] [--focus:#2383e2] [--danger-ink:#c4362f] [--switch-off:#a5a39d] [--radius:6px] [--pick:rgb(35_131_226/0.14)] [--select:rgb(35_131_226/0.28)] [--drop:#5aa7ea] [--note:#fbf0cf] [--note-line:#d9a50f]",
+  "[--ink:#2c2c2b] [--ink-2:#5f5e59] [--ink-3:#73716c] [--line:#e9e8e6] [--line-soft:#efeeec] [--line-strong:#dddcd9] [--line-field:#dddcd9] [--card-radius:18px] [--edge:#8b8983]",
+  "[--brand:#1f74c9] [--brand-ink:#ffffff] [--focus:#2383e2] [--danger:#d9443c] [--danger-ink:#c4362f] [--switch-off:#a5a39d] [--radius:6px] [--pick:rgb(35_131_226/0.14)] [--select:rgb(35_131_226/0.28)] [--drop:#5aa7ea] [--note:#fbf0cf] [--note-line:#d9a50f]",
   "[--elev-pop:0_0_0_1px_rgb(42_28_0/0.05),0_14px_28px_-6px_rgb(25_25_25/0.1),0_2px_4px_-1px_rgb(25_25_25/0.06)] [--elev-card:0_2px_4px_rgb(25_25_25/0.04)] [--elev-raised:0_0_#0000] [--overlay:rgb(15_15_15/0.6)]",
   "[--t-gray:#73716c] [--t-brown:#8d5f45] [--t-orange:#b3560d] [--t-yellow:#8a6410] [--t-green:#3c7a58] [--t-blue:#1f6fc0] [--t-purple:#8250a6] [--t-pink:#b23f7c] [--t-red:#c23b34]",
   "[--b-gray:#f0efed] [--b-brown:#f5ede9] [--b-orange:#fbebde] [--b-yellow:#f9f3dc] [--b-green:#e8f1ec] [--b-blue:#e5f2fc] [--b-purple:#f3ebf9] [--b-pink:#fae9f1] [--b-red:#fce9e7]",
   "[--g-gray:#e4e3e0] [--g-brown:#eedfd8] [--g-orange:#f8dcc5] [--g-yellow:#f8e9b7] [--g-green:#d6e9dd] [--g-blue:#cfe5f6] [--g-purple:#e6dbef] [--g-pink:#f5d8e6] [--g-red:#fcdfdc]",
   "dark:[--page:#191919] dark:[--canvas:#202020] dark:[--surface:#252525] dark:[--popover:#252525] dark:[--field:#2c2c2c] dark:[--fill:#2f2f2f] dark:[--hover:#333332] dark:[--raised:#2c2c2c]",
   "dark:[--ink:#f0efed] dark:[--ink-2:#bcbab6] dark:[--ink-3:#a3a19c] dark:[--line:#30302f] dark:[--line-soft:#2a2a2a] dark:[--line-strong:#3d3d3c] dark:[--line-field:#3d3d3c] dark:[--edge:#85837e]",
-  "dark:[--brand:#5aa7ea] dark:[--brand-ink:#0d1a26] dark:[--focus:#5aa7ea] dark:[--danger-ink:#f08a82] dark:[--switch-off:#6b6964] dark:[--pick:rgb(90_167_234/0.2)] dark:[--select:rgb(90_167_234/0.38)] dark:[--note:#4a3d1c] dark:[--note-line:#c99a2e]",
+  "dark:[--brand:#5aa7ea] dark:[--brand-ink:#0d1a26] dark:[--focus:#5aa7ea] dark:[--danger:#f08a82] dark:[--danger-ink:#f08a82] dark:[--switch-off:#6b6964] dark:[--pick:rgb(90_167_234/0.2)] dark:[--select:rgb(90_167_234/0.38)] dark:[--note:#4a3d1c] dark:[--note-line:#c99a2e]",
   "dark:[--elev-pop:0_0_0_1px_rgb(255_255_255/0.08),0_14px_28px_-6px_rgb(0_0_0/0.5)] dark:[--elev-card:0_0_#0000] dark:[--overlay:rgb(0_0_0/0.65)]",
   "dark:[--t-gray:#a8a6a1] dark:[--t-brown:#cba288] dark:[--t-orange:#e39b60] dark:[--t-yellow:#d5a955] dark:[--t-green:#78b895] dark:[--t-blue:#74afec] dark:[--t-purple:#bf97dc] dark:[--t-pink:#e08dba] dark:[--t-red:#ef928a]",
   "dark:[--b-gray:#2f2f2f] dark:[--b-brown:#3d2c24] dark:[--b-orange:#46301d] dark:[--b-yellow:#42341c] dark:[--b-green:#22352b] dark:[--b-blue:#1b3145] dark:[--b-purple:#33283e] dark:[--b-pink:#402635] dark:[--b-red:#442825]",
@@ -118,7 +118,7 @@ const look = [
 ].join(" ")
 
 const pop = cn(look, "rounded-[10px] border-0 p-0 text-[14px] text-ink")
-const menuItem = "h-[29px] gap-2 rounded-[6px] px-2 text-[14px] max-sm:h-10"
+const menuItem = "min-h-[29px] gap-2 rounded-[6px] px-2 text-[14px] max-sm:min-h-10"
 const quietButton = "focus-ring grid size-7 shrink-0 cursor-pointer place-items-center rounded-[6px] text-ink-2 transition-colors duration-100 hover:bg-hover disabled:pointer-events-none disabled:opacity-40 max-sm:size-10"
 const input = "h-7 w-full min-w-0 rounded-[6px] border border-line-field bg-field px-2 text-[14px] text-ink outline-none placeholder:text-ink-3 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-(--focus) max-sm:h-10 max-sm:text-base"
 const mainButton = "focus-ring inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[6px] bg-brand px-3 text-[14px] font-medium whitespace-nowrap text-brand-ink transition-[filter] duration-100 hover:brightness-92 disabled:pointer-events-none disabled:opacity-50 max-sm:h-10"
@@ -1079,9 +1079,10 @@ function Leaf({ editor, leaf, spans = NO_SPANS, as: Tag = "div", talks, hint, al
       data-leaf={leaf}
       data-empty={textOf(spans) ? undefined : ""}
       data-ph={hint}
+      aria-label={leaf === "title" && !textOf(spans) ? hint : undefined}
       data-here={here ? "" : undefined}
       className={cn(
-        "relative min-w-px px-0.5 py-0.5 break-words whitespace-break-spaces outline-none",
+        "relative min-w-px px-0.5 py-0.5 break-words whitespace-break-spaces outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2",
         "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-ink-3/85 data-empty:before:content-none",
         always ? "data-empty:before:content-[attr(data-ph)]" : "data-here:data-empty:before:content-[attr(data-ph)]",
         className
@@ -1857,8 +1858,9 @@ function Face({ person, size = 24, className }: { person?: Person; size?: number
   return (
     <span
       aria-hidden
-      className={cn("inline-grid shrink-0 place-items-center rounded-full leading-none font-semibold select-none", TAG[tintOf(person)], TEXT[tintOf(person)], className)}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
+      className={cn("inline-grid shrink-0 place-items-center rounded-full leading-none font-semibold select-none", TAG[tintOf(person)], className)}
+      /* Small letters on a tint, so a step darker than the words of a tag. */
+      style={{ color: `color-mix(in srgb, var(--t-${tintOf(person)}), var(--ink) 35%)`, width: size, height: size, fontSize: Math.round(size * 0.42) }}
     >
       {initials(person.name)}
     </span>
@@ -3778,7 +3780,7 @@ function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnl
           value={value.name}
           readOnly={readOnly}
           onChange={(event) => onChange({ ...value, name: event.target.value }, "name")}
-          className="h-8 min-w-24 flex-1 truncate rounded-[4px] bg-transparent text-[22px] font-bold tracking-[-0.01em] outline-none placeholder:text-ink-3/70"
+          className="h-8 min-w-24 flex-1 truncate rounded-[4px] bg-transparent text-[22px] font-bold tracking-[-0.01em] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3/70"
         />
         <div className="ms-auto flex items-center max-sm:-ms-2 max-sm:flex-wrap">
           {!readOnly && (
@@ -3836,7 +3838,7 @@ function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnl
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => event.key === "Escape" && setQuery(null)}
-              className="h-7 w-32 bg-transparent text-[14px] outline-none placeholder:text-ink-3 max-sm:text-base"
+              className="h-7 w-32 bg-transparent text-[14px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-base"
             />
           )}
           {!readOnly && (
@@ -4182,10 +4184,14 @@ function Grid({ database, lines, people, readOnly, edit, onEdit, onCell, onOptio
           </div>
         ))}
         {!readOnly && (
-          <button type="button" onClick={onAdd} className="focus-ring-inset flex h-[38px] w-full cursor-pointer items-center gap-2 px-2.5 text-ink-3 hover:bg-hover">
-            <PlusIcon size={16} />
-            New page
-          </button>
+          <div role="row">
+            <div role="gridcell">
+              <button type="button" onClick={onAdd} className="focus-ring-inset flex h-[38px] w-full cursor-pointer items-center gap-2 px-2.5 text-ink-3 hover:bg-hover">
+                <PlusIcon size={16} />
+                New page
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -4230,7 +4236,7 @@ function CellInput({ label, type, value, onDone }: { label: string; type: Column
         event.stopPropagation()
         finish(event.key === "Escape" ? null : text, way)
       }}
-      className={cn("absolute inset-0 z-10 rounded-[6px] bg-(--popover) px-2 text-[14px] shadow-(--elev-pop) outline-none max-sm:text-base", type === "title" && "font-medium", type === "number" && "text-end")}
+      className={cn("absolute inset-0 z-10 rounded-[6px] bg-(--popover) px-2 text-[14px] shadow-(--elev-pop) outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 max-sm:text-base", type === "title" && "font-medium", type === "number" && "text-end")}
     />
   )
 }
@@ -4738,7 +4744,7 @@ function PageBody({ editor, readOnly, className, children, talks = "", onTalk, o
             role={readOnly ? undefined : "textbox"}
             aria-multiline={readOnly ? undefined : true}
             aria-label={readOnly ? undefined : "Page"}
-            className="caret-ink outline-none selection:bg-(--select)"
+            className="caret-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 selection:bg-(--select)"
           >
             <Leaf editor={editor} leaf={TITLE} as="h1" spans={React.useMemo(() => (doc.title ? [{ text: doc.title }] : NO_SPANS), [doc.title])} hint="New page" always className="px-2 py-0 text-[40px] leading-[1.2] font-bold tracking-[-0.004em] data-empty:before:text-ink-3/45 max-sm:text-[32px]" />
             <div contentEditable={false} data-own-keys="">
@@ -4891,7 +4897,7 @@ function CommentBox({ placeholder, me, onSend, focus, onCancel }: { placeholder:
             else event.currentTarget.blur()
           }
         }}
-        className="field-sizing-content max-h-40 min-h-6 min-w-0 flex-1 resize-none bg-transparent py-0.5 text-[14px] leading-5 text-ink outline-none placeholder:text-ink-3 max-sm:text-base"
+        className="field-sizing-content max-h-40 min-h-6 min-w-0 flex-1 resize-none bg-transparent py-0.5 text-[14px] leading-5 text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-base"
       />
       <button type="submit" aria-label="Send" disabled={!text.trim()} className="focus-ring relative mt-0.5 grid size-5 shrink-0 cursor-pointer place-items-center rounded-full bg-brand text-brand-ink transition-colors duration-150 before:absolute before:-inset-2.5 disabled:bg-(--line-strong) disabled:text-(--page)">
         <ArrowUpIcon size={14} strokeWidth={2} />
@@ -5935,7 +5941,7 @@ function SearchDialog({ tree, people, now, covers, onOpen, onClose }: { tree: Tr
                 onOpen(rows[at].page.id)
               }
             }}
-            className="h-10 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-ink-3"
+            className="h-10 min-w-0 flex-1 bg-transparent text-[17px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3"
           />
           <IconButton label={preview ? "Hide the preview" : "Show the preview"} aria-pressed={preview} className="aria-pressed:text-brand max-md:hidden" onClick={() => setPreview(!preview)}>
             <FileTextIcon size={18} />

@@ -107,10 +107,10 @@ const quiet =
   "relative inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors duration-(--motion-fast) focus-ring hover:bg-(--chip) hover:text-ink disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-(--chip) data-[state=open]:text-ink max-md:size-10"
 const link = "rounded-[4px] text-(--link) focus-ring hover:text-(--link-2) hover:underline max-md:inline-flex max-md:min-h-10 max-md:items-center"
 const field =
-  "h-8 w-full min-w-0 rounded-lg border border-edge bg-field px-3 text-[13px] font-[450] text-ink outline-none transition-colors duration-(--motion-fast) placeholder:text-ink-3 hover:border-ink-2 focus:border-(--focus) focus:ring-1 focus:ring-(--focus) aria-invalid:border-danger aria-invalid:ring-danger max-md:h-11 max-md:text-[16px]"
+  "h-8 w-full min-w-0 rounded-lg border border-edge bg-field px-3 text-[13px] font-[450] text-ink focus-ring-inset transition-colors duration-(--motion-fast) placeholder:text-ink-3 hover:border-ink-2 aria-invalid:border-danger aria-invalid:ring-danger max-md:h-11 max-md:text-[16px]"
 const panel =
   "rounded-[12px] border-0 bg-popover p-1.5 text-[13px] text-ink data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 data-[state=open]:slide-in-from-top-1"
-const option = "h-7 gap-2 rounded-lg px-2 text-[13px] font-[550] max-md:h-10 max-md:text-[15px]"
+const option = "min-h-7 gap-2 rounded-lg px-2 text-[13px] font-[550] max-md:min-h-10 max-md:text-[15px]"
 const tick = "bg-field aria-checked:border-brand aria-checked:bg-brand aria-[checked=mixed]:border-brand aria-[checked=mixed]:bg-brand max-md:after:-inset-3"
 const heading = "text-[13px] leading-5 font-[600] text-ink"
 const menuLook = { "data-density": "compact", className: cn(look, panel) } as const
@@ -1489,7 +1489,7 @@ function FilterRow({
             onClick={() => setList(true)}
             onBlur={() => setList(false)}
             onKeyDown={press}
-            className="h-full w-full min-w-0 bg-transparent text-[12px] outline-none placeholder:text-ink-2 max-md:text-[16px]"
+            className="h-full w-full min-w-0 bg-transparent text-[12px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]"
           />
         </span>
         <Tip label="Clear and close">
@@ -1566,7 +1566,7 @@ function FilterChip({ filter, open, onOpen, onChange, onRemove, options }: { fil
           {names.length > 0 && <span className="truncate rounded-e-md bg-(--new) px-1.5 leading-5 text-(--new-ink)">{names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(filter.not ? " or " : " or ")}</span>}
         </PopoverTrigger>
       </span>
-      <PopoverContent ref={box} align="start" data-density="compact" onKeyDown={step} className={cn(look, panel, "w-[218px] p-0")}>
+      <PopoverContent aria-label={FIELDS[filter.field]} ref={box} align="start" data-density="compact" onKeyDown={step} className={cn(look, panel, "w-[218px] p-0")}>
         <div role="group" aria-label={FIELDS[filter.field]} className="p-1.5">
           {options.length === 0 && <p className="px-2 py-1 text-ink-2">Nothing to choose yet</p>}
           {options.map((o) => {
@@ -1657,7 +1657,7 @@ function Columns({ columns, onChange, open: first = false, plain }: { columns: O
           <ColumnsIcon />
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="end" data-density="compact" className={cn(look, panel, "w-[276px] p-1.5 max-md:hidden")}>
+      <PopoverContent aria-label="Columns" align="end" data-density="compact" className={cn(look, panel, "w-[276px] p-1.5 max-md:hidden")}>
         <h2 className="px-2 pt-1 pb-1.5 text-[13px] font-[550] text-ink-2">Columns</h2>
         <ul aria-label="Columns">
           {all.map((c, n) => {
@@ -3241,7 +3241,7 @@ function FulfillCard({ order: o, open, onClose }: { order: Order; open: OrderUni
       <ShippingBox order={o} />
       <div className={cn(box, "mt-2 overflow-hidden")}>
         <label className="flex h-14 items-center gap-2 px-3">
-          <Checkbox className={tick} checked={total === count(open) ? true : total ? "indeterminate" : false} onCheckedChange={() => setAmounts(Object.fromEntries(open.map((u) => [u.line, total === count(open) ? 0 : u.quantity])))} />
+          <Checkbox className={tick} aria-label="Select all items" checked={total === count(open) ? true : total ? "indeterminate" : false} onCheckedChange={() => setAmounts(Object.fromEntries(open.map((u) => [u.line, total === count(open) ? 0 : u.quantity])))} />
           <span role="status">{plural(total, "item")} selected</span>
         </label>
         <ul className="border-t border-line">
@@ -3477,8 +3477,8 @@ function Bill({ order: o, shippingLabel, taxNote }: { order: Order; shippingLabe
   const d = o.discount
   const reasons = [...new Set((o.refunds ?? NONE).filter((r) => r.amount && r.reason).map((r) => r.reason))].join(", ")
   return (
-    <dl className={cn(box, "mt-2")}>
-      <div className="px-3 py-2">
+    <div className={cn(box, "mt-2")}>
+      <dl className="px-3 py-2">
         {o.original !== undefined && o.original !== s.total && <Sum label="Original order" amount={cash(o.original)} faint />}
         <Sum label="Subtotal" note={plural(s.units, "item")} amount={cash(s.subtotal)} />
         {d && <Sum label="Discount" note={[d.name, d.kind === "percent" && `${d.value}%`].filter(Boolean).join(", ") || (d.kind === "shipping" ? "Free shipping" : "Custom")} amount={s.off ? `-${cash(s.off)}` : cash(0)} />}
@@ -3486,8 +3486,8 @@ function Bill({ order: o, shippingLabel, taxNote }: { order: Order; shippingLabe
         {o.tax && <Sum label="Tax" note={taxNote ?? `${o.tax.name} ${o.tax.rate}%`} amount={cash(s.tax)} />}
         {s.adjust !== 0 && <Sum label="Adjustment" note={s.adjust > 0 ? "Refunded on top of the items" : "Kept from a refund"} amount={cash(-s.adjust)} />}
         <Sum label="Total" amount={cash(s.total)} bold />
-      </div>
-      <div className="border-t border-line px-3 py-2">
+      </dl>
+      <dl className="border-t border-line px-3 py-2">
         <Sum label="Paid" note={s.paid ? undefined : o.terms} amount={cash(s.paid)} />
         {s.refunded > 0 && (
           <>
@@ -3496,8 +3496,8 @@ function Bill({ order: o, shippingLabel, taxNote }: { order: Order; shippingLabe
           </>
         )}
         {s.balance !== 0 && s.paid + s.refunded + (o.original ?? 0) > 0 && <Sum label={s.balance > 0 ? "Balance" : "Owed to customer"} amount={cash(Math.abs(s.balance))} bold />}
-      </div>
-    </dl>
+      </dl>
+    </div>
   )
 }
 
@@ -3763,7 +3763,7 @@ function Composer({ face, first = "", busy, onPost, onCancel }: { face?: React.R
               onCancel()
             }
           }}
-          className="field-sizing-content max-h-60 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2.5 outline-none placeholder:text-ink-2 max-md:text-[16px]"
+          className="field-sizing-content max-h-60 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2.5 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]"
         />
       </div>
       <div className="flex h-[53px] items-center gap-0.5 bg-(--head) px-3">
@@ -4188,7 +4188,7 @@ function RefundPage({ order }: { order: Order }) {
                               <span className="sr-only">What one is worth: </span>
                               {cash(l.price)}
                             </PopoverTrigger>
-                            <PopoverContent data-density="compact" className={cn(look, panel, "w-60 p-3")}>
+                            <PopoverContent aria-label="Price" data-density="compact" className={cn(look, panel, "w-60 p-3")}>
                               <dl>
                                 <Row label="Price" amount={cash(l.price)} />
                                 {before.off !== one.off && <Row label="Discount" amount={cash(one.off - before.off)} />}
@@ -4477,7 +4477,7 @@ function Price({ line, onChange }: { line: OrderLine; onChange: (price: number) 
         <span className="sr-only">Change the price, now </span>
         {cash(line.price)}
       </PopoverTrigger>
-      <PopoverContent data-density="compact" className={cn(look, panel, "w-64 p-3")}>
+      <PopoverContent aria-label="Change the price" data-density="compact" className={cn(look, panel, "w-64 p-3")}>
         <form
           noValidate
           onSubmit={(e) => {
@@ -4944,7 +4944,7 @@ function CreatePage({ draft, start, numbers, onChange }: { draft?: Order; start?
                   label={
                     <Popover>
                       <PopoverTrigger className={act}>Estimated tax</PopoverTrigger>
-                      <PopoverContent align="start" data-density="compact" className={cn(look, panel, "w-64 p-3")}>
+                      <PopoverContent aria-label="Estimated tax" align="start" data-density="compact" className={cn(look, panel, "w-64 p-3")}>
                         <Check checked={!!form.tax} onChange={(on) => set({ tax: on ? p.tax : undefined })}>
                           Charge taxes
                         </Check>

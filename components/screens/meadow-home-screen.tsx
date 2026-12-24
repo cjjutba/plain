@@ -66,7 +66,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "font-['Public_Sans_Variable',system-ui,sans-serif]",
   "[--page:#f5faf6] [--canvas:#edf2ee] [--surface:#ffffff] [--popover:#ffffff] [--field:#ffffff] [--fill:#f2f5f3] [--hover:#e9eeeb] [--raised:#ffffff]",
-  "[--ink:#2c373e] [--ink-2:#5b676e] [--ink-3:#626d73] [--line:#e1e6e2] [--line-soft:#edf0ee] [--line-strong:#cfd6d2] [--line-field:#8a9499] [--edge:#7b868c] [--switch-off:#7b868c]",
+  "[--ink:#2c373e] [--ink-2:#5b676e] [--ink-3:#626d73] [--line:#e1e6e2] [--line-soft:#edf0ee] [--line-strong:#cfd6d2] [--line-field:#8a9499] [--radius:10px] [--card-radius:18px] [--edge:#7b868c] [--switch-off:#7b868c]",
   "[--brand:#1f6dc8] [--brand-ink:#ffffff] [--focus:#1f6dc8] [--link:#1a63b8] [--title:#a3260f] [--dark:#2c373e] [--dark-ink:#ffffff]",
   "[--cream:#fbf7f1] [--chip:#f9f5f0] [--curve:#a7a49e] [--pick:#dff2fd] [--pick-line:#7cc3f2] [--today:#fdf8e3] [--tag:#f8e39a] [--pill:#fdebd0] [--hot:#c43d17] [--hot-ink:#ffffff] [--new:#a34a08] [--gold:#e9ad2e] [--star-off:#c3cac6]",
   "[--good:#17804a] [--risk:#b98600] [--worry:#cc3b28] [--ok-ink:#146c3e] [--danger:#cc3b28] [--danger-ink:#b22f1e] [--access:#cfe8fc] [--access-ink:#1c3a52]",
@@ -2628,7 +2628,7 @@ function AddTodo({ listId, onClose }: { listId: string; onClose: () => void }) {
     >
       <div className="flex items-center gap-2">
         <span aria-hidden="true" className="size-5 shrink-0 rounded-[5px] border-2 border-(--edge)" />
-        <input ref={input} autoFocus value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Describe this to-do" placeholder="Describe this to-do…" className="h-9 min-w-0 flex-1 border-b border-(--edge) bg-transparent text-[18px] outline-none placeholder:text-ink-3 focus:border-(--brand) focus:shadow-[0_1px_0_var(--brand)]" />
+        <input ref={input} autoFocus value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Describe this to-do" placeholder="Describe this to-do…" className="h-9 min-w-0 flex-1 border-b border-(--edge) bg-transparent text-[18px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 focus:border-(--brand) focus:shadow-[0_1px_0_var(--brand)]" />
       </div>
       <div className="mt-2 mb-2.5">
         <div className={row}>
@@ -2915,8 +2915,8 @@ function MessageForm({ message, people, onSave, onCancel }: { message?: HomeMess
           </button>
         ))}
       </div>
-      <input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Title" placeholder="Give it a title…" className="w-full border-b border-line-field bg-transparent pb-2 text-[35px] leading-[42px] font-black tracking-[-0.005em] outline-none placeholder:text-ink-3 focus:border-(--brand) focus:shadow-[0_1px_0_var(--brand)] max-md:text-[27px]" />
-      <textarea value={text} onChange={(event) => setText(event.target.value)} aria-label="Message" placeholder="Write away…" className="field-sizing-content mt-4 min-h-[280px] w-full resize-none rounded-[6px] bg-transparent py-1 text-[20px] leading-[30px] placeholder:text-ink-3 focus-visible:outline-none max-md:min-h-[200px] max-md:text-[17px] max-md:leading-[27px]" />
+      <input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Title" placeholder="Give it a title…" className="w-full border-b border-line-field bg-transparent pb-2 text-[35px] leading-[42px] font-black tracking-[-0.005em] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 focus:border-(--brand) focus:shadow-[0_1px_0_var(--brand)] max-md:text-[27px]" />
+      <textarea value={text} onChange={(event) => setText(event.target.value)} aria-label="Message" placeholder="Write away…" className="field-sizing-content mt-4 min-h-[280px] w-full resize-none rounded-[6px] bg-transparent py-1 text-[20px] leading-[30px] placeholder:text-ink-3 focus-visible:outline-hidden forced-colors:-outline-offset-2 max-md:min-h-[200px] max-md:text-[17px] max-md:leading-[27px]" />
       <p className="mb-4 border-t border-line pt-3 text-[13.5px] text-ink-2">Two stars around words make them **bold**. A line that starts with a dash is a list.</p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" aria-disabled={busy || !title.trim()} className={cn(primary, "h-10 px-4 text-[16px]")}>
@@ -3053,7 +3053,7 @@ function Cheers({ on, className }: { on: string; className?: string }) {
             className="flex max-w-full flex-wrap items-center gap-1 rounded-[18px] bg-(--chip) p-1 [animation:meadow-pop_.16s_var(--motion-out)]"
           >
             <Face person={me} className="size-7 text-[11px]" />
-            <input autoFocus value={text} maxLength={CHEER_MAX} onChange={(event) => setText(event.target.value)} aria-label={`Cheer, up to ${CHEER_MAX} letters`} placeholder="A word or two…" className="h-8 w-[136px] rounded-full bg-transparent px-1.5 text-[16px] outline-none placeholder:text-ink-2" />
+            <input autoFocus value={text} maxLength={CHEER_MAX} onChange={(event) => setText(event.target.value)} aria-label={`Cheer, up to ${CHEER_MAX} letters`} placeholder="A word or two…" className="h-8 w-[136px] rounded-full bg-transparent px-1.5 text-[16px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2" />
             <button type="submit" aria-label="Send" aria-disabled={!text.trim()} className="flex size-8 items-center justify-center rounded-full bg-(--good) text-surface focus-ring aria-disabled:opacity-45 max-md:size-10">
               <CheckIcon strokeWidth={2.2} className="size-4" />
             </button>
@@ -3206,7 +3206,7 @@ function Composer({ onSend }: { onSend: (text: string) => Promise<unknown> }) {
               event.preventDefault()
               send()
             }}
-            className="field-sizing-content min-h-[84px] w-full resize-none rounded-[8px] border border-transparent bg-transparent px-3 py-3 text-[18px] leading-7 transition-colors placeholder:text-ink-2 hover:border-line-strong focus:border-(--edge) focus-visible:outline-none max-md:border-line-strong max-md:text-[16px]"
+            className="field-sizing-content min-h-[84px] w-full resize-none rounded-[8px] border border-transparent bg-transparent px-3 py-3 text-[18px] leading-7 transition-colors placeholder:text-ink-2 hover:border-line-strong focus:border-(--edge) focus-visible:outline-hidden forced-colors:-outline-offset-2 max-md:border-line-strong max-md:text-[16px]"
           />
           {caps && <Cap>C</Cap>}
         </span>
@@ -3952,7 +3952,7 @@ function JumpList({ search, setSearch, close, onMine }: { search: string; setSea
           ))}
         </div>
       </div>
-      <div ref={list} id="meadow-hits" role="listbox" aria-label="Places to go" className="max-h-[min(560px,calc(100dvh-170px))] overflow-y-auto overscroll-contain p-2.5 [scrollbar-width:thin]">
+      <div ref={list} id="meadow-hits" role={hits.length ? "listbox" : undefined} aria-label={hits.length ? "Places to go" : undefined} className="max-h-[min(560px,calc(100dvh-170px))] overflow-y-auto overscroll-contain p-2.5 [scrollbar-width:thin]">
         {hits.map((hit, n) => (
           <React.Fragment key={hit.id}>
             {hit.group !== hits[n - 1]?.group && (
@@ -4442,7 +4442,7 @@ function MyNotes() {
         aria-label="My notes"
         placeholder="Write down anything…"
         onChange={(event) => setText(event.target.value)}
-        className="field-sizing-content mt-4 min-h-[420px] w-full max-w-[800px] resize-none border-t border-line bg-transparent pt-4 text-[19px] leading-[30px] outline-none placeholder:text-ink-3 focus:border-(--brand) max-md:text-[17px] max-md:leading-7"
+        className="field-sizing-content mt-4 min-h-[420px] w-full max-w-[800px] resize-none border-t border-line bg-transparent pt-4 text-[19px] leading-[30px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 focus:border-(--brand) max-md:text-[17px] max-md:leading-7"
       />
     </>
   )

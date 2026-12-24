@@ -77,7 +77,7 @@ const look = [
   "[font-family:'Inter_Variable',-apple-system,system-ui,sans-serif]",
   "[--page:#ffffff] [--surface:#ffffff] [--canvas:#f8f8f8] [--field:#ffffff] [--frame:#e4e6ea] [--tray:#f1f2f4] [--tile:#ffffff] [--side:#f8f8f8]",
   "[--fill:rgb(5_21_36/0.06)] [--hover:rgb(11_18_14/0.1)] [--ink:#292a2e] [--ink-2:#505258] [--ink-3:#63666e]",
-  "[--line:rgb(11_18_14/0.14)] [--line-soft:rgb(11_18_14/0.1)] [--line-field:#8c8f97] [--edge:#7d8088] [--pick:#e9f2fe] [--veil:rgb(5_12_31/0.36)]",
+  "[--line:rgb(11_18_14/0.14)] [--line-soft:rgb(11_18_14/0.1)] [--line-field:#8c8f97] [--card-radius:18px] [--edge:#7d8088] [--pick:#e9f2fe] [--veil:rgb(5_12_31/0.36)]",
   "[--brand:#1868db] [--brand-ink:#ffffff] [--press:#1558bc] [--focus:#357de8] [--ok:#5b7f24] [--ok-soft:#eff8dc] [--ok-ink:#4c6b1f]",
   "[--danger:#c9372c] [--danger-soft:#ffeceb] [--danger-ink:#ae2e24] [--danger-fill:#c9372c] [--late-ink:#ffffff] [--soon:#fbc828] [--soon-soft:#fff5db] [--soon-ink:#8a4200] [--now:#803fa5] [--now-ink:#ffffff]",
   "[--elev-card:0_1px_1px_rgb(30_31_33/0.25),0_0_1px_rgb(30_31_33/0.31)] [--elev-pop:0_8px_12px_rgb(30_31_33/0.15),0_0_1px_rgb(30_31_33/0.31)] [--radius:6px]",
@@ -123,7 +123,7 @@ const lineButton = cn(plainButton, "bg-transparent px-3 inset-ring inset-ring-li
 const iconButton =
   "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[8px] text-ink-2 transition-colors duration-100 focus-ring hover:bg-(--hover) aria-expanded:bg-(--hover) disabled:pointer-events-none disabled:opacity-45 max-md:size-10 [&_svg]:size-4"
 const field =
-  "w-full rounded-[6px] bg-field px-3 text-[14px] leading-5 text-ink inset-ring inset-ring-line-field transition-shadow duration-100 outline-none placeholder:text-ink-3 focus-visible:inset-ring-2 focus-visible:inset-ring-(--focus) max-md:text-[16px]"
+  "w-full rounded-[6px] bg-field px-3 text-[14px] leading-5 text-ink inset-ring inset-ring-line-field transition-shadow duration-100 focus-ring-inset placeholder:text-ink-3 max-md:text-[16px]"
 const caption = "text-[12px] leading-4 font-semibold text-ink-2"
 const quietLink = "cursor-pointer rounded-[2px] text-[12px] leading-4 text-ink-2 underline underline-offset-2 focus-ring hover:text-ink"
 
@@ -1101,16 +1101,23 @@ function Tip({ label, keys, children }: { label: string; keys?: string; children
   )
 }
 
+/** The id of the title of a popover, which names it. */
+const TitleId = React.createContext<string | undefined>(undefined)
+
 /** Every popover of the screen. It brings the look, because it is drawn outside the screen. */
-function Pop({ className, ...props }: React.ComponentProps<typeof PopoverContent>) {
+function Pop({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
+  const title = React.useId()
   return (
     <PopoverContent
       data-density="comfortable"
+      aria-labelledby={props["aria-label"] ? undefined : title}
       align="start"
       sideOffset={8}
       className={cn(look, "flex w-[306px] flex-col overflow-hidden rounded-[8px] border-0 bg-surface p-0 text-[14px] leading-5 text-ink", popMotion, className)}
       {...props}
-    />
+    >
+      <TitleId.Provider value={title}>{children}</TitleId.Provider>
+    </PopoverContent>
   )
 }
 
@@ -1123,7 +1130,7 @@ function PopHead({ title, onBack, onClose }: { title: string; onBack?: () => voi
           <ChevronLeftIcon play="none" />
         </button>
       )}
-      <h2 className="truncate text-[14px] font-semibold text-ink-2">{title}</h2>
+      <h2 id={React.useContext(TitleId)} className="truncate text-[14px] font-semibold text-ink-2">{title}</h2>
       <button type="button" aria-label="Close" onClick={onClose} className={cn(iconButton, "absolute end-2 top-2 max-md:top-1")}>
         <XIcon play="none" />
       </button>
@@ -1241,7 +1248,7 @@ function TopBar({
           </button>
         </Tip>
         {homeHref ? (
-          <a href={homeHref} onClick={(event) => followLink(event, homeHref, onNavigate)} className="flex h-8 items-center gap-1.5 rounded-[6px] px-1 focus-ring hover:bg-fill">
+          <a href={homeHref} aria-label={appName} onClick={(event) => followLink(event, homeHref, onNavigate)} className="flex h-8 items-center gap-1.5 rounded-[6px] px-1 focus-ring hover:bg-fill">
             {mark}
           </a>
         ) : (
@@ -1687,7 +1694,7 @@ function BoardBar({
   )
 }
 const menuBox = "rounded-[8px] border-0 bg-surface p-1 text-[14px] text-ink"
-const menuRow = "h-9 rounded-[4px] text-[14px] max-md:h-11 [&_svg]:size-4"
+const menuRow = "min-h-9 rounded-[4px] text-[14px] max-md:min-h-11 [&_svg]:size-4"
 const focusFirstField = (event: Event) => {
   const box = event.currentTarget as HTMLElement
   const input = box.querySelector<HTMLElement>("[data-first]") ?? box.querySelector<HTMLElement>("input:not([type=checkbox], :disabled)")
@@ -2100,7 +2107,7 @@ function Composer({ onAdd, onClose, placeholder = "Enter a title or paste a link
             onClose(true)
           }
         }}
-        className="block min-h-14 w-full resize-none overflow-hidden rounded-[8px] bg-(--tile) px-3 py-2 text-[14px] leading-5 text-ink shadow-(--elev-card) outline-none placeholder:text-ink-3 focus-visible:inset-ring-2 focus-visible:inset-ring-(--focus) max-md:text-[16px]"
+        className="block min-h-14 w-full resize-none overflow-hidden rounded-[8px] bg-(--tile) px-3 py-2 text-[14px] leading-5 text-ink shadow-(--elev-card) focus-ring-inset placeholder:text-ink-3 max-md:text-[16px]"
       />
       <div className="mt-2 flex items-center gap-1">
         <button type="submit" className={mainButton}>
@@ -3981,7 +3988,7 @@ function QuickEdit({ card, box: from, onClose, onReturn, children }: { card: Wal
                     event.preventDefault()
                     save()
                   }}
-                  className="block min-h-14 w-full resize-none overflow-hidden bg-transparent text-[14px] leading-5 text-ink outline-none selection:bg-brand/25 selection:text-ink max-md:text-[16px]"
+                  className="block min-h-14 w-full resize-none overflow-hidden bg-transparent text-[14px] leading-5 text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 selection:bg-brand/25 selection:text-ink max-md:text-[16px]"
                 />
                 {on.length > 0 && (
                   <div className="flex justify-end gap-0.5">

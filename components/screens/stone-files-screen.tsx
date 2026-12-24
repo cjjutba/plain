@@ -127,11 +127,11 @@ const lined = cn(quiet, "border border-line-field bg-transparent hover:bg-fill d
 const large = "h-12 rounded-[14px] px-4 text-[16px] max-md:h-12"
 const icon = cn(press, "relative inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] text-ink hover:bg-hover focus-ring aria-expanded:bg-hover max-md:size-10")
 const pill = cn(press, "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-fill px-3.5 text-[14px] text-ink select-none hover:bg-hover focus-ring aria-expanded:bg-hover aria-pressed:bg-(--cta) aria-pressed:text-(--cta-ink) max-md:h-10")
-const field = "h-12 w-full rounded-[8px] border border-line-field bg-field px-3 text-[14px] text-ink outline-none placeholder:text-ink-3 focus-visible:border-ink focus-visible:shadow-[0_0_0_3px_var(--focus)] max-md:text-[16px]"
+const field = "h-12 w-full rounded-[8px] border border-line-field bg-field px-3 text-[14px] text-ink focus-ring-inset placeholder:text-ink-3 focus-visible:border-ink max-md:text-[16px]"
 
 /* Popups are drawn at the end of the page, so each one gets the look again. */
 const panel = cn(look, "rounded-[14px] border-line bg-surface")
-const menuRow = "h-[34px] gap-3 rounded-[8px] px-3 text-[14px] [&_svg]:text-ink"
+const menuRow = "min-h-[34px] gap-3 rounded-[8px] px-3 text-[14px] [&_svg]:text-ink"
 
 /* Types */
 
@@ -1519,12 +1519,12 @@ function Account({ side, onSignOut }: { side: "right" | "bottom"; onSignOut?: ()
           </span>
         </div>
         <DropdownMenuSeparator className="-mx-2 my-2" />
-        <DropdownMenuItem className={cn(menuRow, "max-md:h-11")} onSelect={() => acts.window({ name: "keys" })}>
+        <DropdownMenuItem className={cn(menuRow, "max-md:min-h-11")} onSelect={() => acts.window({ name: "keys" })}>
           <CircleHelpIcon />
           Keyboard shortcuts
         </DropdownMenuItem>
         {onSignOut && (
-          <DropdownMenuItem className={cn(menuRow, "max-md:h-11")} onSelect={onSignOut}>
+          <DropdownMenuItem className={cn(menuRow, "max-md:min-h-11")} onSelect={onSignOut}>
             <LogOutIcon />
             Sign out
           </DropdownMenuItem>
@@ -1947,7 +1947,7 @@ function TopBar({
               first?.focus()
             }
           }}
-          className="h-full min-w-0 flex-1 bg-transparent ps-1.5 text-[15px] outline-none placeholder:text-ink-3 max-md:text-[16px]"
+          className="h-full min-w-0 flex-1 bg-transparent ps-1.5 text-[15px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]"
         />
         {query && (
           <button type="button" aria-label="Clear the search" onClick={() => (onQuery(""), search.current?.focus())} className={cn(icon, "size-7 rounded-full max-md:size-9")}>
@@ -1973,7 +1973,7 @@ function TopBar({
   )
 }
 
-const nightRow = cn(wide, "mx-2 h-[36.5px] gap-3 rounded-[8px] px-3 text-[14px] text-(--night-ink) focus:bg-(--night-2) data-[state=open]:bg-(--night-2) [&_svg]:text-(--night-ink)")
+const nightRow = cn(wide, "mx-2 min-h-[36.5px] gap-3 rounded-[8px] px-3 text-[14px] text-(--night-ink) focus:bg-(--night-2) data-[state=open]:bg-(--night-2) [&_svg]:text-(--night-ink)")
 
 function NewMenu({ open, onOpen, upload, onMake, onFolder, onLink }: { open: boolean; onOpen: (open: boolean) => void; upload?: Upload; onMake: (kind: StoneFilesKind, name: string) => void; onFolder: () => void; onLink: () => void }) {
   const { phone } = useKit()
@@ -2872,7 +2872,7 @@ function NameField({ name, label, taken = NOTHING, ending: hasEnding = false, on
           }
         }}
         onBlur={() => (problem ? finish(false) : finish(true))}
-        className={cn("w-full rounded-[6px] border border-(--focus) bg-field px-1.5 text-[14px] text-ink outline-none select-text shadow-[0_0_0_2px_var(--focus)] aria-invalid:border-danger aria-invalid:shadow-[0_0_0_2px_var(--danger)] max-md:h-9 max-md:text-[16px]", className)}
+        className={cn("w-full rounded-[6px] border border-(--focus) bg-field px-1.5 text-[14px] text-ink focus-ring-inset select-text shadow-[0_0_0_2px_var(--focus)] aria-invalid:border-danger aria-invalid:shadow-[0_0_0_2px_var(--danger)] max-md:h-9 max-md:text-[16px]", className)}
       />
       {problem && (
         <span id={id} role="alert" className="absolute start-0 top-full z-20 mt-1.5 w-max max-w-60 rounded-[8px] bg-(--night) px-2.5 py-1.5 text-[12px] leading-4 text-(--night-ink)">
@@ -4048,7 +4048,7 @@ function Composer({ film, reply, onNoReply, focus, onSend }: { film?: React.RefO
               else event.currentTarget.blur()
             }
           }}
-          className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-transparent py-2 text-[13px] leading-5 outline-none placeholder:text-ink-2 max-md:text-[16px]"
+          className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-transparent py-2 text-[13px] leading-5 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]"
         />
         {film && stamp === undefined && (
           <Tip text="Add the time in the video" side="top">
@@ -4796,7 +4796,7 @@ function PeopleField({ value, onChange, skip = NOTHING, placeholder, autoFocus, 
               setText("")
             }
           }}
-          className="h-8 min-w-[60px] flex-1 bg-transparent outline-none placeholder:text-ink-3 max-md:text-[16px]"
+          className="h-8 min-w-[60px] flex-1 bg-transparent outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]"
         />
       </div>
       {bad && (

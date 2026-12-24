@@ -106,15 +106,15 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "[font-family:'Inter_Variable',-apple-system,system-ui,'Segoe_UI',Roboto,sans-serif]",
   "[--page:#ffffff] [--canvas:#fbfbfb] [--surface:#ffffff] [--field:#ffffff] [--fill:#f1f2f4] [--hover:#f2f3f5] [--raised:#ffffff]",
-  "[--line:#eeeff1] [--line-soft:#f4f5f6] [--line-strong:#e6e7ea] [--edge:#8c8e94]",
+  "[--line:#eeeff1] [--line-soft:#f4f5f6] [--line-strong:#e6e7ea] [--line-field:#e6e7ea] [--edge:#8c8e94]",
   "[--ink:#232529] [--ink-2:#5c5e63] [--ink-3:#6c6e74] [--danger:#e5484d] [--danger-ink:#c62a31] [--ok:#1a9d5f] [--ok-ink:#157a4a]",
   "[--brand:#266df0] [--brand-ink:#ffffff] [--focus:#266df0] [--press:#1d5fd8] [--link:#1f63e0] [--wash:#e8f0fe]",
-  "[--card-radius:12px] [--elev-raised:0_1px_2px_rgb(0_0_0/0.04)] [--elev-card:0_1px_2px_rgb(0_0_0/0.03)]",
+  "[--radius:10px] [--card-radius:12px] [--elev-raised:0_1px_2px_rgb(0_0_0/0.04)] [--elev-card:0_1px_2px_rgb(0_0_0/0.03)]",
   "[--elev-pop:0_0_0_0.5px_rgb(16_17_18/0.05),0_4px_10px_-2px_rgb(16_17_18/0.08),0_16px_40px_-8px_rgb(16_17_18/0.18)] [--overlay:rgb(16_17_18/0.32)]",
   "[--elev-lift:0_18px_40px_-16px_rgb(16_17_18/0.28),0_5px_14px_-6px_rgb(16_17_18/0.16)]",
   "[--tint:#fafafe] [--point:#f6f6f7] [--point-tint:#f1f0f5] [--picked:#eef4ff] [--found:#8a5cf0]",
   "dark:[--page:#151618] dark:[--canvas:#101113] dark:[--surface:#1c1d20] dark:[--field:#1c1d20] dark:[--fill:#26282c] dark:[--hover:#26282c] dark:[--raised:#26282c]",
-  "dark:[--line:#25272b] dark:[--line-soft:#1d1f22] dark:[--line-strong:#303237] dark:[--edge:#74777f]",
+  "dark:[--line:#25272b] dark:[--line-soft:#1d1f22] dark:[--line-strong:#303237] dark:[--line-field:#303237] dark:[--edge:#74777f]",
   "dark:[--ink:#eeeff1] dark:[--ink-2:#a6a9b0] dark:[--ink-3:#92959d] dark:[--danger:#e5484d] dark:[--danger-ink:#ff8589] dark:[--ok:#2bb673] dark:[--ok-ink:#5fd39b]",
   "dark:[--brand:#2f6fec] dark:[--brand-ink:#ffffff] dark:[--focus:#6a9bff] dark:[--press:#3d7bf2] dark:[--link:#82acff] dark:[--wash:#1a2b4d]",
   "dark:[--elev-raised:0_1px_2px_rgb(0_0_0/0.3)] dark:[--elev-card:0_1px_2px_rgb(0_0_0/0.25)]",
@@ -174,11 +174,11 @@ const ghost = cn(base, "h-7 px-2 text-ink-2 hover:bg-hover hover:text-ink aria-e
 const tiny = cn(base, "size-7 text-ink-2 hover:bg-hover hover:text-ink aria-expanded:bg-hover aria-expanded:text-ink max-sm:size-10")
 /** A dashed button: here something can be added. */
 const dashed = cn(base, "h-7 border border-dashed border-line-strong bg-canvas px-2.5 text-ink-2 hover:bg-hover hover:text-ink aria-expanded:bg-hover max-sm:h-10")
-const field = cn("w-full min-w-0 rounded-lg border border-edge/60 bg-field px-2.5 text-ink outline-none placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_var(--wash)] max-sm:text-[16px]", type)
+const field = cn("w-full min-w-0 rounded-lg border border-edge/60 bg-field px-2.5 text-ink focus-ring-inset placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_var(--wash)] max-sm:text-[16px]", type)
 /** What every popup is: the look, and one flat panel. */
 const pop = cn(look, "rounded-[11px] border-line-strong bg-surface p-0 text-ink shadow-(--elev-pop)", type)
-const menu = cn(pop, "min-w-[200px] p-1 [&_[role^=menuitem]]:h-[31px] [&_[role^=menuitem]]:rounded-lg [&_[role^=menuitem]]:text-[14px] max-sm:[&_[role^=menuitem]]:h-10 [&_[role^=menuitem]_svg:not([class*='size-'])]:size-3.5")
-const list = "max-h-[300px] h-auto [&_[cmdk-item]]:h-[31px] [&_[cmdk-item]]:text-[14px] max-sm:[&_[cmdk-item]]:h-10 [&_[cmdk-item]_svg:not([class*='size-'])]:size-3.5"
+const menu = cn(pop, "min-w-[200px] p-1 [&_[role^=menuitem]]:min-h-[31px] [&_[role^=menuitem]]:rounded-lg [&_[role^=menuitem]]:text-[14px] max-sm:[&_[role^=menuitem]]:min-h-10 [&_[role^=menuitem]_svg:not([class*='size-'])]:size-3.5")
+const list = "max-h-[300px] h-auto [&_[cmdk-item]]:min-h-[31px] [&_[cmdk-item]]:py-0.5 [&_[cmdk-item]]:text-[14px] max-sm:[&_[cmdk-item]]:min-h-10 [&_[cmdk-item]_svg:not([class*='size-'])]:size-3.5"
 
 type CrmObject = "companies" | "people" | "deals"
 type CrmTone = keyof typeof TONES
@@ -2809,7 +2809,7 @@ function Editor({ field: f, value, seed, onDone, className }: { field: CrmField;
             else keep(event.key === "Enter" ? "down" : event.shiftKey ? "before" : "next")
           }}
           className={cn(
-            "size-full rounded-[3px] border-2 border-brand bg-field px-[9px] text-ink shadow-[0_4px_14px_rgb(0_0_0/0.12)] outline-none max-sm:text-[16px]",
+            "size-full rounded-[3px] border-2 border-brand bg-field px-[9px] text-ink shadow-[0_4px_14px_rgb(0_0_0/0.12)] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 max-sm:text-[16px]",
             type,
             (f.type === "number" || f.type === "money") && "text-end tabular-nums",
             bad && "border-danger"
@@ -4461,7 +4461,7 @@ function CommandInside({ here, page, links, onClose, onGo, onKeys, onNavigate }:
   return (
     <Command label="Search and quick actions" shouldFilter={false} className="bg-surface">
       <CommandInput value={text} onValueChange={setText} placeholder="Search records, or type what you want to do..." />
-      <CommandList className="h-auto max-h-[380px] p-1.5 [&_[cmdk-item]]:h-[34px] max-sm:[&_[cmdk-item]]:h-11">
+      <CommandList className="h-auto max-h-[380px] p-1.5 [&_[cmdk-item]]:min-h-[34px] max-sm:[&_[cmdk-item]]:min-h-11">
         <CommandEmpty>Nothing matches {text}</CommandEmpty>
         {found.map(([object, list]) => (
           <CommandGroup key={object} heading={WORDS[object][1]}>
@@ -4612,13 +4612,13 @@ function Compose({ draft, small, onDraft, onSmall, onClose, onSend }: { draft: C
             <Recipients label="Cc" value={draft.cc ?? NONE} onValue={(cc) => patch({ cc })} />
           </div>
         )}
-        <input data-subject="" aria-label="Subject" placeholder="Subject" value={draft.subject} onChange={(event) => patch({ subject: event.target.value })} className={cn("h-[41px] shrink-0 border-b border-line bg-transparent text-ink outline-none placeholder:text-ink-3 max-sm:text-[16px]", type)} />
+        <input data-subject="" aria-label="Subject" placeholder="Subject" value={draft.subject} onChange={(event) => patch({ subject: event.target.value })} className={cn("h-[41px] shrink-0 border-b border-line bg-transparent text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px]", type)} />
         <textarea
           aria-label="Message"
           placeholder="Write your email..."
           value={draft.text}
           onChange={(event) => patch({ text: event.target.value })}
-          className="min-h-[160px] flex-1 resize-none bg-transparent py-4 text-[14px] leading-6 font-normal outline-none placeholder:text-ink-3 max-sm:text-[16px]"
+          className="min-h-[160px] flex-1 resize-none bg-transparent py-4 text-[14px] leading-6 font-normal outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px]"
         />
         {tried && !draft.text.trim() && draft.to.length > 0 && (
           <p role="alert" className="pb-2 text-[13px] text-danger-ink">
@@ -4703,7 +4703,7 @@ function Recipients({ label, value, onValue }: { label: string; value: string[];
           event.preventDefault()
           add(picked ? String(picked) : typed)
         }}
-        className={cn("h-[22px] min-w-[140px] flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3 max-sm:text-[16px]", type)}
+        className={cn("h-[22px] min-w-[140px] flex-1 bg-transparent text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px]", type)}
       />
       {people.length > 0 && (
         <ul id={id} role="listbox" aria-label="People" className="absolute start-6 top-full z-10 mt-1 w-[294px] max-w-full rounded-[11px] border border-line-strong bg-surface p-1 shadow-(--elev-pop)">

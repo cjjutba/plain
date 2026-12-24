@@ -61,13 +61,13 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "font-['Instrument_Sans_Variable',system-ui,sans-serif] font-[440] tracking-[-0.013em]",
   "[--page:#ffffff] [--canvas:#fcfaf6] [--surface:#ffffff] [--fill:#f0efeb] [--field:#ffffff] [--hover:#f6f4fd] [--raised:#ffffff]",
-  "[--ink:#0b0a0a] [--ink-2:#6a6866] [--ink-3:#716e6b] [--line:#e1e0dc] [--line-soft:#e9e8e4] [--line-strong:#d9d7d2] [--edge:#8c8a86] [--switch-off:#85827d]",
-  "[--brand:#6f4bb3] [--brand-ink:#ffffff] [--focus:#6f4bb3] [--link:#2a709f] [--ok-ink:#0f7a60] [--danger-ink:#b3261e]",
+  "[--ink:#0b0a0a] [--ink-2:#6a6866] [--ink-3:#716e6b] [--line:#e1e0dc] [--line-soft:#e9e8e4] [--line-strong:#d9d7d2] [--line-field:#d9d7d2] [--radius:10px] [--card-radius:18px] [--edge:#8c8a86] [--switch-off:#85827d]",
+  "[--brand:#6f4bb3] [--brand-ink:#ffffff] [--focus:#6f4bb3] [--link:#2a709f] [--ok-ink:#0f7a60] [--danger:#c9372e] [--danger-ink:#b3261e]",
   "[--bar:#6f4bb3] [--here:#f6f4fd] [--dot:#3d97cf] [--gold:#c08a00] [--key:#72716d] [--notice:#3d8cc4] [--mark:#fdeec0]",
   "[--card-shadow:0_1px_5px_rgb(0_0_0/0.17)] [--card-shadow-on:0_1px_3px_rgb(0_0_0/0.1),0_10px_34px_rgb(0_0_0/0.13)]",
   "dark:[--page:#2a2827] dark:[--canvas:#1e1c1a] dark:[--surface:#343230] dark:[--fill:#141413] dark:[--field:#2a2827] dark:[--hover:#474544] dark:[--raised:#3b3937]",
-  "dark:[--ink:#f8f6f4] dark:[--ink-2:#b9b6b3] dark:[--ink-3:#a3a09d] dark:[--line:#43413f] dark:[--line-soft:#4a4845] dark:[--line-strong:#5a5754] dark:[--edge:#918e8a] dark:[--switch-off:#8b8884]",
-  "dark:[--brand:#bba0f0] dark:[--brand-ink:#1e1926] dark:[--focus:#bba0f0] dark:[--link:#7cc0ea] dark:[--ok-ink:#62cfb0] dark:[--danger-ink:#ff9d94]",
+  "dark:[--ink:#f8f6f4] dark:[--ink-2:#b9b6b3] dark:[--ink-3:#a3a09d] dark:[--line:#43413f] dark:[--line-soft:#4a4845] dark:[--line-strong:#5a5754] dark:[--line-field:#5a5754] dark:[--edge:#918e8a] dark:[--switch-off:#8b8884]",
+  "dark:[--brand:#bba0f0] dark:[--brand-ink:#1e1926] dark:[--focus:#bba0f0] dark:[--link:#7cc0ea] dark:[--ok-ink:#62cfb0] dark:[--danger:#ff8278] dark:[--danger-ink:#ff9d94]",
   "dark:[--bar:#bba0f0] dark:[--here:#474544] dark:[--dot:#74bde9] dark:[--gold:#f0bd3a] dark:[--key:#6b6966] dark:[--notice:#74bde9] dark:[--mark:#6a5418]",
   "dark:[--card-shadow:0_0_0_1px_rgb(255_255_255/0.05),0_1px_5px_rgb(0_0_0/0.4)] dark:[--card-shadow-on:0_0_0_1px_rgb(255_255_255/0.07),0_12px_36px_rgb(0_0_0/0.5)]",
   /* The windows that open over the mail are the same carbon in both modes. */
@@ -1600,13 +1600,14 @@ function List({
         {lines.map(
           (item) =>
             item.group && (
-              <h2
+              <div
                 key={`${item.group} head`}
+                role="row"
                 className="absolute inset-x-0 top-0 flex h-(--gh) items-center pt-3 text-[12px] leading-4 font-medium text-ink-2 transition-[translate] duration-[320ms] ease-[cubic-bezier(.2,.8,.2,1)] max-md:ps-9 max-md:text-[13px] md:ps-[60px]"
                 style={{ translate: `0 calc(${topOf(item)} - var(--gh))` }}
               >
-                {item.group}
-              </h2>
+                <span role="rowheader">{item.group}</span>
+              </div>
             )
         )}
         {lines.map((item) => line(item))}
@@ -1921,7 +1922,7 @@ function ListHeader({
             } else return
             event.preventDefault()
           }}
-          className="h-8 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-(--ink-3) max-md:ms-2 max-md:h-10 md:ms-[46px]"
+          className="h-8 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-(--ink-3) max-md:ms-2 max-md:h-10 md:ms-[46px]"
         />
         <IconButton label="Leave the search" icon={XIcon} keys={["Esc"]} onClick={() => onQuery(null)} />
       </div>
@@ -2531,7 +2532,7 @@ function Composer({
               placeholder="Subject"
               value={draft.subject}
               onChange={(event) => edit({ subject: event.target.value })}
-              className="mt-3 block h-8 w-full bg-transparent text-[14px] font-medium outline-none placeholder:font-normal placeholder:text-(--ink-3) max-md:h-11 max-md:text-[16px]"
+              className="mt-3 block h-8 w-full bg-transparent text-[14px] font-medium outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:font-normal placeholder:text-(--ink-3) max-md:h-11 max-md:text-[16px]"
             />
           )}
         </div>
@@ -2552,7 +2553,7 @@ function Composer({
           aria-label="Message"
           value={draft.body}
           onChange={(event) => edit({ body: event.target.value })}
-          className="col-start-1 row-start-1 block size-full resize-none overflow-hidden bg-transparent break-words outline-none"
+          className="col-start-1 row-start-1 block size-full resize-none overflow-hidden bg-transparent break-words outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2"
         />
       </div>
       {writing.mode === "forward" && <p className="mt-2 text-[12px] text-ink-2 max-md:text-[13px]">The last message goes along under your words.</p>}
@@ -2712,7 +2713,7 @@ function People({
             }
             event.preventDefault()
           }}
-          className="h-8 min-w-24 flex-1 bg-transparent text-[14px] outline-none max-md:h-11 max-md:text-[16px]"
+          className="h-8 min-w-24 flex-1 bg-transparent text-[14px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 max-md:h-11 max-md:text-[16px]"
         />
       </div>
       {isOpen && (
@@ -2842,7 +2843,7 @@ function PaletteBody({ title, waits = false, icon: Icon, placeholder, choices, e
             else return
             event.preventDefault()
           }}
-          className={cn(mono, "h-8 w-full bg-transparent ps-9 pe-9 text-[18.4px] caret-(--night-bar) outline-none placeholder:text-(--night-3) max-md:h-11 max-md:px-4 max-md:text-[17px]")}
+          className={cn(mono, "h-8 w-full bg-transparent ps-9 pe-9 text-[18.4px] caret-(--night-bar) outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-(--night-3) max-md:h-11 max-md:px-4 max-md:text-[17px]")}
         />
       </div>
       <ul ref={scroller} id={`${id}-list`} role="listbox" aria-label={title} className={cn("mt-[27px] min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6 max-md:mt-3 max-md:pb-3 [scrollbar-width:none]", waits && "mt-[5px]")}>
@@ -3261,7 +3262,7 @@ function Shortcuts({ mac, onClose }: { mac: boolean; onClose: () => void }) {
             if (text) setText("")
             else onClose()
           }}
-          className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-(--ink-3) max-md:text-[16px]"
+          className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-(--ink-3) max-md:text-[16px]"
         />
       </div>
       <div className={asideBody}>

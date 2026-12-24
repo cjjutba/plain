@@ -107,7 +107,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "[font-family:Lato,ui-sans-serif,system-ui,'Apple_Color_Emoji','Segoe_UI_Emoji',sans-serif] [font-variant-ligatures:common-ligatures]",
   "[--page:#ffffff] [--canvas:#f8f8f8] [--surface:#ffffff] [--field:#ffffff] [--fill:#f0f0f0] [--hover:#f4f4f4] [--raised:#ffffff]",
-  "[--ink:#1d1c1d] [--ink-2:#616061] [--ink-3:#6f6e6f] [--strong:#1d1c1d] [--line:#dddddd] [--line-soft:#ebebeb] [--line-strong:#bbbabb] [--line-field:#8d8c8d] [--edge:#868686] [--dim:#8a898a]",
+  "[--ink:#1d1c1d] [--ink-2:#616061] [--ink-3:#6f6e6f] [--strong:#1d1c1d] [--line:#dddddd] [--line-soft:#ebebeb] [--line-strong:#bbbabb] [--line-field:#8d8c8d] [--radius:10px] [--card-radius:18px] [--edge:#868686] [--dim:#8a898a]",
   "[--link:#1264a3] [--pick:#1264a3] [--send:#007a5a] [--send-2:#148567] [--mark:#e01e5a] [--here:#2bac76] [--danger:#e01e5a] [--danger-ink:#c01343] [--danger-fill:#c81350] [--ok:#007a5a] [--ok-ink:#007a5a]",
   "[--chip:#e8f5fa] [--chip-me:#fdf0cc] [--mine:#e3f8ff] [--react:#efefef] [--react-2:#f6f6f6] [--kept:#e8f6fc] [--edit:#fef2dc] [--live:#e2fbf1] [--code-ink:#c01343] [--menu:#f8f8f8]",
   "dark:[--page:#1a1d21] dark:[--canvas:#212428] dark:[--surface:#222529] dark:[--field:#222529] dark:[--fill:#313438] dark:[--hover:#222529] dark:[--raised:#35383c]",
@@ -188,7 +188,7 @@ const onFrame = cn(button, "text-(--side-ink) hover:bg-(--side-hover) hover:text
 
 const menuBox = "min-w-[240px] rounded-[8px] border-0 bg-(--menu) p-0 py-2"
 const menuRow =
-  "h-7 rounded-none px-6 text-[15px] focus:bg-(--pick) focus:text-white focus:[&_*]:text-white data-[state=open]:bg-(--pick) data-[state=open]:text-white data-[state=open]:[&_*]:text-white data-[variant=destructive]:focus:bg-(--danger-fill) data-[variant=destructive]:focus:text-white max-md:h-11"
+  "min-h-7 rounded-none px-6 py-0.5 text-[15px] focus:bg-(--pick) focus:text-white focus:[&_*]:text-white data-[state=open]:bg-(--pick) data-[state=open]:text-white data-[state=open]:[&_*]:text-white data-[variant=destructive]:focus:bg-(--danger-fill) data-[variant=destructive]:focus:text-white max-md:min-h-11"
 const menuLine = "mx-0 my-2"
 const menuKey = "font-[inherit] text-[14px] text-ink-2"
 const box = "gap-0 rounded-[8px] text-[15px] leading-[22px] border-0 bg-page p-0 text-ink shadow-(--elev-pop)"
@@ -1879,7 +1879,7 @@ function Composer({
             onDrop={(event) => event.preventDefault()}
             onClick={(event) => event.target instanceof Element && event.target.closest("a") && event.preventDefault()}
             className={cn(
-              "max-h-[45svh] min-h-[38px] overflow-y-auto px-3 py-2 leading-[22px] break-words whitespace-pre-wrap outline-none select-text max-md:text-[16px]",
+              "max-h-[45svh] min-h-[38px] overflow-y-auto px-3 py-2 leading-[22px] break-words whitespace-pre-wrap outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 select-text max-md:text-[16px]",
               "[&_a]:text-(--link) [&_a[href^='#all:']]:bg-(--chip-me) [&_a[href^='#channel:']]:bg-(--chip) [&_a[href^='#person:']]:bg-(--chip) [&_a[href^='#']]:rounded-[3px] [&_a[href^='#']]:px-[2px] [&_a[href^='#']]:pb-px",
               "[&_b]:font-black [&_blockquote]:border-s-4 [&_blockquote]:border-line [&_blockquote]:ps-3 [&_ol]:list-decimal [&_ol]:ps-7 [&_ul]:list-disc [&_ul]:ps-7 [&_ul_ul]:list-[circle]",
               "[&_font[face=code]]:rounded-[3px] [&_font[face=code]]:border [&_font[face=code]]:border-line [&_font[face=code]]:bg-canvas [&_font[face=code]]:px-[3px] [&_font[face=code]]:font-mono [&_font[face=code]]:text-[12px] [&_font[face=code]]:text-(--code-ink) [&_font[face=text]]:[font-family:inherit]",
@@ -2129,7 +2129,7 @@ function EmojiButton({ label, onPick, className, side = "bottom", reacts, inText
           {children}
         </PopoverTrigger>
       </Tip>
-      <PopoverContent
+      <PopoverContent aria-label="Emoji"
         data-density="compact"
         side={side}
         align="start"
@@ -3665,7 +3665,7 @@ function MeMenu({ side, align = "end", className, children }: { side: "right" | 
           </span>
         </div>
         {can.status && (
-          <DropdownMenuItem onSelect={() => act.dialog("status")} className="mx-6 mb-2 h-9 gap-2 rounded-[8px] border border-line bg-page px-3 text-[15px] text-ink-2 focus:bg-fill max-md:h-11">
+          <DropdownMenuItem onSelect={() => act.dialog("status")} className="mx-6 mb-2 min-h-9 gap-2 rounded-[8px] border border-line bg-page px-3 text-[15px] text-ink-2 focus:bg-fill max-md:h-11">
             {me.status ? (
               <>
                 <span className="text-[17px]">{me.status.emoji}</span>
@@ -4866,7 +4866,7 @@ function NewMessage() {
               }
               if (event.key === "Escape") setShut(true)
             }}
-            className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-3 md:text-[15px]"
+            className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 md:text-[15px]"
           />
           {!shut && (
             <div id={`${id}list`} role="listbox" aria-label="Who to write to" className="absolute inset-x-5 top-full z-10 mt-1 max-h-[272px] overflow-y-auto rounded-[8px] bg-(--menu) py-2 shadow-(--elev-pop) max-md:inset-x-2">
@@ -5000,7 +5000,7 @@ function SearchBody({ query }: { query: string }) {
               choose(rows[n])
             }
           }}
-          className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-3 md:text-[15px]"
+          className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 md:text-[15px]"
         />
         <button type="button" aria-label="Close" onClick={() => act.dialog(null)} className={tool}>
           <XIcon play="none" size={18} />

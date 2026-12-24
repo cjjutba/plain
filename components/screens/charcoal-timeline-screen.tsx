@@ -67,7 +67,7 @@ const look = [
   "[font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',system-ui,Roboto,sans-serif] subpixel-antialiased",
   "[--page:#ffffff] [--surface:#ffffff] [--canvas:#f1f1f3] [--field:#ffffff] [--sheet:#f2f4f5] [--weekend:#e5e5e7] [--grid:#dcdcde] [--grid-off:#d6d5d8] [--strong:#c0c0c2]",
   "[--fill:rgb(30_31_33/0.05)] [--hover:rgb(30_31_33/0.07)] [--ink:#1e1f21] [--ink-2:#58595c] [--ink-3:#66676a]",
-  "[--line:#e3e3e4] [--line-soft:#ececed] [--line-button:#c9c9cb] [--line-field:#8b8c8f] [--edge:#7b7c7f] [--pick:#e6f0fd] [--pick-ink:#2b57b4] [--veil:rgb(30_31_33/0.45)]",
+  "[--line:#e3e3e4] [--line-soft:#ececed] [--line-button:#c9c9cb] [--line-field:#8b8c8f] [--card-radius:18px] [--edge:#7b7c7f] [--pick:#e6f0fd] [--pick-ink:#2b57b4] [--veil:rgb(30_31_33/0.45)]",
   "[--brand:#3f6ac4] [--brand-ink:#ffffff] [--press:#3258aa] [--focus:#3f6ac4] [--today:#c3cbe0] [--mix-done:42%] [--mix-dim:22%] [--arrow:#6d6e6f] [--clash:#cf4562]",
   "[--ok:#4d9474] [--ok-ink:#17664a] [--ok-soft:#e3f8ee] [--soon:#d99a2b] [--soon-ink:#7d4e00] [--soon-soft:#fdf2dc] [--danger:#cf4562] [--danger-ink:#b0274a] [--danger-soft:#fdeaee] [--hold:#4d72c9] [--hold-ink:#2b57b4] [--hold-soft:#e8effc]",
   "[--bar:#28282a] [--bar-focus:#9dbbff] [--bar-act:#d8412f] [--bar-new:#ff6a5a] [--bar-ok:#7ccba6] [--warm:#eeb562] [--warm-hover:#f5c67f] [--warm-ink:#1e1f21] [--bar-ink:#f5f4f3] [--bar-ink-2:#b4b2b5] [--bar-line:#424244] [--bar-edge:#77767a] [--bar-pick:#454447] [--bar-field:#4c4b4e] [--bar-card:#252527]",
@@ -75,7 +75,7 @@ const look = [
   "dark:[--page:#1e1f21] dark:[--surface:#2a2b2d] dark:[--canvas:#262729] dark:[--field:#1e1f21] dark:[--sheet:#252628] dark:[--weekend:#1f2022] dark:[--grid:#343538] dark:[--grid-off:#2c2d30] dark:[--strong:#4f5054]",
   "dark:[--fill:rgb(255_255_255/0.06)] dark:[--hover:rgb(255_255_255/0.09)] dark:[--ink:#f5f4f3] dark:[--ink-2:#b9b7ba] dark:[--ink-3:#a5a3a6]",
   "dark:[--line:#3b3c3f] dark:[--line-soft:#333437] dark:[--line-button:#565759] dark:[--line-field:#7f7e82] dark:[--edge:#8a898d] dark:[--pick:#2b3850] dark:[--pick-ink:#9dbbff] dark:[--veil:rgb(0_0_0/0.55)]",
-  "dark:[--brand:#4a74cf] dark:[--brand-ink:#ffffff] dark:[--press:#3f66bb] dark:[--focus:#7ea4f5] dark:[--today:#4c5f8f] dark:[--mix-done:18%] dark:[--mix-dim:12%] dark:[--arrow:#97969a] dark:[--clash:#f0708a]",
+  "dark:[--brand:#4870cb] dark:[--brand-ink:#ffffff] dark:[--press:#3f66bb] dark:[--focus:#7ea4f5] dark:[--today:#4c5f8f] dark:[--mix-done:18%] dark:[--mix-dim:12%] dark:[--arrow:#97969a] dark:[--clash:#f0708a]",
   "dark:[--ok:#5da283] dark:[--ok-ink:#8fdab8] dark:[--ok-soft:#1f3a2f] dark:[--soon:#f1bd6c] dark:[--soon-ink:#f3cb8b] dark:[--soon-soft:#40321c] dark:[--danger:#f0708a] dark:[--danger-ink:#ff9fb2] dark:[--danger-soft:#47242d] dark:[--hold:#7ea4f5] dark:[--hold-ink:#a9c3ff] dark:[--hold-soft:#27344f]",
   "dark:[--elev-card:0_1px_3px_rgb(0_0_0/0.35)] dark:[--elev-pop:0_0_0_1px_rgb(255_255_255/0.1),0_8px_24px_rgb(0_0_0/0.45)]",
 ]
@@ -126,8 +126,8 @@ const quietButton =
 const iconButton =
   "grid size-7 shrink-0 cursor-pointer place-items-center rounded-[6px] text-ink-2 transition-colors duration-100 focus-ring hover:bg-(--hover) hover:text-ink aria-expanded:bg-(--hover) disabled:pointer-events-none disabled:opacity-45 max-md:size-10 [&_svg]:size-4"
 const field =
-  "w-full rounded-[6px] border border-(--line-field) bg-field px-2.5 text-[14px] leading-5 text-ink transition-[border-color,box-shadow] duration-100 outline-none placeholder:text-ink-3 focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_1px_var(--focus)] max-md:text-[16px]"
-const bare = "min-w-0 rounded-[4px] bg-transparent outline-none placeholder:text-ink-3 focus-visible:shadow-[0_0_0_2px_var(--focus)] max-md:text-[16px]"
+  "w-full rounded-[6px] border border-(--line-field) bg-field px-2.5 text-[14px] leading-5 text-ink transition-[border-color,box-shadow] duration-100 focus-ring-inset placeholder:text-ink-3 max-md:text-[16px]"
+const bare = "min-w-0 rounded-[4px] bg-transparent focus-ring-inset placeholder:text-ink-3 max-md:text-[16px]"
 const dashed = "grid shrink-0 place-items-center rounded-full border border-dashed border-(--edge) text-ink-2"
 
 /* ------------------------------------------------------------------ */
@@ -2134,7 +2134,7 @@ function Ghost({ drag, place, plan, live }: { drag: Drag; place: (s: number, e: 
 function DrawnTask({ at, label, onClose }: { at: { x: number; w: number; y: number }; label: string; onClose: (name?: string) => void }) {
   return (
     <div data-still className="absolute z-20 flex h-[34px] rounded-[4px] bg-surface shadow-(--elev-pop) inset-ring-2 inset-ring-(--focus)" style={{ insetInlineStart: at.x, top: at.y + 2, width: Math.max(220, at.w) }}>
-      <NameInput label={`Name of the new task, ${label}`} placeholder="Name the task" className="h-full w-full rounded-[4px] bg-transparent px-3 text-[12px] outline-none placeholder:text-ink-3 max-md:text-[16px]" onClose={onClose} />
+      <NameInput label={`Name of the new task, ${label}`} placeholder="Name the task" className="h-full w-full rounded-[4px] bg-transparent px-3 text-[12px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:text-[16px]" onClose={onClose} />
     </div>
   )
 }
@@ -2466,7 +2466,7 @@ function Search({ inputRef, tasks, projects, onTask, onProject, canOpen }: { inp
               else event.currentTarget.blur()
             }
           }}
-          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-(--bar-ink) outline-none placeholder:text-(--bar-ink) max-md:text-[16px]"
+          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-(--bar-ink) outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-(--bar-ink) max-md:text-[16px]"
         />
       </div>
       {open && (
@@ -3434,7 +3434,7 @@ function ListView({
             <div key={group.id} role="rowgroup" aria-label={group.title} data-group={group.id}>
               <div data-head role="row" className="flex h-14 items-center border-b border-line pt-1">
                 <div role="cell" className="flex min-w-0 items-center">
-                                  {sorted ? <h2 className="ps-3 text-[16px] leading-6 font-medium">{group.title}</h2> : <ListHead group={group} folded={shut} />}
+                  {sorted ? <h2 className="ps-3 text-[16px] leading-6 font-medium">{group.title}</h2> : <ListHead group={group} folded={shut} />}
                 </div>
               </div>
               {!shut &&
@@ -3660,8 +3660,8 @@ function AddRow({ sectionId, days, columns }: { sectionId: string; days: number;
   const [open, setOpen] = React.useState(false)
   const at = columns.findIndex((column) => column.id === "length")
   return (
-    <div className="flex h-9 items-center max-md:h-12">
-      <div className="flex min-w-0 flex-1 items-center">
+    <div role="row" className="flex h-9 items-center max-md:h-12">
+      <div role="cell" className="flex min-w-0 flex-1 items-center">
         {open ? (
           <NameInput
             label="Name of the new task"
@@ -3680,7 +3680,7 @@ function AddRow({ sectionId, days, columns }: { sectionId: string; days: number;
         )}
       </div>
       {days > 0 && !open && (
-        <div className="flex shrink-0 items-center text-[12px] @max-[840px]:hidden" style={{ width: columns.slice(at).reduce((sum, column) => sum + column.width, 0) }}>
+        <div role="cell" className="flex shrink-0 items-center text-[12px] @max-[840px]:hidden" style={{ width: columns.slice(at).reduce((sum, column) => sum + column.width, 0) }}>
           <span className="flex justify-between ps-4 pe-2" style={{ width: columns[at].width }}>
             <span className="text-ink-2">Sum</span>
             <span className="font-medium tabular-nums">{days === 1 ? "1 day" : `${days} days`}</span>
@@ -4158,7 +4158,7 @@ function Reply({ task, wide }: { task: TimelineTask; wide: boolean }) {
                 event.currentTarget.blur()
               }
             }}
-            className={cn("max-h-40 resize-none bg-transparent px-2.5 py-1.5 leading-5 outline-none placeholder:text-ink-3 max-md:py-2 max-md:text-[16px]", big ? "min-h-[84px]" : "h-8 max-md:h-10")}
+            className={cn("max-h-40 resize-none bg-transparent px-2.5 py-1.5 leading-5 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:py-2 max-md:text-[16px]", big ? "min-h-[84px]" : "h-8 max-md:h-10")}
           />
           {big && (
             <div className="flex items-center justify-end gap-3 px-1.5 pb-1.5">
@@ -5282,7 +5282,7 @@ function Hint({ children }: { children: string }) {
 /** The initials of somebody, on their own colour. */
 function Face({ person, size = 24, faded, className }: { person: TimelinePerson; size?: number; faded?: boolean; className?: string }) {
   return (
-    <span aria-hidden style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }} className={cn("grid shrink-0 place-items-center rounded-full bg-(--paint) leading-none font-medium text-(--on-paint) select-none", PAINT[personPaint(person)].set, faded && "opacity-60", className)}>
+    <span aria-hidden style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }} className={cn("grid shrink-0 place-items-center rounded-full bg-(--paint) leading-none font-medium text-(--on-paint) select-none", PAINT[personPaint(person)].set, faded && "opacity-85", className)}>
       {initials(person.name)}
     </span>
   )
@@ -5442,7 +5442,7 @@ function Growing({ label, value, readOnly, single, placeholder, onSave, classNam
           event.currentTarget.blur()
         }
       }}
-      className={cn("block resize-none field-sizing-content rounded-[6px] bg-transparent text-ink outline-none placeholder:text-ink-3 max-md:text-[16px]", !readOnly && "hover:shadow-[0_0_0_1px_var(--line-button)] focus-visible:shadow-[0_0_0_2px_var(--focus)]", className)}
+      className={cn("block resize-none field-sizing-content rounded-[6px] bg-transparent text-ink focus-ring-inset placeholder:text-ink-3 max-md:text-[16px]", !readOnly && "hover:shadow-[0_0_0_1px_var(--line-button)]", className)}
     />
   )
 }
