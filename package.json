@@ -18,6 +18,8 @@
     "dev": "next dev",
     "dev:pro": "tsx scripts/dev-with-pro.ts",
     "build": "shadcn build && next build",
+    "build:cloudflare": "shadcn build && tsx scripts/cloudflare.ts",
+    "preview:cloudflare": "wrangler dev --port 8787",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit -p .",
@@ -83,6 +85,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
@@ -91,7 +94,8 @@
     "tailwindcss": "4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "packageManager": "pnpm@12.3.4"
 }

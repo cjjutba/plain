@@ -1,17 +1,19 @@
-/** True on a Vercel preview: staging (the main branch) and every pull request. */
-export const IS_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
+const ON_VERCEL_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
 
-const BRANCH_HOST = IS_PREVIEW ? process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL : undefined;
+/** True on a copy that is not the live site: a Vercel preview, or a Cloudflare build with NEXT_PUBLIC_PREVIEW=1. Search engines are asked to stay away. */
+export const IS_PREVIEW = ON_VERCEL_PREVIEW || process.env.NEXT_PUBLIC_PREVIEW === "1";
+
+const BRANCH_HOST = ON_VERCEL_PREVIEW ? process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL : undefined;
 
 /* Staging also has a short address: a domain of the Vercel project, tied to the main branch. */
 const PREVIEW_HOST =
   BRANCH_HOST === "plain-git-main-christianjeraldjutbas-projects.vercel.app" ? "plain-kit-staging.vercel.app" : BRANCH_HOST;
 
 /** Where the site and the registry are served. Staging uses its short address and any other preview its own branch URL. Override with NEXT_PUBLIC_SITE_URL. */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? (PREVIEW_HOST ? `https://${PREVIEW_HOST}` : "https://plain.cjjutba.dev");
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || (PREVIEW_HOST ? `https://${PREVIEW_HOST}` : "https://plain.cjjutba.dev");
 export const REGISTRY_URL = `${SITE_URL}/r/{name}.json`;
 
-/** The MCP server in app/mcp/route.ts. Streamable HTTP, no key and no sign-in. */
+/** The MCP server in app/mcp/route.server.ts. Streamable HTTP, no key and no sign-in. */
 export const MCP_URL = `${SITE_URL}/mcp`;
 
 /**

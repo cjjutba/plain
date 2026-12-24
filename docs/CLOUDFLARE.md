@@ -1,0 +1,63 @@
+# The site on Cloudflare
+
+The site can run on Cloudflare Workers next to Vercel. Vercel is still the live
+one until CJ switches the domain.
+
+Every page is a file, made once in the build. Cloudflare sends files for free with
+no daily limit. Only `/mcp` runs code, in `cloudflare-worker.ts`.
+
+## Commands
+
+```bash
+pnpm build:cloudflare      # writes out/ (the files) and .cloudflare/ (the MCP server)
+pnpm preview:cloudflare    # runs both at http://localhost:8787
+E2E_URL=http://localhost:8787 pnpm test:browsers --project=chromium
+```
+
+Two variables are read in the build:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | The address of the copy, with no slash at the end. Install commands and links use it |
+| `NEXT_PUBLIC_PREVIEW` | `1` on every copy that is not the live site. It asks search engines to stay away |
+
+## How the two builds differ
+
+`PLAIN_STATIC=1` turns on Next's static export in `next.config.ts`. An export has no
+server, so `scripts/cloudflare.ts` does those parts:
+
+- A file named `route.server.ts` is only in the Vercel build. The script writes the
+  same answers as files: the markdown pages, `/api/library` and `/llms.txt`. A new
+  route needs a line in the script, or a place in `cloudflare-worker.ts`.
+- `redirects()` becomes `_redirects`. A rule Cloudflare can't say stops the build.
+- `headers()` becomes `_headers`. The rule for every path is copied. Any other rule has to
+  be added to the script by hand.
+- A page that doesn't exist answers 404 without `proxy.ts`, because there is no file.
+- Cache Components and Partial Prefetching are off, because an export doesn't
+  support them.
+
+## Set up in Cloudflare
+
+Workers & Pages, Create, import the repository `plain`, then:
+
+| Setting | Value |
+| --- | --- |
+| Project name | `plain-site`, the same as in `wrangler.jsonc` |
+| Build command | `pnpm build:cloudflare` |
+| Deploy command | `npx wrangler deploy` |
+| Builds for other branches | Off |
+| Build variables | The two above, and `NODE_VERSION` set to `24` |
+
+To close the copy to strangers, open the Worker, then the Access tab, and choose
+to protect this Worker. That covers its files too.
+
+## Limits on the free plan
+
+Read on 24 December 2026. Check them again before relying on one.
+
+| What | Free | Here |
+| --- | --- | --- |
+| [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 6,500 |
+| [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | A few minutes each |
+| Requests to `/mcp` | 100,000 a day | Files don't count |
+| Computing time for one request to `/mcp` | 10 ms | Most answers take 4 to 10 ms on a laptop, and the first one more. Watch it in the Worker's metrics |
