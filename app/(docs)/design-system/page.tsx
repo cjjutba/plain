@@ -37,26 +37,6 @@ const PREVIEWS: Record<string, React.ReactNode> = {
       <span className="font-mono text-[22px] leading-none text-ink-2">01</span>
     </span>
   ),
-  "/design-system/spacing": (
-    <span className="flex items-end gap-1.5">
-      {[4, 8, 12, 20, 28].map((w) => (
-        <span key={w} className="h-7 rounded-[4px] border border-line-strong bg-fill" style={{ width: w }} />
-      ))}
-    </span>
-  ),
-  "/design-system/radius": (
-    <span className="flex items-end gap-2.5">
-      {["rounded-tl-[3px]", "rounded-tl-[10px]", "rounded-tl-[18px]"].map((r) => (
-        <span key={r} className={`size-8 border-t-2 border-l-2 border-ink-3 ${r}`} />
-      ))}
-    </span>
-  ),
-  "/design-system/shadows": (
-    <span className="flex items-center gap-3">
-      <span className="size-10 rounded-lg border border-line bg-surface shadow-card" />
-      <span className="size-10 rounded-lg border border-line bg-surface shadow-pop" />
-    </span>
-  ),
   "/design-system/motion": (
     <svg viewBox="0 0 32 32" className="size-10 text-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
       <path d="M2 30 H30" className="text-line-strong" stroke="currentColor" />
@@ -68,14 +48,6 @@ const PREVIEWS: Record<string, React.ReactNode> = {
       <SearchIcon />
       <FolderIcon />
       <PlusIcon />
-    </span>
-  ),
-  "/design-system/focus": <span className="h-8 w-20 rounded-pill border border-line bg-surface focus-outline" />,
-  "/design-system/layers": (
-    <span className="relative block h-12 w-20">
-      <span className="absolute inset-x-0 top-0 h-7 rounded-md border border-line bg-canvas" />
-      <span className="absolute inset-x-2 top-2.5 h-7 rounded-md border border-line bg-page" />
-      <span className="absolute inset-x-4 top-5 h-7 rounded-md border border-line bg-surface shadow-pop" />
     </span>
   ),
 };
@@ -96,7 +68,7 @@ export default function Page() {
       href="/design-system"
       top={
         <div className="grid gap-5">
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3">
             {topics.map((p) => (
               <li key={p.href}>
                 <Link
