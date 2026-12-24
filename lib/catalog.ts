@@ -2666,7 +2666,8 @@ export function byCategory(id: Category) {
   return COMPONENTS.filter((c) => c.category === id);
 }
 
-export type DocLink = { href: string; title: string; text: string };
+/** `words` also find the page in the search and the sidebar, on top of its title. */
+export type DocLink = { href: string; title: string; text: string; words?: string };
 
 /* The guides under /docs, in reading order. */
 export const DOC_PAGES: DocLink[] = [
@@ -2684,10 +2685,10 @@ export const DOC_PAGES: DocLink[] = [
 /* The design system under /design-system. Its sections are in components/docs/design/, a file per kind of token. */
 export const DESIGN_PAGES: DocLink[] = [
   { href: "/design-system", title: "Overview", text: "The rules behind the kit, and the tokens that carry them." },
-  { href: "/design-system/colour", title: "Colour and depth", text: "Every colour, the shadows, and what sits above what." },
-  { href: "/design-system/typography", title: "Type and spacing", text: "Fonts, sizes, density, spacing and corners." },
+  { href: "/design-system/colour", title: "Colour and depth", text: "Every colour, the shadows, and what sits above what.", words: "color dark light surfaces accent shadows layers z-index overlay" },
+  { href: "/design-system/typography", title: "Type and spacing", text: "Fonts, sizes, density, spacing and corners.", words: "typography fonts weight text size density compact grid radius corners rounded" },
   { href: "/design-system/motion", title: "Motion", text: "Short, and only where it explains something." },
-  { href: "/design-system/iconography", title: "Icons and focus", text: "Plain's own icons, and the outline that shows keyboard focus." },
+  { href: "/design-system/iconography", title: "Icons and focus", text: "Plain's own icons, and the outline that shows keyboard focus.", words: "iconography ring keyboard outline" },
 ];
 
 /*
@@ -2695,7 +2696,7 @@ export const DESIGN_PAGES: DocLink[] = [
  * client parts (sidebar, search, filter chips) so the long strings above
  * stay on the server.
  */
-type NavLink = { href: string; title: string };
+type NavLink = { href: string; title: string; words?: string };
 
 export type NavIndex = {
   docs: NavLink[];
@@ -2713,7 +2714,7 @@ export type NavIndex = {
 export function navIndex(): NavIndex {
   return {
     docs: DOC_PAGES.map(({ href, title }) => ({ href, title })),
-    design: DESIGN_PAGES.map(({ href, title }) => ({ href, title })),
+    design: DESIGN_PAGES.map(({ href, title, words }) => ({ href, title, words })),
     groups: CATEGORIES.map((c) => ({
       id: c.id,
       label: c.label,
