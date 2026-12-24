@@ -33,11 +33,33 @@ export const test = base.extend<{ problems: string[] }>({
 
 export { expect };
 
-/** Waits until React runs the page: a click before that does nothing, on a slow machine more than on a quick one. */
+/**
+ * Waits until React runs the page: a click before that does nothing, on a slow
+ * machine more than on a quick one. React tags a part while it still works on it,
+ * so a tag is not enough: the part has to be in the tree React has finished. What
+ * a part listens for on the window, such as the keys of the search, comes right
+ * after that, before the next timer behind a frame.
+ */
 export async function ready(page: Page) {
-  await page.waitForFunction(() => {
-    const parts = [...document.querySelectorAll("main, h1, button, input, textarea, a[href], [data-slot]")].filter((part) => part.checkVisibility() && !part.closest("[data-sonner-toaster]"));
-    return parts.length > 0 && parts.every((part) => Object.keys(part).some((key) => key.startsWith("__reactFiber$")));
+  await page.waitForFunction(async () => {
+    type Fiber = { stateNode: unknown; child: Fiber | null; sibling: Fiber | null };
+    const done = () => {
+      const key = Object.keys(document).find((one) => one.startsWith("__reactContainer$"));
+      if (!key) return false;
+      const { current } = (document as unknown as Record<string, { stateNode: { current: Fiber } }>)[key].stateNode;
+      const finished = new Set<unknown>();
+      const left: Fiber[] = [current];
+      for (let one = left.pop(); one; one = left.pop()) {
+        finished.add(one.stateNode);
+        if (one.sibling) left.push(one.sibling);
+        if (one.child) left.push(one.child);
+      }
+      const parts = [...document.querySelectorAll("main, h1, button, input, textarea, a[href], [data-slot]")].filter((part) => part.checkVisibility() && !part.closest("[data-sonner-toaster]"));
+      return parts.length > 0 && parts.every((part) => finished.has(part));
+    };
+    if (!done()) return false;
+    await new Promise((next) => requestAnimationFrame(() => setTimeout(next)));
+    return done();
   });
 }
 
