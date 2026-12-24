@@ -1,6 +1,8 @@
 import type { AppWindowIcon } from "@/components/icons/app-window";
+import { KeyIcon } from "@/components/icons/key";
 import { MessageIcon } from "@/components/icons/message";
-import type { ProFlow, ProProduct } from "@/lib/pro";
+import { PRO_PRODUCTS, type ProFlow, type ProProduct } from "@/lib/pro";
+import type { Screen } from "@/lib/screens";
 
 /*
  * What the products page needs to know about a product. To add one:
@@ -18,8 +20,14 @@ type Show = {
   line: string;
   /** The flow whose picture is on its card. Pick one that is easy to read when it is small. */
   cover: ProFlow["id"];
+  /** The free screen it starts from, which has the same look. The page of that screen links to the product. */
+  signIn?: Screen["name"];
 };
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
-  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures" },
+  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures", signIn: "pill-auth-screen" },
+  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview", signIn: "circuit-auth-screen" },
 };
+
+/** The product that starts from this screen. */
+export const productOf = (screen: Screen["name"]) => PRO_PRODUCTS.find((product) => SHOWCASE[product.slug]?.signIn === screen);

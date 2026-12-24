@@ -79,6 +79,14 @@ export function setLook(patch: Partial<Look>) {
   listeners.forEach((l) => l());
 }
 
+/** The mode of this preview alone. It is not saved, and it holds until someone picks one inside it. */
+export function pinMode(mode: Mode) {
+  current = { ...getLook(), mode };
+  pinned = mode;
+  applyLook(current);
+  listeners.forEach((l) => l());
+}
+
 /** Also follows changes made in another tab. */
 export function subscribeLook(listener: () => void) {
   listeners.add(listener);

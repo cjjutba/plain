@@ -17,7 +17,9 @@ import type { IconNav } from "@/lib/icons";
 import type { ProNav, ProNavGroup } from "@/lib/pro-nav";
 import { cn } from "@/lib/utils";
 
+import { IconSidebar } from "./icon-nav";
 import { usePeek, type PeekItem } from "./peek";
+import { goToField, useSlashKey } from "./slash-key";
 
 type Item = {
   href: string;
@@ -33,12 +35,14 @@ type Item = {
   /** More words that find it. */
   words?: string;
 };
-type Group = { id: string; label: string; items: Item[] };
+type Group = { id: string; label: string; items: Item[]; /** Its own page, or its place on the page with everything. */ href?: string; /** All of it comes with Plain Pro. */ pro?: boolean };
 type Section = {
   id: string;
   title: string;
   /** What the filter and its messages call the things in it. */
   noun: string;
+  /** Its groups start shut, because each one has a page and the list would be very long. */
+  shut?: boolean;
   /** The page that shows all of them. */
   all?: { href: string; title: string; count: number };
   groups: Group[];
@@ -57,6 +61,8 @@ function without(title: string, group: string) {
 const proGroup = (g: ProNavGroup): Group => ({
   id: g.id,
   label: g.label,
+  href: g.href,
+  pro: true,
   items: g.items.map((i) => ({ href: i.href, title: i.title, label: without(i.title, g.label), words: i.words, pro: true, peek: i.picture ? { src: i.picture, title: i.title, width: 1440, pro: true } : undefined })),
 });
 /** Pro comes after what is free, in a list that has both. */
@@ -64,7 +70,7 @@ const withPro = (groups: Group[], pro: ProNavGroup[]) => [...groups, ...pro.map(
 const total = (groups: Group[]) => groups.reduce((n, g) => n + g.items.length, 0);
 
 /** The section a page is in. */
-function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): Section | null {
+function sectionAt(path: string, index: NavIndex, pro: ProNav): Section | null {
   const product = pro.products.find((p) => under(path, p.href));
   if (product)
     return {
@@ -84,6 +90,7 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): 
         index.groups.map((g) => ({
           id: g.id,
           label: g.label,
+          href: `/components#${g.id}`,
           items: g.items.map((c) => ({ href: `/components/${c.name}`, name: c.name, title: c.title, label: c.title })).sort(byTitle),
         })),
         pro.components,
@@ -111,11 +118,13 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): 
       id: "screens",
       title: "Screens",
       noun: "screens",
+      shut: true,
       all: { href: "/screens", title: "All screens", count: index.screens.reduce((n, g) => n + g.items.length, 0) + total(pro.screens.map(proGroup)) },
       groups: withPro(
         index.screens.map((g) => ({
           id: g.id,
           label: g.label,
+          href: `/screens/${g.id}`,
           items: g.items
             .map((s) => ({
               href: `/screens/${s.name}`,
@@ -129,22 +138,14 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav, icons: IconNav): 
         pro.screens,
       ),
     };
-  if (under(path, "/icons"))
-    return {
-      id: "icons",
-      title: "Icons",
-      noun: "icons",
-      all: { href: "/icons", title: "All icons", count: index.icons },
-      groups: icons.map((g) => ({ id: g.id, label: g.label, items: g.items.map((i) => ({ href: `/icons/${i.name}`, title: i.title, label: i.title, words: i.words })).sort(byTitle) })),
-    };
   if (under(path, "/docs") || under(path, "/design-system"))
     return {
       id: "docs",
       title: "Docs",
       noun: "docs",
       groups: [
-        { id: "docs", label: "Docs", items: index.docs.map((l) => ({ ...l, label: l.title })) },
-        { id: "design", label: "Design system", items: index.design.map((l) => ({ ...l, label: l.title })) },
+        { id: "docs", label: "Docs", href: "/docs", items: index.docs.map((l) => ({ ...l, label: l.title })) },
+        { id: "design", label: "Design system", href: "/design-system", items: index.design.map((l) => ({ ...l, label: l.title })) },
       ],
     };
   return null;
@@ -178,7 +179,7 @@ function match(item: Item, query: string, aliases: NavAliases): Hit | null {
   return best;
 }
 
-function filter(groups: Group[], query: string, aliases: NavAliases): { id: string; label: string; items: Hit[] }[] {
+function filter(groups: Group[], query: string, aliases: NavAliases): (Omit<Group, "items"> & { items: Hit[] })[] {
   const find = (q: string) =>
     groups
       .map((g) => ({ ...g, items: g.items.flatMap((i) => match(i, q, aliases) ?? []).sort((a, b) => a.rank - b.rank) }))
@@ -188,9 +189,6 @@ function filter(groups: Group[], query: string, aliases: NavAliases): { id: stri
   /* "modals" is "modal". */
   return found.length || !/\w{3,}s$/i.test(query) ? found : find(query.slice(0, -1));
 }
-
-/* Places where a slash is something you type. */
-const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 
 type TreeProps = { section: Section; path: string; aliases: NavAliases; /** In the phone menu: taller rows, and the menu scrolls. */ menu: boolean };
 
@@ -225,14 +223,16 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
     [section, asked, aliases],
   );
   const best = asked ? groups[0]?.items[0] : undefined;
-  const here = section.groups.find((g) => g.items.some((i) => i.href === path))?.id;
+  const here = section.groups.find((g) => g.href === path || g.items.some((i) => i.href === path))?.id;
   const nameOf = (id: string) => `${section.id}/${id}`;
-  const isOpen = (id: string) => !!asked || (id === here ? !foldedHere : !folds.includes(nameOf(id)));
+  /* What is saved is the groups that are not the way they start, under a name of its own for the ones that start shut. */
+  const savedAs = (id: string) => (section.shut ? `open-${nameOf(id)}` : nameOf(id));
+  const isOpen = (id: string) => !!asked || (id === here ? !foldedHere : folds.includes(savedAs(id)) === !!section.shut);
 
   const fold = (id: string, open: boolean, group: HTMLElement | null) => {
     setPressed(true);
     if (id === here) setFoldedHere(!open);
-    setFolded(nameOf(id), !open);
+    setFolded(savedAs(id), open === !!section.shut);
     /* Its name may be held at the top while its list is scrolled away. Go back to its start, or the name would leave with the list. */
     const box = menu ? scroller.current?.closest("[role=dialog]") : scroller.current;
     if (open || !box || !group) return;
@@ -254,19 +254,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
     if (a.top < b.top + 40 || a.bottom > b.bottom - 8) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
   }, [path, asked, menu]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "/" || e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.target instanceof Element && e.target.closest(TYPING)) return;
-      /* Hidden on a small screen, and behind a dialog the key is not ours. */
-      if (!input.current?.checkVisibility() || input.current.closest("[aria-hidden=true], [inert]")) return;
-      e.preventDefault();
-      input.current.focus();
-      input.current.select();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useSlashKey(() => goToField(input.current));
 
   /* The arrow keys walk from the field through the group names and the links, and back. Tab still works on all of them. */
   const onArrow = (e: React.KeyboardEvent) => {
@@ -321,23 +309,36 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
           )}
           {groups.map((g, n) => (
             <Collapsible key={g.id} asChild open={isOpen(g.id)}>
-              <SidebarGroup data-fold={nameOf(g.id)} data-here={g.id === here ? "" : undefined} className={cn("group/fold gap-0", (n > 0 || (section.all && !asked)) && "mt-3")}>
+              <SidebarGroup data-fold={nameOf(g.id)} data-here={g.id === here ? "" : undefined} className={cn("group/fold gap-0", (n > 0 || (section.all && !asked)) && (section.shut && !asked ? "mt-1" : "mt-3"))}>
                 <SidebarGroupLabel className={cn("sticky top-0 z-1 h-8 bg-(--side) px-0 font-medium text-ink", menu && "h-(--nav)")}>
                   {asked ? (
                     <span className="flex flex-1 items-center gap-2 px-3">
-                      <span id={`${id}-${g.id}`} className="flex-1">{g.label}</span>
-                      <Count>{g.items.length}</Count>
+                      <span id={`${id}-${g.id}`}>{g.label}</span>
+                      {g.pro && <ProBadge className="h-[18px] px-1.5 text-[11px]" />}
+                      <Count className="ms-auto">{g.items.length}</Count>
                     </span>
                   ) : (
-                    <CollapsibleTrigger
-                      type="button"
-                      onClick={(e) => fold(g.id, !isOpen(g.id), e.currentTarget.closest<HTMLElement>("[data-fold]"))}
-                      className="flex h-(--nav) flex-1 cursor-pointer items-center gap-2 rounded-lg px-3 text-start transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset"
-                    >
-                      <span id={`${id}-${g.id}`} className="flex-1">{g.label}</span>
-                      <Count>{g.items.length}</Count>
-                      <ChevronRightIcon play="none" className="size-3.5 text-ink-2 transition-transform duration-(--motion-base) ease-plain group-data-[state=open]/fold:rotate-90 motion-reduce:transition-none" />
-                    </CollapsibleTrigger>
+                    <>
+                      {/* The name goes to the group and the arrow folds it. */}
+                      <Link
+                        id={`${id}-${g.id}`}
+                        href={g.href ?? section.all?.href ?? path}
+                        aria-current={g.href === path ? "page" : undefined}
+                        className="flex h-(--nav) min-w-0 flex-1 items-center gap-2 rounded-lg ps-3 pe-8.5 transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset aria-[current=page]:bg-raised aria-[current=page]:shadow-raised"
+                      >
+                        <span className="truncate">{g.label}</span>
+                        {g.pro && <ProBadge className="h-[18px] px-1.5 text-[11px] in-aria-[current=page]:text-ink" />}
+                        <Count className="ms-auto">{g.items.length}</Count>
+                      </Link>
+                      <CollapsibleTrigger
+                        type="button"
+                        aria-label={`List ${g.label}`}
+                        onClick={(e) => fold(g.id, !isOpen(g.id), e.currentTarget.closest<HTMLElement>("[data-fold]"))}
+                        className="absolute inset-y-0 end-0 my-auto grid h-(--nav) w-8 cursor-pointer place-items-center rounded-lg text-ink-2 transition-colors duration-(--motion-fast) hover:bg-hover hover:text-ink focus-ring-inset"
+                      >
+                        <ChevronRightIcon play="none" className="size-3.5 transition-transform duration-(--motion-base) ease-plain group-data-[state=open]/fold:rotate-90 motion-reduce:transition-none" />
+                      </CollapsibleTrigger>
+                    </>
                   )}
                 </SidebarGroupLabel>
                 <CollapsibleContent className={cn(!pressed && "animate-none!")}>
@@ -347,7 +348,8 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                         <SidebarMenuButton asChild isActive={path === i.href} className={cn(i === best && path !== i.href && "bg-hover text-ink")}>
                           <Link href={i.href} aria-label={i.label === i.title ? undefined : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
                             <span className="flex-1">{i.label}</span>
-                            {i.pro && <ProBadge className="h-[18px] px-1.5 text-[11px] in-data-[active=true]:text-ink" />}
+                            {i.pro && g.pro && <span className="sr-only">Pro</span>}
+                            {i.pro && !g.pro && <ProBadge className="h-[18px] px-1.5 text-[11px] in-data-[active=true]:text-ink" />}
                             {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
                           </Link>
                         </SidebarMenuButton>
@@ -382,10 +384,10 @@ type Props = { index: NavIndex; pro: ProNav; icons: IconNav; aliases: NavAliases
 
 function Live({ index, pro, icons, aliases, menu = false }: Props) {
   const path = usePathname();
-  const section = useMemo(() => sectionAt(path, index, pro, icons), [path, index, pro, icons]);
-  if (!section) return null;
+  const section = useMemo(() => sectionAt(path, index, pro), [path, index, pro]);
+  if (!section && !under(path, "/icons")) return null;
   /* A new section starts at the top, with nothing typed. */
-  const tree = <Tree key={section.id} section={section} path={path} aliases={aliases} menu={menu} />;
+  const tree = section ? <Tree key={section.id} section={section} path={path} aliases={aliases} menu={menu} /> : <IconSidebar groups={icons} path={path} menu={menu} />;
   return menu ? (
     <Sidebar role="none" className="h-auto w-full border-e-0 border-t bg-transparent [--nav:40px] [--side:var(--surface)]">
       {tree}
@@ -408,9 +410,9 @@ function Rail({ children }: { children?: React.ReactNode }) {
 /*
  * The list beside a docs page. It shows only the section you are in, because
  * the bar at the top already goes from one to the next: a filter, then every
- * page of that section under the name of its group. A press on the name folds the
- * group, and it stays folded (`lib/folds.ts`). Pointing at a
- * block or a screen shows it. With `menu` it is the same list in the phone menu.
+ * page of that section under the name of its group. The name goes to the group.
+ * The arrow beside it folds the group, and it stays that way (`lib/folds.ts`). Pointing at a
+ * block or a screen shows it. The icons have a shorter list of their own. With `menu` it is the same list in the phone menu.
  */
 export function DocsSidebar(props: Props) {
   return (

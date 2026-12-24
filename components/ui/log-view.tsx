@@ -767,7 +767,9 @@ function LogView<T extends LogLine = LogLine>({
   }
 
   function handleScroll() {
-    const el = scroller.current!
+    const el = scroller.current
+    /* A scroll can arrive late, when the page around this is already put away. */
+    if (!el) return
     const y = el.scrollTop
     const atEnd = el.scrollHeight - y - el.clientHeight < 4
     /* Only a move up leaves the end: lines arriving below also leave a gap. */

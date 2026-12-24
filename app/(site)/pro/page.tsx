@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Plain Pro",
-  description: `A whole AI assistant app as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once or $${PRICE.yearly} a year. Look inside every page before it goes on sale.`,
+  description: `Whole apps as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once or $${PRICE.yearly} a year. Look inside every page before it goes on sale.`,
 };
 
 /* The way through each product, from the first visit to the money. A product that is not here shows its first flows. */

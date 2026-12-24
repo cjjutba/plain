@@ -71,7 +71,7 @@ const KIT: QA[] = [
     q: "What is Plain Pro?",
     a: (
       <>
-        A whole AI assistant app and more sets of screens, paid <A href="/pricing">once or yearly</A>. It is not on sale yet, and the free kit
+        Whole apps and more sets of screens, paid <A href="/pricing">once or yearly</A>. It is not on sale yet, and the free kit
         works without it.
       </>
     ),

@@ -129,9 +129,11 @@ export function DensitySeg() {
 const TAKES_LETTERS =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="menubar"], [role="listbox"], [role="combobox"], [role="tree"], [role="textbox"]';
 
-/** Keyboard: D flips the mode, unless the key is meant for something else. */
-export function ModeHotkey() {
-  const { mode, setMode } = useLook();
+/** Keyboard: D flips the mode, unless the key is meant for something else. With `value` it flips one preview and not the site. */
+export function ModeHotkey({ value, onChange }: { value?: Mode; onChange?: (mode: Mode) => void } = {}) {
+  const look = useLook();
+  const mode = value ?? look.mode;
+  const setMode = onChange ?? look.setMode;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;

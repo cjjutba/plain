@@ -144,7 +144,7 @@ export default function Page() {
                   <Code>look</Code> list at the top of <Code>pill-auth-screen.tsx</Code>.
                 </>,
                 <>
-                  Pick a <A href="/screens#auth">different login</A>. They take the same kind of functions.
+                  Pick a <A href="/screens/auth">different login</A>. They take the same kind of functions.
                 </>,
                 <>
                   Fill the page with <A href="/blocks">blocks</A>.

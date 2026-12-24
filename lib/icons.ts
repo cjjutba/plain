@@ -45,7 +45,7 @@ export const ICON_CATEGORIES = [
 ] as const;
 
 /** Every icon by category, for the sidebar. */
-export type IconNav = { id: string; label: string; items: { name: string; title: string; words: string }[] }[];
+export type IconNav = { id: string; label: string; items: { name: string; title: string }[] }[];
 
 export type IconCategory = (typeof ICON_CATEGORIES)[number]["id"];
 
@@ -283,7 +283,7 @@ export function searchIcons(query: string, limit: number = ICONS.length): IconIt
 }
 
 export function iconNav(): IconNav {
-  return ICON_CATEGORIES.map(({ id, label }) => ({ id, label, items: ICONS.filter((i) => i.category === id).map(({ name, title, words }) => ({ name, title, words })) }));
+  return ICON_CATEGORIES.map(({ id, label }) => ({ id, label, items: ICONS.filter((i) => i.category === id).map(({ name, title }) => ({ name, title })) }));
 }
 
 /** Icons to look at next: the ones that share a name, then a word, then a category. */

@@ -25,7 +25,7 @@ const PRODUCT =
     ? { title: FIRST.title, text: "A whole product, from sign up to billing.", href: `/products/${FIRST.slug}`, stops: tourOf(FIRST, ["ask", "sign-in", "pictures", "projects", "upgrade", "settings"]) }
     : {
         title: `${PRO_PRODUCTS.length} whole products`,
-        text: "Every page, from sign up to billing.",
+        text: "Each with every page it needs.",
         href: "/products",
         stops: PRO_PRODUCTS.map((one) => ({ id: one.slug, title: one.title, text: one.description, href: `/products/${one.slug}`, pictures: picturesOf(one.cover) })),
       };
