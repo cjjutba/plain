@@ -77,6 +77,10 @@ when a task leaves you a choice.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The products
   page and the search ask for it at `/api/library`.
 - `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
+- `components/site/slides.tsx`: the row of screens on the home page that people
+  swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
+  free screens in `public/shots/`, read with `lib/shots.ts`. After a change to how
+  a free screen looks, run `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `public/apps/owed/`: Owed, the invoice app in the showcase, as a static
   export. Never edit it here. Its source is its own project, `owed`, next to
   this one, and `pnpm ship` there builds it and copies it in. The rewrites in

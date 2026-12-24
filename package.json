@@ -26,6 +26,7 @@
     "test": "vitest run",
     "check": "pnpm lint && pnpm typecheck && pnpm check:consistency && pnpm test && pnpm build && pnpm check:size",
     "registry:build": "shadcn build",
+    "screen:pictures": "tsx scripts/screen-pictures.ts",
     "pro:sync": "tsx scripts/pro-sync.ts",
     "pro:pictures": "tsx scripts/pro-pictures.ts",
     "release": "node --no-warnings scripts/release.ts",

@@ -168,3 +168,40 @@ test("the menu on a phone opens a page", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
 });
+
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test(`the screens at the top of the home page go sideways, ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "/");
+    const row = page.getByRole("region", { name: "Screens from Plain" });
+    const next = row.getByRole("button", { name: "Next screen" });
+    const previous = row.getByRole("button", { name: "Previous screen" });
+    const middle = (name: string) => expect(row.getByRole("listitem").filter({ hasText: name })).toBeInViewport({ ratio: 0.5 });
+    /* Only the one in the middle and the one next to it have a picture. */
+    await expect(row.locator("li:has(img)")).toHaveCount(2);
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+
+    await next.click();
+    await expect(row.getByText(/, 2 of \d+$/)).toBeAttached();
+    await middle("Booking");
+    await expect(row.locator("li:has(img)")).toHaveCount(3);
+    await next.press("ArrowRight");
+    await expect(row.getByText("Sign in, 3 of")).toBeAttached();
+    /* Two quick presses count as two. */
+    await previous.click();
+    await previous.click();
+    await expect(row.getByText(/, 1 of \d+$/)).toBeAttached();
+
+    /* Back before the row has got there. */
+    await next.click();
+    await previous.click();
+    await expect.poll(() => row.getByRole("list").evaluate((el) => el.scrollLeft)).toBe(0);
+    await expect(row.getByText(/, 1 of \d+$/)).toBeAttached();
+
+    /* A swipe or a trackpad scrolls the row, and it comes to rest on a screen. */
+    await row.getByRole("list").evaluate((el) => el.scrollBy({ left: el.querySelector("li")!.clientWidth * 0.8 }));
+    await expect(row.getByText("Booking, 2 of")).toBeAttached();
+    await row.getByRole("link", { name: "Booking" }).press("Enter");
+    await page.waitForURL("**/screens/mirror-booking-screen");
+  });
+}
