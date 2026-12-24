@@ -64,9 +64,9 @@ const APPS = [
 ];
 
 function LinenSupportScreenDemo() {
-  /* On a phone the write box is at the bottom. On a wide window it ends at the right, and so does the question for the assistant. */
+  /* On a phone the write box is at the bottom. On a wide window the details are at the right, and their end is mostly empty. */
   const wide = useWide();
-  const { view, picked, picker } = useViews(VIEWS, wide === false ? "top" : "bottom-left");
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   return (
     <>
       <LinenSupportScreen

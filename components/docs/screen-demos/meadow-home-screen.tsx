@@ -78,9 +78,9 @@ const mark = (
 const saved = () => later();
 
 function MeadowHomeScreenDemo() {
-  /* On a phone the bar at the bottom is full. */
+  /* The bar at the bottom is full, on a phone and on a wide window. */
   const wide = useWide();
-  const { view, picked, picker } = useViews(VIEWS, wide === false ? "top" : "bottom-right");
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "top-right");
   return (
     <>
       <MeadowHomeScreen

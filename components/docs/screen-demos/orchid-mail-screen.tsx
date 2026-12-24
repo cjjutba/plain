@@ -4,7 +4,7 @@ import { CLEARED, LABELS, ME, NOW, PEOPLE, SNIPPETS, SPLITS, THREADS, ZONE } fro
 import { OrchidMailScreen, type OrchidMailScreenProps } from "@/components/screens/orchid-mail-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews } from "./shared";
+import { Asked, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Inbox" },
@@ -50,7 +50,8 @@ const mark = (
 );
 
 function OrchidMailScreenDemo() {
-  const { view, picked, picker } = useViews(VIEWS, "top");
+  const wide = useWide();
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "top");
   return (
     <>
       <OrchidMailScreen

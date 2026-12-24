@@ -6,7 +6,7 @@ import { CharcoalTimelineScreen, type CharcoalTimelineScreenProps } from "@/comp
 import { toast } from "@/components/ui/toast";
 
 import { people, projects, sections, tasks, TODAY } from "../samples/charcoal-timeline-screen";
-import { Asked, later, useViews } from "./shared";
+import { Asked, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Timeline" },
@@ -43,7 +43,8 @@ const START: Record<string, Partial<CharcoalTimelineScreenProps>> = {
 const go = (href: string) => void toast("Your app opens this page", { description: href });
 
 function CharcoalTimelineScreenDemo() {
-  const { view, picked, picker } = useViews(VIEWS, "bottom");
+  const wide = useWide();
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom");
   const [broken, setBroken] = useState(true);
   const [fixed, setFixed] = useState<number | null>(null);
   return (

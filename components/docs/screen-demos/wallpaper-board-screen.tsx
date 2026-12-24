@@ -6,7 +6,7 @@ import { board, boards, cards, covers, events, labels, lists, me, now, people, p
 import { WallpaperBoardScreen, type WallpaperBoardScreenProps } from "@/components/screens/wallpaper-board-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews } from "./shared";
+import { Asked, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Board" },
@@ -50,7 +50,9 @@ const mark = (
 );
 
 function WallpaperBoardScreenDemo() {
-  const { view, picked, picker } = useViews(VIEWS, "bottom-right");
+  /* On a phone the bar at the bottom is full. */
+  const wide = useWide();
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   const [fixed, setFixed] = useState<number | null>(null);
   const [opened, setOpened] = useState<{ picked: number; id: string } | null>(null);
   const start = START[view] ?? {};

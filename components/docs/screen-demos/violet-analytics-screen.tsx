@@ -4,7 +4,7 @@ import { BOARDS, EVENT_INFO, EVENTS, ME, NOTES, NOW, PEOPLE, PROPERTIES, REPORTS
 import { VioletAnalyticsScreen, type VioletAnalyticsScreenProps } from "@/components/screens/violet-analytics-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews } from "./shared";
+import { Asked, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Report" },
@@ -49,7 +49,8 @@ const mark = (
 );
 
 function VioletAnalyticsScreenDemo() {
-  const { view, picked, picker } = useViews(VIEWS, "bottom-right");
+  const wide = useWide();
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   return (
     <>
       <VioletAnalyticsScreen

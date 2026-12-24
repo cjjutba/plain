@@ -70,7 +70,7 @@ const upload: NonNullable<StoneFilesScreenProps["onUpload"]> = async (file, { pr
 
 function StoneFiles() {
   const wide = useWide();
-  const { view, picked, picker } = useViews(VIEWS, wide === false ? "top" : "bottom");
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom");
   return (
     <>
       <StoneFilesScreen

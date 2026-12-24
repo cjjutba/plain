@@ -46,7 +46,7 @@ function Loaf() {
 
 function FocusIssuesScreenDemo() {
   const wide = useWide();
-  const { view, picked, picker } = useViews(VIEWS, wide === false ? "top" : "bottom-right");
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   const [tries, setTries] = useState(0);
   const failed = view === "error" && !tries;
   const issues = view === "empty" || view === "loading" || failed ? undefined : ISSUES;

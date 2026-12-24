@@ -123,7 +123,7 @@ export function useSteps<Step extends string>(steps: { value: Step; label: strin
  */
 export function useViews<View extends string>(
   views: readonly { value: View; label: string }[],
-  place: "bottom-left" | "bottom-right" | "bottom" | "top" = "bottom-left"
+  place: "bottom-left" | "bottom-right" | "bottom" | "top" | "top-right" | "above-bar" = "bottom-left"
 ) {
   const asked = useSearchParams().get("view");
   const [view, setView] = useState(views.find((v) => v.value === asked)?.value ?? views[0].value);
@@ -136,7 +136,10 @@ export function useViews<View extends string>(
         place === "bottom-left" && "bottom-4 left-4",
         place === "bottom-right" && "right-4 bottom-4",
         place === "bottom" && "inset-x-0 bottom-4 mx-auto w-fit",
-        place === "top" && "inset-x-0 top-2 mx-auto w-fit"
+        place === "top" && "inset-x-0 top-2 mx-auto w-fit",
+        place === "top-right" && "top-4 right-4",
+        /* A bar and a message box can be at the bottom of a phone. */
+        place === "above-bar" && "right-3 bottom-32"
       )}
     >
       <Select

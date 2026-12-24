@@ -70,7 +70,7 @@ function usePhone() {
 function PaperDocsScreenDemo() {
   const [open, setOpen] = React.useState("fold");
   const phone = usePhone();
-  const { view, picked, picker } = useViews(VIEWS, phone ? "top" : "bottom-right");
+  const { view, picked, picker } = useViews(VIEWS, phone ? "above-bar" : "bottom-right");
   return (
     <>
       <PaperDocsScreen
