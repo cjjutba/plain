@@ -34,7 +34,7 @@ export function FrameCard({
     <div className="group/card relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-colors hover:border-line-strong">
       <div className="aspect-[1/0.62] overflow-hidden bg-page">
         <div className="mx-auto" style={{ maxWidth: width }}>
-          <ProPicture pictures={pictures} mode={mode} alt="" />
+          <ProPicture pictures={pictures} mode={mode} sizes="(min-width: 1280px) 560px, calc(100vw - 40px)" alt="" />
         </div>
       </div>
       <Link
