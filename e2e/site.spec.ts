@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { SIZES, expect, open, ready, test } from "./test";
 
 /* What people come to the site for: to find a part and copy its command. */
@@ -47,7 +49,8 @@ test.describe("desktop", () => {
   test("the products page shows only products, and a card opens its product", async ({ page }) => {
     await open(page, "/products");
     const cards = page.getByRole("main").getByRole("link");
-    await expect(cards).toHaveText(["AI assistant app"]);
+    const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
+    await expect(cards).toHaveText(products.map((product) => product.title));
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
