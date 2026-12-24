@@ -16,7 +16,7 @@ export const metadata: Metadata = docMeta("/docs");
 const START = [
   { href: "/docs/installation", title: "Install Plain", text: "Four steps in an app you already have." },
   { href: "/docs/first-page", title: "Add a login", text: "From an empty folder to a login that works." },
-  { href: "/docs/theming#accent", title: "Change the colour", text: "Set your own accent, and every part follows." },
+  { href: "/docs/theming#accent", title: "Change the colour", text: "Set your own accent for the components." },
 ];
 
 export default function Page() {
