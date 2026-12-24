@@ -7,6 +7,7 @@ hit it."
 | What | Now | Limit | Goal | Measure it |
 | --- | --- | --- | --- | --- |
 | JavaScript a page downloads first, gzipped | 191 to 305 KB | 200 to 365 KB, by group | 200 KB on every page | `pnpm build && pnpm check:size` |
+| Styles a page of the site waits for, gzipped | 30 to 32 KB | 42 KB | Stay under it | The same command |
 | CI on a pull request, 90th percentile | About 3 minutes | None | Under 5 minutes | The run times on GitHub |
 
 "Now" was measured on 24 December 2026. CI is already inside its goal, so leave it
@@ -18,6 +19,9 @@ alone unless it slips.
 - **The limit** is a check. `pnpm check:size` fails above it, in CI too. The
   limits are in `scripts/check-size.ts`.
 - **The goal** is where we are going. Nothing fails if a page is above it.
+- **Styles** are held apart from the scripts, because nothing shows until they are here.
+  `app/site.css` leaves out the classes of the screens and the blocks, which only
+  `/view` draws. That took them from 143 KB to 31 KB.
 - `/icons` is held at the goal. The other limits are loose for now, because many
   new screens are about to land. When they have, measure again and set each limit
   about 10 KB above its largest page.

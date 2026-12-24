@@ -4,7 +4,7 @@ import { FOLD_SCRIPT } from "@/lib/folds";
 import { LOOK_SCRIPT } from "@/lib/look";
 import { SITE_URL } from "@/lib/site";
 import { FONTS } from "./fonts";
-import "./globals.css";
+import "./site.css";
 
 /*
  * Every page inherits these. The title and the text of a shared link are the
