@@ -12,6 +12,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
+import { BLOCKS } from "../lib/blocks";
+import { COMPONENTS } from "../lib/catalog";
+import { ICONS } from "../lib/icons";
+import { SCREENS } from "../lib/screens";
+
 const GOAL = 200;
 
 /** KB for every page under an address. The first match counts. Lower one when its pages get smaller. docs/TARGETS.md says when to bring them closer. */
@@ -31,6 +36,11 @@ const STYLE_LIMITS: [address: string, kb: number][] = [
   ["/view/", 195],
   ["/", 42],
 ];
+
+/** Cloudflare takes 20,000 files for free. This one is lower, so there is time to act before a build is refused. */
+const FILE_LIMIT = 18_000;
+/** What the static build writes for a page: the page, its data, and two parts that links fetch ahead. */
+const FILES_PER_PAGE = 4;
 
 const PAGES = ".next/server/app";
 
@@ -92,7 +102,14 @@ for (const page of pages.filter((page) => !page.scripts)) problems.push(`${page.
 for (const page of pages.filter((page) => !page.sheets)) problems.push(`${page.address} has no stylesheet, so this check can no longer read the built pages`);
 console.log(`${pages.filter((page) => page.kb <= GOAL).length} of ${pages.length} pages are within the goal of ${GOAL} KB.`);
 
+/* Counted from this build, because CI doesn't make the one for Cloudflare. It comes within one in a hundred. */
+const filesIn = (folder: string, keep?: (name: string) => boolean) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && (!keep || keep(entry.name))).length;
+const markdown = COMPONENTS.length + BLOCKS.length + SCREENS.length + ICONS.length;
+const files = pages.length * FILES_PER_PAGE + markdown + filesIn("public") + filesIn(".next/static") + filesIn(PAGES, (name) => /^opengraph-image.*\.body$/.test(name));
+console.log(`About ${files} files on Cloudflare, of ${FILE_LIMIT}.`);
+if (files > FILE_LIMIT) problems.push(`The site is about ${files} files on Cloudflare, over ${FILE_LIMIT}. The free plan takes 20,000. docs/CLOUDFLARE.md says what makes them`);
+
 if (problems.length) {
-  console.error(`\n${problems.map((p) => `- ${p}`).join("\n")}\n\nMake the page smaller, or say in the pull request why the limit in scripts/check-size.ts has to go up.`);
+  console.error(`\n${problems.map((p) => `- ${p}`).join("\n")}\n\nMake it smaller, or say in the pull request why the limit in scripts/check-size.ts has to go up.`);
   process.exit(1);
 }

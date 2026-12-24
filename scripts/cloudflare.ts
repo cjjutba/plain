@@ -9,7 +9,8 @@
  * docs/CLOUDFLARE.md says how to run and publish it.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -69,6 +70,36 @@ function markdown() {
   }
 }
 
+/** Fewer pages than this are not worth a rule. Cloudflare reads 100 rules with a pattern. */
+const MANY = 20;
+
+/*
+ * Next writes the frame and the sidebar of a page as files next to it, for the links that
+ * lead there. Every page of a kind gets the same ones, thousands of files in all. Where
+ * they are the same to the byte, one stays, and a rule sends the address of each page to it.
+ */
+export function shareParts(out: string) {
+  const kinds = new Map<string, string[]>();
+  for (const file of readdirSync(out, { recursive: true, encoding: "utf8" }).map((path) => path.replaceAll("\\", "/"))) {
+    const [name, ...folders] = file.split("/").reverse();
+    if (folders.length < 2 || !/^__next\..*\.txt$/.test(name) || name === "__next._tree.txt" || name.endsWith(".__PAGE__.txt")) continue;
+    const kind = `/${folders.at(-1)}${folders.slice(1).map((_, at) => `/:p${at}`).join("")}/${name}`;
+    kinds.set(kind, [...(kinds.get(kind) ?? []), file]);
+  }
+  const rules: string[] = [];
+  for (const [kind, files] of kinds) {
+    if (files.length < MANY) continue;
+    const hashes = new Set(files.map((file) => createHash("sha256").update(readFileSync(join(out, file))).digest("hex")));
+    if (hashes.size > 1) continue;
+    const kept = `parts/${[...hashes][0].slice(0, 16)}.txt`;
+    mkdirSync(join(out, "parts"), { recursive: true });
+    renameSync(join(out, files[0]), join(out, kept));
+    for (const file of files.slice(1)) rmSync(join(out, file));
+    rules.push(`${kind} /${kept} 200`);
+  }
+  return rules;
+}
+
 /* The headers of next.config.ts that have no pattern are for every path. The rest are said again here, in Cloudflare's words. */
 async function headers(files: string[]) {
   const everywhere = (await nextConfig.headers!()).find((rule) => rule.source === "/:path*")!.headers;
@@ -122,7 +153,7 @@ async function main() {
   markdown();
   write("api/library", JSON.stringify(library()));
   write("llms.txt", llmsText());
-  write("_redirects", `${redirectLines(await nextConfig.redirects!()).join("\n")}\n`);
+  write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);
   const entries = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
   const files = entries.map((entry) => join(entry.parentPath, entry.name).slice(OUT.length + 1).replaceAll("\\", "/"));
   write("_headers", `${await headers(files)}\n`);
