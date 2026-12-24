@@ -1611,7 +1611,7 @@ function AppStep({ save, busy, focus, appName, logo, points, onGetApp }: StepPro
 /* ---- The parts the steps share ---- */
 
 const field =
-  "block w-full rounded-[4px] border border-line-field bg-field px-2.5 text-[14px] leading-5 text-ink transition-[border-color,box-shadow] duration-(--motion-fast) outline-none placeholder:text-ink-3 focus:border-brand focus:shadow-[inset_0_0_0_1px_var(--brand)] aria-invalid:border-danger aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] max-sm:text-[16px]"
+  "block w-full rounded-[4px] border border-line-field bg-field px-2.5 text-[14px] leading-5 text-ink transition-[border-color,box-shadow] duration-(--motion-fast) outline-none placeholder:text-ink-3 focus:border-brand focus:outline-hidden focus:shadow-[inset_0_0_0_1px_var(--brand)] aria-invalid:border-danger aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] max-sm:text-[16px]"
 const quiet = "inline-flex cursor-pointer items-center rounded-[4px] px-1.5 py-0.5 text-[14px] leading-5 text-ink-2 hover:bg-hover hover:text-ink focus-ring aria-disabled:pointer-events-none max-sm:py-2.5"
 const legal = "rounded-[2px] text-inherit underline underline-offset-2 hover:text-ink focus-ring"
 
