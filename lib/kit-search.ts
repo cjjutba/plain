@@ -194,6 +194,8 @@ export const ALIASES: Record<string, string[]> = {
   "404": ["status-screen"],
   "not found": ["status-screen", "empty-state"],
   "error page": ["status-screen"],
+  "status page": ["status-screen"],
+  "status screen": ["status-screen"],
 };
 
 /* These also describe a part with a name of its own. "Toast message" is a toast and "status badge" is a badge. */

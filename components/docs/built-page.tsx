@@ -34,6 +34,7 @@ export function BuiltPage<T extends Item>({
   all,
   info,
   prompt,
+  above,
 }: {
   kind: "block" | "screen";
   item: T;
@@ -42,6 +43,8 @@ export function BuiltPage<T extends Item>({
   /** The file it writes and the Plain parts it brings. */
   info: { file: string; parts: string[]; icons: string[]; helpers: string[] };
   prompt: { full: string; link: string };
+  /** The line over the title: the group it is in. */
+  above?: React.ReactNode;
 }) {
   const { name } = item;
   const at = all.indexOf(item);
@@ -53,6 +56,7 @@ export function BuiltPage<T extends Item>({
   return (
     <DocShell
       wide
+      above={above}
       title={item.title}
       text={item.summary ?? item.description}
       top={

@@ -14,8 +14,9 @@ import sharp from "sharp";
 
 import { flows } from "@/components/site/flows";
 import { BLOCKS, type Block } from "@/lib/blocks";
+import { SCALE, SMALL } from "@/lib/pro";
 import { SCREENS, type Screen } from "@/lib/screens";
-import { SHOT_SIZES, WALK, blockSize, shotFile, shotModes, stepFile } from "@/lib/shots";
+import { SHOT_SIZES, WALK, blockSize, shotFile, shotModes, smallFile, stepFile } from "@/lib/shots";
 
 const FOLDER = "public/shots";
 const AT_ONCE = 4;
@@ -33,10 +34,10 @@ const READY: Record<string, (page: Page) => Promise<unknown>> = {
   "agent-steps": (page) => page.getByRole("button", { name: /^Worked for/ }).click(),
 };
 
-type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; size: { width: number; height: number }; /** Pixels in the picture for each one of the page. */ scale: number };
+type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; size: { width: number; height: number }; /** Pixels in the picture for each one of the page. */ scale: number; /** Whether the cards get a small copy of it. */ small?: boolean };
 
 const shotsOfScreen = ({ name, mode }: Screen): Shot[] =>
-  shotModes(mode).flatMap((look) => (["wide", "phone"] as const).map((size) => ({ of: name, file: join("public", shotFile(name, look, size)), path: `/view/${name}?mode=${look}`, size: SHOT_SIZES[size], scale: size === "phone" ? 2 : 1.4 })));
+  shotModes(mode).flatMap((look) => (["wide", "phone"] as const).map((size) => ({ of: name, file: join("public", shotFile(name, look, size)), path: `/view/${name}?mode=${look}`, size: SHOT_SIZES[size], scale: size === "phone" ? 2 : SCALE, small: size === "wide" })));
 
 /* A small block is taken sharper, because its card is nearly as wide as it is. */
 const shotsOfBlock = ({ name, thumb }: Block): Shot[] =>
@@ -48,13 +49,15 @@ const steps = flows()
 
 const all = [...SCREENS.flatMap(shotsOfScreen), ...BLOCKS.flatMap(shotsOfBlock), ...steps];
 
+const shrink = (file: string) => sharp(file).resize({ width: SMALL }).avif({ quality: 50, effort: 3 }).toFile(smallFile(file));
+
 async function run() {
   mkdirSync(FOLDER, { recursive: true });
   const queue = all.filter((shot) => (asked.size ? asked.has(shot.of) : !existsSync(shot.file)));
   console.log(`${queue.length} of ${all.length} pictures to take`);
   const browser = await chromium.launch();
   const failed: string[] = [];
-  const take = async ({ of, file, path, size, scale }: Shot) => {
+  const take = async ({ of, file, path, size, scale, small }: Shot) => {
     const context = await browser.newContext({ viewport: size, deviceScaleFactor: scale, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
     try {
       const page = await context.newPage();
@@ -78,6 +81,7 @@ async function run() {
       /* One colour from edge to edge packs into almost nothing. */
       if (picture.length < 2500) throw new Error("the page is empty");
       writeFileSync(file, picture);
+      if (small) await shrink(file);
     } finally {
       await context.close();
     }
@@ -88,8 +92,9 @@ async function run() {
     }),
   );
   await browser.close();
+  for (const { file, small } of all) if (small && existsSync(file) && !existsSync(smallFile(file))) await shrink(file);
   /* A screen that is gone takes its pictures with it. */
-  const known = new Set(all.map((shot) => basename(shot.file)));
+  const known = new Set(all.flatMap(({ file, small }) => (small ? [file, smallFile(file)] : [file])).map((file) => basename(file)));
   for (const file of readdirSync(FOLDER)) if (!known.has(file)) rmSync(join(FOLDER, file));
   if (failed.length) {
     console.error(failed.join("\n"));

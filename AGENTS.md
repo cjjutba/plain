@@ -70,6 +70,10 @@ when a task leaves you a choice.
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
+- `components/docs/overview.tsx`: the page with every screen, and the page of one
+  group (`/screens/auth`). `groups.tsx` says what the groups
+  hold. A group never has the name of a screen, because they share one
+  address. A product's screens are only on its own page.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
@@ -77,23 +81,27 @@ when a task leaves you a choice.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
   the sidebar, the search and the counts read that. A new screen or product in
-  Plain Pro shows up with no page to edit.
-- `lib/library.ts`: everything there is, free and Pro, as one list. The products
-  page and the search ask for it at `/api/library`.
+  Plain Pro shows up with no page to edit, but a product needs its line in
+  `lib/showcase.ts`.
+- `lib/library.ts`: everything there is, free and Pro, as one list. The
+  search asks for it at `/api/library`.
+- `lib/showcase.ts`: the icon, the line and the picture each product has on the
+  products page. Its first lines say how to add a product.
 - `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.
 - `public/shots/`: pictures of the free screens and the blocks. The home page, the
-  overviews, the products page and its search show these, never a live frame: each
-  frame is a whole page to load. After a change to how one looks, or a new one, run
+  overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
   (`/design-system`) and the component pages. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
-  `lib/folds.ts` keeps what someone folded. No
+  `lib/folds.ts` keeps what someone folded. The name of a group opens the
+  group and the arrow folds it. Screens start folded. The
+  icons have a shorter list of their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -101,6 +109,8 @@ when a task leaves you a choice.
 - `lib/design-tokens.ts`: the values the design system pages list, and the
   counts on its overview cards. Keep it in step with `tokens.css`. The pages
   draw them with `TokenList` and `TokenRow` from `components/docs/tokens.tsx`.
+  Their sections are in `components/docs/design/`, a file per topic, and a page
+  puts together the topics that belong with each other.
 - `lib/catalog.ts`: every component (category, description, usage, props),
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site
@@ -243,8 +253,9 @@ when a task leaves you a choice.
 - Never put anything from Plain Pro here but its names, descriptions, search
   words and pictures: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
-- Everything from Pro has `ProBadge` wherever it is listed or shown. What is
-  free has no badge and no "Free" label.
+- Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
+  group that is all Pro has it once, on its name. What is free has no badge and no
+  "Free" label. Only the filter on Screens says Free.
 - A Pro preview is a picture on the public site. It is live only when Plain Pro
   runs on the same computer (`pnpm dev:pro`).
 - A new docs or design system page is a folder under `app/(docs)/` plus one

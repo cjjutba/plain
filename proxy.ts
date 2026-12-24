@@ -4,7 +4,7 @@ import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, piecesOf } from "@/lib/pro";
-import { SCREENS } from "@/lib/screens";
+import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 
 /*
  * With cacheComponents the page shell streams with a 200 before the page can
@@ -14,9 +14,9 @@ import { SCREENS } from "@/lib/screens";
 const NAMES: Record<string, Set<string>> = {
   components: new Set(COMPONENTS.map((c) => c.name)),
   blocks: new Set(BLOCKS.map((b) => b.name)),
-  screens: new Set([...SCREENS, ...PRO_SCREENS].map((s) => s.name)),
+  screens: new Set([...[...SCREENS, ...PRO_SCREENS].map((s) => s.name), ...[...SCREEN_CATEGORIES, ...PRO_SETS].map((g) => g.id)]),
   icons: new Set(ICONS.map((i) => i.name)),
-  products: new Set([...PRO_SETS.map((s) => s.id), ...PRO_PRODUCTS.flatMap((p) => [p.slug, ...piecesOf(p).map((piece) => `${p.slug}/${piece.slug}`)])]),
+  products: new Set(PRO_PRODUCTS.flatMap((p) => [p.slug, ...piecesOf(p).map((piece) => `${p.slug}/${piece.slug}`)])),
   view: new Set([...BLOCKS, ...SCREENS].map((i) => i.name)),
 };
 

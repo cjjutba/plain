@@ -9,16 +9,13 @@
 import type { Prop } from "@/lib/catalog";
 import type { Mode } from "@/lib/look";
 
-export type ScreenCategory = "auth" | "onboarding" | "workspace" | "ai" | "settings" | "status";
+export type ScreenCategory = "auth" | "onboarding" | "workspace";
 
 /* In the order someone meets them in an app. */
 export const SCREEN_CATEGORIES: { id: ScreenCategory; label: string; text: string }[] = [
   { id: "auth", label: "Auth", text: "Signing in, signing up and getting back in." },
   { id: "onboarding", label: "Onboarding", text: "From a new account to a workspace that is ready." },
   { id: "workspace", label: "Workspace", text: "Where the work happens every day." },
-  { id: "ai", label: "AI", text: "Asking an agent and reading its answer." },
-  { id: "settings", label: "Settings and billing", text: "The account, the team and the plan." },
-  { id: "status", label: "Status", text: "When there is nothing to show, or something went wrong." },
 ];
 
 export type Screen = {
@@ -1958,7 +1955,7 @@ export function ApplicationPage({ user }: { user: { name: string; email: string 
     name: "onboarding-screen",
     title: "Onboarding",
     category: "onboarding",
-    description: "From a new account to a workspace that is ready: create it and invite people, say what it is for, bring in what you have.",
+    description: "From a new account to a workspace that is ready: check the email, create it and invite people, say what it is for, bring in what you have.",
     summary: "Create a workspace, invite people, bring in data.",
     usage: `"use client"
 
@@ -1978,14 +1975,17 @@ const uses: Use[] = [
   { id: "bugs", title: "Track bugs", text: "One list, sorted by how bad it is.", icon: <BugIcon /> },
 ]
 
-export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspace: boolean }) {
+export function WelcomePage({ email, verified, hasWorkspace }: { email: string; verified: boolean; hasWorkspace: boolean }) {
   const router = useRouter()
 
   return (
     <OnboardingScreen
       appName="Acme"
       email={email}
+      /* Someone who comes back with a checked email starts on the workspace, or after it. */
       defaultStep={hasWorkspace ? 1 : 0}
+      onVerify={verified ? undefined : (code) => post("/api/verify", JSON.stringify({ code }), "That code is wrong or too old.")}
+      onResend={() => post("/api/send-code", "", "The code was not sent. Try again.")}
       domain="acme.app/"
       onCheck={async (slug) => {
         const response = await fetch(\`/api/workspaces/free?slug=\${slug}\`)
@@ -2002,21 +2002,25 @@ export function WelcomePage({ email, hasWorkspace }: { email: string; hasWorkspa
   )
 }`,
     notes: [
-      "Only the first step is needed. The second is there when you pass uses and onUse, the third when you pass onImport, and people can skip both.",
-      "Once the workspace is made there is no way back to that step, so nobody makes two. Pass defaultStep={1} to someone who left halfway.",
-      "Use the answer from the second step to set up a first project, because the text says you do.",
+      "Only the workspace step is needed. The code from the email is there when you pass onVerify, the question when you pass uses and onUse, and the file when you pass onImport. People can skip the last two.",
+      "Once the workspace is made there is no way back to that step, so nobody makes two. Someone who left halfway starts on defaultStep, which counts the steps you show: without onVerify, 1 is the one after the workspace.",
+      "Limit how often a code can be tried and sent on your server. Once a code worked, there is no way back to that step.",
+      "Use the answer from the question to set up a first project, because the text says you do.",
       "The file is only handed to you. Read it on your server, and return a message people can act on when it does not fit.",
       "Setup checklist is the block for what comes after this, on the first page of the app.",
     ],
     props: [
       ["onCreate", "(workspace: NewWorkspace) => Promise<string | { error: string } | void>", "", "Called with name, slug and invites. Return nothing when it worked, or the message to show."],
+      ["onVerify", "(code: string) => Promise<string | { error: string } | void>", "", "Called on the last digit of the code from the email. Without it there is no such step."],
+      ["onResend", "() => Promise<string | { error: string } | void>", "", "Send another code. Without it the button is hidden."],
+      ["onChangeEmail", "() => void", "", "Go back to where they typed their email. Without it the button is hidden."],
       ["onCheck", "(slug: string) => Promise<boolean>", "", "Return true if the address is free. Leave it out to skip the check."],
       ["onUse", "(use: string) => Promise<string | { error: string } | void>", "", "Called with the id of the answer. Not called when the step is skipped."],
       ["onImport", "(file: File) => Promise<string | { error: string } | void>", "", "Called with the file. Return nothing when it worked, or the message to show."],
       ["onDone", "() => void", "", "All set, or skipped. Go to the app."],
       ["defaultStep", "number", "0", "The step to start on, from 0. With no step left there, onDone is called and nothing is drawn."],
       ["history", "boolean", "true", "Lets the browser's Back and Forward go through the steps, on the same address. Turn this off for a flow in a dialog."],
-      ["uses", "Use[]", "[]", "The answers in the second step: id, title, text and icon."],
+      ["uses", "Use[]", "[]", "The answers to what they will use it for: id, title, text and icon."],
       ["domain", "string", "", "Shown before the address of the workspace, such as \"acme.app/\"."],
       ["email", "string", "", "The account they signed up with, in the bar."],
       ["onSignOut", "() => void", "", "Without it the button is hidden."],
@@ -4062,7 +4066,7 @@ export function HomePage(props: { me: HomePerson; people: HomePerson[]; projects
   {
     name: "ask-screen",
     title: "AI start",
-    category: "ai",
+    category: "workspace",
     description: "Where a chat with an assistant starts: a box to write in, a few prompts and the chats from before.",
     summary: "Where a chat with an assistant starts.",
     usage: `"use client"
@@ -4128,7 +4132,7 @@ export function AskPage({ recent }: { recent: RecentChat[] }) {
   {
     name: "chat-screen",
     title: "AI chat",
-    category: "ai",
+    category: "workspace",
     description: "One chat with an agent: its steps, its answers, and a card where it stops and asks before it does something.",
     summary: "One chat with an agent, with its steps.",
     usage: `"use client"
@@ -4218,7 +4222,7 @@ export function ChatPage({ id, title, initial }: { id: string; title: string; in
   {
     name: "settings-screen",
     title: "Settings",
-    category: "settings",
+    category: "workspace",
     description: "Four settings pages in one: general, members, billing and API keys, with the danger zone at the end of the first.",
     summary: "General, members, billing and API keys.",
     usage: `"use client"
@@ -4299,7 +4303,7 @@ export function SettingsPage({ shell, groups, billing, members, keys }: Props) {
   {
     name: "plans-screen",
     title: "Choose a plan",
-    category: "settings",
+    category: "workspace",
     description: "The plans on a page of their own, with a table of what each one has and the questions people ask before they pay.",
     summary: "The plans, a comparison and common questions.",
     usage: `"use client"
@@ -4355,7 +4359,7 @@ export function PlansPage({ plans, compare, current, planned, seats, renews }: P
   {
     name: "status-screen",
     title: "Not found and errors",
-    category: "status",
+    category: "workspace",
     description: "One page for when there is no page: a wrong link, something that broke, or a page this account can't open.",
     summary: "A wrong link, an error or a page you can't open.",
     usage: `"use client"

@@ -44,19 +44,41 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: /Onboarding/ })).toBeVisible();
   });
 
-  test("the products page finds a sign in, and the address keeps the words", async ({ page }) => {
+  test("the products page shows only products, and a card opens its product", async ({ page }) => {
     await open(page, "/products");
-    await expect(page.getByRole("heading", { name: "AI assistant app" })).toBeVisible();
-    await page.getByRole("searchbox", { name: "Search products" }).fill("sign in");
-    const results = page.getByRole("region", { name: "Results" });
-    await expect(results.getByRole("link", { name: /^Sign in Pro AI assistant app, Flow/ })).toBeVisible();
-    await page.getByRole("button", { name: /^Screens/ }).click();
-    await expect(results.getByRole("link", { name: /^Pill/ })).toBeVisible();
-    await page.waitForURL("**/products?q=sign%20in");
+    const cards = page.getByRole("main").getByRole("link");
+    await expect(cards).toHaveText(["AI assistant app"]);
+    await cards.first().press("Enter");
+    await page.waitForURL("**/products/ai-assistant-app");
+    await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
+  });
+
+  test("the tabs of a product work with the keyboard, and Back comes to the one that was open", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app");
+    const tab = (name: RegExp) => page.getByRole("tab", { name });
+    await expect(tab(/^Preview/)).toHaveAttribute("aria-selected", "true");
+    await tab(/^Preview/).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Flows/)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(/^Screens/)).toBeFocused();
+    await page.waitForURL("**/products/ai-assistant-app#screens");
+    await page.getByRole("tabpanel", { name: /^Screens/ }).getByRole("link", { name: /^Checkout/ }).click();
+    await page.waitForURL("**/products/ai-assistant-app/checkout-screen");
+    await page.goBack();
+    await expect(tab(/^Screens/)).toHaveAttribute("aria-selected", "true");
+    /* The first tab has the bare address. */
+    await tab(/^Preview/).click();
+    await expect(page).toHaveURL(/\/products\/ai-assistant-app$/);
     await page.reload();
     await ready(page);
-    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue("sign in");
-    await expect(results).toBeVisible();
+    await expect(tab(/^Preview/)).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("the old address of a set of screens opens its group", async ({ page }) => {
+    await page.goto("/products/booking");
+    await page.waitForURL("**/screens/booking");
+    await expect(page.getByRole("heading", { level: 1, name: "Booking", exact: true })).toBeInViewport();
   });
 
   test("a wrong product address is a real 404", async ({ request }) => {
@@ -78,7 +100,7 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/components");
   const list = page.getByRole("navigation", { name: "Components", exact: true });
-  const forms = list.getByRole("button", { name: /^Forms/ });
+  const forms = list.getByRole("button", { name: "List Forms" });
   const checkbox = list.getByRole("link", { name: "Checkbox", exact: true });
   await expect(forms).toHaveAttribute("aria-expanded", "true");
   await forms.press("Enter");
@@ -99,9 +121,165 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await expect(checkbox).toBeVisible();
 });
 
-test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
+test("the filter keeps what someone picked while the page was still loading", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  let ready = () => {};
+  const waiting = new Promise<void>((done) => (ready = done));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto("/screens", { waitUntil: "commit" });
+  const main = page.getByRole("main");
+  await main.getByText(/^Free/).click();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+  ready();
+  await expect(page).toHaveURL(/\?show=free$/);
+  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+});
+
+for (const [kind, title, group, inside, href] of [
+  ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
+]) {
+  test(`the ${kind} page shows only what is free or only Pro, and a group opens its page`, async ({ page }) => {
+    await page.setViewportSize(SIZES.desktop);
+    await open(page, `/${kind}`);
+    const main = page.getByRole("main");
+    const free = main.getByRole("heading", { level: 2, name: "Auth" });
+    const pro = main.getByRole("heading", { level: 2, name: group });
+    await main.getByRole("radio", { name: /^All/ }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+    await expect(free).toBeVisible();
+    await expect(pro).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+    await expect(free).toBeHidden();
+    await expect(pro).toBeVisible();
+    /* The address has it, so a link can open the page filtered. */
+    await expect(page).toHaveURL(new RegExp(`/${kind}\\?show=pro$`));
+    await page.reload();
+    await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
+    await expect(free).toBeHidden();
+
+    const list = page.getByRole("navigation", { name: title, exact: true });
+    const item = list.getByRole("link", { name: inside, exact: true });
+    const name = list.getByRole("link", { name: new RegExp(`^${group}`) });
+    await expect(item).toBeHidden();
+    await list.getByRole("button", { name: `List ${group}` }).press("Enter");
+    await expect(item).toBeVisible();
+    await page.reload();
+    await ready(page);
+    await expect(item).toBeVisible();
+    await name.click();
+    await page.waitForURL(`**${href}`);
+    await expect(page.getByRole("heading", { level: 1, name: group })).toBeVisible();
+    await expect(name).toHaveAttribute("aria-current", "page");
+  });
+}
+
+test("a phone has the groups as links at the top", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/screens");
+  await page.getByRole("navigation", { name: "Groups" }).getByRole("link", { name: "Onboarding" }).click();
+  await page.waitForURL("**/screens/onboarding");
+  await expect(page.getByRole("main").getByRole("link", { name: /^Midnight onboarding/ })).toBeVisible();
+});
+
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test(`a component works in its card, and the card opens its page, ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "/components");
+    const card = async (name: string) => {
+      const found = page.locator("[data-slot=preview-card]").filter({ has: page.locator(`a[href="/components/${name}"]`) });
+      await found.scrollIntoViewIfNeeded();
+      return found;
+    };
+    const setting = (await card("switch")).getByRole("switch").first();
+    const was = await setting.getAttribute("aria-checked");
+    await setting.press("Space");
+    await expect(setting).toHaveAttribute("aria-checked", was === "true" ? "false" : "true");
+
+    await (await card("dialog")).getByRole("button").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+
+    /* A sample link has nowhere to go. It leaves the reader where they are. */
+    await (await card("breadcrumb")).getByRole("link", { name: "Projects" }).click();
+    await expect(page).toHaveURL(/\/components$/);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+
+    /* Tab leaves the code editor, which takes it everywhere else. */
+    const editor = (await card("code-editor")).getByRole("textbox");
+    const code = await editor.inputValue();
+    await editor.press("Tab");
+    await expect(editor).not.toBeFocused();
+    await expect(editor).toHaveValue(code);
+
+    /* A component that is only to look at is part of the link. */
+    await (await card("skeleton")).click();
+    await page.waitForURL("**/components/skeleton");
+    await page.goBack();
+    await page.waitForURL("**/components");
+
+    /* Beside the component, the card is a link too. */
+    await (await card("switch")).click({ position: { x: 8, y: 8 } });
+    await page.waitForURL("**/components/switch");
+  });
+}
+
+test("the icons page has one search, and its sidebar goes to a category", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/icons");
+  const files = page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: /^Files/ });
+  const heading = page.getByRole("heading", { name: "Files", exact: true });
+  await page.keyboard.press("/");
+  const field = page.getByRole("searchbox", { name: "Search icons" });
+  await expect(field).toBeFocused();
+  await field.fill("lock");
+  await expect(heading).toHaveCount(0);
+
+  /* A category shows the whole list again, also when a search had hidden it. */
+  await files.click();
+  await expect(field).toHaveValue("");
+  await expect(heading).toBeInViewport();
+  await expect(files).toHaveAttribute("aria-current", "location");
+
+  await field.fill("padlock");
+  await field.press("Enter");
+  await page.waitForURL("**/icons/lock");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Lock" })).toBeVisible();
+  /* The page of an icon has no field of its own, so the key opens the search of the site. */
+  await page.keyboard.press("/");
+  await expect(page.getByPlaceholder(/^Search products/)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await files.click();
+  await page.waitForURL("**/icons#icons-files");
+  await expect(heading).toBeInViewport();
+
+  /* Back goes to where someone was, not to the category in the address. The sidebar shows the icon, also low in a long category. */
+  const terminal = page.getByRole("main").getByRole("link", { name: "Terminal", exact: true });
+  await terminal.click();
+  await page.waitForURL("**/icons/terminal");
+  await expect(page.getByRole("heading", { level: 1, name: "Terminal" })).toBeVisible();
+  await page.goBack();
+  await expect(terminal).toBeInViewport();
+  await open(page, "/icons/zap");
+  await expect(page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: "Zap" })).toBeInViewport();
+});
+
+test("the categories of the icons are a row on a phone", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/icons");
+  await page.getByRole("navigation", { name: "Categories" }).getByRole("link", { name: /^Files/ }).click();
+  await expect(page.getByRole("heading", { name: "Files", exact: true })).toBeInViewport();
+});
+
+test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/icons/key");
   const lock = page.getByRole("navigation", { name: "Icons", exact: true }).getByRole("link", { name: "Lock", exact: true });
   await lock.click();
   await page.waitForURL("**/icons/lock");
