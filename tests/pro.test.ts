@@ -8,7 +8,7 @@ import { expect, test } from "vitest";
 
 import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
-import { find } from "@/lib/find";
+import { find, matchScore } from "@/lib/find";
 import { library } from "@/lib/library";
 import { PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
@@ -101,4 +101,10 @@ test("a search for one step finds it in the product and on its own", () => {
   }
   expect(find(library(), "")).toEqual([]);
   expect(find(library(), "zzzz")).toEqual([]);
+});
+
+test("the site search hides everything for a word that is only signs", () => {
+  expect(matchScore("Button · button Actions", "?")).toBe(0);
+  expect(matchScore("Button · button Actions", " ")).toBe(1);
+  expect(matchScore("Button · button Actions", "butt")).toBeGreaterThan(0);
 });

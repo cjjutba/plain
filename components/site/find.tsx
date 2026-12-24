@@ -67,14 +67,20 @@ export function Find({ children }: { children: React.ReactNode }) {
   /* Someone came here with a link that has words in it, or went back to one. */
   const asked = params.get("q") ?? "";
   const [seen, setSeen] = useState(asked);
+  const [wrote, setWrote] = useState<string>();
   if (seen !== asked) {
     setSeen(asked);
-    if (asked !== query.trim()) change(asked);
+    /* What the field wrote there itself comes back a moment later, when someone may have typed on. */
+    if (asked !== wrote && asked !== query.trim()) change(asked);
+    if (asked !== wrote) setWrote(undefined);
   }
   useEffect(() => {
     const words = query.trim();
     if (words === (new URLSearchParams(location.search).get("q") ?? "")) return;
-    const timer = window.setTimeout(() => window.history.replaceState(null, "", words ? `?q=${encodeURIComponent(words)}` : location.pathname), 250);
+    const timer = window.setTimeout(() => {
+      setWrote(words);
+      window.history.replaceState(null, "", words ? `?q=${encodeURIComponent(words)}` : location.pathname);
+    }, 250);
     return () => window.clearTimeout(timer);
   }, [query]);
 

@@ -237,8 +237,8 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
     if (id === here) setFoldedHere(!open);
     setFolded(nameOf(id), !open);
     /* Its name may be held at the top while its list is scrolled away. Go back to its start, or the name would leave with the list. */
-    const box = scroller.current;
-    if (open || !box || !group || menu) return;
+    const box = menu ? scroller.current?.closest("[role=dialog]") : scroller.current;
+    if (open || !box || !group) return;
     const above = box.getBoundingClientRect().top - group.getBoundingClientRect().top;
     if (above > 0) box.scrollTop -= above;
   };
