@@ -4,7 +4,10 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ACCOUNTS_ON } from "@/lib/accounts";
 import { cn } from "@/lib/utils";
+
+import { ModePair } from "./look";
 
 type Props = {
   open: boolean;
@@ -53,6 +56,12 @@ export function PhoneMenu({ open, onOpenChange, pages, children }: Props) {
             ))}
           </ul>
           {children}
+          {ACCOUNTS_ON && (
+            <div className="flex items-center justify-between border-t border-line px-5 py-4 text-[15px] text-ink-2 min-[401px]:hidden">
+              Look
+              <ModePair />
+            </div>
+          )}
           <div className="border-t border-line p-4 sm:hidden">
             <Button asChild size="lg" className="w-full">
               <Link href="/docs/installation">Get started</Link>

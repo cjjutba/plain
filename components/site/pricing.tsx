@@ -2,8 +2,10 @@ import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { CheckIcon } from "@/components/icons/check";
+import { BuyForm } from "@/components/site/account/box";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Button } from "@/components/ui/button";
+import { ACCOUNTS_ON } from "@/lib/accounts";
 import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
@@ -49,6 +51,31 @@ function Plan({ name, was, price, per, note, points, children, className, checks
   );
 }
 
+/** The button of a paid card. It leads to the checkout only where accounts are on, and to Pro anywhere else. */
+function Get({ plan, className, under }: { plan: "once" | "yearly"; className?: string; under?: string }) {
+  const look = cn("h-12 w-full text-[15px]", className);
+  return (
+    <>
+      {ACCOUNTS_ON ? (
+        <BuyForm plan={plan}>
+          <Button type="submit" variant="secondary" className={look}>
+            {plan === "once" ? "Get Pro once" : "Get Pro yearly"}
+            <ArrowRightIcon />
+          </Button>
+        </BuyForm>
+      ) : (
+        <Button asChild variant="secondary" className={look}>
+          <Link href="/pro">
+            Look inside Pro
+            {plan === "once" && <ArrowRightIcon />}
+          </Link>
+        </Button>
+      )}
+      {!ON_SALE && <p className={cn("mt-3.5 text-center text-[13.5px]", under)}>{ACCOUNTS_ON ? "A test. Nothing is charged." : "Not on sale yet"}</p>}
+    </>
+  );
+}
+
 /*
  * Plain, and the two ways to pay for Pro. The one-time card is the one that
  * stands out. It is always in the light tokens, so the blue is the deep one
@@ -81,19 +108,10 @@ export function PricingCards() {
           <path d={MARK.body} />
           <path d={MARK.stone} />
         </svg>
-        <Button asChild variant="secondary" className="h-12 w-full bg-page text-[15px]">
-          <Link href="/pro">
-            Look inside Pro
-            <ArrowRightIcon />
-          </Link>
-        </Button>
-        {!ON_SALE && <p className="mt-3.5 text-center text-[13.5px]">Not on sale yet</p>}
+        <Get plan="once" className="bg-page" />
       </Plan>
       <Plan name="Pro, yearly" price={PRICE.yearly} per="/ year" note="Renews each year." points={["Everything in Pro", "New products while it runs", "Updates while it runs", "Keep the code if you stop"]} className="border-line">
-        <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
-          <Link href="/pro">Look inside Pro</Link>
-        </Button>
-        {!ON_SALE && <p className="mt-3.5 text-center text-[13.5px] text-ink-2">Not on sale yet</p>}
+        <Get plan="yearly" under="text-ink-2" />
       </Plan>
     </ul>
   );

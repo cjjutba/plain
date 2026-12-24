@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import { Inside } from "@/components/site/inside";
 import { PricingCards } from "@/components/site/pricing";
@@ -19,6 +19,20 @@ test("the cards show each price, and no button that looks like a checkout", () =
     expect(within(card).getByText("Not on sale yet")).toBeTruthy();
     expect(within(card).getByRole("link").getAttribute("href")).toBe("/pro");
   }
+});
+
+test("the paid cards lead to the checkout where accounts are on", async () => {
+  vi.stubEnv("NEXT_PUBLIC_ACCOUNTS", "1");
+  vi.resetModules();
+  const { PricingCards: Cards } = await import("@/components/site/pricing");
+  vi.unstubAllEnvs();
+  const { container } = render(<Cards />);
+  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Get Pro once", "Get Pro yearly"]);
+  expect([...container.querySelectorAll("form")].map((form) => [form.getAttribute("action"), form.method, new FormData(form).get("plan")])).toEqual([
+    ["/api/buy", "post", "once"],
+    ["/api/buy", "post", "yearly"],
+  ]);
+  expect(screen.getAllByText("A test. Nothing is charged.")).toHaveLength(2);
 });
 
 test("picking an agent, a page and a set shows that one", async () => {

@@ -1,5 +1,6 @@
 import { A, DocShell, List } from "@/components/docs/page";
 import { ProStage, type ProView } from "@/components/docs/pro-stage";
+import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PRICE } from "@/lib/pricing";
 import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
@@ -35,6 +36,7 @@ export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen 
     <DocShell
       wide
       title={screen.title}
+      aside={<SaveButton title={screen.title} />}
       badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
       above={<A href={`/screens/${set.id}`}>{set.label}</A>}
       text={screen.summary ?? screen.description}
@@ -64,6 +66,7 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
     <DocShell
       wide
       title={piece.title}
+      aside={<SaveButton title={piece.title} />}
       badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
       above={
         <>

@@ -320,7 +320,8 @@ when a task leaves you a choice.
   added. The sets are screens, not products, so don't count them as products or
   promise a server with them.
 - The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
-  the site must not name any, and nothing may look like a checkout.
+  the site must not name any. Where accounts are off, as on the live site, nothing may look
+  like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
 - Keep the site short. A title has at most six words, and one sentence of at most
