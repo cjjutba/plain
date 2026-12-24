@@ -188,6 +188,8 @@ function RollingText({ from, to, on }: { from: string; to: string; on: boolean }
   return (
     <span
       aria-hidden
+      /* The boxes of the letters would follow a right to left page and spell the word backwards. */
+      dir={apart ? "ltr" : undefined}
       className="inline-flex overflow-x-clip whitespace-pre transition-[width] duration-(--motion-slow) ease-plain motion-reduce:transition-none"
       style={widths ? { width: on ? widths.to : widths.from } : undefined}
     >

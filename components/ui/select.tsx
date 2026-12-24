@@ -85,7 +85,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium wrap-anywhere text-ink-2", className)}
       {...props}
     />
   )
@@ -100,7 +100,7 @@ function SelectItem({
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(menuItemClasses, "h-auto min-h-8 w-full py-1 pe-8 wrap-anywhere [&>span:last-child]:flex [&>span:last-child]:min-w-0 [&>span:last-child]:items-center [&>span:last-child]:gap-2", className)}
+      className={cn(menuItemClasses, "w-full pe-8 [&>span:last-child]:flex [&>span:last-child]:min-w-0 [&>span:last-child]:items-center [&>span:last-child]:gap-2", className)}
       {...props}
     >
       <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
