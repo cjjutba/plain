@@ -109,7 +109,7 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cn(
-        "overflow-hidden text-ink [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-[12px] [&_[cmdk-group-heading]]:text-ink-2",
+        "overflow-hidden text-ink [&_[cmdk-group-heading]]:wrap-anywhere [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-[12px] [&_[cmdk-group-heading]]:text-ink-2",
         className
       )}
       {...props}
@@ -135,7 +135,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "relative flex h-9 cursor-default items-center gap-2.5 rounded-lg px-2 text-ink outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 data-[selected=true]:bg-hover data-[selected=true]:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex min-h-9 cursor-default items-center gap-2.5 rounded-lg px-2 py-1.5 text-ink outline-none select-none wrap-anywhere *:wrap-break-word data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 data-[selected=true]:bg-hover data-[selected=true]:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -147,7 +147,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-slot="command-shortcut"
-      className={cn("ms-auto font-mono text-[11.5px] text-ink-2", className)}
+      className={cn("ms-auto shrink-0 font-mono text-[11.5px] text-ink-2 [unicode-bidi:plaintext]", className)}
       {...props}
     />
   )

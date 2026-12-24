@@ -38,7 +38,7 @@ function ContextMenuContent({
         data-slot="context-menu-content"
         className={cn(
           menuPanelClasses,
-          "max-h-(--radix-context-menu-content-available-height) min-w-48 origin-(--radix-context-menu-content-transform-origin)",
+          "max-h-(--radix-context-menu-content-available-height) max-w-(--radix-context-menu-content-available-width) min-w-48 origin-(--radix-context-menu-content-transform-origin)",
           className
         )}
         {...props}
@@ -131,7 +131,7 @@ function ContextMenuLabel({
     <ContextMenuPrimitive.Label
       data-slot="context-menu-label"
       data-inset={inset || undefined}
-      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium text-ink-2 data-[inset]:ps-8", className)}
+      className={cn("px-2 pt-1.5 pb-1 text-[12px] font-medium wrap-anywhere text-ink-2 data-[inset]:ps-8", className)}
       {...props}
     />
   )
@@ -154,7 +154,7 @@ function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span
   return (
     <span
       data-slot="context-menu-shortcut"
-      className={cn("ms-auto ps-4 font-mono text-[11.5px] text-ink-2", className)}
+      className={cn("ms-auto shrink-0 ps-4 font-mono text-[11.5px] text-ink-2 [unicode-bidi:plaintext]", className)}
       {...props}
     />
   )
@@ -193,7 +193,7 @@ function ContextMenuSubContent({
         data-slot="context-menu-sub-content"
         className={cn(
           menuPanelClasses,
-          "max-h-(--radix-context-menu-content-available-height) min-w-40 origin-(--radix-context-menu-content-transform-origin)",
+          "max-h-(--radix-context-menu-content-available-height) max-w-(--radix-context-menu-content-available-width) min-w-40 origin-(--radix-context-menu-content-transform-origin)",
           className
         )}
         {...props}

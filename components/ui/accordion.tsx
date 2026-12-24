@@ -47,7 +47,7 @@ function AccordionTrigger({
         <AccordionPrimitive.Trigger
           data-slot="accordion-trigger"
           className={cn(
-            "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-start font-medium text-ink focus-ring disabled:pointer-events-none disabled:opacity-45",
+            "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-start font-medium wrap-anywhere text-ink focus-ring disabled:pointer-events-none disabled:opacity-45",
             className
           )}
           {...props}
@@ -77,7 +77,7 @@ function AccordionContent({
       className="-mx-1 overflow-hidden ease-plain data-[state=open]:animate-accordion-down data-[state=open]:duration-(--motion-slow) data-[state=closed]:animate-accordion-up data-[state=closed]:duration-(--motion-base) motion-reduce:animate-none!"
       {...props}
     >
-      <div className={cn("px-1 pt-1 pb-5 leading-relaxed text-ink-2", className)}>{children}</div>
+      <div className={cn("px-1 pt-1 pb-5 leading-relaxed wrap-break-word text-ink-2", className)}>{children}</div>
     </AccordionPrimitive.Content>
   )
 }

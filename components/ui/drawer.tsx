@@ -43,7 +43,7 @@ function DrawerContent({
         data-slot="drawer-content"
         className={cn(
           /* Vaul owns the slide and the drag. Under reduced motion it appears in place. */
-          "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-[22px] border border-b-0 border-line bg-surface text-[length:var(--fs-ui)] text-ink shadow-(--elev-pop) [--avatar-ring:var(--surface)] outline-none motion-reduce:animate-none! motion-reduce:transition-none!",
+          "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-[520px] flex-col rounded-t-[22px] border border-b-0 border-line bg-surface text-[length:var(--fs-ui)] text-ink wrap-break-word shadow-(--elev-pop) [--avatar-ring:var(--surface)] outline-none motion-reduce:animate-none! motion-reduce:transition-none!",
           className
         )}
         {...props}

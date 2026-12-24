@@ -7,7 +7,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-5 rounded-(--card-radius) border border-line bg-surface p-5 text-[length:var(--fs-ui)] text-ink shadow-(--elev-card) [--avatar-ring:var(--surface)]",
+        "flex flex-col gap-5 rounded-(--card-radius) border border-line bg-surface p-5 text-[length:var(--fs-ui)] text-ink wrap-break-word shadow-(--elev-card) [--avatar-ring:var(--surface)]",
         className
       )}
       {...props}
@@ -21,7 +21,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "grid auto-rows-min grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 has-[>[data-slot=card-action]]:items-center",
+        "grid auto-rows-min grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 has-[>[data-slot=card-action]]:items-center",
         className
       )}
       {...props}
