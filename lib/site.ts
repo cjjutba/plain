@@ -1,9 +1,13 @@
 /** True on a Vercel preview: staging (the main branch) and every pull request. */
 export const IS_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
 
-const PREVIEW_HOST = IS_PREVIEW ? process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL : undefined;
+const BRANCH_HOST = IS_PREVIEW ? process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL : undefined;
 
-/** Where the site and the registry are served. A preview uses its own branch URL. Override with NEXT_PUBLIC_SITE_URL. */
+/* Staging also has a short address: a domain of the Vercel project, tied to the main branch. */
+const PREVIEW_HOST =
+  BRANCH_HOST === "plain-git-main-christianjeraldjutbas-projects.vercel.app" ? "plain-kit-staging.vercel.app" : BRANCH_HOST;
+
+/** Where the site and the registry are served. Staging uses its short address and any other preview its own branch URL. Override with NEXT_PUBLIC_SITE_URL. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? (PREVIEW_HOST ? `https://${PREVIEW_HOST}` : "https://plain.cjjutba.dev");
 export const REGISTRY_URL = `${SITE_URL}/r/{name}.json`;
 

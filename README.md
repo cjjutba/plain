@@ -254,10 +254,10 @@ docs/reference/             the preset page where the look was chosen
 ## Deploy
 
 `main` is staging and `production` is live. Every change goes through a
-reviewed pull request into `main`, and Vercel builds each merge at a private
-preview URL. The site, the registry and the MCP server at plain.cjjutba.dev
-change only on a release, which moves the `production` branch to the released
-commit.
+reviewed pull request into `main`, and Vercel builds each merge at
+plain-kit-staging.vercel.app, which is private. The site, the registry and the
+MCP server at plain.cjjutba.dev change only on a release, which moves the
+`production` branch to the released commit.
 
 `vercel.json` turns previews off for `claude/` branches, which hold unfinished
 work, because Vercel's free plan allows 100 deployments a day. Every other branch
