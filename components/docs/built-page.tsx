@@ -44,7 +44,7 @@ export function BuiltPage<T extends Item>({
   info: { file: string; parts: string[]; icons: string[]; helpers: string[] };
   prompt: { full: string; link: string };
   /** The line over the title: the group it is in. */
-  above?: React.ReactNode;
+  above: React.ReactNode;
 }) {
   const { name } = item;
   const at = all.indexOf(item);
