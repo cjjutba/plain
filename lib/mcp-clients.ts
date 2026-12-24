@@ -65,7 +65,7 @@ export const MCP_CLIENTS: McpClient[] = [
       { name: "terminal", code: `codex mcp add plain --url ${MCP_URL}` },
       { name: "~/.codex/config.toml", code: `[mcp_servers.plain]\nurl = "${MCP_URL}"` },
     ],
-    docs: "https://developers.openai.com/codex/mcp",
+    docs: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli",
   },
   {
     id: "devin",
@@ -96,15 +96,15 @@ export const MCP_CLIENTS: McpClient[] = [
       href: `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Plain&connectorUrl=${encodeURIComponent(MCP_URL)}`,
     },
     blocks: [{ name: "URL", code: MCP_URL }],
-    docs: "https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp",
+    docs: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
   },
   {
     id: "chatgpt",
     label: "ChatGPT",
-    text: "Open ChatGPT Plugins, select the plus button, then Add custom MCP server. Name it Plain, paste this URL as the Server URL, choose No authentication, then Create as a plugin. Install the plugin before you use it in a chat.",
+    text: "Open ChatGPT Plugins, select the plus button, then Add custom MCP server. Name it Plain, paste this URL as the Server URL, choose No authentication, confirm the warning, then Create as a plugin. Install the plugin before you use it in a chat.",
     link: { label: "Open ChatGPT Plugins", href: "https://chatgpt.com/plugins" },
     blocks: [{ name: "URL", code: MCP_URL }],
-    docs: "https://platform.openai.com/docs/guides/developer-mode",
+    docs: "https://developers.openai.com/api/docs/guides/custom-mcp-server",
   },
   {
     id: "other",
