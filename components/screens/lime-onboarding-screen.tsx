@@ -508,11 +508,9 @@ function LimeOnboardingScreen({
         focus={moved}
         country={country}
         address={answers.address}
+        onType={(address) => setAnswers((all) => ({ ...all, address }))}
         onAddress={(address) => save({ address }, "occupation")}
-        onBack={(address) => {
-          setAnswers((all) => ({ ...all, address }))
-          go(actions.onSearchAddress ? "address" : "about")
-        }}
+        onBack={() => go(actions.onSearchAddress ? "address" : "about")}
       />
     ),
     occupation: () => (
@@ -1363,16 +1361,18 @@ function AddressStep({
   country,
   address,
   onBack,
+  onType,
   onAddress,
 }: {
   focus: boolean
   country?: LimeCountry
   address: LimeAddress
-  onBack: (address: LimeAddress) => void
+  onBack: () => void
+  /** Each change goes to the flow, so it is still there after the browser's Back button. */
+  onType: (address: LimeAddress) => void
   onAddress: (address: LimeAddress) => Promise<string | undefined>
 }) {
   const { pending, error, call } = useStepCall()
-  const [now, setNow] = React.useState(address)
   const [wrong, setWrong] = React.useState<Partial<LimeAddress>>({})
   const form = React.useRef<HTMLFormElement>(null)
   /* One that is filled in already is there to be looked at. */
@@ -1380,10 +1380,10 @@ function AddressStep({
 
   const field = (name: keyof LimeAddress) => ({
     "data-field": name,
-    value: now[name],
+    value: address[name],
     error: wrong[name],
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-      setNow({ ...now, [name]: event.target.value })
+      onType({ ...address, [name]: event.target.value })
       setWrong({ ...wrong, [name]: "" })
     },
   })
@@ -1399,7 +1399,7 @@ function AddressStep({
         className="mt-[33px]"
         onSubmit={async (event) => {
           event.preventDefault()
-          const clean = { line: now.line.trim(), city: now.city.trim(), postcode: now.postcode.trim().toUpperCase() }
+          const clean = { line: address.line.trim(), city: address.city.trim(), postcode: address.postcode.trim().toUpperCase() }
           const { postcode } = country ?? {}
           const bad = {
             line: clean.line ? "" : "Enter your street and house number",
@@ -1412,7 +1412,7 @@ function AddressStep({
                   ? ""
                   : `This does not look like a postcode in ${country?.inside ?? country?.name}. An example is ${postcode.example}.`,
           }
-          setNow(clean)
+          onType(clean)
           setWrong(bad)
           const at = (["line", "city", "postcode"] as const).find((name) => bad[name])
           if (at) return form.current?.querySelector<HTMLElement>(`[data-field=${at}]`)?.focus()
@@ -1431,7 +1431,7 @@ function AddressStep({
           Continue
         </Submit>
       </form>
-      <GoBack className="mt-7" onClick={() => onBack(now)} />
+      <GoBack className="mt-7" onClick={onBack} />
     </Column>
   )
 }

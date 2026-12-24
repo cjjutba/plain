@@ -484,6 +484,7 @@ describe("the rest of what they do", () => {
   test("midnight shows that it was sent to someone who went back while it was on its way", async () => {
     const { call, answer } = held()
     const onStepChange = vi.fn()
+    const onDone = vi.fn()
     const done = {
       country: "DE",
       type: "GmbH",
@@ -496,7 +497,7 @@ describe("the rest of what they do", () => {
       volume: { currency: "EUR", from: 0, to: 1000 },
       owners: [{ id: "a", firstName: "Ada", lastName: "Lane", alias: "", director: true, shareholder: true, share: 100 }],
     }
-    show({ ...flow("midnight"), answers: done }, { defaultStep: "owners", documents: [], onSubmit: call, onStepChange })
+    show({ ...flow("midnight"), answers: done }, { defaultStep: "owners", documents: [], onSubmit: call, onStepChange, onDone })
     await press(/^continue/i)
     await pass(1000)
     expect(onStepChange).toHaveBeenLastCalledWith("review")
@@ -505,9 +506,57 @@ describe("the rest of what they do", () => {
     expect(call).toHaveBeenCalledOnce()
     await travel("back")
     expect(onStepChange).toHaveBeenLastCalledWith("owners")
+    /* What they change by then was not sent, and it can't be sent as a second one. */
+    await press(/^back/i)
+    await pass(1000)
+    await press(/50,000.*250,000/)
+    await pass(1000)
+    await press(/^continue/i)
+    await pass(1000)
+    expect(onStepChange).toHaveBeenLastCalledWith("review")
+    await act(async () => fireEvent.click(screen.getByRole("checkbox")))
+    await press(/send the application/i)
+    expect(call).toHaveBeenCalledOnce()
     await answer(0)
     await pass(1000)
     expect(onStepChange).toHaveBeenLastCalledWith("submitted")
+    await press(/done|go|open/i)
+    expect(onDone.mock.calls[0][0].volume).toEqual(done.volume)
+  })
+
+  test("rail shows what was sent to someone who changed it while it was on its way", async () => {
+    const { call, answer } = held()
+    const onStepChange = vi.fn()
+    const onDone = vi.fn()
+    const answers = { service: "photo", title: "Portraits", expertise: "Ten years", agreed: true, area: { place: "Porto", radius: 10 }, qualifications: { work: "a", study: "b", known: "c" } }
+    show({ ...flow("rail"), answers }, { defaultStep: "requirements", qualifications: [], minPhotos: 0, minOfferings: 0, onSubmit: call, onStepChange, onDone })
+    await press(/i agree/i)
+    await pass(1000)
+    await press(/send for review/i)
+    expect(call).toHaveBeenCalledOnce()
+    await travel("back")
+    await pass(1000)
+    await press(/^service/i)
+    await pass(1000)
+    expect(onStepChange).toHaveBeenLastCalledWith("title")
+    await act(async () => fireEvent.change(screen.getAllByRole("textbox")[0], { target: { value: "Weddings" } }))
+    await answer(0)
+    await pass(1000)
+    expect(onStepChange).toHaveBeenLastCalledWith("submitted")
+    await press(/^done$/i)
+    expect(onDone.mock.calls[0][0].title).toBe("Portraits")
+  })
+
+  test("lime keeps an address that was typed and not sent after Back and Forward", async () => {
+    const answers = { country: "DE", firstName: "Ada", lastName: "Lane", birthday: "1990-05-05" }
+    show({ ...flow("lime"), answers }, { defaultStep: "about", onSave: nothing })
+    await press(/continue/i)
+    await pass(1000)
+    await act(async () => fireEvent.change(screen.getByLabelText("City"), { target: { value: "Berlin" } }))
+    await travel("back")
+    expect(screen.queryByLabelText("City")).toBeNull()
+    await travel("forward")
+    expect((screen.getByLabelText("City") as HTMLInputElement).value).toBe("Berlin")
   })
 
   test("tiles starts a plan once for someone who went back while it was started", async () => {

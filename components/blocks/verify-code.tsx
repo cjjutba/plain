@@ -86,7 +86,7 @@ function VerifyCode({
   async function resend() {
     setSending(true)
     setSent(false)
-    const message = await ask(() => onResend?.(), "The code could not be sent. Try again.")
+    const message = await ask(() => onResend?.(), "The code was not sent. Try again.")
     setSending(false)
     setError(message)
     if (message) return

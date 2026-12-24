@@ -1416,8 +1416,12 @@ function MidnightOnboardingScreen({
     flow.go(step === "upload" ? within("documents") : (editing ?? order[at + 1]))
   }
 
-  /* What was sent can't be changed. */
-  const sent = useLatest(() => flow.go("submitted", "close"))
+  /* What was sent can't be changed. Somebody who went back while it was on its way may have, so it shows what was sent. A file they added since is kept. */
+  const inSent = React.useRef(a)
+  const sent = useLatest(() => {
+    setA((now) => ({ ...inSent.current, documents: now.documents }))
+    flow.go("submitted", "close")
+  })
   async function submit() {
     if (working.current) return
     const first = order.find((s) => problemsOf(s, a, { ...rules, today: localDay() }).length)
@@ -1430,9 +1434,10 @@ function MidnightOnboardingScreen({
     working.current = true
     const isHere = stay()
     const isOpen = visit()
+    /* One application is sent, whatever they change while it is on its way. */
     setProblem("")
     setBusy("button")
-    const answer = await attempt(() => once("submit", JSON.stringify(a), () => onSubmit?.(a)), "The application was not sent. Your answers are still here, so try again.")
+    const answer = await attempt(() => once("submit", "", () => onSubmit?.((inSent.current = a))), "The application was not sent. Your answers are still here, so try again.")
     /* It is sent, also for somebody who went back while it was on its way. */
     if (answer.ok) return void (isOpen() && sent())
     if (!isHere()) return
