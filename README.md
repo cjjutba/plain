@@ -107,7 +107,7 @@ import and leave `styles/plain.css` alone, so you can take a newer one later:
 Take the new `styles/plain.css` first (`add @plain/tokens`): every component
 needs the tokens in it.
 
-Each release from 1.0.0 on has a git tag. To stay on one, use
+Each release has a git tag. To stay on one, use
 `https://raw.githubusercontent.com/cjjutba/plain/v<version>/public/r/{name}.json`
 as the registry URL.
 
@@ -177,10 +177,6 @@ The site's pages:
 | `/showcase` | Apps built with Plain. The first is Owed, an invoice app, running in the page |
 | `/apps/owed` | Owed on its own: a static export in `public/apps/owed`, built from the `owed` project |
 | `/pro` | Placeholder until it ships |
-
-`/tokens` and `/design-system/accents` redirect to `/docs/theming`, and the
-old `/docs/colour`, `/docs/typography` and `/docs/density-and-accents`
-redirect to their pages under `/design-system`.
 
 React Grab loads in development only, from the installed package
 (`components/site/grab.tsx`).

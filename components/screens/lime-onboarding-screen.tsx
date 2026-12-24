@@ -4,6 +4,7 @@ import * as React from "react"
 import "@fontsource-variable/inter"
 import "@fontsource-variable/mona-sans/wdth.css"
 
+import { useHandOver, useLatest, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
@@ -289,37 +290,47 @@ function LimeOnboardingScreen({
   /* When the last code went out, so the wait goes on behind another step. */
   const [sentAt, setSentAt] = React.useState<number | null>(null)
   const [proved, setProved] = React.useState("")
+  /* What they typed on a step and did not send, so it is there again when they come back to it. */
+  const [typed, setTyped] = React.useState<Record<string, string>>({})
+  const type = React.useCallback((name: string, value: string) => setTyped((all) => ({ ...all, [name]: value })), [])
   const root = React.useRef<HTMLDivElement>(null)
-  /* The step on the screen, for an answer that comes in late. Null once the screen is gone. */
-  const shown = React.useRef<LimeOnboardingStep | null>(defaultStep)
+  /* The page that shows now, for an answer that comes in late. */
+  const shown = React.useRef(at)
+  const visit = useVisit()
+  const handOver = useHandOver()
+  const handNext = useHandOver()
   const { step, back, moved } = at
 
-  React.useEffect(() => {
-    shown.current = step
-    return () => {
-      shown.current = null
-    }
-  }, [step])
-
-  /** Goes on after a wait, unless they went somewhere else in the meantime. */
-  function goOn(next: LimeOnboardingStep) {
-    if (shown.current === step) go(next)
+  /**
+   * Take it before a wait and call it after. It goes on, unless they left or
+   * went to another step in the meantime, even when they are on this one again.
+   */
+  function onward() {
+    const isHere = visit()
+    const isOn = () => isHere() && shown.current === at
+    return { isOn, goOn: (next: LimeOnboardingStep) => isOn() && go(next) }
   }
 
   function go(next: LimeOnboardingStep) {
-    setAt({ step: next, back: ORDER.indexOf(next) < ORDER.indexOf(step), moved: true })
+    shown.current = { step: next, back: ORDER.indexOf(next) < ORDER.indexOf(step), moved: true }
+    setAt(shown.current)
     root.current?.scrollIntoView({ block: "start" })
     onStepChange?.(next)
   }
 
   /** Keeps the answers, saves them, and goes on when that worked. Answers what went wrong. */
-  async function save(patch: Partial<LimeOnboardingAnswers>, next: LimeOnboardingStep) {
+  async function save(patch: Partial<LimeOnboardingAnswers>, next: LimeOnboardingStep, { isOn, goOn } = onward()) {
+    /* Gone already, while something before this ran. */
+    if (!isOn()) return
     const all = { ...answers, ...patch }
     setAnswers(all)
     if (actions.onSave) {
       const saved = await attempt(() => actions.onSave?.(all, step), WRONG)
       if (!saved.ok) return saved.message
     }
+    /* On another step they may be typing by now. */
+    if (!isOn()) return
+    setTyped({})
     goOn(next)
   }
 
@@ -419,6 +430,7 @@ function LimeOnboardingScreen({
         onBack={() => go("features")}
         onPhone={async (phone) => {
           setAnswers((all) => ({ ...all, phone }))
+          const { goOn } = onward()
           const problem = await send(phone, channel)
           if (problem) return problem
           goOn("code")
@@ -450,13 +462,14 @@ function LimeOnboardingScreen({
         onAnother={channels.length > 1 ? () => go("method") : undefined}
         onResend={() => send(answers.phone, channel)}
         onCode={async (code) => {
+          const visited = onward()
           /* Only the save failed the last time. A code works once, so it is not checked again. */
           if (!afterFeatures) {
             const checked = await attempt(() => actions.onCheckCode(code, answers.phone), "The code could not be checked. Try again.")
             if (!checked.ok) return checked.message
             setProved(`${answers.phone.dial}${answers.phone.number}`)
           }
-          return save({}, "about")
+          return save({}, "about", visited)
         }}
       />
     ),
@@ -468,6 +481,7 @@ function LimeOnboardingScreen({
         helpHref={helpHref}
         onBack={() => go("code")}
         onPick={async (by) => {
+          const { goOn } = onward()
           const problem = await send(answers.phone, by)
           if (problem) return problem
           setChannel(by)
@@ -512,7 +526,7 @@ function LimeOnboardingScreen({
       />
     ),
     opening: () => (
-      <OpeningStep focus={moved} onOpen={() => attempt(() => actions.onOpen?.(answers), "Your account could not be opened. Your answers are kept.")} onOpened={() => goOn("done")} onBack={() => go("occupation")} />
+      <OpeningStep focus={moved} onOpen={() => attempt(() => actions.onOpen?.(answers), "Your account could not be opened. Your answers are kept.")} onOpened={() => go("done")} onBack={() => go("occupation")} />
     ),
     done: () => {
       const type = accountTypes.find((t) => t.id === answers.accountType)
@@ -534,7 +548,7 @@ function LimeOnboardingScreen({
             <button
               type="button"
               className="group mt-8 flex w-full max-w-[600px] cursor-pointer items-center gap-3 rounded-[16px] border border-line p-6 py-9 text-start transition-colors duration-(--motion-fast) focus-ring hover:bg-fill max-sm:p-4"
-              onClick={() => actions.onNext?.(answers)}
+              onClick={() => handNext(() => actions.onNext?.(answers))}
             >
               <span className="grid size-12 shrink-0 place-items-center self-start rounded-full border border-line">
                 <PlusIcon size={24} />
@@ -546,7 +560,7 @@ function LimeOnboardingScreen({
               <ChevronRightIcon className="size-5 shrink-0" strokeWidth={1.3} />
             </button>
           )}
-          <Button type="button" className={cn(primary, "mt-6 sm:w-[300px]")} onClick={() => actions.onDone?.(answers)}>
+          <Button type="button" className={cn(primary, "mt-6 sm:w-[300px]")} onClick={() => handOver(() => actions.onDone?.(answers))}>
             Done
           </Button>
         </Milestone>
@@ -582,7 +596,7 @@ function LimeOnboardingScreen({
           moved && !isForest && "animate-[lime-in_300ms_ease-out]"
         )}
       >
-        {steps[step]()}
+        <Typed value={{ typed, type }}>{steps[step]()}</Typed>
       </main>
     </div>
   )
@@ -686,7 +700,7 @@ function AccountTypes({
   note: React.ReactNode
   onPick: (id: string) => Promise<string | undefined>
 }) {
-  const { pending, error, call } = useCall()
+  const { pending, error, call } = useStepCall()
   const [picked, setPicked] = React.useState(value)
 
   return (
@@ -758,9 +772,9 @@ function CountryStep({
   onBack: () => void
   onCountry: (code: string, region: string) => Promise<string | undefined>
 }) {
-  const { pending, error, call } = useCall()
-  const [code, setCode] = React.useState(defaultCountry)
-  const [region, setRegion] = React.useState(defaultRegion)
+  const { pending, error, call } = useStepCall()
+  const [code, setCode] = useTyped("country.code", defaultCountry)
+  const [region, setRegion] = useTyped("country.region", defaultRegion)
   const regions = countries.find((c) => c.code === code)?.regions
 
   return (
@@ -817,9 +831,9 @@ function PhoneStep({
   onBack: () => void
   onPhone: (phone: LimeOnboardingAnswers["phone"]) => Promise<string | undefined>
 }) {
-  const { pending, error, setError, call } = useCall()
-  const [code, setCode] = React.useState(phone.country)
-  const [number, setNumber] = React.useState(spaced(phone.number))
+  const { pending, error, setError, call } = useStepCall()
+  const [code, setCode] = useTyped("phone.code", phone.country)
+  const [number, setNumber] = useTyped("phone.number", spaced(phone.number))
   const [wrong, setWrong] = React.useState("")
   const field = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
@@ -916,8 +930,8 @@ function CodeStep({
   onResend: () => Promise<string | undefined>
   onCode: (code: string) => Promise<string | undefined>
 }) {
-  const check = useCall()
-  const resend = useCall()
+  const check = useStepCall()
+  const resend = useStepCall()
   const [code, setCode] = React.useState("")
   const [wrong, setWrong] = React.useState("")
   const [again, setAgain] = React.useState(false)
@@ -1035,7 +1049,7 @@ function MethodStep({
   onBack: () => void
   onPick: (channel: LimeChannel) => Promise<string | undefined>
 }) {
-  const { pending, error, call } = useCall()
+  const { pending, error, call } = useStepCall()
   const [picked, setPicked] = React.useState("")
 
   return (
@@ -1090,15 +1104,15 @@ function AboutStep({
   minAge: number
   onAbout: (patch: Partial<LimeOnboardingAnswers>) => Promise<string | undefined>
 }) {
-  const { pending, error, call } = useCall()
-  const [code, setCode] = React.useState(answers.country)
-  const [region, setRegion] = React.useState(answers.region)
-  const [first, setFirst] = React.useState(answers.firstName)
-  const [last, setLast] = React.useState(answers.lastName)
+  const { pending, error, call } = useStepCall()
+  const [code, setCode] = useTyped("about.country", answers.country)
+  const [region, setRegion] = useTyped("about.region", answers.region)
+  const [first, setFirst] = useTyped("about.first", answers.firstName)
+  const [last, setLast] = useTyped("about.last", answers.lastName)
   const [y, m, d] = answers.birthday.split("-")
-  const [month, setMonth] = React.useState(m ?? "")
-  const [day, setDay] = React.useState(d ? String(Number(d)) : "")
-  const [year, setYear] = React.useState(y ?? "")
+  const [month, setMonth] = useTyped("about.month", m ?? "")
+  const [day, setDay] = useTyped("about.day", d ? String(Number(d)) : "")
+  const [year, setYear] = useTyped("about.year", y ?? "")
   const [wrong, setWrong] = React.useState<{ country?: string; region?: string; first?: string; last?: string; date?: string; part?: "month" | "day" | "year" }>({})
   const form = React.useRef<HTMLFormElement>(null)
   const id = React.useId()
@@ -1358,7 +1372,7 @@ function AddressStep({
   onBack: (address: LimeAddress) => void
   onAddress: (address: LimeAddress) => Promise<string | undefined>
 }) {
-  const { pending, error, call } = useCall()
+  const { pending, error, call } = useStepCall()
   const [now, setNow] = React.useState(address)
   const [wrong, setWrong] = React.useState<Partial<LimeAddress>>({})
   const form = React.useRef<HTMLFormElement>(null)
@@ -1436,8 +1450,8 @@ function OccupationStep({
   onBack: () => void
   onOccupation: (occupation: string) => Promise<string | undefined>
 }) {
-  const { pending, error, call } = useCall()
-  const [occupation, setOccupation] = React.useState(value)
+  const { pending, error, call } = useStepCall()
+  const [occupation, setOccupation] = useTyped("occupation", value)
   const [wrong, setWrong] = React.useState("")
   const form = React.useRef<HTMLFormElement>(null)
 
@@ -1494,21 +1508,24 @@ function OpeningStep({
 }) {
   const [error, setError] = React.useState("")
   const [again, setAgain] = React.useState(false)
-  const started = React.useRef(false)
+  /* The call that runs. Coming back to the page waits for it, and does not start another. */
+  const work = React.useRef<ReturnType<typeof onOpen>>(undefined)
+  const visit = useVisit()
 
   async function open() {
-    const opened = await onOpen()
-    if (opened.ok) onOpened()
-    else setError(opened.message)
+    const isHere = visit()
+    const opened = await (work.current ??= onOpen())
+    if (!isHere()) return
+    if (opened.ok) return onOpened()
+    work.current = undefined
+    setError(opened.message)
   }
 
-  /* Once, also when React runs effects twice while you build. */
+  const start = useLatest(() => void (error || open()))
   React.useEffect(() => {
-    if (started.current) return
-    started.current = true
-    void open()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- it runs when the page comes up and never again
-  }, [])
+    const soon = setTimeout(() => start())
+    return () => clearTimeout(soon)
+  }, [start])
 
   return (
     <div className="mx-auto flex w-full max-w-[574px] flex-1 flex-col items-center px-6 pt-20 pb-24 text-center">
@@ -1583,22 +1600,12 @@ function Milestone({
 
 /* ---- The parts ---- */
 
-/** Runs one call at a time and keeps what went wrong. */
-function useCall() {
-  const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState("")
+const Typed = React.createContext<{ typed: Record<string, string>; type: (name: string, value: string) => void }>({ typed: {}, type: () => {} })
 
-  async function call(work: () => Promise<string | undefined>) {
-    if (pending) return
-    setPending(true)
-    setError("")
-    const message = await work()
-    setPending(false)
-    if (message) setError(message)
-    return message
-  }
-
-  return { pending, error, setError, call }
+/** The text of a field that outlives its step. `name` is the step and the field. */
+function useTyped(name: string, first: string) {
+  const { typed, type } = React.use(Typed)
+  return [typed[name] ?? first, (value: string) => type(name, value)] as const
 }
 
 const clock = () => Date.now()
@@ -1608,7 +1615,11 @@ function useWait(from: number | null) {
   const [left, setLeft] = React.useState(from ? RESEND_AFTER : 0)
   React.useEffect(() => {
     if (!from) return
-    const tick = () => setLeft(Math.max(0, Math.ceil(RESEND_AFTER - (clock() - from) / 1000)))
+    const tick = () => {
+      const next = Math.max(0, Math.ceil(RESEND_AFTER - (clock() - from) / 1000))
+      setLeft(next)
+      if (!next) clearInterval(timer)
+    }
     const first = setTimeout(tick)
     const timer = setInterval(tick, 500)
     return () => {

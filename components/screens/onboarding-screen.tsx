@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ask, problemIn, useBusy, type Answer } from "@/lib/block-hooks"
+import { ask, problemIn, useBusy, useHandOver, useOnce, useVisit, type Answer } from "@/lib/block-hooks"
 import type { ActionError } from "@/lib/block-utils"
 import { CreateWorkspace, type NewWorkspace } from "@/components/blocks/create-workspace"
 import { CheckIcon } from "@/components/icons/check"
@@ -77,6 +77,10 @@ function OnboardingScreen({
   const [file, setFile] = React.useState<File>()
   const main = React.useRef<HTMLDivElement>(null)
   const told = React.useRef(false)
+  const visit = useVisit()
+  const handOver = useHandOver()
+  /* What makes something runs once, also for somebody who left while it ran and comes back. */
+  const once = useOnce()
 
   React.useEffect(() => {
     if (!over || told.current) return
@@ -84,8 +88,14 @@ function OnboardingScreen({
     onDone?.()
   }, [over, onDone])
 
+  /** Goes on after a save. For somebody who left while it ran, the next step is there when they come back. */
+  function goOn(isHere: boolean) {
+    if (isHere) go(step + 1)
+    else if (step + 1 < steps.length) setReached((now) => (now === step ? step + 1 : now))
+  }
+
   function go(next: number) {
-    if (next >= steps.length) return onDone?.()
+    if (next >= steps.length) return handOver(onDone)
     setReached(next)
     window.scrollTo(0, 0)
     /* The button that was pressed is gone, so the focus moves to the new step. */
@@ -141,9 +151,10 @@ function OnboardingScreen({
               domain={domain}
               onCheck={onCheck}
               onCreate={async (workspace) => {
-                const message = await onCreate(workspace)
+                const isHere = visit()
+                const message = await once("create", JSON.stringify(workspace), () => onCreate(workspace))
                 if (problemIn(message)) return message
-                go(step + 1)
+                goOn(isHere())
               }}
             />
           )}
@@ -155,9 +166,10 @@ function OnboardingScreen({
               button="Continue"
               ready={!!use}
               onSubmit={async () => {
+                const isHere = visit()
                 const message = await onUse?.(use)
                 if (problemIn(message)) return message
-                go(step + 1)
+                goOn(isHere())
               }}
               onSkip={() => go(step + 1)}
               problem="It was not saved. Try again."
@@ -189,12 +201,13 @@ function OnboardingScreen({
               button="Import"
               ready={!!file}
               onSubmit={async () => {
-                const message = file && (await onImport?.(file))
+                const isHere = visit()
+                const message = file && (await once("import", file, () => onImport?.(file)))
                 if (problemIn(message)) return message
-                onDone?.()
+                if (isHere()) handOver(onDone)
               }}
               onBack={step > 1 ? () => go(step - 1) : undefined}
-              onSkip={() => onDone?.()}
+              onSkip={() => handOver(onDone)}
               skip="Start empty"
               problem="The file was not imported. Try again."
             >

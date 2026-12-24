@@ -13,11 +13,8 @@ export const MCP_URL = `${SITE_URL}/mcp`;
 /** Where people can reach the maker of Plain. The showcase sends them there. */
 export const CONTACT_URL = "https://cjjutba.dev";
 
-/** The version the changelog and the MCP server report. package.json and the changelog have to match it. */
-export const KIT_VERSION = "0.7.0";
-
-/** The release line the changelog and the home page show: 0.7 for 0.7.0. */
-export const KIT_RELEASE = KIT_VERSION.split(".").slice(0, 2).join(".");
+/** The version the MCP server reports. package.json and the newest release have to match it. 0.0.0 means there is no release yet. */
+export const KIT_VERSION = "0.0.0";
 
 /** The id of the main part of every page, where the skip link goes. */
 export const CONTENT_ID = "content";
