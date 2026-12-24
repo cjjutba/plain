@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ModeHotkey } from "@/components/site/look";
 import { TryWindow } from "@/components/site/try-window";
 import { BLOCKS, findBlock } from "@/lib/blocks";
 import { SCREENS, findScreen } from "@/lib/screens";
@@ -35,10 +34,5 @@ async function Content({ params }: Props) {
   const screen = findScreen(name);
   const item = screen ?? findBlock(name);
   if (!item) notFound();
-  return (
-    <>
-      <ModeHotkey />
-      <TryWindow name={name} title={item.title} kind={screen ? "screen" : "block"} mode={screen?.mode} />
-    </>
-  );
+  return <TryWindow name={name} title={item.title} kind={screen ? "screen" : "block"} mode={screen?.mode} />;
 }

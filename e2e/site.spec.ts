@@ -244,3 +244,41 @@ test("the picture in the middle of the home page can be tried, and a name nobody
   expect((await request.get("/try/nope")).status()).toBe(404);
   expect((await request.get("/try/till-checkout-screen")).status()).toBe(404);
 });
+
+test("the bar over a screen follows it, and a change of mode keeps what was typed", async ({ page }) => {
+  await open(page, "/screens");
+  await open(page, "/try/pill-auth-screen?mode=dark");
+  const screen = page.frameLocator("iframe");
+  const dark = page.getByRole("radio", { name: "Dark mode" });
+  const light = page.getByRole("radio", { name: "Light mode" });
+  await screen.getByRole("textbox", { name: "Email" }).fill("ada@example.com");
+  await expect(dark).toBeChecked();
+  await light.click();
+  await expect(screen.locator("html")).not.toHaveClass(/dark/);
+  await expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("ada@example.com");
+  /* D on the bar, and D in the screen, change both. */
+  await light.press("d");
+  await expect(screen.locator("html")).toHaveClass(/dark/);
+  await screen.getByRole("button", { name: "Continue", exact: true }).press("d");
+  await expect(light).toBeChecked();
+  await page.goBack();
+  await page.waitForURL("**/screens");
+
+  await open(page, "/try/issues-screen");
+  await screen.getByRole("link", { name: "Inbox" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
+  await page.getByRole("link", { name: "Get the code" }).click();
+  await page.waitForURL("**/screens/inbox-screen");
+  await expect(page.locator('iframe[title$=", live"]')).toHaveCount(0);
+});
+
+for (const width of [1024, 768, 320])
+  test(`the bar over a preview fits, ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/screens/pill-auth-screen");
+    const card = page.locator('[data-slot="tabs"]').filter({ has: page.getByRole("radio", { name: "Dark mode" }) });
+    const bar = card.getByRole("radio", { name: "Dark mode" });
+    const [inner, outer] = [(await bar.boundingBox())!, (await card.boundingBox())!];
+    expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
+  });
