@@ -30,7 +30,11 @@ every command. This page explains the parts.
 
 The script takes the highest one from the notes and from comparing `public/r/`
 with the last tag. CJ can go higher, never lower. The number counts from the
-last tag, and the first release is 1.0.0.
+last tag.
+
+Before the first release there is no tag. `package.json` and `lib/site.ts` say
+0.0.0, the site names no version, and only `new` notes are published.
+`scripts/release.ts` has the number the first release gets.
 
 ## A release
 
@@ -88,5 +92,5 @@ fix.
   `release/<version>-withdraw` may take one back.
 - A release with no release file, with notes left over, or with a smaller
   version than its changes need.
-- `package.json`, `KIT_VERSION` and the newest changelog entry that are not the
-  same version (`pnpm check:consistency`).
+- `package.json`, `KIT_VERSION` and the newest release that are not the same
+  version (`pnpm check:consistency`).

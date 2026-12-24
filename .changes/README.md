@@ -8,6 +8,19 @@ release.
 
 Never change the version yourself. Only a release does that.
 
+## Before the first release
+
+Nobody has an earlier version, so a note can't say what broke, got better or was
+fixed since then. Until the first release:
+
+- Something people can use, such as a screen, a block or an icon, gets a `new`
+  note. Say what it is, not how it changed.
+- Anything else, a rename or a fix included, gets an `internal` note. If a `new`
+  note is no longer true, edit it too.
+- Don't name a version.
+
+Only `new` notes are published in the first release.
+
 ## The file
 
 Name it after the change, such as `.changes/unreleased/select-focus-ring.md`:
