@@ -23,7 +23,10 @@ export type Screen = {
   name: string;
   title: string;
   category: ScreenCategory;
+  /** All of it, for agents and search engines. */
   description: string;
+  /** The one line on its page, at most twelve words. Left out when the description is that short. */
+  summary?: string;
   usage: string;
   /** What it does and what is left to you. */
   notes: string[];
@@ -45,6 +48,7 @@ export const SCREENS: Screen[] = [
     title: "Pill auth",
     category: "auth",
     description: "The whole way in, one question at a time: log in, sign up, a code by email, the profile and a new password.",
+    summary: "Log in and sign up, one question at a time.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -109,6 +113,7 @@ export function LogInPage() {
     title: "Grid auth",
     category: "auth",
     description: "Sign in for a developer tool: password, SSO and code hosts on one page, sign up, and a new password by link.",
+    summary: "Sign in for a developer tool, all on one page.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -174,6 +179,7 @@ export function SignInPage() {
     title: "Panel auth",
     category: "auth",
     description: "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link.",
+    summary: "Sign up beside a dark panel with moving slides.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -247,6 +253,7 @@ export function LogInPage() {
     title: "Wave auth",
     category: "auth",
     description: "Sign in over a slow ribbon of colour: password, a code from an app or a text, SSO, a passkey, sign up and a password reset.",
+    summary: "Sign in over a slow ribbon of colour.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -322,6 +329,7 @@ export function LogInPage() {
     title: "Sky auth",
     category: "auth",
     description: "Log in and sign up on a sky blue page with a cream card, buttons that sink when pressed and code comments that type in the corner.",
+    summary: "A cream card on a sky blue page.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -396,6 +404,7 @@ export function LogInPage() {
     title: "Gallery auth",
     category: "auth",
     description: "Log in and sign up beside a wall of pictures that folds and opens again at each step: one question at a time, interests, and a new password by link.",
+    summary: "Log in beside a wall of pictures that moves.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -460,6 +469,7 @@ export function LogInPage() {
     title: "Circuit auth",
     category: "auth",
     description: "A small card on a page where light runs along faint traces: email first, then a password, a code or a passkey, sign up and a password reset.",
+    summary: "A small card where light runs along faint traces.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -525,6 +535,7 @@ export function LogInPage() {
     title: "Lattice auth",
     category: "auth",
     description: "Log in and sign up beside a column of woven strings and moving tiles: password, SSO, a code from an email, and a new password by link.",
+    summary: "Log in beside woven strings and moving tiles.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -594,6 +605,7 @@ export function LogInPage() {
     category: "auth",
     description:
       "Log in, sign up and first set up in a rounded card over your app, blurred and dimmed, then plain cards for the password, second step, codes and reset.",
+    summary: "Log in from a rounded card over your app.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -683,6 +695,7 @@ export function LogInPage() {
     title: "Lilac auth",
     category: "auth",
     description: "Log in and sign up on a quiet lavender page: passkeys, a two step code, backup codes, a new password by link and a workspace to name.",
+    summary: "Passkeys, codes and passwords on a quiet lavender page.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -761,6 +774,7 @@ export function LogInPage() {
     title: "Preview onboarding",
     category: "onboarding",
     description: "Set up a workspace in five steps beside a drawing of the app, which zooms to the part being filled in and shows what is typed.",
+    summary: "Five steps beside a drawing of the app.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -841,6 +855,7 @@ export function OnboardingPage({ email }: { email: string }) {
     title: "Focus onboarding",
     category: "onboarding",
     description: "One centred column and one thing per step: a workspace, a light or dark style that changes the screen, a command menu to try with the real keys, GitHub, invites and updates.",
+    summary: "One centred column, one thing per step.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -916,6 +931,7 @@ export function WelcomePage({ email }: { email: string }) {
     title: "Paper onboarding",
     category: "onboarding",
     description: "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app.",
+    summary: "A workspace setup on warm paper, with drawn people.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -994,6 +1010,7 @@ export function SetupPage() {
     title: "Plum onboarding",
     category: "onboarding",
     description: "Set up a team workspace inside a dark plum app frame, while its empty sidebar fills in with the name, the people and the first channel.",
+    summary: "A dark app frame that fills in as you answer.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1081,6 +1098,7 @@ export function SetUpPage({ email, domain }: { email: string; domain: string }) 
     title: "Chunky onboarding",
     category: "onboarding",
     description: "The first minutes of a learning app: a small guide asks one question at a time from a speech bubble, answers what you pick, and gets the first lesson ready.",
+    summary: "A small guide asks the questions in a learning app.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1151,6 +1169,7 @@ export function WelcomePage() {
     category: "onboarding",
     description:
       "Somebody who sells a service sets up their listing beside a black rail with a tile for each chapter, and the tile fills with their own map, photo or offering.",
+    summary: "Set up a listing beside a black rail of chapters.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1230,6 +1249,7 @@ export function NewListingPage({ name, draft }: { name: string; draft?: Partial<
     title: "Deck onboarding",
     category: "onboarding",
     description: "Three questions on a deck of cards inside the app, over a soft moving light, then a setup guide made from the answers, with a name for the store and a plan.",
+    summary: "Three questions on cards, then a setup guide.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1307,6 +1327,7 @@ export function WelcomePage() {
     title: "Lime onboarding",
     category: "onboarding",
     description: "Open an account at a money company: the kind of account, country, what you can do there, a phone code, a date of birth, an address and the wait while it opens.",
+    summary: "Open an account at a money company.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1385,6 +1406,7 @@ export function OpenAccountPage() {
     title: "Tiles onboarding",
     category: "onboarding",
     description: "Start in a product with two sides on wide grids of tiles: pick a side, say who you are, choose what to make from tiles with small colour drawings, pick a plan, then take a tour or set up a first agent.",
+    summary: "Pick a side, a goal and a plan from tiles.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1460,6 +1482,7 @@ export function WelcomePage() {
     title: "Mosaic onboarding",
     category: "onboarding",
     description: "The first minutes of an app that is a wall of pictures: a card asks a name, a gender, a country and a language, then lets you pick what you like by its picture while the dimmed wall behind it changes to match.",
+    summary: "Pick what you like from a wall of pictures.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1528,6 +1551,7 @@ export function WelcomePage({ email, interests, wall }: { email: string; interes
     title: "Peach onboarding",
     category: "onboarding",
     description: "Set up a workspace in a dialog over the empty app. A coloured panel holds the answers, and its white parts turn into the ones of the next step.",
+    summary: "Set up a workspace in a dialog over the app.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1605,6 +1629,7 @@ export function SetupPage({ email }: { email: string }) {
     title: "Slides onboarding",
     category: "onboarding",
     description: "A workspace setup for a tool that makes slides, beside a row of slides that stands in space and moves: a name in giant letters, the team, what they will make, plans with seats and a first deck.",
+    summary: "Set up a slides tool beside slides that move.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1675,6 +1700,7 @@ export function SetupPage() {
     title: "Coral onboarding",
     category: "onboarding",
     description: "Set up a money app: why they came, the free trial, a search for their bank, a calm questionnaire with rows that turn coral, and goals with real amounts.",
+    summary: "Set up a money app, from a trial to goals.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1763,6 +1789,7 @@ export function SetupPage() {
     title: "Neon onboarding",
     category: "onboarding",
     description: "The first minutes in a music app, between grainy glows that drift: a birthday, who they are, a profile with a username, genres, a plan, an invite link and the wait while it gets ready.",
+    summary: "The first minutes in a music app.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1837,6 +1864,7 @@ export function WelcomePage() {
     title: "Midnight onboarding",
     category: "onboarding",
     description: "The application a company fills in for a business account: country, legal form, the company, its address, your part in it, what it does, customers, money coming in, owners with their shares, documents and a page to check it all.",
+    summary: "A company applies for a business account.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -1928,6 +1956,7 @@ export function ApplicationPage({ user }: { user: { name: string; email: string 
     title: "Onboarding",
     category: "onboarding",
     description: "From a new account to a workspace that is ready: check the email, create it and invite people, say what it is for, bring in what you have.",
+    summary: "Create a workspace, invite people, bring in data.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2005,6 +2034,7 @@ export function WelcomePage({ email, verified, hasWorkspace }: { email: string; 
     title: "Overview",
     category: "workspace",
     description: "The first page of a workspace: the numbers, what is assigned to you, the setup checklist and what happened lately.",
+    summary: "The first page of a workspace.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2065,6 +2095,7 @@ export function OverviewPage({ tasks, days, activity, notices }: OverviewData) {
     title: "Inbox",
     category: "workspace",
     description: "What needs an answer: mentions, assignments and replies in a list, with the conversation beside it.",
+    summary: "What needs an answer, beside its conversation.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2122,6 +2153,7 @@ export function InboxPage({ items, me }: { items: InboxItem[]; me: string }) {
     title: "Issue list",
     category: "workspace",
     description: "A list with search, filters and bulk actions, and the open issue beside it with its fields and comments.",
+    summary: "A list of issues, with the open one beside it.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2190,6 +2222,7 @@ export function IssuesPage({ issues, comments, me }: { issues: Issue[]; comments
     title: "Issue page",
     category: "workspace",
     description: "One issue on a page of its own: the text, the tasks in it, the conversation and the fields.",
+    summary: "One issue on a page of its own.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2267,6 +2300,7 @@ export function IssuePage({ issue, tasks, history, me }: { issue: Detail; tasks:
     title: "Board",
     category: "workspace",
     description: "The issues as a board, one column for each status, with the open one beside it.",
+    summary: "Issues as a board, by status.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2333,6 +2367,7 @@ export function BoardPage({ issues, comments, me }: { issues: Issue[]; comments:
     title: "Projects",
     category: "workspace",
     description: "Every project as cards or as a table, with its progress, its people and its date.",
+    summary: "Every project, as cards or a table.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2393,6 +2428,7 @@ export function ProjectsPage({ projects, view, me }: { projects: Project[]; view
     title: "Calendar",
     category: "workspace",
     description: "The team's meetings, due dates and days off by month, by week or as a list, with a form to add one.",
+    summary: "Meetings, due dates and days off of a team.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2467,6 +2503,7 @@ export function CalendarPage({ events, today, me }: { events: TeamEvent[]; today
     title: "Focus issues",
     category: "workspace",
     description: "An issue tracker for a team that works from the keyboard: a dense list and a board, filters, many changes at once, an issue page and an inbox on the same data.",
+    summary: "An issue tracker you run from the keyboard.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2561,6 +2598,7 @@ export function IssuesPage({ issues, inbox, people, me }: { issues: FocusIssue[]
     title: "Thread issue",
     category: "workspace",
     description: "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one.",
+    summary: "Issues with comments and events on a timeline.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2660,6 +2698,7 @@ export function IssuesPage({ issues, me, people, labels, open }: Props) {
     title: "Wallpaper board",
     category: "workspace",
     description: "A board over a full wallpaper: lists of cards you drag, colour labels, covers and dates, a card window with checklists and comments, a table, an inbox and a plan of the day.",
+    summary: "Lists of cards you drag over a full wallpaper.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2770,6 +2809,7 @@ export function BoardPage({ board, boards, lists, cards, labels, people, me }: D
     title: "Rainbow projects",
     category: "workspace",
     description: "A work board in loud flat cells, with groups, a palette of status labels, deadlines and sums under every group, all changed in place by mouse or keyboard. The same rows are a timeline, a gantt, a kanban and charts.",
+    summary: "A colourful work board you edit in place.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2872,6 +2912,7 @@ export function BoardPage({ me, data }: { me: string; data: Data }) {
     title: "Charcoal timeline",
     category: "workspace",
     description: "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project.",
+    summary: "A project as bars on a timeline.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -2976,6 +3017,7 @@ export function ProjectPage({ project, projects, sections, tasks, people, me }: 
     title: "Pastel calendar",
     category: "workspace",
     description: "A week of soft blocks with your todos beside it: drag to make, move and resize events, drop a todo on an hour, and write \"lunch fri 1pm\" in plain words.",
+    summary: "A week of soft blocks, with your todos beside it.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3077,6 +3119,7 @@ export function CalendarPage({ events, todos, lists, calendars }: { events: Past
     title: "Paper docs",
     category: "workspace",
     description: "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page.",
+    summary: "Pages a team writes together, block by block.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3154,6 +3197,7 @@ export function DocsPage({ pages, people, teams, me }: { pages: DocPage[]; peopl
     title: "Record CRM",
     category: "workspace",
     description: "The records of a sales team: a table of companies you edit cell by cell, tinted columns, coloured tags, sorts, filters and saved views, a page for each company, a board of deals, tasks, notes, emails and quick actions.",
+    summary: "Companies, deals and tasks of a sales team.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3238,6 +3282,7 @@ export function CrmPage({ companies, people, deals, views, members, me }: { comp
     title: "Plum chat",
     category: "workspace",
     description: "A team chat in a deep plum frame: channels, direct messages, threads beside the conversation, a composer that formats while you type, activity, saved messages, search and calls.",
+    summary: "A team chat with channels, threads and calls.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3339,6 +3384,7 @@ export function ChatPage({ me, people, channels, messages, read }: { me: string;
     title: "Orchid mail",
     category: "workspace",
     description: "A mailbox that runs on the keyboard: one line for each conversation, reminders that read plain words, a message you can still take back, and a drawing when the inbox is empty.",
+    summary: "A mailbox that runs on the keyboard.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3422,6 +3468,7 @@ export function MailPage({ me, threads, people, labels }: { me: MailPerson; thre
     title: "Linen support",
     category: "workspace",
     description: "The help desk of a support team in four panels on linen: the inboxes, the list, the conversation you answer and what is known about it, with notes, macros, snooze and an assistant.",
+    summary: "A help desk in four panels.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3538,6 +3585,7 @@ export function SupportPage({ me, conversations, customers, people, teams, macro
     title: "Stone files",
     category: "workspace",
     description: "Browse the files of a team in tiles or a list. Pick, drag, rename, upload, share and restore them, and open one on a page of its own with comments.",
+    summary: "The files of a team, as tiles or a list.",
     usage: `"use client"
 
 import { StoneFilesScreen, type StoneFilesItem, type StoneFilesPerson } from "@/components/screens/stone-files-screen"
@@ -3633,6 +3681,7 @@ export function FilesPage({ files, people, me }: { files: StoneFilesItem[]; peop
     title: "Violet analytics",
     category: "workspace",
     description: "A report builder for product numbers: cards for the question, a chart and a table that answer it, funnels, retention, notes on a day, and boards you arrange.",
+    summary: "A report builder for product numbers.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -3744,6 +3793,7 @@ export function AnalyticsPage({
     title: "Apricot table",
     category: "workspace",
     description: "A workbook with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
+    summary: "A workbook with saved views and a dense grid.",
     usage: `"use client"
 
 import { ApricotTableScreen, type WorkbookTable, type TablePerson } from "@/components/screens/apricot-table-screen"
@@ -3824,6 +3874,7 @@ export function BasePage({ tables, people, me }: { tables: WorkbookTable[]; peop
     title: "Counter orders",
     category: "workspace",
     description: "The orders of a shop: a list with saved views, filters and bulk actions, one order with fulfillment, refunds, edits and a timeline, and a new order with drafts.",
+    summary: "The orders of a shop, from new to refunded.",
     usage: `"use client"
 
 import { CounterOrdersScreen, type Order, type OrderCustomer, type OrderProduct, type OrderStaff } from "@/components/screens/counter-orders-screen"
@@ -3907,6 +3958,7 @@ export function OrdersPage({ orders, products, customers, staff, me }: { orders:
     title: "Meadow home",
     category: "workspace",
     description: "The home of a small company in the middle of a pale green page: starred projects you drag into order, your schedule and what is yours to do. Projects open with their tools as cards, to-dos on a curve you can drag, messages and talks.",
+    summary: "Projects, a schedule and your to-dos on one page.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -4016,6 +4068,7 @@ export function HomePage(props: { me: HomePerson; people: HomePerson[]; projects
     title: "AI start",
     category: "workspace",
     description: "Where a chat with an assistant starts: a box to write in, a few prompts and the chats from before.",
+    summary: "Where a chat with an assistant starts.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -4081,6 +4134,7 @@ export function AskPage({ recent }: { recent: RecentChat[] }) {
     title: "AI chat",
     category: "workspace",
     description: "One chat with an agent: its steps, its answers, and a card where it stops and asks before it does something.",
+    summary: "One chat with an agent, with its steps.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -4170,6 +4224,7 @@ export function ChatPage({ id, title, initial }: { id: string; title: string; in
     title: "Settings",
     category: "workspace",
     description: "Four settings pages in one: general, members, billing and API keys, with the danger zone at the end of the first.",
+    summary: "General, members, billing and API keys.",
     usage: `"use client"
 
 import { usePathname, useRouter } from "next/navigation"
@@ -4250,6 +4305,7 @@ export function SettingsPage({ shell, groups, billing, members, keys }: Props) {
     title: "Choose a plan",
     category: "workspace",
     description: "The plans on a page of their own, with a table of what each one has and the questions people ask before they pay.",
+    summary: "The plans, a comparison and common questions.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -4305,6 +4361,7 @@ export function PlansPage({ plans, compare, current, planned, seats, renews }: P
     title: "Not found and errors",
     category: "workspace",
     description: "One page for when there is no page: a wrong link, something that broke, or a page this account can't open.",
+    summary: "A wrong link, an error or a page you can't open.",
     usage: `"use client"
 
 /* This is app/error.tsx. In app/not-found.tsx, render <StatusScreen appName="Acme" /> on its own. */

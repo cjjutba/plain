@@ -20,7 +20,7 @@ import { NextRequest } from "next/server";
 const catalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
 
 test("the catalogue holds names and descriptions, and nothing else of Plain Pro", () => {
-  const allowed = new Set(["products", "sets", "name", "slug", "title", "description", "href", "cover", "flows", "groups", "id", "text", "words", "parts", "kind", "label", "screens", "mode", "param", "views"]);
+  const allowed = new Set(["products", "sets", "name", "slug", "title", "description", "summary", "href", "cover", "flows", "groups", "id", "text", "words", "parts", "kind", "label", "screens", "mode", "param", "views"]);
   const walk = (value: unknown): void => {
     if (typeof value === "string") {
       expect(value.length, value).toBeLessThan(400);

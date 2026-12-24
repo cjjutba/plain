@@ -7,14 +7,9 @@ import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiec
 /** What a page says in the place where a free one has its install command. */
 function HowToGet() {
   return (
-    <>
-      <p>
-        This comes with <A href="/pro">Plain Pro</A>: every product and set, with their code, for ${PRICE.full} once. You own the files, the same as with the free kit.
-      </p>
-      <p>
-        Pro is not on sale yet, so there is no command to copy here. <A href="/pricing">The price and what is in it</A> are on the pricing page.
-      </p>
-    </>
+    <p>
+      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once</A>. Pro is not on sale yet.
+    </p>
   );
 }
 
@@ -35,14 +30,14 @@ export function viewsOf(screen: ProScreen): ProView[] {
 /** One screen of a Pro set. */
 export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen }) {
   const at = set.screens.indexOf(screen);
-  const step = (one?: ProScreen) => one && { href: `/screens/${one.name}`, title: one.title, text: one.description };
+  const step = (one?: ProScreen) => one && { href: `/screens/${one.name}`, title: one.title };
   return (
     <DocShell
       wide
       title={screen.title}
       badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
       above={<A href={`/screens/${set.id}`}>{set.label}</A>}
-      text={screen.description}
+      text={screen.summary ?? screen.description}
       top={<ProStage title={screen.title} views={viewsOf(screen)} mode={screen.mode} list="Pages and states" />}
       sections={[{ id: "get-it", title: "How you get it", body: <HowToGet /> }]}
       prev={step(set.screens[at - 1])}
@@ -58,7 +53,7 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
   const home = `/products/${product.slug}`;
   const all = piecesOf(product).filter((one) => one.kind === piece.kind);
   const at = all.findIndex((one) => one.slug === piece.slug);
-  const step = (one?: ProPiece) => one && { href: `${home}/${one.slug}`, title: one.title, text: one.description };
+  const step = (one?: ProPiece) => one && { href: `${home}/${one.slug}`, title: one.title };
   const parts = product.groups.flatMap((group) => group.parts);
   const live =
     piece.kind === "flow" ? inApp(piece.flow.href) : `/view/${piece.part.name}`;
@@ -86,9 +81,9 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
                 body: (
                   <List
                     items={made.map((part) => (
-                      <span key={part.name}>
-                        <A href={`${home}/${part.slug}`}>{part.title}</A>. {part.description}
-                      </span>
+                      <A key={part.name} href={`${home}/${part.slug}`}>
+                        {part.title}
+                      </A>
                     ))}
                   />
                 ),
@@ -103,9 +98,9 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
                 body: (
                   <List
                     items={flows.map((flow) => (
-                      <span key={flow.id}>
-                        <A href={`${home}/${flowSlug(flow)}`}>{flow.title}</A>. {flow.text}
-                      </span>
+                      <A key={flow.id} href={`${home}/${flowSlug(flow)}`}>
+                        {flow.title}
+                      </A>
                     ))}
                   />
                 ),

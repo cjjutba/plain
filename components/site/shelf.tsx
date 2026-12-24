@@ -55,7 +55,7 @@ export function Shelf({ groups, featured }: { groups: NavIndex["groups"]; featur
             className="min-w-0"
             variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } } }}
           >
-            <PreviewCard name={c.name} title={c.title} description={c.description} className="h-full" />
+            <PreviewCard name={c.name} title={c.title} className="h-full" />
           </motion.div>
         ))}
       </motion.div>

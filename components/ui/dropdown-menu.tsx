@@ -59,28 +59,43 @@ function DropdownMenuGroup(props: React.ComponentProps<typeof DropdownMenuPrimit
   return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
+/* With asChild, a link that calls its router stops the click, and Radix then takes the row for one that
+   keeps the menu open. So the link's own onClick runs around the row, after the menu has heard the click. */
 function DropdownMenuItem({
   className,
   inset,
   variant = "default",
+  asChild,
+  children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   inset?: boolean
   /** "danger" is another name for destructive. */
   variant?: "default" | "destructive" | "danger"
 }) {
-  return (
+  const child = asChild && React.isValidElement<{ onClick?: React.MouseEventHandler }>(children) ? children : undefined
+  const follow = child?.props.onClick
+  const item = (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       data-inset={inset || undefined}
       data-variant={variant === "danger" ? "destructive" : variant}
+      asChild={asChild}
       className={cn(
         menuItemClasses,
         "group/menu-item data-[variant=destructive]:text-danger-ink data-[variant=destructive]:focus:bg-danger/16 data-[variant=destructive]:[&_svg]:text-danger-ink",
         className
       )}
       {...props}
-    />
+    >
+      {child && follow ? React.cloneElement(child, { onClick: undefined }) : children}
+    </DropdownMenuPrimitive.Item>
+  )
+  if (!follow) return item
+  return (
+    <div role="none" className="contents" onClick={follow}>
+      {item}
+    </div>
   )
 }
 
