@@ -253,7 +253,7 @@ const soft = cn(text, "h-10 rounded-[10px]! border-transparent bg-surface px-[10
 const quiet = cn(text, "h-10 rounded-[8px]! px-3 text-ink-2 hover:bg-hover sm:h-8")
 const link = "rounded-[3px] underline underline-offset-2 hover:text-ink focus-ring"
 const control =
-  "w-full rounded-[8px] border border-edge bg-field text-[16px] leading-5 font-medium tracking-[-0.0165em] text-ink outline-none transition-[border-color,box-shadow] duration-[140ms] placeholder:text-ink-3 focus:border-brand focus:shadow-[0_0_0_1px_var(--brand)] aria-invalid:border-danger-ink aria-invalid:focus:shadow-[0_0_0_1px_var(--danger-ink)] sm:text-[14px]"
+  "w-full rounded-[8px] border border-edge bg-field text-[16px] leading-5 font-medium tracking-[-0.0165em] text-ink outline-none transition-[border-color,box-shadow] duration-[140ms] placeholder:text-ink-3 focus:border-brand focus:outline-hidden focus:shadow-[0_0_0_1px_var(--brand)] aria-invalid:border-danger-ink aria-invalid:focus:shadow-[0_0_0_1px_var(--danger-ink)] sm:text-[14px]"
 
 /** "Acme Labs" to "acme-labs". */
 function toHandle(name: string) {
@@ -668,7 +668,7 @@ function PreviewOnboardingScreen({
             dir="ltr"
             className={cn(
               control,
-              "flex h-10 items-center ps-[9px] sm:h-[34px] focus-within:border-brand focus-within:shadow-[0_0_0_1px_var(--brand)]",
+              "flex h-10 items-center ps-[9px] sm:h-[34px] focus-within:border-brand focus-within:outline-hidden focus-within:shadow-[0_0_0_1px_var(--brand)]",
               problems.handle && "border-danger-ink focus-within:border-danger-ink focus-within:shadow-[0_0_0_1px_var(--danger-ink)]"
             )}
           >

@@ -203,7 +203,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const label = "text-[15px] leading-[18px] font-medium"
 const small = "text-[13px] leading-[18px] font-medium"
 const control =
-  "h-11 w-full rounded-none border border-line-field bg-field px-[11px] text-[16px] text-ink shadow-none outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink focus:border-ink focus:shadow-[0_0_0_1px_var(--ink)] focus-visible:outline-none aria-invalid:border-danger aria-invalid:ring-0 aria-invalid:focus:shadow-[0_0_0_1px_var(--danger)] md:h-[30px] md:text-[13px]"
+  "h-11 w-full rounded-none border border-line-field bg-field px-[11px] text-[16px] text-ink shadow-none outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink focus:border-ink focus:shadow-[0_0_0_1px_var(--ink)] focus-visible:outline-hidden aria-invalid:border-danger aria-invalid:ring-0 aria-invalid:focus:shadow-[0_0_0_1px_var(--danger)] md:h-[30px] md:text-[13px]"
 const primary = "h-11 w-full border-0 text-[15px] transition-[scale,opacity] hover:bg-primary hover:opacity-80 md:h-9 md:text-[13px]"
 const quiet = cn(small, "inline-flex h-11 items-center justify-center rounded-full px-3 text-ink-2 transition-colors duration-150 hover:text-ink focus-ring md:h-7")
 

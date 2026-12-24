@@ -39,7 +39,7 @@ const look = [
   "[--ink:#3c4257] [--ink-2:#414552] [--ink-3:#5f6b80] [--label:#3c4f69] [--strong:#1a2c44]",
   "[--line:#d4dee9] [--edge:#8792a2] [--guide:rgb(26_44_68/0.08)] [--strip:rgb(245_245_245/0.4)] [--strip-line:#ecf1f6]",
   "[--brand:#675dff] [--brand-ink:#ffffff] [--link:#5b4ee8] [--idle:#b3aeff] [--idle-ink:#2a2270] [--focus:#7a6ff0] [--halo:#e0d9fb]",
-  "[--danger:#c0123c] [--ok:#217005] [--veil:rgb(214_221_232/0.78)]",
+  "[--danger:#c0123c] [--danger-ink:var(--danger)] [--ok:#217005] [--veil:rgb(214_221_232/0.78)]",
   "dark:[--page:#0d1017] dark:[--card:#171b26] dark:[--surface:#171b26] dark:[--field:#11141d] dark:[--hover:#222838] dark:[--fill:#232939]",
   "dark:[--ink:#eef0f7] dark:[--ink-2:#c6cbda] dark:[--ink-3:#9ea6ba] dark:[--label:#c6cbda] dark:[--strong:#e3e6f0]",
   "dark:[--line:#2e3547] dark:[--edge:#6c758c] dark:[--guide:rgb(255_255_255/0.08)] dark:[--strip:rgb(23_27_38/0.62)] dark:[--strip-line:rgb(255_255_255/0.08)]",
@@ -1048,7 +1048,7 @@ function SignUp({
                 name="country"
                 autoComplete="country-name"
                 defaultValue="United States"
-                className="h-[46px] w-full cursor-pointer appearance-none rounded-[6px] border border-(--edge) bg-field pe-10 ps-3 text-base text-ink outline-none focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_3px_var(--halo)] md:text-[14px]"
+                className="h-[46px] w-full cursor-pointer appearance-none rounded-[6px] border border-(--edge) bg-field pe-10 ps-3 text-base text-ink outline-none focus-visible:border-(--focus) focus-visible:outline-hidden focus-visible:shadow-[0_0_0_3px_var(--halo)] md:text-[14px]"
               >
                 {countries.map((name) => (
                   <option key={name}>{name}</option>
@@ -1293,7 +1293,7 @@ function Fold({ open, children }: { open: boolean; children: React.ReactNode }) 
 }
 
 const fieldClass =
-  "block h-11 w-full min-w-0 appearance-none rounded-[6px] border border-(--edge) bg-field px-3 text-base text-(--strong) outline-none transition-[box-shadow,border-color] duration-240 read-only:bg-fill read-only:text-ink-3 focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_3px_var(--halo)] aria-invalid:border-danger autofill:shadow-[inset_0_0_0_40px_var(--field)] autofill:[-webkit-text-fill-color:var(--strong)]"
+  "block h-11 w-full min-w-0 appearance-none rounded-[6px] border border-(--edge) bg-field px-3 text-base text-(--strong) outline-none transition-[box-shadow,border-color] duration-240 read-only:bg-fill read-only:text-ink-3 focus-visible:border-(--focus) focus-visible:outline-hidden focus-visible:shadow-[0_0_0_3px_var(--halo)] aria-invalid:border-danger autofill:shadow-[inset_0_0_0_40px_var(--field)] autofill:[-webkit-text-fill-color:var(--strong)]"
 
 function Field({
   label,

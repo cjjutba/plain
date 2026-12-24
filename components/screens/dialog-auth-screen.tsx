@@ -35,7 +35,7 @@ const look = [
   "[--ink:#211217] [--ink-2:#755760] [--ink-3:#755760] [--line:#a98a90] [--line-soft:#f4e7dd]",
   "[--brand:#4c2934] [--brand-ink:#ffffff] [--brand-hover:#28030f] [--brand-press:#211217]",
   "[--sand:#f4e7dd] [--sand-hover:#f0dfd1] [--sand-press:#ecd7c6] [--pale:#eadde1]",
-  "[--danger:#c4262c] [--link:#1a55c0] [--halo:#2255c3] [--band:#f5ede8] [--quiet:#f5f5f5] [--edge:#8c8c8c] [--overlay:rgb(0_0_0/0.5)]",
+  "[--danger:#c4262c] [--danger-ink:var(--danger)] [--focus:var(--halo)] [--link:#1a55c0] [--halo:#2255c3] [--band:#f5ede8] [--quiet:#f5f5f5] [--edge:#8c8c8c] [--overlay:rgb(0_0_0/0.5)]",
   "dark:[--page:#171213] dark:[--surface:#221a1c] dark:[--field:#1c1517] dark:[--hover:#3a2b2e]",
   "dark:[--ink:#f7efec] dark:[--ink-2:#c9b1b6] dark:[--ink-3:#b49ca2] dark:[--line:#7d666b] dark:[--line-soft:#3a2d30]",
   "dark:[--brand:#f2dbe1] dark:[--brand-ink:#2b0d17] dark:[--brand-hover:#fff0f3] dark:[--brand-press:#e3c3cb]",
@@ -1145,7 +1145,7 @@ function CardField({
         className={cn(
           /* 16px on a phone, or iOS zooms in on the field. */
           "block h-10 w-full min-w-0 appearance-none rounded-[12px] border border-line bg-field px-3 text-base text-ink transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-ink-3 hover:border-ink-2 sm:text-[14px]",
-          "focus-visible:border-ink-2 focus-visible:ring-[1.5px] focus-visible:ring-ink-2/60 aria-invalid:border-danger aria-invalid:ring-danger/40",
+          "focus-visible:border-ink-2 focus-visible:outline-hidden focus-visible:ring-[1.5px] focus-visible:ring-ink-2/60 aria-invalid:border-danger aria-invalid:ring-danger/40",
           "autofill:shadow-[inset_0_0_0_40px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
           gap,
           className
@@ -1190,7 +1190,7 @@ function SheetField({
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
             "block h-12 w-full min-w-0 appearance-none rounded-[8px] border border-(--edge) bg-field px-4 text-[16px] text-ink transition-[border-color,box-shadow] duration-150 outline-none hover:border-ink-2",
-            "focus-visible:border-(--link) focus-visible:ring-1 focus-visible:ring-(--link) aria-invalid:border-danger aria-invalid:ring-danger",
+            "focus-visible:border-(--link) focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-(--link) aria-invalid:border-danger aria-invalid:ring-danger",
             "autofill:shadow-[inset_0_0_0_48px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
             end && "pe-14"
           )}

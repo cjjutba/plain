@@ -28,7 +28,7 @@ const look = [
   "font-['Figtree_Variable',system-ui,sans-serif]",
   "[--page:#ffffff] [--surface:#ffffff] [--field:#ffffff] [--hover:#f5f5f5]",
   "[--ink:#131313] [--ink-2:#5d5d5d] [--ink-3:#767676] [--line:#d9d9d9]",
-  "[--brand:#3e68ff] [--danger:#d00e17] [--ok:#1a9f52]",
+  "[--brand:#3e68ff] [--danger:#d00e17] [--danger-ink:var(--danger)] [--focus:var(--brand)] [--ok:#1a9f52]",
   "dark:[--page:#121212] dark:[--surface:#121212] dark:[--field:#121212] dark:[--hover:#1f1f1f]",
   "dark:[--ink:#f3f3f3] dark:[--ink-2:#b4b4b4] dark:[--ink-3:#949494] dark:[--line:#3d3d3d]",
   "dark:[--brand:#8ca6ff] dark:[--danger:#ff7b7b] dark:[--ok:#3ccf7d]",
@@ -755,7 +755,7 @@ function PillField({
           aria-describedby={cn(describedBy, error && `${field}-error`) || undefined}
           className={cn(
             "peer block h-13 w-full min-w-0 appearance-none rounded-full border border-line bg-field px-[21px] text-base text-ink transition-[border-color,box-shadow] duration-(--motion-fast) ease-plain outline-none",
-            "focus:border-brand focus:ring-1 focus:ring-brand/40 read-only:focus:border-line read-only:focus:ring-0",
+            "focus:border-brand focus:outline-hidden focus:ring-1 focus:ring-brand/40 read-only:focus:border-line read-only:focus:ring-0",
             "aria-invalid:border-danger aria-invalid:focus:ring-danger/40",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_60px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",

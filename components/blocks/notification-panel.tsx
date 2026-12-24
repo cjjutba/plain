@@ -66,7 +66,7 @@ function NotificationPanel({
     if (ids.length === 0) return
     setRead((all) => [...all, ...ids])
     setError("")
-    const done = await attempt(() => onRead?.(ids), "That was not saved. Try again.")
+    const done = await attempt(() => onRead?.(ids), "It was not saved. Try again.")
     if (done.ok) return
     setRead((all) => all.filter((id) => !ids.includes(id)))
     setError(done.message)

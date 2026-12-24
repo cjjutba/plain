@@ -36,7 +36,7 @@ const look = [
   "[--surface:#f6f5f0] [--field:#ffffff] [--hover:#f2f2f0] [--tint:rgb(0_0_0/0.075)] [--card-line:#e3e0d4] [--card-shadow:rgb(20_44_72/0.18)]",
   "[--ink:#111111] [--ink-2:#404040] [--ink-3:#666666] [--line:#86887d] [--line-soft:#dbded4] [--edge:#86887d] [--shelf:#e1dddd]",
   "[--brand:#f7a501] [--brand-ink:#111111] [--frame:#9d6a12] [--frame-hover:#7d5002]",
-  "[--link:#bd3c00] [--link-hover:#a03300] [--mention:#1b5fcc] [--focus:#e04700] [--danger:#bd2f05] [--ok:#388600] [--note:rgb(30_56_84/0.82)] [--foot:#46525e]",
+  "[--link:#bd3c00] [--link-hover:#a03300] [--mention:#1b5fcc] [--focus:#e04700] [--danger:#bd2f05] [--danger-ink:var(--danger)] [--ok:#388600] [--note:rgb(30_56_84/0.82)] [--foot:#46525e]",
   "dark:[--page:#132237] dark:[--sky-1:#0c1627] dark:[--sky-2:#132237] dark:[--sky-3:#1c3150] dark:[--glow:rgb(120_160_220/0.14)]",
   "dark:[--surface:#23241f] dark:[--field:#171814] dark:[--hover:#33352d] dark:[--tint:rgb(255_255_255/0.1)] dark:[--card-line:#3d3f36] dark:[--card-shadow:rgb(0_0_0/0.45)]",
   "dark:[--ink:#f4f4ef] dark:[--ink-2:#c9cbc0] dark:[--ink-3:#a2a497] dark:[--line:#797b6e] dark:[--line-soft:#45473d] dark:[--edge:#797b6e] dark:[--shelf:#3a3c33]",

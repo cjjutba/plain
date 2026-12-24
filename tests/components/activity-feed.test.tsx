@@ -38,3 +38,8 @@ test("an empty kind does not claim there is nothing further back", async () => {
   await user.click(screen.getByRole("radio", { name: "Files" }));
   expect(screen.getByText(/may be some further back/)).toBeTruthy();
 });
+
+test("the time reads the way it does in the calendar", () => {
+  render(<ActivityFeed items={[item({})]} />);
+  expect(screen.getByText(/^3:42\sPM$/)).toBeTruthy();
+});

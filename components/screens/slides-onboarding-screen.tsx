@@ -1149,7 +1149,7 @@ function WorkspaceStep({ answers, change, save, busy, focus, appName, onWorkspac
         maxLength={60}
         placeholder="Workspace name"
         autoComplete="organization"
-        className="mt-8 block h-12 w-full min-w-0 bg-transparent text-[32px] leading-[48px] font-medium tracking-[-0.016em] caret-ink outline-none transition-shadow duration-200 ease-linear placeholder:text-ink-2 focus:shadow-[0_1px_0_var(--line-field)] sm:text-[40px] lg:mt-[59.5px]"
+        className="mt-8 block h-12 w-full min-w-0 bg-transparent text-[32px] leading-[48px] font-medium tracking-[-0.016em] caret-ink outline-none transition-shadow duration-200 ease-linear placeholder:text-ink-2 focus:outline-hidden focus:shadow-[0_1px_0_var(--line-field)] sm:text-[40px] lg:mt-[59.5px]"
         onChange={(event) => {
           setProblem("")
           change({ workspace: event.target.value })

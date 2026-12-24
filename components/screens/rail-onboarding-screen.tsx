@@ -1471,7 +1471,7 @@ function Grow({ value, max, placeholder, wrong, onChange, onEnter, type, min }: 
         maxLength={max}
         value={value}
         placeholder={placeholder}
-        className={cn(type, "col-start-1 row-start-1 size-full resize-none overflow-hidden rounded-[12px] bg-transparent text-ink caret-ink outline-none [overflow-wrap:anywhere] focus-visible:outline-none")}
+        className={cn(type, "col-start-1 row-start-1 size-full resize-none overflow-hidden rounded-[12px] bg-transparent text-ink caret-ink outline-none [overflow-wrap:anywhere] focus-visible:outline-hidden")}
         onChange={(event) => onChange(event.target.value.replace(/\n/g, " "))}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.nativeEvent.isComposing) return
@@ -1535,7 +1535,7 @@ function Years({ value, onChange }: { value: number; onChange: (value: number) =
         aria-valuemax={MOST_YEARS}
         aria-valuetext={`${value} ${value === 1 ? "year" : "years"}`}
         value={value}
-        className="w-[120px] rounded-[16px] bg-transparent text-center text-[88px] leading-[88px] font-bold tracking-[-0.04em] text-ink outline-none md:w-[147px] md:text-[116px] md:leading-[116px]"
+        className="w-[120px] rounded-[16px] bg-transparent text-center text-[88px] leading-[88px] font-bold tracking-[-0.04em] text-ink outline-none focus:outline-hidden md:w-[147px] md:text-[116px] md:leading-[116px]"
         onChange={(event) => onChange(Math.min(MOST_YEARS, Number(event.target.value.replace(/\D/g, "").slice(-2))))}
         onBlur={() => (typing.current = false)}
         onKeyDown={(event) => {
@@ -1579,7 +1579,7 @@ function Price({ value, currency, hint, wrong, onChange }: { value: number | nul
           aria-invalid={wrong || undefined}
           value={text}
           placeholder={say(hint)}
-          className="absolute inset-0 size-full bg-transparent text-ink outline-none placeholder:text-(--big)"
+          className="absolute inset-0 size-full bg-transparent text-ink outline-none focus:outline-hidden placeholder:text-(--big)"
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, "").slice(0, 6)) || null)}
         />
       </span>
@@ -1767,7 +1767,7 @@ function useFresh<T>(open: boolean, from: T) {
   return [value, setValue] as const
 }
 
-const field = "h-14 w-full rounded-[12px] bg-field px-4 pt-[18px] text-[16px] leading-5 text-ink shadow-[inset_0_0_0_1px_var(--edge)] outline-none transition-shadow duration-200 focus:shadow-[inset_0_0_0_2px_var(--ink)] aria-invalid:shadow-[inset_0_0_0_2px_var(--danger-ink)]"
+const field = "h-14 w-full rounded-[12px] bg-field px-4 pt-[18px] text-[16px] leading-5 text-ink shadow-[inset_0_0_0_1px_var(--edge)] outline-none transition-shadow duration-200 focus:outline-hidden focus:shadow-[inset_0_0_0_2px_var(--ink)] aria-invalid:shadow-[inset_0_0_0_2px_var(--danger-ink)]"
 
 /** A field with its label inside, over the text. */
 function Labelled({ label, className, ...props }: React.ComponentProps<"input"> & { label: string }) {

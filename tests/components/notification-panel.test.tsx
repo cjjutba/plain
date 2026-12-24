@@ -24,7 +24,7 @@ test("a failed save turns them unread again", async () => {
   expect(screen.queryByText("Unread", { selector: ".sr-only" })).toBeNull();
   await act(async () => fail(new Error("500")));
   expect(screen.getAllByText("Unread", { selector: ".sr-only" })).toHaveLength(2);
-  expect(screen.getByRole("alert").textContent).toBe("That was not saved. Try again.");
+  expect(screen.getByRole("alert").textContent).toBe("It was not saved. Try again.");
 });
 
 test("the settings button closes the list", async () => {

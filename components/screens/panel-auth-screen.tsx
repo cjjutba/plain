@@ -35,7 +35,7 @@ const look = [
   "[font-family:-apple-system,system-ui,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif]",
   "[--page:#ffffff] [--canvas:#f7f7f8] [--surface:#fdfdfd] [--field:#fafafa] [--hover:#f0eff1]",
   "[--ink:#3c323e] [--ink-2:#655d67] [--ink-3:#746d76] [--line:rgb(81_76_84/0.15)] [--switch-off:#b5b1b6]",
-  "[--ok:#3d7346] [--danger:#913b21] [--alert:#ce5d55] [--focus:#b05fce] [--press:#655d67] [--stage:#2a222b]",
+  "[--ok:#3d7346] [--danger:#913b21] [--danger-ink:var(--danger)] [--alert:#ce5d55] [--focus:#b05fce] [--press:#655d67] [--stage:#2a222b]",
   "dark:[--page:#151016] dark:[--canvas:#1e181f] dark:[--surface:#2a232b] dark:[--field:#191419] dark:[--hover:#362d37]",
   "dark:[--ink:#f3f3f4] dark:[--ink-2:#c4c1c5] dark:[--ink-3:#a39fa4] dark:[--line:rgb(255_255_255/0.14)] dark:[--switch-off:#5a525c]",
   "dark:[--ok:#8fcf9a] dark:[--danger:#f2a996] dark:[--focus:#d9a3ee] dark:[--press:#d0ced1]",
@@ -750,7 +750,7 @@ function TextField({
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
             "block h-11 w-full min-w-0 appearance-none rounded-[12px] border border-line bg-field px-3 text-base text-ink outline-none",
-            "transition-[background-color,border-color] duration-(--motion-base) focus:border-ink focus:ring-1 focus:ring-ink",
+            "transition-[background-color,border-color] duration-(--motion-base) focus:border-ink focus:outline-hidden focus:ring-1 focus:ring-ink",
             "aria-invalid:border-(--alert) aria-invalid:bg-(--alert)/5 aria-invalid:focus:ring-(--alert)",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_44px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",

@@ -28,7 +28,7 @@ import "@fontsource-variable/geist"
 const look = [
   "[font-family:'Geist_Variable',system-ui,sans-serif]",
   "[--page:#ffffff] [--canvas:#f2f1ef] [--surface:#ffffff] [--stage:#f3f1f0] [--hover:#eceae8]",
-  "[--ink:#0d0d0d] [--ink-2:#6f6e6c] [--ink-3:#737270] [--line:#918e8b] [--waiting:#6b6967] [--press:#242424] [--danger:#b43721]",
+  "[--ink:#0d0d0d] [--ink-2:#6f6e6c] [--ink-3:#737270] [--line:#918e8b] [--waiting:#6b6967] [--press:#242424] [--danger:#b43721] [--danger-ink:var(--danger)] [--focus:var(--ink)]",
   "dark:[--page:#0e0d0d] dark:[--canvas:#1c1b1a] dark:[--surface:#161514] dark:[--stage:#1b1918] dark:[--hover:#262423]",
   "dark:[--ink:#f5f4f3] dark:[--ink-2:#aaa7a4] dark:[--ink-3:#989592] dark:[--line:#6e6a67] dark:[--waiting:#989592] dark:[--press:#dbd9d7] dark:[--danger:#ff907c]",
   "[--brand:var(--ink)] [--brand-ink:var(--page)] [--elev-card:none] [--motion-press:1]",
@@ -963,7 +963,7 @@ function Field({ label, error, type = "text", ...props }: React.ComponentProps<"
     <div>
       <div
         className={cn(
-          "relative h-[52px] rounded-[16px] border border-line transition-[border-color,box-shadow] duration-150 focus-within:border-ink focus-within:shadow-[0_0_0_1px_var(--ink)]",
+          "relative h-[52px] rounded-[16px] border border-line transition-[border-color,box-shadow] duration-150 focus-within:border-ink focus-within:outline-hidden focus-within:shadow-[0_0_0_1px_var(--ink)]",
           error && "border-danger focus-within:border-danger focus-within:shadow-[0_0_0_1px_var(--danger)]"
         )}
       >
