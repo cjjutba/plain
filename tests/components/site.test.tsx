@@ -198,7 +198,7 @@ test("a card on the components page keeps its link and loads its demo when it co
       disconnect() {}
     },
   );
-  render(<PreviewCard name="button" title="Button" description="A button." />);
+  render(<PreviewCard name="button" title="Button" />);
   expect(screen.getByRole("link", { name: /^Button/ })).toHaveProperty("pathname", "/components/button");
   expect(document.querySelector("[data-slot=button]")).toBeNull();
   await act(async () => seen[0]([{ isIntersecting: true }], {}));

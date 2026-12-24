@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Plain Pro",
-  description: `Whole apps as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once. Look inside every page before it goes on sale.`,
+  description: `Whole apps as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once or $${PRICE.yearly} a year. Look inside every page before it goes on sale.`,
 };
 
 /* The way through each product, from the first visit to the money. A product that is not here shows its first flows. */
@@ -209,7 +209,7 @@ export default function ProPage() {
         </p>
         <h2 className="mt-4 text-[clamp(38px,5.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.045em]">${PRICE.full} once.</h2>
         <p className="mt-4 text-[17px] text-balance text-ink-2">
-          ${PRICE.early} for the first {PRICE.earlyBuyers} buyers.
+          Or ${PRICE.yearly} a year. The first {PRICE.earlyBuyers} buyers pay ${PRICE.early} once.
         </p>
         {!ON_SALE && <p className="mt-1.5 text-[15px] text-ink-2">Not on sale yet.</p>}
         <Button asChild size="lg" className="mt-7">

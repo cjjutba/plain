@@ -194,6 +194,8 @@ export const ALIASES: Record<string, string[]> = {
   "404": ["status-screen"],
   "not found": ["status-screen", "empty-state"],
   "error page": ["status-screen"],
+  "status page": ["status-screen"],
+  "status screen": ["status-screen"],
 };
 
 /* These also describe a part with a name of its own. "Toast message" is a toast and "status badge" is a badge. */
@@ -221,7 +223,7 @@ const entry = (hit: Omit<Hit, "score">, notes: string[] = [], meanings = ""): En
 /* Components, then blocks, then screens, then icons: the order of a tie. */
 const ENTRIES: Entry[] = [
   ...COMPONENTS.map((c) =>
-    entry({ name: c.name, title: c.title, kind: "component", category: CATEGORIES.find((g) => g.id === c.category)!.id, description: c.description, url: `${SITE_URL}/components/${c.name}` }, c.notes),
+    entry({ name: c.name, title: c.title, kind: "component", category: CATEGORIES.find((g) => g.id === c.category)!.id, description: c.description, url: `${SITE_URL}/components/${c.name}` }, [...c.notes, ...(c.styling ?? [])]),
   ),
   ...BLOCKS.map((b) => entry({ name: b.name, title: b.title, kind: "block", category: b.category, description: b.description, url: `${SITE_URL}/blocks/${b.name}` }, b.notes)),
   ...SCREENS.map((s) => entry({ name: s.name, title: s.title, kind: "screen", category: s.category, description: s.description, url: `${SITE_URL}/screens/${s.name}` }, s.notes)),

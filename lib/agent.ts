@@ -164,6 +164,8 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
     out.push("## Props", `Plain adds no props of its own. Behaviour and props come from [${item.primitive.label}](${item.primitive.href}).`);
   }
 
+  if (item.styling) out.push("## Styling", list(item.styling));
+
   out.push("## When to use it", list(item.notes));
 
   const d = componentDetails(item.name);
@@ -867,7 +869,7 @@ export function llmsText() {
       list(SCREENS.map((s) => `[${s.title}](${SITE_URL}/screens/${s.name}.md): ${s.description}`)),
       "## Plain Pro",
       `Paid, and not on sale yet, so none of it can be installed. [What is in it](${SITE_URL}/pro), [the price](${SITE_URL}/pricing).`,
-      list([...PRO_PRODUCTS.map((p) => `[${p.title}](${SITE_URL}/products/${p.slug}): ${p.description}`), ...PRO_SETS.map((s) => `[${s.label}](${SITE_URL}/screens#${s.id}): ${s.screens.length} screens. ${s.text}`)]),
+      list([...PRO_PRODUCTS.map((p) => `[${p.title}](${SITE_URL}/products/${p.slug}): ${p.description}`), ...PRO_SETS.map((s) => `[${s.label}](${SITE_URL}/screens/${s.id}): ${s.screens.length} screens. ${s.text}`)]),
       "## Icons",
       `[Icons](${SITE_URL}/icons): ${ICONS.length} animated icons in ${iconStyles()}. Install one with \`@plain/icon-<name>\` or all of them with \`@plain/icons\`, and import it from \`@/components/icons/<name>\`. The props, SVG and source of one: ${SITE_URL}/icons/<name>.md`,
       list(ICON_CATEGORIES.map((c) => `${c.label}: ${ICONS.filter((i) => i.category === c.id).map((i) => i.name).join(", ")}`)),

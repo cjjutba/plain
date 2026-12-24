@@ -12,11 +12,10 @@ import { basename, join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import { flows } from "@/components/site/flows";
 import { BLOCKS, type Block } from "@/lib/blocks";
 import { SCALE, SMALL } from "@/lib/pro";
 import { SCREENS, type Screen } from "@/lib/screens";
-import { SHOT_SIZES, WALK, blockSize, shotFile, shotModes, smallFile, stepFile } from "@/lib/shots";
+import { SHOT_SIZES, blockSize, shotFile, shotModes, smallFile } from "@/lib/shots";
 
 const FOLDER = "public/shots";
 const AT_ONCE = 4;
@@ -34,20 +33,25 @@ const READY: Record<string, (page: Page) => Promise<unknown>> = {
   "agent-steps": (page) => page.getByRole("button", { name: /^Worked for/ }).click(),
 };
 
-type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; size: { width: number; height: number }; /** Pixels in the picture for each one of the page. */ scale: number; /** Whether the cards get a small copy of it. */ small?: boolean };
+/* A block that is lower than its card would leave the bottom of it empty. Only a page that holds one thing moves. */
+function center() {
+  const main = document.querySelector("main");
+  const block = main?.children.length === 1 ? main.children[0].getBoundingClientRect() : null;
+  if (!main || !block || document.documentElement.scrollHeight > innerHeight || getComputedStyle(main).display !== "block") return;
+  main.style.paddingTop = `${(innerHeight - block.height) / 2}px`;
+  main.style.paddingBottom = "0";
+}
+
+type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; size: { width: number; height: number }; /** Pixels in the picture for each one of the page. */ scale: number; /** Put in the middle when it is lower than its picture. */ middle?: boolean; /** Whether the cards get a small copy of it. */ small?: boolean };
 
 const shotsOfScreen = ({ name, mode }: Screen): Shot[] =>
   shotModes(mode).flatMap((look) => (["wide", "phone"] as const).map((size) => ({ of: name, file: join("public", shotFile(name, look, size)), path: `/view/${name}?mode=${look}`, size: SHOT_SIZES[size], scale: size === "phone" ? 2 : SCALE, small: size === "wide" })));
 
 /* A small block is taken sharper, because its card is nearly as wide as it is. */
 const shotsOfBlock = ({ name, thumb }: Block): Shot[] =>
-  shotModes().map((look) => ({ of: name, file: join("public", shotFile(name, look, "wide")), path: `/view/${name}?mode=${look}`, size: blockSize(thumb), scale: thumb > 1000 ? 1.4 : 2 }));
+  shotModes().map((look) => ({ of: name, file: join("public", shotFile(name, look, "wide")), path: `/view/${name}?mode=${look}`, size: blockSize(thumb), scale: thumb > 1000 ? 1.4 : 2, middle: true }));
 
-const steps = flows()
-  .filter((flow) => flow.name === WALK)
-  .flatMap(({ name, mode, steps }) => steps.map((step): Shot => ({ of: name, file: join("public", stepFile(step)), path: `/view/${name}?mode=${mode}&step=${step}`, size: SHOT_SIZES.phone, scale: 2 })));
-
-const all = [...SCREENS.flatMap(shotsOfScreen), ...BLOCKS.flatMap(shotsOfBlock), ...steps];
+const all = [...SCREENS.flatMap(shotsOfScreen), ...BLOCKS.flatMap(shotsOfBlock)];
 
 const shrink = (file: string) => sharp(file).resize({ width: SMALL }).avif({ quality: 50, effort: 3 }).toFile(smallFile(file));
 
@@ -57,7 +61,7 @@ async function run() {
   console.log(`${queue.length} of ${all.length} pictures to take`);
   const browser = await chromium.launch();
   const failed: string[] = [];
-  const take = async ({ of, file, path, size, scale, small }: Shot) => {
+  const take = async ({ of, file, path, size, scale, small, middle }: Shot) => {
     const context = await browser.newContext({ viewport: size, deviceScaleFactor: scale, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
     try {
       const page = await context.newPage();
@@ -72,6 +76,7 @@ async function run() {
       await READY[of]?.(page);
       if (READY[of]) await page.waitForTimeout(800);
       await page.addStyleTag({ content: HIDE });
+      if (middle) await page.evaluate(center);
       await page.evaluate(() => {
         if (!document.querySelector("[role=dialog]")) (document.activeElement as HTMLElement | null)?.blur();
       });

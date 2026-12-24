@@ -24,7 +24,10 @@ export type Block = {
   name: string;
   title: string;
   category: BlockCategory;
+  /** All of it, for agents and search engines. */
   description: string;
+  /** The one line on its page, at most twelve words. Left out when the description is that short. */
+  summary?: string;
   usage: string;
   /** What it does and what is left to you. */
   notes: string[];
@@ -41,6 +44,7 @@ export const BLOCKS: Block[] = [
     title: "App shell",
     category: "layout",
     description: "The frame of an app: a sidebar that collapses to a rail, a bar with the page title, and the page. Four layouts, a sheet on phones, and a part for your layout file that stays while the pages change.",
+    summary: "The frame of an app: sidebar, top bar and page.",
     usage: `// components/frame.tsx
 "use client"
 
@@ -138,6 +142,7 @@ export default function ProjectsPage() {
     title: "Page header",
     category: "layout",
     description: "The top of a page: a title, a status, the main action and a row of views. The other actions move into a menu on phones.",
+    summary: "The top of a page: title, status and actions.",
     usage: `"use client"
 
 import { usePathname, useRouter } from "next/navigation"
@@ -181,7 +186,7 @@ export function ProjectHeader() {
       ["current", "string", "", "The href of the open view."],
       ["onNavigate", "(href: string) => void", "", "Called on a link click, in place of the browser's own navigation."],
     ],
-    height: 420,
+    height: 720,
     thumb: 1000,
   },
   {
@@ -189,6 +194,7 @@ export function ProjectHeader() {
     title: "Detail panel",
     category: "layout",
     description: "One item from a list, open beside it. It sits next to the rows on a wide screen and is a sheet on a narrow one.",
+    summary: "One item from a list, open beside it.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -250,6 +256,7 @@ export function Issues({ issues }: { issues: Detail[] }) {
     title: "Notification panel",
     category: "layout",
     description: "A bell with a dot, and the list behind it: all or unread, with one button to mark everything as read.",
+    summary: "A bell with a dot, and the list behind it.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -286,13 +293,14 @@ export function Bell({ items }: { items: Notice[] }) {
       ["defaultOpen", "boolean", "false", "Start with the list open."],
     ],
     height: 620,
-    thumb: 760,
+    thumb: 640,
   },
   {
     name: "verify-code",
     title: "Verify code",
     category: "auth",
     description: "The code from an email, six digits unless you say otherwise. The last digit checks it, and a new code can be sent after a countdown.",
+    summary: "The code from an email, checked on the last digit.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -337,13 +345,14 @@ export function VerifyPage({ email }: { email: string }) {
       ["bare", "boolean", "false", "No card around it, for a page that is only this."],
     ],
     height: 460,
-    thumb: 720,
+    thumb: 560,
   },
   {
     name: "provider-buttons",
     title: "Provider buttons",
     category: "auth",
     description: "Google, Apple, Microsoft, GitHub, GitLab, Bitbucket, ChatGPT, a passkey, SSO or email, stacked or side by side, each with its own wait and error.",
+    summary: "Google, Apple, GitHub, SSO, passkeys and more.",
     usage: `"use client"
 
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
@@ -381,6 +390,7 @@ export function OtherWaysIn({ signIn }: { signIn: (provider: Provider) => Promis
     title: "Settings group",
     category: "settings",
     description: "A card of settings where each row saves on its own. A save that fails puts the row back and says so.",
+    summary: "Settings where each row saves on its own.",
     usage: `"use client"
 
 import { SettingsGroup, type Setting } from "@/components/blocks/settings-group"
@@ -424,6 +434,7 @@ export function WorkspaceSettings() {
     title: "Team members",
     category: "settings",
     description: "Who is in a workspace, with search, roles, invites and a confirm step before anyone is removed.",
+    summary: "Who is in a workspace, with roles and invites.",
     usage: `"use client"
 
 import { TeamMembers, type Member } from "@/components/blocks/team-members"
@@ -476,6 +487,7 @@ export function Members({ members }: { members?: Member[] }) {
     title: "Billing and usage",
     category: "settings",
     description: "The plan, how much of it is used, the card on file and past invoices.",
+    summary: "The plan, the usage, the card and the invoices.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -522,6 +534,7 @@ export function BillingPage({ plan, usage, card, invoices }: Props) {
     title: "Plan picker",
     category: "settings",
     description: "The plans side by side, by month or by year, with a summary of what changes before anything does.",
+    summary: "Plans side by side, by month or by year.",
     usage: `"use client"
 
 import { PlanPicker, type PlanOption } from "@/components/blocks/plan-picker"
@@ -576,6 +589,7 @@ export function Plans({ plans, current, planned, seats, renews }: Props) {
     title: "API keys",
     category: "settings",
     description: "Make, copy and revoke API keys. The whole key shows once, right after it is made.",
+    summary: "Make, copy and revoke API keys.",
     usage: `"use client"
 
 import { ApiKeys, type ApiKey } from "@/components/blocks/api-keys"
@@ -616,6 +630,7 @@ export function KeysPage({ keys }: { keys?: ApiKey[] }) {
     title: "Danger zone",
     category: "settings",
     description: "The actions people should not press by accident. Each one asks first, and the worst ones ask for a name.",
+    summary: "Actions that ask before they do anything.",
     usage: `"use client"
 
 import { DangerZone, type DangerAction } from "@/components/blocks/danger-zone"
@@ -660,6 +675,7 @@ export function WorkspaceDanger() {
     title: "Create workspace",
     category: "onboarding",
     description: "The first step after sign up: a name, an address that checks itself, and people to invite.",
+    summary: "A name, an address and people to invite.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -699,13 +715,14 @@ export function NewWorkspacePage() {
       ["domain", "string", "", "Shown before the address, such as \"acme.app/\"."],
     ],
     height: 600,
-    thumb: 900,
+    thumb: 720,
   },
   {
     name: "setup-checklist",
     title: "Setup checklist",
     category: "onboarding",
     description: "The first things to do in a new workspace. Finishing a step opens the next one.",
+    summary: "The first things to do in a new workspace.",
     usage: `"use client"
 
 import { useRouter } from "next/navigation"
@@ -754,6 +771,7 @@ export function GettingStarted({ steps }: { steps?: SetupStep[] }) {
     title: "Issue table",
     category: "data",
     description: "A list with search, a status switch, an assignee filter and actions on the rows you tick, with undo.",
+    summary: "A list with search, filters, bulk actions and undo.",
     usage: `"use client"
 
 import { IssueTable, type Issue } from "@/components/blocks/issue-table"
@@ -801,6 +819,7 @@ export function Issues({ issues }: { issues: Issue[] }) {
     title: "Activity feed",
     category: "data",
     description: "What happened and who did it, newest first, under a heading for each day.",
+    summary: "What happened and who did it, day by day.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -842,6 +861,7 @@ export function ProjectActivity({ first, next }: { first: Activity[]; next: stri
     title: "Comments",
     category: "data",
     description: "What people said about something, with the changes in between, and a box to add to it.",
+    summary: "A conversation, with a box to add to it.",
     usage: `"use client"
 
 import { Comments, type CommentEntry } from "@/components/blocks/comments"
@@ -887,6 +907,7 @@ export function IssueComments({ issue, items, me }: { issue: string; items: Comm
     title: "Board",
     category: "data",
     description: "A kanban board. Drag the cards between columns with a mouse or a finger, or move them from the keyboard.",
+    summary: "A kanban board, by mouse, finger or keyboard.",
     usage: `"use client"
 
 import { Board, type BoardCard, type BoardColumn } from "@/components/blocks/board"
@@ -942,6 +963,7 @@ export function SprintBoard({ columns, cards }: { columns: BoardColumn[]; cards:
     title: "Event calendar",
     category: "data",
     description: "Events by month, by week or as a list. Drag one to another day or time.",
+    summary: "Events by month, by week or as a list.",
     usage: `"use client"
 
 import { EventCalendar, type CalendarEvent } from "@/components/blocks/event-calendar"
@@ -1003,6 +1025,7 @@ export function TeamCalendar({ events, today }: { events: CalendarEvent[]; today
     title: "Analytics",
     category: "data",
     description: "Totals, a line chart and breakdowns for the last 7, 30 or 90 days, next to the days before.",
+    summary: "Totals, a line chart and breakdowns.",
     usage: `"use client"
 
 import { Analytics, type Day, type Metric } from "@/components/blocks/analytics"
@@ -1043,6 +1066,7 @@ export function Overview({ days }: { days: Day[] }) {
     title: "Chat composer",
     category: "ai",
     description: "Where someone writes to an assistant: text, files, a model and a few prompts to start from.",
+    summary: "Where someone writes to an assistant.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -1098,13 +1122,14 @@ export function NewChat({ onMade }: { onMade: (id: string) => void }) {
       ["placeholder", "string", "\"Ask anything\"", "The text in the empty box."],
     ],
     height: 420,
-    thumb: 820,
+    thumb: 740,
   },
   {
     name: "chat-thread",
     title: "Chat thread",
     category: "ai",
     description: "A conversation with an assistant. It follows new text while you are at the bottom, and stays put once you scroll up.",
+    summary: "A conversation with an assistant.",
     usage: `"use client"
 
 import { useState } from "react"
@@ -1180,6 +1205,7 @@ export function Chat() {
     title: "Agent steps",
     category: "ai",
     description: "What an agent did on the way to its answer. Open while it works, one line once it is done.",
+    summary: "What an agent did on the way to its answer.",
     usage: `"use client"
 
 import { AgentSteps, type AgentStep } from "@/components/blocks/agent-steps"
@@ -1198,13 +1224,14 @@ export function Work({ steps, seconds }: { steps: AgentStep[]; seconds?: number 
       ["seconds", "number | null", "", "How long it took. Shown once it is done."],
     ],
     height: 420,
-    thumb: 620,
+    thumb: 480,
   },
   {
     name: "approval-card",
     title: "Approval card",
     category: "ai",
     description: "An agent stops and asks before it does something. The answer stays in the thread as one line.",
+    summary: "An agent asks before it does something.",
     usage: `"use client"
 
 import { ApprovalCard } from "@/components/blocks/approval-card"

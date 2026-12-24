@@ -267,10 +267,12 @@ the same rules, plus a few of its own:
   264px sidebar on `canvas`, and the content. A press on the name of a group folds it, and it stays folded. There is no breadcrumb.
   Component pages add "On this page" from 1280px up. Docs and design system
   pages have none and centre the column. Design system pages list tokens as rows: a small picture of the value, its
-  name and class, what it is for, and the value. A component page runs:
-  preview, when to use, when not to use, install, usage, examples, API
-  reference, keyboard, accessibility, motion, small screens, notes for AI,
-  related, source. Each example is a card with a title, one line, the live
+  name and class, what it is for, and the value. A component page has six sections: preview, install, how to use it,
+  examples, options and accessibility. When to use it and when not to sit under how
+  to use it. Keyboard, screen readers, motion and small screens sit under
+  accessibility. The source is folded under install. Related components and the
+  markdown are small links at the end. The rules for AI are only in the markdown
+  and the MCP server. The addresses of older sections still open the right place. Each example is a card with a title, one line, the live
   example on `page`, and its code folded under a Code button. Keys sit in
   `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the sidebar moves into the menu
   sheet, under the page links, with 40px rows. Here the bar and the sidebar keep their hairlines.
@@ -326,11 +328,14 @@ the same rules, plus a few of its own:
   send its code to everyone. A picture is AVIF, follows the site's mode or keeps
   the mode of a screen with its own look, and is never touched up. On a phone it is
   the page at phone width.
+- One card on the site is filled with the accent: the one-time price of Pro. It wears
+  the `light` class, so its blue is the deep one in both modes, and its words, its
+  button and its focus outline are white. No other card or button gets this.
 - What comes with Pro has the Pro badge, a small pill in the accent, beside its
   name: on cards, in the sidebar, in the search and on its own page. Nothing has a
   "Free" badge.
-- Products come before parts. The products page and the home page start with a
-  whole product. The products page shows products only: one large card each, with
+- Products come before parts. The products page starts with a whole product, and on
+  the home page it comes right after the row of screens. The products page shows products only: one large card each, with
   the page standing on the lower edge of a `fill` panel, then the icon, the name and
   one line. One product takes the whole row, more stand two in a row. A
   product's own page has no sidebar: the icon, the name, one line, three facts and two

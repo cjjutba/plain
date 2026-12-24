@@ -74,6 +74,10 @@ when a task leaves you a choice.
   preview and the overview card with a picture that blocks and screens share.
   The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
   which opens it live. Put it on every new list of free pictures.
+- `components/docs/overview.tsx`: the page with every screen or block, and the page
+  of one group (`/screens/auth`, `/blocks/data`). `groups.tsx` says what the groups
+  hold. A group never has the name of a block or a screen, because they share one
+  address. A product's screens are only on its own page.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
@@ -87,11 +91,17 @@ when a task leaves you a choice.
   search asks for it at `/api/library`.
 - `lib/showcase.ts`: the icon, the line and the picture each product has on the
   products page. Its first lines say how to add a product.
-- `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
+- `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
+  decides both. `components/site/pricing.tsx` has the price cards and the table, and
+  `components/site/inside.tsx` the cards on the pricing page that people can use.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.
-- `public/shots/`: pictures of the free screens and the blocks. The home page, the
+- `components/site/home-*.tsx`: the parts of the home page under that row: a finished
+  product (`home-stage`), the screens for each job (`home-jobs`), free parts to try
+  (`home-play`) and the two ways to install (`home-start`). What they show is picked in
+  `app/(site)/page.tsx`. A new product in Plain Pro shows up in the first one.
+- `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
@@ -99,8 +109,9 @@ when a task leaves you a choice.
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
-  `lib/folds.ts` keeps what someone folded. The icons have a shorter list of
-  their own (`icon-nav.tsx`). No
+  `lib/folds.ts` keeps what someone folded. The name of a group opens the
+  group and the arrow folds it. Screens and blocks start folded. The icons
+  have a shorter list of their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -256,8 +267,9 @@ when a task leaves you a choice.
 - Never put anything from Plain Pro here but its names, descriptions, search
   words and pictures: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
-- Everything from Pro has `ProBadge` wherever it is listed or shown. What is
-  free has no badge and no "Free" label.
+- Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
+  group that is all Pro has it once, on its name. What is free has no badge and no
+  "Free" label. Only the filter on Screens and Blocks says Free.
 - A Pro preview is a picture on the public site. It is live only when Plain Pro
   runs on the same computer (`pnpm dev:pro`).
 - A new docs or design system page is a folder under `app/(docs)/` plus one
@@ -300,6 +312,11 @@ when a task leaves you a choice.
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
+- Keep the site short. A title has at most six words, and one sentence of at most
+  twelve goes under it, or nothing. A section heading is one short sentence. A
+  card with a preview shows only its name. A longer `description` is for agents and
+  search engines, so give it a `summary` for the page.
+  `pnpm check:consistency` counts the words of that line.
 
 ## Skills
 

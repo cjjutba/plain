@@ -9,17 +9,18 @@ import { expect, test } from "vitest";
 import nextConfig from "@/next.config";
 import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
+import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { matchScore } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
-import { SCREENS } from "@/lib/screens";
+import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 import { SHOWCASE } from "@/lib/showcase";
 import { NextRequest } from "next/server";
 
 const catalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
 
 test("the catalogue holds names and descriptions, and nothing else of Plain Pro", () => {
-  const allowed = new Set(["products", "sets", "name", "slug", "title", "description", "href", "cover", "flows", "groups", "id", "text", "words", "parts", "kind", "label", "screens", "mode", "param", "views"]);
+  const allowed = new Set(["products", "sets", "name", "slug", "title", "description", "summary", "href", "cover", "flows", "groups", "id", "text", "words", "parts", "kind", "label", "screens", "mode", "param", "views"]);
   const walk = (value: unknown): void => {
     if (typeof value === "string") {
       expect(value.length, value).toBeLessThan(400);
@@ -94,11 +95,21 @@ test("every page the search leads to is one the site answers", () => {
 
 test("the old address of every set goes to its group on the screens page", async () => {
   const rules = (await nextConfig.redirects!()).filter((rule) => rule.source.startsWith("/products/:set"));
-  expect(rules).toEqual([{ source: `/products/:set(${PRO_SETS.map((s) => s.id).join("|")})`, destination: "/screens#:set", permanent: true }]);
+  expect(rules).toEqual([{ source: `/products/:set(${PRO_SETS.map((s) => s.id).join("|")})`, destination: "/screens/:set", permanent: true }]);
+});
+
+test("a group of screens or blocks never has the name of one, and every group has a page", () => {
+  const groups = [
+    ...[...SCREEN_CATEGORIES, ...PRO_SETS].map(({ id }) => `/screens/${id}`),
+    ...[...BLOCK_CATEGORIES.map(({ id }) => id), ...PRO_PRODUCTS.map(({ slug }) => slug)].map((id) => `/blocks/${id}`),
+  ];
+  const taken = [...[...SCREENS, ...PRO_SCREENS].map(({ name }) => `/screens/${name}`), ...BLOCKS.map(({ name }) => `/blocks/${name}`)];
+  expect(new Set([...groups, ...taken]).size).toBe(groups.length + taken.length);
+  for (const href of groups) expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
 });
 
 test("only what comes with Pro is marked as Pro", () => {
-  const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`), ...PRO_SETS.map((s) => `/screens#${s.id}`)]);
+  const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`), ...PRO_SETS.map((s) => `/screens/${s.id}`)]);
   for (const entry of library()) expect(entry.pro, entry.href).toBe(entry.href.startsWith("/products/") || pro.has(entry.href));
 });
 

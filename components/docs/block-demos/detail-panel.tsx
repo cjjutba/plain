@@ -36,6 +36,11 @@ const ISSUES = [
   issue("PLN-41", "Webhook retries stop after the third try", "We promise five in the docs. Either retry five times or fix the page.", "todo", "priya", "2027-01-12"),
   issue("PLN-40", "Seat count lags behind invites", "Accepting an invite does not update the count until the next day.", "done", "jonas", "2026-12-21"),
   issue("PLN-39", "Dark mode flashes on first load", "The page paints light for a moment before the saved mode is read.", "done", "maya", "2026-12-18"),
+  issue("PLN-38", "Search ignores archived projects", "Someone who knows the name can't find it. Show archived projects at the end.", "todo", "jonas", "2027-01-15"),
+  issue("PLN-37", "Invite email lands in spam", "It started after the move to the new address. Check the sender records first.", "doing", "priya", "2027-01-06"),
+  issue("PLN-36", "Calendar starts on the wrong day", "It ignores the week start from the settings and always begins on Sunday.", "todo", "maya", "2027-01-19"),
+  issue("PLN-35", "Password reset link opens twice", "The mail app opens the link once to preview it, and that uses it up.", "done", "jonas", "2026-12-15"),
+  issue("PLN-34", "CSV import drops the last row", "Only when the file has no empty line at its end.", "done", "priya", "2026-12-11"),
 ];
 
 export default function DetailPanelDemo() {
