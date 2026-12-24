@@ -15,10 +15,11 @@ next.
 ```bash
 git fetch origin
 git worktree list
-gh pr list --json number,title,headRefName
+gh api "repos/cjjutba/plain/pulls?state=open&per_page=100" --jq '.[] | "\(.number) \(.head.ref) \(.title)"'
 gh run list --workflow release.yml --branch main --limit 1
 ```
 
+- Use `gh api` as written here. A cloud session refuses `gh pr`.
 - Work in the worktree that has the branch. If it has uncommitted changes you didn't
   make, stop and ask. Another agent may be working there.
 - `release/`, `hotfix/` and `-back` branches belong to the `release` skill. Don't
@@ -79,7 +80,7 @@ here. If it also fails on `main`, tell CJ.
 Then squash merge the commit you verified:
 
 ```bash
-gh pr merge <number> --squash --match-head-commit "$(git rev-parse HEAD)"
+gh api -X PUT repos/cjjutba/plain/pulls/<number>/merge -f merge_method=squash -f sha="$(git rev-parse HEAD)"
 ```
 
 If GitHub refuses, say what it said. Don't change a branch rule or use admin rights
@@ -95,7 +96,7 @@ to get past it.
    `git status --short` is empty.
 
    ```bash
-   gh pr view <number> --json state,headRefOid
+   gh api repos/cjjutba/plain/pulls/<number> --jq '{merged, head: .head.sha}'
    git rev-parse <branch>
    git worktree remove <path>
    git branch -D <branch>
@@ -105,6 +106,7 @@ to get past it.
    Don't use `--force`.
 3. If the branch had a preview, delete that branch too:
    `git push origin --delete preview/<topic>`. Its commit is in the pull request.
+   A cloud session may not delete a branch on GitHub. If it is refused, tell CJ its name.
 4. Leave every other worktree alone. Some belong to an app such as Capy or T3 Code,
    which manages its own, and some have work in progress. If you see some whose pull
    request is merged, list them for CJ.
