@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { MonitorIcon } from "@/components/icons/monitor";
@@ -35,6 +36,16 @@ function useProRunning() {
     };
   }, []);
   return running;
+}
+
+/** The search opens the page or state that was asked for, as ?view=. It can ask for another one while the page is open. */
+function AskedView({ onAsk }: { onAsk: (id: string) => void }) {
+  const asked = useSearchParams().get("view");
+  const ask = useEffectEvent(onAsk);
+  useEffect(() => {
+    if (asked) ask(asked);
+  }, [asked]);
+  return null;
 }
 
 /**
@@ -82,6 +93,9 @@ export function ProStage({
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
+      <Suspense fallback={null}>
+        <AskedView onAsk={(id) => views.some((one) => one.id === id && one.pictures) && setAt(id)} />
+      </Suspense>
       <div ref={stage} className="scroll-mt-20 overflow-hidden rounded-(--card-radius) border border-line bg-surface shadow-card">
         <div className="flex h-[52px] items-center gap-2 border-b border-line px-3">
           <ToggleGroup type="single" aria-label="Preview width" value={phone ? "phone" : "desktop"} onValueChange={(value) => value && setDevice(value)}>

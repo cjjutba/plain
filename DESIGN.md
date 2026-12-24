@@ -291,6 +291,11 @@ the same rules, plus a few of its own:
   and lists only the categories, with the one in sight marked. On the page of an
   icon its own category is open. Below 1024px the categories are one row above
   the icons.
+- The search is a pill that grows out of the one in the bar, with the results in a
+  panel under it. Pictures stand three in a row and two on a phone, icons are small,
+  docs are lines. A filter for each kind has its count. On the Screens and Blocks
+  pages the veil is light and the page follows the words; anywhere else the page
+  behind stays as it is, under a blur.
 - Resting the pointer on a block or a screen in the sidebar shows it live
   beside the list, after 350ms. It is a picture: `inert`, hidden from screen
   readers, one frame at a time, and never on touch, on the phone or when the
