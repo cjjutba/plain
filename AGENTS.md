@@ -64,8 +64,8 @@ when a task leaves you a choice.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
-- `components/docs/built-page.tsx` and `frame-card.tsx`: the page and the
-  overview card that blocks and screens share.
+- `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
+  preview and the overview card with a picture that blocks and screens share.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products, the showcase and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
@@ -79,8 +79,11 @@ when a task leaves you a choice.
 - `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
-  free screens in `public/shots/`, read with `lib/shots.ts`. After a change to how
-  a free screen looks, run `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
+  free screens in `public/shots/`, read with `lib/shots.ts`.
+- `public/shots/`: pictures of the free screens and the blocks. The home page, the
+  overviews, the products page and its search show these, never a live frame: each
+  frame is a whole page to load. After a change to how one looks, or a new one, run
+  `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `public/apps/owed/`: Owed, the invoice app in the showcase, as a static
   export. Never edit it here. Its source is its own project, `owed`, next to
   this one, and `pnpm ship` there builds it and copies it in. The rewrites in

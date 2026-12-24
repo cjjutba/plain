@@ -2,37 +2,37 @@ import Link from "next/link";
 
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 
+import { ProPicture } from "@/components/site/pro-picture";
 import type { Mode } from "@/lib/look";
-
-import { BlockFrame } from "./block-frame";
+import type { Pictures } from "@/lib/pro";
 
 /**
  * One block or screen on its overview page. The card is one link, like on the
- * components page. The picture is the live thing, scaled down and inert.
+ * components page. It has a picture and not the live thing: each of those is a whole
+ * page to load and run, and an overview has dozens.
  */
 export function FrameCard({
   href,
-  name,
+  pictures,
   title,
   label,
   description,
-  width,
   mode,
 }: {
   href: string;
-  name: string;
+  pictures: Pictures;
   title: string;
   /** A small word beside the title. */
   label?: string;
   description: string;
-  /** The width it is laid out at before it is scaled down. */
-  width: number;
   /** The mode the picture is in, for a screen with a look of its own. Left out, it follows the site. */
   mode?: Mode;
 }) {
   return (
     <div className="group/card relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-colors hover:border-line-strong">
-      <BlockFrame still name={name} src={mode && `/view/${name}?mode=${mode}`} title={`${title} preview`} width={width} height={Math.round(width * 0.62)} className="aspect-[1/0.62]" />
+      <div className="aspect-[1/0.62] overflow-hidden bg-page">
+        <ProPicture pictures={pictures} mode={mode} alt="" />
+      </div>
       <Link
         href={href}
         className="flex items-center gap-3 border-t border-line px-4 py-3.5 outline-none transition-colors after:absolute after:inset-0 after:rounded-card group-hover/card:bg-hover focus-visible:after:focus-outline-inset"
