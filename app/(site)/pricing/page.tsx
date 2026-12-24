@@ -38,6 +38,7 @@ export default function PricingPage() {
     <>
       <PageHeader label="Pricing" title="Free to start." text="The kit on this site costs nothing. Complete starter apps come later as Plain Pro." />
       <Section first className="pt-0 sm:pt-0">
+        <p className="w-[640px] text-right">A row that is too wide</p>
         <PricingCards />
       </Section>
       <Section id="roadmap">

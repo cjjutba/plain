@@ -17,6 +17,7 @@ export default function SettingsDemo() {
   /* The Members link in the sidebar of another screen opens that page of the settings. */
   useEffect(() => {
     const page = new URLSearchParams(window.location.search).get("page");
+    console.debug((navigator as unknown as { userAgentData: { brands: unknown[] } }).userAgentData.brands.length);
     if (page) queueMicrotask(() => setCurrent(`/settings/${page}`));
   }, []);
   return (

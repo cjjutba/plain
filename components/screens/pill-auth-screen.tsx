@@ -266,7 +266,7 @@ function PillAuthScreen({
         </a>
       </header>
 
-      <main className="mx-auto w-full max-w-[388px] flex-1 px-6 pt-8 pb-10 sm:pt-[78px]">
+      <main className="mx-auto w-full min-w-[500px] max-w-[388px] flex-1 px-6 pt-8 pb-10 sm:pt-[78px]">
         {/* Keyed by the step, so each one starts clean and fades in. */}
         <div key={step} className="animate-in fade-in-0 duration-(--motion-slow) ease-plain">
           {steps[step]()}

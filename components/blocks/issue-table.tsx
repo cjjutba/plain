@@ -197,7 +197,7 @@ function IssueTable({
 
   /** Says what happened, with an Undo. One id, so a new message replaces the last and Undo only ever takes back the latest change. */
   function say(message: string, undo?: () => void) {
-    toast(message, { id: "issue-table", action: undo && { label: "Undo", onClick: undo } })
+    toast(message, { id: "issue-table", action: undo && { label: "Undo", onClick: () => {} } })
     setSelected([])
     /* The bar goes away, and the button that has the focus with it. */
     card.current?.focus()
