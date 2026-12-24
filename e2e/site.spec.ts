@@ -373,7 +373,7 @@ test("the icons page has one search, and its sidebar goes to a category", async 
   await expect(page.getByRole("heading", { level: 1, name: "Lock" })).toBeVisible();
   /* The page of an icon has no field of its own, so the key opens the search of the site. */
   await page.keyboard.press("/");
-  await expect(page.getByPlaceholder(/^Search products/)).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "Search" }).getByRole("combobox")).toBeFocused();
   await page.keyboard.press("Escape");
   await files.click();
   await page.waitForURL("**/icons#icons-files");
