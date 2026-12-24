@@ -116,6 +116,23 @@ function PagerLink({ step, dir }: { step: Step; dir: "prev" | "next" }) {
   );
 }
 
+/** Links to the sections of a long page, for its `top`. */
+export function JumpLinks({ sections }: { sections: DocSection[] }) {
+  return (
+    <nav aria-label="Sections" className="flex flex-wrap gap-2">
+      {sections.map((s) => (
+        <a
+          key={s.id}
+          href={`#${s.id}`}
+          className="rounded-pill border border-line bg-surface px-3 py-1 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink focus-ring"
+        >
+          {s.title}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /** A smaller heading inside a section. */
 export function Sub({ title, children }: { title: string; children: React.ReactNode }) {
   return (

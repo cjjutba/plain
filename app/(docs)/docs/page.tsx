@@ -14,14 +14,9 @@ import { FOUR_RULES } from "@/lib/site";
 export const metadata: Metadata = docMeta("/docs");
 
 const START = [
-  { href: "/docs/installation", title: "Installation", text: "Add the registry, then pull in components by name." },
-  { href: "/products", title: "Products", text: "A whole product and sets of screens, with a search over everything." },
-  { href: "/components", title: "Components", text: `All ${COUNT}, live, with their code.` },
-  { href: "/blocks", title: "Blocks", text: "Parts of an app, built from the components." },
-  { href: "/screens", title: "Screens", text: "Whole pages, built from the blocks." },
-  { href: "/icons", title: "Icons", text: `${ICONS.length} drawings that move when they are used, in ${ICON_STYLES.length} styles.` },
-  { href: "/design-system", title: "Design system", text: "The rules, and every token behind them." },
-  { href: "/docs/mcp", title: "MCP server", text: "Let your coding agent search, read and install the kit." },
+  { href: "/docs/installation", title: "Install Plain", text: "Four steps in an app you already have." },
+  { href: "/docs/first-page", title: "Add a login", text: "From an empty folder to a login that works." },
+  { href: "/docs/theming#accent", title: "Change the colour", text: "Set your own accent for the components." },
 ];
 
 export default function Page() {
@@ -29,21 +24,32 @@ export default function Page() {
     <DocPage
       href="/docs"
       top={
-        <div className="grid gap-3 sm:grid-cols-2">
-          {START.map((s) => (
-            <Link
-              key={s.href}
-              href={s.href}
-              className="group rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:bg-hover focus-ring"
-            >
-              <span className="flex items-center justify-between text-[14.5px] font-medium">
-                {s.title}
-                <ArrowRightIcon className="size-4 text-ink-3 transition-colors group-hover:text-ink" />
-              </span>
-              <span className="mt-1.5 block text-[13.5px] leading-relaxed text-ink-2">{s.text}</span>
-            </Link>
-          ))}
-        </div>
+        <section aria-labelledby="start">
+          <h2 id="start" className="scroll-mt-8 text-[21px] font-semibold tracking-[-0.02em]">
+            <a href="#start" className="rounded-sm hover:text-ink-2 focus-ring">
+              Start here
+            </a>
+          </h2>
+          <ol className="mt-4 grid gap-3">
+            {START.map((s, n) => (
+              <li key={s.href}>
+                <Link
+                  href={s.href}
+                  className="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
+                >
+                  <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-fill font-mono text-[12.5px] text-ink-2 tabular-nums">
+                    {n + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-medium text-ink">{s.title}</span>
+                    <span className="mt-0.5 block text-[14px] leading-relaxed text-ink-2">{s.text}</span>
+                  </span>
+                  <ArrowRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
       }
       sections={[
         {

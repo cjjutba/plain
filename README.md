@@ -162,7 +162,7 @@ The site's pages:
 | Route | What it shows |
 | --- | --- |
 | `/` | Home: what Plain is, screens from the kit and from Pro, how to install it, and the price |
-| `/components` | Every component as a live preview card, grouped by category |
+| `/components` | Every component on a card you can use it in, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
 | `/blocks` | Every block as a picture, grouped by category |
@@ -177,8 +177,8 @@ The site's pages:
 | `/llms.txt` | The index for language models |
 | `/docs` | Introduction, then installation, theming, dark mode, accessibility, AI agents, the MCP server, FAQ and changelog |
 | `/design-system` | The rules and the tokens: colour, typography, spacing and density, radius, shadows, motion, icons, focus and layers |
-| `/products` | The product first, then the sets of screens, with a search over everything free and Pro. `?q=` starts a search |
-| `/products/<name>` | One Pro product or set. Its flows, screens, blocks and components have pages under it |
+| `/products` | The products, each as one large card |
+| `/products/<name>` | One product: its icon, a few facts, and a tab each for the preview, the flows, the screens, the blocks and the components. `#screens` opens a tab. Every part has a page under it |
 | `/pricing` | What is free, what Pro costs and what is in it |
 | `/pro` | What Plain Pro is: a tour of the app, the sets and the price |
 

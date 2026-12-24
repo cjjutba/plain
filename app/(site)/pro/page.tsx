@@ -32,7 +32,7 @@ export default function ProPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Button asChild size="lg">
             <Link href="/products">
-              See everything in it
+              See the app
               <ArrowRightIcon />
             </Link>
           </Button>

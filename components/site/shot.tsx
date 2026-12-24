@@ -25,7 +25,7 @@ export function Shot({
   return (
     <div className={`group relative min-w-0 ${className ?? ""}`}>
       <div className="overflow-hidden rounded-card border border-line transition-colors group-hover:border-ink-3">
-        <ProPicture pictures={cardShots(name, screen)} mode={screen.mode} alt="" />
+        <ProPicture pictures={cardShots(name, screen)} mode={screen.mode} sizes="(min-width: 768px) 352px, calc(100vw - 40px)" alt="" />
       </div>
       <Link href={href} className="mt-3 flex items-center gap-1.5 text-[14.5px] font-medium outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
         {title ?? screen.title}

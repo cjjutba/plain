@@ -77,16 +77,18 @@ when a task leaves you a choice.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
   the sidebar, the search and the counts read that. A new screen or product in
-  Plain Pro shows up with no page to edit.
-- `lib/library.ts`: everything there is, free and Pro, as one list. The products
-  page and the search ask for it at `/api/library`.
+  Plain Pro shows up with no page to edit, but a product needs its line in
+  `lib/showcase.ts`.
+- `lib/library.ts`: everything there is, free and Pro, as one list. The
+  search asks for it at `/api/library`.
+- `lib/showcase.ts`: the icon, the line and the picture each product has on the
+  products page. Its first lines say how to add a product.
 - `lib/pricing.ts`: what Pro costs and whether it is on sale. CJ decides both.
 - `components/site/slides.tsx`: the row of screens on the home page that people
   swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
   free screens in `public/shots/`, read with `lib/shots.ts`.
 - `public/shots/`: pictures of the free screens and the blocks. The home page, the
-  overviews, the products page and its search show these, never a live frame: each
-  frame is a whole page to load. After a change to how one looks, or a new one, run
+  overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
   (`/design-system`) and the component pages. Full width, with a
@@ -101,6 +103,8 @@ when a task leaves you a choice.
 - `lib/design-tokens.ts`: the values the design system pages list, and the
   counts on its overview cards. Keep it in step with `tokens.css`. The pages
   draw them with `TokenList` and `TokenRow` from `components/docs/tokens.tsx`.
+  Their sections are in `components/docs/design/`, a file per topic, and a page
+  puts together the topics that belong with each other.
 - `lib/catalog.ts`: every component (category, description, usage, props),
   the docs pages (`DOC_PAGES`) and the design system pages (`DESIGN_PAGES`).
   The sidebar, the search, the component pages and every count on the site
