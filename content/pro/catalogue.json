@@ -719,6 +719,3313 @@
    ]
   },
   {
+   "name": "gantry",
+   "slug": "developer-cloud",
+   "title": "Developer cloud",
+   "description": "A complete hosting product, from sign up to the bill.",
+   "href": "/gantry",
+   "cover": "gantry-service-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "Email and password, a link by email, or one of the providers.",
+     "words": "sign up register create account auth verify email",
+     "parts": [
+      "gantry-auth-screen"
+     ],
+     "href": "/gantry/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "Email, a provider or a company login, and a new password.",
+     "words": "sign in login auth sso forgot reset password",
+     "parts": [
+      "gantry-auth-screen"
+     ],
+     "href": "/gantry/sign-in"
+    },
+    {
+     "id": "welcome",
+     "title": "First setup",
+     "text": "Name the workspace, then start with your code or a sample.",
+     "words": "onboarding welcome first run workspace",
+     "parts": [
+      "gantry-welcome-screen"
+     ],
+     "href": "/gantry/welcome"
+    },
+    {
+     "id": "new-service",
+     "title": "Put an app online",
+     "text": "Pick the code, how it runs and a size. See the price.",
+     "words": "deploy new service web app website worker cron job create hosting",
+     "parts": [
+      "gantry-new-service-screen",
+      "gantry-pickers"
+     ],
+     "href": "/gantry/new/web"
+    },
+    {
+     "id": "deploy",
+     "title": "Follow a deploy",
+     "text": "Four steps beside the log. Stop it, or open the app.",
+     "words": "build log pipeline release live output",
+     "parts": [
+      "gantry-deploy-screen",
+      "gantry-log",
+      "gantry-deploy"
+     ],
+     "href": "/gantry/services/shop-web"
+    },
+    {
+     "id": "fix",
+     "title": "Fix a failed deploy",
+     "text": "The broken line is marked. Add what is missing and deploy again.",
+     "words": "error failed retry rollback roll back debug",
+     "parts": [
+      "gantry-deploy-screen",
+      "gantry-service-screen",
+      "gantry-service-variables-screen"
+     ],
+     "href": "/gantry/services/order-mailer"
+    },
+    {
+     "id": "projects",
+     "title": "Projects and environments",
+     "text": "Keep services together, with a second place to try things.",
+     "words": "project folder environment staging production guard",
+     "parts": [
+      "gantry-project-screen",
+      "gantry-projects-screen"
+     ],
+     "href": "/gantry"
+    },
+    {
+     "id": "watch",
+     "title": "See how it runs",
+     "text": "The log as it comes in, and charts of what matters.",
+     "words": "logs metrics monitoring charts observability",
+     "parts": [
+      "gantry-logs-screen",
+      "gantry-metrics"
+     ],
+     "href": "/gantry/services/shop-web/logs"
+    },
+    {
+     "id": "variables",
+     "title": "Variables",
+     "text": "Keys and settings, one by one, from an env file, or shared.",
+     "words": "env environment variables secrets keys shared group",
+     "parts": [
+      "gantry-service-variables-screen",
+      "gantry-groups-screen",
+      "gantry-group-screen"
+     ],
+     "href": "/gantry/services/shop-web/variables"
+    },
+    {
+     "id": "domains",
+     "title": "A domain of your own",
+     "text": "Add it, copy the record, and check until it works.",
+     "words": "domain dns cname certificate https custom",
+     "parts": [
+      "gantry-service-domains-screen",
+      "gantry-domains"
+     ],
+     "href": "/gantry/services/shop-web/domains"
+    },
+    {
+     "id": "scaling",
+     "title": "More power",
+     "text": "A bigger size or more copies, with what that costs.",
+     "words": "scale autoscaling instances size copies",
+     "parts": [
+      "gantry-service-scaling-screen",
+      "gantry-scaling"
+     ],
+     "href": "/gantry/services/shop-web/scaling"
+    },
+    {
+     "id": "previews",
+     "title": "Previews",
+     "text": "Every pull request gets an address of its own.",
+     "words": "preview pull request branch deploy",
+     "parts": [
+      "gantry-previews"
+     ],
+     "href": "/gantry/services/shop-web/previews"
+    },
+    {
+     "id": "database",
+     "title": "Databases",
+     "text": "Make one, connect to it, say who may, bring a backup back.",
+     "words": "postgres database redis cache backup restore connection string",
+     "parts": [
+      "gantry-database-screen",
+      "gantry-new-database-screen",
+      "gantry-database-settings-screen",
+      "gantry-database"
+     ],
+     "href": "/gantry/databases/shop-db"
+    },
+    {
+     "id": "setup-file",
+     "title": "Everything in one file",
+     "text": "Write down your services, and see each change before it happens.",
+     "words": "infrastructure as code yaml blueprint plan apply",
+     "parts": [
+      "gantry-setup-screen",
+      "gantry-setup"
+     ],
+     "href": "/gantry/setup"
+    },
+    {
+     "id": "connections",
+     "title": "Connections",
+     "text": "Webhooks with their last calls, logs sent elsewhere, and private links.",
+     "words": "webhook integrations log drain private network",
+     "parts": [
+      "gantry-connections-screen",
+      "gantry-connections"
+     ],
+     "href": "/gantry/connections"
+    },
+    {
+     "id": "team",
+     "title": "People and activity",
+     "text": "Invite people, give them roles, and see who did what.",
+     "words": "team members invite roles audit log activity workspace",
+     "parts": [
+      "gantry-workspace-screen",
+      "gantry-activity-screen"
+     ],
+     "href": "/gantry/workspace"
+    },
+    {
+     "id": "billing",
+     "title": "Billing",
+     "text": "What each service cost, a limit, the card and the invoices.",
+     "words": "billing usage cost invoice spend limit",
+     "parts": [
+      "gantry-billing-screen",
+      "gantry-billing"
+     ],
+     "href": "/gantry/billing"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, and see that it worked.",
+     "words": "pricing upgrade checkout payment subscribe plan",
+     "parts": [
+      "gantry-plans-screen",
+      "gantry-checkout"
+     ],
+     "href": "/gantry/plans"
+    },
+    {
+     "id": "account",
+     "title": "Your account",
+     "text": "Profile, password, two steps, sessions, and keys for scripts.",
+     "words": "profile security two factor 2fa sessions api key ssh",
+     "parts": [
+      "gantry-account-screen",
+      "gantry-keys"
+     ],
+     "href": "/gantry/account"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Square, in four kinds and three sizes, with a waiting state.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "gantry-choice",
+       "slug": "choice",
+       "title": "Choice",
+       "description": "One of a few, each with a hint and a price.",
+       "words": "radio card option select"
+      },
+      {
+       "name": "gantry-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "The pages of one thing, as links. Scrolls on a phone.",
+       "words": "tab switch view navigation"
+      },
+      {
+       "name": "gantry-copy",
+       "slug": "copy",
+       "title": "Copy",
+       "description": "A value to copy, hidden first when it is a secret.",
+       "words": "clipboard secret reveal key token"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input textarea text password form command"
+      },
+      {
+       "name": "gantry-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "gantry-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-status",
+       "slug": "status",
+       "title": "Status",
+       "description": "How a service is doing, as a small square and a word.",
+       "words": "state live failed building badge indicator"
+      },
+      {
+       "name": "gantry-table",
+       "slug": "table",
+       "title": "Table",
+       "description": "Rows that open a page, in two lines on a phone.",
+       "words": "list rows columns data responsive"
+      },
+      {
+       "name": "gantry-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "gantry-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used. Amber when almost full, red when full.",
+       "words": "progress usage limit quota disk"
+      },
+      {
+       "name": "gantry-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label"
+      },
+      {
+       "name": "gantry-time",
+       "slug": "time",
+       "title": "Time",
+       "description": "How long ago, with the exact time when pointed at.",
+       "words": "date relative ago duration"
+      },
+      {
+       "name": "gantry-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "The initials of a person or a workspace, in a square.",
+       "words": "profile user initials"
+      },
+      {
+       "name": "gantry-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "gantry-grid",
+       "slug": "grid",
+       "title": "Grid",
+       "description": "The broken grid behind the sign in and the empty pages.",
+       "words": "background pattern decoration"
+      },
+      {
+       "name": "gantry-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "over",
+     "title": "Over the page",
+     "text": "What opens, asks and closes again.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "gantry-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A question, a form, or something that can't be undone.",
+       "words": "modal popup confirm form delete"
+      },
+      {
+       "name": "gantry-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, links and choices, with a line under some.",
+       "words": "dropdown context actions"
+      }
+     ]
+    },
+    {
+     "id": "services",
+     "title": "Services",
+     "text": "What runs, and everything that is set on it.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-service",
+       "slug": "service",
+       "title": "Services",
+       "description": "The list of what runs: its state, kind, language and region.",
+       "words": "apps list hosting web worker cron database"
+      },
+      {
+       "name": "gantry-service-frame",
+       "slug": "service-frame",
+       "title": "Service frame",
+       "description": "The head of a service: state, address, deploy button and tabs.",
+       "words": "header tabs deploy pause danger zone"
+      },
+      {
+       "name": "gantry-pickers",
+       "slug": "pickers",
+       "title": "Pickers",
+       "description": "Pick a repository, a size and a name, with the price.",
+       "words": "repository git size plan price instance"
+      },
+      {
+       "name": "gantry-variables",
+       "slug": "variables",
+       "title": "Variables",
+       "description": "Hidden until asked. Change them, or paste an env file.",
+       "words": "env environment secrets keys dotenv"
+      },
+      {
+       "name": "gantry-domains",
+       "slug": "domains",
+       "title": "Domains",
+       "description": "Addresses with the record to set, and rules for paths.",
+       "words": "dns cname certificate redirect rewrite headers"
+      },
+      {
+       "name": "gantry-scaling",
+       "slug": "scaling",
+       "title": "Scaling",
+       "description": "A fixed number of copies, or more when it is busy.",
+       "words": "autoscale instances copies cpu"
+      },
+      {
+       "name": "gantry-previews",
+       "slug": "previews",
+       "title": "Previews",
+       "description": "When pull requests go online, and the ones that are.",
+       "words": "pull request branch preview environment"
+      }
+     ]
+    },
+    {
+     "id": "running",
+     "title": "Deploys and logs",
+     "text": "What happened, and what is happening now.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-deploy",
+       "slug": "deploy",
+       "title": "Deploys",
+       "description": "Every version, a way back to it, and its four steps.",
+       "words": "releases history rollback build steps pipeline"
+      },
+      {
+       "name": "gantry-log",
+       "slug": "log",
+       "title": "Log",
+       "description": "Lines as they come in. Find, keep only errors, pause, copy.",
+       "words": "console output terminal logs stream tail"
+      },
+      {
+       "name": "gantry-chart",
+       "slug": "chart",
+       "title": "Chart",
+       "description": "Lines over time, read with the pointer or the arrow keys.",
+       "words": "graph line area metric time series"
+      },
+      {
+       "name": "gantry-metrics",
+       "slug": "metrics",
+       "title": "Metrics",
+       "description": "The charts of a service, by hour, day or week.",
+       "words": "monitoring cpu memory requests latency"
+      }
+     ]
+    },
+    {
+     "id": "data",
+     "title": "Databases",
+     "text": "Connecting to data, and getting it back.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-database",
+       "slug": "database",
+       "title": "Database",
+       "description": "The addresses to connect to, who may, and the backups.",
+       "words": "postgres connection string backup restore allow list"
+      }
+     ]
+    },
+    {
+     "id": "projects",
+     "title": "Projects and sharing",
+     "text": "What belongs together.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-project",
+       "slug": "project",
+       "title": "Projects",
+       "description": "Every project with how its services are doing.",
+       "words": "project list health folder"
+      },
+      {
+       "name": "gantry-groups",
+       "slug": "groups",
+       "title": "Variable groups",
+       "description": "Variables that several services read, and the form for a new group.",
+       "words": "shared secrets env group"
+      },
+      {
+       "name": "gantry-setup",
+       "slug": "setup",
+       "title": "Setup",
+       "description": "What a setup file will add, change and delete.",
+       "words": "plan apply diff infrastructure as code yaml"
+      },
+      {
+       "name": "gantry-connections",
+       "slug": "connections",
+       "title": "Connections",
+       "description": "Webhooks, places that logs go to, and private links.",
+       "words": "webhook deliveries log drain private network"
+      }
+     ]
+    },
+    {
+     "id": "moving",
+     "title": "Moving around",
+     "text": "Finding the way.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-shell",
+       "slug": "shell",
+       "title": "Shell",
+       "description": "The menu, the path to where you are, and the search.",
+       "words": "sidebar navigation layout breadcrumb workspace switcher"
+      },
+      {
+       "name": "gantry-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title of a page, its button, way back and sections.",
+       "words": "layout header title details"
+      },
+      {
+       "name": "gantry-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Jumps to a service, a project or a page. Opens with ⌘K.",
+       "words": "command palette find shortcut"
+      },
+      {
+       "name": "gantry-help",
+       "slug": "help",
+       "title": "Help",
+       "description": "Ask a person, about one service or in general.",
+       "words": "support contact feedback message"
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "People and settings",
+     "text": "Who is in, and what they may do.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in, their roles, invites, and who has two steps on.",
+       "words": "team people invite roles admin"
+      },
+      {
+       "name": "gantry-events",
+       "slug": "events",
+       "title": "Events",
+       "description": "Who did what, by day, with a search.",
+       "words": "activity audit log history"
+      },
+      {
+       "name": "gantry-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, two steps, and where someone is signed in.",
+       "words": "two factor 2fa password sessions devices"
+      },
+      {
+       "name": "gantry-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "API keys that are shown once, and SSH keys.",
+       "words": "api key token ssh public key"
+      },
+      {
+       "name": "gantry-setting",
+       "slug": "setting",
+       "title": "Settings",
+       "description": "Rows with a text, a list or a switch that save alone.",
+       "words": "preferences options form"
+      }
+     ]
+    },
+    {
+     "id": "money",
+     "title": "Plans and billing",
+     "text": "Choosing a plan and paying for what runs.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "gantry-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans side by side, with the one someone has.",
+       "words": "pricing tiers compare upgrade"
+      },
+      {
+       "name": "gantry-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "A card with its checks, beside what is paid today.",
+       "words": "payment card credit form"
+      },
+      {
+       "name": "gantry-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The bill so far by service, a limit, and the invoices.",
+       "words": "cost usage invoice spend limit"
+      }
+     ]
+    },
+    {
+     "id": "start-screens",
+     "title": "Getting in",
+     "text": "From the first visit to the first deploy.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in screen",
+       "description": "Sign in, sign up, company login and new password, on the grid.",
+       "words": "auth login register sso reset"
+      },
+      {
+       "name": "gantry-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome screen",
+       "description": "Name the workspace and choose where to start.",
+       "words": "onboarding first run"
+      },
+      {
+       "name": "gantry-new-service-screen",
+       "slug": "new-service-screen",
+       "title": "New service screen",
+       "description": "Three steps from code to online, with the price beside them.",
+       "words": "create deploy wizard steps"
+      },
+      {
+       "name": "gantry-new-database-screen",
+       "slug": "new-database-screen",
+       "title": "New database screen",
+       "description": "Name, region, version, size and disk, with the price.",
+       "words": "create postgres cache"
+      }
+     ]
+    },
+    {
+     "id": "project-screens",
+     "title": "Projects",
+     "text": "Everything that runs, and what needs someone.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-projects-screen",
+       "slug": "projects-screen",
+       "title": "Projects screen",
+       "description": "All projects, with what failed on top.",
+       "words": "home dashboard overview list"
+      },
+      {
+       "name": "gantry-project-screen",
+       "slug": "project-screen",
+       "title": "Project screen",
+       "description": "The services of a project, one environment at a time.",
+       "words": "environment staging production services"
+      },
+      {
+       "name": "gantry-groups-screen",
+       "slug": "groups-screen",
+       "title": "Shared variables screen",
+       "description": "All groups, and the page for a new one.",
+       "words": "env group secrets"
+      },
+      {
+       "name": "gantry-group-screen",
+       "slug": "group-screen",
+       "title": "Variable group screen",
+       "description": "What is in a group, and which services read it.",
+       "words": "env group secrets readers"
+      },
+      {
+       "name": "gantry-setup-screen",
+       "slug": "setup-screen",
+       "title": "Setup file screen",
+       "description": "The files that describe a project, and what each will change.",
+       "words": "infrastructure as code yaml plan"
+      }
+     ]
+    },
+    {
+     "id": "service-screens",
+     "title": "A service",
+     "text": "The pages behind the tabs of a service.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-service-screen",
+       "slug": "service-screen",
+       "title": "Service screen",
+       "description": "How it runs, its deploys, and what went wrong last.",
+       "words": "deploys history overview"
+      },
+      {
+       "name": "gantry-deploy-screen",
+       "slug": "deploy-screen",
+       "title": "Deploy screen",
+       "description": "The steps and the log of one deploy, during and after.",
+       "words": "build log live steps"
+      },
+      {
+       "name": "gantry-logs-screen",
+       "slug": "logs-screen",
+       "title": "Log screen",
+       "description": "The log of a service as it comes in.",
+       "words": "logs tail stream console"
+      },
+      {
+       "name": "gantry-service-variables-screen",
+       "slug": "service-variables-screen",
+       "title": "Service variables screen",
+       "description": "Its own variables, and the groups it reads.",
+       "words": "env secrets"
+      },
+      {
+       "name": "gantry-service-domains-screen",
+       "slug": "service-domains-screen",
+       "title": "Service domains screen",
+       "description": "Its addresses, and for a website the rules for paths and headers.",
+       "words": "dns custom domain redirect"
+      },
+      {
+       "name": "gantry-service-scaling-screen",
+       "slug": "service-scaling-screen",
+       "title": "Service size screen",
+       "description": "Its size and how many copies there are.",
+       "words": "scale instance autoscaling"
+      },
+      {
+       "name": "gantry-service-settings-screen",
+       "slug": "service-settings-screen",
+       "title": "Service settings screen",
+       "description": "Name, branch, commands, when it deploys, and deleting it.",
+       "words": "build command start command settings"
+      },
+      {
+       "name": "gantry-waking-screen",
+       "slug": "waking-screen",
+       "title": "Waking screen",
+       "description": "What a visitor sees while a free app wakes up.",
+       "words": "cold start sleep loading"
+      }
+     ]
+    },
+    {
+     "id": "database-screens",
+     "title": "A database",
+     "text": "The pages behind the tabs of a database.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-database-screen",
+       "slug": "database-screen",
+       "title": "Database screen",
+       "description": "How full it is, how to connect, and who may from outside.",
+       "words": "postgres connection string disk"
+      },
+      {
+       "name": "gantry-database-settings-screen",
+       "slug": "database-settings-screen",
+       "title": "Database settings screen",
+       "description": "Its name, disk, second copy and size, and deleting it.",
+       "words": "resize storage replica standby"
+      }
+     ]
+    },
+    {
+     "id": "workspace-screens",
+     "title": "Workspace and account",
+     "text": "People, money and the person.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "gantry-connections-screen",
+       "slug": "connections-screen",
+       "title": "Connections screen",
+       "description": "Webhooks, log streams and private links, one at a time.",
+       "words": "webhook integrations"
+      },
+      {
+       "name": "gantry-activity-screen",
+       "slug": "activity-screen",
+       "title": "Activity screen",
+       "description": "Who did what in the workspace.",
+       "words": "audit log history"
+      },
+      {
+       "name": "gantry-workspace-screen",
+       "slug": "workspace-screen",
+       "title": "Workspace screen",
+       "description": "People, settings, and deleting the workspace.",
+       "words": "team members settings"
+      },
+      {
+       "name": "gantry-billing-screen",
+       "slug": "billing-screen",
+       "title": "Billing screen",
+       "description": "The bill so far, the limit, the card and the invoices.",
+       "words": "cost usage invoices"
+      },
+      {
+       "name": "gantry-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans screen",
+       "description": "Compare the plans, pay for one, and see that it worked.",
+       "words": "pricing checkout payment"
+      },
+      {
+       "name": "gantry-account-screen",
+       "slug": "account-screen",
+       "title": "Account screen",
+       "description": "Profile, security and keys.",
+       "words": "profile two factor api keys"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "parley",
+   "slug": "forms-and-surveys-app",
+   "title": "Forms and surveys app",
+   "description": "A complete app to make forms and surveys and read the answers.",
+   "href": "/parley",
+   "cover": "parley-form-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "An email and a password, or one of two providers.",
+     "words": "sign up register create account auth verify email sign in login password",
+     "parts": [
+      "parley-welcome-screen"
+     ],
+     "href": "/parley/sign-in?step=sign-up"
+    },
+    {
+     "id": "welcome",
+     "title": "Onboarding",
+     "text": "A name, what the forms are for, and a first form.",
+     "words": "onboarding welcome first run setup",
+     "parts": [
+      "parley-welcome-screen"
+     ],
+     "href": "/parley/welcome"
+    },
+    {
+     "id": "forms",
+     "title": "Forms and spaces",
+     "text": "Find a form, rename, copy, move, close or delete it.",
+     "words": "dashboard workspace list folder home",
+     "parts": [
+      "parley-forms-screen",
+      "parley-sidebar"
+     ],
+     "href": "/parley"
+    },
+    {
+     "id": "start",
+     "title": "Start a form",
+     "text": "Start empty, from a description, or paste questions you have.",
+     "words": "create new form generate paste import",
+     "parts": [
+      "parley-start-screen"
+     ],
+     "href": "/parley/new"
+    },
+    {
+     "id": "build",
+     "title": "Write the questions",
+     "text": "Twenty kinds of question, written where people read them, with undo.",
+     "words": "form builder editor questions drag order quiz score",
+     "parts": [
+      "parley-builder-screen",
+      "parley-kind-picker",
+      "parley-inspector"
+     ],
+     "href": "/parley/f/spring/build"
+    },
+    {
+     "id": "rules",
+     "title": "Rules",
+     "text": "Send people to another question by what they said.",
+     "words": "logic branching jump conditional skip",
+     "parts": [
+      "parley-rules",
+      "parley-builder-screen"
+     ],
+     "href": "/parley/f/spring/build"
+    },
+    {
+     "id": "look",
+     "title": "Give it a look",
+     "text": "Ready looks, or your own colours, font, corners and picture.",
+     "words": "theme design brand colours font",
+     "parts": [
+      "parley-look-screen",
+      "parley-look-editor"
+     ],
+     "href": "/parley/f/spring/look"
+    },
+    {
+     "id": "templates",
+     "title": "Templates",
+     "text": "Try one the way people will see it, then start from it.",
+     "words": "templates gallery examples ideas",
+     "parts": [
+      "parley-templates-screen"
+     ],
+     "href": "/parley/templates"
+    },
+    {
+     "id": "preview",
+     "title": "Preview",
+     "text": "Fill it in on a phone or a computer first.",
+     "words": "preview test phone desktop",
+     "parts": [
+      "parley-preview-screen"
+     ],
+     "href": "/parley/f/spring/preview"
+    },
+    {
+     "id": "share",
+     "title": "Send it out",
+     "text": "A link, a QR code, emails, or your own site.",
+     "words": "share publish link qr embed popup invite email close limit",
+     "parts": [
+      "parley-share-screen",
+      "parley-embed",
+      "parley-invites"
+     ],
+     "href": "/parley/f/spring/share"
+    },
+    {
+     "id": "answer",
+     "title": "Answer a form",
+     "text": "One question at a time, by keyboard or by touch.",
+     "words": "respond fill in survey questionnaire public form",
+     "parts": [
+      "parley-form-screen",
+      "parley-player"
+     ],
+     "href": "/parley/to/spring-class"
+    },
+    {
+     "id": "answers",
+     "title": "Read the answers",
+     "text": "Every question summed up, where people stop, and each answer.",
+     "words": "results responses analytics report insights csv export table",
+     "parts": [
+      "parley-answers-screen",
+      "parley-results",
+      "parley-answer-table"
+     ],
+     "href": "/parley/f/spring/answers"
+    },
+    {
+     "id": "connect",
+     "title": "Send answers further",
+     "text": "Send answers to a webhook, a sheet or a channel.",
+     "words": "integrations webhook automation connect sync",
+     "parts": [
+      "parley-connections"
+     ],
+     "href": "/parley/f/spring/connect"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, and see that it worked.",
+     "words": "billing pricing upgrade checkout payment subscribe",
+     "parts": [
+      "parley-plans-screen",
+      "parley-checkout-screen"
+     ],
+     "href": "/parley/plans"
+    },
+    {
+     "id": "team",
+     "title": "Team",
+     "text": "Invite people, give them roles, take them out.",
+     "words": "team members invite roles workspace seats",
+     "parts": [
+      "parley-members",
+      "parley-settings-screen"
+     ],
+     "href": "/parley/settings/people"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "The workspace, notifications, billing, access keys, security and your data.",
+     "words": "settings preferences account profile security api keys billing invoice",
+     "parts": [
+      "parley-settings-screen",
+      "parley-settings",
+      "parley-billing",
+      "parley-keys",
+      "parley-security"
+     ],
+     "href": "/parley/settings"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds, three sizes, a waiting state and an icon button.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "parley-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick any number of answers, or exactly one.",
+       "words": "toggle choice radio filter onboarding"
+      },
+      {
+       "name": "parley-segment",
+       "slug": "segment",
+       "title": "Segment",
+       "description": "Two to four choices side by side, where one is on.",
+       "words": "segmented control tabs toggle switch view"
+      },
+      {
+       "name": "parley-switch-row",
+       "slug": "switch-row",
+       "title": "Switch row",
+       "description": "A switch with its name and a line about it.",
+       "words": "toggle setting on off"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line, many or a search, with a hint and an error.",
+       "words": "input textarea text password search form"
+      },
+      {
+       "name": "parley-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list, with an icon when it helps.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "parley-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an app, typed or pasted.",
+       "words": "otp verification two factor 2fa"
+      },
+      {
+       "name": "parley-color",
+       "slug": "color",
+       "title": "Color",
+       "description": "A colour from the picker, or typed as #rrggbb.",
+       "words": "colour picker hex swatch"
+      },
+      {
+       "name": "parley-grow",
+       "slug": "grow",
+       "title": "Growing text",
+       "description": "Text written right on the page that grows with its words.",
+       "words": "inline edit auto size textarea title"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-kind",
+       "slug": "kind",
+       "title": "Question kind",
+       "description": "The icon, name and hint of twenty kinds of question.",
+       "words": "field type icon question"
+      },
+      {
+       "name": "parley-theme",
+       "slug": "theme",
+       "title": "Look card",
+       "description": "A small picture of a look, with a question and answers.",
+       "words": "theme preview thumbnail cover"
+      },
+      {
+       "name": "parley-art",
+       "slug": "art",
+       "title": "Drawings",
+       "description": "Drawings to stand beside the questions, made of plain shapes.",
+       "words": "illustration picture image cover svg"
+      },
+      {
+       "name": "parley-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "parley-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used. It turns amber, then red.",
+       "words": "progress usage limit quota"
+      },
+      {
+       "name": "parley-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "parley-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture of a person, or their initials.",
+       "words": "profile user photo"
+      },
+      {
+       "name": "parley-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "parley-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "overlays",
+     "title": "Menus and dialogs",
+     "text": "What opens over the page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "parley-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, a second menu, or one choice of a set.",
+       "words": "dropdown context actions"
+      },
+      {
+       "name": "parley-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "One to read, one that asks first, and one with a form.",
+       "words": "modal confirm delete popup form"
+      }
+     ]
+    },
+    {
+     "id": "answering",
+     "title": "Answering",
+     "text": "What the person who fills it in sees.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-player",
+       "slug": "player",
+       "title": "Player",
+       "description": "A whole form, one question at a time, with rules and checks.",
+       "words": "form survey quiz respondent stepper conversational"
+      },
+      {
+       "name": "parley-question",
+       "slug": "question",
+       "title": "Question",
+       "description": "The answers of one question, for all twenty kinds.",
+       "words": "choice rating scale ranking matrix file upload date address contact"
+      }
+     ]
+    },
+    {
+     "id": "writing",
+     "title": "Writing a form",
+     "text": "The parts of the builder.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-form-bar",
+       "slug": "form-bar",
+       "title": "Form bar",
+       "description": "The name, the pages of a form, undo and Publish.",
+       "words": "header toolbar tabs publish save"
+      },
+      {
+       "name": "parley-outline",
+       "slug": "outline",
+       "title": "Outline",
+       "description": "The questions in order. Drag them, or move them with the keyboard.",
+       "words": "list reorder drag sort sidebar"
+      },
+      {
+       "name": "parley-canvas",
+       "slug": "canvas",
+       "title": "Canvas",
+       "description": "A question written where it will be read.",
+       "words": "editor inline wysiwyg write picture upload"
+      },
+      {
+       "name": "parley-inspector",
+       "slug": "inspector",
+       "title": "Inspector",
+       "description": "The settings of the open question: needed, limits, points and rules.",
+       "words": "properties panel options validation"
+      },
+      {
+       "name": "parley-kind-picker",
+       "slug": "kind-picker",
+       "title": "Kind picker",
+       "description": "Every kind of question in groups, with a search.",
+       "words": "add question field type insert"
+      },
+      {
+       "name": "parley-rules",
+       "slug": "rules",
+       "title": "Rules",
+       "description": "Where someone goes next, and a page with every way through.",
+       "words": "logic branching jump conditional flow map"
+      },
+      {
+       "name": "parley-look-editor",
+       "slug": "look-editor",
+       "title": "Look editor",
+       "description": "Ready looks and your own, with a warning for faint text.",
+       "words": "theme design brand contrast"
+      },
+      {
+       "name": "parley-templates",
+       "slug": "templates",
+       "title": "Templates",
+       "description": "Ready forms by what they are for, with a search.",
+       "words": "gallery examples cards"
+      }
+     ]
+    },
+    {
+     "id": "sending",
+     "title": "Sending it out",
+     "text": "How a form gets to people.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-share-link",
+       "slug": "share-link",
+       "title": "Share link",
+       "description": "The link to copy or change, and a QR code.",
+       "words": "url copy slug qr code"
+      },
+      {
+       "name": "parley-invites",
+       "slug": "invites",
+       "title": "Invites",
+       "description": "Emails to many people at once, and who has answered.",
+       "words": "email send recipients campaign"
+      },
+      {
+       "name": "parley-embed",
+       "slug": "embed",
+       "title": "Embed",
+       "description": "The code that puts a form on a site, three ways.",
+       "words": "iframe website widget snippet code"
+      },
+      {
+       "name": "parley-form-settings",
+       "slug": "form-settings",
+       "title": "Form settings",
+       "description": "Open or closed, the last day, limits and emails.",
+       "words": "close limit schedule notify"
+      },
+      {
+       "name": "parley-connections",
+       "slug": "connections",
+       "title": "Connections",
+       "description": "The apps answers go to, and what was sent to each.",
+       "words": "integrations webhook apps deliveries retry"
+      }
+     ]
+    },
+    {
+     "id": "reading",
+     "title": "Reading the answers",
+     "text": "From a number to what one person wrote.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-numbers",
+       "slug": "numbers",
+       "title": "Numbers",
+       "description": "Opened, started, finished and how long it takes, by day.",
+       "words": "stats chart analytics completion rate"
+      },
+      {
+       "name": "parley-results",
+       "slug": "results",
+       "title": "Results",
+       "description": "Every question summed up. Press a bar to see those people.",
+       "words": "charts bars report survey summary"
+      },
+      {
+       "name": "parley-drop-off",
+       "slug": "drop-off",
+       "title": "Drop-off",
+       "description": "How many people reach each question, and where the most stop.",
+       "words": "funnel abandon retention"
+      },
+      {
+       "name": "parley-answer-filters",
+       "slug": "answer-filters",
+       "title": "Answer filters",
+       "description": "By words, time, tag, star, and finished or not.",
+       "words": "search filter segment"
+      },
+      {
+       "name": "parley-answer-table",
+       "slug": "answer-table",
+       "title": "Answer table",
+       "description": "One line for each person. Pick many to star, tag or delete.",
+       "words": "data grid rows bulk select"
+      },
+      {
+       "name": "parley-answer-detail",
+       "slug": "answer-detail",
+       "title": "Answer detail",
+       "description": "One person's whole answer, with the next a key away.",
+       "words": "response drawer sheet record"
+      }
+     ]
+    },
+    {
+     "id": "moving",
+     "title": "Moving around",
+     "text": "Finding the way back.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "Pages, spaces, what is used and the account menu.",
+       "words": "navigation nav menu drawer account"
+      },
+      {
+       "name": "parley-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "A page beside the sidebar, with its title and one button.",
+       "words": "layout header title"
+      },
+      {
+       "name": "parley-forms",
+       "slug": "forms",
+       "title": "Forms",
+       "description": "Forms as cards or lines, each with its own menu.",
+       "words": "list grid cards dashboard"
+      }
+     ]
+    },
+    {
+     "id": "setting-up",
+     "title": "Settings and plans",
+     "text": "What the settings and the paying pages are built from.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "parley-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or text that save themselves.",
+       "words": "preferences switch options"
+      },
+      {
+       "name": "parley-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in, their roles, invites and seats.",
+       "words": "team people invite roles seats admin"
+      },
+      {
+       "name": "parley-keys",
+       "slug": "keys",
+       "title": "Access keys",
+       "description": "Keys for programs. A new one is shown once.",
+       "words": "api token secret developer"
+      },
+      {
+       "name": "parley-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, a second step, and the devices that are signed in.",
+       "words": "two factor 2fa password sessions devices"
+      },
+      {
+       "name": "parley-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans side by side, by the month or by the year.",
+       "words": "pricing table subscription"
+      },
+      {
+       "name": "parley-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "The card, the seats, the total, and what went wrong.",
+       "words": "payment card pay order"
+      },
+      {
+       "name": "parley-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices, and how to stop.",
+       "words": "subscription invoice cancel"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, ready to join to your data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "parley-builder-screen",
+       "slug": "builder-screen",
+       "title": "Builder",
+       "description": "The questions, the page and the settings side by side.",
+       "words": "form editor create"
+      },
+      {
+       "name": "parley-form-screen",
+       "slug": "form-screen",
+       "title": "Form",
+       "description": "The page people answer on, and one for when it is closed.",
+       "words": "public survey respond fill in"
+      },
+      {
+       "name": "parley-answers-screen",
+       "slug": "answers-screen",
+       "title": "Answers",
+       "description": "The overview, where people stop, and every answer with filters.",
+       "words": "results responses analytics export"
+      },
+      {
+       "name": "parley-look-screen",
+       "slug": "look-screen",
+       "title": "Look",
+       "description": "The look on one side, the form on the other.",
+       "words": "theme design customize"
+      },
+      {
+       "name": "parley-share-screen",
+       "slug": "share-screen",
+       "title": "Share",
+       "description": "The link, the emails, the code, and when it closes.",
+       "words": "publish embed invite"
+      },
+      {
+       "name": "parley-forms-screen",
+       "slug": "forms-screen",
+       "title": "Forms",
+       "description": "Every form, with a search, a filter and two views.",
+       "words": "dashboard home list"
+      },
+      {
+       "name": "parley-start-screen",
+       "slug": "start-screen",
+       "title": "Start",
+       "description": "Three ways to begin: empty, described in words, or pasted.",
+       "words": "new create import generate"
+      },
+      {
+       "name": "parley-templates-screen",
+       "slug": "templates-screen",
+       "title": "Templates",
+       "description": "The templates, and a dialog to try one before using it.",
+       "words": "gallery examples"
+      },
+      {
+       "name": "parley-preview-screen",
+       "slug": "preview-screen",
+       "title": "Preview",
+       "description": "The form on a phone or a computer, and nothing is saved.",
+       "words": "test try device"
+      },
+      {
+       "name": "parley-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome",
+       "description": "Three short steps, and the first form at the end.",
+       "words": "onboarding first run setup"
+      },
+      {
+       "name": "parley-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The list of settings beside the one that is open.",
+       "words": "preferences account"
+      },
+      {
+       "name": "parley-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans with the questions people ask before they pay.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "parley-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Paying for a plan, and the page that says it worked.",
+       "words": "payment card success"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "vane",
+   "slug": "product-analytics-app",
+   "title": "Product analytics app",
+   "description": "Send events, see your numbers, and find out what people do.",
+   "href": "/vane",
+   "cover": "vane-home-screen",
+   "flows": [
+    {
+     "id": "sign-in",
+     "title": "Sign in and sign up",
+     "text": "Password, code, company login or provider, and a new password when forgotten.",
+     "words": "auth login register password two factor sso",
+     "parts": [
+      "vane-welcome-screen"
+     ],
+     "href": "/vane/sign-in"
+    },
+    {
+     "id": "welcome",
+     "title": "First setup",
+     "text": "Name the project, see the first event come in, and invite people.",
+     "words": "onboarding setup install snippet first event",
+     "parts": [
+      "vane-welcome-screen",
+      "vane-setup"
+     ],
+     "href": "/vane/welcome"
+    },
+    {
+     "id": "home",
+     "title": "How it is going",
+     "text": "The main numbers, what moved the most, and where people come from.",
+     "words": "overview home kpi numbers",
+     "parts": [
+      "vane-home-screen",
+      "vane-movers"
+     ],
+     "href": "/vane"
+    },
+    {
+     "id": "insights",
+     "title": "Ask a question",
+     "text": "Trends, funnels, retention and paths, to filter, split and save.",
+     "words": "insight chart trends funnel retention paths query filter breakdown csv notes",
+     "parts": [
+      "vane-insights-screen",
+      "vane-insight-screen",
+      "vane-query-builder"
+     ],
+     "href": "/vane/insights"
+    },
+    {
+     "id": "dashboards",
+     "title": "Dashboards",
+     "text": "Saved charts on one page, to move, compare and share.",
+     "words": "report board tiles share link public",
+     "parts": [
+      "vane-dashboards-screen",
+      "vane-dashboard-screen",
+      "vane-shared-screen"
+     ],
+     "href": "/vane/dashboards"
+    },
+    {
+     "id": "web",
+     "title": "Visits to the site",
+     "text": "Visits, pages, sources, places and devices, beside the time before.",
+     "words": "web traffic pages sources bounce goal conversion campaign",
+     "parts": [
+      "vane-web-screen",
+      "vane-heat-grid"
+     ],
+     "href": "/vane/web"
+    },
+    {
+     "id": "activity",
+     "title": "Live events",
+     "text": "What comes in, a moment after it happened, with every detail.",
+     "words": "live stream realtime debug",
+     "parts": [
+      "vane-activity-screen",
+      "vane-event-list"
+     ],
+     "href": "/vane/activity"
+    },
+    {
+     "id": "replays",
+     "title": "Session replays",
+     "text": "Watch a visit with every press, error and request beside it.",
+     "words": "recording watch video session console network collection",
+     "parts": [
+      "vane-replays-screen",
+      "vane-replay-screen",
+      "vane-replay-player"
+     ],
+     "href": "/vane/replays"
+    },
+    {
+     "id": "people",
+     "title": "Look someone up",
+     "text": "Everyone, what is known about them, and all that they did.",
+     "words": "user person profile timeline privacy delete",
+     "parts": [
+      "vane-people-screen",
+      "vane-person-screen"
+     ],
+     "href": "/vane/people"
+    },
+    {
+     "id": "cohorts",
+     "title": "Cohorts",
+     "text": "People with something in common, to use as a filter on charts.",
+     "words": "segment group audience rules",
+     "parts": [
+      "vane-cohorts-screen",
+      "vane-cohort-screen",
+      "vane-cohort-builder"
+     ],
+     "href": "/vane/cohorts"
+    },
+    {
+     "id": "groups",
+     "title": "Groups",
+     "text": "People who belong together, such as a company, counted as one.",
+     "words": "company account team organization",
+     "parts": [
+      "vane-groups-screen",
+      "vane-group-screen"
+     ],
+     "href": "/vane/homes"
+    },
+    {
+     "id": "flags",
+     "title": "Feature flags",
+     "text": "Turn something on for some people, and see how many first.",
+     "words": "toggle rollout release percentage targeting variant",
+     "parts": [
+      "vane-flags-screen",
+      "vane-flag-screen",
+      "vane-flag-rules"
+     ],
+     "href": "/vane/flags"
+    },
+    {
+     "id": "experiments",
+     "title": "Experiments",
+     "text": "Two or more versions, a goal, and how sure the answer is.",
+     "words": "ab test split variant statistics significance",
+     "parts": [
+      "vane-experiments-screen",
+      "vane-experiment-screen",
+      "vane-versions"
+     ],
+     "href": "/vane/experiments"
+    },
+    {
+     "id": "surveys",
+     "title": "Surveys",
+     "text": "Write questions, try the card, pick who is asked, read the answers.",
+     "words": "feedback questions nps rating poll",
+     "parts": [
+      "vane-surveys-screen",
+      "vane-survey-screen",
+      "vane-survey-card"
+     ],
+     "href": "/vane/surveys"
+    },
+    {
+     "id": "queries",
+     "title": "Ask in SQL",
+     "text": "Write SQL with help on names, and see rows or a chart.",
+     "words": "sql editor database table rows csv",
+     "parts": [
+      "vane-queries-screen",
+      "vane-query-screen",
+      "vane-query-answer"
+     ],
+     "href": "/vane/queries"
+    },
+    {
+     "id": "sources",
+     "title": "Sources and destinations",
+     "text": "Bring in a database or file, and send events on.",
+     "words": "import export webhook pipeline warehouse sync integration",
+     "parts": [
+      "vane-pipes-screen",
+      "vane-pipe-screen",
+      "vane-pipe-form"
+     ],
+     "href": "/vane/sources"
+    },
+    {
+     "id": "definitions",
+     "title": "What the names mean",
+     "text": "What every event and property means, and who looks after it.",
+     "words": "taxonomy dictionary data management",
+     "parts": [
+      "vane-definitions-screen"
+     ],
+     "href": "/vane/definitions"
+    },
+    {
+     "id": "team",
+     "title": "Team",
+     "text": "Invite people, say what each may do, and take them out again.",
+     "words": "members invite roles permissions",
+     "parts": [
+      "vane-team-screen",
+      "vane-members"
+     ],
+     "href": "/vane/settings/team"
+    },
+    {
+     "id": "billing",
+     "title": "Usage and paying",
+     "text": "What was used, what it will cost, a limit, card and invoices.",
+     "words": "billing pricing plans checkout card invoice usage meter upgrade cancel",
+     "parts": [
+      "vane-usage-screen",
+      "vane-plans-screen",
+      "vane-pay-screen"
+     ],
+     "href": "/vane/settings/usage"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "The project, its keys, your account, and how to delete them.",
+     "words": "profile password two factor api keys devices delete account",
+     "parts": [
+      "vane-project-screen",
+      "vane-profile-screen",
+      "vane-security"
+     ],
+     "href": "/vane/settings"
+    }
+   ],
+   "groups": [
+    {
+     "id": "charts",
+     "title": "Charts",
+     "text": "Real numbers, readable in light and dark, by keyboard and phone.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "vane-time-chart",
+       "slug": "time-chart",
+       "title": "Time chart",
+       "description": "Lines, an area or columns over time, with notes and a legend.",
+       "words": "line area column bar graph trend sparkline time series"
+      },
+      {
+       "name": "vane-bars",
+       "slug": "bars",
+       "title": "Bars",
+       "description": "Names with how many, the longest bar first.",
+       "words": "bar list ranking breakdown horizontal"
+      },
+      {
+       "name": "vane-funnel-chart",
+       "slug": "funnel-chart",
+       "title": "Funnel chart",
+       "description": "How many get to the next step, and how many leave.",
+       "words": "conversion steps drop off"
+      },
+      {
+       "name": "vane-retention-grid",
+       "slug": "retention-grid",
+       "title": "Retention grid",
+       "description": "How many come back, by the week they started in.",
+       "words": "cohort heatmap triangle returning"
+      },
+      {
+       "name": "vane-flow-chart",
+       "slug": "flow-chart",
+       "title": "Flow chart",
+       "description": "Where people go from page to page.",
+       "words": "sankey paths journey user flow"
+      },
+      {
+       "name": "vane-plot",
+       "slug": "plot",
+       "title": "Plot",
+       "description": "The axes, the pointer and the arrow keys under every time chart.",
+       "words": "axis grid tooltip crosshair"
+      },
+      {
+       "name": "vane-heat-grid",
+       "slug": "heat-grid",
+       "title": "Heat grid",
+       "description": "How much at each hour of each day, by arrow key too.",
+       "words": "heatmap hours week busy"
+      },
+      {
+       "name": "vane-stat",
+       "slug": "stat",
+       "title": "Stat",
+       "description": "One number and how it moved.",
+       "words": "metric kpi change percent"
+      },
+      {
+       "name": "vane-interval-bar",
+       "slug": "interval-bar",
+       "title": "Interval bar",
+       "description": "Where a change most likely lies, on both sides of zero.",
+       "words": "confidence interval error range"
+      },
+      {
+       "name": "vane-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used: amber at 80 percent, red when full.",
+       "words": "progress usage limit quota"
+      }
+     ]
+    },
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "vane-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Four kinds with a thick lower edge, and an icon button.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "vane-segmented",
+       "slug": "segmented",
+       "title": "Segmented",
+       "description": "One of a few, side by side.",
+       "words": "toggle switch radio"
+      },
+      {
+       "name": "vane-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "tab switch view"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "vane-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input textarea text form"
+      },
+      {
+       "name": "vane-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "vane-picker",
+       "slug": "picker",
+       "title": "Picker",
+       "description": "Finds one or more in a long list by typing.",
+       "words": "combobox autocomplete multi select search"
+      },
+      {
+       "name": "vane-scrubber",
+       "slug": "scrubber",
+       "title": "Scrubber",
+       "description": "Moves through something that has a length. Marks show where something happened.",
+       "words": "timeline slider seek progress video"
+      },
+      {
+       "name": "vane-share-slider",
+       "slug": "share-slider",
+       "title": "Share slider",
+       "description": "How many of a hundred, to drag or to type.",
+       "words": "percent rollout range"
+      },
+      {
+       "name": "vane-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "vane-table",
+       "slug": "table",
+       "title": "Table",
+       "description": "Rows to compare and sort, stacked under the name on a phone.",
+       "words": "grid list rows sort"
+      },
+      {
+       "name": "vane-panel",
+       "slug": "panel",
+       "title": "Panel",
+       "description": "A sheet on the page with a title and room for buttons.",
+       "words": "card box section"
+      },
+      {
+       "name": "vane-snippet",
+       "slug": "snippet",
+       "title": "Snippet",
+       "description": "Lines of code to copy.",
+       "words": "code block copy install"
+      },
+      {
+       "name": "vane-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button if needed.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "vane-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "vane-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture of a person, or their initials.",
+       "words": "profile user photo"
+      },
+      {
+       "name": "vane-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "vane-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "overlays",
+     "title": "Menus and dialogs",
+     "text": "What opens over the page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "vane-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, a second menu beside the first, or one of a set.",
+       "words": "dropdown context actions"
+      },
+      {
+       "name": "vane-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A dialog, and one that asks before something is gone for good.",
+       "words": "modal confirm delete popup"
+      },
+      {
+       "name": "vane-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A form in a dialog that closes only when it worked.",
+       "words": "modal form create edit"
+      },
+      {
+       "name": "vane-drawer",
+       "slug": "drawer",
+       "title": "Drawer",
+       "description": "More about one thing, in from the side.",
+       "words": "sheet panel side details"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "title": "The frame",
+     "text": "What is around every page.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "vane-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "The menu on the sky, which slides in on a phone.",
+       "words": "navigation menu shell layout account"
+      },
+      {
+       "name": "vane-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title, what can be done, and the way back.",
+       "words": "header layout"
+      },
+      {
+       "name": "vane-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Jumps to a page or to anything with a name.",
+       "words": "command palette quick find"
+      },
+      {
+       "name": "vane-setup",
+       "slug": "setup",
+       "title": "Setup",
+       "description": "Name a project, copy its lines, and wait for the first event.",
+       "words": "onboarding install snippet waiting"
+      }
+     ]
+    },
+    {
+     "id": "asking",
+     "title": "Questions and answers",
+     "text": "The heart of the product.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "vane-query",
+       "slug": "query",
+       "title": "Query",
+       "description": "What a question about events is made of, and its words.",
+       "words": "types trends funnel retention paths filter"
+      },
+      {
+       "name": "vane-answer",
+       "slug": "answer",
+       "title": "Answer",
+       "description": "Draws an answer, with its waiting, empty and failed states.",
+       "words": "chart insight result"
+      },
+      {
+       "name": "vane-query-builder",
+       "slug": "query-builder",
+       "title": "Query builder",
+       "description": "What is counted, in which order, only when, and split by what.",
+       "words": "insight editor steps breakdown measure"
+      },
+      {
+       "name": "vane-tables",
+       "slug": "tables",
+       "title": "Tables",
+       "description": "What a table and the rows of an answer are made of.",
+       "words": "types sql rows columns"
+      },
+      {
+       "name": "vane-query-answer",
+       "slug": "query-answer",
+       "title": "Query answer",
+       "description": "The rows of a query, to sort and copy, or a chart.",
+       "words": "sql results table data grid"
+      },
+      {
+       "name": "vane-filters",
+       "slug": "filters",
+       "title": "Filters",
+       "description": "Conditions on events and people, one line each.",
+       "words": "where condition segment property"
+      },
+      {
+       "name": "vane-range",
+       "slug": "range",
+       "title": "Time range",
+       "description": "The last hours, days or months.",
+       "words": "date range picker period"
+      },
+      {
+       "name": "vane-people",
+       "slug": "people",
+       "title": "People behind a number",
+       "description": "The people behind a part of a chart, in from the side.",
+       "words": "persons users drill down"
+      },
+      {
+       "name": "vane-event-list",
+       "slug": "event-list",
+       "title": "Event list",
+       "description": "Events with who and when. A press shows the rest.",
+       "words": "activity feed log timeline"
+      },
+      {
+       "name": "vane-cohort",
+       "slug": "cohort",
+       "title": "Cohort",
+       "description": "What a group of people is made of, and its words.",
+       "words": "types segment rules"
+      },
+      {
+       "name": "vane-cohort-builder",
+       "slug": "cohort-builder",
+       "title": "Cohort builder",
+       "description": "Who belongs: what they did or not, and what is known.",
+       "words": "segment rules conditions audience"
+      },
+      {
+       "name": "vane-replay",
+       "slug": "replay",
+       "title": "Replay",
+       "description": "What a recorded visit is made of, moment by moment.",
+       "words": "types recording session"
+      },
+      {
+       "name": "vane-replay-player",
+       "slug": "replay-player",
+       "title": "Replay player",
+       "description": "Play, jump, speed, skip the quiet parts and full screen.",
+       "words": "video session recording"
+      },
+      {
+       "name": "vane-replay-log",
+       "slug": "replay-log",
+       "title": "Replay log",
+       "description": "All that happened in a visit, with the console and the network.",
+       "words": "timeline console network errors"
+      },
+      {
+       "name": "vane-replay-list",
+       "slug": "replay-list",
+       "title": "Replay list",
+       "description": "Recorded visits, with how long, how many pages and what failed.",
+       "words": "sessions recordings table"
+      },
+      {
+       "name": "vane-pipe",
+       "slug": "pipe",
+       "title": "Pipe",
+       "description": "The kinds of sources and destinations, and the fields they need.",
+       "words": "types integration connection"
+      },
+      {
+       "name": "vane-pipe-form",
+       "slug": "pipe-form",
+       "title": "Pipe form",
+       "description": "Joins a source or destination, and checks each field.",
+       "words": "connect webhook upload csv form"
+      },
+      {
+       "name": "vane-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "The team with roles and invitations, and a dialog that invites.",
+       "words": "team users roles invite permissions"
+      },
+      {
+       "name": "vane-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "Password, codes from a phone, and every place someone is signed in.",
+       "words": "two factor authentication qr sessions devices password"
+      },
+      {
+       "name": "vane-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "Secret keys with what each may do, shown once.",
+       "words": "api tokens secret access"
+      },
+      {
+       "name": "vane-prices",
+       "slug": "prices",
+       "title": "Prices",
+       "description": "What each thing costs, in steps, and where a month ends.",
+       "words": "pricing tiers metered billing"
+      },
+      {
+       "name": "vane-usage",
+       "slug": "usage",
+       "title": "Usage",
+       "description": "What was used this month, what it costs, and will cost.",
+       "words": "metering quota billing forecast"
+      },
+      {
+       "name": "vane-estimate",
+       "slug": "estimate",
+       "title": "Estimate",
+       "description": "A slider for each thing that costs something, and the sum.",
+       "words": "pricing calculator slider"
+      },
+      {
+       "name": "vane-card",
+       "slug": "card",
+       "title": "Card check",
+       "description": "Finds mistakes in a card number, date or code before sending.",
+       "words": "credit card luhn validation"
+      },
+      {
+       "name": "vane-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "A card to pay with, with each mistake beside its field.",
+       "words": "payment form credit card"
+      },
+      {
+       "name": "vane-settings",
+       "slug": "settings",
+       "title": "Settings frame",
+       "description": "The pages of the settings, and a form that says it saved.",
+       "words": "preferences form save"
+      },
+      {
+       "name": "vane-flag",
+       "slug": "flag",
+       "title": "Flag",
+       "description": "What a feature flag is made of, and what each person gets.",
+       "words": "types rollout bucket evaluate"
+      },
+      {
+       "name": "vane-flag-rules",
+       "slug": "flag-rules",
+       "title": "Flag rules",
+       "description": "Who gets a flag, rule by rule, with how many each reaches.",
+       "words": "targeting rollout conditions"
+      },
+      {
+       "name": "vane-versions",
+       "slug": "versions",
+       "title": "Versions",
+       "description": "The versions people get, with shares that add up to a hundred.",
+       "words": "variants split ab"
+      },
+      {
+       "name": "vane-experiment",
+       "slug": "experiment",
+       "title": "Experiment",
+       "description": "What an experiment is made of, and the statistics behind its answer.",
+       "words": "types significance confidence sample size"
+      },
+      {
+       "name": "vane-survey",
+       "slug": "survey",
+       "title": "Survey",
+       "description": "What a survey is made of, and how its answers add up.",
+       "words": "types nps summary"
+      },
+      {
+       "name": "vane-survey-card",
+       "slug": "survey-card",
+       "title": "Survey card",
+       "description": "The card people answer in, one question at a time.",
+       "words": "widget popup feedback form"
+      },
+      {
+       "name": "vane-survey-builder",
+       "slug": "survey-builder",
+       "title": "Survey builder",
+       "description": "Writes the questions: five kinds, their answers and their order.",
+       "words": "form editor questions"
+      },
+      {
+       "name": "vane-survey-results",
+       "slug": "survey-results",
+       "title": "Survey results",
+       "description": "The answers to each question, as bars, averages or words.",
+       "words": "answers feedback nps chart"
+      },
+      {
+       "name": "vane-notes",
+       "slug": "notes",
+       "title": "Notes on days",
+       "description": "What happened on a day, on every chart that shows it.",
+       "words": "annotation launch marker"
+      },
+      {
+       "name": "vane-tile",
+       "slug": "tile",
+       "title": "Tile",
+       "description": "One chart on a dashboard, to move, grow or take off.",
+       "words": "widget card dashboard"
+      },
+      {
+       "name": "vane-share",
+       "slug": "share",
+       "title": "Share",
+       "description": "Turns a link on and off that needs no account.",
+       "words": "public link copy"
+      },
+      {
+       "name": "vane-movers",
+       "slug": "movers",
+       "title": "Movers",
+       "description": "What went up or down the most, with its line.",
+       "words": "change trend list"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, ready to join to your data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "vane-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "First setup",
+       "description": "Name the project, send the first event, invite people.",
+       "words": "onboarding welcome"
+      },
+      {
+       "name": "vane-home-screen",
+       "slug": "home-screen",
+       "title": "Home",
+       "description": "The main numbers, what moved, and where people come from.",
+       "words": "overview dashboard"
+      },
+      {
+       "name": "vane-insights-screen",
+       "slug": "insights-screen",
+       "title": "Insights",
+       "description": "Every saved question, and good ones to start from.",
+       "words": "list saved charts"
+      },
+      {
+       "name": "vane-insight-screen",
+       "slug": "insight-screen",
+       "title": "Insight",
+       "description": "One question with its answer beside it.",
+       "words": "chart editor builder explore"
+      },
+      {
+       "name": "vane-dashboards-screen",
+       "slug": "dashboards-screen",
+       "title": "Dashboards",
+       "description": "The dashboards of a project.",
+       "words": "list boards"
+      },
+      {
+       "name": "vane-dashboard-screen",
+       "slug": "dashboard-screen",
+       "title": "Dashboard",
+       "description": "Charts on one page, looked at over the same time.",
+       "words": "tiles report board"
+      },
+      {
+       "name": "vane-shared-screen",
+       "slug": "shared-screen",
+       "title": "Shared dashboard",
+       "description": "What someone with the link sees.",
+       "words": "public view"
+      },
+      {
+       "name": "vane-web-screen",
+       "slug": "web-screen",
+       "title": "Web",
+       "description": "Visits, with the pages, sources, places and devices behind them.",
+       "words": "traffic pages sources"
+      },
+      {
+       "name": "vane-activity-screen",
+       "slug": "activity-screen",
+       "title": "Live events",
+       "description": "Events as they come in, to stop and read.",
+       "words": "stream realtime"
+      },
+      {
+       "name": "vane-replays-screen",
+       "slug": "replays-screen",
+       "title": "Replays",
+       "description": "Every recorded visit, narrowed by length, errors and what happened in it.",
+       "words": "sessions recordings list"
+      },
+      {
+       "name": "vane-replay-screen",
+       "slug": "replay-screen",
+       "title": "Replay",
+       "description": "One visit with its log, notes and what is known about it.",
+       "words": "session recording player"
+      },
+      {
+       "name": "vane-people-screen",
+       "slug": "people-screen",
+       "title": "People",
+       "description": "Everyone who used the app, to search and to filter.",
+       "words": "users list directory"
+      },
+      {
+       "name": "vane-person-screen",
+       "slug": "person-screen",
+       "title": "Person",
+       "description": "One person: what is known, how often they come, what they did.",
+       "words": "user profile timeline"
+      },
+      {
+       "name": "vane-cohorts-screen",
+       "slug": "cohorts-screen",
+       "title": "Cohorts",
+       "description": "Every group of people, its rules and its size.",
+       "words": "segments list"
+      },
+      {
+       "name": "vane-cohort-screen",
+       "slug": "cohort-screen",
+       "title": "Cohort",
+       "description": "The rules of a group beside the people who fit them now.",
+       "words": "segment editor"
+      },
+      {
+       "name": "vane-groups-screen",
+       "slug": "groups-screen",
+       "title": "Groups",
+       "description": "Homes, companies or teams, the busiest first.",
+       "words": "accounts companies list"
+      },
+      {
+       "name": "vane-group-screen",
+       "slug": "group-screen",
+       "title": "Group",
+       "description": "One home or company: who is in it and what they did.",
+       "words": "account company detail"
+      },
+      {
+       "name": "vane-flags-screen",
+       "slug": "flags-screen",
+       "title": "Feature flags",
+       "description": "Every flag with who gets it, and a switch.",
+       "words": "list toggles"
+      },
+      {
+       "name": "vane-flag-screen",
+       "slug": "flag-screen",
+       "title": "Feature flag",
+       "description": "One flag: who gets it, your code, and what was changed.",
+       "words": "rollout editor"
+      },
+      {
+       "name": "vane-experiments-screen",
+       "slug": "experiments-screen",
+       "title": "Experiments",
+       "description": "Every experiment and what it says so far.",
+       "words": "ab tests list"
+      },
+      {
+       "name": "vane-experiment-screen",
+       "slug": "experiment-screen",
+       "title": "Experiment",
+       "description": "The plan, then the goal by version and how sure it is.",
+       "words": "ab test results"
+      },
+      {
+       "name": "vane-surveys-screen",
+       "slug": "surveys-screen",
+       "title": "Surveys",
+       "description": "Every survey, and good questions to start from.",
+       "words": "feedback list"
+      },
+      {
+       "name": "vane-survey-screen",
+       "slug": "survey-screen",
+       "title": "Survey",
+       "description": "The questions, a card to try, and what people answered.",
+       "words": "feedback editor answers"
+      },
+      {
+       "name": "vane-queries-screen",
+       "slug": "queries-screen",
+       "title": "Queries",
+       "description": "Every saved query, with what it asks.",
+       "words": "sql list saved"
+      },
+      {
+       "name": "vane-query-screen",
+       "slug": "query-screen",
+       "title": "Query editor",
+       "description": "A question in SQL, its answer, and the tables beside it.",
+       "words": "sql editor results console"
+      },
+      {
+       "name": "vane-pipes-screen",
+       "slug": "pipes-screen",
+       "title": "Sources and destinations",
+       "description": "Where data comes from and goes, and how each is doing.",
+       "words": "integrations connections import export"
+      },
+      {
+       "name": "vane-pipe-screen",
+       "slug": "pipe-screen",
+       "title": "Source or destination",
+       "description": "Every time it ran, what went wrong, and its setup.",
+       "words": "sync runs logs webhook database"
+      },
+      {
+       "name": "vane-project-screen",
+       "slug": "project-screen",
+       "title": "Project settings",
+       "description": "Its name, its keys, how long events stay, and deleting it.",
+       "words": "settings api keys retention"
+      },
+      {
+       "name": "vane-team-screen",
+       "slug": "team-screen",
+       "title": "Team",
+       "description": "Who is in, what they may do, and who was invited.",
+       "words": "members roles invite"
+      },
+      {
+       "name": "vane-usage-screen",
+       "slug": "usage-screen",
+       "title": "Usage and plan",
+       "description": "What was used and its cost, the limit, card and invoices.",
+       "words": "billing metering invoices"
+      },
+      {
+       "name": "vane-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "Free or paying for use, with the price of any month.",
+       "words": "pricing upgrade calculator"
+      },
+      {
+       "name": "vane-pay-screen",
+       "slug": "pay-screen",
+       "title": "Pay",
+       "description": "The card, a limit, and what is paid today.",
+       "words": "checkout payment credit card"
+      },
+      {
+       "name": "vane-profile-screen",
+       "slug": "profile-screen",
+       "title": "Your account",
+       "description": "Name, email, look, password, codes, devices, and the way out.",
+       "words": "profile security settings"
+      },
+      {
+       "name": "vane-definitions-screen",
+       "slug": "definitions-screen",
+       "title": "Events and properties",
+       "description": "What each name means, and a form to say it better.",
+       "words": "taxonomy dictionary"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coffer",
+   "slug": "business-account-app",
+   "title": "Business account app",
+   "description": "A complete money app for a small business.",
+   "href": "/coffer",
+   "cover": "coffer-home-screen",
+   "flows": [
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "Email and password, a new account, or a forgotten password.",
+     "words": "sign in sign up login register auth forgot reset password",
+     "parts": [
+      "coffer-auth-screen"
+     ],
+     "href": "/coffer/sign-in"
+    },
+    {
+     "id": "apply",
+     "title": "Open an account",
+     "text": "The business, its owners, its papers, then the wait.",
+     "words": "onboarding apply application kyb kyc verification company",
+     "parts": [
+      "coffer-apply-screen",
+      "coffer-review-screen"
+     ],
+     "href": "/coffer/apply"
+    },
+    {
+     "id": "overview",
+     "title": "See where you stand",
+     "text": "What there is, what is coming, and what waits for you.",
+     "words": "home dashboard overview balance cash flow",
+     "parts": [
+      "coffer-home-screen"
+     ],
+     "href": "/coffer"
+    },
+    {
+     "id": "accounts",
+     "title": "Keep money apart",
+     "text": "Open a savings account, and move money between your own.",
+     "words": "accounts savings transfer balance routing",
+     "parts": [
+      "coffer-accounts-screen",
+      "coffer-account-screen"
+     ],
+     "href": "/coffer/accounts"
+    },
+    {
+     "id": "send",
+     "title": "Send money",
+     "text": "Pick who, how much and how often, and check it once.",
+     "words": "send money transfer payment wire pay recurring repeat standing order schedule",
+     "parts": [
+      "coffer-pay-screen"
+     ],
+     "href": "/coffer/pay"
+    },
+    {
+     "id": "approve",
+     "title": "Approve a payment",
+     "text": "A large payment waits for someone else to say yes.",
+     "words": "approve approval review reject limits rules",
+     "parts": [
+      "coffer-payments-screen"
+     ],
+     "href": "/coffer/payments"
+    },
+    {
+     "id": "payees",
+     "title": "Keep who you pay",
+     "text": "Names and numbers, with a warning when the numbers are new.",
+     "words": "payees people recipients contacts vendors suppliers",
+     "parts": [
+      "coffer-people-screen",
+      "coffer-person-screen"
+     ],
+     "href": "/coffer/people"
+    },
+    {
+     "id": "sort",
+     "title": "Find and sort payments",
+     "text": "Search and filter everything, then sort many at once.",
+     "words": "transactions activity history filter search category",
+     "parts": [
+      "coffer-activity-screen",
+      "coffer-movement-screen"
+     ],
+     "href": "/coffer/activity"
+    },
+    {
+     "id": "receipts",
+     "title": "Collect receipts",
+     "text": "Every card payment that misses one, by who has to add it.",
+     "words": "receipts expenses upload files",
+     "parts": [
+      "coffer-receipts-screen"
+     ],
+     "href": "/coffer/receipts"
+    },
+    {
+     "id": "bills",
+     "title": "Pay a bill",
+     "text": "Add a bill with its file, and pay it from there.",
+     "words": "bills accounts payable invoice due supplier",
+     "parts": [
+      "coffer-bills-screen",
+      "coffer-bill-screen"
+     ],
+     "href": "/coffer/bills"
+    },
+    {
+     "id": "invoices",
+     "title": "Send an invoice",
+     "text": "Write it, send it, and see it as the customer does.",
+     "words": "invoice invoicing billing get paid customer recurring repeat",
+     "parts": [
+      "coffer-invoices-screen",
+      "coffer-invoice-form-screen",
+      "coffer-invoice-screen",
+      "coffer-shared-invoice-screen"
+     ],
+     "href": "/coffer/invoices"
+    },
+    {
+     "id": "cards",
+     "title": "Give out cards",
+     "text": "A card with a limit, frozen in one press.",
+     "words": "cards virtual debit limit freeze spending",
+     "parts": [
+      "coffer-cards-screen",
+      "coffer-card-screen"
+     ],
+     "href": "/coffer/cards"
+    },
+    {
+     "id": "reports",
+     "title": "Read the month",
+     "text": "What came in, what went out, and on what.",
+     "words": "reports analytics cash flow spending export csv",
+     "parts": [
+      "coffer-reports-screen"
+     ],
+     "href": "/coffer/reports"
+    },
+    {
+     "id": "team",
+     "title": "Set up the team",
+     "text": "Roles, limits, who has to approve, and a safer sign in.",
+     "words": "settings team roles permissions limits security two factor",
+     "parts": [
+      "coffer-settings-screen",
+      "coffer-members",
+      "coffer-rules",
+      "coffer-security"
+     ],
+     "href": "/coffer/settings/people"
+    }
+   ],
+   "groups": [
+    {
+     "id": "controls",
+     "title": "Controls",
+     "text": "The small parts everything else is made of.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "coffer-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds, with a waiting state and an icon button.",
+       "words": "action submit icon"
+      },
+      {
+       "name": "coffer-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input text form password textarea"
+      },
+      {
+       "name": "coffer-money-field",
+       "slug": "money-field",
+       "title": "Money field",
+       "description": "An amount that is grouped while you type and kept in cents.",
+       "words": "currency amount price input"
+      },
+      {
+       "name": "coffer-day-field",
+       "slug": "day-field",
+       "title": "Day field",
+       "description": "A day picked from a calendar.",
+       "words": "date picker calendar"
+      },
+      {
+       "name": "coffer-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "Six boxes for a code from an email or an app.",
+       "words": "otp one time code verification"
+      },
+      {
+       "name": "coffer-choice",
+       "slug": "choice",
+       "title": "Choice",
+       "description": "One of a few, each with a line that explains it.",
+       "words": "radio options cards"
+      },
+      {
+       "name": "coffer-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "One from a longer list.",
+       "words": "dropdown picker options"
+      },
+      {
+       "name": "coffer-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "A search that says how many it found.",
+       "words": "filter find"
+      },
+      {
+       "name": "coffer-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Views of one list, with how many are in each.",
+       "words": "sections views"
+      },
+      {
+       "name": "coffer-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions behind a button, with a second level.",
+       "words": "dropdown actions more"
+      },
+      {
+       "name": "coffer-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A window over the page, or a question before something is lost.",
+       "words": "modal confirm popup"
+      },
+      {
+       "name": "coffer-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A form in a window that stays open when saving fails.",
+       "words": "modal form save"
+      }
+     ]
+    },
+    {
+     "id": "showing",
+     "title": "Showing things",
+     "text": "How amounts, days, people and lists look.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "coffer-money",
+       "slug": "money",
+       "title": "Money",
+       "description": "An amount in a list, or large on top of a page.",
+       "words": "currency amount balance figure"
+      },
+      {
+       "name": "coffer-day",
+       "slug": "day",
+       "title": "Day",
+       "description": "A day in words, such as tomorrow or 3 days late.",
+       "words": "date time due"
+      },
+      {
+       "name": "coffer-row",
+       "slug": "row",
+       "title": "Row",
+       "description": "A line in a list, with a mark and two lines.",
+       "words": "list item table"
+      },
+      {
+       "name": "coffer-sheet",
+       "slug": "sheet",
+       "title": "Sheet",
+       "description": "A panel with a title, and a list of facts inside it.",
+       "words": "card panel details"
+      },
+      {
+       "name": "coffer-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "A state in a word, in five tones.",
+       "words": "badge status label"
+      },
+      {
+       "name": "coffer-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture or the first letters of a name.",
+       "words": "person initials user"
+      },
+      {
+       "name": "coffer-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something to know or to fix, with a button beside it.",
+       "words": "alert banner message warning"
+      },
+      {
+       "name": "coffer-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a list says before it has anything.",
+       "words": "empty state blank"
+      },
+      {
+       "name": "coffer-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The mark, with or without the name.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "title": "Around the page",
+     "text": "The way in, the menus and the search.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-sign-in-form",
+       "slug": "sign-in-form",
+       "title": "Sign in form",
+       "description": "Every step of the way in, in one form.",
+       "words": "sign in sign up login register auth password"
+      },
+      {
+       "name": "coffer-nav",
+       "slug": "nav",
+       "title": "Navigation",
+       "description": "A menu on top, or a bar below on a phone.",
+       "words": "header menu navbar tabs stepper"
+      },
+      {
+       "name": "coffer-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "A title, what you can do there and the way back.",
+       "words": "layout header heading"
+      },
+      {
+       "name": "coffer-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Payments and pages from anywhere, with the keyboard.",
+       "words": "command palette cmdk find"
+      }
+     ]
+    },
+    {
+     "id": "money",
+     "title": "Money",
+     "text": "Accounts, payments and what is to come.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-accounts",
+       "slug": "accounts",
+       "title": "Accounts",
+       "description": "Accounts in a list, their numbers, and a move between two.",
+       "words": "balance savings routing transfer"
+      },
+      {
+       "name": "coffer-movements",
+       "slug": "movements",
+       "title": "Payments in and out",
+       "description": "Every payment by day, to open or to pick many.",
+       "words": "transactions activity history list table"
+      },
+      {
+       "name": "coffer-filters",
+       "slug": "filters",
+       "title": "Filters",
+       "description": "Account, category, direction and time, and a way to clear them.",
+       "words": "filter search sort"
+      },
+      {
+       "name": "coffer-receipts",
+       "slug": "receipts",
+       "title": "Receipt",
+       "description": "Add, change or take away the file that proves a payment.",
+       "words": "upload file attachment expenses"
+      },
+      {
+       "name": "coffer-payments",
+       "slug": "payments",
+       "title": "Payment to approve",
+       "description": "Who asked, and a yes or a no with a reason.",
+       "words": "approve approval reject transfer"
+      },
+      {
+       "name": "coffer-payees",
+       "slug": "payees",
+       "title": "Payee form",
+       "description": "A name and the numbers, checked before they are saved.",
+       "words": "recipient vendor supplier bank details"
+      },
+      {
+       "name": "coffer-todo",
+       "slug": "todo",
+       "title": "To do",
+       "description": "What waits for you, with how many.",
+       "words": "tasks inbox reminders"
+      },
+      {
+       "name": "coffer-outlook",
+       "slug": "outlook",
+       "title": "Outlook",
+       "description": "What comes in and goes out in the next weeks.",
+       "words": "forecast cash flow chart upcoming"
+      },
+      {
+       "name": "coffer-reports",
+       "slug": "reports",
+       "title": "Month charts",
+       "description": "Money in and out by month, and what it was for.",
+       "words": "charts graph analytics bar"
+      }
+     ]
+    },
+    {
+     "id": "work",
+     "title": "Bills, invoices and cards",
+     "text": "What a business pays, asks for and hands out.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-bills",
+       "slug": "bills",
+       "title": "Bills",
+       "description": "A bill in a list, and the form that adds one.",
+       "words": "accounts payable due supplier"
+      },
+      {
+       "name": "coffer-invoices",
+       "slug": "invoices",
+       "title": "Invoices",
+       "description": "An invoice in a list, and the paper the customer gets.",
+       "words": "invoice billing print customer"
+      },
+      {
+       "name": "coffer-invoice-form",
+       "slug": "invoice-form",
+       "title": "Invoice form",
+       "description": "The customer, the lines, tax and the total as you write.",
+       "words": "invoice create edit line items tax"
+      },
+      {
+       "name": "coffer-cards",
+       "slug": "cards",
+       "title": "Cards",
+       "description": "The face of a card, its limit, and a form for one.",
+       "words": "virtual debit card limit"
+      }
+     ]
+    },
+    {
+     "id": "setting-up",
+     "title": "Settings",
+     "text": "Who may do what, and how safe it is.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "coffer-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or text that save themselves.",
+       "words": "preferences switch options"
+      },
+      {
+       "name": "coffer-members",
+       "slug": "members",
+       "title": "Team",
+       "description": "Who is in, their role and limit, and invites.",
+       "words": "members people invite roles permissions"
+      },
+      {
+       "name": "coffer-rules",
+       "slug": "rules",
+       "title": "Approval rule",
+       "description": "From which amount someone else has to say yes, and how many.",
+       "words": "approval limit policy"
+      },
+      {
+       "name": "coffer-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, a second step, and the devices that are signed in.",
+       "words": "two factor 2fa password sessions devices"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, before they are joined to data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "coffer-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in",
+       "description": "The whole way in, beside a line of your own.",
+       "words": "sign in sign up login register auth"
+      },
+      {
+       "name": "coffer-apply-screen",
+       "slug": "apply-screen",
+       "title": "Open an account",
+       "description": "Four steps: the business, its owners, its papers and a last look.",
+       "words": "onboarding application kyb kyc wizard"
+      },
+      {
+       "name": "coffer-review-screen",
+       "slug": "review-screen",
+       "title": "Being checked",
+       "description": "The wait after applying, with a way to look again.",
+       "words": "pending verification waiting onboarding"
+      },
+      {
+       "name": "coffer-home-screen",
+       "slug": "home-screen",
+       "title": "Home",
+       "description": "The total, what waits, what is coming and the last payments.",
+       "words": "dashboard overview balance"
+      },
+      {
+       "name": "coffer-accounts-screen",
+       "slug": "accounts-screen",
+       "title": "Accounts",
+       "description": "Every account and what is in all of them.",
+       "words": "accounts list balance savings"
+      },
+      {
+       "name": "coffer-account-screen",
+       "slug": "account-screen",
+       "title": "Account",
+       "description": "One account with its numbers and last payments.",
+       "words": "account detail routing number"
+      },
+      {
+       "name": "coffer-activity-screen",
+       "slug": "activity-screen",
+       "title": "Activity",
+       "description": "Every payment, with filters and sorting for many at once.",
+       "words": "transactions history list table"
+      },
+      {
+       "name": "coffer-movement-screen",
+       "slug": "movement-screen",
+       "title": "Payment in or out",
+       "description": "One payment: what it was for, its receipt and a note.",
+       "words": "transaction detail receipt"
+      },
+      {
+       "name": "coffer-receipts-screen",
+       "slug": "receipts-screen",
+       "title": "Missing receipts",
+       "description": "What still needs a file, by who paid.",
+       "words": "receipts expenses upload"
+      },
+      {
+       "name": "coffer-pay-screen",
+       "slug": "pay-screen",
+       "title": "Send money",
+       "description": "Who, how much, a last look, and where it is.",
+       "words": "transfer payment wire checkout wizard"
+      },
+      {
+       "name": "coffer-payments-screen",
+       "slug": "payments-screen",
+       "title": "Payments",
+       "description": "What waits for a yes, what is planned and what is done.",
+       "words": "approval queue scheduled transfers"
+      },
+      {
+       "name": "coffer-people-screen",
+       "slug": "people-screen",
+       "title": "Who you pay",
+       "description": "Everyone you pay, and how much this year.",
+       "words": "payees recipients vendors list"
+      },
+      {
+       "name": "coffer-person-screen",
+       "slug": "person-screen",
+       "title": "One payee",
+       "description": "Their numbers and every payment to them.",
+       "words": "payee recipient vendor detail"
+      },
+      {
+       "name": "coffer-bills-screen",
+       "slug": "bills-screen",
+       "title": "Bills",
+       "description": "What is due, what is planned and what is paid.",
+       "words": "accounts payable list due"
+      },
+      {
+       "name": "coffer-bill-screen",
+       "slug": "bill-screen",
+       "title": "Bill",
+       "description": "One bill, its file and the way to pay it.",
+       "words": "bill detail pay"
+      },
+      {
+       "name": "coffer-invoices-screen",
+       "slug": "invoices-screen",
+       "title": "Invoices",
+       "description": "What customers owe you, and what is late.",
+       "words": "invoice list overdue receivable"
+      },
+      {
+       "name": "coffer-invoice-form-screen",
+       "slug": "invoice-form-screen",
+       "title": "Write an invoice",
+       "description": "The form beside the paper it makes.",
+       "words": "invoice create editor preview"
+      },
+      {
+       "name": "coffer-invoice-screen",
+       "slug": "invoice-screen",
+       "title": "Invoice",
+       "description": "One invoice, with its link, a reminder and paid or not.",
+       "words": "invoice detail share remind"
+      },
+      {
+       "name": "coffer-shared-invoice-screen",
+       "slug": "shared-invoice-screen",
+       "title": "Invoice for a customer",
+       "description": "What the customer opens, with how to pay it.",
+       "words": "public invoice link print"
+      },
+      {
+       "name": "coffer-cards-screen",
+       "slug": "cards-screen",
+       "title": "Cards",
+       "description": "Every card, who has it and how much is used.",
+       "words": "cards list virtual debit"
+      },
+      {
+       "name": "coffer-card-screen",
+       "slug": "card-screen",
+       "title": "Card",
+       "description": "One card: freeze it, change its limit or end it.",
+       "words": "card detail freeze limit"
+      },
+      {
+       "name": "coffer-reports-screen",
+       "slug": "reports-screen",
+       "title": "Reports",
+       "description": "A month at a time: in, out and what it went on.",
+       "words": "analytics cash flow spending export"
+      },
+      {
+       "name": "coffer-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "A page for each setting.",
+       "words": "preferences account"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "latch",
    "slug": "user-accounts-app",
    "title": "User accounts app",
@@ -1470,6 +4777,2981 @@
        "title": "My organizations",
        "description": "What an app's own user sees: their organizations and people.",
        "words": "teams members end user"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "alcove",
+   "slug": "inspiration-gallery",
+   "title": "Inspiration gallery",
+   "description": "Save, collect and find pictures, alone or with friends.",
+   "href": "/alcove",
+   "cover": "alcove-feed-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "An email, a few questions about taste, then people to follow.",
+     "words": "sign up register create account onboarding interests",
+     "parts": [
+      "alcove-auth-screen",
+      "alcove-welcome-screen"
+     ],
+     "href": "/alcove/sign-in"
+    },
+    {
+     "id": "log-in",
+     "title": "Log in",
+     "text": "Email and password. A forgotten password gets a new one.",
+     "words": "sign in login auth forgot reset password",
+     "parts": [
+      "alcove-auth-screen"
+     ],
+     "href": "/alcove/sign-in"
+    },
+    {
+     "id": "look-around",
+     "title": "Look around",
+     "text": "A wall that goes on, with your interests over it.",
+     "words": "home feed discover browse infinite scroll",
+     "parts": [
+      "alcove-feed-screen",
+      "alcove-explore-screen"
+     ],
+     "href": "/alcove"
+    },
+    {
+     "id": "search",
+     "title": "Search by word or colour",
+     "text": "Type a word, pick a colour, or both.",
+     "words": "search color find palette sort",
+     "parts": [
+      "alcove-search-screen",
+      "alcove-search-bar",
+      "alcove-colour-picker"
+     ],
+     "href": "/alcove/explore"
+    },
+    {
+     "id": "picture",
+     "title": "Open a picture",
+     "text": "See it large, where it came from, and what looks like it.",
+     "words": "detail similar source download",
+     "parts": [
+      "alcove-item-screen",
+      "alcove-item-view"
+     ],
+     "href": "/alcove/i/chair-1"
+    },
+    {
+     "id": "save",
+     "title": "Save it",
+     "text": "One press to save, one more to put it in a collection.",
+     "words": "bookmark pin keep",
+     "parts": [
+      "alcove-save"
+     ],
+     "href": "/alcove"
+    },
+    {
+     "id": "add",
+     "title": "Add your own",
+     "text": "Pictures, a page from the web, or a note.",
+     "words": "upload link import",
+     "parts": [
+      "alcove-add"
+     ],
+     "href": "/alcove"
+    },
+    {
+     "id": "collect",
+     "title": "Make a collection",
+     "text": "Name it, fill it, sort it, pick several and move them.",
+     "words": "board moodboard organise bulk",
+     "parts": [
+      "alcove-collection-screen",
+      "alcove-collection",
+      "alcove-select-bar"
+     ],
+     "href": "/alcove/c/warm-kitchen"
+    },
+    {
+     "id": "share",
+     "title": "Collect together",
+     "text": "Invite people, or make a link that needs no account.",
+     "words": "invite collaborate link public",
+     "parts": [
+      "alcove-share",
+      "alcove-shared-screen"
+     ],
+     "href": "/alcove/c/warm-kitchen"
+    },
+    {
+     "id": "follow",
+     "title": "Follow people",
+     "text": "Their page, their collections, and a feed of what they save.",
+     "words": "social profile followers",
+     "parts": [
+      "alcove-profile-screen",
+      "alcove-person"
+     ],
+     "href": "/alcove/u/mira"
+    },
+    {
+     "id": "notifications",
+     "title": "Notifications",
+     "text": "See who followed and what was added, and answer an invite.",
+     "words": "activity inbox alerts",
+     "parts": [
+      "alcove-news-screen",
+      "alcove-news"
+     ],
+     "href": "/alcove/notifications"
+    },
+    {
+     "id": "your-page",
+     "title": "Your page",
+     "text": "Your collections, all you saved and what you added.",
+     "words": "profile portfolio library",
+     "parts": [
+      "alcove-profile-screen"
+     ],
+     "href": "/alcove/u/jo"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by month or year, and see it worked.",
+     "words": "pricing checkout payment upgrade",
+     "parts": [
+      "alcove-plans-screen",
+      "alcove-checkout-screen"
+     ],
+     "href": "/alcove/plans"
+    },
+    {
+     "id": "billing",
+     "title": "Billing",
+     "text": "Change the plan or card, get an invoice, or cancel.",
+     "words": "invoice subscription cancel",
+     "parts": [
+      "alcove-settings-screen",
+      "alcove-billing"
+     ],
+     "href": "/alcove/settings/billing"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "Profile, interests, look, emails, privacy and security.",
+     "words": "preferences account privacy delete export",
+     "parts": [
+      "alcove-settings-screen",
+      "alcove-settings",
+      "alcove-security"
+     ],
+     "href": "/alcove/settings/profile"
+    }
+   ],
+   "groups": [
+    {
+     "id": "basics",
+     "title": "Basics",
+     "text": "The small parts everything else is made of.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "alcove-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds and three sizes, with a waiting state.",
+       "words": "button cta primary icon loading round"
+      },
+      {
+       "name": "alcove-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick one answer or several, such as topics or sizes.",
+       "words": "toggle filter pill multi select"
+      },
+      {
+       "name": "alcove-field",
+       "slug": "field",
+       "title": "Fields",
+       "description": "One line or many, with a label, hint and error.",
+       "words": "input text form textarea email password"
+      },
+      {
+       "name": "alcove-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "A short list to pick one from.",
+       "words": "dropdown picker options"
+      },
+      {
+       "name": "alcove-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The numbers from an email or an app. Pasting fills it.",
+       "words": "otp one time password verify 2fa"
+      },
+      {
+       "name": "alcove-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "segmented switch views"
+      },
+      {
+       "name": "alcove-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "What can be done with something, behind one button.",
+       "words": "dropdown more actions context"
+      },
+      {
+       "name": "alcove-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A small form, or a question before a delete.",
+       "words": "modal confirm popup"
+      },
+      {
+       "name": "alcove-form-dialog",
+       "slug": "form-dialog",
+       "title": "Dialog with a form",
+       "description": "A dialog that sends its fields and shows what failed.",
+       "words": "modal form popup"
+      },
+      {
+       "name": "alcove-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "A line that says what happened, with a way on.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "alcove-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a place says before there is anything in it.",
+       "words": "empty state placeholder"
+      },
+      {
+       "name": "alcove-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the state of something.",
+       "words": "badge label status"
+      },
+      {
+       "name": "alcove-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture or initials, alone or a few over each other.",
+       "words": "user person profile stack"
+      },
+      {
+       "name": "alcove-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo, alone or with the name. Put yours here.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "pictures",
+     "title": "Pictures and colour",
+     "text": "What makes it a place for pictures.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "alcove-picture",
+       "slug": "picture",
+       "title": "Picture",
+       "description": "Keeps its place in its own colour while it loads.",
+       "words": "image photo placeholder lazy responsive srcset note link"
+      },
+      {
+       "name": "alcove-colours",
+       "slug": "colours",
+       "title": "Colours",
+       "description": "The colours of a picture, each a button.",
+       "words": "palette swatch color extract compare name strip"
+      }
+     ]
+    },
+    {
+     "id": "wall-and-search",
+     "title": "The wall and the search",
+     "text": "Looking around, and finding one thing again.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-wall",
+       "slug": "wall",
+       "title": "Wall of pictures",
+       "description": "Even columns that stay light with thousands of pictures.",
+       "words": "masonry grid feed gallery infinite scroll virtual pinboard keyboard"
+      },
+      {
+       "name": "alcove-search-bar",
+       "slug": "search-bar",
+       "title": "Search bar",
+       "description": "Search by word, by colour or by both.",
+       "words": "search color find recent last"
+      },
+      {
+       "name": "alcove-colour-picker",
+       "slug": "colour-picker",
+       "title": "Colour picker",
+       "description": "Any colour, by hand, by code or from a few.",
+       "words": "color wheel hex palette eyedropper"
+      },
+      {
+       "name": "alcove-topics",
+       "slug": "topics",
+       "title": "Topics",
+       "description": "Topics with a picture each, and filters over a wall.",
+       "words": "categories interests tags filters"
+      }
+     ]
+    },
+    {
+     "id": "keeping",
+     "title": "Saving and collecting",
+     "text": "From a picture someone likes to a collection they share.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-save",
+       "slug": "save",
+       "title": "Save",
+       "description": "One press saves, the next puts it in collections.",
+       "words": "bookmark pin like collection new"
+      },
+      {
+       "name": "alcove-add",
+       "slug": "add",
+       "title": "Add something",
+       "description": "Pictures, a page from the web, or a note.",
+       "words": "upload link import paste drag drop device"
+      },
+      {
+       "name": "alcove-item-view",
+       "slug": "item-view",
+       "title": "One picture",
+       "description": "The picture, its source, its colours and a private note.",
+       "words": "detail lightbox source zoom topics"
+      },
+      {
+       "name": "alcove-collection",
+       "slug": "collection",
+       "title": "Collection",
+       "description": "A card with the first pictures and their colours.",
+       "words": "board folder moodboard album dialog make change edit"
+      },
+      {
+       "name": "alcove-select-bar",
+       "slug": "select-bar",
+       "title": "Pick several",
+       "description": "What to do with the pictures that are picked.",
+       "words": "bulk actions multi select toolbar"
+      },
+      {
+       "name": "alcove-share",
+       "slug": "share",
+       "title": "Share",
+       "description": "A link anyone can open, and people who may look or add.",
+       "words": "invite members collaborate link permissions"
+      },
+      {
+       "name": "alcove-report",
+       "slug": "report",
+       "title": "Report",
+       "description": "Asks what is wrong and sends it to you.",
+       "words": "flag abuse moderation"
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "People",
+     "text": "Who saves what.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-profile",
+       "slug": "profile",
+       "title": "Profile",
+       "description": "The top of someone's page, and who follows whom.",
+       "words": "user page followers bio"
+      },
+      {
+       "name": "alcove-person",
+       "slug": "person",
+       "title": "Person",
+       "description": "Three pictures someone saved, and a follow button.",
+       "words": "user card follow suggestion"
+      },
+      {
+       "name": "alcove-news",
+       "slug": "news",
+       "title": "Notifications",
+       "description": "Who followed, who added, and invites to answer in place.",
+       "words": "activity inbox alerts"
+      }
+     ]
+    },
+    {
+     "id": "around",
+     "title": "Around every page",
+     "text": "What stays while the pages change.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-shell",
+       "slug": "shell",
+       "title": "Page frame",
+       "description": "The bars around a page, and its title with buttons.",
+       "words": "layout app shell page header"
+      },
+      {
+       "name": "alcove-top-bar",
+       "slug": "top-bar",
+       "title": "Bars",
+       "description": "The bars at the top and bottom, and the account menu.",
+       "words": "navigation navbar tab bar mobile menu phone"
+      },
+      {
+       "name": "alcove-start",
+       "slug": "start",
+       "title": "First steps",
+       "description": "The first few things to do, ticked off by themselves.",
+       "words": "onboarding checklist getting started"
+      }
+     ]
+    },
+    {
+     "id": "setting-up",
+     "title": "Settings",
+     "text": "What the settings are built from.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-settings",
+       "slug": "settings",
+       "title": "Settings",
+       "description": "Rows with a switch, a list or text that save themselves.",
+       "words": "preferences switch options pages"
+      },
+      {
+       "name": "alcove-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "Password, second step, and signed in devices.",
+       "words": "two factor 2fa password sessions devices"
+      }
+     ]
+    },
+    {
+     "id": "paying",
+     "title": "Plans and billing",
+     "text": "From the free plan to an invoice.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "alcove-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "Plans side by side, by month or by year.",
+       "words": "pricing price upgrade subscription"
+      },
+      {
+       "name": "alcove-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "The card and what it costs, checked before it is sent.",
+       "words": "payment pay card credit subscribe"
+      },
+      {
+       "name": "alcove-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices, and the way to cancel.",
+       "words": "invoice subscription cancel payment"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, before they are joined to data.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "alcove-auth-screen",
+       "slug": "auth-screen",
+       "title": "Log in",
+       "description": "Log in, sign up, and a new password.",
+       "words": "sign in sign up login register auth taste interests questions"
+      },
+      {
+       "name": "alcove-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome",
+       "description": "People to follow, so the first feed is not empty.",
+       "words": "onboarding first run setup new user"
+      },
+      {
+       "name": "alcove-feed-screen",
+       "slug": "feed-screen",
+       "title": "Feed",
+       "description": "The wall someone comes back to, with their interests over it.",
+       "words": "home timeline for you following"
+      },
+      {
+       "name": "alcove-explore-screen",
+       "slug": "explore-screen",
+       "title": "Explore",
+       "description": "Start with a colour, a topic, a collection or a person.",
+       "words": "discover browse trending"
+      },
+      {
+       "name": "alcove-search-screen",
+       "slug": "search-screen",
+       "title": "Search",
+       "description": "What was found, by kind, date or colour.",
+       "words": "results find color"
+      },
+      {
+       "name": "alcove-item-screen",
+       "slug": "item-screen",
+       "title": "Picture",
+       "description": "One picture, and a wall of what looks like it.",
+       "words": "detail similar related"
+      },
+      {
+       "name": "alcove-collection-screen",
+       "slug": "collection-screen",
+       "title": "Collection",
+       "description": "One collection with its colours, its people and its pictures.",
+       "words": "board moodboard folder"
+      },
+      {
+       "name": "alcove-profile-screen",
+       "slug": "profile-screen",
+       "title": "Profile",
+       "description": "Someone's collections and what they saved. Yours too.",
+       "words": "user page portfolio"
+      },
+      {
+       "name": "alcove-news-screen",
+       "slug": "news-screen",
+       "title": "Notifications",
+       "description": "What others did, by day.",
+       "words": "activity inbox alerts"
+      },
+      {
+       "name": "alcove-shared-screen",
+       "slug": "shared-screen",
+       "title": "Shared collection",
+       "description": "What someone sees who opens a shared link, without an account.",
+       "words": "public link read only share"
+      },
+      {
+       "name": "alcove-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans on a page of their own, with answers to questions.",
+       "words": "pricing upgrade subscription"
+      },
+      {
+       "name": "alcove-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Paying for a plan, up to the page that says it worked.",
+       "words": "payment card success"
+      },
+      {
+       "name": "alcove-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The settings as pages, or a list on a phone.",
+       "words": "preferences account"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "weft",
+   "slug": "code-review-app",
+   "title": "Code review app",
+   "description": "A complete AI code review product, from sign up to billing.",
+   "href": "/weft",
+   "cover": "weft-overview-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "Email and password, the code from the email, and in.",
+     "words": "sign up register create account verify",
+     "parts": [
+      "weft-setup-screen"
+     ],
+     "href": "/weft/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "A password, another service or a forgotten password.",
+     "words": "log in login sso forgot reset password company",
+     "parts": [
+      "weft-code-input",
+      "weft-field"
+     ],
+     "href": "/weft/sign-in"
+    },
+    {
+     "id": "set-up",
+     "title": "Set up",
+     "text": "Connect the code, pick repositories, invite people.",
+     "words": "onboarding connect github gitlab strict first read",
+     "parts": [
+      "weft-setup-screen",
+      "weft-setup"
+     ],
+     "href": "/weft/setup"
+    },
+    {
+     "id": "overview",
+     "title": "See what needs you",
+     "text": "Changes with a bad problem come first.",
+     "words": "dashboard home overview week numbers",
+     "parts": [
+      "weft-overview-screen",
+      "weft-to-do"
+     ],
+     "href": "/weft"
+    },
+    {
+     "id": "run",
+     "title": "Watch a review",
+     "text": "Watch it step by step, or stop it.",
+     "words": "run progress log status again",
+     "parts": [
+      "weft-review-screen",
+      "weft-run"
+     ],
+     "href": "/weft/reviews"
+    },
+    {
+     "id": "problems",
+     "title": "Work through problems",
+     "text": "Use the fix, answer back or dismiss it.",
+     "words": "comments fix suggestion reply dismiss reason coding agent",
+     "parts": [
+      "weft-review-screen",
+      "weft-finding",
+      "weft-changes"
+     ],
+     "href": "/weft/reviews"
+    },
+    {
+     "id": "find",
+     "title": "Find a review",
+     "text": "Search, filter, and review several again in one go.",
+     "words": "filter search bulk",
+     "parts": [
+      "weft-reviews-screen",
+      "weft-review-list",
+      "weft-search"
+     ],
+     "href": "/weft/reviews"
+    },
+    {
+     "id": "ask",
+     "title": "Ask about the code",
+     "text": "An answer that opens the files it names.",
+     "words": "chat question codebase ai beside",
+     "parts": [
+      "weft-ask-screen",
+      "weft-talk",
+      "weft-code-panel"
+     ],
+     "href": "/weft/ask"
+    },
+    {
+     "id": "rules",
+     "title": "Teach it your rules",
+     "text": "Write a rule, or keep one it learned.",
+     "words": "custom rules learnings style guide examples reply",
+     "parts": [
+      "weft-rules-screen",
+      "weft-rules"
+     ],
+     "href": "/weft/rules"
+    },
+    {
+     "id": "repositories",
+     "title": "Choose what it reads",
+     "text": "Add some, and set how strict each is.",
+     "words": "repository settings ignore leave alone",
+     "parts": [
+      "weft-repositories-screen",
+      "weft-repository-screen"
+     ],
+     "href": "/weft/repositories"
+    },
+    {
+     "id": "insights",
+     "title": "See if it helps",
+     "text": "What was found and fixed, as a chart or a file.",
+     "words": "analytics report export csv day kind person",
+     "parts": [
+      "weft-insights-screen",
+      "weft-numbers"
+     ],
+     "href": "/weft/insights"
+    },
+    {
+     "id": "connections",
+     "title": "Connect other tools",
+     "text": "Team chat, trackers and mail, and webhooks with a test.",
+     "words": "integrations webhooks",
+     "parts": [
+      "weft-connections-screen",
+      "weft-connections"
+     ],
+     "href": "/weft/connections"
+    },
+    {
+     "id": "keys",
+     "title": "Use it from a program",
+     "text": "Make a key, see it once, and take it back.",
+     "words": "api key token",
+     "parts": [
+      "weft-keys-screen",
+      "weft-keys"
+     ],
+     "href": "/weft/keys"
+    },
+    {
+     "id": "team",
+     "title": "Work as a team",
+     "text": "Invite people, give them roles, take them out.",
+     "words": "team members invite roles seats",
+     "parts": [
+      "weft-members",
+      "weft-settings-screen"
+     ],
+     "href": "/weft/settings/people"
+    },
+    {
+     "id": "pay",
+     "title": "Pay for a plan",
+     "text": "Compare plans, pay by card, and cancel.",
+     "words": "billing pricing checkout invoice cancel seats choose",
+     "parts": [
+      "weft-plans-screen",
+      "weft-checkout-screen",
+      "weft-billing"
+     ],
+     "href": "/weft/plans"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "Reviews, mail, password and the way out.",
+     "words": "settings security notifications account delete second step strict",
+     "parts": [
+      "weft-settings-screen",
+      "weft-settings",
+      "weft-security"
+     ],
+     "href": "/weft/settings"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Four kinds and three sizes, with a waiting state.",
+       "words": "icon button action submit loading"
+      },
+      {
+       "name": "weft-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick one answer, or as many as fit.",
+       "words": "toggle choice radio filter onboarding hint"
+      },
+      {
+       "name": "weft-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Two or more views of the same page.",
+       "words": "tab switch view"
+      },
+      {
+       "name": "weft-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "What someone can do with one thing.",
+       "words": "dropdown actions more"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label and an error.",
+       "words": "input textarea text password form hint show password"
+      },
+      {
+       "name": "weft-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an app or an email, typed or pasted.",
+       "words": "otp verification two factor 2fa"
+      },
+      {
+       "name": "weft-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "weft-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list and says how much it found.",
+       "words": "search filter find count"
+      }
+     ]
+    },
+    {
+     "id": "code-display",
+     "title": "About the code",
+     "text": "How bad a problem is, and where to look.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-severity",
+       "slug": "severity",
+       "title": "Severity",
+       "description": "Four levels, each with a shape of its own.",
+       "words": "critical major minor note bug level colour"
+      },
+      {
+       "name": "weft-score",
+       "slug": "score",
+       "title": "Score",
+       "description": "Five threads that say how safe a change is to merge.",
+       "words": "rating confidence merge safe"
+      },
+      {
+       "name": "weft-place",
+       "slug": "place",
+       "title": "Place",
+       "description": "A file and its lines.",
+       "words": "path file line reference name"
+      },
+      {
+       "name": "weft-repo",
+       "slug": "repo",
+       "title": "Repository name",
+       "description": "The owner and the name, on one line.",
+       "words": "repository git"
+      },
+      {
+       "name": "weft-answer",
+       "slug": "answer",
+       "title": "Answer",
+       "description": "Text with code, lists and files that open.",
+       "words": "markdown code ai answer tables"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "The small parts around the rest.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo, alone or with the name.",
+       "words": "logo brand"
+      },
+      {
+       "name": "weft-weave",
+       "slug": "weave",
+       "title": "Weave",
+       "description": "Woven threads that move while a review runs.",
+       "words": "pattern background loading art lines"
+      },
+      {
+       "name": "weft-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "The letters of a name, in one of the colours.",
+       "words": "initials person user"
+      },
+      {
+       "name": "weft-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "A word about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "weft-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much of a limit is used.",
+       "words": "usage progress limit quota"
+      },
+      {
+       "name": "weft-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something to know, with a way to act on it.",
+       "words": "alert banner warning error"
+      },
+      {
+       "name": "weft-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What stands where nothing is yet.",
+       "words": "empty state blank"
+      },
+      {
+       "name": "weft-panel",
+       "slug": "panel",
+       "title": "Panel",
+       "description": "A box with a title and what someone can do there.",
+       "words": "card section box"
+      }
+     ]
+    },
+    {
+     "id": "dialogs",
+     "title": "Dialogs",
+     "text": "What opens over a page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "weft-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A window, and one that asks if you are sure.",
+       "words": "modal confirm popup delete buttons title"
+      },
+      {
+       "name": "weft-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A window with a form, a wait and an error.",
+       "words": "modal form create fails"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "title": "Frame",
+     "text": "What is around every page.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title, the actions and the bar on a phone.",
+       "words": "layout header"
+      },
+      {
+       "name": "weft-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "The pages in groups, with the account menu.",
+       "words": "navigation menu account phone drawer"
+      },
+      {
+       "name": "weft-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Finds reviews, questions and pages from anywhere.",
+       "words": "command palette cmd k find repositories"
+      }
+     ]
+    },
+    {
+     "id": "reviews",
+     "title": "Reviews",
+     "text": "A change, and what is wrong with it.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-review-list",
+       "slug": "review-list",
+       "title": "Review list",
+       "description": "Changes with their score and open problems.",
+       "words": "pull requests table list select pick several"
+      },
+      {
+       "name": "weft-run",
+       "slug": "run",
+       "title": "Running review",
+       "description": "How far a review is, and its log.",
+       "words": "stop progress log running pipeline"
+      },
+      {
+       "name": "weft-summary",
+       "slug": "summary",
+       "title": "Summary",
+       "description": "What a change does, and how safe it is.",
+       "words": "overview walkthrough score score problems touches"
+      },
+      {
+       "name": "weft-finding",
+       "slug": "finding",
+       "title": "Problem",
+       "description": "One problem with its fix, to use or answer.",
+       "words": "comment issue suggestion fix reply review dismiss"
+      },
+      {
+       "name": "weft-changes",
+       "slug": "changes",
+       "title": "Changes",
+       "description": "The changed files, with problems under their lines.",
+       "words": "diff code side by side files list of files"
+      },
+      {
+       "name": "weft-to-do",
+       "slug": "to-do",
+       "title": "First steps",
+       "description": "What is left to set up, with what is done crossed off.",
+       "words": "checklist onboarding getting started"
+      }
+     ]
+    },
+    {
+     "id": "asking",
+     "title": "Questions",
+     "text": "Questions about the code, and where the answers come from.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-talk",
+       "slug": "talk",
+       "title": "Questions and answers",
+       "description": "A question, its answer, and the next question.",
+       "words": "chat ask ai prompt composer steps box"
+      },
+      {
+       "name": "weft-code-panel",
+       "slug": "code-panel",
+       "title": "Code panel",
+       "description": "A file beside the answer, at the lines it named.",
+       "words": "source file viewer code"
+      }
+     ]
+    },
+    {
+     "id": "shape",
+     "title": "The reviewer",
+     "text": "What it reads and what it looks for.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-setup",
+       "slug": "setup",
+       "title": "Setup steps",
+       "description": "The six steps of a new workspace.",
+       "words": "onboarding connect repository wizard host repositories strict team first read"
+      },
+      {
+       "name": "weft-repositories",
+       "slug": "repositories",
+       "title": "Repositories",
+       "description": "What is reviewed, and a window to add more.",
+       "words": "repository list add git switch"
+      },
+      {
+       "name": "weft-rules",
+       "slug": "rules",
+       "title": "Rules",
+       "description": "What to look for, and what it learned.",
+       "words": "style guide custom rules learnings examples"
+      },
+      {
+       "name": "weft-numbers",
+       "slug": "numbers",
+       "title": "Numbers",
+       "description": "Figures, bars and a band by severity.",
+       "words": "stats kpi chart metrics change trend"
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "title": "Connections",
+     "text": "Other tools, and programs of your own.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-connections",
+       "slug": "connections",
+       "title": "Connections",
+       "description": "Tools to connect, and webhooks to test.",
+       "words": "integrations webhooks apps add turn off"
+      },
+      {
+       "name": "weft-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "Keys for the API. The whole key is shown once.",
+       "words": "api keys token secret"
+      }
+     ]
+    },
+    {
+     "id": "account",
+     "title": "Workspace and money",
+     "text": "People, plans, payments and settings.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "weft-settings",
+       "slug": "settings",
+       "title": "Settings rows",
+       "description": "Rows that save by themselves.",
+       "words": "preferences form options switch list text"
+      },
+      {
+       "name": "weft-members",
+       "slug": "members",
+       "title": "People",
+       "description": "Who is in the workspace, their roles, invites and seats.",
+       "words": "team invite roles seats"
+      },
+      {
+       "name": "weft-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "The plans side by side, by month or by year.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "weft-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "The card, the seats and what it costs.",
+       "words": "payment card pay"
+      },
+      {
+       "name": "weft-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the card, the invoices and the way out.",
+       "words": "invoice cancel subscription"
+      },
+      {
+       "name": "weft-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "Password, second step and open sessions.",
+       "words": "password 2fa sessions signed in"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Reviews and questions",
+     "text": "The pages someone opens every day.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "weft-setup-screen",
+       "slug": "setup-screen",
+       "title": "Setup",
+       "description": "The steps from a new account to the first review.",
+       "words": "onboarding first run"
+      },
+      {
+       "name": "weft-overview-screen",
+       "slug": "overview-screen",
+       "title": "Overview",
+       "description": "What needs a look, and the week in numbers.",
+       "words": "dashboard home setup"
+      },
+      {
+       "name": "weft-reviews-screen",
+       "slug": "reviews-screen",
+       "title": "Reviews",
+       "description": "Every change, with search and filters.",
+       "words": "pull requests list bulk again"
+      },
+      {
+       "name": "weft-review-screen",
+       "slug": "review-screen",
+       "title": "One review",
+       "description": "One change: summary, problems and log.",
+       "words": "pull request code review diff files diff"
+      },
+      {
+       "name": "weft-ask-screen",
+       "slug": "ask-screen",
+       "title": "Ask",
+       "description": "A question, its answer and the file it names.",
+       "words": "chat codebase question code"
+      }
+     ]
+    },
+    {
+     "id": "shape-screens",
+     "title": "Rules and reach",
+     "text": "The pages that shape what the reviewer does.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "weft-rules-screen",
+       "slug": "rules-screen",
+       "title": "Rules",
+       "description": "What it looks for, and what it learned and waits to use.",
+       "words": "style guide learnings"
+      },
+      {
+       "name": "weft-repositories-screen",
+       "slug": "repositories-screen",
+       "title": "Repositories",
+       "description": "What is reviewed, and a way to add more.",
+       "words": "repository list"
+      },
+      {
+       "name": "weft-repository-screen",
+       "slug": "repository-screen",
+       "title": "One repository",
+       "description": "How strict it is, and what to leave alone.",
+       "words": "repository settings remove"
+      },
+      {
+       "name": "weft-insights-screen",
+       "slug": "insights-screen",
+       "title": "Insights",
+       "description": "What was found and fixed, by day and person.",
+       "words": "analytics report charts kind repository"
+      },
+      {
+       "name": "weft-connections-screen",
+       "slug": "connections-screen",
+       "title": "Connections",
+       "description": "Other tools and webhooks on one page.",
+       "words": "integrations"
+      },
+      {
+       "name": "weft-keys-screen",
+       "slug": "keys-screen",
+       "title": "Keys",
+       "description": "The keys, and the first call to try.",
+       "words": "api developer"
+      }
+     ]
+    },
+    {
+     "id": "money-screens",
+     "title": "Settings and money",
+     "text": "The settings, the plans and the payment.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "weft-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The settings, one page at a time.",
+       "words": "preferences account list phone"
+      },
+      {
+       "name": "weft-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans with answers to common questions.",
+       "words": "pricing upgrade"
+      },
+      {
+       "name": "weft-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "Pay for a plan, and see that it worked.",
+       "words": "payment pay"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sorrel",
+   "slug": "clinic-notes-app",
+   "title": "Clinic notes app",
+   "description": "A complete AI product that turns a clinic visit into notes.",
+   "href": "/sorrel",
+   "cover": "sorrel-visit-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "Email, a password, the code and the clinic.",
+     "words": "sign up register create account auth verify email workspace",
+     "parts": [
+      "sorrel-auth-screen"
+     ],
+     "href": "/sorrel/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "With a password or a provider, or with a new password.",
+     "words": "sign in login auth forgot reset password two factor",
+     "parts": [
+      "sorrel-auth-screen"
+     ],
+     "href": "/sorrel/sign-in"
+    },
+    {
+     "id": "setup",
+     "title": "Set up the clinic",
+     "text": "The speciality, how a note reads, and the words for consent.",
+     "words": "onboarding welcome first run setup speciality",
+     "parts": [
+      "sorrel-setup-screen",
+      "sorrel-note-style"
+     ],
+     "href": "/sorrel/setup"
+    },
+    {
+     "id": "today",
+     "title": "See the day",
+     "text": "Who comes when, and what waits.",
+     "words": "home dashboard schedule agenda calendar timeline",
+     "parts": [
+      "sorrel-today-screen",
+      "sorrel-schedule"
+     ],
+     "href": "/sorrel"
+    },
+    {
+     "id": "record",
+     "title": "Record a visit",
+     "text": "Ask for consent, record, pause and end.",
+     "words": "record recording microphone consent pause live transcription scribe voice",
+     "parts": [
+      "sorrel-visit-screen",
+      "sorrel-consent",
+      "sorrel-recorder"
+     ],
+     "href": "/sorrel"
+    },
+    {
+     "id": "check",
+     "title": "Check the note",
+     "text": "See what was said behind each sentence, correct it and approve.",
+     "words": "note draft review sources evidence edit approve sign",
+     "parts": [
+      "sorrel-visit-screen",
+      "sorrel-note",
+      "sorrel-transcript",
+      "sorrel-approval"
+     ],
+     "href": "/sorrel/visits?show=check"
+    },
+    {
+     "id": "letters",
+     "title": "Write a letter",
+     "text": "A letter or a summary from the note.",
+     "words": "letter document referral summary generate export copy download",
+     "parts": [
+      "sorrel-visit-screen",
+      "sorrel-document"
+     ],
+     "href": "/sorrel/visits?show=done"
+    },
+    {
+     "id": "ask",
+     "title": "Ask about a visit",
+     "text": "An answer that points to where it was said.",
+     "words": "ask chat question ai search transcript citation",
+     "parts": [
+      "sorrel-visit-screen",
+      "sorrel-ask"
+     ],
+     "href": "/sorrel/visits?show=done"
+    },
+    {
+     "id": "visits",
+     "title": "Visits",
+     "text": "What is coming, waits for a check, or is approved.",
+     "words": "visits appointments history sessions list plan",
+     "parts": [
+      "sorrel-visits-screen",
+      "sorrel-visit-form"
+     ],
+     "href": "/sorrel/visits"
+    },
+    {
+     "id": "patients",
+     "title": "Patients",
+     "text": "Everyone, with their visits and their last note.",
+     "words": "patients people contacts clients directory profile",
+     "parts": [
+      "sorrel-patients-screen",
+      "sorrel-patient-screen"
+     ],
+     "href": "/sorrel/patients"
+    },
+    {
+     "id": "tasks",
+     "title": "Tasks",
+     "text": "What was agreed on becomes a task with a day.",
+     "words": "tasks to do follow up reminder due",
+     "parts": [
+      "sorrel-tasks-screen",
+      "sorrel-tasks"
+     ],
+     "href": "/sorrel/tasks"
+    },
+    {
+     "id": "templates",
+     "title": "Templates",
+     "text": "Pick how a note is built, or make your own.",
+     "words": "template form builder sections custom",
+     "parts": [
+      "sorrel-templates-screen",
+      "sorrel-template-form-screen"
+     ],
+     "href": "/sorrel/templates"
+    },
+    {
+     "id": "upgrade",
+     "title": "Pay for a plan",
+     "text": "Compare the plans, pay by card, and see that it worked.",
+     "words": "billing pricing upgrade checkout payment subscribe",
+     "parts": [
+      "sorrel-plans-screen",
+      "sorrel-checkout-screen"
+     ],
+     "href": "/sorrel/plans"
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "Notes, misheard words, connected systems and security.",
+     "words": "settings preferences account profile security integrations",
+     "parts": [
+      "sorrel-settings-screen",
+      "sorrel-settings",
+      "sorrel-words",
+      "sorrel-apps",
+      "sorrel-security"
+     ],
+     "href": "/sorrel/settings"
+    },
+    {
+     "id": "privacy",
+     "title": "Recording and privacy",
+     "text": "The consent words, how long things stay, and deleting them.",
+     "words": "privacy consent retention export delete data",
+     "parts": [
+      "sorrel-settings-screen",
+      "sorrel-settings"
+     ],
+     "href": "/sorrel/settings/privacy"
+    },
+    {
+     "id": "team",
+     "title": "Team",
+     "text": "Invite people, and choose who can approve and who prepares.",
+     "words": "team members invite roles permissions seats",
+     "parts": [
+      "sorrel-members",
+      "sorrel-settings-screen"
+     ],
+     "href": "/sorrel/settings/team"
+    },
+    {
+     "id": "billing",
+     "title": "Billing",
+     "text": "The plan, the seats, the card, invoices, and how to cancel.",
+     "words": "billing invoice cancel subscription plan usage",
+     "parts": [
+      "sorrel-billing",
+      "sorrel-settings-screen",
+      "sorrel-usage"
+     ],
+     "href": "/sorrel/settings/billing"
+    }
+   ],
+   "groups": [
+    {
+     "id": "buttons",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "sorrel-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds and three sizes, and one with only an icon.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "sorrel-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick any number of answers, or exactly one.",
+       "words": "toggle choice radio filter onboarding"
+      },
+      {
+       "name": "sorrel-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Views of the same page, with a line under the open one.",
+       "words": "tab switch view"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "sorrel-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "One line or many, with a label, a hint and an error.",
+       "words": "input textarea text password form"
+      },
+      {
+       "name": "sorrel-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an email or an app, typed or pasted.",
+       "words": "otp verification two factor 2fa sign in"
+      },
+      {
+       "name": "sorrel-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "sorrel-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "sorrel-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "sorrel-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much is used, in amber or red when it fills up.",
+       "words": "progress usage limit quota"
+      },
+      {
+       "name": "sorrel-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "One or two words about the thing beside it.",
+       "words": "badge label status"
+      },
+      {
+       "name": "sorrel-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture of a person, or their initials.",
+       "words": "profile user photo patient"
+      },
+      {
+       "name": "sorrel-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "sorrel-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "overlays",
+     "title": "Menus and dialogs",
+     "text": "What opens over the page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "sorrel-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, or one choice from a few.",
+       "words": "dropdown context actions"
+      },
+      {
+       "name": "sorrel-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A dialog with buttons, and one that asks before deleting.",
+       "words": "modal confirm delete popup"
+      },
+      {
+       "name": "sorrel-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A form in a dialog that says what went wrong.",
+       "words": "modal form create edit"
+      }
+     ]
+    },
+    {
+     "id": "recording",
+     "title": "Recording",
+     "text": "From the question to the last word.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "sorrel-consent",
+       "slug": "consent",
+       "title": "Consent",
+       "description": "What to say to the patient, and their yes.",
+       "words": "consent permission privacy microphone record start"
+      },
+      {
+       "name": "sorrel-recorder",
+       "slug": "recorder",
+       "title": "Recorder",
+       "description": "The bar that stays on every page while it records.",
+       "words": "recording audio level meter pause stop timer voice"
+      },
+      {
+       "name": "sorrel-transcript",
+       "slug": "transcript",
+       "title": "Transcript",
+       "description": "Who said what and when. Search it and correct it.",
+       "words": "transcription speech conversation search captions"
+      }
+     ]
+    },
+    {
+     "id": "writing",
+     "title": "The note",
+     "text": "Reading, checking and approving.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "sorrel-note",
+       "slug": "note",
+       "title": "Note",
+       "description": "Sentences that know where they were said, and what is unsure.",
+       "words": "note document draft evidence citation check edit"
+      },
+      {
+       "name": "sorrel-approval",
+       "slug": "approval",
+       "title": "Approval bar",
+       "description": "What is left to check, and who approved it.",
+       "words": "approve sign review lock draft status"
+      },
+      {
+       "name": "sorrel-note-style",
+       "slug": "note-style",
+       "title": "Note style",
+       "description": "Short or long, points or sentences, with a preview.",
+       "words": "style tone length format preference"
+      },
+      {
+       "name": "sorrel-document",
+       "slug": "document",
+       "title": "Document",
+       "description": "A letter, written while you look and edited in place.",
+       "words": "letter document editor referral"
+      },
+      {
+       "name": "sorrel-ask",
+       "slug": "ask",
+       "title": "Ask",
+       "description": "Questions about one visit, with answers that show their source.",
+       "words": "chat question answer ai citation"
+      },
+      {
+       "name": "sorrel-templates",
+       "slug": "templates",
+       "title": "Templates",
+       "description": "Cards for notes and letters.",
+       "words": "template gallery cards"
+      },
+      {
+       "name": "sorrel-words",
+       "slug": "words",
+       "title": "Words",
+       "description": "What is misheard, and what to write.",
+       "words": "dictionary replacement snippet vocabulary spelling"
+      }
+     ]
+    },
+    {
+     "id": "days",
+     "title": "Visits and patients",
+     "text": "Who comes when, and what is left to do.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "sorrel-schedule",
+       "slug": "schedule",
+       "title": "Schedule",
+       "description": "The visits of a day, with a line for now.",
+       "words": "agenda timeline calendar day appointments"
+      },
+      {
+       "name": "sorrel-visit-row",
+       "slug": "visit-row",
+       "title": "Visit row",
+       "description": "One visit in a list, with its time and state.",
+       "words": "list item appointment status"
+      },
+      {
+       "name": "sorrel-visit-form",
+       "slug": "visit-form",
+       "title": "Visit form",
+       "description": "The patient, the reason, the day and the time.",
+       "words": "new appointment booking create combobox"
+      },
+      {
+       "name": "sorrel-patient",
+       "slug": "patient",
+       "title": "Patient",
+       "description": "A patient in a list, and the form for their details.",
+       "words": "person contact client form row"
+      },
+      {
+       "name": "sorrel-tasks",
+       "slug": "tasks",
+       "title": "Tasks",
+       "description": "Things to do with a day, late ones first.",
+       "words": "to do checklist follow up due"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "title": "Around the pages",
+     "text": "What stays while the pages change.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "sorrel-sidebar",
+       "slug": "sidebar",
+       "title": "Sidebar",
+       "description": "The pages with counts, and the menu of the account.",
+       "words": "navigation menu account"
+      },
+      {
+       "name": "sorrel-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "A title, a way back, one line about it and its buttons.",
+       "words": "layout header title"
+      },
+      {
+       "name": "sorrel-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Visits, patients and pages from one field.",
+       "words": "command palette find keyboard"
+      }
+     ]
+    },
+    {
+     "id": "account",
+     "title": "Settings and team",
+     "text": "The parts of the settings.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "sorrel-settings",
+       "slug": "settings",
+       "title": "Setting rows",
+       "description": "Rows that save on their own.",
+       "words": "preferences toggle form row"
+      },
+      {
+       "name": "sorrel-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in, what they can do, and invites.",
+       "words": "team invite roles seats permissions"
+      },
+      {
+       "name": "sorrel-apps",
+       "slug": "apps",
+       "title": "Connected systems",
+       "description": "What is connected, as whom, and what can be added.",
+       "words": "integrations connections apps"
+      },
+      {
+       "name": "sorrel-security",
+       "slug": "security",
+       "title": "Security",
+       "description": "The password, a second step, and where you are signed in.",
+       "words": "password two factor 2fa sessions devices"
+      }
+     ]
+    },
+    {
+     "id": "money",
+     "title": "Plans and billing",
+     "text": "From comparing to cancelling.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "sorrel-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "Plans side by side, by month or by year.",
+       "words": "pricing table compare upgrade"
+      },
+      {
+       "name": "sorrel-checkout",
+       "slug": "checkout",
+       "title": "Checkout",
+       "description": "Seats, the card and the total.",
+       "words": "payment card form order"
+      },
+      {
+       "name": "sorrel-billing",
+       "slug": "billing",
+       "title": "Billing",
+       "description": "The plan, the seats, the card and the invoices.",
+       "words": "invoice subscription cancel card"
+      },
+      {
+       "name": "sorrel-usage",
+       "slug": "usage",
+       "title": "Usage",
+       "description": "What is used of what the plan has.",
+       "words": "quota limit meter"
+      }
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "text": "Whole pages, joined to nothing.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "sorrel-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in and sign up",
+       "description": "Sign in, sign up, codes and a new password, over the app.",
+       "words": "login register password auth modal"
+      },
+      {
+       "name": "sorrel-setup-screen",
+       "slug": "setup-screen",
+       "title": "Set up",
+       "description": "Three steps to a first note that fits.",
+       "words": "onboarding wizard steps"
+      },
+      {
+       "name": "sorrel-today-screen",
+       "slug": "today-screen",
+       "title": "Today",
+       "description": "The day in order, the notes to check and the tasks.",
+       "words": "dashboard home overview"
+      },
+      {
+       "name": "sorrel-visits-screen",
+       "slug": "visits-screen",
+       "title": "Visits",
+       "description": "Every visit by day, in four lists.",
+       "words": "list history filter"
+      },
+      {
+       "name": "sorrel-visit-screen",
+       "slug": "visit-screen",
+       "title": "Visit",
+       "description": "One visit from planned to approved.",
+       "words": "detail note editor recording workspace"
+      },
+      {
+       "name": "sorrel-patients-screen",
+       "slug": "patients-screen",
+       "title": "Patients",
+       "description": "Everyone, found by name or number.",
+       "words": "directory list people"
+      },
+      {
+       "name": "sorrel-patient-screen",
+       "slug": "patient-screen",
+       "title": "Patient",
+       "description": "One patient with the last note, their visits and open tasks.",
+       "words": "profile detail history"
+      },
+      {
+       "name": "sorrel-tasks-screen",
+       "slug": "tasks-screen",
+       "title": "Tasks",
+       "description": "Late, today and later, by kind.",
+       "words": "to do list filter"
+      },
+      {
+       "name": "sorrel-templates-screen",
+       "slug": "templates-screen",
+       "title": "Templates",
+       "description": "Templates for notes and letters, by speciality.",
+       "words": "gallery library"
+      },
+      {
+       "name": "sorrel-template-form-screen",
+       "slug": "template-form-screen",
+       "title": "Template form",
+       "description": "Build a template part by part, and put the parts in order.",
+       "words": "builder editor sections reorder"
+      },
+      {
+       "name": "sorrel-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "Pages of settings beside their list.",
+       "words": "preferences account"
+      },
+      {
+       "name": "sorrel-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "The plans as a page, with answers to common questions.",
+       "words": "pricing upgrade faq"
+      },
+      {
+       "name": "sorrel-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "The payment as a page, and the page after it worked.",
+       "words": "payment success order"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tender",
+   "slug": "payments-app",
+   "title": "Payments app",
+   "description": "A complete payments product, from the first sale to the bank.",
+   "href": "/tender",
+   "cover": "tender-payment-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Open an account",
+     "text": "Email, name and password, the code from the email, and in.",
+     "words": "sign up register create account verify email",
+     "parts": [
+      "tender-auth-screen",
+      "tender-sign-in-form"
+     ],
+     "href": "/tender/sign-in"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "Email and password, a provider, or a forgotten password.",
+     "words": "login forgot reset password",
+     "parts": [
+      "tender-auth-screen",
+      "tender-sign-in-form"
+     ],
+     "href": "/tender/sign-in"
+    },
+    {
+     "id": "setup",
+     "title": "Set up a business",
+     "text": "Its name, what it sells and its bank.",
+     "words": "onboarding first run welcome",
+     "parts": [
+      "tender-setup-screen",
+      "tender-home-screen"
+     ],
+     "href": "/tender/start"
+    },
+    {
+     "id": "take",
+     "title": "Take a payment",
+     "text": "Charge a saved card, and read why one failed.",
+     "words": "charge card transaction",
+     "parts": [
+      "tender-payment-screen",
+      "tender-payments-screen",
+      "tender-charge"
+     ],
+     "href": "/tender/payments"
+    },
+    {
+     "id": "refund",
+     "title": "Give money back",
+     "text": "All of a payment or a part, with a reason.",
+     "words": "refund partial",
+     "parts": [
+      "tender-payment-screen",
+      "tender-refund",
+      "tender-refunds-screen"
+     ],
+     "href": "/tender/refunds"
+    },
+    {
+     "id": "dispute",
+     "title": "Answer a dispute",
+     "text": "Write your side, add files, and send it.",
+     "words": "chargeback evidence",
+     "parts": [
+      "tender-dispute-screen",
+      "tender-disputes-screen",
+      "tender-proof"
+     ],
+     "href": "/tender/disputes"
+    },
+    {
+     "id": "customer",
+     "title": "Keep customers",
+     "text": "Add one, change them, and see all they paid.",
+     "words": "clients crm",
+     "parts": [
+      "tender-customer-screen",
+      "tender-customers-screen"
+     ],
+     "href": "/tender/customers"
+    },
+    {
+     "id": "product",
+     "title": "Sell something",
+     "text": "A product with one price or several, one time or each month.",
+     "words": "catalog price plan",
+     "parts": [
+      "tender-product-screen",
+      "tender-products-screen"
+     ],
+     "href": "/tender/products"
+    },
+    {
+     "id": "subscribe",
+     "title": "Run a subscription",
+     "text": "Start one, change it, pause it and end it.",
+     "words": "recurring trial cancel dunning",
+     "parts": [
+      "tender-subscription-screen",
+      "tender-subscriptions-screen"
+     ],
+     "href": "/tender/subscriptions"
+    },
+    {
+     "id": "invoice",
+     "title": "Send an invoice",
+     "text": "Write it, send it, and get paid on a page.",
+     "words": "bill reminder overdue",
+     "parts": [
+      "tender-invoice-form-screen",
+      "tender-invoice-screen",
+      "tender-invoices-screen",
+      "tender-bill-screen"
+     ],
+     "href": "/tender/invoices"
+    },
+    {
+     "id": "link",
+     "title": "Share a payment link",
+     "text": "Make a page where people pay, with no code.",
+     "words": "checkout page share",
+     "parts": [
+      "tender-link-form-screen",
+      "tender-link-screen",
+      "tender-links-screen",
+      "tender-pay-screen"
+     ],
+     "href": "/tender/links"
+    },
+    {
+     "id": "pay",
+     "title": "Pay as a customer",
+     "text": "The card, a refused one, and the thank you.",
+     "words": "checkout card success",
+     "parts": [
+      "tender-pay-screen",
+      "tender-pay-page",
+      "tender-pay-form"
+     ],
+     "href": "/tender/pay/guide"
+    },
+    {
+     "id": "payout",
+     "title": "Get the money",
+     "text": "See what is ready and send it to the bank.",
+     "words": "balance transfer bank",
+     "parts": [
+      "tender-balance-screen",
+      "tender-payout-screen",
+      "tender-payouts-screen"
+     ],
+     "href": "/tender/balance"
+    },
+    {
+     "id": "report",
+     "title": "Read the numbers",
+     "text": "Sales, best products, best customers, and a file to save.",
+     "words": "analytics revenue export",
+     "parts": [
+      "tender-reports-screen"
+     ],
+     "href": "/tender/reports"
+    },
+    {
+     "id": "build",
+     "title": "Build with it",
+     "text": "Make a key, test a webhook, and read every call.",
+     "words": "api developer keys webhooks logs",
+     "parts": [
+      "tender-keys-screen",
+      "tender-webhook-screen",
+      "tender-webhooks-screen",
+      "tender-logs-screen"
+     ],
+     "href": "/tender/developers"
+    },
+    {
+     "id": "team",
+     "title": "Run the business",
+     "text": "Invite people, and change the bank and the look.",
+     "words": "settings roles permissions dark mode",
+     "parts": [
+      "tender-settings-screen",
+      "tender-members"
+     ],
+     "href": "/tender/settings/business"
+    },
+    {
+     "id": "find",
+     "title": "Find anything",
+     "text": "Type a name, an amount or a number from any page.",
+     "words": "search command palette",
+     "parts": [
+      "tender-search"
+     ],
+     "href": "/tender"
+    }
+   ],
+   "groups": [
+    {
+     "id": "actions",
+     "title": "Buttons and choices",
+     "text": "What people press and pick.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Five kinds and three sizes, with a waiting state.",
+       "words": "icon button action submit"
+      },
+      {
+       "name": "tender-choice",
+       "slug": "choice",
+       "title": "Choice",
+       "description": "Pick one of a few, with a check and a switch.",
+       "words": "radio checkbox switch toggle option"
+      },
+      {
+       "name": "tender-filters",
+       "slug": "filters",
+       "title": "Filters",
+       "description": "Which part of a list shows, with how many are in each.",
+       "words": "segmented tabs pills status filter"
+      },
+      {
+       "name": "tender-link",
+       "slug": "link",
+       "title": "Link",
+       "description": "A link in a sentence that goes through the app's own router.",
+       "words": "anchor text link"
+      },
+      {
+       "name": "tender-copy",
+       "slug": "copy",
+       "title": "Copy",
+       "description": "A key, link or id with a button that copies it.",
+       "words": "clipboard api key id share"
+      }
+     ]
+    },
+    {
+     "id": "fields",
+     "title": "Fields",
+     "text": "What people type in, with labels, hints and errors.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "A line, a text or an amount, with an error.",
+       "words": "input textarea money amount currency password form"
+      },
+      {
+       "name": "tender-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "The code from an email, typed or pasted.",
+       "words": "otp verification two factor 2fa sign in"
+      },
+      {
+       "name": "tender-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "Pick one from a list.",
+       "words": "dropdown picker"
+      },
+      {
+       "name": "tender-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Narrows a list while someone types.",
+       "words": "search filter find"
+      }
+     ]
+    },
+    {
+     "id": "display",
+     "title": "Display",
+     "text": "What people read.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-slip",
+       "slug": "slip",
+       "title": "Slip",
+       "description": "A torn paper where lines of money add up.",
+       "words": "receipt ticket paper total sum breakdown"
+      },
+      {
+       "name": "tender-table",
+       "slug": "table",
+       "title": "Table",
+       "description": "A list where each row opens. It sorts and has pages.",
+       "words": "data table list rows sort pagination"
+      },
+      {
+       "name": "tender-sheet",
+       "slug": "sheet",
+       "title": "Sheet",
+       "description": "A white card with a title, and facts in pairs.",
+       "words": "card panel details description list"
+      },
+      {
+       "name": "tender-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "How something stands, with a shape for each color.",
+       "words": "badge status paid failed pending"
+      },
+      {
+       "name": "tender-bars",
+       "slug": "bars",
+       "title": "Bars",
+       "description": "The top of a list as bars, with the number beside each.",
+       "words": "bar chart ranking leaderboard"
+      },
+      {
+       "name": "tender-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "Something the page has to say, with a button.",
+       "words": "alert banner error warning"
+      },
+      {
+       "name": "tender-page-head",
+       "slug": "page-head",
+       "title": "Page head",
+       "description": "The way back, the title and the buttons.",
+       "words": "header title breadcrumb actions"
+      },
+      {
+       "name": "tender-when",
+       "slug": "when",
+       "title": "When",
+       "description": "A short date, with the exact moment on hover.",
+       "words": "date time relative"
+      },
+      {
+       "name": "tender-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture of a person, or their initials.",
+       "words": "profile user photo"
+      },
+      {
+       "name": "tender-empty",
+       "slug": "empty",
+       "title": "Empty",
+       "description": "What a page says when there is nothing on it yet.",
+       "words": "empty state blank zero"
+      },
+      {
+       "name": "tender-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo. Change it once and every page has yours.",
+       "words": "logo brand"
+      }
+     ]
+    },
+    {
+     "id": "overlays",
+     "title": "Menus and dialogs",
+     "text": "What opens over the page.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "tender-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions, in a list that the arrow keys go through.",
+       "words": "dropdown context actions"
+      },
+      {
+       "name": "tender-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A dialog, and one that asks before something is gone.",
+       "words": "modal confirm delete popup"
+      },
+      {
+       "name": "tender-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A dialog with a form that says what went wrong.",
+       "words": "modal form create edit"
+      }
+     ]
+    },
+    {
+     "id": "way-in",
+     "title": "The way in",
+     "text": "Signing in and setting up.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-sign-in-form",
+       "slug": "sign-in-form",
+       "title": "Sign in form",
+       "description": "Sign up, sign in and a forgotten password in one form.",
+       "words": "login register auth"
+      },
+      {
+       "name": "tender-setup-form",
+       "slug": "setup-form",
+       "title": "Setup form",
+       "description": "Three short steps about a new business.",
+       "words": "onboarding kyc business wizard"
+      }
+     ]
+    },
+    {
+     "id": "around",
+     "title": "Around the page",
+     "text": "What every page shares.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-nav",
+       "slug": "nav",
+       "title": "Menu across the top",
+       "description": "The areas, search and account, with a bar on phones.",
+       "words": "navigation header topbar tabs mobile"
+      },
+      {
+       "name": "tender-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Finds anything by a name, an amount or a number.",
+       "words": "command palette find cmd k"
+      },
+      {
+       "name": "tender-list-page",
+       "slug": "list-page",
+       "title": "List page",
+       "description": "A list with filters, a search and a file to save.",
+       "words": "index table page filter export csv"
+      },
+      {
+       "name": "tender-history",
+       "slug": "history",
+       "title": "History",
+       "description": "What happened to one thing, the newest at the top.",
+       "words": "timeline activity log events"
+      }
+     ]
+    },
+    {
+     "id": "overview",
+     "title": "Overview",
+     "text": "What the business made, and what waits.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-today",
+       "slug": "today",
+       "title": "Today so far",
+       "description": "Today's payments as a slip that ends with what you keep.",
+       "words": "today revenue summary"
+      },
+      {
+       "name": "tender-todo",
+       "slug": "todo",
+       "title": "Waits for you",
+       "description": "What needs an answer now, or a new business's first steps.",
+       "words": "tasks checklist onboarding alerts"
+      },
+      {
+       "name": "tender-sales-chart",
+       "slug": "sales-chart",
+       "title": "Trend",
+       "description": "One number over some days, with earlier days as a dashed line.",
+       "words": "line chart revenue comparison analytics"
+      }
+     ]
+    },
+    {
+     "id": "payments",
+     "title": "Payments",
+     "text": "Money that comes in, and money that goes back.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-payments",
+       "slug": "payments",
+       "title": "Payments",
+       "description": "Every payment with who, how, when and how it stands.",
+       "words": "transactions charges table"
+      },
+      {
+       "name": "tender-receipt",
+       "slug": "receipt",
+       "title": "Receipt",
+       "description": "One payment as a slip that ends with what you keep.",
+       "words": "fee net breakdown"
+      },
+      {
+       "name": "tender-charge",
+       "slug": "charge",
+       "title": "New payment",
+       "description": "Takes money from a customer with a saved card.",
+       "words": "charge card manual payment"
+      },
+      {
+       "name": "tender-refund",
+       "slug": "refund",
+       "title": "Refund",
+       "description": "Gives a payment back, all of it or a part.",
+       "words": "money back partial refund"
+      },
+      {
+       "name": "tender-refunds",
+       "slug": "refunds",
+       "title": "Refunds",
+       "description": "What went back, why, and if it is there.",
+       "words": "refund list table"
+      },
+      {
+       "name": "tender-disputes",
+       "slug": "disputes",
+       "title": "Disputes",
+       "description": "Payments a customer took to their bank, with days left.",
+       "words": "chargeback claims table"
+      },
+      {
+       "name": "tender-proof",
+       "slug": "proof",
+       "title": "Your answer",
+       "description": "Tells the bank your side of a dispute, with files.",
+       "words": "evidence chargeback upload"
+      }
+     ]
+    },
+    {
+     "id": "selling",
+     "title": "Customers and selling",
+     "text": "Who pays, and for what.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-customers",
+       "slug": "customers",
+       "title": "Customers",
+       "description": "Who pays you, how often and how much.",
+       "words": "clients contacts table form"
+      },
+      {
+       "name": "tender-products",
+       "slug": "products",
+       "title": "Products",
+       "description": "What you sell with its prices, and the forms for both.",
+       "words": "catalog price plan table form"
+      },
+      {
+       "name": "tender-subscriptions",
+       "slug": "subscriptions",
+       "title": "Subscriptions",
+       "description": "Who pays each month or year, with the forms.",
+       "words": "recurring billing plan seats trial cancel"
+      }
+     ]
+    },
+    {
+     "id": "asking",
+     "title": "Invoices and links",
+     "text": "Asking for money.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-invoices",
+       "slug": "invoices",
+       "title": "Invoices",
+       "description": "What you asked for, what is paid, and what is late.",
+       "words": "bills table overdue"
+      },
+      {
+       "name": "tender-invoice-form",
+       "slug": "invoice-form",
+       "title": "Invoice form",
+       "description": "Lines, tax and a note, with the invoice shown beside it.",
+       "words": "create invoice line items editor"
+      },
+      {
+       "name": "tender-invoice-paper",
+       "slug": "invoice-paper",
+       "title": "Invoice",
+       "description": "The invoice as the customer sees it, on paper and in print.",
+       "words": "bill document print"
+      },
+      {
+       "name": "tender-links",
+       "slug": "links",
+       "title": "Payment links",
+       "description": "Pages where people pay, and the form that makes one.",
+       "words": "checkout link share no code"
+      },
+      {
+       "name": "tender-pay-page",
+       "slug": "pay-page",
+       "title": "Pay page",
+       "description": "The page where a customer pays.",
+       "words": "checkout hosted payment"
+      },
+      {
+       "name": "tender-pay-form",
+       "slug": "pay-form",
+       "title": "Pay form",
+       "description": "Card, email and address, checked while someone types.",
+       "words": "credit card checkout form"
+      }
+     ]
+    },
+    {
+     "id": "money-out",
+     "title": "Money to your bank",
+     "text": "What you have, and where it goes.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-balance",
+       "slug": "balance",
+       "title": "Balance",
+       "description": "What is ready, what is coming, and the form to pay out.",
+       "words": "funds available pending transactions payout"
+      },
+      {
+       "name": "tender-payouts",
+       "slug": "payouts",
+       "title": "Payouts",
+       "description": "What went to your bank, and when it is there.",
+       "words": "transfers deposits table"
+      },
+      {
+       "name": "tender-bank",
+       "slug": "bank",
+       "title": "Bank account",
+       "description": "Adds the account for payouts, and checks the numbers.",
+       "words": "routing iban account form"
+      }
+     ]
+    },
+    {
+     "id": "developers",
+     "title": "Developers",
+     "text": "For the people who build with it.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-keys",
+       "slug": "keys",
+       "title": "Keys",
+       "description": "Makes, replaces and deletes keys. A secret one shows one time.",
+       "words": "api keys token secret"
+      },
+      {
+       "name": "tender-webhooks",
+       "slug": "webhooks",
+       "title": "Webhooks",
+       "description": "Addresses that hear what happens, and every message with its answer.",
+       "words": "endpoint events deliveries"
+      },
+      {
+       "name": "tender-logs",
+       "slug": "logs",
+       "title": "Logs",
+       "description": "Every call your code made, with the answer.",
+       "words": "api requests debug"
+      }
+     ]
+    },
+    {
+     "id": "business",
+     "title": "Team and settings",
+     "text": "Who may do what, and how it works.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "tender-members",
+       "slug": "members",
+       "title": "Members",
+       "description": "Who is in the team, each person's role, and an invitation.",
+       "words": "users roles permissions invite"
+      },
+      {
+       "name": "tender-settings-form",
+       "slug": "settings-form",
+       "title": "Settings form",
+       "description": "A few settings that are saved together, and say so.",
+       "words": "preferences profile form"
+      }
+     ]
+    },
+    {
+     "id": "screens-in",
+     "title": "Screens for the way in",
+     "text": "From the first visit to the first payment.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in and sign up",
+       "description": "Every step in, beside a slip of what you keep.",
+       "words": "login register password reset"
+      },
+      {
+       "name": "tender-setup-screen",
+       "slug": "setup-screen",
+       "title": "Setup",
+       "description": "A new business in three steps.",
+       "words": "onboarding welcome"
+      },
+      {
+       "name": "tender-home-screen",
+       "slug": "home-screen",
+       "title": "Home",
+       "description": "Today, what waits, the sales and the newest payments.",
+       "words": "dashboard overview"
+      }
+     ]
+    },
+    {
+     "id": "screens-payments",
+     "title": "Payment screens",
+     "text": "Every payment, and the ones with a problem.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-payments-screen",
+       "slug": "payments-screen",
+       "title": "Payments",
+       "description": "All payments with filters, a search and a file to save.",
+       "words": "transactions list"
+      },
+      {
+       "name": "tender-payment-screen",
+       "slug": "payment-screen",
+       "title": "One payment",
+       "description": "The receipt, what happened, a note, and a refund.",
+       "words": "transaction detail"
+      },
+      {
+       "name": "tender-refunds-screen",
+       "slug": "refunds-screen",
+       "title": "Refunds",
+       "description": "Everything that went back.",
+       "words": "refund list"
+      },
+      {
+       "name": "tender-disputes-screen",
+       "slug": "disputes-screen",
+       "title": "Disputes",
+       "description": "What a customer took to their bank, the ones that wait first.",
+       "words": "chargebacks list"
+      },
+      {
+       "name": "tender-dispute-screen",
+       "slug": "dispute-screen",
+       "title": "One dispute",
+       "description": "What it costs, what helps, and your answer to the bank.",
+       "words": "chargeback evidence detail"
+      }
+     ]
+    },
+    {
+     "id": "screens-selling",
+     "title": "Customer and product screens",
+     "text": "Who pays, and for what.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-customers-screen",
+       "slug": "customers-screen",
+       "title": "Customers",
+       "description": "Everybody who paid, or will.",
+       "words": "clients list"
+      },
+      {
+       "name": "tender-customer-screen",
+       "slug": "customer-screen",
+       "title": "One customer",
+       "description": "What they paid, their subscriptions, payments and invoices.",
+       "words": "client profile detail"
+      },
+      {
+       "name": "tender-products-screen",
+       "slug": "products-screen",
+       "title": "Products",
+       "description": "What you sell, and what each made.",
+       "words": "catalog list"
+      },
+      {
+       "name": "tender-product-screen",
+       "slug": "product-screen",
+       "title": "One product",
+       "description": "Its prices, and what it sold.",
+       "words": "price detail"
+      }
+     ]
+    },
+    {
+     "id": "screens-asking",
+     "title": "Billing screens",
+     "text": "Subscriptions, invoices and links, with the pages a customer sees.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-subscriptions-screen",
+       "slug": "subscriptions-screen",
+       "title": "Subscriptions",
+       "description": "Everybody who pays each month or year.",
+       "words": "recurring list"
+      },
+      {
+       "name": "tender-subscription-screen",
+       "slug": "subscription-screen",
+       "title": "One subscription",
+       "description": "The next payment, and the ways to change or end it.",
+       "words": "plan detail cancel pause"
+      },
+      {
+       "name": "tender-invoices-screen",
+       "slug": "invoices-screen",
+       "title": "Invoices",
+       "description": "What is open, late, paid or a draft.",
+       "words": "bills list"
+      },
+      {
+       "name": "tender-invoice-screen",
+       "slug": "invoice-screen",
+       "title": "One invoice",
+       "description": "The paper, the link to pay, reminders and what happened.",
+       "words": "bill detail"
+      },
+      {
+       "name": "tender-invoice-form-screen",
+       "slug": "invoice-form-screen",
+       "title": "Write an invoice",
+       "description": "The form and the paper side by side.",
+       "words": "create edit invoice"
+      },
+      {
+       "name": "tender-links-screen",
+       "slug": "links-screen",
+       "title": "Payment links",
+       "description": "Every page where people pay you.",
+       "words": "checkout links list"
+      },
+      {
+       "name": "tender-link-screen",
+       "slug": "link-screen",
+       "title": "One payment link",
+       "description": "The link to share, who paid with it, and the page itself.",
+       "words": "checkout link detail"
+      },
+      {
+       "name": "tender-link-form-screen",
+       "slug": "link-form-screen",
+       "title": "Make a payment link",
+       "description": "What people pay and what the page asks, shown beside it.",
+       "words": "create checkout link"
+      },
+      {
+       "name": "tender-pay-screen",
+       "slug": "pay-screen",
+       "title": "Pay",
+       "description": "Where a customer pays with a link, and what they see after.",
+       "words": "checkout page success"
+      },
+      {
+       "name": "tender-bill-screen",
+       "slug": "bill-screen",
+       "title": "Pay an invoice",
+       "description": "Where a customer reads an invoice and pays it.",
+       "words": "hosted invoice page"
+      }
+     ]
+    },
+    {
+     "id": "screens-money",
+     "title": "Money screens",
+     "text": "What you have, and what you made.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-balance-screen",
+       "slug": "balance-screen",
+       "title": "Balance",
+       "description": "What is ready, what is coming, and everything that changed it.",
+       "words": "funds account"
+      },
+      {
+       "name": "tender-payouts-screen",
+       "slug": "payouts-screen",
+       "title": "Payouts",
+       "description": "Everything that went to your bank.",
+       "words": "transfers list"
+      },
+      {
+       "name": "tender-payout-screen",
+       "slug": "payout-screen",
+       "title": "One payout",
+       "description": "How it adds up, payment by payment.",
+       "words": "transfer detail reconcile"
+      },
+      {
+       "name": "tender-reports-screen",
+       "slug": "reports-screen",
+       "title": "Reports",
+       "description": "Sales, subscriptions, customers and refunds over time.",
+       "words": "analytics revenue mrr charts"
+      }
+     ]
+    },
+    {
+     "id": "screens-more",
+     "title": "Developer and settings screens",
+     "text": "For the people who build with it and run it.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "tender-keys-screen",
+       "slug": "keys-screen",
+       "title": "Keys",
+       "description": "The keys, with a first call to copy.",
+       "words": "api keys quickstart"
+      },
+      {
+       "name": "tender-webhooks-screen",
+       "slug": "webhooks-screen",
+       "title": "Webhooks",
+       "description": "Every address that hears what happens.",
+       "words": "endpoints list"
+      },
+      {
+       "name": "tender-webhook-screen",
+       "slug": "webhook-screen",
+       "title": "One webhook",
+       "description": "Its messages, what your server said, and send again.",
+       "words": "endpoint deliveries retry"
+      },
+      {
+       "name": "tender-logs-screen",
+       "slug": "logs-screen",
+       "title": "Logs",
+       "description": "Every call of the last 30 days, open one to read it.",
+       "words": "api requests"
+      },
+      {
+       "name": "tender-settings-screen",
+       "slug": "settings-screen",
+       "title": "Settings",
+       "description": "The business, the bank, the team, emails and your account.",
+       "words": "preferences"
       }
      ]
     }

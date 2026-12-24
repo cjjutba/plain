@@ -47,7 +47,7 @@ test("with nothing to show it offers near words that do find something", () => {
   expect(find(entries, "").hits).toEqual([]);
   expect(find(entries, "?!").hits).toEqual([]);
   /* Nothing is near enough to offer. */
-  expect(find(entries, "qwerty")).toEqual({ hits: [], ideas: [] });
+  expect(find(entries, "zzyzx")).toEqual({ hits: [], ideas: [] });
   const { hits, ideas } = find(entries, "breadstick");
   expect(hits).toEqual([]);
   expect(ideas).toContain("breadcrumb");

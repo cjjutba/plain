@@ -94,12 +94,64 @@ function shotsOfScreen(set: string, screen: ProScreen): Shot[] {
   ];
 }
 
-/** Opens the first thing of a list. */
-const first = (link: string) => async (page: Page) => {
-  await page.locator(`a[href*="${link}"]`).filter({ visible: true }).first().click();
+/** Opens the first thing of a list, or a later one. */
+const first = (link: string, skip = 0) => async (page: Page) => {
+  await page.locator(`a[href*="${link}"]`).filter({ visible: true }).nth(skip).click();
   await page.waitForURL(`**${link}*`);
   await page.waitForTimeout(1500);
 };
+
+const press = (name: string) => (page: Page) => page.getByRole("button", { name, exact: true }).filter({ visible: true }).first().click();
+
+/** One thing, and then another. */
+const both = (one: (page: Page) => Promise<void>, two: (page: Page) => Promise<void>) => async (page: Page) => {
+  await one(page);
+  await two(page);
+};
+
+/** Makes a link to the open page, and goes to what someone with the link sees. */
+async function share(page: Page) {
+  await press("Share")(page);
+  await page.getByRole("button", { name: "Make a link" }).click();
+  await page.goto(await page.getByRole("dialog").locator('input[value*="/s/"]').inputValue());
+  await page.waitForTimeout(1500);
+}
+
+/** The same in the analytics app, which writes the link out. */
+async function shareDashboard(page: Page) {
+  await press("Share")(page);
+  await press("Make a link")(page);
+  await page.goto((await page.getByRole("dialog").getByText("/vane/s/").first().innerText()).trim());
+  await page.waitForTimeout(1500);
+}
+
+/** The page a customer gets for an invoice. The newest one is a draft, so nobody has a page for it. */
+async function openBill(page: Page) {
+  const invoices = await page.locator('a[href*="/tender/invoices/inv_"]').evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))]);
+  await page.goto(page.url().replace(/\/tender.*/, invoices[1].replace("/invoices/", "/bill/")));
+  await page.waitForTimeout(1500);
+}
+
+/** The sample keeps how far an account is, so the page after the last step opens without filling in all of them. */
+async function waitForAccount(page: Page) {
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem("coffer-sample")!);
+    localStorage.setItem("coffer-sample", JSON.stringify({ ...kept, stage: "review", business: { ...kept.business, name: "Tidewell Ceramics" } }));
+  });
+  await page.reload();
+  await page.waitForTimeout(1500);
+}
+
+/** Someone who does not pay yet makes a project, and goes on to the card. */
+async function payForAnalytics(page: Page) {
+  await page.getByRole("textbox", { name: "Name" }).fill("Clementine");
+  await press("Continue")(page);
+  await press("I will do this later")(page);
+  await press("Open the project")(page);
+  await page.waitForURL((url) => !url.pathname.endsWith("/welcome"));
+  await page.goto(page.url().replace(/\/vane.*/, "/vane/settings/pay"));
+  await page.waitForTimeout(1500);
+}
 
 /* Where the screens of a product are in the app itself, when no flow starts on them. */
 const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
@@ -109,25 +161,110 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "loft-assistant-form-screen": { path: "/loft/assistants/salon/edit" },
   "loft-settings-screen": { path: "/loft?settings=general" },
   "loft-voice-screen": { path: "/loft", act: (page) => page.getByRole("button", { name: "Talk" }).filter({ visible: true }).click() },
-  "loft-shared-screen": {
-    path: "/loft/c/launch-plan",
-    act: async (page) => {
-      await page.getByRole("button", { name: "Share" }).filter({ visible: true }).first().click();
-      await page.getByRole("button", { name: "Make a link" }).click();
-      const link = page.getByRole("dialog").locator('input[value*="/s/"]');
-      await page.goto(await link.inputValue());
-      await page.waitForTimeout(1500);
-    },
-  },
+  "loft-shared-screen": { path: "/loft/c/launch-plan", act: share },
   "latch-user-screen": { path: "/latch/a/kilnbook/live/users", act: first("/live/users/") },
   "latch-organization-screen": { path: "/latch/a/kilnbook/live/organizations", act: first("/live/organizations/") },
   "latch-webhook-screen": { path: "/latch/a/kilnbook/live/webhooks", act: first("/live/webhooks/") },
   "latch-app-settings-screen": { path: "/latch/a/kilnbook/live/settings" },
   "latch-checkout-screen": { path: "/latch/checkout?plan=grow&cycle=monthly" },
   "latch-my-organizations-screen": { path: "/latch/visit/kilnbook/live/organizations" },
+  "alcove-welcome-screen": { path: "/alcove/welcome" },
+  "alcove-explore-screen": { path: "/alcove/explore" },
+  "alcove-search-screen": { path: "/alcove/search?q=chair" },
+  "alcove-shared-screen": { path: "/alcove/c/warm-kitchen", act: share },
+  "alcove-checkout-screen": { path: "/alcove/checkout?plan=plus&cycle=monthly" },
+  "weft-setup-screen": { path: "/weft/setup" },
+  "alcove-add": { path: "/alcove", act: press("Add") },
+  "alcove-share": { path: "/alcove/c/warm-kitchen", act: press("Share") },
+  /* The first one is still being read, the next one has something to say. */
+  "weft-review-running": { path: "/weft/reviews", act: first("/weft/reviews/") },
+  "weft-review-screen": { path: "/weft/reviews", act: first("/weft/reviews/", 1) },
+  "weft-repository-screen": { path: "/weft/repositories", act: first("/weft/repositories/") },
+  "weft-checkout-screen": { path: "/weft/checkout?cycle=monthly" },
+  "vane-insight-screen": { path: "/vane/insights/week-planners" },
+  "vane-dashboard-screen": { path: "/vane/dashboards/monday" },
+  "vane-person-screen": { path: "/vane/people", act: first("/vane/people/") },
+  "vane-cohort-screen": { path: "/vane/cohorts/planners" },
+  "vane-group-screen": { path: "/vane/homes/h077" },
+  "vane-flag-screen": { path: "/vane/flags/aisle-list" },
+  "vane-experiment-screen": { path: "/vane/experiments/short-form" },
+  "vane-survey-screen": { path: "/vane/surveys/planning" },
+  "vane-query-screen": { path: "/vane/queries/daily" },
+  "vane-pipe-screen": { path: "/vane/sources/groceries" },
+  "vane-plans-screen": { path: "/vane/settings/plans" },
+  "vane-pay-screen": { path: "/vane/welcome", act: payForAnalytics },
+  "vane-shared-screen": { path: "/vane/dashboards/monday", act: shareDashboard },
+  "vane-profile-screen": { path: "/vane/settings/you" },
+  "vane-replay-screen": { path: "/vane/replays", act: first("/vane/replays/") },
+  "tender-payment-screen": { path: "/tender/payments", act: first("/tender/payments/") },
+  "tender-dispute-screen": { path: "/tender/disputes", act: first("/tender/disputes/") },
+  "tender-customer-screen": { path: "/tender/customers", act: first("/tender/customers/", 3) },
+  "tender-product-screen": { path: "/tender/products", act: first("/tender/products/") },
+  "tender-subscription-screen": { path: "/tender/subscriptions", act: first("/tender/subscriptions/") },
+  "tender-invoice-screen": { path: "/tender/invoices", act: first("/tender/invoices/inv_", 1) },
+  "tender-link-screen": { path: "/tender/links", act: first("/tender/links/") },
+  "tender-payout-screen": { path: "/tender/payouts", act: first("/tender/payouts/") },
+  "tender-webhook-screen": { path: "/tender/webhooks", act: first("/tender/webhooks/") },
+  "tender-payments-screen": { path: "/tender/payments" },
+  "tender-disputes-screen": { path: "/tender/disputes" },
+  "tender-customers-screen": { path: "/tender/customers" },
+  "tender-products-screen": { path: "/tender/products" },
+  "tender-subscriptions-screen": { path: "/tender/subscriptions" },
+  "tender-invoices-screen": { path: "/tender/invoices" },
+  "tender-links-screen": { path: "/tender/links" },
+  "tender-payouts-screen": { path: "/tender/payouts" },
+  "tender-webhooks-screen": { path: "/tender/webhooks" },
+  "tender-home-screen": { path: "/tender" },
+  "tender-refunds-screen": { path: "/tender/refunds" },
+  "tender-logs-screen": { path: "/tender/logs" },
+  "tender-invoice-form-screen": { path: "/tender/invoices/new/edit" },
+  "tender-link-form-screen": { path: "/tender/links/new/edit" },
+  "tender-keys-screen": { path: "/tender/developers" },
+  "tender-bill-screen": { path: "/tender/invoices", act: openBill },
+  "tender-search-open": { path: "/tender", act: (page) => page.keyboard.press("Control+k") },
+  "gantry-sign-up": { path: "/gantry/sign-in", act: (page) => page.getByText("Don't have an account?").first().click() },
+  "gantry-new-database-screen": { path: "/gantry/new/postgres" },
+  "gantry-project-screen": { path: "/gantry/projects/bakery" },
+  "gantry-projects-screen": { path: "/gantry" },
+  "gantry-groups-screen": { path: "/gantry/variables" },
+  "gantry-group-screen": { path: "/gantry/variables/mail" },
+  "gantry-deploy-screen": { path: "/gantry/services/order-mailer", act: first("/deploys/") },
+  "gantry-service-screen": { path: "/gantry/services/shop-web" },
+  "gantry-service-settings-screen": { path: "/gantry/services/shop-web/settings" },
+  "gantry-waking-screen": { path: "/gantry/visit/shop-web-staging" },
+  "gantry-database-settings-screen": { path: "/gantry/databases/shop-db/settings" },
+  "gantry-activity-screen": { path: "/gantry/activity" },
+  "coffer-review-screen": { path: "/coffer/apply", act: waitForAccount },
+  "coffer-account-screen": { path: "/coffer/accounts/main" },
+  "coffer-movement-screen": { path: "/coffer/activity/r5" },
+  "coffer-person-screen": { path: "/coffer/people/glaze" },
+  "coffer-bill-screen": { path: "/coffer/bills/b3" },
+  "coffer-invoice-form-screen": { path: "/coffer/invoices/new/edit" },
+  "coffer-invoice-screen": { path: "/coffer/invoices/inv-1040" },
+  "coffer-shared-invoice-screen": { path: "/coffer/i/tidewell-1042" },
+  "coffer-card-screen": { path: "/coffer/cards/workshop" },
+  "parley-question-rules": {
+    path: "/parley/f/spring/build",
+    /* On a phone the rules are behind one more press. */
+    act: async (page) => {
+      await page.getByRole("button", { name: /Which class/ }).filter({ visible: true }).first().click();
+      const settings = page.getByText("Settings", { exact: true }).filter({ visible: true });
+      if (await settings.count()) await settings.first().click();
+      await page.getByText("Then", { exact: true }).filter({ visible: true }).first().click();
+    },
+  },
+  "parley-checkout-screen": { path: "/parley/checkout?cycle=monthly" },
+  "sorrel-visit-screen": { path: "/sorrel/visits?show=check", act: first("/sorrel/visits/") },
+  "sorrel-sign-up": { path: "/sorrel/sign-in", act: (page) => page.getByText("Create one").click() },
+  "sorrel-visit-planned": { path: "/sorrel/visits", act: first("/sorrel/visits/") },
+  "sorrel-visit-letter": { path: "/sorrel/visits?show=done", act: both(first("/sorrel/visits/"), press("Make a letter")) },
+  "sorrel-visit-ask": { path: "/sorrel/visits?show=done", act: both(first("/sorrel/visits/"), (page) => page.getByRole("tab", { name: "Ask", exact: true }).filter({ visible: true }).first().click()) },
+  "sorrel-patient-screen": { path: "/sorrel/patients", act: first("/sorrel/patients/") },
+  "sorrel-template-form-screen": { path: "/sorrel/templates", act: first("/sorrel/templates/") },
+  "sorrel-checkout-screen": { path: "/sorrel/checkout?cycle=monthly" },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen" };
+const FLOW_PLACES: Record<string, string> = { "tender-flow-take": "tender-payment-screen", "tender-flow-dispute": "tender-dispute-screen", "tender-flow-customer": "tender-customer-screen", "tender-flow-product": "tender-product-screen", "tender-flow-subscribe": "tender-subscription-screen", "tender-flow-invoice": "tender-invoice-screen", "tender-flow-link": "tender-link-screen", "tender-flow-find": "tender-search-open", "gantry-flow-sign-up": "gantry-sign-up", "gantry-flow-projects": "gantry-project-screen", "gantry-flow-fix": "gantry-deploy-screen", "coffer-flow-accounts": "coffer-account-screen", "coffer-flow-bills": "coffer-bill-screen", "coffer-flow-invoices": "coffer-invoice-screen", "parley-flow-rules": "parley-question-rules", "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "vane-flow-insights": "vane-insight-screen", "vane-flow-dashboards": "vane-dashboard-screen", "vane-flow-replays": "vane-replay-screen", "vane-flow-people": "vane-person-screen", "vane-flow-cohorts": "vane-cohort-screen", "vane-flow-groups": "vane-group-screen", "vane-flow-flags": "vane-flag-screen", "vane-flow-experiments": "vane-experiment-screen", "vane-flow-surveys": "vane-survey-screen", "vane-flow-queries": "vane-query-screen", "sorrel-flow-sign-up": "sorrel-sign-up", "sorrel-flow-record": "sorrel-visit-planned", "sorrel-flow-letters": "sorrel-visit-letter", "sorrel-flow-ask": "sorrel-visit-ask" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];
@@ -205,6 +342,11 @@ async function take(browser: Browser, shot: Shot) {
     await page.evaluate(() => {
       if (!document.querySelector("[role=dialog], [role=menu], [role=listbox]")) (document.activeElement as HTMLElement | null)?.blur();
     });
+    /* A link that a page writes out has the address of this computer in it. */
+    await page.evaluate((here) => {
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) texts.currentNode.nodeValue = texts.currentNode.nodeValue!.replaceAll(`http://${here}`, "https://app.example.com").replaceAll(here, "app.example.com");
+    }, URL.replace("http://", ""));
     const box = element && typeof element === "object" && "screenshot" in element ? (element as ReturnType<Page["locator"]>) : null;
     const { png, width, height } = await (async () => {
       if (box) return cutOut(await box.screenshot());

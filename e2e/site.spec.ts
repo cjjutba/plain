@@ -205,7 +205,7 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/components");
   const list = page.getByRole("navigation", { name: "Components", exact: true });
-  const forms = list.getByRole("button", { name: "List Forms" });
+  const forms = list.getByRole("button", { name: "List Forms", exact: true });
   const checkbox = list.getByRole("link", { name: "Checkbox", exact: true });
   await expect(forms).toHaveAttribute("aria-expanded", "true");
   await forms.press("Enter");
@@ -286,7 +286,7 @@ for (const [kind, title, group, inside, href] of [
     const item = list.getByRole("link", { name: inside, exact: true });
     const name = list.getByRole("link", { name: new RegExp(`^${group}`) });
     await expect(item).toBeHidden();
-    await list.getByRole("button", { name: `List ${group}` }).press("Enter");
+    await list.getByRole("button", { name: `List ${group}`, exact: true }).press("Enter");
     await expect(item).toBeVisible();
     await page.reload();
     await ready(page);

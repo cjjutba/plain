@@ -123,9 +123,9 @@ function rate(one: Ready, asked: string[], typed: string[], need: number): Hit |
   if (one.title.join("") === typed.join("")) score += one.entry.kind === "icon" ? 15 : 40;
   else if (joined || starts(one.title, typed)) score += one.entry.kind === "icon" ? 10 : 25;
   else if (typed.length > 1 && one.title.join(" ").includes(typed.join(" "))) score += 12;
-  /* "icons" is the page with all of them. */
+  /* "icons" is the page with all of them, also when an app has a page of that name. */
   /* A whole name beats the start of one, and the first thing it means beats the next. */
-  score += Math.max(0, ...one.names.map((name) => (name.words.join(" ") === typed.join(" ") ? (KINDS[typed[0]] ? 40 : 26) : typed.join("").length > 2 && starts(name.words, typed) ? 14 : 0) - (name.place + 1) * 2));
+  score += Math.max(0, ...one.names.map((name) => (name.words.join(" ") === typed.join(" ") ? (KINDS[typed[0]] ? 60 : 26) : typed.join("").length > 2 && starts(name.words, typed) ? 14 : 0) - (name.place + 1) * 2));
 
   let view: EntryView | undefined;
   let top = 0;
@@ -201,7 +201,10 @@ export function find(entries: Entry[], query: string): Found {
   const named = fixed.filter((word) => !KINDS[word]);
   const rated = (one: Ready, need: number) => {
     const whole = rate(one, asked, fixed, need);
-    if (!whole || !kinds.includes(sectionOf(one.entry.kind))) return whole ?? [];
+    if (!whole) return [];
+    /* All of it is its name, so the kind in it was not a wish. */
+    if (kinds.length && one.title.join(" ") === fixed.join(" ")) return { ...whole, score: whole.score + 20 };
+    if (!kinds.includes(sectionOf(one.entry.kind))) return whole;
     const short = rate(one, asked, named, need) ?? whole;
     const top = short.score > whole.score ? short : whole;
     return { ...top, score: top.score + 20 };

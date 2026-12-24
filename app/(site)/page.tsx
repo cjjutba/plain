@@ -102,6 +102,15 @@ const JOBS = PICKS.map(({ id, title, screens }): Job => {
 /* The pages that tell what a product is. Any other product shows its cover and the first ones it has. */
 const PAGES: Record<string, string[]> = {
   "ai-assistant-app": ["pictures", "ask", "welcome", "upgrade", "team", "billing"],
+  "product-analytics-app": ["home", "insights", "dashboards", "replays", "experiments", "billing"],
+  "user-accounts-app": ["overview", "users", "organizations", "look", "developers", "visit-sign-in"],
+  "inspiration-gallery": ["look-around", "search", "picture", "collect", "your-page", "upgrade"],
+  "code-review-app": ["overview", "problems", "find", "rules", "insights", "pay"],
+  "developer-cloud": ["deploy", "projects", "fix", "watch", "database", "billing"],
+  "payments-app": ["take", "subscribe", "invoice", "pay", "payout", "report"],
+  "business-account-app": ["overview", "send", "bills", "invoices", "cards", "reports"],
+  "forms-and-surveys-app": ["answer", "build", "look", "share", "answers", "templates"],
+  "clinic-notes-app": ["check", "today", "record", "letters", "patients", "templates"],
 };
 const pagesOf = (product: ProProduct) => PAGES[product.slug] ?? [...new Set([SHOWCASE[product.slug].cover, ...product.flows.map((flow) => flow.id)])].slice(0, 6);
 
