@@ -219,13 +219,20 @@ export function useStepCall() {
   return { pending, error, setError, call }
 }
 
+/** The same value, or a list of the same values. */
+function isSame(a: unknown, b: unknown) {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((one, n) => Object.is(one, b[n]))
+  return Object.is(a, b)
+}
+
 /**
  * For a call that makes something, sends something or takes money. `once(name,
  * what, run)` runs it for this `what`, and gives the same answer when it is
  * asked again: somebody who left while it ran and comes back gets the workspace
  * that was made, and not a second one. A call that failed, or another `what`,
  * runs again, and so does one that was cut off when a page went to a provider.
- * Compare by content with a text, such as JSON.stringify(details).
+ * Compare by content with a text, such as JSON.stringify(details). A file has no
+ * text, so give it next to it in a list: `[JSON.stringify(details), details.logo]`.
  */
 export function useOnce() {
   const calls = React.useRef(new Map<string, { what: unknown; answer: Promise<unknown>; isOver: boolean }>())
@@ -238,7 +245,7 @@ export function useOnce() {
   }, [])
   return function once<T>(name: string, what: unknown, run: () => T | Promise<T>): Promise<T> {
     const last = calls.current.get(name)
-    if (last && Object.is(last.what, what)) return last.answer as Promise<T>
+    if (last && isSame(last.what, what)) return last.answer as Promise<T>
     const answer = (async () => run())()
     const mine = { what, answer, isOver: false }
     calls.current.set(name, mine)

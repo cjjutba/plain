@@ -477,6 +477,31 @@ describe("the rest of what they do", () => {
     expect(onDone).toHaveBeenCalledTimes(2)
   })
 
+  test("preview saves the workspace again when only the logo changed, and not when nothing did", async () => {
+    const onWorkspace = vi.fn()
+    show(flow("preview"), { defaultStep: "workspace", defaultAnswers: { company: "Acme", handle: "acme", country: "Germany" }, onWorkspace })
+    const logo = (name: string) => {
+      const input = document.querySelector<HTMLInputElement>('input[name="companyLogo"]')!
+      return act(async () => fireEvent.change(input, { target: { files: [new File([name], name, { type: "image/png" })] } }))
+    }
+    const goOn = async () => {
+      await press(/^continue$/i)
+      await pass(1000)
+    }
+    await logo("a.png")
+    await goOn()
+    await press(/^back$/i)
+    await pass(1000)
+    await goOn()
+    expect(onWorkspace).toHaveBeenCalledOnce()
+    await press(/^back$/i)
+    await pass(1000)
+    await logo("b.png")
+    await goOn()
+    expect(onWorkspace).toHaveBeenCalledTimes(2)
+    expect(onWorkspace.mock.calls[1][0].companyLogo.name).toBe("b.png")
+  })
+
   test("paper starts a trial once for someone who comes back and presses again", async () => {
     const onPlan = vi.fn()
     const { leaveAndReturn } = show(flow("paper"), { defaultStep: "plan", defaultAnswers: { name: "Ada" }, cardFields: <p>Card</p>, onPlan })

@@ -638,7 +638,7 @@ function PreviewOnboardingScreen({
               () => once("handle", handle, () => actions.onCheckHandle?.(handle)),
               () => {
                 const details = { company: company.trim(), companyLogo, handle, country, heardFrom: heardFrom.trim() }
-                void save(() => once("workspace", JSON.stringify(details), () => actions.onWorkspace?.(details)), () => go("sync"))
+                void save(() => once("workspace", [JSON.stringify(details), companyLogo], () => actions.onWorkspace?.(details)), () => go("sync"))
               },
               "handle"
             )
