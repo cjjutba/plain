@@ -22,7 +22,7 @@ export function proNav(): ProNav {
     }));
   return {
     components: partsIn("component").map((group) => ({ ...group, href: `/components#${group.id}` })),
-    blocks: partsIn("block"),
+    blocks: partsIn("block").map((group) => ({ ...group, href: `/blocks/${group.id}` })),
     /* The screens of a product are on its own page. They only work together, as the whole app. */
     screens: PRO_SETS.map((set) => ({
       id: set.id,

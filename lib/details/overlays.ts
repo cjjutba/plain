@@ -174,6 +174,7 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Open with DropdownMenuTrigger asChild around a Button. An icon-only trigger needs size=\"icon\" and an aria-label.",
       "Use onSelect on items, not onClick. Call event.preventDefault() in it to keep the menu open.",
+      "For a link, use DropdownMenuItem asChild around it. Its own onClick may stop the click and call your router: the menu still closes.",
       "Put destructive items last, after a DropdownMenuSeparator, with variant=\"destructive\".",
       "Do not render a confirm dialog inside DropdownMenuContent. Keep AlertDialog outside the menu with its own open state and set it from onSelect.",
       "DropdownMenuShortcut only displays text. Bind the key yourself.",

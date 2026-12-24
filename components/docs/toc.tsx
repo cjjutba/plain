@@ -71,6 +71,22 @@ export function Toc({ items, markdown }: { items: TocItem[]; markdown?: string }
     };
   }, [items]);
 
+  /*
+   * A link to something folded opens it, such as #source under Install. The page streams in, so
+   * the browser may have looked for the section before it was there. Then it is still at the top.
+   */
+  useEffect(() => {
+    const unfold = () => {
+      const el = document.getElementById(location.hash.slice(1));
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      return el;
+    };
+    const el = unfold();
+    if (window.scrollY === 0) el?.scrollIntoView();
+    window.addEventListener("hashchange", unfold);
+    return () => window.removeEventListener("hashchange", unfold);
+  }, []);
+
   if (items.length < 2) return null;
 
   return (

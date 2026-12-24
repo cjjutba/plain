@@ -74,9 +74,9 @@ when a task leaves you a choice.
   preview and the overview card with a picture that blocks and screens share.
   The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
   which opens it live. Put it on every new list of free pictures.
-- `components/docs/overview.tsx`: the page with every screen, and the page of one
-  group (`/screens/auth`). `groups.tsx` says what the groups
-  hold. A group never has the name of a screen, because they share one
+- `components/docs/overview.tsx`: the page with every screen or block, and the page
+  of one group (`/screens/auth`, `/blocks/data`). `groups.tsx` says what the groups
+  hold. A group never has the name of a block or a screen, because they share one
   address. A product's screens are only on its own page.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
@@ -110,8 +110,8 @@ when a task leaves you a choice.
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
   `lib/folds.ts` keeps what someone folded. The name of a group opens the
-  group and the arrow folds it. Screens start folded. The icons have a shorter
-  list of their own (`icon-nav.tsx`). No
+  group and the arrow folds it. Screens and blocks start folded. The icons
+  have a shorter list of their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
   the top under it. Docs and design system pages have no "On this page", and
@@ -265,7 +265,7 @@ when a task leaves you a choice.
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
   group that is all Pro has it once, on its name. What is free has no badge and no
-  "Free" label. Only the filter on Screens says Free.
+  "Free" label. Only the filter on Screens and Blocks says Free.
 - A Pro preview is a picture on the public site. It is live only when Plain Pro
   runs on the same computer (`pnpm dev:pro`).
 - A new docs or design system page is a folder under `app/(docs)/` plus one
@@ -308,6 +308,11 @@ when a task leaves you a choice.
   the site must not name any, and nothing may look like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
+- Keep the site short. A title has at most six words, and one sentence of at most
+  twelve goes under it, or nothing. A section heading is one short sentence. A
+  card with a preview shows only its name. A longer `description` is for agents and
+  search engines, so give it a `summary` for the page.
+  `pnpm check:consistency` counts the words of that line.
 
 ## Skills
 
