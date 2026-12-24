@@ -329,8 +329,8 @@ the same rules, plus a few of its own:
 - What comes with Pro has the Pro badge, a small pill in the accent, beside its
   name: on cards, in the sidebar, in the search and on its own page. Nothing has a
   "Free" badge.
-- Products come before parts. The products page and the home page start with a
-  whole product. The products page shows products only: one large card each, with
+- Products come before parts. The products page starts with a whole product, and on
+  the home page it comes right after the row of screens. The products page shows products only: one large card each, with
   the page standing on the lower edge of a `fill` panel, then the icon, the name and
   one line. One product takes the whole row, more stand two in a row. A
   product's own page has no sidebar: the icon, the name, one line, three facts and two
