@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -58,8 +59,9 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
   /* A category is asked for while a search hides it: back to the whole list, then to its place. Without a search the browser goes there, or back to where someone was. */
   const show = useEffectEvent((hash: string) => {
     if (!query || !hash.startsWith("#icons-")) return;
-    setQuery("");
-    requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    /* The list has to be there before the page can go to a part of it. */
+    flushSync(() => setQuery(""));
+    document.getElementById(hash.slice(1))?.scrollIntoView();
   });
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
