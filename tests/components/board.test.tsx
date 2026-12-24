@@ -199,3 +199,52 @@ test("moveCard above a card in another column goes above the next one down, or t
   expect(ids(moveCard(cards, "Three", "a", "Two"))).toEqual(["X", "Two", "One", "Three", "Four"]);
   expect(ids(moveCard(cards, "X", "a", "Two"))).toEqual(["Two", "One", "Three", "Four", "X"]);
 });
+
+/** An app that keeps the cards itself and moves them inside onMove. Each save waits until you finish it. */
+function OwnCards({ start, saves, moved = "at once" }: { start: BoardCard[]; saves: (() => void)[]; moved?: "at once" | "once saved" }) {
+  const [cards, setCards] = useState(start);
+  return (
+    <Board
+      columns={COLUMNS}
+      cards={cards}
+      onMove={async (id, to, before) => {
+        const show = () => setCards((all) => moveCard(all, id, to, before));
+        if (moved === "at once") show();
+        await new Promise<void>((yes) => saves.push(yes));
+        if (moved === "once saved") show();
+      }}
+    />
+  );
+}
+const inNow = (titles: string[]) => titles.map((title) => ({ id: title, column: "a", title }));
+const order = (name: string) => [...screen.getByRole("region", { name }).querySelectorAll("[data-open]")].map((card) => card.textContent);
+
+const MOVED = ["at once", "once saved"] as const;
+
+test.each(MOVED)("with your own cards moved %s, two quick moves in one column stay where you put them", async (moved) => {
+  const saves: (() => void)[] = [];
+  render(<OwnCards start={inNow(["One", "Two", "Three", "Four"])} saves={saves} moved={moved} />);
+  press("Three", "ArrowUp");
+  await act(async () => {});
+  expect(order("Now")).toEqual(["One", "Three", "Two", "Four"]);
+  /* The card that Three was put above goes to the end. */
+  press("Two", "ArrowDown");
+  await act(async () => {});
+  expect(order("Now")).toEqual(["One", "Three", "Four", "Two"]);
+  while (saves.length) {
+    await act(async () => saves.shift()!());
+    expect(order("Now")).toEqual(["One", "Three", "Four", "Two"]);
+  }
+});
+
+test.each([0, 1])("a newer move that fails goes back to where the older one left the cards (save %i answers first)", async (first) => {
+  const saves: { yes: () => void; no: (why: Error) => void }[] = [];
+  render(<Board columns={COLUMNS} defaultCards={inNow(["One", "Two", "Three", "Four"])} onMove={() => new Promise<void>((yes, no) => saves.push({ yes, no }))} />);
+  press("Three", "ArrowUp");
+  press("Two", "ArrowDown");
+  expect(order("Now")).toEqual(["One", "Three", "Four", "Two"]);
+  const answers = [() => saves[0].yes(), () => saves[1].no(new Error("500"))];
+  await act(async () => answers[first]());
+  await act(async () => answers[1 - first]());
+  expect(order("Now")).toEqual(["One", "Three", "Two", "Four"]);
+});

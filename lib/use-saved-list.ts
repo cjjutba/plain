@@ -24,7 +24,8 @@ type Saved<T extends Item> = Partial<T> & Item
 
 /** Turns the id an item was made with into the one the server gave it. Any other id stays as it is. */
 type IdNow = (id: string) => string
-type Apply<T> = (list: T[], idNow: IdNow) => T[]
+/** `moved` has the ids of the items that newer changes with `moves` are about. */
+type Apply<T> = (list: T[], idNow: IdNow, moved?: string[]) => T[]
 
 type Change<T> = {
   /** The items it is about. Saves about the same item go out one after the other, in the order they were made. */
@@ -39,12 +40,14 @@ type Change<T> = {
   fallback?: string
   /** `ids` are new here. What `save` answers is the saved item, or a list of them. The ones with a new id come in the order of `ids`. */
   creates?: boolean
+  /** It puts `ids` in a place among the others. The place has to hold on a list that already has the newer moves in it, so don't count from an item in `moved`. */
+  moves?: boolean
 }
 
 /** Why a change was taken back. `replaced`: a newer change to the same item is on its way, so this one hardly matters. */
 export type Failed = ActionError & { replaced?: boolean }
 
-type Step<T> = { key: number; apply: Apply<T>; done: boolean; makes?: string[] }
+type Step<T> = { key: number; apply: Apply<T>; done: boolean; makes?: string[]; moves?: string[] }
 type State<T> = { source: T[]; base: T[]; steps: Step<T>[]; renamed: Record<string, string> }
 
 const NONE: never[] = []
@@ -52,6 +55,9 @@ const NONE: never[] = []
 const sameContent = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((item, n) => item === b[n] || JSON.stringify(item) === JSON.stringify(b[n]))
 /** Every id leads straight to the newest one, so one step is enough. */
 const idIn = (renamed: Record<string, string>) => (id: string) => (Object.hasOwn(renamed, id) ? renamed[id] : id)
+/** The list with the changes in it, oldest first. With `count`, only that many of them. */
+const play = <T,>(list: T[], steps: Step<T>[], now: IdNow, count = steps.length) =>
+  steps.slice(0, count).reduce((all, step, n) => step.apply(all, now, steps.slice(n + 1).flatMap((newer) => (newer.moves ?? []).map(now))), list)
 
 /** The state with the newest list in it. A list the app keeps takes the place of the old one, and so does one with other content. */
 function follow<T>(state: State<T>, source: T[], controlled: boolean): State<T> {
@@ -84,7 +90,7 @@ export function useSavedList<T extends Item>({
   if (kept.base !== kept.source && state.base === state.source) setState(state)
 
   const idNow = idIn(state.renamed)
-  const items = state.steps.reduce((list, step) => step.apply(list, idNow), state.base)
+  const items = play(state.base, state.steps, idNow)
 
   /*
    * The same state for code that runs later: after a save, or from an Undo in
@@ -105,7 +111,7 @@ export function useSavedList<T extends Item>({
   /* Items the server had, so an Undo that failed can be tried again. One that was never made has nothing to bring back. */
   const known = React.useRef(new Set<string>())
   const count = React.useRef(0)
-  const listNow = () => live.current.steps.reduce((list, step) => step.apply(list, idIn(live.current.renamed)), live.current.base)
+  const listNow = () => play(live.current.base, live.current.steps, idIn(live.current.renamed))
 
   function write(next: State<T>) {
     live.current = next
@@ -127,24 +133,28 @@ export function useSavedList<T extends Item>({
     let steps = live.current.steps.flatMap((step) => {
       if (step.key !== key) return step
       if (!ok) return []
-      const apply: Apply<T> = (list, now) => step.apply(list, now).map((i) => made.reduce((item, [, saved]) => (saved.id === item.id ? { ...item, ...saved } : item), i))
-      return { key, apply, done: true }
+      const apply: Apply<T> = (list, now, moved) => step.apply(list, now, moved).map((i) => made.reduce((item, [, saved]) => (saved.id === item.id ? { ...item, ...saved } : item), i))
+      return { ...step, apply, done: true, makes: undefined }
     })
     let base = live.current.base
-    const saved = steps.filter((step) => step.done).reduce((list, step) => step.apply(list, id), base)
-    /* A finished change waits for the ones before it, or an older one would end up on top. */
-    while (steps[0]?.done) {
-      base = steps[0].apply(base, id)
-      steps = steps.slice(1)
-    }
+    const saved = play(base, steps.filter((step) => step.done), id)
+    /*
+     * A finished change waits for the ones before it, or an older one would end
+     * up on top. A finished move waits for the newer ones too: its place
+     * depends on them, and they can still fail.
+     */
+    const through = steps.findIndex((step, n) => !step.done || (step.moves && steps.slice(n + 1).some((newer) => newer.moves && !newer.done)))
+    const settled = through < 0 ? steps.length : through
+    base = play(base, steps, id, settled)
+    steps = steps.slice(settled)
     write({ ...live.current, base, steps, renamed })
     if (ok) latest.current.onChange?.(saved)
   }
 
   /** Shows the change, saves it, and takes it back if that fails. Answers why, for the message. */
-  async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false }: Change<T>): Promise<Failed | undefined> {
+  async function change({ ids, after = NONE, apply, save, fallback = "Try again.", creates = false, moves = false }: Change<T>): Promise<Failed | undefined> {
     const key = (count.current += 1)
-    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false, makes: creates ? ids : undefined }] })
+    write({ ...live.current, steps: [...live.current.steps, { key, apply, done: false, makes: creates ? ids : undefined, moves: moves ? ids : undefined }] })
     const before = [...ids, ...after].flatMap((id) => waiting.current.get(firstId(id)) ?? [])
     if (!save && !before.length) {
       settle(key, true)
@@ -155,7 +165,7 @@ export function useSavedList<T extends Item>({
     async function run(): Promise<Failed | undefined> {
       if (before.length) await Promise.all(before)
       /* It was never made, and whoever tried has said so. New data can still have brought it, so look at the list this change was made on. */
-      const older = live.current.steps.filter((step) => step.key < key).reduce((list, step) => step.apply(list, now), live.current.base)
+      const older = play(live.current.base, live.current.steps.filter((step) => step.key < key), now)
       const there = new Set(older.map((item) => item.id))
       if (ids.some((id) => lost.current.has(id) && !there.has(now(id)) && !(creates && known.current.has(firstId(id))))) {
         settle(key, false)
