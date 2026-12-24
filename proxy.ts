@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
-import { PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, piecesOf } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SCREENS, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
 
 /*
@@ -16,7 +16,7 @@ const NAMES: Record<string, Set<string>> = {
   blocks: new Set(BLOCKS.map((b) => b.name)),
   screens: new Set([...SCREENS, ...PRO_SCREENS].map((s) => s.name)),
   icons: new Set(ICONS.map((i) => i.name)),
-  products: new Set([...PRO_SETS.map((s) => s.id), ...PRO_PRODUCTS.flatMap((p) => [p.slug, ...piecesOf(p).map((piece) => `${p.slug}/${piece.slug}`)])]),
+  products: new Set(PRO_PRODUCTS.flatMap((p) => [p.slug, ...piecesOf(p).map((piece) => `${p.slug}/${piece.slug}`)])),
   view: new Set([...BLOCKS, ...SCREENS].map((i) => i.name)),
 };
 

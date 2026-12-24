@@ -1636,7 +1636,7 @@ export function EditorMenu() {
       "Most web apps do not need one. A few buttons and one DropdownMenu are easier to learn.",
     ],
     props: [
-      ["variant", '"default" | "danger"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
+      ["variant", '"default" | "danger" | "destructive"', '"default"', "On MenubarItem. danger is red, for an action that deletes. destructive is the same thing."],
       ["inset", "boolean", "false", "On MenubarItem. Lines the text up with items that have an icon."],
     ],
     primitive: radix("Menubar", "menubar"),
@@ -2666,33 +2666,30 @@ export function byCategory(id: Category) {
   return COMPONENTS.filter((c) => c.category === id);
 }
 
-export type DocLink = { href: string; title: string; text: string };
+/** `words` also find the page in the search and the sidebar, on top of its title. */
+export type DocLink = { href: string; title: string; text: string; words?: string };
 
 /* The guides under /docs, in reading order. */
 export const DOC_PAGES: DocLink[] = [
   { href: "/docs", title: "Introduction", text: "What Plain is and how the pieces fit." },
-  { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI, and what happens to components you already have." },
-  { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in a few lines of your own CSS." },
+  { href: "/docs/installation", title: "Installation", text: "Four steps with the shadcn CLI." },
+  { href: "/docs/first-page", title: "Build your first page", text: "From an empty folder to a working login." },
+  { href: "/docs/theming", title: "Theming", text: "Your colours, radius and accent, in your own CSS." },
   { href: "/docs/dark-mode", title: "Dark mode", text: "One class, and a script to stop the flash." },
   { href: "/docs/accessibility", title: "Accessibility", text: "What the kit handles for you, and what is still yours." },
-  { href: "/docs/ai-agents", title: "Using with AI agents", text: "Three ways to hand Plain to a coding agent or a chat." },
-  { href: "/docs/mcp", title: "MCP server", text: "One URL that gives your coding agent every component." },
+  { href: "/docs/ai-agents", title: "Using with AI agents", text: "Give Plain to a coding agent or a chat." },
+  { href: "/docs/mcp", title: "MCP server", text: "One URL that gives your coding agent the whole kit." },
   { href: "/docs/faq", title: "FAQ", text: "Short answers to common questions." },
   { href: "/docs/changelog", title: "Changelog", text: "What shipped and when." },
 ];
 
-/* The design system under /design-system: one page per kind of token. */
+/* The design system under /design-system. Its sections are in components/docs/design/, a file per kind of token. */
 export const DESIGN_PAGES: DocLink[] = [
   { href: "/design-system", title: "Overview", text: "The rules behind the kit, and the tokens that carry them." },
-  { href: "/design-system/colour", title: "Colour", text: "Every colour token in light and dark." },
-  { href: "/design-system/typography", title: "Typography", text: "Two fonts, three weights." },
-  { href: "/design-system/spacing", title: "Spacing and density", text: "A 4px grid and two sizes of control." },
-  { href: "/design-system/radius", title: "Radius", text: "Five radii, and what each one is for." },
-  { href: "/design-system/shadows", title: "Shadows", text: "Four shadows. Most things have none." },
+  { href: "/design-system/colour", title: "Colour and depth", text: "Every colour, the shadows, and what sits above what.", words: "color dark light surfaces accent shadows layers z-index overlay" },
+  { href: "/design-system/typography", title: "Type and spacing", text: "Fonts, sizes, density, spacing and corners.", words: "typography fonts weight text size density compact grid radius corners rounded" },
   { href: "/design-system/motion", title: "Motion", text: "Short, and only where it explains something." },
-  { href: "/design-system/iconography", title: "Iconography", text: "Plain's own icons: three sizes, two styles, one motion each." },
-  { href: "/design-system/focus", title: "Focus", text: "The outline every control shows from the keyboard." },
-  { href: "/design-system/layers", title: "Layers", text: "What sits above what." },
+  { href: "/design-system/iconography", title: "Icons and focus", text: "Plain's own icons, and the outline that shows keyboard focus.", words: "iconography ring keyboard outline" },
 ];
 
 /*
@@ -2700,7 +2697,7 @@ export const DESIGN_PAGES: DocLink[] = [
  * client parts (sidebar, search, filter chips) so the long strings above
  * stay on the server.
  */
-type NavLink = { href: string; title: string };
+type NavLink = { href: string; title: string; words?: string };
 
 export type NavIndex = {
   docs: NavLink[];
@@ -2718,7 +2715,7 @@ export type NavIndex = {
 export function navIndex(): NavIndex {
   return {
     docs: DOC_PAGES.map(({ href, title }) => ({ href, title })),
-    design: DESIGN_PAGES.map(({ href, title }) => ({ href, title })),
+    design: DESIGN_PAGES.map(({ href, title, words }) => ({ href, title, words })),
     groups: CATEGORIES.map((c) => ({
       id: c.id,
       label: c.label,

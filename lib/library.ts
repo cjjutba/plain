@@ -4,6 +4,7 @@ import { CATEGORY_WORDS } from "@/lib/find-words";
 import type { Mode } from "@/lib/look";
 import { PRO_PRODUCTS, PRO_SETS, picturesOf, piecesOf, type Pictures } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
+import { blockSize, cardShots } from "@/lib/shots";
 
 /*
  * Everything Plain has, free and Pro, as one list. The products page searches
@@ -19,11 +20,9 @@ export type Entry = {
   href: string;
   pro: boolean;
   words: string;
-  /** For Pro: its pictures, and the mode to show first when it has one of its own. */
+  /** Its pictures, for all but a free component, and the mode to show first when it has one of its own. */
   pictures?: Pictures;
   mode?: Mode;
-  /** For free: what the live preview loads, and how wide it is laid out. */
-  frame?: { name: string; width: number };
 };
 
 export function library(): Entry[] {
@@ -32,12 +31,12 @@ export function library(): Entry[] {
       { kind: "product", title: product.title, text: product.description, from: "", href: `/products/${product.slug}`, pro: true, words: "app product whole complete template", pictures: picturesOf(product.cover) },
       ...piecesOf(product).map((piece) => ({ kind: piece.kind, title: piece.title, text: piece.description, from: product.title, href: `/products/${product.slug}/${piece.slug}`, pro: true, words: piece.words, pictures: picturesOf(piece.picture) })),
     ]),
-    ...SCREENS.map((screen): Entry => ({ kind: "screen", title: screen.title, text: screen.description, from: SCREEN_CATEGORIES.find((c) => c.id === screen.category)!.label, href: `/screens/${screen.name}`, pro: false, words: CATEGORY_WORDS[screen.category] ?? "", mode: screen.mode, frame: { name: screen.name, width: 1280 } })),
+    ...SCREENS.map((screen): Entry => ({ kind: "screen", title: screen.title, text: screen.description, from: SCREEN_CATEGORIES.find((c) => c.id === screen.category)!.label, href: `/screens/${screen.name}`, pro: false, words: CATEGORY_WORDS[screen.category] ?? "", mode: screen.mode, pictures: cardShots(screen.name, screen) })),
     ...PRO_SETS.flatMap((set): Entry[] => [
-      { kind: "set", title: set.label, text: set.text, from: "", href: `/products/${set.id}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "", pictures: picturesOf(set.cover), mode: set.screens.find((screen) => screen.name === set.cover)?.mode },
+      { kind: "set", title: set.label, text: set.text, from: "", href: `/screens#${set.id}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "", pictures: picturesOf(set.cover), mode: set.screens.find((screen) => screen.name === set.cover)?.mode },
       ...set.screens.map((screen) => ({ kind: "screen" as const, title: screen.title, text: screen.description, from: set.label, href: `/screens/${screen.name}`, pro: true, words: CATEGORY_WORDS[set.id] ?? "", pictures: picturesOf(screen.name), mode: screen.mode })),
     ]),
-    ...BLOCKS.map((block): Entry => ({ kind: "block", title: block.title, text: block.description, from: "Blocks", href: `/blocks/${block.name}`, pro: false, words: "", frame: { name: block.name, width: block.thumb } })),
+    ...BLOCKS.map((block): Entry => ({ kind: "block", title: block.title, text: block.description, from: "Blocks", href: `/blocks/${block.name}`, pro: false, words: "", pictures: cardShots(block.name, { size: blockSize(block.thumb) }) })),
     ...COMPONENTS.map((item): Entry => ({ kind: "component", title: item.title, text: item.description, from: "Components", href: `/components/${item.name}`, pro: false, words: "" })),
   ];
 }

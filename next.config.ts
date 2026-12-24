@@ -38,6 +38,14 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
         ],
       },
+      /*
+       * Without this a browser asks again for every picture on every visit. Their
+       * names stay the same when they are taken again, so it is a day and not for good.
+       */
+      {
+        source: "/:folder(pro|shots|people)/:file(.+\\.(?:avif|webp|jpg|png|svg))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
       /* The page is the one to index, not its markdown copy. */
       ...["components", "blocks", "screens", "icons"].map((section) => ({
         source: `/${section}/:name([a-z0-9-]+).md`,
@@ -59,10 +67,17 @@ const nextConfig: NextConfig = {
       /* The showcase had one app, which is gone. */
       { source: "/showcase", destination: "/products", permanent: false },
       { source: "/apps/:path*", destination: "/products", permanent: false },
+      /* Each set of Pro screens is a group on the screens page, like the free ones. */
+      { source: "/products/:set(billing|booking|money|applications|studio|console)", destination: "/screens#:set", permanent: true },
       { source: "/blocks/filter-table", destination: "/blocks/issue-table", permanent: true },
       /* The single sign in and sign up pages became whole flows. */
       { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens#auth", permanent: true },
       { source: "/screens/:name(sign-in-screen|email-sign-in-screen|split-sign-in-screen|sign-up-screen|forgot-password-screen|check-email-screen)", destination: "/screens#auth", permanent: true },
+      /* Ten design system pages became five. */
+      { source: "/design-system/:name(shadows|layers)", destination: "/design-system/colour#:name", permanent: true },
+      { source: "/design-system/spacing", destination: "/design-system/typography#grid", permanent: true },
+      { source: "/design-system/radius", destination: "/design-system/typography#radius", permanent: true },
+      { source: "/design-system/focus", destination: "/design-system/iconography#focus", permanent: true },
     ];
   },
   turbopack: {

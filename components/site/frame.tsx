@@ -14,12 +14,12 @@ export function Heading({ title, detail, className }: { title: string; detail?: 
   );
 }
 
-/** The top of an inner page: a title and one line, with a label when the title does not name the page. */
-export function PageHeader({ label, title, text, children }: { label?: string; title: string; text: string; children?: React.ReactNode }) {
+/** The top of an inner page: a label, a title and one line. */
+export function PageHeader({ label, title, text, children }: { label: string; title: string; text: string; children?: React.ReactNode }) {
   return (
     <section className="px-5 pt-16 pb-6 sm:px-10 sm:pt-24 sm:pb-8 lg:px-14">
-      {label && <p className="mb-3 text-[13px] font-medium text-ink-2">{label}</p>}
-      <h1 className="max-w-[18ch] text-[clamp(34px,5vw,56px)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">{title}</h1>
+      <p className="text-[13px] font-medium text-ink-2">{label}</p>
+      <h1 className="mt-3 max-w-[18ch] text-[clamp(34px,5vw,56px)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">{title}</h1>
       <p className="mt-5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-2">{text}</p>
       {children && <div className="mt-8">{children}</div>}
     </section>
