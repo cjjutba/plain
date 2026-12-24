@@ -41,26 +41,22 @@ export { expect };
  * after that, before the next timer behind a frame.
  */
 export async function ready(page: Page) {
-  await page.waitForFunction(async () => {
+  await page.waitForFunction(() => {
     type Fiber = { stateNode: unknown; child: Fiber | null; sibling: Fiber | null };
-    const done = () => {
-      const key = Object.keys(document).find((one) => one.startsWith("__reactContainer$"));
-      if (!key) return false;
-      const { current } = (document as unknown as Record<string, { stateNode: { current: Fiber } }>)[key].stateNode;
-      const finished = new Set<unknown>();
-      const left: Fiber[] = [current];
-      for (let one = left.pop(); one; one = left.pop()) {
-        finished.add(one.stateNode);
-        if (one.sibling) left.push(one.sibling);
-        if (one.child) left.push(one.child);
-      }
-      const parts = [...document.querySelectorAll("main, h1, button, input, textarea, a[href], [data-slot]")].filter((part) => part.checkVisibility() && !part.closest("[data-sonner-toaster]"));
-      return parts.length > 0 && parts.every((part) => finished.has(part));
-    };
-    if (!done()) return false;
-    await new Promise((next) => requestAnimationFrame(() => setTimeout(next)));
-    return done();
+    const key = Object.keys(document).find((one) => one.startsWith("__reactContainer$"));
+    if (!key) return false;
+    const { current } = (document as unknown as Record<string, { stateNode: { current: Fiber } }>)[key].stateNode;
+    const finished = new Set<unknown>();
+    const left: Fiber[] = [current];
+    for (let one = left.pop(); one; one = left.pop()) {
+      finished.add(one.stateNode);
+      if (one.sibling) left.push(one.sibling);
+      if (one.child) left.push(one.child);
+    }
+    const parts = [...document.querySelectorAll("main, h1, button, input, textarea, a[href], [data-slot]")].filter((part) => part.checkVisibility() && !part.closest("[data-sonner-toaster]"));
+    return parts.length > 0 && parts.every((part) => finished.has(part));
   });
+  await page.evaluate(() => new Promise<void>((next) => requestAnimationFrame(() => setTimeout(next))));
 }
 
 /** Opens the page in one mode, as someone who picked it before. */
