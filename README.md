@@ -35,10 +35,12 @@ contributions are welcome: see [Contributing](#contributing).
   sixteen workspace screens (issues, boards, projects, a calendar, documents,
   a CRM, team chat, mail, support, files, analytics, tables, orders and a home
   page). Free too. Installing one brings every part it uses.
+- **197 icons.** Drawn for Plain, outline and solid, and they move when they are
+  used. Install one with `@plain/icon-<name>`, or all of them with `@plain/icons`.
 - **Two densities.** `data-density="compact"` on `<html>` or any container.
 - **An MCP server.** `https://plain.cjjutba.dev/mcp` gives a coding agent
-  every component, block and screen: search, props, usage, source and the
-  install command. No key. There is also `/llms.txt`, and each page as
+  every component, block, screen and icon: search, props, usage, source and
+  the install command. No key. There is also `/llms.txt`, and each page as
   markdown, for example `/components/<name>.md` and `/screens/<name>.md`.
 
 Radix handles focus and keyboard behaviour. Base UI sits under the four
@@ -114,7 +116,7 @@ as the registry URL.
 Put `class="dark"` on `<html>` for dark mode. The full guide is at
 https://plain.cjjutba.dev/docs.
 
-To let a coding agent find and install components, connect the MCP server.
+To let a coding agent find and install any part of the kit, connect the MCP server.
 For Claude Code:
 
 ```bash
@@ -159,13 +161,13 @@ The site's pages:
 
 | Route | What it shows |
 | --- | --- |
-| `/` | Home: hero, live component cards, light and dark side by side, the token file, install |
+| `/` | Home: what Plain is, screens from the kit and from Pro, how to install it, and the price |
 | `/components` | Every component as a live preview card, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
-| `/blocks` | Every block as a scaled live preview, grouped by category |
+| `/blocks` | Every block with a preview, grouped by category |
 | `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
-| `/screens` | Every screen by category, as a scaled live preview |
+| `/screens` | Every screen with a preview, grouped by category |
 | `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches |
 | `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |
@@ -216,7 +218,7 @@ components/blocks/          the blocks (ship through the registry)
 components/screens/         the screens (ship through the registry)
 components/icons/           the animated icons that ship, one file each
 registry.json               registry items; pnpm registry:build writes public/r/
-app/(site)/                 home, pricing and the placeholder pages
+app/(site)/                 home, products, pricing and Pro
 app/(docs)/                 the docs, the design system and the component pages
 components/site/            parts the pages share (nav, footer, search, look)
 components/docs/            the docs shell, the sidebar and the live demos, one file each
@@ -224,6 +226,9 @@ lib/catalog.ts              every component, the docs pages, the design system p
 lib/blocks.ts               every block
 lib/screens.ts              every screen
 lib/icons.ts                every icon
+lib/pro.ts                  what is in Plain Pro, read from content/pro
+lib/library.ts              everything free and Pro as one list, for the products page and the search
+lib/pricing.ts              what Pro costs, and whether it is on sale
 lib/details/                the longer guide for each component, by category
 components/docs/examples/   the live examples on each component page
 lib/examples.ts             cuts one example's code out of its file
@@ -240,12 +245,21 @@ lib/mcp-tools.ts            tool names and descriptions, shared by the server an
 lib/mcp-clients.ts          setup for each MCP client, shared by the docs and the dialog
 app/mcp/route.ts            serves the MCP server at /mcp
 app/sitemap.ts, robots.ts    the sitemap and robots.txt, from the catalog
+content/pro/, public/pro/   names, texts and pictures of Plain Pro (written by scripts, never by hand)
+content/releases/           one file for each release, from the first one on
+.changes/unreleased/        a note for each change since the last release
+scripts/                    the checks, the Pro commands, the install test and the release script
+tests/                      the vitest tests
+e2e/                        the browser tests
+.claude/skills/             the steps for work that comes back often, for coding agents
 proxy.ts                    a real 404 for an unknown component, block or screen name
 DESIGN.md                   the visual rules
 AGENTS.md                   rules for coding agents (CLAUDE.md points here)
 docs/PRODUCT.md             who it is for and what matters most
 docs/THREAT-MODEL.md        what we protect and what we accept
 docs/TARGETS.md             the numbers we work towards
+docs/BROWSER-TESTS.md       the browser tests: how to run them and what they cover
+docs/RELEASING.md           how a release works
 REVIEW.md                   what a code review looks for
 docs/reference/             the preset page where the look was chosen
 ```
