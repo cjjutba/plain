@@ -15,12 +15,12 @@ const GOAL = 200;
 
 /** KB for every page under an address. The first match counts. Lower one when its pages get smaller. They are loose until the screens in progress land (docs/TARGETS.md). */
 const LIMITS: [address: string, kb: number][] = [
-  ["/components/", 385],
-  ["/blocks/", 325],
-  ["/screens/", 325],
-  ["/view/", 400],
-  ["/icons", 350],
-  ["/", 310],
+  ["/components/", 335],
+  ["/blocks/", 275],
+  ["/screens/", 275],
+  ["/view/", 365],
+  ["/icons", 200],
+  ["/", 290],
 ];
 
 const PAGES = ".next/server/app";
