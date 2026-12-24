@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { countsOf } from "@/components/docs/pro-page";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { Heading, PageHeader } from "@/components/site/frame";
 import { PricingCards } from "@/components/site/pricing";
@@ -11,7 +10,7 @@ import { Skills } from "@/components/site/skills";
 import { Tour } from "@/components/site/tour";
 import { Button } from "@/components/ui/button";
 import { PRICE } from "@/lib/pricing";
-import { PRO_COUNT, PRO_PRODUCTS, PRO_SETS } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SCREENS, PRO_SETS } from "@/lib/pro";
 import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
@@ -20,19 +19,19 @@ export const metadata: Metadata = {
 };
 
 const GET = [
-  ["A place to start from", "Sign up leads to onboarding, onboarding to the app, and the app to billing. The pages already know each other."],
-  ["The parts nobody shows", "The wrong code, the card that fails, the empty list, the cancelled plan. They are drawn and written."],
-  ["Files that are yours", "The code goes into your project. Change the words, the colours or all of it."],
+  ["The pages connect", "Sign up leads to the app, and the app to billing."],
+  ["The hard states are done", "Failed cards, wrong codes and empty lists."],
+  ["The files are yours", "Change the words, the colours or all of it."],
 ];
 
 export default function ProPage() {
   return (
     <>
-      <PageHeader label="Plain Pro" title="Spend your time on your idea." text="You know what your product should do. Pro has the pages around it: a whole AI assistant app, sets of screens for the hard parts, and the code of each one.">
+      <PageHeader label="Plain Pro" title="Spend your time on your idea." text={`A whole AI app and ${PRO_SCREENS.length} more screens, with the code.`}>
         <div className="flex flex-wrap items-center gap-2.5">
           <Button asChild size="lg">
             <Link href="/products">
-              See everything in it
+              See what is in it
               <ArrowRightIcon />
             </Link>
           </Button>
@@ -44,7 +43,7 @@ export default function ProPage() {
 
       {PRO_PRODUCTS.map((product, n) => (
         <Section key={product.slug} first={n === 0} className={n === 0 ? "pt-8 sm:pt-10" : undefined}>
-          <Heading title={`The ${product.title}, page by page.`} detail={`${countsOf(product)}.`} />
+          <Heading title={`The ${product.title}, page by page.`} />
           <div className="mt-7">
             <Tour name={product.title} stops={tourOf(product)} />
           </div>
@@ -63,7 +62,7 @@ export default function ProPage() {
       </Section>
 
       <Section>
-        <Heading title="Screens for the hard parts." detail={`${PRO_SETS.length} sets with ${PRO_COUNT.views.toLocaleString("en")} pages and states between them.`} />
+        <Heading title="Screens for the hard parts." />
         <SetGrid className="mt-10" />
       </Section>
 
