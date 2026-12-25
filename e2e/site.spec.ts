@@ -541,6 +541,8 @@ test("the icons page has one search, and its sidebar goes to a category", async 
   await page.waitForURL("**/icons/lock");
 
   await expect(page.getByRole("heading", { level: 1, name: "Lock" })).toBeVisible();
+  /* The browser lets go of the field a moment after the list is gone, and until then a slash is typed into it. */
+  await expect(page.locator(":focus")).toHaveCount(0);
   /* The page of an icon has no field of its own, so the key opens the search of the site. */
   await page.keyboard.press("/");
   await expect(page.getByRole("dialog", { name: "Search" }).getByRole("combobox")).toBeFocused();
