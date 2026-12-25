@@ -10,9 +10,9 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import { Example } from "@/components/docs/example";
 import { IconLibrary } from "@/components/docs/icon-library";
-import { OUTLINES } from "@/components/docs/icon-outlines";
+import { drawingsOf, OUTLINES } from "@/components/docs/icon-outlines";
 import { iconSvg } from "@/lib/icon-svg";
-import { ICONS, ICON_STYLES } from "@/lib/icons";
+import { ICONS, ICON_STYLES, type IconCategory } from "@/lib/icons";
 import { PreviewCard } from "@/components/docs/preview-card";
 import { ModeHotkey, ModePair } from "@/components/site/look";
 import { Search } from "@/components/site/search";
@@ -130,6 +130,23 @@ test("the icon list links to a page for every icon, in the style that is picked"
   await user.type(screen.getByRole("searchbox", { name: "Search icons" }), "padlock");
   expect(screen.getByRole("link", { name: "Lock" }).getAttribute("href")).toBe("/icons/lock?style=solid");
   window.history.replaceState(null, "", "/");
+});
+
+test("the icon list asks for the drawings of a category once, when a search needs them", async () => {
+  const user = userEvent.setup();
+  const answers = vi.spyOn(globalThis, "fetch").mockImplementation(async (address) => Response.json(drawingsOf(String(address).split("/").at(-1) as IconCategory)));
+  render(
+    <TooltipProvider>
+      <IconLibrary icons={ICONS} outlines={{ check: OUTLINES.check }} />
+    </TooltipProvider>,
+  );
+  const field = screen.getByRole("searchbox", { name: "Search icons" });
+  await user.type(field, "padlock");
+  await waitFor(() => expect(screen.getByRole("link", { name: "Lock" }).querySelector("svg")).toBeTruthy());
+  await user.clear(field);
+  await user.type(field, "padlock");
+  expect(answers.mock.calls.filter(([address]) => address === "/api/icons/security")).toHaveLength(1);
+  answers.mockRestore();
 });
 
 test("every icon has a drawing of its own in every style, and a file for each", () => {
