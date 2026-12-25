@@ -604,8 +604,7 @@ test("the blocks are all Pro, so they have no filter, and an old address and the
 
 test("a search on the New tab looks through every screen, and the open menu goes away with Back", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
-  await open(page, "/pricing");
-  await page.goto("/screens?tab=new&q=calendar");
+  await open(page, "/screens?tab=new&q=calendar");
   const { groups, show, cards, menu } = listOf(page);
   await expect(cards.filter({ hasText: "Pastel calendar" })).toBeVisible();
   await expect(show.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "true");
