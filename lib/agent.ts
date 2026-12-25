@@ -847,8 +847,4 @@ export function llmsText() {
   );
 }
 
-export function isCategory(value: string): value is Category {
-  return CATEGORIES.some((c) => c.id === value);
-}
-
 export { COMPONENTS, findComponent };

@@ -202,7 +202,6 @@ function WaveAuthScreen({
       <Title>{title}</Title>
       <Lead className="mt-6">{text}</Lead>
       <CodeForm
-        key={method}
         focus={moved}
         method={method}
         onCode={async (typed) => {

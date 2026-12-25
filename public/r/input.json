@@ -3,7 +3,6 @@
   "name": "input",
   "title": "Input",
   "description": "Text field with a hairline border and a focus ring. Exports fieldClasses for other fields.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"

@@ -2026,7 +2026,6 @@ function Actions({
   const [query, setQuery] = React.useState("")
   const [active, setActive] = React.useState(placeholder ? -1 : 0)
   const [open, setOpen] = React.useState<string | null>(null)
-  const base = React.useRef<HTMLDivElement>(null)
   const words = query.trim()
   /* A search looks in the lists inside too. */
   const make = words && onMake && !items.some((item) => item.label.toLowerCase() === words.toLowerCase()) ? [{ id: "make", label: `Create “${words}”`, icon: <PlusIcon />, run: () => onMake(words) }] : []
@@ -2065,7 +2064,7 @@ function Actions({
   }
 
   return (
-    <div ref={base} className="flex max-h-[inherit] min-h-0 flex-col">
+    <div className="flex max-h-[inherit] min-h-0 flex-col">
       {placeholder && (
         <div className="p-2 pb-0">
           <input

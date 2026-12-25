@@ -15,7 +15,7 @@ function HoverCard({
   closeDelay = 150,
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
-  return <HoverCardPrimitive.Root data-slot="hover-card" openDelay={openDelay} closeDelay={closeDelay} {...props} />
+  return <HoverCardPrimitive.Root openDelay={openDelay} closeDelay={closeDelay} {...props} />
 }
 
 function HoverCardTrigger(props: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {

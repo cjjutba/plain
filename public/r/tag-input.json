@@ -3,7 +3,6 @@
   "name": "tag-input",
   "title": "Tag input",
   "description": "Several short values in one field. Enter or a comma adds one, and Backspace removes the last.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

@@ -2412,16 +2412,15 @@ function Choice({ value, onChange, options, label }: { value: string; onChange: 
 
 function NameWindow({ open, title, note, label, first, taken, action, onClose, onSave }: { open: boolean; title: string; note: string; label: string; first: string; taken: string[]; action: string; onClose: () => void; onSave: (name: string) => void }) {
   const [name, setName] = React.useState(first)
-  const [tried, setTried] = React.useState(false)
   const clean = name.trim()
-  const error = !clean ? "Give it a name" : taken.some((t) => t.toLowerCase() === clean.toLowerCase()) ? "There is already a view with this name" : undefined
+  const error = taken.some((t) => t.toLowerCase() === clean.toLowerCase()) ? "There is already a view with this name" : undefined
   return (
     <Window
       open={open}
       onOpenChange={(on) => !on && onClose()}
       title={title}
       note={note}
-      onSubmit={() => (error ? setTried(true) : onSave(clean))}
+      onSubmit={() => !error && onSave(clean)}
       actions={
         <>
           <button type="button" className={white} onClick={onClose}>
@@ -2433,7 +2432,7 @@ function NameWindow({ open, title, note, label, first, taken, action, onClose, o
         </>
       }
     >
-      <Labeled label={label} error={tried || clean ? (clean ? error : undefined) : undefined} hint={note}>
+      <Labeled label={label} error={error} hint={note}>
         {(ids) => (
           <span className="relative block">
             <input {...ids} value={name} maxLength={40} autoComplete="off" onFocus={(e) => e.target.select()} onChange={(e) => setName(e.target.value)} className={cn(field, "pe-14")} />
@@ -3474,7 +3473,7 @@ function RemovedCard({ order: o }: { order: Order }) {
 }
 
 /** What the order costs, line by line, and what was paid. The edit page passes the order as it will be. */
-function Bill({ order: o, shippingLabel, taxNote }: { order: Order; shippingLabel?: React.ReactNode; taxNote?: string }) {
+function Bill({ order: o, shippingLabel }: { order: Order; shippingLabel?: React.ReactNode }) {
   const { cash, p } = useShop()
   const s = orderSums(o)
   const d = o.discount
@@ -3486,7 +3485,7 @@ function Bill({ order: o, shippingLabel, taxNote }: { order: Order; shippingLabe
         <Sum label="Subtotal" note={plural(s.units, "item")} amount={cash(s.subtotal)} />
         {d && <Sum label="Discount" note={[d.name, d.kind === "percent" && `${d.value}%`].filter(Boolean).join(", ") || (d.kind === "shipping" ? "Free shipping" : "Custom")} amount={s.off ? `-${cash(s.off)}` : cash(0)} />}
         {(o.shipping || shippingLabel) && <Sum label={shippingLabel ?? "Shipping"} note={[o.shipping?.name ?? "None", s.weight > 0 && `(${s.weight} ${p.weightUnit ?? "lb"})`].filter(Boolean).join(" ")} amount={cash(s.shipping)} />}
-        {o.tax && <Sum label="Tax" note={taxNote ?? `${o.tax.name} ${o.tax.rate}%`} amount={cash(s.tax)} />}
+        {o.tax && <Sum label="Tax" note={`${o.tax.name} ${o.tax.rate}%`} amount={cash(s.tax)} />}
         {s.adjust !== 0 && <Sum label="Adjustment" note={s.adjust > 0 ? "Refunded on top of the items" : "Kept from a refund"} amount={cash(-s.adjust)} />}
         <Sum label="Total" amount={cash(s.total)} bold />
       </dl>
@@ -3600,7 +3599,7 @@ function Happened({ event: e }: { event: OrderEvent }) {
 /** Order numbers become links, and names of staff stand out. */
 function Linked({ words: all }: { words: string }) {
   const { orders, staff, go } = useShop()
-  const parts = all.split(/(#D?\d+|@[\p{L}]+(?: [\p{Lu}][\p{L}]+)?)/u)
+  const parts = all.split(/(#\d+|@[\p{L}]+(?: [\p{Lu}][\p{L}]+)?)/u)
   return (
     <p className="wrap-anywhere whitespace-pre-wrap">
       {parts.map((part, n) => {

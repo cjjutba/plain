@@ -334,7 +334,6 @@ type Acts = {
   patchLabel: (id: string, values: Partial<BoardLabel>) => void
   dropLabel: (id: string) => void
   board: (values: Partial<WallpaperBoard>) => void
-  go: (href: string) => void
 }
 type Kit = {
   acts: React.RefObject<Acts>
@@ -693,11 +692,6 @@ function Screen({
     if (!shown || !can.board) return
     fail("The board was not saved", await saved.change({ ids: [shown.id], apply: patchItems<WallpaperBoard>([shown.id], values), save: () => onBoardUpdate?.(values) }))
   }
-  const go = (href: string) => {
-    if (!safeHref(href)) return
-    if (onNavigate) onNavigate(href)
-    else window.location.assign(href)
-  }
 
   /* ---- What is on the board ---- */
 
@@ -761,7 +755,6 @@ function Screen({
     patchLabel: (id, values) => void patchLabel(id, values),
     dropLabel: (id) => void dropLabel(id),
     board: (values) => void patchBoard(values),
-    go,
   }
   const acts = React.useRef<Acts>(latest)
 
@@ -1082,7 +1075,7 @@ const motionRules = `
 @keyframes wb-window { from { opacity: 0; transform: scale(0.95) } }
 @keyframes wb-bar { from { opacity: 0; transform: translateY(-100%) } }
 @keyframes wb-pulse { 50% { opacity: 0.45 } }
-[data-lifted] [data-tile], [data-lifted]:is([data-tile]) { box-shadow: var(--elev-pop) }
+[data-lifted] [data-tile] { box-shadow: var(--elev-pop) }
 `
 
 /* ------------------------------------------------------------------ */
@@ -2027,7 +2020,7 @@ function CardRows({
     </li>
   )
   return (
-    <ol ref={box} data-cards aria-label={`Cards in ${label}`} className={cn("relative flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 [scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]", cards.length || hole !== undefined || compose ? "-my-1 py-1" : "min-h-0")}>
+    <ol ref={box} data-cards aria-label={`Cards in ${label}`} className={cn("relative flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 [scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]", cards.length || hole !== undefined || compose ? "-my-1 py-1" : undefined)}>
       {cards.map((card) => (
         <React.Fragment key={keyOf?.(card.id) ?? card.id}>
           {hole === card.id && gap}
@@ -3478,7 +3471,7 @@ function CardWindow({ card, onClose, onReturn, row, onOpen, onNavigate, children
                           <ClockIcon play="none" /> Dates
                         </button>
                       )}
-                      <button type="button" data-act="checklist" onClick={pop("checklist")} className={cn(lineButton, "[&_svg]:size-4")}>
+                      <button type="button" data-act="checklist" onClick={pop("checklist")} className={lineButton}>
                         <CheckBoxIcon /> Checklist
                       </button>
                       {!on.length && (

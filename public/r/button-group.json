@@ -3,7 +3,6 @@
   "name": "button-group",
   "title": "Button group",
   "description": "Buttons joined into one control. Only the two ends keep their round corners.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"
