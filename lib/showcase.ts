@@ -53,7 +53,7 @@ type Show = {
 };
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
-  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", added: "2026-12-24T11:00Z", kinds: ["ai", "creative"], cover: "pictures", signIn: "pill-auth-screen" },
+  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", added: "2026-12-24T11:00Z", kinds: ["ai", "creative"], cover: "pictures", signIn: "pill-auth-screen", video: true },
   "developer-cloud": { icon: CloudIcon, line: "Put apps online from their code.", added: "2026-12-24T18:46Z", kinds: ["developers"], cover: "deploy", signIn: "grid-auth-screen" },
   "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", added: "2026-12-24T18:20Z", kinds: ["business"], cover: "answer", start: "forms", signIn: "panel-auth-screen" },
   "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", added: "2026-12-24T17:52Z", kinds: ["business", "developers"], cover: "home", signIn: "sky-auth-screen" },
