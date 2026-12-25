@@ -1036,3 +1036,16 @@ test("the lists and the footer run across a wide window", async ({ page }) => {
   const tops = await page.getByRole("main").getByRole("listitem").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(2);
 });
+
+for (const viewport of [{ width: 1446, height: 824 }, { width: 2560, height: 1300 }])
+  test(`the page of a product lines up and its preview fits the window at ${viewport.width}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "/products/ai-assistant-app");
+    const main = page.getByRole("main");
+    const title = (await main.getByRole("heading", { level: 1 }).boundingBox())!;
+    const price = (await main.getByRole("link", { name: "See the price" }).boundingBox())!;
+    const picture = (await main.getByRole("tabpanel").getByRole("img").first().boundingBox())!;
+    expect(Math.abs(picture.x - title.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(picture.x + picture.width - (price.x + price.width))).toBeLessThanOrEqual(1);
+    expect(picture.y + picture.height).toBeLessThanOrEqual(viewport.height);
+  });

@@ -8,6 +8,9 @@ export const GUTTER = "px-5 sm:px-8 lg:px-6";
 /** A column in the middle, for what is read or compared and gets worse when it is wider: prices, Pro and the account. */
 export const COLUMN = "mx-auto w-full max-w-[1200px]";
 
+/** A column as wide as a preview that fits in the window under its title and tabs, so all of them share both edges. */
+export const FITTED = "mx-auto w-full max-w-[max(880px,calc((100dvh-268px)*1.6))]";
+
 /** Pictures of whole pages. A wider window has more of them in a row, and every number divides the twelve that the library shows at once. */
 export const PICTURES = "grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-6";
 /** How wide one of them is, so it downloads the right copy. */
