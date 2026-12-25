@@ -370,13 +370,15 @@ the same rules, plus a few of its own:
   list that is all Pro has it once, beside its title. Nothing has a
   "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on
-  the home page it comes right after the row of screens. The products page shows products only: one
-  full picture of a page each, with no box around it and only its name under it, small
-  and quiet. Three stand in a row on a computer or a tablet and two on a phone, all the same size. A
-  product's own page has no sidebar: the name, one line and one button, lined up on the
-  left, then tabs with the preview first. The preview fills its card from edge to edge,
-  with its controls under it and its other pages as a row of small pictures. A block or a
-  component stands on its own background colour, so there is no box inside a box. The pages of its parts have the sidebar. A set of Pro screens is a
+  the home page it comes right after the row of screens. There every product is a picture in a grid
+  of tiles of three sizes, cropped to the part that says what it is, with no words around it. Its
+  name is there for screen readers. The products page shows products only: one full picture of a
+  page each, with no box around it and only its name under it, small and quiet. Three stand in a
+  row on a computer or a tablet and two on a phone, all the same size. A product's own page has no
+  sidebar: the name, one line and one button, lined up on the left, then tabs with the preview
+  first. The preview fills its card from edge to edge, with its controls under it and its other
+  pages as a row of small pictures. A block or a component stands on its own background colour, so
+  there is no box inside a box. The pages of its parts have the sidebar. A set of Pro screens is a
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
