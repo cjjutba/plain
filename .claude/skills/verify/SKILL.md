@@ -38,7 +38,7 @@ echo "$logs"
 
 Then the build, because it rewrites `public/r/`, which the consistency check reads.
 This one makes only a few pages of each long list ahead, and the server makes the others
-when you open them. GitHub makes them all. It still takes a minute or two, so run it as
+when you open them. GitHub makes them all once the change is on `main`. It still takes a minute or two, so run it as
 a background command of your tool and read the diff while it runs:
 
 ```bash
@@ -49,7 +49,8 @@ git status --short
 ```
 
 GitHub checks the page sizes too. Run `pnpm check:size` here only when your change can
-make a page heavier, after a `pnpm build` without `PLAIN_QUICK_BUILD`.
+make a page heavier. A change that adds many pages needs a `pnpm build` without
+`PLAIN_QUICK_BUILD` first, because only that one counts the files on Cloudflare.
 
 Every part has to exit 0. If one doesn't, read its log, fix it and run only that
 part again. If `public/r/` changed, those files belong to your change. A changed MCP

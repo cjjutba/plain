@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-waffle",
+  "title": "Waffle icon",
+  "description": "The butter melts.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/waffle.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"waffle\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"grid\", as: \"line\", d: \"M5.4 2.5v11M10.6 2.5v11M2.5 5.4h11M2.5 10.6h11\", cut: true },\n  { part: \"butter\", as: \"body\", d: \"M7.2 6.6h1.6c.37 0 .6 .23 .6 .6v1.6c0 .37-.23 .6-.6 .6h-1.6c-.37 0-.6-.23-.6-.6v-1.6c0-.37 .23-.6 .6-.6Z\", cut: true, stone: true },\n]\n\n/* The butter melts. */\nconst motion: IconMotion = {\n  waffle: settle(0.3),\n  grid: settle(0.3),\n  butter: pop(1.2),\n}\n\nfunction WaffleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WaffleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/waffle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -4,11 +4,11 @@
  * files that Vitest runs at the same time.
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 /* Every step starts git or node, which is slow on Windows. */
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -17,6 +17,11 @@ const SCRIPT = join(process.cwd(), "scripts/release.ts");
 export const TOKENS = ":root { --ink: #000; --line: #eee; } .dark { --ink: #fff; }";
 
 export let root: string;
+
+/* Making a repo takes many steps, so each file makes these once and every test gets a copy: nothing released yet, and the first release out. */
+const made = mkdtempSync(join(tmpdir(), "plain-release-made-"));
+const NOTHING_OUT = join(made, "nothing-out");
+const FIRST_OUT = join(made, "first-out");
 
 export const write = (file: string, text: string) => {
   mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -40,7 +45,7 @@ export const commit = (subject: string) => {
 
 /* This test run can be a pull request in GitHub Actions too, so its own values are cleared. */
 export function release(args: string[], env: Record<string, string> = {}) {
-  const clean = { ...process.env, GITHUB_ACTIONS: "", BASE_SHA: undefined, BASE_REF: undefined, HEAD_REF: undefined, FORK: undefined };
+  const clean = { ...process.env, NODE_COMPILE_CACHE: join(made, "cache"), GITHUB_ACTIONS: "", BASE_SHA: undefined, BASE_REF: undefined, HEAD_REF: undefined, FORK: undefined };
   const { status, stdout, stderr } = spawnSync(process.execPath, ["--no-warnings", SCRIPT, ...args], {
     cwd: root,
     encoding: "utf8",
@@ -59,8 +64,20 @@ export function ship(version: string) {
   git("branch", "-f", "production");
 }
 
-beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "plain-release-"));
+/** Goes on in a repo that has its first release, the same as after `ship("1.0.0")`. */
+export function firstOut() {
+  if (!existsSync(FIRST_OUT)) {
+    ship("1.0.0");
+    cpSync(root, FIRST_OUT, { recursive: true });
+    return;
+  }
+  rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+  cpSync(FIRST_OUT, root, { recursive: true });
+}
+
+beforeAll(() => {
+  root = NOTHING_OUT;
+  mkdirSync(root);
   git("init", "-q", "-b", "main");
   git("config", "user.name", "Test");
   git("config", "user.email", "test@example.com");
@@ -74,5 +91,11 @@ beforeEach(() => {
   item("badge", "badge 1");
   note("first", "new");
   commit("Start (#1)");
+});
+afterAll(() => rmSync(made, { recursive: true, force: true, maxRetries: 5 }));
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "plain-release-"));
+  cpSync(NOTHING_OUT, root, { recursive: true });
 });
 afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));

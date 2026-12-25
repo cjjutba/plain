@@ -20,6 +20,11 @@ test("what was opened last comes first, once, and only the page of one thing cou
   expect(localStorage.getItem("plain-recent")).toBeNull();
 });
 
+test("words that led somewhere are kept with the pages, once", () => {
+  for (const one of ["?checkout", "/icons/bell", "?", "? ", `?${"x".repeat(41)}`, "?checkout"]) addRecent(one);
+  expect(getRecent()).toEqual(["?checkout", "/icons/bell"]);
+});
+
 test("a list that was edited by hand can't break the search or lead somewhere else", () => {
   localStorage.setItem("plain-recent", JSON.stringify(["https://example.com", 4, null, "/blocks/board"]));
   addRecent("/icons/bell");

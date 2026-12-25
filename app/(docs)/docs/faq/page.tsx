@@ -5,6 +5,7 @@ import { A } from "@/components/docs/page";
 import { Faq, type QA } from "@/components/site/faq";
 import { Code } from "@/components/site/frame";
 import { SHARED_WITH_SHADCN } from "@/lib/install";
+import { ON_SALE } from "@/lib/pricing";
 
 export const metadata: Metadata = docMeta("/docs/faq");
 
@@ -71,8 +72,8 @@ const KIT: QA[] = [
     q: "What is Plain Pro?",
     a: (
       <>
-        Whole apps and more sets of screens, paid <A href="/pricing">once or yearly</A>. It is not on sale yet, and the free kit
-        works without it.
+        Whole apps and more sets of screens, paid <A href="/pricing">once or yearly</A>.{" "}
+        {ON_SALE ? "The" : "It is not on sale yet, and the"} free kit works without it.
       </>
     ),
   },

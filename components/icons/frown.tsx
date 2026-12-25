@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "mouth", as: "line", d: "M5.25 11.25c.65-1.15 1.55-1.7 2.75-1.7s2.1.55 2.75 1.7", cut: true, stone: true },
 ]
 
-/* It blinks, and its mouth drops. */
+/* It blinks, and its mouth widens. */
 const motion: IconMotion = {
   face: pop(0.96),
   eyes: blink("8px 6.5px"),

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-full-moon",
+  "title": "Full moon icon",
+  "description": "It glows.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/full-moon.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"moon\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"one\", as: \"line\", d: \"M7.4 6.25a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", cut: true, stone: true },\n  { part: \"two\", as: \"line\", d: \"M11.4 9.4a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\", cut: true },\n  { part: \"two\", as: \"line\", d: \"M6.25 11.25h.1M10.4 5h.1\", cut: true },\n]\n\n/* It glows. */\nconst motion: IconMotion = {\n  moon: settle(0.3),\n  one: pop(1.12, \"6px 6.25px\"),\n  two: pop(1.12, \"10px 9px\"),\n}\n\nfunction FullMoonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FullMoonIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/full-moon.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

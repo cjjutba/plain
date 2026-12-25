@@ -1166,7 +1166,7 @@ function LogView<T extends LogLine = LogLine>({
             </div>
           )}
           {showJump && (
-            <Button type="button" data-slot="log-view-jump" variant="outline" size="sm" className="pointer-events-auto animate-in fade-in-0 slide-in-from-bottom-1 bg-surface shadow-(--elev-pop)" onClick={jump}>
+            <Button type="button" data-slot="log-view-jump" variant="outline" size="sm" className="pointer-events-auto animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:[--tw-enter-translate-y:0]! bg-surface shadow-(--elev-pop)" onClick={jump}>
               <ArrowDownIcon />
               {words.jump}
               {arrived > 0 && <span className="text-ink-2 tabular-nums">{words.newLines(arrived)}</span>}

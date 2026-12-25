@@ -1,4 +1,5 @@
-import { COMPONENTS, componentMarkdown } from "@/lib/agent";
+import { componentMarkdown } from "@/lib/agent";
+import { COMPONENTS } from "@/lib/catalog";
 
 /*
  * A component page as markdown. next.config.ts rewrites

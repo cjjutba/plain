@@ -14,9 +14,15 @@ import { cn } from "@/lib/utils";
 import { arrive, call, keepWish, ownPage, readWish, type Wish } from "./api";
 import { LINK, TextButton } from "./box";
 import { AskForm } from "./email-form";
+import { keepFace } from "./face";
 import { VerifyCode } from "./verify-code";
 
-const enter = (email: string, otp: string) => call("auth/sign-in/email-otp", "POST", { email, otp });
+const enter = async (email: string, otp: string) => {
+  const answer = await call("auth/sign-in/email-otp", "POST", { email, otp });
+  /* The picture of someone who was here before. */
+  if (answer.ok) keepFace(null);
+  return answer;
+};
 const sendCode = async (email: string) => {
   const answer = await call("code", "POST", { email });
   if (!answer.ok) return answer.error;
@@ -44,6 +50,8 @@ export function SignIn({ title = "Join Plain", text = "Save what you like and he
     keepWish({ ...wish, news });
     const answer = await call<{ url?: string }>("auth/sign-in/social", "POST", { provider: "google", callbackURL: "/signin?done", errorCallbackURL: "/signin?google=failed" });
     if (!answer.ok || !answer.data.url) return "We can't reach Google now. Try again, or use your email.";
+    /* Someone else can come back from there. */
+    keepFace(null);
     window.location.assign(answer.data.url);
   }
 

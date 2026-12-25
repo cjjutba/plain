@@ -1,11 +1,15 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { toast, Toaster } from "@/components/ui/toast";
 
+/* The clock runs by itself, and gone() moves it on without waiting. */
+beforeEach(() => void vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => {
   act(() => void toast.dismiss());
+  act(() => void vi.runOnlyPendingTimers());
+  vi.useRealTimers();
   document.documentElement.classList.remove("dark");
 });
 
@@ -40,7 +44,7 @@ it("marks the focus on the toast and each of its buttons", async () => {
 
 /* Long enough for a toast that is closing to be off the page. In small steps, since nothing renders until an act ends. */
 async function gone() {
-  for (let step = 0; step < 25; step++) await act(() => new Promise((done) => setTimeout(done, 20)));
+  for (let step = 0; step < 25; step++) await act(() => vi.advanceTimersByTimeAsync(20));
 }
 
 it.each([
@@ -48,7 +52,7 @@ it.each([
   ["Not now", { cancel: { label: "Not now", onClick: () => {} } }],
   ["Close toast", {}],
 ])("keeps a new toast that is sent right after %s closed the last one with its id", async (name, data) => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(<Toaster closeButton />);
   act(() => void toast("First", { id: `after-${name}`, ...data }));
   await user.click(await screen.findByRole("button", { name }));
@@ -60,7 +64,7 @@ it.each([
 });
 
 it("keeps a toast that the button itself sends with the same id", async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(<Toaster />);
   act(() => void toast("Deleted", { id: "self", action: { label: "Undo", onClick: () => void toast("It is back", { id: "self" }) } }));
   await user.click(await screen.findByRole("button", { name: "Undo" }));
@@ -97,7 +101,7 @@ it("keeps a new toast when the time of the last one ran out", async () => {
 });
 
 it("updates a toast that stays, and keeps what the update does not name", async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   const dismissed = vi.fn();
   render(<Toaster closeButton />);
   act(() => void toast("Saving", { id: "stays", onDismiss: dismissed, action: { label: "Wait", onClick: (event) => event.preventDefault() } }));
@@ -110,7 +114,7 @@ it("updates a toast that stays, and keeps what the update does not name", async 
 });
 
 it("does not show a toast that was dismissed while it waited", async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(<Toaster />);
   act(() => void toast("First", { id: "taken-back", action: { label: "Undo", onClick: () => {} } }));
   await user.click(await screen.findByRole("button", { name: "Undo" }));

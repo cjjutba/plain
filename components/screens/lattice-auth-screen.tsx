@@ -139,12 +139,12 @@ function LatticeAuthScreen({
 
   const split = SPLIT.includes(step)
 
-  /* The buttons of a step. SSO and email are steps of this screen, the rest are yours. */
   function done() {
     end()
     actions.onDone?.()
   }
 
+  /* The buttons of a step. SSO and email are steps of this screen, the rest are yours. */
   function others(verb: string, list: Provider[], busy: boolean) {
     /* Without onProvider only the two that are steps of this screen are left. */
     const shown = actions.onProvider ? list : list.filter((id) => id === "sso" || id === "email")
@@ -508,7 +508,6 @@ function AccountForm({
             label="Enter password"
             gap={isNew ? "mt-2" : "mt-1"}
             autoComplete={isNew ? "new-password" : "current-password"}
-            placeholder="••••••••••••••••"
             aria-describedby={listed ? rules : undefined}
             error={passwordError}
             attached={listed}
@@ -919,7 +918,7 @@ function Submit({
     <Button type="submit" size="lg" aria-disabled={pending || disabled} className={cn(main, (pending || disabled) && "pointer-events-none opacity-30", className)}>
       {pending ? (
         <>
-          <Spinner label="Checking" />
+          <Spinner label="" role={undefined} />
           Loading...
         </>
       ) : (

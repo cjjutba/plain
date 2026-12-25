@@ -52,7 +52,6 @@ function Toaster({ style, toastOptions, ...props }: ToasterProps) {
   return (
     <Sonner
       theme={dark ? "dark" : "light"}
-      data-slot="toaster"
       position="bottom-right"
       gap={10}
       icons={{

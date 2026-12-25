@@ -41,7 +41,6 @@ export const DETAILS: Record<string, Details> = {
       "Open with DialogTrigger asChild around a Button. To open from code, pass open and onOpenChange to Dialog.",
       "In DialogFooter put Cancel first, inside DialogClose asChild, and the main action last.",
       "For a form, put a form element inside DialogContent that wraps the header, the fields and the footer. Make the main button type=\"submit\". With a DialogBody inside, give the form className=\"flex min-h-0 flex-col gap-5\", or the body cannot scroll.",
-      "Do not use Dialog to confirm a delete. Use AlertDialog.",
       "DialogContent is a flex column. Set a width with a class such as sm:max-w-[600px].",
       "It is centred with margins, not a transform. To place it near the top, use top-[10%] mt-0, not top-[10%] translate-y-0.",
     ],
@@ -124,11 +123,9 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Open with PopoverTrigger asChild around a Button.",
-      "Give PopoverContent an aria-label when it holds a form or controls without a visible heading.",
       "Set the width with className on PopoverContent, like w-56 or w-64. The default is w-72.",
       "Close from inside with PopoverClose asChild, or control open and call setOpen(false).",
       "Use PopoverAnchor when the panel should line up with something other than the trigger.",
-      "Do not put a list of actions in a popover. Use DropdownMenu.",
     ],
     related: ["dropdown-menu", "tooltip", "hover-card", "dialog", "select", "command"],
   },
@@ -177,7 +174,6 @@ export const DETAILS: Record<string, Details> = {
       "For a link, use DropdownMenuItem asChild around it. Its own onClick may stop the click and call your router: the menu still closes.",
       "Put destructive items last, after a DropdownMenuSeparator, with variant=\"destructive\".",
       "Do not render a confirm dialog inside DropdownMenuContent. Keep AlertDialog outside the menu with its own open state and set it from onSelect.",
-      "DropdownMenuShortcut only displays text. Bind the key yourself.",
     ],
     related: ["context-menu", "menubar", "select", "popover", "alert-dialog", "button"],
   },
@@ -387,7 +383,6 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Use HoverCardTrigger asChild around a real link with an href.",
       "Everything in the card must also be on the page the link goes to.",
-      "Put no buttons, links or fields in the card. Use Popover for that.",
       "Pass openDelay and closeDelay on HoverCard for lists, where a long delay feels slow.",
     ],
     related: ["tooltip", "popover", "avatar", "badge", "card"],
@@ -438,7 +433,7 @@ export const DETAILS: Record<string, Details> = {
 
   "context-menu": {
     avoid: [
-      { text: "As the only way to reach an action. Many people never right click, and a keyboard cannot open it.", use: "dropdown-menu" },
+      { text: "As the only way to reach an action. Many people never right click, and Shift F10 opens it only when something in the trigger has focus.", use: "dropdown-menu" },
       { text: "For actions that apply to the whole page or a toolbar.", use: "dropdown-menu" },
       { text: "For a phone, where a long press is easy to miss. Put the actions in a visible control.", use: "drawer" },
     ],
@@ -456,7 +451,7 @@ export const DETAILS: Record<string, Details> = {
       ["A to Z", "Jumps to the next item whose label starts with the letters typed."],
     ],
     a11y: [
-      "The trigger is a span, so it cannot take focus and a keyboard cannot open the menu. Offer the same actions in a visible control, like the button in the File list example.",
+      "The trigger is a span, so it cannot take focus. Shift F10 opens the menu only from a control inside it. Offer the same actions in a visible control, like the button in the File list example.",
       "The panel has role menu. Rows are menuitem, menuitemcheckbox or menuitemradio. Focus moves into the menu on open and returns on close.",
       "ContextMenuShortcut is text only. It shows a key but binds nothing.",
     ],
