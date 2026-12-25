@@ -4,7 +4,7 @@ import { CLEARED, LABELS, ME, NOW, PEOPLE, SNIPPETS, SPLITS, THREADS, ZONE } fro
 import { OrchidMailScreen, type OrchidMailScreenProps } from "@/components/screens/orchid-mail-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews, useWide } from "./shared";
+import { RingMark, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Inbox" },
@@ -40,15 +40,7 @@ const STARTS: Record<string, Partial<OrchidMailScreenProps>> = {
   error: { defaultThreads: [], error: "The server did not answer. Your mail is safe." },
 };
 
-/** The mark of the demo: a plain ring with a dot in it. */
-const mark = (
-  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-    <circle cx="8" cy="8" r="5.5" />
-    <circle cx="8" cy="8" r="1.75" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-function OrchidMailScreenDemo() {
+export default function OrchidMailScreenPreview() {
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "top");
   return (
@@ -65,7 +57,7 @@ function OrchidMailScreenDemo() {
         now={NOW}
         timeZone={ZONE}
         appName="Plain"
-        logo={mark}
+        logo={<RingMark className="size-4" />}
         workspace="Acme"
         calendarHref="/calendar"
         onNavigate={(href) => toast(`Your app opens ${href} here`)}
@@ -87,13 +79,5 @@ function OrchidMailScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function OrchidMailScreenPreview() {
-  return (
-    <Asked>
-      <OrchidMailScreenDemo />
-    </Asked>
   );
 }

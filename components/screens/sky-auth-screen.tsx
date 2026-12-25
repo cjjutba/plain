@@ -4,7 +4,7 @@ import "@fontsource-variable/inter"
 
 import * as React from "react"
 
-import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useFlow, useLatest, useResend, useStill, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ChevronLeftIcon } from "@/components/icons/chevron-left"
@@ -421,7 +421,7 @@ function SkyAuthScreen({
             <>
               <Heading title="Log in with SSO">Enter your work email to log in on your company&apos;s own page.</Heading>
               {/* It ends on another site, so there is no next step. */}
-              <OneField key="sso" moved={moved} defaultValue={email} submit="Continue with SSO" {...EMAIL} onBlur={(event) => setEmail(event.target.value.trim())} onValue={async (typed) => actions.onSso?.(typed)} />
+              <OneField key="sso" moved={moved} defaultValue={email} submit="Continue with SSO" {...EMAIL} check={checkEmail} onBlur={(event) => setEmail(event.target.value.trim())} onValue={async (typed) => actions.onSso?.(typed)} />
             </>
           ),
           under: back,
@@ -437,6 +437,7 @@ function SkyAuthScreen({
                 defaultValue={email}
                 submit="Continue"
                 {...EMAIL}
+                check={checkEmail}
                 onBlur={(event) => setEmail(event.target.value.trim())}
                 onValue={async (typed) => {
                   const message = problemIn(await actions.onSendLink(typed, "reset"))
@@ -574,7 +575,6 @@ const EMAIL = {
   type: "email",
   autoComplete: "username",
   placeholder: "you@company.com",
-  check: checkEmail,
 }
 
 /**
@@ -664,11 +664,7 @@ function EntryForm({
       <div>
         <Field
           ref={emailField}
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          placeholder="you@company.com"
+          {...EMAIL}
           value={email}
           readOnly={pending}
           error={wrongEmail}
@@ -1075,15 +1071,12 @@ function About({
 }
 
 /** The bar of the last step. It calls onDone when it is full. */
-function Progress({ onDone }: { onDone?: () => void }) {
-  const done = React.useRef(onDone)
+function Progress({ onDone }: { onDone: () => void }) {
+  const done = useLatest(onDone)
   React.useEffect(() => {
-    done.current = onDone
-  })
-  React.useEffect(() => {
-    const timer = setTimeout(() => done.current?.(), DONE_AFTER)
+    const timer = setTimeout(done, DONE_AFTER)
     return () => clearTimeout(timer)
-  }, [])
+  }, [done])
 
   return (
     <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-(--tint)">
@@ -1094,16 +1087,9 @@ function Progress({ onDone }: { onDone?: () => void }) {
 
 /* ---- The comments ---- */
 
-const LESS_MOTION = "(prefers-reduced-motion: reduce)"
-function watchMotion(changed: () => void) {
-  const query = window.matchMedia(LESS_MOTION)
-  query.addEventListener("change", changed)
-  return () => query.removeEventListener("change", changed)
-}
-
 /** Two lines that type themselves behind a blinking block. All there at once with less motion. */
 function Comments({ lines }: { lines: Comment }) {
-  const still = React.useSyncExternalStore(watchMotion, () => window.matchMedia(LESS_MOTION).matches, () => false)
+  const still = useStill()
   const [typed, setTyped] = React.useState(0)
   const [first, second] = lines.map((line) => `// ${line}`)
   const all = first.length + second.length

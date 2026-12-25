@@ -5,7 +5,9 @@ import "@fontsource-variable/inter"
 import * as React from "react"
 import { createPortal } from "react-dom"
 
+import { useLatest } from "@/lib/block-hooks"
 import { followLink, initials, minorUnits, money, newId } from "@/lib/block-utils"
+import { readNumber } from "@/lib/read-number"
 import { addItem, dropItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArchiveIcon } from "@/components/icons/archive"
@@ -650,23 +652,18 @@ export function CounterOrdersScreen(props: CounterOrdersScreenProps) {
           title="Leave without saving?"
           note="Asks before you leave this page"
           actions={
-            <>
-              <button type="button" className={white} onClick={() => setLeaving(null)}>
-                Stay
-              </button>
-              <button
-                type="button"
-                className={danger}
-                onClick={() => {
-                  const run = leaving?.run
-                  setLeaving(null)
-                  setDraft(null)
-                  run?.()
-                }}
-              >
-                Leave page
-              </button>
-            </>
+            <DialogButtons
+              cancel="Stay"
+              onCancel={() => setLeaving(null)}
+              action="Leave page"
+              bad
+              onAction={() => {
+                const run = leaving?.run
+                setLeaving(null)
+                setDraft(null)
+                run?.()
+              }}
+            />
           }
         >
           <p>What you changed on this page is lost.</p>
@@ -795,21 +792,16 @@ function TopBar({ appName, logo, draft, back, onBack, onSearch, onMenu }: { appN
         title="Throw these changes away?"
         note="Asks before the changes are thrown away"
         actions={
-          <>
-            <button type="button" className={white} onClick={() => setSure(false)}>
-              Keep editing
-            </button>
-            <button
-              type="button"
-              className={danger}
-              onClick={() => {
-                setSure(false)
-                draft?.discard?.()
-              }}
-            >
-              Discard changes
-            </button>
-          </>
+          <DialogButtons
+            cancel="Keep editing"
+            onCancel={() => setSure(false)}
+            action="Discard changes"
+            bad
+            onAction={() => {
+              setSure(false)
+              draft?.discard?.()
+            }}
+          />
         }
       >
         <p>The order goes back to how it was when you last saved.</p>
@@ -995,7 +987,7 @@ function OrdersPage({
   const pickedHere = here.filter((o) => picked.has(o.id)).length
   const changed = kept.filters.length > 0 || !!kept.query.trim() || !!kept.sort || !!kept.columns
 
-  const onPick = useStable((id: string, shift: boolean) => {
+  const onPick = useLatest((id: string, shift: boolean) => {
     const on = !picked.has(id)
     const a = here.findIndex((o) => o.id === id)
     const b = shift && lastPicked.current ? here.findIndex((o) => o.id === lastPicked.current) : -1
@@ -1006,7 +998,7 @@ function OrdersPage({
     lastPicked.current = id
     keep({ picked: [...next] })
   })
-  const onOpen = useStable((id: string) => shop.go({ page: "order", id }))
+  const onOpen = useLatest((id: string) => shop.go({ page: "order", id }))
   const pickPage = () => keep({ picked: pickedHere === here.length ? NONE : [...new Set([...picked, ...here.map((o) => o.id)])] })
   useKeys({ "/": () => !bare && orders.length > 0 && keep({ finding: true }), Escape: () => picked.size > 0 && keep({ picked: NONE }) })
   const openView = (id: string) => keep({ tab: id, filters: NONE, query: "", sort: undefined, columns: undefined, finding: false, page: 0, picked: NONE })
@@ -1340,21 +1332,15 @@ function ViewTabs({ views, view, onOpen, onNew, onRename, onCopy, onDelete }: { 
         title="Delete view?"
         note="Asks before the view is deleted"
         actions={
-          <>
-            <button type="button" className={white} onClick={() => setSure(false)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={danger}
-              onClick={() => {
-                setSure(false)
-                onDelete()
-              }}
-            >
-              Delete view
-            </button>
-          </>
+          <DialogButtons
+            onCancel={() => setSure(false)}
+            action="Delete view"
+            bad
+            onAction={() => {
+              setSure(false)
+              onDelete()
+            }}
+          />
         }
       >
         <p>This deletes the {view.name} view. The orders in it stay where they are.</p>
@@ -1997,19 +1983,16 @@ function ItemsPeek({ order }: { order: Order }) {
     <div className="p-3">
       <FulfillmentBadge order={order} />
       <ul className="mt-2.5 grid gap-2.5">
-        {order.lines
-          .map((l) => ({ l, n: l.quantity - refundedUnits(order, l.id) }))
-          .filter(({ n }) => n > 0)
-          .map(({ l, n }) => (
-            <li key={l.id} className="flex items-start gap-2.5">
-              <Picture line={l} />
-              <span className="min-w-0 flex-1">
-                <span className="block font-[550]">{l.title}</span>
-                {l.variant && <span className="block text-[12px] text-ink-2">{l.variant}</span>}
-              </span>
-              <span className="tabular-nums">× {n}</span>
-            </li>
-          ))}
+        {linesLeft(order).map(({ l, n }) => (
+          <li key={l.id} className="flex items-start gap-2.5">
+            <Picture line={l} />
+            <span className="min-w-0 flex-1">
+              <span className="block font-[550]">{l.title}</span>
+              {l.variant && <span className="block text-[12px] text-ink-2">{l.variant}</span>}
+            </span>
+            <span className="tabular-nums">× {n}</span>
+          </li>
+        ))}
       </ul>
       {!!sent && <p className="mt-2.5 text-[12px] text-ink-2">Sent in {plural(sent, "parcel")}</p>}
     </div>
@@ -2335,6 +2318,20 @@ function Window({
   )
 }
 
+/** The buttons of a dialog: one that closes it and one that acts. Without `onAction` that one sends the form. */
+function DialogButtons({ cancel = "Cancel", onCancel, action, onAction, bad, disabled }: { cancel?: string; onCancel: () => void; action: string; onAction?: () => void; bad?: boolean; disabled?: boolean }) {
+  return (
+    <>
+      <button type="button" className={white} onClick={onCancel}>
+        {cancel}
+      </button>
+      <button type={onAction ? "button" : "submit"} className={bad ? danger : strong} disabled={disabled} onClick={onAction}>
+        {action}
+      </button>
+    </>
+  )
+}
+
 function Tip({ label, keys, children }: { label: string; keys?: string; children: React.ReactElement }) {
   return (
     <Tooltip>
@@ -2420,16 +2417,7 @@ function NameWindow({ open, title, note, label, first, taken, action, onClose, o
       title={title}
       note={note}
       onSubmit={() => !error && onSave(clean)}
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className={strong} disabled={!clean}>
-            {action}
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action={action} disabled={!clean} />}
     >
       <Labeled label={label} error={error} hint={note}>
         {(ids) => (
@@ -2477,16 +2465,7 @@ function ExportWindow({ open, onClose, page, chosen, found: hits }: { open: bool
       }}
       title="Export orders"
       note="Choose the orders for the file"
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="button" className={strong} disabled={picked.off} onClick={save}>
-            Export orders
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action="Export orders" disabled={picked.off} onAction={save} />}
     >
       <p className="text-ink-2">You get a CSV file that opens in any spreadsheet, with the amounts in {currency}.</p>
       <h3 className={cn(heading, "mt-4 mb-2")}>Orders</h3>
@@ -2604,16 +2583,7 @@ function TagsWindow({ open, kind, count, known, onClose, onSave }: { open: boole
       onOpenChange={(on) => !on && onClose()}
       title={add ? "Add tags" : "Remove tags"}
       note={`Tags for ${plural(count, "order")}`}
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="button" className={strong} disabled={!tags.length} onClick={() => onSave(tags)}>
-            {add ? "Add to" : "Remove from"} {plural(count, "order")}
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action={`${add ? "Add to" : "Remove from"} ${plural(count, "order")}`} disabled={!tags.length} onAction={() => onSave(tags)} />}
     >
       <div className="min-h-[230px]">
         <TagField label={add ? "Tags to add" : "Tags to remove"} tags={tags} onChange={setTags} known={known} only={!add} />
@@ -2644,16 +2614,7 @@ function CancelWindow({ open, orders, onClose }: { open: boolean; orders: Order[
       onOpenChange={(on) => !on && onClose()}
       title={one ? `Cancel order ${one.number}?` : `Cancel ${plural(orders.length, "order")}?`}
       note="Choose why, and what happens with the payment and the items"
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Keep {one ? "order" : "orders"}
-          </button>
-          <button type="button" className={danger} onClick={confirm}>
-            Cancel {one ? "order" : "orders"}
-          </button>
-        </>
-      }
+      actions={<DialogButtons cancel={`Keep ${one ? "order" : "orders"}`} onCancel={onClose} action={`Cancel ${one ? "order" : "orders"}`} bad onAction={confirm} />}
     >
       <div className="grid gap-4">
         <p>A canceled order stays in the list, but nothing can be changed in it anymore.</p>
@@ -2778,21 +2739,15 @@ function DraftsPage({ drafts, onDelete }: { drafts: Order[]; onDelete?: (order: 
         title="Delete draft?"
         note="Asks before the draft is deleted"
         actions={
-          <>
-            <button type="button" className={white} onClick={() => setGone(null)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={danger}
-              onClick={() => {
-                if (gone) onDelete?.(gone)
-                setGone(null)
-              }}
-            >
-              Delete draft
-            </button>
-          </>
+          <DialogButtons
+            onCancel={() => setGone(null)}
+            action="Delete draft"
+            bad
+            onAction={() => {
+              if (gone) onDelete?.(gone)
+              setGone(null)
+            }}
+          />
         }
       >
         <p>Draft {gone?.number} is deleted for good. This can&rsquo;t be undone.</p>
@@ -3088,21 +3043,14 @@ function OrderPage({ order: o, rows, panel: first }: { order: Order; rows: Order
         title="Mark as paid"
         note="Asks before the order is marked as paid"
         actions={
-          <>
-            <button type="button" className={white} onClick={() => setPaying(false)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={strong}
-              onClick={() => {
-                setPaying(false)
-                void pay(shop, o)
-              }}
-            >
-              Mark as paid
-            </button>
-          </>
+          <DialogButtons
+            onCancel={() => setPaying(false)}
+            action="Mark as paid"
+            onAction={() => {
+              setPaying(false)
+              void pay(shop, o)
+            }}
+          />
         }
       >
         <p>If you received {cash(sums.balance)} outside of {shop.p.appName ?? "this shop"}, mark this order as paid.</p>
@@ -3138,16 +3086,7 @@ function InvoiceWindow({ open, onClose, email: first, amount, action, onSend }: 
       title="Send invoice"
       note={`An invoice for ${cash(amount)}`}
       onSubmit={() => (ok ? onSend(value) : setTried(true))}
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className={strong}>
-            {action}
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action={action} />}
     >
       <p className="mb-4">
         The customer gets an email with the items and a link to pay <b className="font-[600]">{cash(amount)}</b>.
@@ -3405,16 +3344,7 @@ function SentCard({ order: o, sent: f, name, canEdit }: { order: Order; sent: Or
         title={f.tracking?.length ? "Edit tracking" : "Add tracking"}
         note={`Tracking numbers of ${name}`}
         onSubmit={save}
-        actions={
-          <>
-            <button type="button" className={white} onClick={() => setOpen(false)}>
-              Cancel
-            </button>
-            <button type="submit" className={strong}>
-              Save
-            </button>
-          </>
-        }
+        actions={<DialogButtons onCancel={() => setOpen(false)} action="Save" />}
       >
         <TrackingFields tracking={tracking} onChange={setTracking} />
         {mail(o) && (
@@ -3430,16 +3360,7 @@ function SentCard({ order: o, sent: f, name, canEdit }: { order: Order; sent: Or
         onOpenChange={setUndo}
         title="Cancel fulfillment?"
         note="Asks before the fulfillment is canceled"
-        actions={
-          <>
-            <button type="button" className={white} onClick={() => setUndo(false)}>
-              Keep it
-            </button>
-            <button type="button" className={danger} onClick={takeBack}>
-              Cancel fulfillment
-            </button>
-          </>
-        }
+        actions={<DialogButtons cancel="Keep it" onCancel={() => setUndo(false)} action="Cancel fulfillment" bad onAction={takeBack} />}
       >
         <p>The {plural(count(f.lines), "item")} of {name} go back to unfulfilled, and the tracking is removed.</p>
       </Window>
@@ -3676,21 +3597,15 @@ function Comment({ order: o, event: e }: { order: Order; event: OrderEvent }) {
         title="Delete comment?"
         note="Asks before the comment is deleted"
         actions={
-          <>
-            <button type="button" className={white} onClick={() => setSure(false)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={danger}
-              onClick={() => {
-                setSure(false)
-                void shop.act([o.id], { type: "comment-delete", event: e.id }, (x) => ({ ...x, events: x.events?.filter((y) => y.id !== e.id) }), "Comment deleted")
-              }}
-            >
-              Delete comment
-            </button>
-          </>
+          <DialogButtons
+            onCancel={() => setSure(false)}
+            action="Delete comment"
+            bad
+            onAction={() => {
+              setSure(false)
+              void shop.act([o.id], { type: "comment-delete", event: e.id }, (x) => ({ ...x, events: x.events?.filter((y) => y.id !== e.id) }), "Comment deleted")
+            }}
+          />
         }
       >
         <p>The comment is deleted for everyone. This can&rsquo;t be undone.</p>
@@ -3960,16 +3875,7 @@ function CustomerWindow({ title, note, first, withAddress, onClose, onSave }: { 
         if (!name.trim() || badMail || badPlace) return setTried(true)
         onSave({ name: name.trim(), email: mailTo.trim() || undefined, phone: phone.trim() || undefined, address: some ? trimmed({ name: name.trim(), ...address }) : first.address })
       }}
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className={strong}>
-            Save
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action="Save" />}
     >
       <div className="grid gap-4">
         <Labeled label="Name" error={tried && !name.trim() ? "Enter a name" : undefined}>
@@ -4036,16 +3942,7 @@ function AddressWindow({ title, first, same: startSame, onClose, onSave, onSame 
         else if (!a.line1.trim() || !a.city.trim() || !a.country.trim()) setTried(true)
         else onSave(trimmed(a))
       }}
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className={strong}>
-            Save
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action="Save" />}
     >
       <div className="grid gap-4">
         {onSame && (
@@ -4599,7 +4496,7 @@ function CustomWindow({ onClose, onAdd }: { onClose: () => void; onAdd: (line: O
   const [weight, setWeight] = React.useState("")
   const [tried, setTried] = React.useState(false)
   const amount = amountOf(price, currency)
-  const heavy = weight.trim() ? Number(weight) : 0
+  const heavy = weight.trim() ? readNumber(weight, 3) : 0
   const badWeight = !(heavy >= 0 && heavy < 100_000)
   return (
     <Window
@@ -4612,16 +4509,7 @@ function CustomWindow({ onClose, onAdd }: { onClose: () => void; onAdd: (line: O
         onAdd({ id: newId("line"), title: name.trim(), price: amount, quantity, ...(heavy && { weight: heavy }) })
         onClose()
       }}
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className={strong}>
-            Add item
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action="Add item" />}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_140px_90px] gap-3 max-sm:grid-cols-2">
         <Labeled label="Item name" error={tried && !name.trim() ? "Enter a name" : undefined} className="max-sm:col-span-2">
@@ -4664,16 +4552,7 @@ function ShippingWindow({ first, onClose, onSave }: { first?: { name: string; pr
         onSave(which === "none" ? null : which === "custom" ? { name: name.trim(), price: amount } : rates[Number(which)])
         onClose()
       }}
-      actions={
-        <>
-          <button type="button" className={white} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className={strong}>
-            Done
-          </button>
-        </>
-      }
+      actions={<DialogButtons onCancel={onClose} action="Done" />}
     >
       <Choice
         label="Shipping"
@@ -4712,8 +4591,8 @@ function DiscountWindow({ first, onClose, onSave }: { first?: OrderDiscount; onC
   const [words, setWords] = React.useState(!first || first.kind === "shipping" ? "" : first.kind === "percent" ? String(first.value) : amountText(first.value, currency))
   const [name, setName] = React.useState(first?.name ?? "")
   const [tried, setTried] = React.useState(false)
-  const value = kind === "shipping" ? 0 : kind === "percent" ? (/^\d+(\.\d+)?$/.test(words.trim()) ? Number(words) : NaN) : amountOf(words, currency)
-  const error = Number.isNaN(value) || (kind !== "shipping" && !value) ? "Enter a number" : kind === "percent" && value > 100 ? "At most 100%" : undefined
+  const value = kind === "shipping" ? 0 : kind === "percent" ? readNumber(words, 3) : amountOf(words, currency)
+  const error = kind !== "shipping" && !(value > 0) ? "Enter a number" : kind === "percent" && value > 100 ? "At most 100%" : undefined
   return (
     <Window
       open
@@ -4852,7 +4731,7 @@ function CreatePage({ draft, start, numbers, onChange }: { draft?: Order; start?
   const c = form.customer
   const line = (id: string, patch: Partial<OrderLine>) => set({ lines: form.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) })
   /* Only a draft is written on here. An old address can still ask for one that is an order by now. */
-  const first = useStable(() => {
+  const first = useLatest(() => {
     if (draft && !draft.draft) go({ page: "order", id: draft.id }, true)
   })
   React.useLayoutEffect(first, [first])
@@ -5029,16 +4908,7 @@ function CreatePage({ draft, start, numbers, onChange }: { draft?: Order; start?
         onOpenChange={(on) => !on && close()}
         title="Mark as paid"
         note="Asks before the order is created"
-        actions={
-          <>
-            <button type="button" className={white} onClick={close}>
-              Cancel
-            </button>
-            <button type="button" className={strong} onClick={() => finish("paid")}>
-              Create order
-            </button>
-          </>
-        }
+        actions={<DialogButtons onCancel={close} action="Create order" onAction={() => finish("paid")} />}
       >
         <p>
           This creates an order. Do it when you have received <b className="font-[600]">{cash(sums.total)}</b> outside of {p.appName ?? "this shop"}.
@@ -5338,12 +5208,8 @@ function Amount({ value, onChange, ...rest }: { value: string; onChange: (words:
 }
 
 function Slips({ orders, appName, onDone }: { orders: Order[]; appName: string; onDone: () => void }) {
-  const done = React.useRef(onDone)
+  const end = useLatest(onDone)
   React.useEffect(() => {
-    done.current = onDone
-  })
-  React.useEffect(() => {
-    const end = () => done.current()
     window.addEventListener("afterprint", end)
     /* After the menu that asked for it has closed. */
     const timer = setTimeout(() => window.print(), 150)
@@ -5351,7 +5217,7 @@ function Slips({ orders, appName, onDone }: { orders: Order[]; appName: string; 
       clearTimeout(timer)
       window.removeEventListener("afterprint", end)
     }
-  }, [])
+  }, [end])
   return createPortal(
     <div data-counter-print className="hidden bg-white [font-family:'Inter_Variable',system-ui,sans-serif] text-[13px] leading-5 text-black">
       {orders.map((o) => (
@@ -5376,19 +5242,16 @@ function Slips({ orders, appName, onDone }: { orders: Order[]; appName: string; 
           </div>
           <table className="w-full border-t border-black">
             <tbody>
-              {o.lines
-                .map((l) => ({ l, n: l.quantity - refundedUnits(o, l.id) }))
-                .filter(({ n }) => n > 0)
-                .map(({ l, n }) => (
-                  <tr key={l.id} className="border-b">
-                    <td className="py-2">
-                      <b>{l.title}</b>
-                      <br />
-                      {[l.variant, l.sku].filter(Boolean).join(" • ")}
-                    </td>
-                    <td className="w-20 py-2 text-end">{n}</td>
-                  </tr>
-                ))}
+              {linesLeft(o).map(({ l, n }) => (
+                <tr key={l.id} className="border-b">
+                  <td className="py-2">
+                    <b>{l.title}</b>
+                    <br />
+                    {[l.variant, l.sku].filter(Boolean).join(" • ")}
+                  </td>
+                  <td className="w-20 py-2 text-end">{n}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
           {o.note && <p className="pt-3">Note: {o.note}</p>}
@@ -5414,18 +5277,9 @@ function AddressText({ address: a }: { address?: OrderAddress }) {
 
 /* ---------------------------------------------------------------- hooks -- */
 
-/** The same function on every render, that always runs the newest code. */
-function useStable<A extends unknown[]>(run: (...args: A) => void) {
-  const live = React.useRef(run)
-  React.useLayoutEffect(() => {
-    live.current = run
-  })
-  return React.useCallback((...args: A) => live.current(...args), [])
-}
-
 /** Single keys, while nothing is typed and no window or menu is open. */
 function useKeys(keys: Record<string, () => unknown>) {
-  const press = useStable((e: KeyboardEvent) => {
+  const press = useLatest((e: KeyboardEvent) => {
     const run = Object.hasOwn(keys, e.key) ? keys[e.key] : undefined
     const at = document.activeElement
     if (!run || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
@@ -5518,6 +5372,9 @@ function refundedUnits(o: Order, line: string) {
   for (const r of o.refunds ?? NONE) for (const l of r.lines) if (l.line === line) n += l.quantity
   return n
 }
+
+/** What is left of each line after the refunds. */
+const linesLeft = (o: Order) => o.lines.map((l) => ({ l, n: l.quantity - refundedUnits(o, l.id) })).filter(({ n }) => n > 0)
 
 /** Every amount of an order. Use it on your server too, so both say the same. */
 export function orderSums(o: Pick<Order, "lines" | "discount" | "shipping" | "tax" | "payments" | "refunds">): OrderSums {
@@ -5684,8 +5541,9 @@ const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word
 
 /** "18.50" to 1850. NaN when it is not an amount. */
 function amountOf(value: string, currency: string) {
-  const clean = value.replace(/[\s,]/g, "")
-  return /^\d{1,9}(\.\d*)?$|^\.\d+$/.test(clean) ? Math.round(Number(clean) * minorUnits(currency)) : NaN
+  const unit = minorUnits(currency)
+  const amount = readNumber(value, Math.round(Math.log10(unit)))
+  return amount >= 0 && amount < 1e9 ? Math.round(amount * unit) : NaN
 }
 const amountText = (n: number, currency: string) => (n / minorUnits(currency)).toFixed(Math.round(Math.log10(minorUnits(currency))))
 

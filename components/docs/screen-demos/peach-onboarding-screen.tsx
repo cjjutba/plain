@@ -2,7 +2,7 @@
 
 import { PeachOnboardingScreen, type PeachOnboardingAnswers, type PeachOnboardingStep } from "@/components/screens/peach-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: PeachOnboardingStep; label: string }[] = [
   { value: "welcome", label: "Welcome" },
@@ -28,7 +28,7 @@ function answered(from: PeachOnboardingStep): Partial<PeachOnboardingAnswers> {
   };
 }
 
-function PeachOnboardingDemo() {
+export default function PeachOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "Setup is finished", "left-auto right-4 max-md:top-4 max-md:bottom-auto");
   return (
     <>
@@ -59,13 +59,5 @@ function PeachOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function PeachOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <PeachOnboardingDemo />
-    </Asked>
   );
 }

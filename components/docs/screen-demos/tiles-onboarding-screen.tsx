@@ -2,7 +2,7 @@
 
 import { TilesOnboardingScreen, type TilesOnboardingAnswers, type TilesOnboardingStep } from "@/components/screens/tiles-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: TilesOnboardingStep; label: string }[] = [
   { value: "platform", label: "Where to begin" },
@@ -32,7 +32,7 @@ function answered(from: TilesOnboardingStep): Partial<TilesOnboardingAnswers> {
   };
 }
 
-function TilesOnboardingDemo() {
+export default function TilesOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "Setup is finished");
   return (
     <>
@@ -60,13 +60,5 @@ function TilesOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function TilesOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <TilesOnboardingDemo />
-    </Asked>
   );
 }

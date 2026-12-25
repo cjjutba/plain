@@ -3,7 +3,7 @@
 import { SkyAuthScreen, type SkyAuthStep } from "@/components/screens/sky-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: SkyAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -22,7 +22,7 @@ const STEPS: { value: SkyAuthStep; label: string }[] = [
 
 const WITH_EMAIL: SkyAuthStep[] = ["password", "sign-up-password", "verify", "reset-sent", "new-password"];
 
-function SkyAuthDemo() {
+export default function SkyAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS);
   return (
     <>
@@ -56,13 +56,5 @@ function SkyAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function SkyAuthScreenPreview() {
-  return (
-    <Asked>
-      <SkyAuthDemo />
-    </Asked>
   );
 }

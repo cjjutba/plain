@@ -4,7 +4,7 @@ import "@fontsource-variable/inter-tight"
 
 import * as React from "react"
 
-import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
+import { checkEmail, problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -328,13 +328,6 @@ function GridAuthScreen({
 }
 
 /* ---- The forms ---- */
-
-/** Trims the email in place. Answers what is wrong with it. */
-function checkEmail(field: HTMLInputElement) {
-  field.value = field.value.trim()
-  if (!field.value) return "Enter your email address"
-  if (!field.validity.valid) return "That email address is not complete"
-}
 
 /** An email and a password, to sign in or to sign up. A new account shows the password once the email has something in it. */
 function AccountForm({

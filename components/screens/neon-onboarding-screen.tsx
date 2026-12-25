@@ -489,6 +489,19 @@ const POOL: React.CSSProperties = {
   backgroundImage: "radial-gradient(ellipse 190px 74px at 50% 50%, color-mix(in srgb, var(--label) 86%, transparent) 32%, color-mix(in srgb, var(--label) 56%, transparent) 55%, color-mix(in srgb, var(--label) 20%, transparent) 78%, transparent)",
 }
 
+/** The end of a step. */
+function Foot({ problem, saving, dots, ...props }: { problem: string; saving: boolean; dots: React.ReactNode } & React.ComponentProps<"button">) {
+  return (
+    <>
+      {problem && <Problem className="mt-4 -mb-5">{problem}</Problem>}
+      <Aura className="mt-12" busy={saving} {...props}>
+        Continue
+      </Aura>
+      {dots}
+    </>
+  )
+}
+
 /** The main button. While it works it keeps the focus and turns a ring. */
 function Aura({ busy, className, children, ...props }: React.ComponentProps<"button"> & { busy?: boolean }) {
   return (
@@ -620,11 +633,7 @@ function BirthdayStep({
           <span id={`${id}-why`}>{invalid}</span>
         </Problem>
       )}
-      {problem && <Problem className="mt-4 -mb-5">{problem}</Problem>}
-      <Aura className="mt-12" aria-disabled={!isFull || saving || undefined} busy={saving} style={{ opacity: isFull ? undefined : 0.5 }}>
-        Continue
-      </Aura>
-      {dots}
+      <Foot {...{ problem, saving, dots }} aria-disabled={!isFull || saving || undefined} style={{ opacity: isFull ? undefined : 0.5 }} />
     </form>
   )
 }
@@ -765,11 +774,7 @@ function RoleStep({
           <span id={`${id}-why`}>Pick the one that comes closest.</span>
         </Problem>
       )}
-      {problem && <Problem className="mt-4 -mb-5">{problem}</Problem>}
-      <Aura className="mt-12" busy={saving}>
-        Continue
-      </Aura>
-      {dots}
+      <Foot {...{ problem, saving, dots }} />
     </form>
   )
 }
@@ -948,11 +953,7 @@ function ProfileStep({
         aria-describedby={errors.fullName ? `${id}-name-why` : undefined}
         className={cn(box, wrong)}
       />
-      {problem && <Problem className="mt-4 -mb-5">{problem}</Problem>}
-      <Aura className="mt-12" busy={saving}>
-        Continue
-      </Aura>
-      {dots}
+      <Foot {...{ problem, saving, dots }} />
     </form>
   )
 }
@@ -1110,11 +1111,7 @@ function GenresStep({
           </button>
         )}
       </div>
-      {problem && <Problem className="mt-4 -mb-5">{problem}</Problem>}
-      <Aura className="mt-12" busy={saving}>
-        Continue
-      </Aura>
-      {dots}
+      <Foot {...{ problem, saving, dots }} />
     </form>
   )
 }
