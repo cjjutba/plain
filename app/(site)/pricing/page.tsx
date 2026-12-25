@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { BuyNotice } from "@/components/site/account/buy-notice";
+import { BuyNotice } from "@/components/site/account/buy";
 import { Faq, type QA } from "@/components/site/faq";
 import { Inside } from "@/components/site/inside";
 import { PlanTable, PricingCards } from "@/components/site/pricing";

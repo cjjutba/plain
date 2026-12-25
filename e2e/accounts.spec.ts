@@ -155,6 +155,12 @@ test("Google that didn't work comes back to the same choices", async ({ page }) 
   await expect(page.getByText("Google didn't sign you in. Try again, or use your email.")).toBeVisible();
 });
 
+test("cancelling at Google says so", async ({ page }) => {
+  await server(page);
+  await open(page, "/signin?google=failed&error=access_denied");
+  await expect(page.getByText("You cancelled at Google. Try again, or use your email.")).toBeVisible();
+});
+
 test("after signing in, only a page of this site opens", async ({ page }) => {
   await server(page);
   for (const [next, lands] of [["https://example.com/", "/account"], ["//example.com", "/account"], ["/\\example.com", "/account"], ["/pricing", "/pricing"]]) {
@@ -165,6 +171,28 @@ test("after signing in, only a page of this site opens", async ({ page }) => {
     await page.keyboard.type(CODE);
     await page.waitForURL((url) => url.pathname === lands);
   }
+});
+
+test("someone who wanted to buy goes on to the checkout after signing in, unless they have Pro", async ({ page }) => {
+  const now = await server(page);
+  const paid: (string | null)[] = [];
+  await page.route("**/api/buy", (route) => {
+    paid.push(route.request().postData());
+    return route.fulfill({ contentType: "text/html", body: "<title>Checkout</title>" });
+  });
+  for (const [purchase, lands] of [[undefined, "/api/buy"], [YEARLY, "/account"]] as const) {
+    now.purchase = purchase;
+    now.email = undefined;
+    await open(page, "/signin?google=failed");
+    await page.evaluate(() => localStorage.setItem("plain-joining", JSON.stringify({ buy: "once", at: Date.now() })));
+    await open(page, "/signin?google=failed");
+    await page.getByRole("textbox", { name: "Email" }).fill("mara@example.com");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: "6 digit code" })).toBeFocused();
+    await page.keyboard.type(CODE);
+    await page.waitForURL("**" + lands);
+  }
+  expect(paid).toEqual(["plan=once&needs=account"]);
 });
 
 test("a saved item can be removed and put back, and stays when the server fails", async ({ page }) => {
@@ -235,8 +263,9 @@ test("deleting asks for the word, and then nothing is left", async ({ page }) =>
 test("the page after paying waits for the key, and says so when the payment failed or was somewhere else", async ({ page }) => {
   const now = await server(page);
   now.bought = [{ state: "checking" }, { state: "ready", key: KEY, plan: "once", email: "mara@example.com" }];
-  await open(page, "/welcome?checkout=1");
+  await open(page, "/welcome?checkout=1&customer_session_token=not-for-the-history");
   await expect(page.getByRole("heading", { name: "Checking your payment" })).toBeVisible();
+  await expect(page).toHaveURL(/\/welcome\?checkout=1$/);
   await expect(page.getByRole("heading", { name: "You're in" })).toBeVisible();
   await expect(page.locator("code").filter({ hasText: KEY }).first()).toBeVisible();
   for (const [state, title] of [["failed", "The payment didn't go through"], ["elsewhere", "Your key is in your account"]]) {

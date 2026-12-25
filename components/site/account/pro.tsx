@@ -16,7 +16,8 @@ import { toast } from "@/components/ui/toast";
 import { installOf } from "@/lib/accounts";
 
 import { call, dateOf, moneyOf, type Answer, type Purchase } from "./api";
-import { Box, BoxTitle, BuyForm, TextButton } from "./box";
+import { Box, BoxTitle, TextButton } from "./box";
+import { BuyForm } from "./buy";
 import { KeyRow } from "./key";
 import { ConnectWindow, ReplaceWindow } from "./windows";
 

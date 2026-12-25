@@ -12,7 +12,7 @@ import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
-import { arrive, call, keepWish, ownPage, type Wish } from "./api";
+import { arrive, call, keepWish, ownPage, readWish, type Wish } from "./api";
 import { LINK, TextButton } from "./box";
 import { AskForm } from "./email-form";
 
@@ -32,8 +32,10 @@ const Top = ({ title, children }: { title: string; children: React.ReactNode }) 
   </div>
 );
 
+type Failed = "cancelled" | "failed";
+
 /** Joining and signing in are the same thing: Google, or a code in an email. */
-export function SignIn({ title = "Join Plain", text = "Save what you like and hear what's new. The free kit never needs an account.", wish = {}, failed = false }: { title?: string; text?: string; wish?: Wish; /** Google sent someone back without signing in. */ failed?: boolean }) {
+export function SignIn({ title = "Join Plain", text = "Save what you like and hear what's new. The free kit never needs an account.", wish = {}, failed }: { title?: string; text?: string; wish?: Wish; /** Google sent someone back without signing in, or they cancelled there. */ failed?: Failed }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [news, setNews] = useState(false);
   const [away, setAway] = useState(false);
@@ -70,7 +72,7 @@ export function SignIn({ title = "Join Plain", text = "Save what you like and he
       <div className="grid gap-4">
         <div className="grid gap-2">
           <ProviderButtons providers={["google"]} buttonClassName="h-10" onProvider={google} onPendingChange={setAway} />
-          {failed && !away && <FieldError className="text-center">Google didn&apos;t sign you in. Try again, or use your email.</FieldError>}
+          {failed && !away && <FieldError className="text-center">{failed === "cancelled" ? "You cancelled at Google. Try again, or use your email." : "Google didn't sign you in. Try again, or use your email."}</FieldError>}
         </div>
         <OrDivider />
         <AskForm
@@ -94,7 +96,7 @@ export function SignIn({ title = "Join Plain", text = "Save what you like and he
         Already a member? This signs you in.
         <br />
         <Link href="/privacy" className={cn(LINK, "text-ink-2")}>
-          How we use your email
+          What we keep about you
         </Link>
       </p>
     </div>
@@ -146,7 +148,7 @@ function FromEmail({ email, code, onOther }: { email: string; code: string; onOt
   );
 }
 
-type Arrival = { kind: "form"; failed: boolean; next?: string } | { kind: "email"; email: string; code: string } | { kind: "done" };
+type Arrival = { kind: "form"; failed?: Failed; wish: Wish } | { kind: "email"; email: string; code: string } | { kind: "done" };
 
 function readAddress(): Arrival {
   const { search, hash } = window.location;
@@ -155,7 +157,9 @@ function readAddress(): Arrival {
   const [email, code] = [link.get("email"), link.get("code")];
   if (email && code) return { kind: "email", email, code };
   if (query.has("done")) return { kind: "done" };
-  return { kind: "form", failed: query.has("google"), next: ownPage(query.get("next")) };
+  /* After Google said no, what someone came for still counts. */
+  const failed = query.has("google") ? (query.get("error") === "access_denied" ? "cancelled" : "failed") : undefined;
+  return { kind: "form", failed, wish: failed ? readWish() : { next: ownPage(query.get("next")) } };
 }
 
 /** The page /signin: what to show depends on who sent someone here. */
@@ -179,9 +183,9 @@ export function SignInArrival() {
       {from === null || from.kind === "done" ? (
         <Spinner className="mx-auto" label="Signing in" />
       ) : from.kind === "email" ? (
-        <FromEmail key={from.code} email={from.email} code={from.code} onOther={() => setFrom({ kind: "form", failed: false })} />
+        <FromEmail key={from.code} email={from.email} code={from.code} onOther={() => setFrom({ kind: "form", wish: readWish() })} />
       ) : (
-        <SignIn failed={from.failed} wish={{ next: from.next }} {...(from.next?.startsWith("/account") && { title: "Sign in to Plain", text: "Your saved items and your license key are in your account." })} />
+        <SignIn failed={from.failed} wish={from.wish} {...(from.wish.next?.startsWith("/account") && { title: "Sign in to Plain", text: "Your saved items and your license key are in your account." })} />
       )}
     </div>
   );

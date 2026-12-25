@@ -43,10 +43,19 @@ export const useAccounts = () => useWho() !== "visitor" || ACCOUNTS_ON;
 /** Opens the window to join, from anywhere under the header. */
 const JOIN = "plain:join";
 export type Join = { title?: string; text?: string; wish?: Wish };
-export const join = (what: Join = {}) => window.dispatchEvent(new CustomEvent(JOIN, { detail: what }));
+let waiting: Join | undefined;
+export function join(what: Join = {}) {
+  waiting = what;
+  window.dispatchEvent(new Event(JOIN));
+}
 export function onJoin(open: (what: Join) => void) {
-  const heard = (e: Event) => open((e as CustomEvent<Join>).detail);
+  const heard = () => {
+    if (waiting) open(waiting);
+    waiting = undefined;
+  };
   window.addEventListener(JOIN, heard);
+  /* A page can ask while it loads, before the header listens. */
+  heard();
   return () => window.removeEventListener(JOIN, heard);
 }
 
