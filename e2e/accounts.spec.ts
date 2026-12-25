@@ -663,7 +663,7 @@ test("someone who is signed in opens the library in place of the landing page, a
   await library.getByRole("button", { name: "Saved" }).press("Enter");
   await expect(cards).toHaveCount(3);
   await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/products/ai-assistant-app/composer");
-  await library.getByRole("button", { name: "free", exact: true }).press("Enter");
+  await library.getByRole("button", { name: "Free", exact: true }).press("Enter");
   await expect(cards).toHaveCount(1);
 
   await page.getByRole("button", { name: "Your account" }).click();

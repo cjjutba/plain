@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 
 import { GUTTER } from "@/components/site/frame";
-import { ProBadge } from "@/components/site/pro-badge";
-import { Showcase } from "@/components/site/showcase";
-import { PRO_PRODUCTS, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
-import { SHOWCASE } from "@/lib/showcase";
+import { PageTop } from "@/components/site/page-top";
+import { ProductIcon } from "@/components/site/product-icon";
+import { ProductList } from "@/components/site/product-list";
+import { UnlockPro } from "@/components/site/unlock-pro";
+import { PRO_PRODUCTS, partsOfKind, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
+import { KINDS, SHOWCASE } from "@/lib/showcase";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -35,22 +37,32 @@ const flowOf = (product: ProProduct) => product.flows.find(({ id }) => id === OR
 const PRODUCTS = [...PRO_PRODUCTS]
   .sort((a, b) => placeOf(a) - placeOf(b))
   .map((product) => ({
+    slug: product.slug,
     href: `/products/${product.slug}`,
     title: product.title,
+    screens: partsOfKind(product, "screen").length,
+    kinds: SHOWCASE[product.slug].kinds,
     pictures: picturesOf(`${product.name}-flow-${flowOf(product)}`),
   }));
 
+const SCREENS = PRODUCTS.reduce((sum, { screens }) => sum + screens, 0);
+
 export default function ProductsPage() {
   return (
-    <section className="pt-14 pb-20 sm:pt-24 sm:pb-32">
-      <div className="px-5 text-center">
-        <h1 className="text-[min(9.2vw,44px)] leading-[1.08] font-medium tracking-[-0.035em]">
-          Products <ProBadge className="relative -top-1 ms-1.5 align-middle" />
-        </h1>
-        <p className="mt-3 text-[16px] text-balance text-ink-2 sm:text-[17px]">Whole apps, ready to make your own.</p>
-      </div>
-      <div className={cn(GUTTER, "mt-12 sm:mt-18")}>
-        <Showcase products={PRODUCTS} />
+    <section className="pt-12 pb-20 sm:pt-18 sm:pb-32">
+      <PageTop title="Complete apps, ready to make yours" text={`Explore ${PRO_PRODUCTS.length} apps and ${SCREENS} screens, then get the code with Pro.`}>
+        <UnlockPro />
+      </PageTop>
+      <div className={cn(GUTTER, "mt-10 sm:mt-14")}>
+        <ProductList products={PRODUCTS} kinds={KINDS}>
+          <span className="grid w-full max-w-[228px] grid-cols-5 gap-2 sm:gap-3">
+            {PRODUCTS.map(({ slug }) => (
+              <ProductIcon key={slug} slug={slug} className="aspect-square h-auto w-full rounded-[27%]" />
+            ))}
+          </span>
+          <h2 className="mt-6 text-[clamp(20px,2vw,26px)] leading-tight font-medium tracking-[-0.025em] text-balance">One price for every app</h2>
+          <UnlockPro className="mt-5" />
+        </ProductList>
       </div>
     </section>
   );
