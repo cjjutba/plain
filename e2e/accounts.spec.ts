@@ -680,7 +680,8 @@ test("the library adds pictures while someone scrolls, and going back keeps the 
     await asked;
     await route.continue();
   });
-  await page.goto("/");
+  /* `open` waits until the page listens. A key before that is one the list never heard. */
+  await open(page, "/");
   await settled(page);
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
