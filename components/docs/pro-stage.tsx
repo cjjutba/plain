@@ -9,12 +9,13 @@ import { MonitorIcon } from "@/components/icons/monitor";
 import { PlayIcon } from "@/components/icons/play";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { ModePair, useLook } from "@/components/site/look";
-import { ProPicture } from "@/components/site/pro-picture";
+import { PartPicture, ProPicture } from "@/components/site/pro-picture";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Mode } from "@/lib/look";
 import type { Pictures, ProLinks } from "@/lib/pro";
 import { PRO_URL } from "@/lib/site";
+import { THUMB_SIZE, thumbFile } from "@/lib/thumbs";
 import { cn } from "@/lib/utils";
 
 import { BlockFrame } from "./block-frame";
@@ -68,10 +69,47 @@ function useLinks(product: string | undefined) {
   return links;
 }
 
-/* As wide as the page allows, and never so tall that it doesn't fit in the window. --around is what stands above and below it. */
-const WIDE = "w-full max-w-[max(320px,calc((100dvh-var(--around))*1.6))]";
-const NARROW = "w-full max-w-[clamp(250px,calc((100dvh-var(--around))/2),360px)]";
-const SIZES = "(min-width: 1200px) 980px, 90vw";
+/* The picture is the card: it takes the whole width, with nothing around it. A phone is as tall as the wide page, in the middle. */
+const PAGE = "relative w-full overflow-hidden bg-page after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line";
+const WIDE = "rounded-[12px] sm:rounded-card";
+const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
+const SIZES = "(min-width: 1200px) 1088px, 100vw";
+
+/** The views of a product as small pictures in one row. The one that shows is marked, and stays in sight. */
+function Strip({ label, views, at, onPick }: { label: string; views: ProView[]; at: string; onPick: (id: string) => void }) {
+  const row = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const box = row.current;
+    const now = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !now) return;
+    const a = now.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right) box.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+  }, [at]);
+  return (
+    <section aria-label={label}>
+      {/* The room around the row is for the outlines, which a box that scrolls would cut. */}
+      <ul ref={row} className="-mx-5 flex gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-1 sm:px-1 [&::-webkit-scrollbar]:hidden">
+        {views.map((one) => (
+          <li key={one.id} className="w-[128px] shrink-0 sm:w-[160px]">
+            <button type="button" aria-pressed={one.id === at} onClick={() => onPick(one.id)} className="group block w-full rounded-[10px] text-left text-[13px] text-ink-2 transition-colors hover:text-ink focus-ring aria-pressed:text-ink">
+              <span className="relative block aspect-[16/10] overflow-hidden rounded-[10px] bg-fill after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line group-aria-pressed:after:border-2 group-aria-pressed:after:border-brand">
+                {one.name &&
+                  (["light", "dark"] as const).map((mode) =>
+                    one.pictures?.[mode] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={mode} src={thumbFile(one.name!, mode)} {...THUMB_SIZE} alt="" loading="lazy" decoding="async" className={cn("h-auto w-full", one.pictures.light && one.pictures.dark && (mode === "dark" ? "hidden dark:block" : "dark:hidden"))} />
+                    ) : null,
+                  )}
+              </span>
+              <span className="mt-1.5 block truncate">{one.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /**
  * The preview of something in Plain Pro. Everyone sees pictures first. The links on the
@@ -88,8 +126,6 @@ export function ProStage({
   product,
   start,
   at: given,
-  around = 380,
-  children,
 }: {
   title: string;
   /** The first one shows first. */
@@ -98,7 +134,7 @@ export function ProStage({
   mode?: Mode;
   /** A component or a block: its picture can have any shape. */
   part?: boolean;
-  /** The heading over the list of views. Without it there is no list. */
+  /** The name of the list of views. Without it there is no list. */
   list?: string;
   /** The name of the product, to make the links on its pictures work. */
   product?: string;
@@ -106,10 +142,6 @@ export function ProStage({
   start?: string;
   /** The view to show, when something around it picks that. */
   at?: string;
-  /** Pixels above and below the picture that have to fit in the window with it. What runs gets more room, to be used. */
-  around?: number;
-  /** Stands beside the picture, inside the stage. */
-  children?: React.ReactNode;
 }) {
   const open = useProOpen();
   const look = useLook();
@@ -171,7 +203,6 @@ export function ProStage({
   };
 
   const listed = views.filter((one) => !one.unlisted);
-  const PAGE = "relative overflow-hidden border border-line-strong bg-page shadow-pop";
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -180,39 +211,8 @@ export function ProStage({
           <AskedView onAsk={(id) => views.some((one) => one.id === id && one.pictures) && setAt(id)} />
         </Suspense>
       )}
-      <div ref={stage} className="scroll-mt-20 rounded-[24px] bg-fill p-3 sm:p-4" style={{ "--around": `${running ? Math.max(220, around - 90) : around}px` } as React.CSSProperties}>
-        <div className="flex min-h-9 items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-1">
-            {before.length > 0 && (
-              <Button variant="ghost" size="icon-sm" aria-label="Back to the page before" onClick={back}>
-                <ArrowLeftIcon />
-              </Button>
-            )}
-            <p aria-live="polite" className="min-w-0 truncate px-1.5 text-[13.5px] text-ink-2">
-              {given === undefined && (views.length > 1 ? view.label : title)}
-            </p>
-          </div>
-          <ToggleGroup type="single" aria-label="Preview width" value={phone ? "phone" : "desktop"} onValueChange={(value) => value && setDevice(value)} className={cn(part && !pictures.phone && !running && "hidden")}>
-            <ToggleGroupItem value="desktop" aria-label="Desktop" title="Desktop" className="px-2">
-              <MonitorIcon />
-            </ToggleGroupItem>
-            <ToggleGroupItem value="phone" aria-label="Phone" title="Phone" className="px-2" disabled={!running && !pictures.phone}>
-              <SmartphoneIcon />
-            </ToggleGroupItem>
-          </ToggleGroup>
-          <div className="flex flex-1 items-center justify-end gap-1.5">
-            {modes && <ModePair value={mode} onChange={setPicked} className="bg-hover" />}
-            {open && (
-              <Button asChild variant="ghost" size="icon-sm" className="max-sm:hidden">
-                <a href={src} target="_blank" rel="noreferrer" aria-label={`Open ${title} full screen, in a new tab`} title="Full screen">
-                  <ExpandIcon />
-                </a>
-              </Button>
-            )}
-          </div>
-        </div>
-
-        <div className="relative mt-3 grid justify-items-center sm:mt-4 sm:px-12 sm:pb-6">
+      <div ref={stage} className="scroll-mt-20">
+        <div className="relative grid justify-items-center">
           {running ? (
             <BlockFrame
               key={src}
@@ -221,22 +221,20 @@ export function ProStage({
               title={`${title}, ${view.label}`}
               width={phone ? 390 : 1280}
               height={phone ? 780 : 800}
-              className={cn(PAGE, phone ? `${NARROW} rounded-[28px]` : `${WIDE} rounded-[14px]`)}
+              className={cn(PAGE, phone ? NARROW : WIDE)}
             />
           ) : part ? (
-            <div className="grid min-h-[min(420px,50dvh)] w-full place-items-center">
-              <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} eager className="max-h-[max(260px,calc(100dvh-var(--around)))] w-auto max-w-full rounded-[14px] object-contain [clip-path:inset(3px_round_14px)]" />
-            </div>
+            <PartPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} eager className={cn("min-h-[min(420px,50dvh)] w-full p-4 sm:p-8", WIDE)} imageClassName="max-h-[max(260px,calc(100dvh-380px))]" />
           ) : (
             <>
               {(follows || !phone) && (
-                <div className={cn(PAGE, WIDE, "rounded-[10px] sm:rounded-[14px]", follows && "max-sm:hidden")}>
+                <div className={cn(PAGE, WIDE, follows && "max-sm:hidden")}>
                   <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} sizes={SIZES} eager={!follows} />
                   {layer("wide")}
                 </div>
               )}
               {(follows || phone) && (
-                <div className={cn(PAGE, NARROW, "rounded-[28px]", follows && "sm:hidden")}>
+                <div className={cn(PAGE, NARROW, follows && "sm:hidden")}>
                   <ProPicture pictures={{ light: pictures.phone }} alt={`${title}, ${view.label}, on a phone`} eager={!follows} />
                   {layer("phone")}
                 </div>
@@ -244,7 +242,7 @@ export function ProStage({
             </>
           )}
           {open && !running && (
-            <div className="pointer-events-none absolute inset-0 grid place-items-center">
+            <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
               <Button size="lg" className="pointer-events-auto shadow-pop max-sm:hidden" onClick={() => setTried(view.id)}>
                 <PlayIcon />
                 Try it
@@ -258,18 +256,43 @@ export function ProStage({
               </Button>
             </div>
           )}
-          {children}
+        </div>
+
+        <div className="mt-3 flex min-h-9 items-center gap-1.5">
+          {before.length > 0 && (
+            <Button variant="ghost" size="icon-sm" aria-label="Back to the page before" onClick={back}>
+              <ArrowLeftIcon />
+            </Button>
+          )}
+          <p aria-live="polite" className="min-w-0 flex-1 truncate text-[14.5px] font-medium">
+            {given === undefined && (views.length > 1 ? view.label : title)}
+          </p>
+          <ToggleGroup type="single" aria-label="Preview width" value={phone ? "phone" : "desktop"} onValueChange={(value) => value && setDevice(value)} className={cn(part && !pictures.phone && !running && "hidden")}>
+            <ToggleGroupItem value="desktop" aria-label="Desktop" title="Desktop" className="px-2">
+              <MonitorIcon />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="phone" aria-label="Phone" title="Phone" className="px-2" disabled={!running && !pictures.phone}>
+              <SmartphoneIcon />
+            </ToggleGroupItem>
+          </ToggleGroup>
+          {modes && <ModePair value={mode} onChange={setPicked} />}
+          {open && (
+            <Button asChild variant="ghost" size="icon-sm" className="max-sm:hidden">
+              <a href={src} target="_blank" rel="noreferrer" aria-label={`Open ${title} full screen, in a new tab`} title="Full screen">
+                <ExpandIcon />
+              </a>
+            </Button>
+          )}
         </div>
       </div>
 
-      {list && (
+      {list && product && <Strip label={list} views={listed} at={view.id} onPick={go} />}
+      {list && !product && (
         <section aria-label={list}>
-          {!product && (
-            <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.015em]">
-              {list} <span className="font-normal text-ink-2 tabular-nums">{listed.length}</span>
-            </h2>
-          )}
-          <ul className={cn("flex flex-wrap gap-1.5", product && "justify-center")}>
+          <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.015em]">
+            {list} <span className="font-normal text-ink-2 tabular-nums">{listed.length}</span>
+          </h2>
+          <ul className="flex flex-wrap gap-1.5">
             {listed.map((one) => (
               <li key={one.id}>
                 {open || one.pictures ? (

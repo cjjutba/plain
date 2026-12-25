@@ -16,7 +16,6 @@ import type { Pictures, ProPiece } from "@/lib/pro";
 export type Piece = { slug: string; kind: ProPiece["kind"]; title: string; text: string; live: string; pictures: Pictures; /** The parts of a flow, or the flows that use a part. */ goesWith: string[] };
 
 const NAMES = { flow: "Flow", screen: "Screen", block: "Block", component: "Component" };
-const STEP = "absolute top-1/2 z-10 -translate-y-1/2 rounded-full shadow-raised max-sm:hidden";
 
 export function ProductDialog({
   pieces,
@@ -60,8 +59,8 @@ export function ProductDialog({
     const to = e.key === "ArrowLeft" ? before : e.key === "ArrowRight" ? after : undefined;
     if (to) onMove(to.slug);
   };
-  const step = (to: Piece | undefined, side: "Previous" | "Next", className?: string) => (
-    <Button variant="outline" size="icon" aria-label={to ? `${side}: ${to.title}` : side} disabled={!to} onClick={() => to && onMove(to.slug)} className={className}>
+  const step = (to: Piece | undefined, side: "Previous" | "Next") => (
+    <Button variant="outline" size="icon" aria-label={to ? `${side}: ${to.title}` : side} disabled={!to} onClick={() => to && onMove(to.slug)}>
       {side === "Next" ? <ArrowRightIcon /> : <ArrowLeftIcon />}
     </Button>
   );
@@ -76,7 +75,8 @@ export function ProductDialog({
           e.preventDefault();
           body.current?.focus();
         }}
-        className="gap-4 p-4 max-sm:max-h-dvh max-sm:max-w-full max-sm:rounded-none sm:max-w-[min(1120px,calc(100%-2rem))] sm:p-5"
+        /* As wide as a picture that fits in the window with the words, so it reaches both sides. */
+        className="gap-4 p-4 max-sm:max-h-dvh max-sm:max-w-full max-sm:rounded-none sm:max-w-[min(1120px,calc(100%-2rem),max(560px,calc((100dvh-270px)*1.6)))] sm:p-5"
       >
         <div className="flex items-center gap-3 pr-10">
           {icon}
@@ -93,16 +93,13 @@ export function ProductDialog({
               </span>
             </p>
           </div>
-          <div className="flex gap-1.5 sm:hidden">
+          <div className="flex gap-1.5">
             {step(before, "Previous")}
             {step(after, "Next")}
           </div>
         </div>
 
-        <ProStage title={piece.title} part={piece.kind === "block" || piece.kind === "component"} at={piece.slug} around={410} views={same.map((one) => ({ id: one.slug, label: one.title, live: one.live, pictures: one.pictures }))}>
-          {step(before, "Previous", `${STEP} left-0`)}
-          {step(after, "Next", `${STEP} right-0`)}
-        </ProStage>
+        <ProStage title={piece.title} part={piece.kind === "block" || piece.kind === "component"} at={piece.slug} views={same.map((one) => ({ id: one.slug, label: one.title, live: one.live, pictures: one.pictures }))} />
 
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4 px-1 pb-1">
           <div className="min-w-0 flex-1 basis-[320px]">

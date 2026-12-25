@@ -26,7 +26,7 @@ type Show = {
   icon: typeof AppWindowIcon;
   /** What it does, in at most eight words. */
   line: string;
-  /** The flow whose picture is on its card. Pick one that is easy to read when it is small. */
+  /** The flow whose picture stands for it on the home page. Pick one that is easy to read when it is small. */
   cover: ProFlow["id"];
   /** The flow its preview opens on, when the page that stands for the product has no links to go on with. */
   start?: ProFlow["id"];
