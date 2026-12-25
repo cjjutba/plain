@@ -218,14 +218,23 @@ test.describe("desktop", () => {
     await expect(page.getByRole("button", { name: "Payment failed" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("what was opened last is in the search until it is cleared", async ({ page }) => {
+  test("what was opened and searched for last is in the search until it is cleared", async ({ page }) => {
     await open(page, "/components/button");
     await open(page, "/icons/bell");
     await page.keyboard.press("ControlOrMeta+k");
     const search = page.getByRole("dialog", { name: "Search" });
-    const recent = search.getByRole("group", { name: "Recently viewed" });
-    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Button/]);
-    await search.getByRole("button", { name: /^Clear recently viewed/ }).click();
+    const recent = search.getByRole("group", { name: "Recent" });
+    await expect(recent.getByRole("option")).toHaveText(["Bell", "Button"]);
+    await page.keyboard.type("snackbar");
+    await expect(search.getByRole("option", { name: /^Toast/ }).first()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/components/toast");
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(recent.getByRole("option")).toHaveText(["Toast", "snackbar", "Bell", "Button"]);
+    await recent.getByRole("option", { name: "snackbar" }).click();
+    await expect(search.getByRole("combobox")).toHaveValue("snackbar");
+    await search.getByRole("button", { name: "Clear the search" }).click();
+    await search.getByRole("button", { name: /^Clear recent/ }).click();
     await expect(recent).toHaveCount(0);
     await expect(search.getByRole("combobox")).toBeFocused();
   });
@@ -841,6 +850,16 @@ async function settledRings(page: Page) {
   return last;
 }
 
+/** Moves the mouse beside the headline until the rings follow it. The press on the button can scroll the page late in Safari's engine, and the page skips a move that comes before the rings are back in view. */
+async function stir(page: Page, before: string) {
+  let x = 20;
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(x++, (await page.locator("[data-words]").boundingBox())!.y + 80);
+    return rings(page);
+  }).not.toBe(before);
+}
+
 test("the rings behind the headline move, stop with the button of the row, and follow the mouse and the mode", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize(SIZES.desktop);
@@ -851,11 +870,8 @@ test("the rings behind the headline move, stop with the button of the row, and f
 
   await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
   const stopped = await settledRings(page);
-  await page.evaluate(() => window.scrollTo(0, 0));
   /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
-  const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(stopped);
+  await stir(page, stopped);
   await page.mouse.move(120, SIZES.desktop.height - 20);
   const rested = await settledRings(page);
   await page.keyboard.press("d");
@@ -897,13 +913,10 @@ test("the rings behind the headline let go of the mouse when less motion is turn
   await expect.poll(() => rings(page)).not.toBe(first);
   /* Stopped, so only the mouse can change the picture. */
   await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
-  await page.evaluate(() => window.scrollTo(0, 0));
   await page.emulateMedia({ reducedMotion: "reduce" });
   const still = await settledRings(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(still);
+  await stir(page, still);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => rings(page)).toBe(still);
 });
@@ -927,8 +940,9 @@ async function hill(page: Page) {
 test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
   const { x, y } = await hill(page);
   const rest = await drawing(page);
-  await page.mouse.move(x, y);
-  await expect.poll(() => drawing(page)).not.toBe(rest);
+  /* The page skips a move that comes before it knows that the drawing is in view. */
+  let step = 0;
+  await expect.poll(async () => { await page.mouse.move(x + step++, y); return drawing(page); }).not.toBe(rest);
   await page.mouse.move(x, 10);
   await expect.poll(() => drawing(page)).toBe(rest);
   await page.keyboard.press("d");

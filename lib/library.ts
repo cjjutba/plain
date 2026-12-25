@@ -1,3 +1,4 @@
+import { DRAWINGS } from "@/components/docs/icon-drawings";
 import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { CATEGORY_WORDS } from "@/lib/find-words";
 import { iconShapes } from "@/lib/icon-svg";
@@ -39,7 +40,7 @@ export type Entry = {
   /** For the cards of a list page. */
   pictures?: Pictures;
   mode?: Mode;
-  /** An icon's shapes. */
+  /** The shapes of an icon, or of the icon a product has. */
   shapes?: string;
 };
 
@@ -48,6 +49,12 @@ for (const [name, items] of Object.entries(ALIASES)) items.forEach((item, place)
 
 /** The picture that stands for a product. */
 const coverOf = (product: ProProduct) => `${product.name}-flow-${SHOWCASE[product.slug]?.cover ?? product.flows[0].id}`;
+
+/** The icon of a product, filled, as on its tile. */
+const markOf = (product: ProProduct) => {
+  const icon = ICONS.find(({ name }) => DRAWINGS[name] === SHOWCASE[product.slug]?.icon);
+  return icon && iconShapes(icon.name, "solid");
+};
 
 const labelIn = (list: readonly { id: string; label: string }[], id: string) => list.find((one) => one.id === id)!.label;
 
@@ -65,7 +72,7 @@ export function library(): Entry[] {
     ...PRO_PRODUCTS.flatMap((product): Entry[] => {
       const home = `/products/${product.slug}`;
       return [
-        { kind: "product", title: product.title, text: SHOWCASE[product.slug]?.line ?? product.description, from: "", href: home, pro: true, words: "app product whole complete template", thumb: { name: coverOf(product) }, pictures: picturesOf(coverOf(product)) },
+        { kind: "product", title: product.title, text: SHOWCASE[product.slug]?.line ?? product.description, from: "", href: home, pro: true, words: "app product whole complete template", thumb: { name: coverOf(product) }, pictures: picturesOf(coverOf(product)), shapes: markOf(product) },
         ...piecesOf(product).map((piece): Entry => ({ kind: piece.kind, title: piece.title, text: piece.description, from: product.title, href: `${home}/${piece.slug}`, pro: true, words: piece.words, thumb: { name: piece.picture }, pictures: piece.kind === "block" ? picturesOf(piece.picture) : undefined })),
       ];
     }),

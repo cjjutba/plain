@@ -108,7 +108,7 @@ when a task leaves you a choice.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
   search asks for it at `/api/library`.
 - `components/site/search-dialog.tsx`: the site search. `lib/find.ts` ranks the list
-  and reads typing mistakes, `lib/recent.ts` keeps what was opened last in the
+  and reads typing mistakes, `lib/recent.ts` keeps what was opened and searched for last in the
   browser, and `lib/list-query.ts` lets the Screens and Blocks pages follow the words
   through `?q=`. The words, `/api/library` and the pictures load when it opens.
 - `public/thumbs/`: the small pictures in the search. After new pictures in
