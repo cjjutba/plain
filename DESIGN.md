@@ -61,7 +61,7 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
   in compact density.
 - Geist Mono only for data: IDs, dates, times, file names and keyboard keys.
   Large numbers use Instrument Sans with tabular figures, not mono.
-- Weights: 400 for text, 500 for labels and active items, 600 for headings. The large titles of the home page are 500, and none is over 52px.
+- Weights: 400 for text, 500 for labels and active items, 600 for headings. The large titles of the home page are 500, and none is over 60px.
 
 ## Focus
 
@@ -377,10 +377,8 @@ the same rules, plus a few of its own:
   list that is all Pro has it once, beside its title. Nothing has a
   "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on
-  the home page it comes right after the row of screens. There every product is a picture in a grid
-  of tiles of three sizes, cropped to the part that says what it is, with no words around it. Its
-  name is there for screen readers. After it come five screens as whole phones around their
-  heading, with only the Pro badge on the ones of Pro. The products page shows products only: one full picture of a
+  the landing page they are the first column of the library, the first of its pictures and the first
+  tile. The products page shows products only: one full picture of a
   page each, with no box around it and only its name under it, small and quiet. Three stand in a
   row on a computer or a tablet and two on a phone, all the same size. A product's own page has no
   sidebar: the name, one line and one button, lined up on the left, then tabs with the preview
@@ -390,10 +388,14 @@ the same rules, plus a few of its own:
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
-- Motion does six jobs. The row of screens at the top of the home page moves from left
-  to right all the time, about 45px a second. It has no arrows and no dots. One small
-  button stops it, because everything that moves for more than five seconds needs one,
-  and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
+- Someone who is signed in opens the library in place of the landing page: a search field, five
+  columns of names in large type, tabs, and pictures three in a row with only their name under them.
+  A visitor sees the top of the same library in a window under the headline, and can use it there.
+- Motion does six jobs. On the landing page a row of screens moves from left to right all the
+  time, about 45px a second. A search over it types itself, and the row turns into what it
+  finds. The icon and the small screen in the headline turn over, and so do the tiles. One small
+  button stops all of it, because everything that moves for more than five seconds needs one. It
+  waits while the mouse or the keyboard is on the row, and where nobody sees it. The talk with an agent plays once. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. The light on the drawing in the footer comes up once, in two seconds,
@@ -403,5 +405,5 @@ the same rules, plus a few of its own:
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and
-  sections only fade. The row of screens and the footer stand still. With JavaScript off, every section is
+  sections only fade. Everything on the landing page and the footer stand still. With JavaScript off, every section is
   visible from the start.

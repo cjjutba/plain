@@ -28,6 +28,9 @@ export function cardShots(name: string, { mode, size }: { mode?: Mode; /** For a
   return Object.fromEntries(shotModes(mode).map((look) => [look, size ? { src: shotFile(name, look, "wide"), ...size } : wideShot(name, look)]));
 }
 
+/** A free screen at phone size, in its own mode. */
+export const phoneShot = (name: string, mode: Mode = "light"): Picture => ({ src: shotFile(name, mode, "phone"), ...SHOT_SIZES.phone });
+
 /** The pictures of a free screen in one mode, its own unless you say. Read on the server, so a missing one stops the build. */
 export function shotOf(name: string, mode?: Mode) {
   const own = mode ?? findScreen(name)?.mode ?? "light";

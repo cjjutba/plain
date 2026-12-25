@@ -502,3 +502,30 @@ test("a window of the account is closed when someone comes back to the page", as
   await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
   await expect(ask).toHaveCount(0);
 });
+
+test("someone who is signed in opens the library in place of the landing page, and signing out brings that back", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com", saved: ["blocks/analytics", "screens/sky-auth-screen"] });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  /* The right one is there before any script of the page has run. */
+  await page.goto("/", { waitUntil: "commit" });
+  const landing = page.getByRole("heading", { name: /^Launch your/ });
+  await expect(page.getByRole("heading", { level: 1, name: "The library" })).toBeAttached();
+  await expect(landing).toBeHidden();
+  await settled(page);
+  const library = page.getByRole("region", { name: "The library" });
+  const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
+  await expect(cards).toHaveCount(12);
+  await library.getByRole("button", { name: "Show more" }).press("Enter");
+  await expect(cards).toHaveCount(24);
+  /* What is saved, the newest first. */
+  await library.getByRole("button", { name: "Saved" }).press("Enter");
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/blocks/analytics");
+  await library.getByRole("button", { name: "pro", exact: true }).press("Enter");
+  await expect(library.getByText("Nothing here with this filter.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Your account" }).click();
+  await context.clearCookies();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(landing).toBeVisible();
+});
