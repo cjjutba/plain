@@ -8,10 +8,10 @@ export const DETAILS: Record<string, Details> = {
       { text: "For a history of a few things people did.", use: "timeline" },
     ],
     examples: [
-      { id: "First", title: "Pick lines for a link", text: "Click a line, then shift click another. The ids are all a link needs." },
-      { id: "Second", title: "Ten thousand lines, wrapped", text: "Search marks every match and steps through them." },
-      { id: "Third", title: "Waiting", text: "Nothing has arrived yet." },
-      { id: "Fourth", title: "A failed deploy", text: "The cause is marked, a button sits at the end of each error, and two variables change the look." },
+      { id: "PickedLines", title: "Pick lines for a link", text: "Click a line, then shift click another. The ids are all a link needs." },
+      { id: "Wrapped", title: "Ten thousand lines, wrapped", text: "Search marks every match and steps through them." },
+      { id: "Waiting", title: "Waiting", text: "Nothing has arrived yet." },
+      { id: "FailedDeploy", title: "A failed deploy", text: "The cause is marked, a button sits at the end of each error, and two variables change the look." },
     ],
     keyboard: [
       ["Tab", "Moves to the list, one stop for all lines."],
@@ -59,111 +59,53 @@ export const DETAILS: Record<string, Details> = {
   },
 
   "diff-view": {
-    "avoid": [
-      {
-        "text": "To show a snippet that did not change.",
-        "use": "code-block"
-      },
-      {
-        "text": "To let someone edit the text.",
-        "use": "code-editor"
-      },
-      {
-        "text": "To merge two changed copies of a file. It has no three way view."
-      }
+    avoid: [
+      { text: "To show a snippet that did not change.", use: "code-block" },
+      { text: "To let someone edit the text.", use: "code-editor" },
+      { text: "To merge two changed copies of a file. It has no three way view." },
     ],
-    "examples": [
-      {
-        "id": "FromPatch",
-        "title": "From a patch",
-        "text": "A patch brings its own path. The viewed box in the header folds the file."
-      },
-      {
-        "id": "SideBySide",
-        "title": "Side by side",
-        "text": "Two texts in two columns. Below 560px it draws one column."
-      },
-      {
-        "id": "FileList",
-        "title": "A list of files",
-        "text": "diffStats counts the changes, so a file with none starts folded."
-      },
-      {
-        "id": "LongLines",
-        "title": "Its own scroller",
-        "text": "With maxHeight the diff scrolls inside, and long lines scroll sideways."
-      }
+    examples: [
+      { id: "FromPatch", title: "From a patch", text: "A patch brings its own path. The viewed box in the header folds the file." },
+      { id: "SideBySide", title: "Side by side", text: "Two texts in two columns. Below 560px it draws one column." },
+      { id: "FileList", title: "A list of files", text: "diffStats counts the changes, so a file with none starts folded." },
+      { id: "LongLines", title: "Its own scroller", text: "With maxHeight the diff scrolls inside, and long lines scroll sideways." },
     ],
-    "keyboard": [
-      [
-        "Tab",
-        "Moves through the header buttons, the diff as one stop, then the controls in comments."
-      ],
-      [
-        "ArrowUp / ArrowDown",
-        "Moves between lines."
-      ],
-      [
-        "Shift ArrowDown / Shift ArrowUp",
-        "Picks a range on one side."
-      ],
-      [
-        "ArrowLeft / ArrowRight",
-        "In split, moves between the old and the new side. In unified, scrolls long lines."
-      ],
-      [
-        "PageUp / PageDown",
-        "Moves 20 rows."
-      ],
-      [
-        "Home / End",
-        "Goes to the first or the last row."
-      ],
-      [
-        "Enter",
-        "Comments on the line or the picked range, opens folded lines, or goes into a comment."
-      ],
-      [
-        "Shift Enter",
-        "On folded lines, opens all of them."
-      ],
-      [
-        "Escape",
-        "Drops the picked range."
-      ],
-      [
-        "⌘ C / Ctrl C",
-        "Copies the picked lines, or the current one."
-      ]
+    keyboard: [
+      ["Tab", "Moves through the header buttons, the diff as one stop, then the controls in comments."],
+      ["ArrowUp / ArrowDown", "Moves between lines."],
+      ["Shift ArrowDown / Shift ArrowUp", "Picks a range on one side."],
+      ["ArrowLeft / ArrowRight", "In split, moves between the old and the new side. In unified, scrolls long lines."],
+      ["PageUp / PageDown", "Moves 20 rows."],
+      ["Home / End", "Goes to the first or the last row."],
+      ["Enter", "Comments on the line or the picked range, opens folded lines, or goes into a comment."],
+      ["Shift Enter", "On folded lines, opens all of them."],
+      ["Escape", "Drops the picked range."],
+      ["⌘ C / Ctrl C", "Copies the picked lines, or the current one."],
     ],
-    "a11y": [
+    a11y: [
       "The body is a grid with one tab stop. The current row is named by aria-activedescendant, so a screen reader reads it as the arrows move.",
       "aria-rowcount and aria-rowindex give the place in the whole file, including rows that are not drawn.",
       "A changed line starts with the word Added or Removed for a screen reader, so colour and the plus or minus sign are not the only mark.",
       "Opening folded lines is announced. The line numbers and the plus button are for the pointer. Enter does the same from the keyboard.",
-      "The header counts read as additions and deletions."
+      "The header counts read as additions and deletions.",
     ],
-    "motion": [
-      "Only the fold arrow turns, over the fast duration. It does not turn under reduced motion. Rows never animate."
+    motion: [
+      "Only the fold arrow turns, over the fast duration. It does not turn under reduced motion. Rows never animate.",
     ],
-    "responsive": [
+    responsive: [
       "Narrower than splitFrom, split is drawn in one column.",
       "A finger scrolls the page and the diff. A tap on a line number comments on that line. Dragging over numbers to pick a range is for a mouse or pen.",
-      "In unified without wrap, long lines scroll sideways inside the diff. Comments keep to the visible width."
+      "In unified without wrap, long lines scroll sideways inside the diff. Comments keep to the visible width.",
     ],
-    "ai": [
+    ai: [
       "Use one DiffView per file. For a patch of many files, cut it with splitPatch.",
       "Keep a comment composer in annotations, at the side and last line of the range onComment gave, and control selection so the lines stay marked while it is written.",
       "Keep the typed text of a composer in state outside the annotation, since folding the file takes the annotation out of the page.",
       "For a suggested change, fill the composer from range.lines. To apply it, pass a new newText.",
       "Set the look with the --diff and --code variables. Do not target class names.",
-      "In a file list, set scrollTo and clear collapsed on the same press to jump to a line."
+      "In a file list, set scrollTo and clear collapsed on the same press to jump to a line.",
     ],
-    "related": [
-      "code-block",
-      "code-editor",
-      "log-view"
-    ]
+    related: ["code-block", "code-editor", "log-view"],
   },
 
   "code-editor": {

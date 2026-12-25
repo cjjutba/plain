@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Plain Pro",
-  description: `Whole apps as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once or $${PRICE.yearly} a year. Look inside every page before it goes on sale.`,
+  description: `Whole apps as React code and ${PRO_SETS.length} sets of screens, for $${PRICE.full} once or $${PRICE.yearly} a year.${ON_SALE ? "" : " Look inside every page before it goes on sale."}`,
 };
 
 /* The way through each product, from the first visit to the money. A product that is not here shows its first flows. */
@@ -71,8 +71,8 @@ function Hero() {
         <p className="mx-auto mt-5 max-w-[46ch] text-[17px] leading-relaxed text-balance text-ink-2">Swap in your idea, connect your server, and launch.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-2.5">
           <Button asChild size="lg">
-            <Link href={PRO_PRODUCTS.length > 1 ? "/products" : `/products/${product.slug}`}>
-              {PRO_PRODUCTS.length > 1 ? "See the products" : `See the ${product.title}`}
+            <Link href="/products">
+              See the products
               <ArrowRightIcon />
             </Link>
           </Button>

@@ -47,7 +47,7 @@ export default function ComponentsPage() {
           </div>
         </section>
       ))}
-      <ProParts kind="component" />
+      <ProParts />
     </div>
   );
 }

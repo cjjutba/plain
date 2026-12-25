@@ -32,14 +32,14 @@ import { ProductIcon } from "@/components/site/product-icon";
 import { Section } from "@/components/site/section";
 import { Thumb } from "@/components/site/thumb";
 import { Button } from "@/components/ui/button";
-import { MCP_CLIENTS } from "@/lib/mcp-clients";
+import { terminalClients } from "@/lib/mcp-clients";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
 import { findScreen } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 
 export const metadata: Metadata = {
   title: { absolute: "Plain: real product screens for React, with the code" },
-  description: "Sign up, onboarding, the app, billing and settings as React code you own. Install a free screen with the shadcn CLI, or start from a whole AI assistant app.",
+  description: "Sign up, onboarding, the app, billing and settings as React code you own. Install a free screen with the shadcn CLI, or start from a whole app.",
 };
 
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
@@ -68,12 +68,7 @@ const QUERIES = SEARCHES.map(
   }),
 );
 
-const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];
-const CLIENTS = AGENTS.flatMap((id) => {
-  const client = MCP_CLIENTS.find((one) => one.id === id);
-  const code = client?.blocks.find((block) => block.name === "terminal")?.code;
-  return client && code ? { id, label: client.label, code } : [];
-});
+const CLIENTS = terminalClients();
 
 /* The talk with the agent. All free, because the MCP server gives only what is free. */
 const ITEM = "sky-auth-screen";

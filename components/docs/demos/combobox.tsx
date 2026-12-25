@@ -3,6 +3,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
+import { initials } from "@/lib/block-utils";
 
 type Person = { value: string; label: string };
 
@@ -15,12 +16,6 @@ const TEAM: Person[] = [
   { value: "lena", label: "Lena Fischer" },
   { value: "omar", label: "Omar Haddad" },
 ];
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .join("");
 
 export default function ComboboxDemo() {
   return (

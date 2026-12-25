@@ -251,48 +251,36 @@ const Workbench = () => (
   <svg aria-hidden viewBox="0 0 1240 420" preserveAspectRatio="xMidYMid slice" className="block size-full">
     <rect width="1240" height="420" fill="#d9cfc0" />
     <rect x="0" width="1240" height="290" fill="#e6ddd0" />
-    <g>
-      <rect x="850" y="-20" width="390" height="262" fill="#b9cdd0" />
-      <path d="M850 180q90 -60 190 -20t200 -40V242H850Z" fill="#8fae9f" />
-      <path d="M850 210q120 -40 210 -6t180 -20V242H850Z" fill="#6f9484" />
-      <path d="M850 -20H1240M850 110H1240M980 -20V242M1110 -20V242" stroke="#f5efe6" strokeWidth="10" />
-      <rect x="838" y="238" width="402" height="14" fill="#f5efe6" />
-    </g>
-    <g>
-      <rect x="60" y="40" width="250" height="10" rx="2" fill="#8c5f3f" />
-      {[84, 118, 146, 184, 214, 258].map((x, n) => (
-        <rect key={x} x={x} y={40 - [58, 72, 50, 66, 78, 46][n]} width={[24, 18, 28, 20, 34, 16][n]} height={[58, 72, 50, 66, 78, 46][n]} fill={["#c96f4a", "#2f5d62", "#e3b25a", "#7a4a3a", "#93a889", "#c96f4a"][n]} />
-      ))}
-    </g>
+    <rect x="850" y="-20" width="390" height="262" fill="#b9cdd0" />
+    <path d="M850 180q90 -60 190 -20t200 -40V242H850Z" fill="#8fae9f" />
+    <path d="M850 210q120 -40 210 -6t180 -20V242H850Z" fill="#6f9484" />
+    <path d="M850 -20H1240M850 110H1240M980 -20V242M1110 -20V242" stroke="#f5efe6" strokeWidth="10" />
+    <rect x="838" y="238" width="402" height="14" fill="#f5efe6" />
+    <rect x="60" y="40" width="250" height="10" rx="2" fill="#8c5f3f" />
+    {[84, 118, 146, 184, 214, 258].map((x, n) => (
+      <rect key={x} x={x} y={40 - [58, 72, 50, 66, 78, 46][n]} width={[24, 18, 28, 20, 34, 16][n]} height={[58, 72, 50, 66, 78, 46][n]} fill={["#c96f4a", "#2f5d62", "#e3b25a", "#7a4a3a", "#93a889", "#c96f4a"][n]} />
+    ))}
     <path d="M0 284H1240V420H0Z" fill="#b57b4f" />
     <path d="M0 284H1240V296H0Z" fill="#cf9566" />
     <path d="M0 330h1240M0 372h1240" stroke="#a16a41" strokeWidth="2" opacity="0.6" />
     <ellipse cx="462" cy="318" rx="180" ry="26" fill="#f0c98a" opacity="0.55" />
-    <g>
-      <circle cx="462" cy="170" r="150" fill="#fbe8bf" opacity="0.55" />
-      <path d="M380 236L402 96H522L544 236Z" fill="#fdf3dc" />
-      {[0, 1, 2, 3, 4, 5].map((n) => (
-        <path key={n} d={`M${380 + n * 27.3} 236L${402 + n * 20} 96L${402 + n * 20 + 10} 96L${380 + n * 27.3 + 13.6} 236Z`} fill="#f0d9ad" />
-      ))}
-      <path d="M452 236H472V300H452Z" fill="#b48a3c" />
-      <path d="M412 300H512L520 312H404Z" fill="#c99d48" />
-    </g>
+    <circle cx="462" cy="170" r="150" fill="#fbe8bf" opacity="0.55" />
+    <path d="M380 236L402 96H522L544 236Z" fill="#fdf3dc" />
+    {[0, 1, 2, 3, 4, 5].map((n) => (
+      <path key={n} d={`M${380 + n * 27.3} 236L${402 + n * 20} 96L${402 + n * 20 + 10} 96L${380 + n * 27.3 + 13.6} 236Z`} fill="#f0d9ad" />
+    ))}
+    <path d="M452 236H472V300H452Z" fill="#b48a3c" />
+    <path d="M412 300H512L520 312H404Z" fill="#c99d48" />
     <path d="M512 306q60 26 130 8t160 24" fill="none" stroke="#4b4038" strokeWidth="5" strokeLinecap="round" />
-    <g>
-      <path d="M640 330L890 306L960 368L690 396Z" fill="#f7efe0" />
-      <path d="M640 330L890 306M652.5 346.500L904 321.500M665 363L918 337M677.500 379.500L932 352.500" stroke="#dcc9a6" strokeWidth="3" />
-      <path d="M690 325L745 390M752 319L812 384M815 313L880 377" stroke="#dcc9a6" strokeWidth="2" strokeDasharray="8 6" />
-    </g>
-    <g>
-      <path d="M1000 330L1118 312L1124 324L1006 344Z" fill="#c4472f" />
-      <path d="M1118 312L1160 312L1124 324Z" fill="#cfd3d4" />
-    </g>
-    <g>
-      <rect x="180" y="238" width="78" height="66" rx="8" fill="#2f5d62" />
-      <path d="M258 252q30 0 30 20t-30 20" fill="none" stroke="#2f5d62" strokeWidth="9" />
-      <path d="M200 238L188 150M218 238L222 138M238 238L254 158" stroke="#e3b25a" strokeWidth="7" strokeLinecap="round" />
-      <path d="M188 150L184 128L196 148Z M222 138L222 114L229 138Z M254 158L260 136L263 160Z" fill="#4b4038" />
-    </g>
+    <path d="M640 330L890 306L960 368L690 396Z" fill="#f7efe0" />
+    <path d="M640 330L890 306M652.5 346.500L904 321.500M665 363L918 337M677.500 379.500L932 352.500" stroke="#dcc9a6" strokeWidth="3" />
+    <path d="M690 325L745 390M752 319L812 384M815 313L880 377" stroke="#dcc9a6" strokeWidth="2" strokeDasharray="8 6" />
+    <path d="M1000 330L1118 312L1124 324L1006 344Z" fill="#c4472f" />
+    <path d="M1118 312L1160 312L1124 324Z" fill="#cfd3d4" />
+    <rect x="180" y="238" width="78" height="66" rx="8" fill="#2f5d62" />
+    <path d="M258 252q30 0 30 20t-30 20" fill="none" stroke="#2f5d62" strokeWidth="9" />
+    <path d="M200 238L188 150M218 238L222 138M238 238L254 158" stroke="#e3b25a" strokeWidth="7" strokeLinecap="round" />
+    <path d="M188 150L184 128L196 148Z M222 138L222 114L229 138Z M254 158L260 136L263 160Z" fill="#4b4038" />
     <g fill="#c99d48">
       <circle cx="604" cy="346" r="5" />
       <circle cx="622" cy="358" r="5" />

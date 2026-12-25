@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+import { useKeepInRow } from "./keep-in-row";
 
 export type ProductTab = { id: string; label: string; count?: number; content: React.ReactNode };
 
@@ -34,16 +36,8 @@ export function ProductTabs({ home, label, tabs }: { /** The address of the prod
     window.dispatchEvent(new Event(CHANGED));
   };
 
-  /* On a phone the row is wider than the screen. Bring the open tab into it, without moving the page. */
-  const row = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const box = row.current;
-    const tab = box?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (!box || !tab) return;
-    const a = tab.getBoundingClientRect();
-    const b = box.getBoundingClientRect();
-    if (a.left < b.left || a.right > b.right) box.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
-  }, [open.id]);
+  /* On a phone the row is wider than the screen. */
+  const row = useKeepInRow<HTMLDivElement>('[aria-selected="true"]', open.id);
 
   return (
     <Tabs value={open.id} onValueChange={show} className="gap-4 sm:gap-5">

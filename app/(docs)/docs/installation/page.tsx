@@ -108,7 +108,7 @@ export default function Page() {
         {
           id: "install",
           title: "Install",
-          body: <Steps stacked />,
+          body: <Steps />,
         },
         {
           id: "use",

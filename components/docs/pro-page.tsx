@@ -2,14 +2,14 @@ import { A, DocShell, List } from "@/components/docs/page";
 import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
-import { PRICE } from "@/lib/pricing";
+import { ON_SALE, PRICE } from "@/lib/pricing";
 import { flowSlug, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
 
 /** What a page says in the place where a free one has its install command. */
 export function HowToGet() {
   return (
     <p>
-      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>. Pro is not on sale yet.
+      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>.{!ON_SALE && " Pro is not on sale yet."}
     </p>
   );
 }
