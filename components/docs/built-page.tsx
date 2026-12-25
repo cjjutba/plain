@@ -1,4 +1,4 @@
-import { A, DocShell, List, Table } from "@/components/docs/page";
+import { A, DocShell, List, Names, PropsTable } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { SourceView } from "@/components/docs/source-view";
 import { Stage } from "@/components/docs/stage";
@@ -9,16 +9,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { installCommand } from "@/lib/agent";
 import { findComponent } from "@/lib/catalog";
 import type { Screen } from "@/lib/screens";
-
-/* "Avatar, Button and Card", each one a link to its page. */
-function Parts({ names }: { names: string[] }) {
-  return names.map((name, n) => (
-    <span key={name}>
-      {n > 0 && (n === names.length - 1 ? " and " : ", ")}
-      <A href={`/components/${name}`}>{findComponent(name)!.title}</A>
-    </span>
-  ));
-}
 
 /** The page of one free screen: the preview, install, usage, notes and props. */
 export function BuiltPage({
@@ -79,7 +69,7 @@ export function BuiltPage({
                 It writes <Code>{info.file}</Code> and the token file.{" "}
                 {components.length > 0 && (
                   <>
-                    It brings <Parts names={components} />.{" "}
+                    It brings <Names names={components}>{(name) => <A href={`/components/${name}`}>{findComponent(name)!.title}</A>}</Names>.{" "}
                   </>
                 )}
                 New to Plain? <A href="/docs/installation">Add the registry first</A>.
@@ -92,18 +82,7 @@ export function BuiltPage({
         {
           id: "props",
           title: "Props",
-          body: (
-            <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "33%", "16%", "32%"]}>
-              {item.props.map(([prop, type, fallback, text]) => (
-                <tr key={prop}>
-                  <td className="font-mono text-[12.5px] text-ink">{prop}</td>
-                  <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                  <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
-                  <td>{text}</td>
-                </tr>
-              ))}
-            </Table>
-          ),
+          body: <PropsTable props={item.props} />,
         },
       ]}
       prev={step(all[at - 1])}

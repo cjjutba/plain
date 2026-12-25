@@ -2756,6 +2756,9 @@ export type NavIndex = {
   icons: number;
 };
 
+/** For a sidebar that lists none of it. */
+export const NO_NAV: NavIndex = { docs: [], design: [], groups: [], count: 0, screens: [], icons: 0 };
+
 export function navIndex(): NavIndex {
   return {
     docs: DOC_PAGES.map(({ href, title }) => ({ href, title })),

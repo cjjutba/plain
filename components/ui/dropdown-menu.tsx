@@ -102,7 +102,6 @@ function DropdownMenuItem({
 function DropdownMenuCheckboxItem({
   className,
   children,
-  checked,
   inset,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & { inset?: boolean }) {
@@ -111,7 +110,6 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset || undefined}
       className={cn(menuItemClasses, "pe-8", className)}
-      checked={checked}
       {...props}
     >
       <span className="pointer-events-none absolute end-2 flex items-center justify-center">

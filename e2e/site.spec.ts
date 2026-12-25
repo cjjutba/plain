@@ -13,10 +13,17 @@ test.describe("desktop", () => {
     await open(page, "/");
     const nav = page.getByRole("navigation", { name: "Main" });
     const library = nav.getByRole("button", { name: "Library" });
-    for (const name of [/^Products/, /^Screens/, /^Blocks/, /^Components/, /^Icons/, "Pro", "Pricing", "Docs"]) {
-      const listed = typeof name !== "string";
+    const names = { listed: ["Products", "Screens", "Blocks", "Components", "Icons"], bar: ["Pro", "Pricing", "Docs"] };
+    /* A link in the library has its count after its name. */
+    const linkTo = (name: string) => nav.getByRole("link", names.bar.includes(name) ? { name, exact: true } : { name: new RegExp(`^${name}`) });
+    await library.click();
+    for (const name of [...names.listed, ...names.bar]) await expect(linkTo(name)).toHaveAttribute("href", `/${name.toLowerCase()}`);
+    /* open.spec.ts opens the page of each. */
+    await page.keyboard.press("Escape");
+    for (const name of ["Components", "Pricing", "Docs"]) {
+      const listed = names.listed.includes(name);
       if (listed) await library.click();
-      const link = nav.getByRole("link", { name, exact: true });
+      const link = linkTo(name);
       const href = (await link.getAttribute("href"))!;
       await link.click();
       await page.waitForURL(`**${href}`);
@@ -218,14 +225,23 @@ test.describe("desktop", () => {
     await expect(page.getByRole("button", { name: "Payment failed" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("what was opened last is in the search until it is cleared", async ({ page }) => {
+  test("what was opened and searched for last is in the search until it is cleared", async ({ page }) => {
     await open(page, "/components/button");
     await open(page, "/icons/bell");
     await page.keyboard.press("ControlOrMeta+k");
     const search = page.getByRole("dialog", { name: "Search" });
-    const recent = search.getByRole("group", { name: "Recently viewed" });
-    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Button/]);
-    await search.getByRole("button", { name: /^Clear recently viewed/ }).click();
+    const recent = search.getByRole("group", { name: "Recent" });
+    await expect(recent.getByRole("option")).toHaveText(["Bell", "Button"]);
+    await page.keyboard.type("snackbar");
+    await expect(search.getByRole("option", { name: /^Toast/ }).first()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/components/toast");
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(recent.getByRole("option")).toHaveText(["Toast", "snackbar", "Bell", "Button"]);
+    await recent.getByRole("option", { name: "snackbar" }).click();
+    await expect(search.getByRole("combobox")).toHaveValue("snackbar");
+    await search.getByRole("button", { name: "Clear the search" }).click();
+    await search.getByRole("button", { name: /^Clear recent/ }).click();
     await expect(recent).toHaveCount(0);
     await expect(search.getByRole("combobox")).toBeFocused();
   });
@@ -541,6 +557,8 @@ test("the icons page has one search, and its sidebar goes to a category", async 
   await page.waitForURL("**/icons/lock");
 
   await expect(page.getByRole("heading", { level: 1, name: "Lock" })).toBeVisible();
+  /* The browser lets go of the field a moment after the list is gone, and until then a slash is typed into it. */
+  await expect(page.locator(":focus")).toHaveCount(0);
   /* The page of an icon has no field of its own, so the key opens the search of the site. */
   await page.keyboard.press("/");
   await expect(page.getByRole("dialog", { name: "Search" }).getByRole("combobox")).toBeFocused();
@@ -845,6 +863,87 @@ for (const width of [1024, 768, 320])
     expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
   });
 
+/** Every dot behind the headline of the home page, as one string. */
+const rings = (page: Page) => page.locator("[data-hero-dots]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+
+/** The same, once it has stopped changing. */
+async function settledRings(page: Page) {
+  let last = "";
+  await expect.poll(async () => { const before = last; last = await rings(page); return last === before; }, { intervals: [300] }).toBe(true);
+  return last;
+}
+
+/** Moves the mouse beside the headline until the rings follow it. The press on the button can scroll the page late in Safari's engine, and the page skips a move that comes before the rings are back in view. */
+async function stir(page: Page, before: string) {
+  let x = 20;
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(x++, (await page.locator("[data-words]").boundingBox())!.y + 80);
+    return rings(page);
+  }).not.toBe(before);
+}
+
+test("the rings behind the headline move, stop with the button of the row, and follow the mouse and the mode", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/");
+  await expect(page.locator("[data-hero-dots]")).toHaveAttribute("aria-hidden", "true");
+  const first = await rings(page);
+  await expect.poll(() => rings(page)).not.toBe(first);
+
+  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  const stopped = await settledRings(page);
+  /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
+  await stir(page, stopped);
+  await page.mouse.move(120, SIZES.desktop.height - 20);
+  const rested = await settledRings(page);
+  await page.keyboard.press("d");
+  await expect.poll(() => rings(page)).not.toBe(rested);
+});
+
+test("the rings behind the headline are one still picture for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/");
+  const blank = await page.locator("[data-hero-dots]").evaluate(({ width, height }: HTMLCanvasElement) => Object.assign(document.createElement("canvas"), { width, height }).toDataURL());
+  await expect.poll(() => rings(page)).not.toBe(blank);
+  const first = await rings(page);
+  const words = (await page.locator("[data-words]").boundingBox())!;
+  await page.mouse.move(120, words.y + 80);
+  await page.waitForTimeout(300);
+  expect(await rings(page)).toBe(first);
+});
+
+test("the rings behind the headline are only there on a computer", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/");
+  const canvas = page.locator("[data-hero-dots]");
+  await expect(canvas).toBeHidden();
+  /* It never got a size, so nothing was drawn. */
+  expect(await canvas.getAttribute("width")).toBeNull();
+  await page.setViewportSize(SIZES.desktop);
+  await expect(canvas).toBeVisible();
+  await expect.poll(() => canvas.evaluate((element) => (element as HTMLCanvasElement).width >= innerWidth)).toBe(true);
+  await page.setViewportSize(SIZES.phone);
+  await expect(canvas).toBeHidden();
+});
+
+test("the rings behind the headline let go of the mouse when less motion is turned on", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/");
+  const first = await rings(page);
+  await expect.poll(() => rings(page)).not.toBe(first);
+  /* Stopped, so only the mouse can change the picture. */
+  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const still = await settledRings(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await stir(page, still);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => rings(page)).toBe(still);
+});
+
 /** Every dot of the drawing in the footer, as one string. */
 const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
@@ -864,8 +963,9 @@ async function hill(page: Page) {
 test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
   const { x, y } = await hill(page);
   const rest = await drawing(page);
-  await page.mouse.move(x, y);
-  await expect.poll(() => drawing(page)).not.toBe(rest);
+  /* The page skips a move that comes before it knows that the drawing is in view. */
+  let step = 0;
+  await expect.poll(async () => { await page.mouse.move(x + step++, y); return drawing(page); }).not.toBe(rest);
   await page.mouse.move(x, 10);
   await expect.poll(() => drawing(page)).toBe(rest);
   await page.keyboard.press("d");

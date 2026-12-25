@@ -3,7 +3,6 @@
   "name": "copy-button",
   "title": "Copy button",
   "description": "A button that copies a value and shows a green check for a moment.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

@@ -1,5 +1,5 @@
 /*
- * The icons in the sidebar. Every page of the docs carries this list, so an icon
+ * The icons in the sidebar. Every page of an icon carries this list, so an icon
  * is one short string: its name, and its title only where the name doesn't say it.
  */
 export type IconNav = { id: string; label: string; items: string[] }[];

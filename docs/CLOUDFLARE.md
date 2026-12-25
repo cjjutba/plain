@@ -44,17 +44,33 @@ server, so `scripts/cloudflare.ts` does those parts:
 - Cache Components and Partial Prefetching are off, because an export doesn't
   support them.
 
-## Set up in Cloudflare
+## How the test copy is published
 
-Workers & Pages, Create, import the repository `plain`, then:
+`.github/workflows/test-site.yml` does it on every push to `main`. GitHub builds the site,
+and Cloudflare only keeps the files. The address and the other build variables are in that
+file.
 
-| Setting | Value |
-| --- | --- |
-| Project name | `plain-site`, the same as in `wrangler.jsonc` |
-| Build command | `pnpm build:cloudflare` |
-| Deploy command | `npx wrangler deploy` |
-| Builds for other branches | Off |
-| Build variables | The two above, and `NODE_VERSION` set to `24` |
+- Each merge builds at once on a machine of its own, so none waits for another. They are
+  published one at a time, and one that is older than what is online is left out.
+- The job that builds runs the code of every package, so it has no key. The next job has the
+  key, and runs only Wrangler.
+- Only `main` can use the key, because it belongs to the environment `test-site`. A pull
+  request can't read it.
+
+To publish by hand, press "Run workflow" on the page of that workflow on GitHub.
+
+### Set up once
+
+1. In Cloudflare, under Manage account, Account API tokens, create a token for the Worker
+   `plain-site` alone, with the role Editor.
+2. On GitHub, under Settings, Environments, make the environment `test-site`. Let only the
+   branch `main` use it. Add the token as the secret `CLOUDFLARE_API_TOKEN`, and the id of the
+   Cloudflare account as the variable `CLOUDFLARE_ACCOUNT_ID`.
+3. In Cloudflare, open the Worker, then Settings, Builds, and disconnect the repository. Two
+   builds of the same merge would publish over each other.
+
+A token can only be made for a Worker that exists, so publish a new one from a computer
+first, with `pnpm build:cloudflare` and `npx wrangler deploy`.
 
 To close the copy to strangers, open the Worker, then the Access tab, and choose
 to protect this Worker. That covers its files too.
@@ -66,6 +82,6 @@ Read on 24 December 2026. Check them again before relying on one.
 | What | Free | Here |
 | --- | --- | --- |
 | [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 12,900: 6,500 in `public/`, mostly pictures, and 4 for each page that is not an icon. `pnpm check:size` fails above 18,000 |
-| [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | A few minutes each |
+| [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | None. GitHub builds the site, which is free for a public repository |
 | Requests that run code | 100,000 a day | `/mcp`, the pages of single icons and their registry files. `IconLink` loads a page ahead only when someone points at it, and `@plain/icons` holds every icon in one file, to keep this low. Other files don't count |
 | Computing time for one request to `/mcp` | 10 ms | Most answers take 4 to 10 ms on a laptop, and the first one more. Watch it in the Worker's metrics |

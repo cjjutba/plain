@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { Demo } from "@/components/docs/demos";
 import { Example } from "@/components/docs/example";
 import { ExampleCard } from "@/components/docs/example-card";
-import { A, DocShell, List, Sub, Table, type DocSection } from "@/components/docs/page";
+import { A, DocShell, List, Names, PropsTable, Sub, type DocSection } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Stage } from "@/components/docs/stage";
 import { ArrowDownIcon } from "@/components/icons/arrow-down";
@@ -113,12 +113,7 @@ async function Content({ params }: Props) {
               <>
                 {" "}
                 It installs{" "}
-                {packages.map((p, n) => (
-                  <span key={p}>
-                    {n > 0 && (n === packages.length - 1 ? " and " : ", ")}
-                    <Code>{p}</Code>
-                  </span>
-                ))}
+                <Names names={packages}>{(p) => <Code>{p}</Code>}</Names>
                 .
               </>
             )}
@@ -126,12 +121,7 @@ async function Content({ params }: Props) {
               <>
                 {" "}
                 It brings{" "}
-                {parts.map((p, n) => (
-                  <span key={p}>
-                    {n > 0 && (n === parts.length - 1 ? " and " : ", ")}
-                    <A href={`/components/${p}`}>{findComponent(p)?.title ?? p}</A>
-                  </span>
-                ))}
+                <Names names={parts}>{(p) => <A href={`/components/${p}`}>{titleOf(p)}</A>}</Names>
                 .
               </>
             )}{" "}
@@ -214,18 +204,7 @@ async function Content({ params }: Props) {
       title: "Options",
       body: (
         <>
-          {item.props && (
-            <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "33%", "16%", "32%"]}>
-              {item.props.map(([prop, type, fallback, text]) => (
-                <tr key={prop}>
-                  <td className="font-mono text-[12.5px] text-ink">{prop}</td>
-                  <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                  <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
-                  <td>{text}</td>
-                </tr>
-              ))}
-            </Table>
-          )}
+          {item.props && <PropsTable props={item.props} />}
           <p>
             {item.props ? "Every part also takes" : "Its options are"} the props of{" "}
             {item.primitive ? (

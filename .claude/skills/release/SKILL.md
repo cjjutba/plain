@@ -50,7 +50,7 @@ so `cd` there first in each one.
 
 ```bash
 gh run list --workflow ci.yml --branch main --limit 1
-gh pr list --json number,headRefName --jq '.[] | select(.headRefName | test("^(release|hotfix)/"))'
+gh api "repos/cjjutba/plain/pulls?state=open&per_page=100" --jq '.[] | select(.head.ref | test("^(release|hotfix)/")) | "\(.number) \(.head.ref)"'
 node --no-warnings scripts/release.ts plan
 ```
 
@@ -171,7 +171,7 @@ For something broken on the live site that can't wait for what is on `main`. It
 is always a patch.
 
 1. Make the worktree from `origin/production` in place of `origin/main`. Look for
-   open release pull requests with the `gh pr list` command from step 2 above.
+   open release pull requests with the `gh api` command from step 2 above.
    An open one doesn't stop a hotfix, but it keeps its number. Tell CJ the fix and
    the version you expect, and wait for his yes. It is the next patch after the
    live version, or the one after that if a release has the number already, waiting

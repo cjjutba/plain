@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "flap", as: "line", d: "M2 6.75l4.65 3.1c.9.6 1.8.6 2.7 0L14 6.75", cut: true, stone: true },
 ]
 
-/* The letter slides up out of the envelope. */
+/* The flap folds, and the envelope sinks a little. */
 const motion: IconMotion = {
   back: settle(0.4, { delay: 60 }),
   flap: stretchY(0.6, "8px 6.75px"),

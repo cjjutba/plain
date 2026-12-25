@@ -51,8 +51,6 @@ export const PRO_COUNT = {
   screens: PRO_SCREENS.length + count("screen"),
   blocks: count("block"),
   components: count("component"),
-  /** Every page and state of the screens in the sets. */
-  views: PRO_SCREENS.reduce((sum, screen) => sum + screen.views.length, 0),
 };
 
 export function findProScreen(name: string) {
