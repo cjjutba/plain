@@ -4,7 +4,7 @@
  * code of every icon to show one. A drawing holds every style.
  */
 import type { IconDrawing, IconMotion, IconProps } from "@/components/icons/icon";
-import type { IconName } from "@/lib/icons";
+import { ICONS, type IconCategory, type IconName } from "@/lib/icons";
 
 import { DRAWINGS } from "./icon-drawings";
 
@@ -18,5 +18,9 @@ export function drawingOf(name: IconName): Outline {
   return { drawing, motion };
 }
 
-/** Every icon, for the page that lists them. */
+/** The icons of one category. */
+export const drawingsOf = (category: IconCategory): Record<string, Outline> =>
+  Object.fromEntries(ICONS.filter((icon) => icon.category === category).map(({ name }) => [name, drawingOf(name)]));
+
+/** Every icon. */
 export const OUTLINES: Record<string, Outline> = Object.fromEntries((Object.keys(DRAWINGS) as IconName[]).map((name) => [name, drawingOf(name)]));

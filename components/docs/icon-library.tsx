@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,13 +19,46 @@ import type { Outline } from "./icon-outlines";
 import { IconStyleSync, useIconStyle } from "./icon-style";
 import { goToField, useSlashKey } from "./slash-key";
 
-/* The drawings come with the page, so it needs the code of no icon. Each one has every style in it. */
-const DrawingsContext = createContext<Record<string, Outline>>({});
+/* The drawings are data, so the page needs the code of no icon. Each one has every style in it. */
+type Drawings = Record<string, Outline>;
+const DrawingsContext = createContext<Drawings>({});
 
-/** One icon by name. */
+/** One icon by name. Its place stays empty until its drawing is here. */
 function Drawing({ name, ...props }: IconProps & { name: IconName }) {
-  return <Icon {...useContext(DrawingsContext)[name]} {...props} />;
+  const drawing = useContext(DrawingsContext)[name];
+  return drawing ? <Icon {...drawing} {...props} /> : null;
 }
+
+/* What was asked for, by category. It outlives the page, so coming back asks for nothing again. */
+const asking = new Map<string, Promise<Drawings>>();
+
+function ask(category: string) {
+  const known = asking.get(category);
+  if (known) return known;
+  const answer = fetch(`/api/icons/${category}`).then((response) => {
+    if (!response.ok) throw new Error(`The icons of ${category} did not load`);
+    return response.json() as Promise<Drawings>;
+  });
+  asking.set(category, answer);
+  /* One that failed is asked for again the next time it is needed. */
+  answer.catch(() => asking.delete(category));
+  return answer;
+}
+
+/** The drawings that came with the page, and a way to load those of a category. */
+function useDrawings(first: Drawings) {
+  const [drawings, setDrawings] = useState(first);
+  const need = useCallback((category: string) => {
+    ask(category).then(
+      (more) => setDrawings((now) => (Object.keys(more).every((name) => name in now) ? now : { ...now, ...more })),
+      () => {},
+    );
+  }, []);
+  return [drawings, need] as const;
+}
+
+/* Far enough ahead that a normal scroll never meets an empty card. */
+const AHEAD = "1500px 0px";
 
 /** The address of an icon, opened in the style that was picked. */
 const pageOf = (icon: IconItem, style: IconVariant) => `/icons/${icon.name}${style === ICON_STYLE ? "" : `?style=${style}`}`;
@@ -35,9 +68,10 @@ function dropCategory() {
   if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
 }
 
-/** The list and the drawings are data from the server, so the browser gets no code for them. */
-export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; outlines: Record<string, Outline> }) {
+/** The list and the drawings are data from the server, so the browser gets no code for them. `outlines` holds the ones that are there from the start. */
+export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; outlines: Drawings }) {
   const router = useRouter();
+  const [drawings, need] = useDrawings(outlines);
   const [style, setStyle] = useIconStyle();
   const [size, setSize] = useState("24");
   const [play, setPlay] = useState<IconPlay>("hover");
@@ -82,8 +116,19 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
     ? [{ id: "found", label: found.length === 1 ? "1 match" : `${found.length} matches`, icons: found }]
     : ICON_CATEGORIES.map((c) => ({ ...c, icons: icons.filter((i) => i.category === c.id) }));
 
+  /* The categories with an icon that has no drawing yet. A search needs those of its matches at once, the whole list the ones that come near. */
+  const missing = [...new Set(found.filter((icon) => !(icon.name in drawings)).map((icon) => icon.category))].join(" ");
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!missing) return;
+    if (asked) return missing.split(" ").forEach(need);
+    const near = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && need((target as HTMLElement).dataset.iconCategory!)), { rootMargin: AHEAD });
+    for (const category of missing.split(" ")) near.observe(list.current!.querySelector(`[data-icon-category="${category}"]`)!);
+    return () => near.disconnect();
+  }, [missing, asked, need]);
+
   return (
-    <DrawingsContext value={outlines}>
+    <DrawingsContext value={drawings}>
       <IconStyleSync />
       <div className="mt-8 flex flex-wrap items-center gap-2.5">
         <SearchField
@@ -120,44 +165,46 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
         {asked && `${found.length} ${found.length === 1 ? "icon" : "icons"} found.${found.length ? ` Enter opens ${found[0].title}.` : ""}`}
       </p>
 
-      {asked && !found.length ? (
-        <EmptyState className="mt-10 rounded-(--card-radius) border border-line">
-          <EmptyStateIcon>
-            <SearchIcon />
-          </EmptyStateIcon>
-          <EmptyStateTitle>No icon for that yet</EmptyStateTitle>
-          <EmptyStateDescription>Try another word for the same thing.</EmptyStateDescription>
-          <EmptyStateActions>
-            <Button variant="secondary" onClick={() => setQuery("")}>
-              Show every icon
-            </Button>
-          </EmptyStateActions>
-        </EmptyState>
-      ) : (
-        groups.map((group) => (
-          <section key={group.id} data-icon-category={asked ? undefined : group.id} aria-labelledby={`icons-${group.id}`} className="mt-10">
-            <h2 id={`icons-${group.id}`} className="scroll-mt-6 text-[19px] font-semibold tracking-[-0.015em]">
-              {group.label}
-            </h2>
-            <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5">
-              {group.icons.map((icon) => (
-                <li key={icon.name}>
-                  <Link
-                    href={pageOf(icon, style)}
-                    onClick={dropCategory}
-                    className="flex h-28 flex-col items-center rounded-xl border border-line bg-surface px-1.5 pb-1.5 text-ink shadow-card transition-colors duration-(--motion-fast) hover:border-line-strong hover:bg-hover focus-ring"
-                  >
-                    <span className="grid flex-1 place-items-center">
-                      <Drawing name={icon.name} variant={style} size={Number(size)} play={play} />
-                    </span>
-                    <span className="line-clamp-2 min-h-8 w-full text-center text-[12.5px] leading-4 text-balance text-ink-2">{icon.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
+      <div ref={list}>
+        {asked && !found.length ? (
+          <EmptyState className="mt-10 rounded-(--card-radius) border border-line">
+            <EmptyStateIcon>
+              <SearchIcon />
+            </EmptyStateIcon>
+            <EmptyStateTitle>No icon for that yet</EmptyStateTitle>
+            <EmptyStateDescription>Try another word for the same thing.</EmptyStateDescription>
+            <EmptyStateActions>
+              <Button variant="secondary" onClick={() => setQuery("")}>
+                Show every icon
+              </Button>
+            </EmptyStateActions>
+          </EmptyState>
+        ) : (
+          groups.map((group) => (
+            <section key={group.id} data-icon-category={asked ? undefined : group.id} aria-labelledby={`icons-${group.id}`} className="mt-10">
+              <h2 id={`icons-${group.id}`} className="scroll-mt-6 text-[19px] font-semibold tracking-[-0.015em]">
+                {group.label}
+              </h2>
+              <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5">
+                {group.icons.map((icon) => (
+                  <li key={icon.name}>
+                    <Link
+                      href={pageOf(icon, style)}
+                      onClick={dropCategory}
+                      className="flex h-28 flex-col items-center rounded-xl border border-line bg-surface px-1.5 pb-1.5 text-ink shadow-card transition-colors duration-(--motion-fast) hover:border-line-strong hover:bg-hover focus-ring"
+                    >
+                      <span className="grid flex-1 place-items-center">
+                        <Drawing name={icon.name} variant={style} size={Number(size)} play={play} />
+                      </span>
+                      <span className="line-clamp-2 min-h-8 w-full text-center text-[12.5px] leading-4 text-balance text-ink-2">{icon.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </div>
 
       <h2 className="mt-16 text-[20px] font-semibold tracking-[-0.015em]">
         In an app
