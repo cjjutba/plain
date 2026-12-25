@@ -253,6 +253,9 @@ export function patchItems<T extends Item>(ids: string[], values: Partial<T>): A
   }
 }
 
+/** The values as your server gets them. JSON leaves out undefined, so a field that was emptied goes as null. */
+export const emptied = <T extends object>(values: T) => Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === undefined ? null : value])) as T
+
 /** Takes items out. */
 export function dropItems<T extends Item>(ids: string[]): Apply<T> {
   return (list, now) => {
