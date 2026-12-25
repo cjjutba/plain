@@ -395,9 +395,9 @@ and the version. `pnpm check:size` fails when a page downloads more JavaScript
 than its limit, and needs a build first. CI runs the same steps and fails if the
 build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
 
-Then run `pnpm test:browsers --project=chromium`, which opens every screen and
-walks the main flows in the build you just made. GitHub runs it in the engines of
-Safari and Firefox too. Never make it pass with a retry, a fixed wait or a skip.
+Then run `pnpm test:browsers --project=chromium`, which opens what you changed and
+walks the main flows in the build you just made. GitHub adds the engines of Safari and
+Firefox for a risky change, and opens everything in all three every night. Never make it pass with a retry, a fixed wait or a skip.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with
