@@ -17,23 +17,34 @@ async function edges(svg: string) {
     /* The soft shadow under glass falls outside the icon, as it should. */
     .replace(/(<g mask="url\(#[^"]*-around\)")/, '$1 opacity="0"');
   const pixels = await sharp(Buffer.from(large)).ensureAlpha().raw().toBuffer();
-  const xs: number[] = [];
-  const ys: number[] = [];
-  for (let at = 0; at < SIZE * SIZE; at++)
-    if (pixels[at * 4 + 3] > 14) {
-      xs.push(at % SIZE);
-      ys.push(Math.floor(at / SIZE));
-    }
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs) + 1, Math.max(...ys) + 1].map((pixel) => pixel / SCALE - ROOM);
+  let left = SIZE;
+  let top = SIZE;
+  let right = 0;
+  let bottom = 0;
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++)
+      if (pixels[(y * SIZE + x) * 4 + 3] > 14) {
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x + 1);
+        bottom = Math.max(bottom, y + 1);
+      }
+  return [left, top, right, bottom].map((pixel) => pixel / SCALE - ROOM);
 }
+
+/* Sharp draws on several cores, so a few icons go at a time. */
+const AT_ONCE = 8;
 
 test("an icon has the same width, height and place in every style", async () => {
   const moved: string[] = [];
-  for (const { name } of ICONS) {
-    const [outline, ...others] = await Promise.all(ICON_STYLES.map(({ id }) => edges(iconSvg(name, id))));
-    others.forEach((style, at) => {
-      if (style.some((edge, side) => Math.abs(edge - outline[side]) > 0.15)) moved.push(`${name} ${ICON_STYLES[at + 1].id}: ${style} and not ${outline}`);
-    });
-  }
+  for (let at = 0; at < ICONS.length; at += AT_ONCE)
+    await Promise.all(
+      ICONS.slice(at, at + AT_ONCE).map(async ({ name }) => {
+        const [outline, ...others] = await Promise.all(ICON_STYLES.map(({ id }) => edges(iconSvg(name, id))));
+        others.forEach((style, index) => {
+          if (style.some((edge, side) => Math.abs(edge - outline[side]) > 0.15)) moved.push(`${name} ${ICON_STYLES[index + 1].id}: ${style} and not ${outline}`);
+        });
+      }),
+    );
   expect(moved).toEqual([]);
 }, 60_000);
