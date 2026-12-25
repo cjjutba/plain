@@ -653,7 +653,8 @@ test("a free screen on the home page can be tried from its page, and a name nobo
   await page.waitForURL("**/screens/sky-auth-screen");
   await page.getByRole("link", { name: /^Open .* in the whole window$/ }).first().click();
   await page.waitForURL("**/try/sky-auth-screen*");
-  await expect(page.locator("iframe")).toBeVisible();
+  /* By name, because the page it leaves has a frame too, for a moment. */
+  await expect(page.locator('iframe[title="Sky auth, live"]')).toBeVisible();
   expect((await request.get("/try/nope")).status()).toBe(404);
   expect((await request.get("/try/till-checkout-screen")).status()).toBe(404);
 });
