@@ -848,11 +848,14 @@ async function settledRings(page: Page) {
   return last;
 }
 
-/** Moves the mouse beside the headline until the rings follow it. The page skips a move that comes before it knows that the rings are back in view, as after a scroll, and a hand never makes only one. */
+/** Moves the mouse beside the headline until the rings follow it. The press on the button can scroll the page late in Safari's engine, and the page skips a move that comes before the rings are back in view. */
 async function stir(page: Page, before: string) {
-  const { y } = (await page.locator("[data-words]").boundingBox())!;
   let x = 20;
-  await expect.poll(async () => { await page.mouse.move(x++, y + 80); return rings(page); }).not.toBe(before);
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(x++, (await page.locator("[data-words]").boundingBox())!.y + 80);
+    return rings(page);
+  }).not.toBe(before);
 }
 
 test("the rings behind the headline move, stop with the button of the row, and follow the mouse and the mode", async ({ page }) => {
@@ -865,7 +868,6 @@ test("the rings behind the headline move, stop with the button of the row, and f
 
   await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
   const stopped = await settledRings(page);
-  await page.evaluate(() => window.scrollTo(0, 0));
   /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
   await stir(page, stopped);
   await page.mouse.move(120, SIZES.desktop.height - 20);
@@ -909,7 +911,6 @@ test("the rings behind the headline let go of the mouse when less motion is turn
   await expect.poll(() => rings(page)).not.toBe(first);
   /* Stopped, so only the mouse can change the picture. */
   await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
-  await page.evaluate(() => window.scrollTo(0, 0));
   await page.emulateMedia({ reducedMotion: "reduce" });
   const still = await settledRings(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -937,8 +938,9 @@ async function hill(page: Page) {
 test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
   const { x, y } = await hill(page);
   const rest = await drawing(page);
-  await page.mouse.move(x, y);
-  await expect.poll(() => drawing(page)).not.toBe(rest);
+  /* The page skips a move that comes before it knows that the drawing is in view. */
+  let step = 0;
+  await expect.poll(async () => { await page.mouse.move(x + step++, y); return drawing(page); }).not.toBe(rest);
   await page.mouse.move(x, 10);
   await expect.poll(() => drawing(page)).toBe(rest);
   await page.keyboard.press("d");
