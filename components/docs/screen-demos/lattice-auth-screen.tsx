@@ -3,7 +3,7 @@
 import { LatticeAuthScreen, type LatticeAuthStep } from "@/components/screens/lattice-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: LatticeAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -16,7 +16,7 @@ const STEPS: { value: LatticeAuthStep; label: string }[] = [
   { value: "done", label: "Done" },
 ];
 
-function LatticeAuthDemo() {
+export default function LatticeAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS);
   return (
     <>
@@ -47,13 +47,5 @@ function LatticeAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function LatticeAuthScreenPreview() {
-  return (
-    <Asked>
-      <LatticeAuthDemo />
-    </Asked>
   );
 }

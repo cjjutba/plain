@@ -3,6 +3,7 @@
 import * as React from "react"
 import { flushSync } from "react-dom"
 
+import { useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, initials, localDay, newId, type Attempt, type SaveAnswer } from "@/lib/block-utils"
 import { readNumberWithUnit, writeNumber } from "@/lib/read-number"
 import { cn } from "@/lib/utils"
@@ -473,7 +474,7 @@ function ApricotTableScreen({
   const today = fixedDay ?? browserDay
   const now = fixedDay ? Date.parse(`${fixedDay}T12:00:00`) : minute
 
-  const save = useStable((step: Step): Promise<Attempt<unknown>> => {
+  const save = useLatest((step: Step): Promise<Attempt<unknown>> => {
     const run = (call: () => unknown) => attempt(async () => call(), FALLBACK) as Promise<Attempt<unknown>>
     switch (step.kind) {
       case "cells": {
@@ -551,8 +552,7 @@ function ApricotTableScreen({
 
   const lookup = React.useMemo(() => (table ? lookupOf(table, data.tables, peopleById) : { people: peopleById, names: {} }), [table, data.tables, peopleById])
   const rowHeight = view?.rowHeight && view.rowHeight !== "short" ? HEIGHTS[view.rowHeight] : phone ? 40 : HEIGHTS.short
-  const canAdd = !!onCreateRecords
-  const shown = React.useMemo(() => (table && view ? arrange(table, view, lookup, today, held, closed, rowHeight, canAdd) : null), [table, view, lookup, today, held, closed, rowHeight, canAdd])
+  const shown = React.useMemo(() => (table && view ? arrange(table, view, lookup, today, held, closed, rowHeight, can.add) : null), [table, view, lookup, today, held, closed, rowHeight, can.add])
   const fields = React.useMemo(() => (table && view ? viewFields(table, view).filter((f, n) => !n || !view.hidden?.includes(f.id)) : []), [table, view])
 
   const word = find.text.trim().toLowerCase()
@@ -562,7 +562,7 @@ function ApricotTableScreen({
     return shown.records.flatMap((record) => fields.filter((f) => cellText(record.values[f.id], f, lookup).toLowerCase().includes(word)).map((f) => ({ record: record.id, field: f.id })))
   }, [finding, word, shown, fields, lookup])
 
-  const changeView = useStable((patch: Partial<TableView>, label: string = "Change the view", merge?: string) => {
+  const changeView = useLatest((patch: Partial<TableView>, label: string = "Change the view", merge?: string) => {
     if (!table || !view) return
     setHeld({})
     const after = table.views.map((v) => (v.id === view.id ? { ...v, ...patch } : v))
@@ -621,13 +621,13 @@ function ApricotTableScreen({
     toast(move ? `Did again: ${move.label}` : "Nothing to do again", { id: "apricot-undo", action: undefined })
   }
 
-  const attach = useStable(async (files: File[]): Promise<TableFile[]> => {
+  const attach = useLatest(async (files: File[]): Promise<TableFile[]> => {
     if (!onAttach || !files.length) return []
     const answer = await attempt(() => onAttach(files), "Those files did not upload. Try again.")
     if (!answer.ok) toast.error(answer.message)
     return answer.ok && Array.isArray(answer.value) ? answer.value : []
   })
-  const comment = useStable(async (at: Place, text: string) => {
+  const comment = useLatest(async (at: Place, text: string) => {
     const made: TableComment = { id: newId("comment"), who: me, at: fixedDay ? `${fixedDay}T12:00:00` : new Date().toISOString(), text }
     store.patch(at.table, at.record, (r) => ({ ...r, comments: [...(r.comments ?? []), made] }))
     const answer = await attempt(() => onComment?.(at.table, store.serverId(at.record), made), "That comment was not sent. Try again.")
@@ -639,7 +639,7 @@ function ApricotTableScreen({
     if (!answer.ok) toast.error(answer.message)
     return answer.ok
   })
-  const uncomment = useStable(async (at: Place, gone: TableComment) => {
+  const uncomment = useLatest(async (at: Place, gone: TableComment) => {
     store.patch(at.table, at.record, (r) => ({ ...r, comments: r.comments?.filter((c) => c.id !== gone.id) }))
     const answer = await attempt(() => onDeleteComment?.(at.table, store.serverId(at.record), gone.id), "That comment is still there. Try again.")
     if (answer.ok) return
@@ -674,6 +674,16 @@ function ApricotTableScreen({
   const togglePanel = (which: ApricotTablePanel) => (on: boolean) => setPanel(on ? which : null)
   const openTableOf = open && data.tables.find((t) => t.id === open.table)
 
+  const account: AccountProps = {
+    notes,
+    accountLinks,
+    onNavigate,
+    onReadNotes,
+    onSignOut,
+    onOpenNote: (note) => note.table && note.record && setOpen({ table: note.table, record: note.record }),
+    onHelp: () => setPanel("shortcuts"),
+  }
+
   const download = () => table && view && shown && downloadCsv(`${table.name}, ${view.name}.csv`, fields, shown.records, lookup)
   const failed = error !== undefined
   const ready = !loading && !failed
@@ -688,13 +698,7 @@ function ApricotTableScreen({
             appName={appName}
             logo={logo}
             homeHref={homeHref}
-            notes={notes}
-            accountLinks={accountLinks}
-            onNavigate={onNavigate}
-            onReadNotes={onReadNotes}
-            onSignOut={onSignOut}
-            onOpenNote={(note) => note.table && note.record && setOpen({ table: note.table, record: note.record })}
-            onHelp={() => setPanel("shortcuts")}
+            {...account}
           />
           <div className="flex min-w-0 flex-1 flex-col">
             <TopBar
@@ -717,7 +721,7 @@ function ApricotTableScreen({
               saved={data.saved}
               changes={{ past: data.past, future: data.future, undo, redo, open: panel === "changes", onOpenChange: togglePanel("changes") }}
               share={{ onInvite, open: panel === "share", onOpenChange: togglePanel("share") }}
-              account={{ notes, accountLinks, onReadNotes, onSignOut, onOpenNote: (note) => note.table && note.record && setOpen({ table: note.table, record: note.record }), onHelp: () => setPanel("shortcuts") }}
+              account={account}
             />
             {ready && table && view && shown ? (
               <>
@@ -786,7 +790,7 @@ function ApricotTableScreen({
                       </Nothing>
                     )}
                     {!table.records.length && (
-                      <Nothing title={`No ${itemsWord(table)} yet`} text={canAdd ? "Add the first one with the plus, or paste rows from a spreadsheet." : "They show up here once somebody adds them."} />
+                      <Nothing title={`No ${itemsWord(table)} yet`} text={can.add ? "Add the first one with the plus, or paste rows from a spreadsheet." : "They show up here once somebody adds them."} />
                     )}
                   </main>
                 </div>
@@ -1117,8 +1121,8 @@ function TopBar({
         )}
         {(share.onInvite || linkTo) && <Share {...share} />}
         <span className="flex items-center sm:hidden">
-          <Notes {...account} onNavigate={onNavigate} side="bottom" />
-          <Account {...account} onNavigate={onNavigate} side="bottom" />
+          <Notes {...account} side="bottom" />
+          <Account {...account} side="bottom" />
         </span>
       </div>
     </header>
@@ -2696,7 +2700,7 @@ function Grid({
     }
   }, [])
 
-  const reveal = useStable((spot: Spot) => {
+  const reveal = useLatest((spot: Spot) => {
     const pane = scroller.current
     const n = rowIndex.get(spot.record)
     const c = columnOf(spot.field)
@@ -2937,7 +2941,7 @@ function Grid({
     }
     flushSync(() => setEditing({ ...spot, seed }))
   }
-  const finishEdit = useStable((value: TableValue | undefined, go: Go, options?: TableOption[]) => {
+  const finishEdit = useLatest((value: TableValue | undefined, go: Go, options?: TableOption[]) => {
     if (!editing) return
     const field = table.fields.find((f) => f.id === editing.field)
     setEditing(null)
@@ -2950,11 +2954,11 @@ function Grid({
     if (go === "right") step(0, 1)
     if (go === "left") step(0, -1)
   })
-  const cancelEdit = useStable(() => {
+  const cancelEdit = useLatest(() => {
     setEditing(null)
     focusGrid()
   })
-  const act = useStable((what: string, spot: Spot, detail: string) => {
+  const act = useLatest((what: string, spot: Spot, detail: string) => {
     const field = table.fields.find((f) => f.id === spot.field)
     const value = recordById.get(spot.record)?.values[spot.field]
     if (what === "expand") openRecord({ table: table.id, record: spot.record })
@@ -3153,7 +3157,7 @@ function Grid({
     ids.splice(other, 0, ids.splice(at, 1)[0])
     change({ order: ids }, "Move a field")
   }
-  const onHeaderDown = useStable((event: React.PointerEvent, field: TableField, n: number) => {
+  const onHeaderDown = useLatest((event: React.PointerEvent, field: TableField, n: number) => {
     if (event.button || event.pointerType === "touch") return
     const target = event.target as HTMLElement
     if (target.closest("[data-size]")) {
@@ -5116,11 +5120,17 @@ function toneOf(table: WorkbookTable, view: TableView, record: TableRecord) {
   return field && optionOf(field, String(record.values[field.id] ?? ""))?.tone
 }
 
+function addAndOpen({ store, openRecord }: Pick<Kit, "store" | "openRecord">, table: WorkbookTable, values: TableRecord["values"] = {}) {
+  const record: TableRecord = { id: newId("record"), values }
+  store.run(`Add a ${itemWord(table)}`, [{ kind: "add", table: table.id, records: [record], at: [table.records.length] }])
+  openRecord({ table: table.id, record: record.id })
+}
+
 type CardsProps = { table: WorkbookTable; view: TableView; fields: TableField[]; records: TableRecord[]; lookup: Lookup }
 
 function Gallery({ table, view, fields, records, lookup }: CardsProps) {
   const { openRecord, renderFile, can, store } = useKit()
-  const open = useStable((id: string) => openRecord({ table: table.id, record: id }))
+  const open = useLatest((id: string) => openRecord({ table: table.id, record: id }))
   return (
     <div className="absolute inset-0 overflow-y-auto bg-canvas p-4 pb-20">
       <ul aria-label={view.name} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,268px),1fr))] gap-4">
@@ -5134,11 +5144,7 @@ function Gallery({ table, view, fields, records, lookup }: CardsProps) {
         <button
           type="button"
           className="fixed bottom-6 z-20 ms-1 flex h-9 items-center gap-2 rounded-full bg-surface px-4 shadow-(--elev-pop) hover:bg-hover focus-ring max-sm:h-12"
-          onClick={() => {
-            const record: TableRecord = { id: newId("record"), values: {} }
-            store.run(`Add a ${itemWord(table)}`, [{ kind: "add", table: table.id, records: [record], at: [table.records.length] }])
-            openRecord({ table: table.id, record: record.id })
-          }}
+          onClick={() => addAndOpen({ store, openRecord }, table)}
         >
           <PlusIcon /> Add a {itemWord(table)}
         </button>
@@ -5158,7 +5164,7 @@ function Kanban({ table, view, fields, records, lookup, change }: CardsProps & {
   const [focusOn, setFocusOn] = React.useState<{ id: string } | null>(null)
   const dragged = React.useRef(false)
   const stackField = table.fields.find((f) => f.id === view.stackBy && f.type === "select")
-  const open = useStable((id: string) => {
+  const open = useLatest((id: string) => {
     if (dragged.current) return
     openRecord({ table: table.id, record: id })
   })
@@ -5212,11 +5218,7 @@ function Kanban({ table, view, fields, records, lookup, change }: CardsProps & {
     store.run(`Move ${title}`, steps)
     setSaid(`${title} is in ${nameOf(stack)}`)
   }
-  const add = (stack: string) => {
-    const record: TableRecord = { id: newId("record"), values: stack ? { [stackField.id]: stack } : {} }
-    store.run(`Add a ${itemWord(table)}`, [{ kind: "add", table: table.id, records: [record], at: [table.records.length] }])
-    openRecord({ table: table.id, record: record.id })
-  }
+  const add = (stack: string) => addAndOpen({ store, openRecord }, table, stack ? { [stackField.id]: stack } : {})
 
   const onPointerDown = (event: React.PointerEvent) => {
     dragged.current = false
@@ -6279,15 +6281,6 @@ function downloadCsv(name: string, fields: TableField[], records: TableRecord[],
   link.download = name
   link.click()
   URL.revokeObjectURL(url)
-}
-
-/** The same function for as long as a part lives, which always does what the last render said. */
-function useStable<A extends unknown[], R>(run: (...args: A) => R) {
-  const latest = React.useRef(run)
-  React.useLayoutEffect(() => {
-    latest.current = run
-  })
-  return React.useCallback((...args: A) => latest.current(...args), [])
 }
 
 function useMedia(query: string) {

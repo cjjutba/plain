@@ -2,7 +2,7 @@
 
 import { NeonOnboardingScreen, type NeonOnboardingStep } from "@/components/screens/neon-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: NeonOnboardingStep; label: string }[] = [
   { value: "birthday", label: "Birthday" },
@@ -15,9 +15,8 @@ const STEPS: { value: NeonOnboardingStep; label: string }[] = [
   { value: "ready", label: "All set" },
 ];
 
-function NeonOnboardingDemo() {
-  const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "Setup is finished");
-  const past = (step: NeonOnboardingStep) => STEPS.findIndex((s) => s.value === from) > STEPS.findIndex((s) => s.value === step);
+export default function NeonOnboardingScreenPreview() {
+  const { from, picked, setAt, finish, past, picker } = useSteps(STEPS, true, "Setup is finished");
   return (
     <>
       <NeonOnboardingScreen
@@ -47,13 +46,5 @@ function NeonOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function NeonOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <NeonOnboardingDemo />
-    </Asked>
   );
 }

@@ -6,7 +6,7 @@ import { board, boards, cards, covers, events, labels, lists, me, now, people, p
 import { WallpaperBoardScreen, type WallpaperBoardScreenProps } from "@/components/screens/wallpaper-board-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Board" },
@@ -48,7 +48,7 @@ const mark = (
   </svg>
 );
 
-function WallpaperBoardScreenDemo() {
+export default function WallpaperBoardScreenPreview() {
   /* On a phone the bar at the bottom is full. */
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
@@ -111,13 +111,5 @@ function WallpaperBoardScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function WallpaperBoardScreenPreview() {
-  return (
-    <Asked>
-      <WallpaperBoardScreenDemo />
-    </Asked>
   );
 }

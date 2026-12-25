@@ -2,7 +2,7 @@
 
 import { PillAuthScreen, type PillAuthStep } from "@/components/screens/pill-auth-screen";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: PillAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -17,7 +17,7 @@ const STEPS: { value: PillAuthStep; label: string }[] = [
 ];
 
 /* A password under eight characters is the wrong one here, to show what that looks like. */
-function PillAuthDemo() {
+export default function PillAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS);
   return (
     <>
@@ -43,13 +43,5 @@ function PillAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function PillAuthScreenPreview() {
-  return (
-    <Asked>
-      <PillAuthDemo />
-    </Asked>
   );
 }
