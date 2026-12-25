@@ -443,8 +443,8 @@ async function run() {
   await shrink(small);
   for (const file of small) known.add(`${file}-small`);
   writeFileSync(SIZES, `{\n${lines.join(",\n")}\n}\n`);
-  /* What is gone from Plain Pro goes from here too, or it would stay public. */
-  for (const file of readdirSync(FOLDER)) if (file.endsWith(".avif") && !known.has(file.slice(0, -5))) rmSync(join(FOLDER, file));
+  /* What is gone from Plain Pro goes from here too, or it would stay public. The stills of the videos are not made here. */
+  for (const file of readdirSync(FOLDER)) if (file.endsWith(".avif") && !/-video-(light|dark)\.avif$/.test(file) && !known.has(file.slice(0, -5))) rmSync(join(FOLDER, file));
   if (failed.length) {
     console.error(failed.join("\n"));
     process.exitCode = 1;

@@ -426,15 +426,57 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: first })).toBeVisible();
   });
 
-  test("the pictures of a product can be clicked through like the app", async ({ page }) => {
-    await open(page, "/products/ai-assistant-app");
-    const links = page.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
-    const now = page.getByRole("tabpanel", { name: "Preview" }).locator("p[aria-live]");
+  test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app#flows");
+    /* The switch is beside the tabs, and brings the preview back from another one. */
+    await page.getByRole("radio", { name: "Desktop" }).click();
+    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("radio", { name: "Phone" }).click();
+    const preview = page.getByRole("tabpanel", { name: "Preview" });
+    await expect(preview.getByRole("img", { name: "AI assistant app, The app, on a phone" })).toBeVisible();
+    await page.getByRole("radio", { name: "Desktop" }).click();
+    const links = preview.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
+    const now = preview.getByRole("status");
     await expect(now).toHaveText("The app");
     await links.getByRole("button", { name: "Open Find it again" }).first().click();
     await expect(now).toHaveText("Find it again");
-    await page.getByRole("button", { name: "Back to the page before" }).click();
+    await preview.getByRole("button", { name: "Back to the page before" }).click();
     await expect(now).toHaveText("The app");
+  });
+
+  test("a page of a product with no links on it has a button to the next one", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "/try/product-analytics-app");
+    const now = page.getByRole("main").getByRole("status");
+    const first = await now.textContent();
+    await page.getByRole("button", { name: "Go to the next page" }).click();
+    await expect(now).not.toHaveText(first!);
+    await page.getByRole("button", { name: "Back to the page before" }).click();
+    await expect(now).toHaveText(first!);
+  });
+
+  test("the page of a product leads to more like it", async ({ page }) => {
+    await open(page, "/products/business-account-app");
+    const more = page.getByRole("region", { name: "More products" }).getByRole("link");
+    await expect(more).toHaveCount(6);
+    await more.first().click();
+    await page.waitForURL("**/products/payments-app");
+    await expect(page.getByRole("heading", { level: 1, name: /Payments app/ })).toBeVisible();
+  });
+
+  test("View preview opens a product in the whole window, and Back leaves it", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app");
+    await page.getByRole("link", { name: "View preview" }).click();
+    await page.waitForURL("**/try/ai-assistant-app");
+    /* The live app is locked, so the window says what this is and goes through the pictures. */
+    await expect(page.getByText("These are pictures you can click through.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try it" })).toHaveCount(0);
+    const links = page.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
+    await links.getByRole("button", { name: "Open Find it again" }).first().click();
+    await expect(page.getByRole("button", { name: "Back to the page before" })).toBeVisible();
+    await page.getByRole("link", { name: "Back to the page of the AI assistant app" }).click();
+    await page.waitForURL("**/products/ai-assistant-app");
+    await expect(page.getByRole("link", { name: "From $79 a year" })).toHaveAttribute("href", "/pricing");
   });
 
   test("the old address of a set of screens opens its group", async ({ page }) => {

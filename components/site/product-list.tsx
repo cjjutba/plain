@@ -94,7 +94,7 @@ export function ProductList({ products, kinds }: { products: ListedProduct[]; ki
         {shown.length} {shown.length === 1 ? "app" : "apps"}
       </p>
       <div className="mt-5 sm:mt-6">
-        <Showcase products={sort === "screens" ? shown.map((product) => ({ ...product, note: `${product.screens} screens` })) : shown} />
+        <Showcase eager products={sort === "screens" ? shown.map((product) => ({ ...product, note: `${product.screens} screens` })) : shown} />
       </div>
     </>
   );

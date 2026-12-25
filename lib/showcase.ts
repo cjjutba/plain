@@ -9,7 +9,7 @@ import { ListChecksIcon } from "@/components/icons/list-checks";
 import { MessageIcon } from "@/components/icons/message";
 import { ReceiptIcon } from "@/components/icons/receipt";
 import { WalletIcon } from "@/components/icons/wallet";
-import { PRO_PRODUCTS, type ProFlow, type ProProduct } from "@/lib/pro";
+import { PRO_PRODUCTS, partsOfKind, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
 import type { Screen } from "@/lib/screens";
 
 /*
@@ -37,7 +37,7 @@ type Show = {
   line: string;
   /** When it was finished in Plain Pro. The New tab has the last ones. */
   added: string;
-  /** The kinds it is listed under on the products page. */
+  /** The kinds it is listed under on the products page. "More products" on a page shows the ones that share the most of these first. */
   kinds: (typeof KINDS)[number]["id"][];
   /** The flow whose picture stands for it in the search, and where no other page is picked. Pick one that is easy to read when it is small. */
   cover: ProFlow["id"];
@@ -45,6 +45,11 @@ type Show = {
   start?: ProFlow["id"];
   /** The free screen it starts from, which has the same look. The page of that screen links to the product. */
   signIn?: Screen["name"];
+  /**
+   * It has a video, which its Preview tab shows in place of the pictures. It is four files in public/pro/, each 1920 by 1200:
+   * <name>-video-light.mp4 and -dark.mp4, and a still of each that ends in .avif. The name is the one in Plain Pro, such as loft.
+   */
+  video?: boolean;
 };
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
@@ -62,3 +67,44 @@ export const SHOWCASE: Record<ProProduct["slug"], Show> = {
 
 /** The product that starts from this screen. */
 export const productOf = (screen: Screen["name"]) => PRO_PRODUCTS.find((product) => SHOWCASE[product.slug]?.signIn === screen);
+
+/*
+ * The order on the products page, and the flow whose page says at a glance what the app is. Two that look alike are
+ * never side by side. A product that is not here yet comes last. It has its cover, and so has one whose flow is gone.
+ */
+const ORDER: [product: ProProduct["slug"], flow: ProFlow["id"]][] = [
+  ["ai-assistant-app", "pictures"],
+  ["inspiration-gallery", "look-around"],
+  ["business-account-app", "cards"],
+  ["forms-and-surveys-app", "look"],
+  ["product-analytics-app", "dashboards"],
+  ["user-accounts-app", "look"],
+  ["developer-cloud", "watch"],
+  ["payments-app", "pay"],
+  ["clinic-notes-app", "check"],
+  ["code-review-app", "problems"],
+];
+const placeOf = ({ slug }: ProProduct) => (ORDER.findIndex(([one]) => one === slug) + ORDER.length + 1) % (ORDER.length + 1);
+
+const flowOf = (product: ProProduct) => product.flows.find(({ id }) => id === ORDER[placeOf(product)]?.[1])?.id ?? SHOWCASE[product.slug].cover;
+
+/** Every product as a card, in the order of the products page. */
+export const PRODUCT_CARDS = [...PRO_PRODUCTS]
+  .sort((a, b) => placeOf(a) - placeOf(b))
+  .map((product) => ({
+    slug: product.slug,
+    href: `/products/${product.slug}`,
+    title: product.title,
+    screens: partsOfKind(product, "screen").length,
+    kinds: SHOWCASE[product.slug].kinds,
+    added: SHOWCASE[product.slug].added,
+    pictures: picturesOf(`${product.name}-flow-${flowOf(product)}`),
+  }));
+
+/** The other products, the ones most like it first. */
+export function moreLike(slug: ProProduct["slug"], count = 6) {
+  const shared = (other: ProProduct["slug"]) => SHOWCASE[other].kinds.filter((one) => SHOWCASE[slug].kinds.includes(one)).length;
+  return PRODUCT_CARDS.filter((card) => card.slug !== slug)
+    .sort((a, b) => shared(b.slug) - shared(a.slug))
+    .slice(0, count);
+}
