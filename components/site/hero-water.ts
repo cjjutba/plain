@@ -38,8 +38,7 @@ export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: 
   let left = { x: 0, y: 0 };
 
   const layOut = (width: number, height: number) => {
-    const small = width < 640;
-    const [gap, row] = small ? [14, 9] : [18, 11.5];
+    const [gap, row] = [18, 11.5];
     const box = element.getBoundingClientRect();
     /* The lines of the text, not their boxes, which are as wide as the page. */
     const range = document.createRange();
@@ -52,13 +51,13 @@ export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: 
     }
     const rects = lines.map((line) => ({ left: line.left - box.left, right: line.right - box.left, top: line.top - box.top, bottom: line.bottom - box.top }));
     const middle = { x: width / 2, y: (Math.min(...rects.map((r) => r.top)) + Math.max(...rects.map((r) => r.bottom))) / 2 };
-    const [near, far] = small ? [10, 70] : [28, 210];
+    const [near, far] = [28, 210];
     dots = [];
     /* From the middle, so both sides end the same way. */
     const half = Math.ceil(width / 2 / gap);
     for (let line = 0; line * row < height; line++) {
       const y = (line + 0.5) * row;
-      const edge = ease(0, small ? 50 : 110, y) * ease(0, small ? 30 : 70, height - y);
+      const edge = ease(0, 110, y) * ease(0, 70, height - y);
       for (let column = -half; column <= half; column++) {
         /* Every second row is half a step to the side, like in the footer. */
         const x = width / 2 + (column + (line % 2) / 2) * gap;
@@ -134,8 +133,12 @@ export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: 
         left = { x, y };
       }
     },
-    leave() {
+    leave(now) {
       mouse.aim = 0;
+      if (now) {
+        mouse.on = 0;
+        drops = [];
+      }
     },
   });
   if (!playing) return;

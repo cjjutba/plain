@@ -26,7 +26,8 @@ export type Drawing = {
   draw: (frame: Frame) => "fast" | "slow" | "still";
   /** A mouse over the area, or a tap in it, in pixels of the canvas. Not called for less motion. */
   point?: (x: number, y: number, tap: boolean) => void;
-  leave?: () => void;
+  /** The mouse is gone. `now` is for less motion: nothing of it stays in the still picture. */
+  leave?: (now: boolean) => void;
 };
 
 /** How long a slow drawing waits before it asks for a frame, so the page can rest in between. About 20 a second. */
@@ -98,26 +99,27 @@ export function playDots(canvas: HTMLCanvasElement, area: HTMLElement, drawing: 
   };
   const quiet = () => {
     sleep();
-    drawing.leave?.();
+    drawing.leave?.(true);
     paint(0, true);
     wake();
   };
 
   const point = (event: PointerEvent) => {
     const tap = event.type === "pointerdown";
-    if (less.matches || (event.pointerType !== "mouse" && !tap)) return;
+    if (!seen || less.matches || (event.pointerType !== "mouse" && !tap)) return;
     const box = canvas.getBoundingClientRect();
     drawing.point?.(event.clientX - box.left, event.clientY - box.top, tap);
     wake();
   };
   const leave = () => {
-    drawing.leave?.();
+    drawing.leave?.(false);
     wake();
   };
 
   const resized = new ResizeObserver(measure);
-  const shown = new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting;
+  const shown = new IntersectionObserver((entries) => {
+    /* A busy page can hand over several at once. The last one is how it is now. */
+    seen = entries[entries.length - 1].isIntersecting;
     if (seen) wake();
     else sleep();
   });

@@ -366,7 +366,7 @@ the same rules, plus a few of its own:
 - Behind the headline of the home page is water made of small round dots, in `ink`
   (`components/site/hero-water.ts`). Slow rings run out from the words. The mouse lifts
   the dots around it in `brand` and leaves small rings, and so does a tap. The dots fade
-  out before every word, button and picture. This and the footer are the only drawings of
+  out before every word, button and picture. They are for computers: a touch screen or a window under 1024px has none. This and the footer are the only drawings of
   this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
   `ink-2`, in one sentence run.
