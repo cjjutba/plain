@@ -121,8 +121,9 @@ export function ProductDialog({
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {others.map((one) => (
                   <li key={one.slug}>
-                    <button type="button" onClick={() => onMove(one.slug)} className="h-8 rounded-pill bg-fill px-3.5 text-[13.5px] transition-colors hover:bg-hover focus-ring">
+                    <button type="button" onClick={() => onMove(one.slug)} className="flex h-8 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] transition-colors hover:bg-hover focus-ring">
                       {one.title}
+                      <ProBadge small />
                     </button>
                   </li>
                 ))}
