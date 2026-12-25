@@ -78,7 +78,7 @@ when a task leaves you a choice.
   none: its pictures are quiet, and the page of a screen opens it live.
 - `components/site/list-page.tsx`: the page with every screen or block, and the page
   of one group (`/screens/auth`, `/blocks/ai-assistant-app`), which is a line in the menu of the first. They have no sidebar.
-  `library-list.tsx` is the list on them and keeps what it shows in the address (`?tab=`, `?show=`, `?sort=` and `?q=`).
+  `library-list.tsx` is the list on them, 24 cards at a time, and keeps what it shows in the address (`?tab=`, `?show=`, `?sort=` and `?q=`).
   `lib/list-groups.ts` says what the groups
   hold. A group never has the name of a screen, because they share one
   address. A product's screens are only on its own page.

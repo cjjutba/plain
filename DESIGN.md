@@ -342,7 +342,7 @@ the same rules, plus a few of its own:
 - Screens and Blocks have no sidebar. They open like the products page: a title that says what is there, one
   line that counts it and one button. Under it is a row with a menu of the groups on the left, each a page of its own, and the tabs All
   and New beside it. Free, Pro and the order are on the right. A second press on Free or Pro shows both again. The row stays
-  under the bar while the pictures scroll, and on a phone only its left part does. Then come the pictures, with only the name under each, and no box, heading or
+  under the bar while the pictures scroll, and on a phone only its left part does. Then come the pictures, 24 at a time while someone scrolls, with only the name under each, and no box, heading or
   text between them.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.

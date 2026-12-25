@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { savedCards, type LibraryCard } from "@/lib/latest";
 import { useCards } from "@/lib/use-cards";
 import { useLibrary } from "@/lib/use-library";
@@ -14,7 +13,7 @@ import { savedNow, useChosen } from "./account/saves";
 import { accountOnce, useWho } from "./account/who";
 import { FilterRow } from "./filter-row";
 import { PICTURES } from "./frame";
-import { CARD_LOADING, LibraryCardItem, WIDE } from "./library-card";
+import { LibraryCardItem, cardPlaceholders } from "./library-card";
 import { MoreOnScroll } from "./more-on-scroll";
 
 type Tab = "latest" | "product" | "screen" | "block" | "saved";
@@ -37,14 +36,6 @@ const STEP = 12;
 
 /* A visitor sees the first row, which the window cuts. */
 const GRID = cn(PICTURES, "mt-6 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:max-3xl:[&>li:nth-child(n+4)]:hidden visitor:3xl:[&>li:nth-child(n+5)]:hidden");
-
-/** Cards that are on their way, as large as the ones that come. A block is wide on a phone too. */
-const placeholders = (blocks: boolean) => Array.from({ length: STEP }, (_, n) => (
-  <li key={n} aria-hidden="true" className={cn(blocks && "max-sm:col-span-2")}>
-    <div className={cn(WIDE, "relative rounded-[14px] bg-fill sm:rounded-card", !blocks && "max-sm:aspect-[1/2]")}>{CARD_LOADING}</div>
-    <Skeleton className="mt-3 h-[21px] w-1/2" />
-  </li>
-));
 
 /** What someone saved, once the account answered. Null when it did not. */
 function useSaved(on: boolean) {
@@ -118,7 +109,7 @@ export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How ma
         </ul>
       ) : empty ? (
         <ul role="list" className={GRID}>
-          {placeholders(tab === "block")}
+          {cardPlaceholders(tab === "block", STEP)}
         </ul>
       ) : (
         <div className="mt-6 grid min-h-72 place-items-center rounded-card text-center text-[15px] text-ink-2" role="status">
@@ -149,7 +140,7 @@ export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How ma
           onMore={() => show({ tab, price, count: cards.length + STEP })}
           grid={GRID}
           /* As many as the widest row has. */
-          skeletons={placeholders(tab === "block").slice(0, 6)}
+          skeletons={cardPlaceholders(tab === "block", 6)}
           className="visitor:hidden"
         />
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { XIcon } from "@/components/icons/x";
@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils";
 import { FilterMenu } from "./filter-menu";
 import { FilterRow } from "./filter-row";
 import { GUTTER, PICTURES } from "./frame";
-import { LibraryCardItem } from "./library-card";
+import { LibraryCardItem, cardPlaceholders } from "./library-card";
+import { MoreOnScroll } from "./more-on-scroll";
 
 type Show = "all" | "free" | "pro";
 type ListProps = ListPage & {
@@ -42,6 +43,9 @@ const SORT = [
   { id: "latest", label: "Latest" },
   { id: "name", label: "A to Z" },
 ] as const;
+
+/** How many it shows at first, and how many more come at a time. It is whole rows, whatever fits in one. */
+const STEP = 24;
 
 /** What the address asks for: ?tab=new, ?show=free, ?sort=name and the words of the search in ?q=. */
 const read = (params: { get(name: string): string | null }): Asked => ({
@@ -101,6 +105,11 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
     if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ behavior: "instant" });
   }
 
+  /* Another list starts at its top again. */
+  const what = `${query} ${isNew ? "new" : "all"} ${show} ${sort}`;
+  const [grown, setGrown] = useState({ what, count: STEP });
+  const count = grown.what === what ? grown.count : STEP;
+
   const mixed = cards.some(({ pro }) => pro) && cards.some(({ pro }) => !pro);
   const noun = `${kind}s`;
   return (
@@ -137,11 +146,28 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
           </p>
         </div>
         {listed.length > 0 ? (
-          <ul role="list" className={PICTURES}>
-            {listed.map((card, n) => (
-              <LibraryCardItem key={card.href} card={card} eager={!query && n < 3} tryIt />
-            ))}
-          </ul>
+          <>
+            <ul role="list" className={PICTURES}>
+              {listed.slice(0, count).map((card, n) => (
+                <LibraryCardItem key={card.href} card={card} eager={!query && n < 3} tryIt />
+              ))}
+            </ul>
+            {listed.length > STEP && (
+              <MoreOnScroll
+                key={what}
+                shown={Math.min(count, listed.length)}
+                total={listed.length}
+                /* They came with the page. */
+                ready
+                onWant={() => {}}
+                onMore={() => setGrown({ what, count: count + STEP })}
+                grid={PICTURES}
+                /* As many as the widest row has. */
+                skeletons={cardPlaceholders(kind === "block", 4)}
+                className="mt-7 sm:mt-9"
+              />
+            )}
+          </>
         ) : (
           <p className="flex min-h-40 items-start gap-3 text-[15.5px] text-ink-2">
             {!query || entries ? (

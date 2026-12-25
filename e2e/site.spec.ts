@@ -512,6 +512,8 @@ const listOf = (page: Page) => {
     price: main.getByRole("group", { name: "Price" }),
     sort: main.getByRole("button", { name: /^Sort: / }),
     cards: main.getByRole("listitem"),
+    /** How many the list has, also the ones that come while someone scrolls. */
+    total: main.getByRole("status").filter({ hasText: /^\d+ (screens?|blocks?)$/ }),
     menu: page.getByRole("menu"),
   };
 };
@@ -528,32 +530,34 @@ test("the filter works before the page has started", async ({ browser, baseURL }
 test("the screens page shows only what is free, only Pro or only what is new, and sorts by name", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/screens");
-  const { groups, show, price, sort, cards, menu } = listOf(page);
-  const all = await cards.count();
+  const { groups, show, price, sort, cards, menu, total } = listOf(page);
+  const count = async () => parseInt(await total.innerText());
+  const all = await count();
   const free = price.getByRole("link", { name: "Free" });
   await free.press("Enter");
   await expect(free).toHaveAttribute("aria-current", "true");
-  await expect(cards.filter({ hasText: "Pill auth" })).toBeVisible();
+  await expect(cards.filter({ hasText: "Focus issues" })).toBeVisible();
   /* The menu has only the groups that fit. */
   await groups.press("Enter");
   await expect(menu.getByRole("menuitem", { name: "Auth" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: /^Booking/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  const freeCount = await cards.count();
+  const freeCount = await count();
+  expect(freeCount).toBeLessThan(all);
   await price.getByRole("link", { name: "Pro" }).press("Enter");
-  await expect(cards.filter({ hasText: "Pill auth" })).toHaveCount(0);
-  await expect(cards).toHaveCount(all - freeCount);
+  await expect(cards.filter({ hasText: "Focus issues" })).toHaveCount(0);
+  await expect(total).toHaveText(`${all - freeCount} screens`);
   await sort.press("Enter");
   await menu.getByRole("menuitemradio", { name: "A to Z" }).press("Enter");
   await expect(cards.first()).toContainText("Almanac trial");
   /* The address has it, so a link can open the page this way. */
   await expect(page).toHaveURL(/\/screens\?show=pro&sort=name$/);
   await page.reload();
-  await expect(cards).toHaveCount(all - freeCount);
+  await expect(total).toHaveText(`${all - freeCount} screens`);
   await expect(cards.first()).toContainText("Almanac trial");
   /* A second press takes the filter off. */
   await price.getByRole("link", { name: "Pro" }).click();
-  await expect(cards).toHaveCount(all);
+  await expect(total).toHaveText(`${all} screens`);
   await show.getByRole("link", { name: "New" }).click();
   await expect(page).toHaveURL(/\/screens\?sort=name&tab=new$/);
   await expect(cards).toHaveCount(24);
@@ -567,7 +571,13 @@ test("the row over the pictures stays in sight, and a press far down starts at t
     await page.setViewportSize(SIZES[size]);
     await open(page, "/screens");
     const { groups, show, price, cards } = listOf(page);
-    await cards.nth(60).scrollIntoViewIfNeeded();
+    /* More come at the end, and it says so while they do. */
+    await expect(cards).toHaveCount(24);
+    await cards.last().scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 600);
+    await expect(page.getByRole("main").getByText("Loading more")).toBeVisible();
+    await expect(cards).toHaveCount(48);
+    await cards.nth(40).scrollIntoViewIfNeeded();
     await expect(groups).toBeInViewport();
     /* A phone has room for one line of it. */
     if (size === "phone") await expect(price).not.toBeInViewport();
@@ -916,7 +926,7 @@ test("the library on the home page works for a visitor, and the rest of the page
 for (const size of ["desktop", "phone"] as const)
   test(`a screen opens from its picture and works, ${size}`, async ({ page }) => {
     await page.setViewportSize(SIZES[size]);
-    await open(page, "/screens");
+    await open(page, "/screens/auth");
     await page.getByRole("link", { name: "Try Pill auth", exact: true }).click();
     await page.waitForURL("**/try/pill-auth-screen");
     const screen = page.frameLocator("iframe");

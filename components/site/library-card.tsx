@@ -15,7 +15,7 @@ import { PartPicture } from "./pro-picture";
 import { Thumb } from "./thumb";
 import { TryLink } from "./try-link";
 
-export const WIDE = "aspect-[1/0.62]";
+const WIDE = "aspect-[1/0.62]";
 
 /** A screen with a look of its own has the picture of its mode, and anything else follows the site. */
 const shownPictures = (pictures: Pictures, mode: LibraryCard["mode"]): Pictures => (mode && pictures[mode] ? { [mode]: pictures[mode], phone: pictures.phone } : pictures);
@@ -28,7 +28,15 @@ function CardPicture({ card: { kind, pictures, thumb, mode }, eager }: { card: L
 }
 
 /** What moves in the box of a picture until the picture is there. */
-export const CARD_LOADING = <Skeleton className="absolute inset-0 rounded-[14px] bg-hover sm:rounded-card" />;
+const CARD_LOADING = <Skeleton className="absolute inset-0 rounded-[14px] bg-hover sm:rounded-card" />;
+
+/** Cards that are on their way, as large as the ones that come. A block is wide on a phone too. */
+export const cardPlaceholders = (blocks: boolean, count: number) => Array.from({ length: count }, (_, n) => (
+  <li key={n} aria-hidden="true" className={cn(blocks && "max-sm:col-span-2")}>
+    <div className={cn(WIDE, "relative rounded-[14px] bg-fill sm:rounded-card", !blocks && "max-sm:aspect-[1/2]")}>{CARD_LOADING}</div>
+    <Skeleton className="mt-3 h-[21px] w-1/2" />
+  </li>
+));
 
 /** A picture with its name under it. It is the card of the library home and of the pages with every screen or block. Kept as it is while more come after it, or a long list would draw every card again. */
 export const LibraryCardItem = memo(function LibraryCardItem({ card, eager, late, tryIt }: { card: LibraryCard; eager?: boolean; /** It came after the page did, so its picture is still on its way. */ late?: boolean; /** A free screen has a button that opens it live. */ tryIt?: boolean }) {
