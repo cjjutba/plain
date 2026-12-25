@@ -353,8 +353,9 @@ the same rules, plus a few of its own:
 - Library opens the bar itself. It grows into the panel as one shape in 480ms and back in
   340ms, with the same 22px corners, and it can turn around halfway. The links stay where
   they are and nothing is scaled, so no letter moves or blurs. The panel has five small
-  drawings, the same app from far to near, each with a name and a number. In a drawing one
-  thing is in the accent and moves when it is pointed at. It opens by pointing at it, with a
+  drawings, the same app from far to near, each with a name and a number. A drawing has one
+  thing in the accent. It moves for as long as its tile is pointed at, in rounds of 2400ms that
+  start and end at rest, and then ends its round a little faster. It opens by pointing at it, with a
   press or with the down arrow. What is beside the bar fades when the panel needs its room.
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.

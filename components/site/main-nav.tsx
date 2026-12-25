@@ -14,9 +14,8 @@ export const BAR = "border border-line bg-surface shadow-[inset_0_1px_0_color-mi
 
 const LINK = "relative z-10 flex h-9 items-center rounded-pill px-3.5 text-[14px] text-ink-2 transition-colors duration-(--motion-base) hover:text-ink focus-ring";
 const LIBRARY = "library";
-/** Half of the open bar, and a step from one tile to the next. The classes below hold the same numbers. */
-const HALF = 308;
-const STEP = 120;
+/** What is in the open bar beside its five tiles: 4px between two, and 10px and a line at each end. */
+const REST = 38;
 
 type Spot = { left: number; width: number; shown: boolean; /** Another number when it appears again, so it fades in there and does not slide in from its old place. */ time: number };
 
@@ -53,6 +52,7 @@ function useSpot(nav: React.RefObject<HTMLElement | null>, at: string | undefine
 export function MainNav({ path, library, pages, onCover }: { path: string; library: (LibraryPage & NavPage)[]; pages: NavPage[]; /** Tells how far the open panel reaches from the left of the window, or null when it closes. */ onCover: (right: number | null) => void }) {
   const nav = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const id = useId();
   /* "over" closes when the mouse leaves. "press" stays until it is closed. */
@@ -86,10 +86,21 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
     [],
   );
 
+  /* A drawing moves for as long as its tile is pointed at. After that it ends its round, a little faster, so it never stops halfway. */
+  useEffect(() => {
+    const at = tile !== null && list.current?.querySelectorAll<HTMLElement>("[data-tile]")[tile];
+    if (!at) return;
+    const pace = (rate: number) => at.getAnimations({ subtree: true }).forEach((a) => a.updatePlaybackRate(rate));
+    at.dataset.play = "";
+    pace(1);
+    return () => pace(1.6);
+  }, [tile]);
+
   useEffect(() => {
     if (!open) return;
     const box = nav.current!.getBoundingClientRect();
-    onCover(box.left + box.width / 2 + HALF);
+    const wide = list.current!.children[list.current!.children.length - 1].clientWidth * 5 + REST;
+    onCover(box.left + (box.width + wide) / 2);
     const close = () => setOpen(false);
     const onPress = (e: PointerEvent) => !nav.current?.contains(e.target as Node) && close();
     const onKey = (e: KeyboardEvent) => {
@@ -115,7 +126,7 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
     <nav
       ref={nav}
       aria-label="Main"
-      className="relative isolate hidden h-11 items-center gap-0.5 px-1 lg:flex"
+      className="relative isolate hidden h-11 items-center gap-0.5 px-1 [--side:calc(50%-2.5*var(--tile)-19px)] [--tile:128px] lg:flex xl:[--tile:144px]"
       onPointerOver={(e) => {
         if (e.pointerType !== "mouse") return;
         const target = e.target as HTMLElement;
@@ -169,13 +180,18 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
         className={cn(
           BAR,
           "absolute z-0 overflow-hidden rounded-[22px] ease-[cubic-bezier(0.32,0.72,0,1)] transition-[inset,box-shadow] motion-reduce:transition-none",
-          open ? "top-0 right-[calc(50%-308px)] bottom-[-144px] left-[calc(50%-308px)] shadow-pop duration-[480ms]" : "inset-0 duration-[340ms]",
+          open ? "top-0 right-(--side) bottom-[-164px] xl:bottom-[-176px] left-(--side) shadow-pop duration-[480ms]" : "inset-0 duration-[340ms]",
         )}
       >
         <ul
+          ref={list}
           id={id}
           aria-label="Library"
           onPointerLeave={() => setTile(null)}
+          onAnimationIteration={(e) => {
+            const at = (e.target as Element).closest<HTMLElement>("[data-tile]");
+            if (at && at.dataset.tile !== String(tile)) delete at.dataset.play;
+          }}
           onKeyDown={(e) => {
             const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
             if (!step) return;
@@ -183,19 +199,20 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
             const links = [...e.currentTarget.querySelectorAll("a")];
             links[(links.indexOf(document.activeElement as HTMLAnchorElement) + step + links.length) % links.length].focus();
           }}
-          className={cn("absolute top-12 left-1/2 -ml-[299px] flex w-[596px] gap-1", !open && "invisible transition-[visibility] duration-(--motion-fast)")}
+          className={cn("absolute top-12 left-1/2 flex w-max -translate-x-1/2 gap-1", !open && "invisible transition-[visibility] duration-(--motion-fast)")}
         >
           {lit >= 0 && (
             <li
               aria-hidden
-              className="absolute inset-y-0 left-0 w-29 rounded-[14px] bg-fill transition-[translate] duration-(--motion-slow) ease-plain motion-reduce:transition-none starting:opacity-0"
-              style={{ translate: `${lit * STEP}px 0` }}
+              className="absolute inset-y-0 left-0 w-(--tile) rounded-[14px] bg-fill transition-[translate] duration-(--motion-slow) ease-plain motion-reduce:transition-none starting:opacity-0"
+              style={{ translate: `calc(${lit} * (var(--tile) + 4px)) 0` }}
             />
           )}
           {library.map((p, n) => (
             <li
               key={p.href}
-              className={cn("w-29 transition-opacity ease-plain", open ? "duration-(--motion-slow)" : "opacity-0 duration-[90ms]")}
+              data-tile={n}
+              className={cn("w-(--tile) transition-opacity ease-plain", open ? "duration-(--motion-slow)" : "opacity-0 duration-[90ms]")}
               style={open ? { transitionDelay: `${110 + Math.abs(n - 2) * 45}ms` } : undefined}
             >
               <Link
@@ -209,13 +226,13 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
                   /* Not back to the button: there the arrow that scrolls the new page would open the panel again. */
                   e.currentTarget.blur();
                 }}
-                className="group/tile relative block rounded-[14px] p-3 pt-2 focus-ring-inset"
+                className="group/tile relative block rounded-[14px] p-3 focus-ring-inset"
               >
                 {p.art}
-                <span className="mt-1.5 block text-[13.5px] font-medium text-ink">{p.label}</span>{" "}
-                <span className="flex h-5 items-center justify-between text-[12.5px] text-ink-2 tabular-nums">
-                  {p.count} {p.badge}
-                </span>
+                <span className="mt-2.5 flex h-6 items-center justify-between text-[14px] font-medium xl:text-[15px] text-ink">
+                  {p.label} {p.badge}
+                </span>{" "}
+                <span className="block text-[13.5px] text-ink-2 tabular-nums">{p.count}</span>
               </Link>
             </li>
           ))}
