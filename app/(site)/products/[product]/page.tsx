@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { HowToGet, inApp, liveOf } from "@/components/docs/pro-page";
 import { ProStage } from "@/components/docs/pro-stage";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
-import { FITTED, GUTTER } from "@/components/site/frame";
+import { GUTTER } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
@@ -33,11 +33,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function ProductPage(props: Props) {
   return (
     <div className={cn(GUTTER, "pt-10 pb-20 sm:pt-14 sm:pb-28 lg:pt-6")}>
-      <div className={FITTED}>
-        <Suspense fallback={<div aria-busy className="min-h-dvh" />}>
-          <Content {...props} />
-        </Suspense>
-      </div>
+      <Suspense fallback={<div aria-busy className="min-h-dvh" />}>
+        <Content {...props} />
+      </Suspense>
     </div>
   );
 }
@@ -102,8 +100,8 @@ function piecesFor(product: ProProduct): Piece[] {
   }));
 }
 
-/* Three in a row on a computer. On a phone two pages fit beside each other, and a part needs the whole row. */
-const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3";
+/* Three in a row on a computer, and more on a large screen. On a phone two pages fit beside each other, and a part needs the whole row. */
+const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-6";
 const PAGES = `${GRID} grid-cols-2`;
 
 function Flows({ product }: { product: ProProduct }) {
