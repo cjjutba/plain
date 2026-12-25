@@ -450,9 +450,7 @@ import { Badge } from "${importOf(items, "badge")}"
 import { ProviderButtons } from "${importOf(items, "provider-buttons")}"
 import { ${use.match(/\w+/)![0]} } from "${importOf(items, screen)}"
 import { CheckIcon } from "${importOf(items, "icon-check")}"
-
-const save = async () => {}
-
+${use.includes("{save}") ? "\nconst save = async () => {}\n" : ""}
 export default function Page() {
   return (
     <main className="bg-fill text-ink rounded-pill">
