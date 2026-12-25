@@ -3,7 +3,6 @@
   "name": "data-table",
   "title": "Data table",
   "description": "A table that sorts, filters, pages and selects on its own. Give it rows and columns.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

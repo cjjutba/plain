@@ -205,11 +205,3 @@ export function Table({ head, cols, children }: { head: string[]; cols: string[]
   );
 }
 
-export function Swatch({ value }: { value: string }) {
-  return (
-    <span className="inline-flex items-center gap-2 font-mono text-[12.5px] text-ink">
-      <span aria-hidden className="size-4 shrink-0 rounded-[5px] ring-1 ring-line ring-inset" style={{ background: value }} />
-      {value}
-    </span>
-  );
-}

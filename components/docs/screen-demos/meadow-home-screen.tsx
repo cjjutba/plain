@@ -145,7 +145,6 @@ function MeadowHomeScreenDemo() {
         onCreateTalk={saved}
         onBookmark={saved}
         onSaveNotes={saved}
-        onTintChange={() => {}}
         {...STARTS[view]}
       />
       {picker}

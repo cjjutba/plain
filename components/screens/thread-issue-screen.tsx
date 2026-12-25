@@ -475,7 +475,6 @@ export function ThreadIssueScreen({
 
   const [place, setPlace] = React.useState<Place>(() => ({ view: defaultView === "new" && !onCreateIssue && !onChange ? "list" : defaultIssue || defaultView !== "issue" ? defaultView : "list", issue: defaultIssue }))
   const [query, setQuery] = React.useState(defaultQuery)
-  const [aim, setAim] = React.useState<{ id: string; at: number } | null>(null)
   const [search, setSearch] = React.useState(defaultPanel === "search")
   const [keys, setKeys] = React.useState(defaultPanel === "keys")
   const [said, setSaid] = React.useState("")
@@ -632,7 +631,6 @@ export function ThreadIssueScreen({
 
   const show = (next: Place) => {
     setPlace(next)
-    setAim(null)
     onViewChange?.(next.view, next.issue)
     requestAnimationFrame(() => {
       const top = root.current
@@ -640,9 +638,8 @@ export function ThreadIssueScreen({
       top?.querySelector<HTMLElement>("[data-start]")?.focus({ preventScroll: true })
     })
   }
-  const open = useStable((id: string, about?: string) => {
+  const open = useStable((id: string) => {
     if (id !== openId || place.view !== "issue") show({ view: "issue", issue: id })
-    if (about) setAim({ id: about, at: (aim?.at ?? 0) + 1 })
   })
   const go = useStable((view: ThreadIssueView, more?: { draft?: Partial<Draft>; query?: string }) => {
     if (more?.query !== undefined) setQuery(more.query)
@@ -730,7 +727,7 @@ export function ThreadIssueScreen({
     const key = event.key.toLowerCase()
     if (key === "c" && desk.can.create && place.view !== "new") return (event.preventDefault(), go("new"))
     if (key === "u" && place.view === "issue") return (event.preventDefault(), go("list"))
-    if ("lamrpyteb".includes(key) && key.length === 1) press(key)
+    if ("lamrpte".includes(key) && key.length === 1) press(key)
   })
   React.useEffect(() => {
     window.addEventListener("keydown", keyDown)
@@ -772,7 +769,7 @@ export function ThreadIssueScreen({
           ) : place.view === "new" ? (
             <NewIssue key={JSON.stringify(place.draft ?? null)} draft={place.draft} template={template} />
           ) : place.view === "issue" && issue ? (
-            <IssuePage key={issue.id} issue={issue} aim={aim} />
+            <IssuePage key={issue.id} issue={issue} />
           ) : place.view === "issue" ? (
             <main aria-label="Issue" className="flex-1 px-4 py-16 md:py-24">
               <h1 className="sr-only">Issue</h1>
@@ -1230,7 +1227,7 @@ function KeysDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open
 
 /* One issue */
 
-function IssuePage({ issue, aim }: { issue: ThreadIssue; aim: { id: string; at: number } | null }) {
+function IssuePage({ issue }: { issue: ThreadIssue }) {
   const desk = useDesk()
   const { act, can, me } = desk
   const pills = React.useRef<HTMLDivElement>(null)
@@ -1253,11 +1250,6 @@ function IssuePage({ issue, aim }: { issue: ThreadIssue; aim: { id: string; at: 
     box.scrollIntoView({ block: "start" })
     box.focus({ preventScroll: true })
   })
-  React.useEffect(() => {
-    if (!aim) return
-    const frame = requestAnimationFrame(() => jump(aim.id))
-    return () => cancelAnimationFrame(frame)
-  }, [aim, jump])
 
   /* A panel that opens at the start is further down the page. */
   React.useEffect(() => {

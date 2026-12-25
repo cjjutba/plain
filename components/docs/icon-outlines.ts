@@ -21,6 +21,3 @@ export function drawingOf(name: IconName): Outline {
 /** The icons of one category. */
 export const drawingsOf = (category: IconCategory): Record<string, Outline> =>
   Object.fromEntries(ICONS.filter((icon) => icon.category === category).map(({ name }) => [name, drawingOf(name)]));
-
-/** Every icon. */
-export const OUTLINES: Record<string, Outline> = Object.fromEntries((Object.keys(DRAWINGS) as IconName[]).map((name) => [name, drawingOf(name)]));

@@ -3,7 +3,6 @@
   "name": "timeline",
   "title": "Timeline",
   "description": "Events in order, joined by a line. Each has a mark, a title, a time and an optional body.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"

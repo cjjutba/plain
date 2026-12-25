@@ -3,7 +3,6 @@
   "name": "card",
   "title": "Card",
   "description": "Surface card with a header, an action slot, content and right-aligned footer actions.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"

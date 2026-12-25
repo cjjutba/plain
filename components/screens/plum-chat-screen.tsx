@@ -449,7 +449,7 @@ type Chat = {
   /** The look, for what opens in the body of the page. */
   pop: string
   /** What there is a callback for. */
-  can: Record<"send" | "edit" | "remove" | "react" | "pin" | "save" | "draft" | "schedule" | "create" | "update" | "leave" | "status" | "presence" | "pause" | "call" | "device" | "link" | "signOut", boolean>
+  can: Record<"send" | "edit" | "remove" | "react" | "pin" | "save" | "schedule" | "create" | "update" | "leave" | "status" | "presence" | "pause" | "call" | "device" | "link" | "signOut", boolean>
 }
 const ChatContext = React.createContext<Chat>(null!)
 const useChat = () => React.useContext(ChatContext)
@@ -646,7 +646,6 @@ function PlumChatScreen(props: PlumChatScreenProps) {
       react: !!onReact,
       pin: !!onPin,
       save: !!onSave,
-      draft: !!onDraft,
       schedule: !!onSchedule,
       create: !!onCreateChannel,
       update: !!onUpdateChannel,
@@ -659,7 +658,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
       link: !!messageHref,
       signOut: !!onSignOut,
     }),
-    [onSend, onEdit, onDelete, onReact, onPin, onSave, onDraft, onSchedule, onCreateChannel, onUpdateChannel, onLeaveChannel, onStatus, onPresence, onPause, onJoinCall, onCallDevice, messageHref, onSignOut]
+    [onSend, onEdit, onDelete, onReact, onPin, onSave, onSchedule, onCreateChannel, onUpdateChannel, onLeaveChannel, onStatus, onPresence, onPause, onJoinCall, onCallDevice, messageHref, onSignOut]
   )
   const chat = useValue({ me, people, channels: rooms.items, now, timeZone, settings, recent, pop, can })
 
