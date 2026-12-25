@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import "@fontsource-variable/inter"
 
 import { attempt, followLink, formatDate, initials, localDay, minorUnits, money, newId } from "@/lib/block-utils"
@@ -2203,7 +2204,7 @@ function Grid({
       ref={box}
       role="grid"
       aria-label={view.name}
-      aria-rowcount={rows.length + 1}
+      aria-rowcount={rows.length + 2}
       aria-colcount={every.length}
       aria-multiselectable
       onClick={onClick}
@@ -2286,22 +2287,9 @@ function Grid({
           </div>
         </div>
 
-        {rows.map((record, n) => (
-          <Row
-            key={record.id}
-            object={object}
-            record={record}
-            index={n + 2}
-            columns={every}
-            active={spot?.row === record.id ? spot.col : -1}
-            rest={rest.row === record.id ? rest.col : -1}
-            edit={spot?.row === record.id ? edit : null}
-            selected={chosen.has(record.id)}
-            onDone={done}
-          />
-        ))}
+        <Rows object={object} rows={rows} columns={every} spot={spot} rest={rest} edit={edit} chosen={chosen} top={before?.top ?? 0} onDone={done} />
 
-        <div role="row" className="sticky bottom-0 z-20 grid h-9 grid-cols-(--cols)">
+        <div role="row" aria-rowindex={rows.length + 2} className="sticky bottom-0 z-20 grid h-9 grid-cols-(--cols)">
           {every.map((column, col) => (
             <div key={column.field.id} role="gridcell" className={cn("min-w-0 border-e border-b border-line bg-page", !col && cn("sticky start-0 z-10", shade))}>
               <SumMenu
@@ -2482,10 +2470,104 @@ function HeadMenu({
 }
 
 /** One record. It is drawn again only when something about it changes. */
+/** A list this short is in the page whole, so the browser can find any word in it. */
+const FEW = 60
+/** How many rows are ready above and below the ones that show. */
+const SPARE = 10
+/** The height of this many rows. Each is `h-9`. */
+const tall = (count: number) => `calc(var(--spacing) * ${count * 9})`
+
+/**
+ * The rows of a long table: the ones that show and a few around them. The space of the others stays empty.
+ * How far the table is scrolled is kept here, so a scroll draws the rows and not the header and the sums.
+ */
+function Rows({
+  object,
+  rows,
+  columns,
+  spot,
+  rest,
+  edit,
+  chosen,
+  top,
+  onDone,
+}: {
+  object: CrmObject
+  rows: CrmRecord[]
+  columns: Column[]
+  spot: Spot | null
+  rest: Spot
+  edit: { seed?: string } | null
+  chosen: Set<string>
+  /** How far the table is scrolled when it opens. */
+  top: number
+  onDone: React.ComponentProps<typeof Row>["onDone"]
+}) {
+  const end = React.useRef<HTMLDivElement>(null)
+  const [near, setNear] = React.useState({ from: Math.floor(top / 36) - SPARE, count: 50 })
+  /* A press on a checkbox puts the focus in a row that is not the active one. */
+  const [held, setHeld] = React.useState<string>()
+
+  React.useLayoutEffect(() => {
+    const area = end.current!.closest<HTMLElement>("[role=grid]")!
+    const look = () => {
+      const row = area.querySelector(`[role=row][data-row]:not([data-row="${HEAD}"])`)
+      /* A larger font in the browser makes the rows taller than 36. */
+      const height = (row && parseFloat(getComputedStyle(row).height)) || 36
+      /* In steps of five, so most of a scroll draws nothing. */
+      const from = Math.floor(area.scrollTop / height / 5) * 5 - SPARE
+      const count = Math.ceil(area.clientHeight / height / 5) * 5 + 5 + SPARE * 2
+      setNear((old) => (old.from === from && old.count === count ? old : { from, count }))
+      setHeld(area.contains(document.activeElement) ? document.activeElement?.closest<HTMLElement>("[data-row]")?.dataset.row : undefined)
+    }
+    /* Drawn at once, or a jump to the last row shows an empty table for a moment. */
+    const onScroll = () => flushSync(look)
+    const watch = new ResizeObserver(look)
+    watch.observe(area)
+    watch.observe(end.current!)
+    area.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      watch.disconnect()
+      area.removeEventListener("scroll", onScroll)
+    }
+  }, [])
+
+  const all = rows.length <= FEW
+  const from = all ? 0 : Math.max(0, Math.min(near.from, rows.length - near.count))
+  const to = all ? rows.length : Math.min(rows.length, Math.max(0, near.from) + near.count)
+  /* The row that Tab goes to and the one with the focus stay, wherever the table is scrolled. */
+  const drawn = rows.flatMap((record, n) => ((n >= from && n < to) || record.id === rest.row || record.id === held ? [n] : []))
+
+  return (
+    <>
+      {drawn.map((n, i) => {
+        const record = rows[n]
+        return (
+          <Row
+            key={record.id}
+            object={object}
+            record={record}
+            index={n + 2}
+            gap={n - (i ? drawn[i - 1] + 1 : 0)}
+            columns={columns}
+            active={spot?.row === record.id ? spot.col : -1}
+            rest={rest.row === record.id ? rest.col : -1}
+            edit={spot?.row === record.id ? edit : null}
+            selected={chosen.has(record.id)}
+            onDone={onDone}
+          />
+        )
+      })}
+      <div ref={end} aria-hidden style={{ height: tall(rows.length - 1 - (drawn.at(-1) ?? -1)) }} />
+    </>
+  )
+}
+
 const Row = React.memo(function Row({
   object,
   record,
   index,
+  gap,
   columns,
   active,
   rest,
@@ -2496,6 +2578,8 @@ const Row = React.memo(function Row({
   object: CrmObject
   record: CrmRecord
   index: number
+  /** How many rows before it are not drawn. */
+  gap: number
   columns: Column[]
   active: number
   /** The cell that Tab goes to. */
@@ -2510,6 +2594,7 @@ const Row = React.memo(function Row({
       aria-rowindex={index}
       aria-selected={selected}
       data-row={record.id}
+      style={gap ? { marginTop: tall(gap) } : undefined}
       className={cn(
         "grid h-9 grid-cols-(--cols) [--cell:var(--page)] [--cell-tint:var(--tint)]",
         selected ? "[--cell:var(--picked)] [--cell-tint:var(--picked)]" : "hover:[--cell-tint:var(--point-tint)] hover:[--cell:var(--point)]"
