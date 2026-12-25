@@ -102,6 +102,16 @@ const second = cn(pill, "bg-fill text-ink hover:bg-hover")
 const panel = "overflow-hidden rounded-2xl bg-surface"
 const row = cn("flex w-full cursor-pointer items-center gap-4 px-4 text-start transition-colors duration-300 scroll-mb-32 focus-ring-inset hover:bg-(--over)", EASE)
 const popup = cn(look, "gap-0 overflow-hidden rounded-[24px] border-0 bg-(--popup) p-0 text-[16px] leading-[22px] text-ink [--surface:var(--group)] dark:[--surface:var(--group)] sm:max-w-[400px]")
+/** A tall dialog that starts in its first field. */
+const tall = {
+  "data-density": "comfortable",
+  showCloseButton: false,
+  className: cn(popup, "sm:h-[640px] max-sm:h-[calc(100dvh-2rem)]"),
+  onOpenAutoFocus: (event: Event) => {
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>("input")?.focus()
+  },
+}
 /* The tick boxes are ink, like the main button. */
 const tick = "size-5 scroll-mb-40 rounded-[6px] [--brand-ink:var(--page)] [--brand:var(--ink)] bg-transparent"
 
@@ -644,17 +654,7 @@ function Finder({
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent
-        data-density="comfortable"
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className={cn(popup, "sm:h-[640px] max-sm:h-[calc(100dvh-2rem)]")}
-        onCloseAutoFocus={onCloseAutoFocus}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>("input")?.focus()
-        }}
-      >
+      <DialogContent {...tall} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
         <FinderBody {...{ title, label, rows, find, other, onOther, onPick, onClose }} />
       </DialogContent>
     </Dialog>
@@ -903,16 +903,7 @@ type Draft = Omit<MidnightOwner, "share"> & { share: string }
 function OwnerDialog({ start, owners, minShare, onSave, onRemove, onClose, onCloseAutoFocus }: { start: Draft | null; owners: MidnightOwner[]; minShare: number; onSave: (owner: MidnightOwner) => void; onRemove: (id: string) => void; onClose: () => void; onCloseAutoFocus?: (event: Event) => void }) {
   return (
     <Dialog open={!!start} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        data-density="comfortable"
-        showCloseButton={false}
-        className={cn(popup, "sm:h-[640px] max-sm:h-[calc(100dvh-2rem)]")}
-        onCloseAutoFocus={onCloseAutoFocus}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>("input")?.focus()
-        }}
-      >
+      <DialogContent {...tall} onCloseAutoFocus={onCloseAutoFocus}>
         {start && <OwnerForm {...{ start, owners, minShare, onSave, onRemove, onClose }} />}
       </DialogContent>
     </Dialog>

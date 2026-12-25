@@ -3,7 +3,7 @@
 import { DeckOnboardingScreen, type DeckOnboardingStep } from "@/components/screens/deck-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, search, useSteps } from "./shared";
+import { later, search, useSteps } from "./shared";
 
 const STEPS: { value: DeckOnboardingStep; label: string }[] = [
   { value: "start", label: "Where you are" },
@@ -23,7 +23,7 @@ const LATER: DeckOnboardingStep[] = ["guide", "name", "plan", "done"];
 /* In the top bar, between the name and the search, which is empty at every width. */
 const IN_THE_BAR = "top-3 bottom-auto left-[116px] z-40 [&_button]:w-[138px] max-[22.4rem]:left-[80px] max-[22.4rem]:[&_button]:w-[108px]";
 
-function DeckOnboardingDemo() {
+export default function DeckOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "Setup is finished", IN_THE_BAR);
   return (
     <>
@@ -51,13 +51,5 @@ function DeckOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function DeckOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <DeckOnboardingDemo />
-    </Asked>
   );
 }
