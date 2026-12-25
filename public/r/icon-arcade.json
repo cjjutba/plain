@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arcade",
+  "title": "Arcade machine icon",
+  "description": "The screen lights up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arcade.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cabinet\", as: \"body\", d: \"M4.5 1.5h7c1.2 0 1.75.55 1.75 1.75V6.5L12 8.5l1.5 2v4H2.5v-4l1.5-2-1.25-2V3.25c0-1.2.55-1.75 1.75-1.75Z\", low: true },\n  { part: \"screen\", as: \"body\", d: \"M6 3.5h4c.47 0 .75 .29 .75 .75v2c0 .47-.29 .75-.75 .75h-4c-.46 0-.75-.29-.75-.75v-2c0-.46 .29-.75 .75-.75Z\", cut: true, stone: true },\n  { part: \"controls\", as: \"line\", d: \"M6 10.5h.1M8.5 10.5h1.75\", cut: true },\n]\n\n/* The screen lights up. */\nconst motion: IconMotion = {\n  cabinet: settle(0.2),\n  screen: pop(1.1, \"8px 5.25px\"),\n  controls: settle(0.5),\n}\n\nfunction ArcadeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArcadeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arcade.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-component",
+  "title": "Component icon",
+  "description": "The parts come together.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/component.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M8.49 1.84l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", stone: true },\n  { part: \"right\", as: \"body\", d: \"M13.09 6.44l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", low: true },\n  { part: \"bottom\", as: \"body\", d: \"M8.49 11.04l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", stone: true },\n  { part: \"left\", as: \"body\", d: \"M3.89 6.44l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", low: true },\n]\n\n/* The parts come together. */\nconst motion: IconMotion = {\n  top: nudge(0, 0.6),\n  right: nudge(-0.6, 0),\n  bottom: nudge(0, -0.6),\n  left: nudge(0.6, 0),\n}\n\nfunction ComponentIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ComponentIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/component.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -16,6 +16,10 @@ rules. A bug that shows only in Safari's engine or Firefox can wait until the ni
 so fix what the night finds first. A change that no browser can show, such as one to the docs in
 `docs/`, opens nothing.
 
+For a pull request GitHub builds the site without every icon page, product part and share picture
+made ahead (`PLAIN_QUICK_BUILD=1`, `lib/ahead.ts`). The server makes one when a test opens it. The Build
+job of the CI workflow makes them all, and so does the night.
+
 To run everything by hand, open **Actions, Browsers, Run workflow** on GitHub. Pick the branch,
 or leave it on `main`.
 
@@ -69,7 +73,7 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
   console or a missing file, show words, pictures and fonts, and not scroll sideways.
 - **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;
   a whole onboarding with Back and Forward, an address that is taken and an invite
-  that fails; an icon picked from a list; an issue made, changed, deleted and undone. Each by keyboard alone, with
+  that fails; an icon picked from a list; an issue changed, deleted and brought back. Each by keyboard alone, with
   a mouse, and at the size of a phone. By keyboard, everything is reached with Tab
   or Shift and Tab, and has to show its focus.
 - **The site** (`site.spec.ts`): the links at the top, the search and the

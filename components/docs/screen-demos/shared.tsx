@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
@@ -9,39 +9,6 @@ import { cn } from "@/lib/utils";
 
 /** Stands in for a server. */
 export const later = (ms = 900) => new Promise<void>((done) => setTimeout(done, ms));
-
-/*
- * The screens are one small app. A link in one of them goes to the next
- * inside the same window, so the frame on a screen's page is that app too.
- */
-export const ROUTES: Record<string, string> = {
-  "/overview": "/view/overview-screen",
-  "/inbox": "/view/inbox-screen",
-  "/issues": "/view/issues-screen",
-  "/board": "/view/board-screen",
-  "/projects": "/view/projects-screen",
-  "/calendar": "/view/calendar-screen",
-  "/ask": "/view/ask-screen",
-  "/settings": "/view/settings-screen",
-  "/settings/members": "/view/settings-screen?page=members",
-  "/settings/billing": "/view/settings-screen?page=billing",
-  "/plans": "/view/plans-screen",
-  "/sign-in": "/view/pill-auth-screen",
-  "/welcome": "/view/onboarding-screen",
-};
-
-export function useGo() {
-  const router = useRouter();
-  return (href: string) => {
-    if (href.startsWith("/ask/")) return router.push("/view/chat-screen");
-    if (href.startsWith("/issues/")) return router.push(`/view/issue-detail-screen?id=${href.slice(8)}`);
-    /* A project is its issues. */
-    if (href.startsWith("/projects/")) return router.push("/view/issues-screen");
-    if (href === "#") return;
-    /* Anything else is a page the demo does not have, which has a screen too. */
-    router.push(ROUTES[href] ?? "/view/status-screen");
-  };
-}
 
 export const search = () => toast("Open your command menu here");
 

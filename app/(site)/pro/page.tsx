@@ -41,7 +41,7 @@ const PARTS = [
 ];
 
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
-const tile = "group relative overflow-hidden rounded-[28px] bg-fill transition-colors hover:bg-hover";
+const tile = "relative overflow-hidden rounded-[28px] bg-fill";
 /* On a phone the tiles are a row people swipe, so the page stays short. */
 const row = "mt-10 grid gap-4 sm:grid-cols-2 max-sm:-mx-5 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-5 max-sm:[scrollbar-width:none] max-sm:[&>li]:w-[82vw] max-sm:[&>li]:shrink-0 max-sm:[&>li]:snap-start";
 const cover = "outline-none after:absolute after:inset-0 after:z-1 after:rounded-[28px] focus-visible:after:focus-outline-inset";
@@ -136,7 +136,7 @@ function Sets() {
             <div className="absolute top-0 left-6 w-[86%] overflow-hidden rounded-xl border border-line">
               <ProPicture {...shown(BEHIND[set.id] ?? set.screens[0].name)} alt="" sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 82vw" />
             </div>
-            <div className="absolute top-14 left-[22%] w-full overflow-hidden rounded-xl border border-line shadow-pop transition-transform duration-300 ease-plain group-hover:-translate-y-1.5 motion-reduce:transition-none">
+            <div className="absolute top-14 left-[22%] w-full overflow-hidden rounded-xl border border-line shadow-pop">
               <ProPicture {...shown(set.cover)} alt="" sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 82vw" />
             </div>
           </div>

@@ -16,6 +16,7 @@ import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
 import { Button } from "@/components/ui/button";
 import { ICON_PROPS, iconInfo, iconPrompt, installCommand } from "@/lib/agent";
+import { ahead } from "@/lib/ahead";
 import { findBlock } from "@/lib/blocks";
 import { findComponent } from "@/lib/catalog";
 import { iconSvg } from "@/lib/icon-svg";
@@ -26,7 +27,7 @@ import { findScreen } from "@/lib/screens";
 type Props = { params: Promise<{ name: string }> };
 
 export function generateStaticParams() {
-  return ICONS.map(({ name }) => ({ name }));
+  return ahead(ICONS.map(({ name }) => ({ name })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -238,7 +239,7 @@ async function Content({ params }: Props) {
               <li key={other.name}>
                 <IconLink
                   href={`/icons/${other.name}`}
-                  className="flex h-24 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface px-2 text-center text-[13px] text-ink-2 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
+                  className="flex h-24 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface px-2 text-center text-[13px] text-ink-2 shadow-card focus-ring"
                 >
                   <Other size={24} className="text-ink" />
                   {other.title}

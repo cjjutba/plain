@@ -257,6 +257,9 @@ tokens in `tokens.css`.
     the first paint stays still, and removals are instant.
   - Fill: progress, meter, stepper lines and the sidebar rail move over
     260ms with `ease-plain`.
+- A card on the website that is a link stands still under the mouse: no zoom,
+  lift, shadow or change of colour, and the arrow in it has `play="none"`. Only
+  the cards of the icon list play their icon. The focus ring stays.
 - Every hover colour change takes `--motion-fast`. The highlighted menu or
   list item changes at once, so the keyboard never waits.
 - The calendar slides the weeks 24px toward the month you moved to and pops
@@ -392,10 +395,12 @@ the same rules, plus a few of its own:
   to right all the time, about 45px a second. It has no arrows and no dots. One small
   button stops it, because everything that moves for more than five seconds needs one,
   and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
-  into view. The active pill slides between nav links when the page changes.
+  into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. The drawing in the footer is still. Its dots turn into characters near the
   mouse, and back in a second and a half. Nothing bounces, and nothing else moves on a loop.
+- The home page ends like it starts: one short column in the middle. Over it is a fan of
+  five free screens, which opens once when it comes into view.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and

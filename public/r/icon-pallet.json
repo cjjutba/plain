@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pallet",
+  "title": "Pallet icon",
+  "description": "The boxes are stacked.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pallet.tsx",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"boxes\", as: \"body\", d: \"M3.05 5.75h3.9c.5 0 .8 .3 .8 .8v3.65c0 .5-.3 .8-.8 .8h-3.9c-.5 0-.8-.3-.8-.8v-3.65c0-.5 .3-.8 .8-.8Z\", low: true },\n  { part: \"boxes\", as: \"body\", d: \"M9.05 5.75h3.9c.5 0 .8 .3 .8 .8v3.65c0 .5-.3 .8-.8 .8h-3.9c-.5 0-.8-.3-.8-.8v-3.65c0-.5 .3-.8 .8-.8Z\", low: true },\n  { part: \"top\", as: \"body\", d: \"M6.05 1h3.9c.5 0 .8 .3 .8 .8v2.65c0 .5-.3 .8-.8 .8h-3.9c-.5 0-.8-.3-.8-.8v-2.65c0-.5 .3-.8 .8-.8Z\", stone: true },\n  { part: \"pallet\", as: \"line\", d: \"M1.5 12.25h13M1.5 14.75h13M2.75 12.25v2.5M8 12.25v2.5M13.25 12.25v2.5\" },\n]\n\n/* The boxes are stacked. */\nconst motion: IconMotion = {\n  boxes: settle(0.2, { delay: 120 }),\n  top: hop(0.8, \"8px 5px\"),\n  pallet: settle(0.1),\n}\n\nfunction PalletIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PalletIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pallet.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
