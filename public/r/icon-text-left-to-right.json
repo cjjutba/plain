@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-text-left-to-right",
+  "title": "Left to right icon",
+  "description": "It is read from the left.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/text-left-to-right.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M12.5 1.75H6.25a2.75 2.75 0 0 0 0 5.5H7.5M7.5 1.75v8M10.75 1.75v8\" },\n  { part: \"mark\", as: \"line\", d: \"M2 13h11.75\", stone: true },\n  { part: \"mark\", as: \"line\", d: \"M12.25 11L13.8 12.55Q14.41 13 13.8 13.45L12.25 15\", stone: true },\n]\n\n/* It is read from the left. */\nconst motion: IconMotion = {\n  letter: settle(0.2),\n  mark: nudge(0.9, 0),\n}\n\nfunction TextLeftToRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TextLeftToRightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/text-left-to-right.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

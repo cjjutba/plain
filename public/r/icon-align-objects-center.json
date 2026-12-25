@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-align-objects-center",
+  "title": "Align centres icon",
+  "description": "They line up in the centre.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/align-objects-center.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edge\", as: \"line\", d: \"M8 1.5l0 1M8 7l0 1.5M8 13.5l0 1\" },\n  { part: \"one\", as: \"body\", d: \"M13 4.1l0 1.3c0 .68-.42 1.1-1.1 1.1l-7.8 0c-.68 0-1.1-.42-1.1-1.1l0-1.3c0-.68 .42-1.1 1.1-1.1l7.8 0c.68 0 1.1 .42 1.1 1.1Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M11 10.6l0 1.3c0 .68-.42 1.1-1.1 1.1l-3.8 0c-.68 0-1.1-.42-1.1-1.1l0-1.3c0-.68 .42-1.1 1.1-1.1l3.8 0c.68 0 1.1 .42 1.1 1.1Z\", stone: true },\n]\n\n/* They line up in the centre. */\nconst motion: IconMotion = {\n  edge: settle(0.1),\n  one: stretch(0.85),\n  mark: stretch(0.85),\n}\n\nfunction AlignObjectsCenterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignObjectsCenterIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/align-objects-center.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -29,7 +29,7 @@ When two of these pull apart, the higher one wins.
 
 ## What we decided
 
-- The components, blocks and screens in this repository are free and MIT. Pro is
+- The components and screens in this repository are free and MIT. Pro is
   a whole AI assistant app and sets of screens, in a private repository. It is
   paid once or yearly. The prices are in `lib/pricing.ts`, and it has no licence or
   date yet.

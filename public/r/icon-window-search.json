@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-window-search",
+  "title": "Window search icon",
+  "description": "It looks something up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/window-search.tsx",
+      "content": "import { Icon, drift, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"window\", as: \"body\", d: \"M4 2h8c1.55 0 2.5 .95 2.5 2.5v7c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-7c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"bar\", as: \"line\", d: \"M1.75 5.5h12.5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M9.25 9.35a1.75 1.75 0 1 1 -3.5 0a1.75 1.75 0 1 1 3.5 0ZM8.8 10.65l1.4 1.4\", cut: true, stone: true },\n]\n\n/* It looks something up. */\nconst motion: IconMotion = {\n  window: settle(0.2),\n  bar: settle(0.2),\n  mark: drift(0.7),\n}\n\nfunction WindowSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WindowSearchIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/window-search.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

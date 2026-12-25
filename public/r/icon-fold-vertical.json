@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-fold-vertical",
+  "title": "Fold icon",
+  "description": "It folds up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/fold-vertical.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M1.5 8h2.25M6.9 8h2.25M12.25 8h2.25\" },\n  { part: \"up\", as: \"line\", d: \"M8 1.5v3.4M6 3.25l2 2 2-2\" },\n  { part: \"down\", as: \"line\", d: \"M8 14.5v-3.4M6 12.75l2-2 2 2\", stone: true },\n]\n\n/* It folds up. */\nconst motion: IconMotion = {\n  line: settle(0.1),\n  up: nudge(0, 0.8),\n  down: nudge(0, -0.8),\n}\n\nfunction FoldVerticalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FoldVerticalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/fold-vertical.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

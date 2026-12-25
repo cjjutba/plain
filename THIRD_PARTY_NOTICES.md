@@ -15,7 +15,7 @@ MIT license gives no rights to these marks.
 Microsoft, GitHub, GitLab, Bitbucket and ChatGPT, and ships in the registry as
 `@plain/provider-buttons`. They are trademarks of Google LLC, Apple Inc.,
 Microsoft Corporation, GitHub, Inc., GitLab Inc., Atlassian and OpenAI. The MIT license of the file covers its code and gives no rights
-to the marks. If you use the block, follow each company's own rules for its
+to the marks. If you use the buttons, follow each company's own rules for its
 sign in button.
 
 ## shadcn/ui

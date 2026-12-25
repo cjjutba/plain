@@ -9,38 +9,30 @@ import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
 import { Skeleton } from "@/components/ui/skeleton";
 import { installCommand } from "@/lib/agent";
-import { findBlock, type Block } from "@/lib/blocks";
 import { findComponent } from "@/lib/catalog";
 import type { Screen } from "@/lib/screens";
 
-type Item = Pick<Block, "name" | "title" | "description" | "summary" | "usage" | "notes" | "props" | "height"> & Pick<Screen, "mode">;
-
 /* "Avatar, Button and Card", each one a link to its page. */
 function Parts({ names }: { names: string[] }) {
-  return names.map((name, n) => {
-    const block = findBlock(name);
-    return (
-      <span key={name}>
-        {n > 0 && (n === names.length - 1 ? " and " : ", ")}
-        <A href={block ? `/blocks/${name}` : `/components/${name}`}>{(block ?? findComponent(name))?.title ?? name}</A>
-      </span>
-    );
-  });
+  return names.map((name, n) => (
+    <span key={name}>
+      {n > 0 && (n === names.length - 1 ? " and " : ", ")}
+      <A href={`/components/${name}`}>{findComponent(name)!.title}</A>
+    </span>
+  ));
 }
 
-/** The page of one block or one screen: the preview, install, usage, notes and props. */
-export function BuiltPage<T extends Item>({
-  kind,
+/** The page of one free screen: the preview, install, usage, notes and props. */
+export function BuiltPage({
   item,
   all,
   info,
   prompt,
   above,
 }: {
-  kind: "block" | "screen";
-  item: T;
-  /** Every block or screen in order, for previous and next. */
-  all: T[];
+  item: Screen;
+  /** Every screen in order, for previous and next. */
+  all: Screen[];
   /** The file it writes and the Plain parts it brings. */
   info: { file: string; parts: string[]; icons: string[]; helpers: string[] };
   prompt: { full: string; link: string };
@@ -49,10 +41,10 @@ export function BuiltPage<T extends Item>({
 }) {
   const { name } = item;
   const at = all.indexOf(item);
-  const step = (i?: T) => i && { href: `/${kind}s/${i.name}`, title: i.title };
+  const step = (i?: Screen) => i && { href: `/screens/${i.name}`, title: i.title };
   const source = readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), info.file), "utf8");
-  const blocks = info.parts.filter((p) => findBlock(p));
-  const components = info.parts.filter((p) => !findBlock(p));
+  /* The sign in buttons are a part of the screens and have no page. */
+  const components = info.parts.filter((p) => findComponent(p));
 
   return (
     <DocShell
@@ -64,7 +56,7 @@ export function BuiltPage<T extends Item>({
       top={
         <Stage
           name={name}
-          frame={{ height: item.height, kind, mode: item.mode }}
+          frame={{ height: item.height, mode: item.mode }}
           code={<Snippet code={source} />}
           agent={{
             title: item.title,
@@ -72,7 +64,7 @@ export function BuiltPage<T extends Item>({
             install: installCommand([name], "npm"),
             prompt: prompt.full,
             link: prompt.link,
-            markdown: `/${kind}s/${name}.md`,
+            markdown: `/screens/${name}.md`,
             registry: `/r/${name}.json`,
           }}
         />
@@ -86,9 +78,9 @@ export function BuiltPage<T extends Item>({
               <InstallCommand items={`@plain/${name}`} />
               <p>
                 It writes <Code>{info.file}</Code> and the token file.{" "}
-                {info.parts.length > 0 && (
+                {components.length > 0 && (
                   <>
-                    It brings <Parts names={[...blocks, ...components]} />.{" "}
+                    It brings <Parts names={components} />.{" "}
                   </>
                 )}
                 New to Plain? <A href="/docs/installation">Add the registry first</A>.

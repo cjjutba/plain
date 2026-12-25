@@ -114,20 +114,16 @@
 }
 
 /*
- * Code highlighting. Shiki writes each token's colour as one of these
- * variables, so code is ink on the page like everything else and follows
- * light, dark and any .light or .dark wrapper without a second theme.
+ * Code highlighting. lib/highlight.ts gives strings and keywords one class, comments
+ * and signs another, and links a third. The rest is ink, like everything else on the
+ * page, so it follows light, dark and any .light or .dark wrapper.
  */
-.shiki {
-  --shiki-foreground: var(--ink);
-  --shiki-background: transparent;
-  --shiki-token-constant: var(--ink);
-  --shiki-token-string: var(--ink-2);
-  --shiki-token-string-expression: var(--ink-2);
-  --shiki-token-comment: var(--ink-3);
-  --shiki-token-keyword: var(--ink-2);
-  --shiki-token-parameter: var(--ink);
-  --shiki-token-function: var(--ink);
-  --shiki-token-punctuation: var(--ink-3);
-  --shiki-token-link: var(--brand);
+.shiki .s {
+  color: var(--ink-2);
+}
+.shiki .c {
+  color: var(--ink-3);
+}
+.shiki .l {
+  color: var(--brand);
 }

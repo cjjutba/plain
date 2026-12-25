@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-list-filter",
+  "title": "List filter icon",
+  "description": "It narrows down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/list-filter.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rows\", as: \"line\", d: \"M1.5 3.5h13M6.5 12.5h3\" },\n  { part: \"mark\", as: \"line\", d: \"M4 8h8\", stone: true },\n]\n\n/* It narrows down. */\nconst motion: IconMotion = {\n  rows: settle(0.2),\n  mark: stretch(0.6),\n}\n\nfunction ListFilterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ListFilterIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/list-filter.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

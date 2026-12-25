@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-table-header",
+  "title": "Table header icon",
+  "description": "The header stands out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/table-header.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"frame\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M4.5 4.5h7\", cut: true, stone: true },\n  { part: \"lines\", as: \"line\", d: \"M1.75 6.5h12.5M1.75 10h12.5\", cut: true },\n]\n\n/* The header stands out. */\nconst motion: IconMotion = {\n  frame: settle(0.2),\n  mark: stretch(0.5, \"4.5px 4.5px\"),\n  lines: settle(0.2),\n}\n\nfunction TableHeaderIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TableHeaderIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/table-header.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -8,7 +8,7 @@ import type { Mode } from "@/lib/look";
 import type { Pictures } from "@/lib/pro";
 
 /**
- * One block or screen on its overview page. The card is one link, like on the
+ * One free screen on its overview page. The card is one link, like on the
  * components page. It has a picture and not the live thing: each of those is a whole
  * page to load and run, and an overview has dozens.
  */
@@ -27,17 +27,13 @@ export function FrameCard({
   label?: string;
   /** The mode the picture is in, for a screen with a look of its own. Left out, it follows the site. */
   mode?: Mode;
-  /** The name of the free block or screen it shows, to open it live. */
+  /** The name of the screen it shows, to open it live. */
   live?: string;
 }) {
-  /* A narrow block stands in the middle at its own size when the card is wider. */
-  const width = (pictures.light ?? pictures.dark)?.width;
   return (
     <div className="relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className="relative aspect-[1/0.62] overflow-hidden bg-page">
-        <div className="mx-auto" style={{ maxWidth: width }}>
-          <ProPicture pictures={pictures} mode={mode} sizes="(min-width: 1280px) 560px, calc(100vw - 40px)" alt="" />
-        </div>
+        <ProPicture pictures={pictures} mode={mode} sizes="(min-width: 1280px) 560px, calc(100vw - 40px)" alt="" />
         {live && <TryLink name={live} title={title} />}
       </div>
       <Link

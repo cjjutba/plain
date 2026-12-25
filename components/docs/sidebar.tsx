@@ -102,18 +102,8 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav): Section | null {
       title: "Blocks",
       noun: "blocks",
       shut: true,
-      all: { href: "/blocks", title: "All blocks", count: index.blocks.reduce((n, g) => n + g.items.length, 0) + total(pro.blocks.map(proGroup)) },
-      groups: withPro(
-        index.blocks.map((g) => ({
-          id: g.id,
-          label: g.label,
-          href: `/blocks/${g.id}`,
-          items: g.items
-            .map((b) => ({ href: `/blocks/${b.name}`, name: b.name, title: b.title, label: b.title, peek: { src: `/view/${b.name}`, title: b.title, width: b.width } }))
-            .sort(byTitle),
-        })),
-        pro.blocks,
-      ),
+      all: { href: "/blocks", title: "All blocks", count: total(pro.blocks.map(proGroup)) },
+      groups: pro.blocks.map(proGroup),
     };
   if (under(path, "/screens"))
     return {
