@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-wifi-off",
+  "title": "Wi-Fi off icon",
+  "description": "The line is drawn across the waves.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/wifi-off.tsx",
+      "content": "import { Icon, draw, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M1.5 6.25c3.7-3.65 9.3-3.65 13 0\" },\n  { part: \"inner\", as: \"line\", d: \"M4 9.1c2.3-2.2 5.7-2.2 8 0\" },\n  { part: \"dot\", as: \"dot\", d: \"M9 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\" },\n  { part: \"slash\", as: \"line\", d: \"M2.5 2l11 12\", over: true, stone: true },\n]\n\n/* The line is drawn across the waves. */\nconst motion: IconMotion = {\n  outer: pop(0.95, \"8px 12px\"),\n  inner: pop(0.95, \"8px 12px\"),\n  dot: pop(0.9, \"8px 12px\"),\n  slash: draw(),\n}\n\nfunction WifiOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wifi-off.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

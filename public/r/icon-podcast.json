@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-podcast",
+  "title": "Podcast icon",
+  "description": "The waves spread out from the voice.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/podcast.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"far\", as: \"line\", d: \"M3.6 12.2A6.25 6.25 0 1 1 12.4 12.2\" },\n  { part: \"near\", as: \"line\", d: \"M5.4 9.75a3.5 3.5 0 1 1 5.2 0\" },\n  { part: \"voice\", as: \"body\", d: \"M9 7.5a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\" },\n  { part: \"stand\", as: \"body\", d: \"M7.75 10.75h.5c.8 0 1.2.45 1.1 1.25l-.2 1.65c-.05.55-.4.85-.95.85h-.4c-.55 0-.9-.3-.95-.85L6.65 12c-.1-.8.3-1.25 1.1-1.25Z\", stone: true },\n]\n\n/* The waves spread out from the voice. */\nconst motion: IconMotion = {\n  far: pop(1.07, \"8px 7.5px\", { delay: 80 }),\n  near: pop(1.12, \"8px 7.5px\"),\n  voice: pop(1.3, \"8px 7.5px\"),\n  stand: settle(-0.6),\n}\n\nfunction PodcastIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PodcastIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/podcast.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

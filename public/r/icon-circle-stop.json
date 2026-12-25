@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-stop",
+  "title": "Circle stop icon",
+  "description": "The square is pressed in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-stop.tsx",
+      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"stop\", as: \"body\", d: \"M6.85 5.75h2.3c.68 0 1.1 .42 1.1 1.1v2.3c0 .68-.42 1.1-1.1 1.1h-2.3c-.68 0-1.1-.42-1.1-1.1v-2.3c0-.68 .42-1.1 1.1-1.1Z\", cut: true, stone: true },\n]\n\n/* The square is pressed in. */\nconst motion: IconMotion = {\n  ring: pop(0.95),\n  stop: pop(0.75),\n}\n\nfunction CircleStopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleStopIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-stop.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

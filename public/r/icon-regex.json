@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-regex",
+  "title": "Regex icon",
+  "description": "The star makes a small turn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/regex.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dot\", as: \"body\", d: \"M2.9 10.5h1.2c.56 0 .9 .34 .9 .9v1.2c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-1.2c0-.56 .34-.9 .9-.9Z\" },\n  { part: \"star\", as: \"line\", d: \"M10.5 2.5l0 8\", stone: true },\n  { part: \"star\", as: \"line\", d: \"M13.96 4.5l-6.93 4\", stone: true },\n  { part: \"star\", as: \"line\", d: \"M13.96 8.5l-6.93-4\", stone: true },\n]\n\n/* The star makes a small turn. */\nconst motion: IconMotion = {\n  dot: settle(0.5),\n  star: turn(60, \"10.5px 6.5px\"),\n}\n\nfunction RegexIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RegexIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/regex.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

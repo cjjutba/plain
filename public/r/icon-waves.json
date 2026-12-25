@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-waves",
+  "title": "Waves icon",
+  "description": "The waves roll past each other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/waves.tsx",
+      "content": "import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M1.5 4.6c1.1 0 1.1-1.25 2.2-1.25s1.1 1.25 2.15 1.25S6.95 3.3499999999999996 8 3.3499999999999996s1.1 1.25 2.15 1.25 1.1-1.25 2.15-1.25 1.1 1.25 2.2 1.25\" },\n  { part: \"two\", as: \"line\", d: \"M1.5 8.6c1.1 0 1.1-1.25 2.2-1.25s1.1 1.25 2.15 1.25S6.95 7.35 8 7.35s1.1 1.25 2.15 1.25 1.1-1.25 2.15-1.25 1.1 1.25 2.2 1.25\", stone: true },\n  { part: \"three\", as: \"line\", d: \"M1.5 12.6c1.1 0 1.1-1.25 2.2-1.25s1.1 1.25 2.15 1.25S6.95 11.35 8 11.35s1.1 1.25 2.15 1.25 1.1-1.25 2.15-1.25 1.1 1.25 2.2 1.25\" },\n]\n\n/* The waves roll past each other. */\nconst motion: IconMotion = {\n  one: shift(1, 0),\n  two: shift(-1, 0, { delay: 50 }),\n  three: shift(1, 0, { delay: 100 }),\n}\n\nfunction WavesIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WavesIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/waves.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

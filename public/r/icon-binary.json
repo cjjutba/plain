@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-binary",
+  "title": "Binary icon",
+  "description": "The bits flip.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/binary.tsx",
+      "content": "import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"zero\", as: \"body\", d: \"M4.4 1.75h.2c1.18 0 1.9 .72 1.9 1.9v1.45c0 1.18-.72 1.9-1.9 1.9h-.2c-1.18 0-1.9-.72-1.9-1.9v-1.45c0-1.18 .72-1.9 1.9-1.9Z\" },\n  { part: \"zero\", as: \"body\", d: \"M11.4 9h.2c1.18 0 1.9 .72 1.9 1.9v1.45c0 1.18-.72 1.9-1.9 1.9h-.2c-1.18 0-1.9-.72-1.9-1.9v-1.45c0-1.18 .72-1.9 1.9-1.9Z\" },\n  { part: \"one\", as: \"line\", d: \"M9.75 3l1.75-1.25V7M2.75 10.25L4.5 9v5.25\", stone: true },\n]\n\n/* The bits flip. */\nconst motion: IconMotion = {\n  zero: stretch(0.6),\n  one: nudge(0, -0.7, { delay: 60 }),\n}\n\nfunction BinaryIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BinaryIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/binary.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

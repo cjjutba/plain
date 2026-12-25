@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-screw",
+  "title": "Screw icon",
+  "description": "It is driven in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/screw.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M10.81 .52l4.66 4.66c.47 .47 .47 1.04 0 1.51l-.55 .55c-.47 .47-1.04 .47-1.51 0l-4.66-4.66c-.47-.47-.47-1.04 0-1.51l.55-.55c.47-.47 1.04-.47 1.51 0Z\", stone: true },\n  { part: \"shaft\", as: \"body\", d: \"M9.71 3.54l2.74 2.74l-6 6L3.03 12.97l.69-3.43Z\", low: true },\n  { part: \"threads\", as: \"line\", d: \"M6.56 5.33l5.14 3.09M4.5 7.38l5.14 3.09\", over: true },\n]\n\n/* It is driven in. */\nconst motion: IconMotion = {\n  head: nudge(-1, 1),\n  shaft: nudge(-1, 1),\n  threads: nudge(-1, 1),\n}\n\nfunction ScrewIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ScrewIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/screw.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

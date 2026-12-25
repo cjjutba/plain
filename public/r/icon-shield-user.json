@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-shield-user",
+  "title": "Shield user icon",
+  "description": "The person behind the shield nods.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/shield-user.tsx",
+      "content": "import { Icon, hop, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shield\", as: \"body\", d: \"M8 1.5C8.3 1.5 8.6 1.55 8.9 1.65L12.1 2.85C13 3.2 13.5 3.85 13.5 4.8L13.5 7.5C13.5 10.8 11.8 13 8.9 14.3C8.6 14.45 8.3 14.5 8 14.5C7.7 14.5 7.4 14.45 7.1 14.3C4.2 13 2.5 10.8 2.5 7.5L2.5 4.8C2.5 3.85 3 3.2 3.9 2.85L7.1 1.65C7.4 1.55 7.7 1.5 8 1.5Z\", low: true },\n  { part: \"head\", as: \"body\", d: \"M9.6 5.8a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0Z\", cut: true, stone: true },\n  { part: \"body\", as: \"line\", d: \"M5.4 10.9c.35-1.25 1.25-1.85 2.6-1.85s2.25.6 2.6 1.85\", cut: true },\n]\n\n/* The person behind the shield nods. */\nconst motion: IconMotion = {\n  shield: pop(0.95),\n  head: hop(0.7, \"8px 7.6px\"),\n  body: settle(0.4, { delay: 80 }),\n}\n\nfunction ShieldUserIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ShieldUserIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/shield-user.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

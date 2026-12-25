@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-save",
+  "title": "Save icon",
+  "description": "The disk drops into place and its label follows.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/save.tsx",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"disk\", as: \"body\", d: \"M4.25 1.5h5.9c.75 0 1.3.25 1.85.75l1.75 1.75c.5.55.75 1.1.75 1.85v5.9c0 1.85-.9 2.75-2.75 2.75h-7.5c-1.85 0-2.75-.9-2.75-2.75v-7.5C1.5 2.4 2.4 1.5 4.25 1.5Z\", low: true },\n  { part: \"shutter\", as: \"line\", d: \"M5 1.5v2c0 .65.35 1 1 1h3c.65 0 1-.35 1-1v-2\", cut: true },\n  { part: \"label\", as: \"body\", d: \"M4.5 14.5v-3.75c0-.85.4-1.25 1.25-1.25h4.5c.85 0 1.25.4 1.25 1.25v3.75Z\", cut: true, stone: true },\n]\n\n/* The disk drops into place and its label follows. */\nconst motion: IconMotion = {\n  disk: settle(1.1),\n  shutter: settle(1.1, { delay: 40 }),\n  label: settle(1.1, { delay: 80 }),\n}\n\nfunction SaveIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SaveIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/save.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

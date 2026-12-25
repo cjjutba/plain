@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tv",
+  "title": "TV icon",
+  "description": "The aerial shakes and the picture settles.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tv.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"aerial\", as: \"line\", d: \"M5 1.75L8 4.5l3-2.75\", stone: true },\n  { part: \"set\", as: \"body\", d: \"M4.25 4.5h7.5c1.71 0 2.75 1.05 2.75 2.75v4c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-4c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"knobs\", as: \"line\", d: \"M11.75 7.5v.75M11.75 10.25V11\", cut: true },\n]\n\n/* The aerial shakes and the picture settles. */\nconst motion: IconMotion = {\n  aerial: swing(9, \"8px 4.5px\"),\n  set: settle(0.3),\n  knobs: settle(0.3),\n}\n\nfunction TvIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TvIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tv.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

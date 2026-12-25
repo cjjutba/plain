@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pen-tool",
+  "title": "Pen tool icon",
+  "description": "It follows the curve.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pen-tool.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"nib\", as: \"body\", d: \"M12.83 3.22L11.45 9.33C11.25 10.06 10.99 10.45 10.4 10.78L6.52 12.69L4.94 11.11L3.36 9.53L5.27 5.65C5.6 5.06 5.99 4.8 6.72 4.6L12.83 3.22Z\", low: true },\n  { part: \"slit\", as: \"line\", d: \"M12.67 3.38l-3.62 3.62\", cut: true },\n  { part: \"eye\", as: \"body\", d: \"M8.89 8.61a1.02 1.02 0 1 1 -1.45-1.45a1.02 1.02 0 1 1 1.45 1.45Z\", cut: true },\n  { part: \"base\", as: \"body\", d: \"M3.43 9.6l3.03 3.03c.33 .33 .33 .72 0 1.05l-.76 .76c-.33 .33-.72 .33-1.05 0l-3.03-3.03c-.33-.33-.33-.72 0-1.05l.76-.76c.33-.33 .72-.33 1.05 0Z\", stone: true },\n]\n\n/* It follows the curve. */\nconst motion: IconMotion = {\n  nib: swing(-10, \"14px 2px\"),\n  slit: swing(-10, \"14px 2px\"),\n  eye: swing(-10, \"14px 2px\"),\n  base: swing(-10, \"14px 2px\"),\n}\n\nfunction PenToolIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PenToolIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pen-tool.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

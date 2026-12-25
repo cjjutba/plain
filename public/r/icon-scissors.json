@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-scissors",
+  "title": "Scissors icon",
+  "description": "The blades snip twice.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/scissors.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"low\", as: \"body\", d: \"M6.25 12a2.25 2.25 0 1 1 -4.5 0a2.25 2.25 0 1 1 4.5 0Z\", low: true },\n  { part: \"low\", as: \"line\", d: \"M5.7 10.5L14 3\" },\n  { part: \"high\", as: \"line\", d: \"M5.7 5.5L14 13\", over: true, stone: true },\n  { part: \"high\", as: \"body\", d: \"M6.25 4a2.25 2.25 0 1 1 -4.5 0a2.25 2.25 0 1 1 4.5 0Z\", low: true },\n]\n\n/* The blades snip twice. */\nconst motion: IconMotion = {\n  low: swing(-11, \"9.1px 8.3px\"),\n  high: swing(11, \"9.1px 8.3px\"),\n}\n\nfunction ScissorsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ScissorsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/scissors.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

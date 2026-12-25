@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bucket",
+  "title": "Bucket icon",
+  "description": "The water slops from side to side.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bucket.tsx",
+      "content": "import { Icon, stretchY, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"line\", d: \"M2.75 5.25C3 2.9 5 1.5 8 1.5s5 1.4 5.25 3.75\", stone: true },\n  { part: \"bucket\", as: \"body\", d: \"M2.5 5.5h11l-1.05 6.9c-.2 1.4-1 2.1-2.4 2.1h-4.1c-1.4 0-2.2-.7-2.4-2.1Z\", low: true },\n  { part: \"water\", as: \"line\", d: \"M3.25 8.5c.8.65 1.55.65 2.35 0s1.6-.65 2.4 0 1.6.65 2.4 0 1.55-.65 2.35 0\", cut: true },\n]\n\n/* The water slops from side to side. */\nconst motion: IconMotion = {\n  handle: stretchY(0.8, \"8px 5.25px\"),\n  bucket: swing(5, \"8px 14.5px\"),\n  water: swing(-5, \"8px 8.5px\"),\n}\n\nfunction BucketIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BucketIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bucket.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

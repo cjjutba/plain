@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-activity",
+  "title": "Activity icon",
+  "description": "The pulse runs along the line.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/activity.tsx",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pulse\", as: \"line\", d: \"M1.5 8h2.1c.45 0 .75-.2.9-.6l1.4-4c.2-.55.85-.55 1 0l2.45 8.6c.15.55.8.55 1 0l1.2-3.4c.15-.4.45-.6.9-.6h2.05\", stone: true },\n]\n\n/* The pulse runs along the line. */\nconst motion: IconMotion = {\n  pulse: draw({ duration: 760 }),\n}\n\nfunction ActivityIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ActivityIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/activity.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

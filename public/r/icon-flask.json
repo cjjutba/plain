@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-flask",
+  "title": "Flask icon",
+  "description": "The liquid swirls.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/flask.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M6.25 1.5h3.5V5.6l3.95 6.4c.85 1.4.1 2.5-1.45 2.5h-8.5C2.2 14.5 1.45 13.4 2.3 12l3.95-6.4Z\", low: true },\n  { part: \"rim\", as: \"line\", d: \"M5 1.5h6\" },\n  { part: \"level\", as: \"line\", d: \"M4.4 9.25h7.2\", cut: true, stone: true },\n]\n\n/* The liquid swirls. */\nconst motion: IconMotion = {\n  glass: swing(9, \"8px 14px\"),\n  rim: swing(9, \"8px 14px\"),\n  level: swing(-6, \"8px 9px\"),\n}\n\nfunction FlaskIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FlaskIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/flask.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

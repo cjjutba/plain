@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-cursor-click",
+  "title": "Cursor click icon",
+  "description": "The pointer clicks, and the lines jump out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/cursor-click.tsx",
+      "content": "import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cursor\", as: \"body\", d: \"M5.49 5.81C5.25 5.05 5.56 4.76 6.3 5.05L13.59 7.85C14.14 8.07 14.16 8.36 13.63 8.63L10.8 10.11C10.52 10.25 10.25 10.52 10.11 10.8L8.63 13.63C8.36 14.16 8.09 14.13 7.91 13.57Z\" },\n  { part: \"rays\", as: \"line\", d: \"M6.25 1.5v1.75M1.5 6.25h1.75M2.75 2.75L4 4\", stone: true },\n]\n\n/* The pointer clicks, and the lines jump out. */\nconst motion: IconMotion = {\n  cursor: shift(-1.1, -1.1),\n  rays: shift(-0.8, -0.8, { delay: 90 }),\n}\n\nfunction CursorClickIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CursorClickIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/cursor-click.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

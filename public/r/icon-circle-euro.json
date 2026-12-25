@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-euro",
+  "title": "Circle euro icon",
+  "description": "The coin is tossed and lands.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-euro.tsx",
+      "content": "import { Icon, flip, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"coin\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"sign\", as: \"line\", d: \"M10.75 5.75c-.5-.75-1.25-1.15-2.1-1.15C6.95 4.6 5.9 6 5.9 8s1.05 3.4 2.75 3.4c.85 0 1.6-.4 2.1-1.15M4.75 7.1h3.5M4.75 8.9H8\", cut: true, stone: true },\n]\n\n/* The coin is tossed and lands. */\nconst motion: IconMotion = {\n  coin: flip(),\n  sign: flip(),\n}\n\nfunction CircleEuroIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleEuroIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-euro.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

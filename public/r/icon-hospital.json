@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-hospital",
+  "title": "Hospital icon",
+  "description": "The cross lights up above the door.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/hospital.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"building\", as: \"body\", d: \"M5 1.5h6c1.55 0 2.5 .95 2.5 2.5v9.5c0 .62-.38 1-1 1h-9c-.62 0-1-.38-1-1v-9.5c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"cross\", as: \"line\", d: \"M8 3.75v3.5M6.25 5.5h3.5\", cut: true, stone: true },\n  { part: \"door\", as: \"line\", d: \"M6 14.25V11.5c0-.65.35-1 1-1h2c.65 0 1 .35 1 1v2.75\", cut: true },\n]\n\n/* The cross lights up above the door. */\nconst motion: IconMotion = {\n  building: settle(0.4),\n  cross: pop(1.25, \"8px 5.5px\", { delay: 60 }),\n  door: settle(0.4),\n}\n\nfunction HospitalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HospitalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/hospital.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

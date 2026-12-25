@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-square-code",
+  "title": "Square code icon",
+  "description": "The brackets step apart.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/square-code.tsx",
+      "content": "import { Icon, pop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"box\", as: \"body\", d: \"M4.75 1.5h6.5c2.02 0 3.25 1.24 3.25 3.25v6.5c0 2.02-1.24 3.25-3.25 3.25h-6.5c-2.01 0-3.25-1.24-3.25-3.25v-6.5c0-2.01 1.24-3.25 3.25-3.25Z\", low: true },\n  { part: \"code\", as: \"line\", d: \"M6.25 10.25L4.45 8.45Q3.84 8 4.45 7.55L6.25 5.75M9.75 5.75L11.55 7.55Q12.16 8 11.55 8.45L9.75 10.25\", cut: true, stone: true },\n]\n\n/* The brackets step apart. */\nconst motion: IconMotion = {\n  box: pop(0.95),\n  code: stretch(1.12),\n}\n\nfunction SquareCodeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SquareCodeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/square-code.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

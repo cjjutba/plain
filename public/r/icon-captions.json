@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-captions",
+  "title": "Captions icon",
+  "description": "The words are typed out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/captions.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"left\", as: \"line\", d: \"M6.9 6.9a1.6 1.6 0 1 0 0 2.2\", cut: true },\n  { part: \"right\", as: \"line\", d: \"M11.9 6.9a1.6 1.6 0 1 0 0 2.2\", cut: true, stone: true },\n]\n\n/* The words are typed out. */\nconst motion: IconMotion = {\n  screen: settle(0.3),\n  left: pop(1.15, \"5.75px 8px\"),\n  right: pop(1.15, \"10.5px 8px\", { delay: 80 }),\n}\n\nfunction CaptionsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CaptionsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/captions.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-medal",
+  "title": "Medal icon",
+  "description": "The medal swings on its ribbon.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/medal.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ribbon\", as: \"line\", d: \"M4.5 1.5l2 4M11.5 1.5l-2 4\", low: true },\n  { part: \"medal\", as: \"body\", d: \"M12.5 10a4.5 4.5 0 1 1 -9 0a4.5 4.5 0 1 1 9 0Z\" },\n  { part: \"one\", as: \"line\", d: \"M7.4 9.1l.85-.6v3\", cut: true, stone: true },\n]\n\n/* The medal swings on its ribbon. */\nconst motion: IconMotion = {\n  ribbon: settle(0.3),\n  medal: swing(9, \"8px 3px\"),\n  one: swing(9, \"8px 3px\"),\n}\n\nfunction MedalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MedalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/medal.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-rainbow",
+  "title": "Rainbow icon",
+  "description": "The bands are drawn one after the other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/rainbow.tsx",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M1.5 12.5V11a6.5 6.5 0 0 1 13 0v1.5\" },\n  { part: \"middle\", as: \"line\", d: \"M4 12.5V11a4 4 0 0 1 8 0v1.5\", stone: true },\n  { part: \"inner\", as: \"line\", d: \"M6.5 12.5V11a1.5 1.5 0 0 1 3 0v1.5\" },\n]\n\n/* The bands are drawn one after the other. */\nconst motion: IconMotion = {\n  outer: draw(),\n  middle: draw({ delay: 90 }),\n  inner: draw({ delay: 180 }),\n}\n\nfunction RainbowIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RainbowIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/rainbow.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

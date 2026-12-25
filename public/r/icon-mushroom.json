@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-mushroom",
+  "title": "Mushroom icon",
+  "description": "The cap bounces on its stem.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/mushroom.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"stem\", as: \"body\", d: \"M5.75 8.75h4.5v3.5c0 1.5-.75 2.25-2.25 2.25s-2.25-.75-2.25-2.25Z\", low: true },\n  { part: \"cap\", as: \"body\", d: \"M1.5 7.75C1.5 4.1 4.2 1.5 8 1.5s6.5 2.6 6.5 6.25c0 1-.45 1.5-1.4 1.5H2.9c-.95 0-1.4-.5-1.4-1.5Z\", over: true },\n  { part: \"spots\", as: \"body\", d: \"M7.35 5a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", cut: true, stone: true },\n  { part: \"spots\", as: \"line\", d: \"M10.75 6h.1\", cut: true, stone: true },\n]\n\n/* The cap bounces on its stem. */\nconst motion: IconMotion = {\n  stem: settle(0.3),\n  cap: nudge(0, -1),\n  spots: nudge(0, -1),\n}\n\nfunction MushroomIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MushroomIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mushroom.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

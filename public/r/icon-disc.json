@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-disc",
+  "title": "Disc icon",
+  "description": "The record spins.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/disc.tsx",
+      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"disc\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"label\", as: \"body\", d: \"M10 8a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", cut: true, stone: true },\n  { part: \"groove\", as: \"line\", d: \"M4.25 8A3.75 3.75 0 0 1 8 4.25M11.75 8A3.75 3.75 0 0 1 8 11.75\", cut: true },\n]\n\n/* The record spins. */\nconst motion: IconMotion = {\n  disc: pop(0.96),\n  label: pop(0.9),\n  groove: turn(180),\n}\n\nfunction DiscIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DiscIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/disc.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

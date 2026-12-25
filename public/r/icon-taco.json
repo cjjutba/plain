@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-taco",
+  "title": "Taco icon",
+  "description": "The shell opens and closes.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/taco.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"filling\", as: \"body\", d: \"M2.6 8.5C1.7 7.2 2.4 5.4 4 5.4c.2-1.35 1.35-2.2 2.6-2 .7-.9 2.1-.9 2.8 0 1.25-.2 2.4.65 2.6 2 1.6 0 2.3 1.8 1.4 3.1Z\", low: true, stone: true },\n  { part: \"shell\", as: \"body\", d: \"M8 6.5a6.5 6.5 0 0 1 6.5 6c0 .5-.25.75-.75.75H2.25c-.5 0-.75-.25-.75-.75A6.5 6.5 0 0 1 8 6.5Z\", over: true },\n  { part: \"marks\", as: \"line\", d: \"M5.5 10.5h.1M8 9.25h.1M10.5 10.5h.1\", cut: true },\n]\n\n/* The shell opens and closes. */\nconst motion: IconMotion = {\n  filling: nudge(0, -0.9),\n  shell: settle(0.4),\n  marks: settle(0.4),\n}\n\nfunction TacoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TacoIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/taco.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

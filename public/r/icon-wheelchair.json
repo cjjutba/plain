@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-wheelchair",
+  "title": "Wheelchair icon",
+  "description": "It rolls forward.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/wheelchair.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M7.5 2.75a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0Z\" },\n  { part: \"body\", as: \"line\", d: \"M6.25 6v4h3.9c.4 0 .65.15.85.5l1.6 3 1.4-.6M6.5 7.75h3\" },\n  { part: \"wheel\", as: \"line\", d: \"M4 8.6a3.6 3.6 0 1 0 5.05 4.65\", stone: true },\n]\n\n/* It rolls forward. */\nconst motion: IconMotion = {\n  head: nudge(1.2, 0, { delay: 30 }),\n  body: nudge(1.2, 0),\n  wheel: nudge(1.2, 0),\n}\n\nfunction WheelchairIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WheelchairIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wheelchair.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

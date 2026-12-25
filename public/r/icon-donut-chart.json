@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-donut-chart",
+  "title": "Donut chart icon",
+  "description": "The ring turns once.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/donut-chart.tsx",
+      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rest\", as: \"line\", d: \"M13.9 9.25A6 6 0 1 1 6.75 2.1\" },\n  { part: \"slice\", as: \"line\", d: \"M9.5 2.2a6 6 0 0 1 4.3 4.3\", stone: true },\n  { part: \"hub\", as: \"line\", d: \"M10.5 8a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 1 1 5 0Z\" },\n]\n\n/* The ring turns once. */\nconst motion: IconMotion = {\n  rest: turn(360),\n  slice: turn(360),\n  hub: pop(0.9),\n}\n\nfunction DonutChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DonutChartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/donut-chart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

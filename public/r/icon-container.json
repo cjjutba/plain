@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-container",
+  "title": "Container icon",
+  "description": "It is set down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/container.tsx",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"box\", as: \"body\", d: \"M3 3.5h10c.93 0 1.5 .57 1.5 1.5v6.5c0 .93-.57 1.5-1.5 1.5h-10c-.93 0-1.5-.57-1.5-1.5v-6.5c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n  { part: \"ribs\", as: \"line\", d: \"M4.5 6v4.5M6.85 6v4.5M9.15 6v4.5M11.5 6v4.5\", cut: true, stone: true },\n]\n\n/* It is set down. */\nconst motion: IconMotion = {\n  box: settle(0.8),\n  ribs: settle(0.8),\n}\n\nfunction ContainerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ContainerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/container.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

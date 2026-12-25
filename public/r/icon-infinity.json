@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-infinity",
+  "title": "Infinity icon",
+  "description": "The line runs round for ever.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/infinity.tsx",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"loop\", as: \"line\", d: \"M8 8c1.5-2.1 2.65-3.25 4-3.25a3.25 3.25 0 0 1 0 6.5c-1.35 0-2.5-1.15-4-3.25S5.35 4.75 4 4.75a3.25 3.25 0 0 0 0 6.5c1.35 0 2.5-1.15 4-3.25Z\", stone: true },\n]\n\n/* The line runs round for ever. */\nconst motion: IconMotion = {\n  loop: draw(),\n}\n\nfunction InfinityIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { InfinityIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/infinity.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

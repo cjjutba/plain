@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pipette",
+  "title": "Pipette icon",
+  "description": "It dips, takes a drop and springs back.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pipette.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M7.6 6.25l2.35 2.35l-3.76 3.76c-.34 .34-.67 .47-1.14 .47L3.4 12.8l-.03-1.65c0-.47 .13-.81 .47-1.14Z\", low: true },\n  { part: \"glass\", as: \"line\", d: \"M5.08 8.77l2.35 2.35\", cut: true },\n  { part: \"bulb\", as: \"body\", d: \"M12.97 3.23c.91 .91 .74 1.95-.07 2.75l-2.79 2.79l-2.69-2.69l2.79-2.79c.81-.81 1.85-.97 2.75-.07Z\" },\n  { part: \"collar\", as: \"body\", d: \"M7.76 4.74l3.69 3.69c.32 .32 .31 .7 0 1.01l-.17 .17c-.32 .32-.7 .31-1.01 0l-3.69-3.69c-.31-.31-.31-.7 0-1.01l.17-.17c.31-.31 .7-.31 1.01 0Z\", over: true, stone: true },\n]\n\n/* It dips, takes a drop and springs back. */\nconst motion: IconMotion = {\n  glass: nudge(-1.4, 1.4),\n  bulb: nudge(-1.4, 1.4),\n  collar: nudge(-1.4, 1.4),\n}\n\nfunction PipetteIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PipetteIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pipette.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

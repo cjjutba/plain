@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-crane",
+  "title": "Crane icon",
+  "description": "The load is lifted.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/crane.tsx",
+      "content": "import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mast\", as: \"line\", d: \"M4.5 14.5V1.75M2.5 14.5h4.5\" },\n  { part: \"jib\", as: \"line\", d: \"M1.75 5h12.75M4.5 1.75L12.5 5\" },\n  { part: \"rope\", as: \"line\", d: \"M11.5 5.25V8.5\" },\n  { part: \"load\", as: \"body\", d: \"M10.15 8.75h2.7c.56 0 .9 .34 .9 .9v1.95c0 .56-.34 .9-.9 .9h-2.7c-.56 0-.9-.34-.9-.9v-1.95c0-.56 .34-.9 .9-.9Z\", stone: true },\n]\n\n/* The load is lifted. */\nconst motion: IconMotion = {\n  mast: settle(0.1),\n  jib: settle(0.1),\n  rope: stretchY(0.6, \"11.5px 5px\"),\n  load: nudge(0, -1),\n}\n\nfunction CraneIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CraneIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/crane.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

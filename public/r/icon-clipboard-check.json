@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-clipboard-check",
+  "title": "Clipboard check icon",
+  "description": "The clip bites and the tick is drawn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/clipboard-check.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"board\", as: \"body\", d: \"M5.25 2.5h5.5c1.71 0 2.75 1.05 2.75 2.75v6.5c0 1.71-1.04 2.75-2.75 2.75h-5.5c-1.7 0-2.75-1.04-2.75-2.75v-6.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.6 9.43l1.62 1.62 3.18 -3.6\", cut: true, stone: true },\n  { part: \"clip\", as: \"body\", d: \"M6.5 1.5h3c.62 0 1 .38 1 1v.5c0 .62-.38 1-1 1h-3c-.62 0-1-.38-1-1v-.5c0-.62 .38-1 1-1Z\", over: true },\n]\n\n/* The clip bites and the tick is drawn. */\nconst motion: IconMotion = {\n  board: settle(0.4, { delay: 120 }),\n  mark: draw({ delay: 80 }),\n  clip: settle(0.8),\n}\n\nfunction ClipboardCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClipboardCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/clipboard-check.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

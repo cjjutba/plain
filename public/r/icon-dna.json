@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-dna",
+  "title": "DNA icon",
+  "description": "The strands twist round each other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/dna.tsx",
+      "content": "import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rungs\", as: \"line\", d: \"M4 3.75h8M4 12.25h8M6.6 6.1h2.8M6.6 9.9h2.8\", stone: true },\n  { part: \"one\", as: \"line\", d: \"M3.5 1.5v.5c0 5.25 9 6.75 9 12v.5\" },\n  { part: \"two\", as: \"line\", d: \"M12.5 1.5v.5c0 2-1.35 3.45-3 4.7M6.5 9.3c-1.65 1.25-3 2.7-3 4.7v.5\" },\n]\n\n/* The strands twist round each other. */\nconst motion: IconMotion = {\n  rungs: stretch(0.4),\n  one: stretch(0.75),\n  two: stretch(0.75),\n}\n\nfunction DnaIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DnaIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/dna.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
