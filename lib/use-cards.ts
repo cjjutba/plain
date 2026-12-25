@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import type { CardFile } from "@/lib/cards";
 import type { LibraryCard } from "@/lib/latest";
@@ -31,7 +31,7 @@ async function next(list: string) {
   try {
     const answer = await fetch(`/api/cards/${list}-${now.files}`, { signal: AbortSignal.timeout(PATIENCE) });
     /* The site was published again and the list got shorter, so this is its end. */
-    if (answer.status === 404 && now.files > 0) return put(list, { ...now, total: now.cards.length });
+    if (answer.status === 404 && now.files > 0) return put(list, { ...now, busy: false, failed: false, total: now.cards.length });
     if (!answer.ok) throw new Error(`The cards answered ${answer.status}`);
     const file = (await answer.json()) as CardFile;
     /* When a new one was added in the meantime, everything moved down and the last cards come again. */
@@ -51,5 +51,14 @@ export function useCards(list: string) {
     () => EMPTY,
   );
   const want = useCallback(() => void next(list), [list]);
+  /* What failed is asked for again when someone comes back to the list, and when the connection does. */
+  useEffect(() => {
+    if (lists.get(list)?.failed) want();
+  }, [list, want]);
+  useEffect(() => {
+    if (!failed) return;
+    window.addEventListener("online", want);
+    return () => window.removeEventListener("online", want);
+  }, [failed, want]);
   return { cards, total, files, failed: !!failed, want };
 }

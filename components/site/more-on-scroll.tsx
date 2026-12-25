@@ -39,7 +39,7 @@ export function MoreOnScroll({
   /** The next ones are here and can be shown at once. */
   ready: boolean;
   failed?: boolean;
-  /** Ask for the next ones. It is called more than once. */
+  /** Ask for the next ones. It is called often, so it does nothing while it already asks. */
   onWant: () => void;
   /** Show them. */
   onMore: () => void;
@@ -51,8 +51,11 @@ export function MoreOnScroll({
 }) {
   const row = useRef<HTMLUListElement>(null);
   const end = useRef<HTMLDivElement>(null);
+  /* Someone pressed the button for the ones that come next. */
   const pressed = useRef(false);
   const [passed, setPassed] = useState(false);
+  /* The keyboard is on the button, so it stays. */
+  const [held, setHeld] = useState(false);
   /* How many there were when it last began to add by itself. */
   const [since, setSince] = useState(shown);
   /* How many there were when the end was reached. It stops being true by itself when more are shown. */
@@ -67,6 +70,8 @@ export function MoreOnScroll({
       if (key === "Tab" || key === "End" || (metaKey && key === "ArrowDown")) {
         past = true;
         setPassed(true);
+        /* What the end asked for by itself would push the footer away. */
+        if (!pressed.current) setReached(undefined);
       } else if (/^(Arrow|Page)|^Home$/.test(key) || (key === " " && target === document.body)) past = false;
       /* Any other key scrolls nothing. After Enter on the button it has to stay where the focus is. */
     };
@@ -106,18 +111,16 @@ export function MoreOnScroll({
     if (asked && ready) onMore();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `onMore` is new each time
   }, [asked, ready]);
-
-  /* The connection is back. */
+  /* What came can be too little, so this looks after every change until there is enough. */
   useEffect(() => {
-    if (!failed) return;
-    window.addEventListener("online", onWant);
-    return () => window.removeEventListener("online", onWant);
-  }, [failed, onWant]);
+    if (asked && !ready && !failed) onWant();
+  });
 
   /* The button that was pressed is gone, so whoever uses the keyboard goes on from here. */
   useEffect(() => {
     if (done && pressed.current && document.activeElement === document.body) end.current?.focus({ preventScroll: true });
-  }, [done]);
+    pressed.current = false;
+  }, [done, shown]);
 
   const waits = byItself || (asked && !failed);
   return (
@@ -141,11 +144,13 @@ export function MoreOnScroll({
             </>
           ) : null}
         </p>
-        {!done && (!waits || passed) && (
+        {!done && (!waits || passed || held) && (
           <Button
             size="lg"
             variant="secondary"
             onPointerEnter={() => !ready && !failed && onWant()}
+            onFocus={(event) => setHeld(event.currentTarget.matches(":focus-visible"))}
+            onBlur={() => setHeld(false)}
             onClick={() => {
               pressed.current = true;
               if (!ready) onWant();

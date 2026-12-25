@@ -128,7 +128,8 @@ export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How ma
   const lost = tab === "saved" ? library.failed || saved === null : list.failed;
 
   function pick(next: { tab?: Tab; price?: Price }) {
-    show({ tab, price, ...next });
+    const to = { tab, price, ...next };
+    if (to.tab !== tab || to.price !== price) show(to);
   }
   /* A list that was just opened has nothing yet. */
   const { want } = tab === "saved" ? library : list;
