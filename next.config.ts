@@ -1,3 +1,5 @@
+import { availableParallelism } from "node:os";
+
 import type { NextConfig } from "next";
 
 import { FORWARDED, forwardedPath } from "./lib/accounts";
@@ -10,9 +12,16 @@ import { SITE_URL } from "./lib/site";
  */
 const STATIC = process.env.PLAIN_STATIC === "1";
 
+/*
+ * Next cuts the list of pages into one piece for each worker, in order, and a worker
+ * that is done early gets nothing more. Pages of a kind are together and some take ten
+ * times longer than others, so twice as many workers as cores keeps every core busy.
+ */
+const WORKERS = availableParallelism() * 2;
+
 const nextConfig: NextConfig = {
   ...(STATIC
-    ? { output: "export", pageExtensions: ["tsx", "ts"], typescript: { ignoreBuildErrors: true }, experimental: { useCache: true } }
+    ? { output: "export", pageExtensions: ["tsx", "ts"], typescript: { ignoreBuildErrors: true }, experimental: { useCache: true, cpus: WORKERS } }
     : { cacheComponents: true, partialPrefetching: true, pageExtensions: ["server.ts", "tsx", "ts"] }),
   /*
    * The component pages, the MCP server and the markdown routes print files
