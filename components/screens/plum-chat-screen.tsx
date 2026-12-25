@@ -5767,7 +5767,7 @@ function ChannelMark({ channel, size = 16, strong, className }: { channel: ChatC
 /** The face with a plus: add a reaction. */
 function AddFace() {
   return (
-    <svg aria-hidden viewBox="0 0 18 18" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 18 18" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.12} strokeLinecap="round" strokeLinejoin="round">
       <path d="M10.2 2.9a6.4 6.4 0 1 0 4.9 4.9M5.9 10.4a3.2 3.2 0 0 0 5.6 0M14.3 1.6v4.2M12.2 3.7h4.2" />
       <path d="M6.6 7.2v.2M10.8 7.2v.2" strokeWidth={1.9} />
     </svg>
