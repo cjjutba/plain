@@ -40,6 +40,8 @@ export function Welcome({ product }: { product: { name: string; title: string } 
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("checkout");
+    /* The payment service adds a token that opens the buyer's page there. It must not stay in the history. */
+    if (id) window.history.replaceState(window.history.state, "", `${window.location.pathname}?checkout=${encodeURIComponent(id)}`);
     const started = Date.now();
     let timer: ReturnType<typeof setTimeout>;
     let over = false;

@@ -235,8 +235,9 @@ test("deleting asks for the word, and then nothing is left", async ({ page }) =>
 test("the page after paying waits for the key, and says so when the payment failed or was somewhere else", async ({ page }) => {
   const now = await server(page);
   now.bought = [{ state: "checking" }, { state: "ready", key: KEY, plan: "once", email: "mara@example.com" }];
-  await open(page, "/welcome?checkout=1");
+  await open(page, "/welcome?checkout=1&customer_session_token=not-for-the-history");
   await expect(page.getByRole("heading", { name: "Checking your payment" })).toBeVisible();
+  await expect(page).toHaveURL(/\/welcome\?checkout=1$/);
   await expect(page.getByRole("heading", { name: "You're in" })).toBeVisible();
   await expect(page.locator("code").filter({ hasText: KEY }).first()).toBeVisible();
   for (const [state, title] of [["failed", "The payment didn't go through"], ["elsewhere", "Your key is in your account"]]) {
