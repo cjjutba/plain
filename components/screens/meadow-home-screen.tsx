@@ -5,7 +5,7 @@ import "@fontsource-variable/public-sans"
 import * as React from "react"
 
 import { attempt, followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
-import { addItem, dropItems, patchItems, useSavedList, type Created, type Failed } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, useSavedList, type Created, type Failed } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
@@ -128,11 +128,11 @@ export type HomeTool = "messages" | "todos" | "files" | "chat" | "schedule" | "c
 export type HomeProject = {
   id: string
   name: string
-  about?: string
+  about?: string | null
   /** Who it is for, over the name. */
-  client?: string
+  client?: string | null
   /** Colours the top of its card. Without it the card is white. */
-  hue?: HomeHue
+  hue?: HomeHue | null
   people: string[]
   /** Open to the whole company. */
   everyone?: boolean
@@ -141,8 +141,8 @@ export type HomeProject = {
   /** ISO. When you were last in it. */
   visitedAt?: string
   /** Days, yyyy-mm-dd. */
-  starts?: string
-  ends?: string
+  starts?: string | null
+  ends?: string | null
   /** Its cards, in order. */
   tools?: HomeTool[]
 }
@@ -155,7 +155,7 @@ export type HomeTodo = {
   people?: string[]
   /** A day, yyyy-mm-dd. */
   due?: string | null
-  notes?: string
+  notes?: string | null
   /** Who ticked it off, and when. */
   done?: { by: string; at: string } | null
   /** Who added it. */
@@ -163,7 +163,7 @@ export type HomeTodo = {
   /** On top of your own tasks. */
   next?: boolean
 }
-export type HomeMessage = { id: string; projectId: string; title: string; /** Such as "Announcement". */ kind?: string; by: string; at: string; /** Plain text. Blank lines, **bold**, "- " lists and links are drawn. */ text: string }
+export type HomeMessage = { id: string; projectId: string; title: string; /** Such as "Announcement". */ kind?: string | null; by: string; at: string; /** Plain text. Blank lines, **bold**, "- " lists and links are drawn. */ text: string }
 /** Words somebody wrote on something: a message, a to-do, a question, a direct talk, or a project, which is its chat. */
 export type HomeComment = { id: string; /** The id of what it is on. */ on: string; by: string; at: string; text: string }
 /** A few words or an emoji under a message or a comment. */
@@ -676,7 +676,7 @@ function useWork(props: MeadowHomeScreenProps, say: Say) {
         fallback,
         save: async (idNow) => {
           for (const id of ids) {
-            const result = await attempt(() => props.onUpdateTodo?.(idNow(id), values), fallback)
+            const result = await attempt(() => props.onUpdateTodo?.(idNow(id), emptied(values)), fallback)
             if (!result.ok) return { error: result.message }
           }
         },
@@ -750,7 +750,7 @@ function useWork(props: MeadowHomeScreenProps, say: Say) {
       return id
     },
     updateProject: (id: string, values: Partial<HomeProject>, quiet = false) => {
-      const job = projects.change({ ids: [id], apply: patchItems<HomeProject>([id], values), fallback: "The project was not saved. Try again.", save: (idNow) => props.onUpdateProject?.(idNow(id), values) })
+      const job = projects.change({ ids: [id], apply: patchItems<HomeProject>([id], values), fallback: "The project was not saved. Try again.", save: (idNow) => props.onUpdateProject?.(idNow(id), emptied(values)) })
       return quiet ? job.then((failed) => !failed) : tell(job)
     },
     orderProjects: (ids: string[]) => tell(projects.change({ ids, apply: inOrder(ids), fallback: "The new order was not saved.", save: (idNow) => props.onOrderProjects?.(ids.map(idNow)) })),
@@ -786,7 +786,7 @@ function useWork(props: MeadowHomeScreenProps, say: Say) {
       if (id) note({ projectId: values.projectId, kind: "message", did: "posted a message:", what: values.title, place: { page: "message", id } })
       return id
     },
-    updateMessage: (id: string, values: Partial<HomeMessage>) => tell(messages.change({ ids: [id], apply: patchItems<HomeMessage>([id], values), fallback: "The message was not saved. Try again.", save: (idNow) => props.onUpdateMessage?.(idNow(id), values) })),
+    updateMessage: (id: string, values: Partial<HomeMessage>) => tell(messages.change({ ids: [id], apply: patchItems<HomeMessage>([id], values), fallback: "The message was not saved. Try again.", save: (idNow) => props.onUpdateMessage?.(idNow(id), emptied(values)) })),
 
     async comment(on: string, text: string) {
       const where = thing(on)
@@ -3866,11 +3866,11 @@ function JumpList({ search, setSearch, close, onMine }: { search: string; setSea
     id: `p-${group}-${p.id}`,
     group,
     name: p.name,
-    more: p.about ?? p.client,
+    more: p.about ?? p.client ?? undefined,
     sign: <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-fill">{p.starred ? <StarIcon variant="solid" play="none" className="size-4 text-(--gold)" /> : <FolderIcon variant="solid" play="none" className={cn("size-4", p.hue ? ["text-(--bar)", HUES[p.hue]] : "text-ink-3")} />}</span>,
     run: () => go({ page: "project", id: p.id }),
   })
-  const fits = (...texts: (string | undefined)[]) => {
+  const fits = (...texts: (string | null | undefined)[]) => {
     const all = texts.join(" ").toLowerCase()
     return words.every((word) => all.includes(word))
   }

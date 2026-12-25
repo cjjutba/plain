@@ -70,7 +70,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { toast } from "@/components/ui/toast"
 import { useLatest } from "@/lib/block-hooks"
 import { followLink, initials, localDay, newId } from "@/lib/block-utils"
-import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
 /*
@@ -216,12 +216,12 @@ type RainbowColumn = {
   /** Columns, groups and items are sorted by this. Any numbers do, fractions too. */
   order: number
   /** Only for a status. */
-  labels?: RainbowLabel[]
-  width?: number
+  labels?: RainbowLabel[] | null
+  width?: number | null
   /** Before or after a number. */
   unit?: { text: string; after?: boolean }
   /** Under a number, for each group. */
-  summary?: RainbowSummary
+  summary?: RainbowSummary | null
   /** Words behind a small i in the head of the column. */
   help?: string
 }
@@ -654,7 +654,7 @@ function RainbowProjectsScreen({
   }
   function patchColumn(id: string, changes: Partial<RainbowColumn>) {
     void columnList
-      .change({ ids: [id], apply: patchItems([id], changes), save: onColumnUpdate && ((idNow) => onColumnUpdate(idNow(id), changes)) })
+      .change({ ids: [id], apply: patchItems([id], changes), save: onColumnUpdate && ((idNow) => onColumnUpdate(idNow(id), emptied(changes))) })
       .then((failed) => failed && !failed.replaced && fail("The column was not saved, so it is back as it was.", failed.error))
   }
   function changeViews(apply: (list: RainbowView[]) => RainbowView[], id: string) {
@@ -2513,7 +2513,7 @@ function ColumnMenu({ id, sorted }: { id: string; sorted: RainbowSort[] }) {
   const col = shown[at]
   if (!col) return null
   const mine = sorted.find((s) => s.column === id)
-  const { width = WIDTHS[col.kind] } = col
+  const width = col.width ?? WIDTHS[col.kind]
   return (
     <>
       <ContextMenuItem onSelect={() => act.settings({ sort: [{ column: id }] })}>

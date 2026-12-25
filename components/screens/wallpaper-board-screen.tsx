@@ -58,7 +58,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { attempt, followLink, initials, localDay, newId, type SaveAnswer } from "@/lib/block-utils"
-import { addItem, dropItems, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
 /*
@@ -142,9 +142,9 @@ export type BoardList = {
   id: string
   title: string
   /** Paints the whole list. */
-  color?: PaintName
-  folded?: boolean
-  archived?: boolean
+  color?: PaintName | null
+  folded?: boolean | null
+  archived?: boolean | null
 }
 export type CheckItem = { id: string; text: string; done?: boolean }
 export type Checklist = { id: string; title: string; items: CheckItem[] }
@@ -162,21 +162,21 @@ export type WallpaperCard = {
   listId: string
   title: string
   /** Paragraphs, "## heading", "- point", "1. step", **bold**, *italic*, `code` and [links](https://...). */
-  description?: string
-  labelIds?: string[]
-  memberIds?: string[]
+  description?: string | null
+  labelIds?: string[] | null
+  memberIds?: string[] | null
   /** A day: "2026-12-14". */
-  start?: string
+  start?: string | null
   /** A day and a time: "2026-12-18T17:00". */
-  due?: string
-  done?: boolean
-  cover?: CardCover
-  checklists?: Checklist[]
-  links?: CardLink[]
+  due?: string | null
+  done?: boolean | null
+  cover?: CardCover | null
+  checklists?: Checklist[] | null
+  links?: CardLink[] | null
   /** Comments and what happened, the newest first. */
-  notes?: CardNote[]
-  plan?: CardPlan
-  archived?: boolean
+  notes?: CardNote[] | null
+  plan?: CardPlan | null
+  archived?: boolean | null
 }
 /** One board. The list of them is what the board window shows. */
 export type WallpaperBoard = {
@@ -231,7 +231,7 @@ export type WallpaperBoardScreenProps = {
 
   /** Save a new card. Answer the saved one, and its id takes the place of the temporary one. */
   onCardCreate?: (card: WallpaperCard, before: string | null) => Created<WallpaperCard>
-  /** Save new values of one card: words, labels, dates, checklists, notes, done, archived. If it fails they go back. */
+  /** Save new values of one card: words, labels, dates, checklists, notes, done, archived. A value that was taken away is null. If it fails they go back. */
   onCardUpdate?: (id: string, values: Partial<WallpaperCard>) => SaveAnswer
   /** Save where it is now. If it fails the card goes back. */
   onCardMove?: (id: string, place: CardPlace) => SaveAnswer
@@ -324,7 +324,7 @@ type Acts = {
   copy: (id: string) => void
   archive: (id: string) => void
   remove: (id: string) => void
-  addList: (title: string, before?: string | null, color?: PaintName) => string
+  addList: (title: string, before?: string | null, color?: PaintName | null) => string
   patchList: (id: string, values: Partial<BoardList>, name: string) => void
   moveList: (id: string, before: string | null) => void
   copyList: (id: string, title: string) => void
@@ -520,7 +520,7 @@ function Screen({
     const failed = await cards.change({
       ids: [id],
       apply: (list, idNow) => withEvent(event, id)(patchItems<WallpaperCard>([id], values)(list, idNow), idNow),
-      save: (idNow) => onCardUpdate?.(idNow(id), values),
+      save: (idNow) => onCardUpdate?.(idNow(id), emptied(values)),
     })
     return fail("The change was not saved", failed)
   }
@@ -618,7 +618,7 @@ function Screen({
     if (fail("The card was not deleted", failed)) say("Card deleted")
   }
 
-  function addList(title: string, before: string | null = null, color?: PaintName) {
+  function addList(title: string, before: string | null = null, color?: PaintName | null) {
     const list: BoardList = { id: newId("list"), title: title.trim(), ...(color && { color }) }
     const spot = spotOf(lists.current(), list.id, before && lists.currentId(before))
     const saving = lists.change({ ids: [list.id], after: before ? [before] : [], queues: LISTS, creates: true, apply: insertItem(list, spot), save: (idNow, made) => sent.current.onListCreate?.(list, spot(made(), idNow)) }).then((failed) => {
@@ -632,7 +632,7 @@ function Screen({
     return list.id
   }
   async function saveList(id: string, values: Partial<BoardList>) {
-    return fail("The list was not saved", await lists.change({ ids: [id], apply: patchItems<BoardList>([id], values), save: (idNow) => onListUpdate?.(idNow(id), values) }))
+    return fail("The list was not saved", await lists.change({ ids: [id], apply: patchItems<BoardList>([id], values), save: (idNow) => onListUpdate?.(idNow(id), emptied(values)) }))
   }
   function patchList(id: string, values: Partial<BoardList>, name: string) {
     const before = lists.current().find((list) => list.id === lists.currentId(id))
@@ -1170,7 +1170,7 @@ function Mark({ color, className }: { color: PaintName; className?: string }) {
 }
 
 /** The ring you press when something is finished. */
-function DoneRing({ done, className }: { done?: boolean; className?: string }) {
+function DoneRing({ done, className }: { done?: boolean | null; className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 16 16" className={cn("size-4 shrink-0", className)} fill="none" strokeWidth="1.5">
       <circle cx="8" cy="8" r="7" className={cn("transition-[fill,stroke] duration-150", done ? "fill-ok stroke-ok" : "fill-transparent stroke-current")} />
@@ -2507,7 +2507,7 @@ function LabelForm({ label, name = "", onBack, onClose, onSave, onDelete }: { la
   )
 }
 
-function PaintPicker({ value, onPick, className }: { value?: PaintName; onPick: (color: PaintName) => void; className?: string }) {
+function PaintPicker({ value, onPick, className }: { value?: PaintName | null; onPick: (color: PaintName) => void; className?: string }) {
   return (
     <div role="group" aria-label="Colour" className={cn("grid grid-cols-5 gap-2", className)}>
       {PAINTS.map((color) => (
@@ -3100,7 +3100,7 @@ function BoardMenu({
       </>
     )
   if (page === "archive") {
-    const fits = (item: { title: string; archived?: boolean }) => item.archived && item.title.toLowerCase().includes(words.trim().toLowerCase())
+    const fits = (item: { title: string; archived?: boolean | null }) => item.archived && item.title.toLowerCase().includes(words.trim().toLowerCase())
     const gone = cards.filter(fits)
     const rows = shelf.filter(fits)
     return (
@@ -5070,8 +5070,8 @@ function insertItem<T extends { id: string }>(item: T, spot: SpotOf<T>) {
   return (list: T[], now: (id: string) => string) => placeItem<T>(item.id, spot)(addItem(item, true)(list, now), now)
 }
 const pick = <T extends object>(from: T, like: Partial<T>) => Object.fromEntries((Object.keys(like) as (keyof T)[]).map((key) => [key, from[key]])) as Partial<T>
-const without = <T,>(list: T[] | undefined, item: T) => (list ?? []).filter((other) => other !== item)
-const toggled = <T,>(list: T[] | undefined, item: T) => (list?.includes(item) ? without(list, item) : [...(list ?? []), item])
+const without = <T,>(list: T[] | null | undefined, item: T) => (list ?? []).filter((other) => other !== item)
+const toggled = <T,>(list: T[] | null | undefined, item: T) => (list?.includes(item) ? without(list, item) : [...(list ?? []), item])
 const tally = (card: WallpaperCard) => {
   const items = (card.checklists ?? []).flatMap((list) => list.items)
   return { all: items.length, done: items.filter((item) => item.done).length }
@@ -5083,7 +5083,7 @@ function matches(card: WallpaperCard, filter: BoardFilter, now: string, people: 
     const said = [card.title, card.description ?? "", ...labels.filter((label) => card.labelIds?.includes(label.id)).map((label) => label.name), ...people.filter((person) => card.memberIds?.includes(person.id)).map((person) => person.name)].join(" ").toLowerCase()
     if (!words.split(/\s+/).every((word) => said.includes(word))) return false
   }
-  const some = (wanted: string[], has: string[] | undefined) => !wanted.length || wanted.some((id) => (id === "none" ? !has?.length : has?.includes(id)))
+  const some = (wanted: string[], has: string[] | null | undefined) => !wanted.length || wanted.some((id) => (id === "none" ? !has?.length : has?.includes(id)))
   if (!some(filter.members, card.memberIds) || !some(filter.labels, card.labelIds)) return false
   if (filter.status.length && !filter.status.includes(card.done ? "done" : "open")) return false
   if (!filter.due.length) return true

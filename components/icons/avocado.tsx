@@ -5,10 +5,10 @@ const drawing: IconDrawing = [
   { part: "stone", as: "body", d: "M10.1 10a2.1 2.1 0 1 1 -4.2 0a2.1 2.1 0 1 1 4.2 0Z", cut: true, stone: true },
 ]
 
-/* The stone rolls in its half. */
+/* The stone rolls round in its half. */
 const motion: IconMotion = {
   fruit: swing(6, "8px 14px"),
-  stone: turn(180, "8px 9.4px"),
+  stone: turn(360, "8px 9.4px", { duration: 900 }),
 }
 
 function AvocadoIcon(props: IconProps) {

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-load-balancer",
+  "title": "Load balancer icon",
+  "description": "The traffic is shared.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/load-balancer.tsx",
+      "content": "import { Icon, draw, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M5.5 1.5h5c.93 0 1.5 .57 1.5 1.5v1c0 .93-.57 1.5-1.5 1.5h-5c-.93 0-1.5-.57-1.5-1.5v-1c0-.93 .57-1.5 1.5-1.5Z\", stone: true },\n  { part: \"lines\", as: \"line\", d: \"M8 5.5v4.75M3 10.25V9.5c0-.95.55-1.5 1.5-1.5h7c.95 0 1.5.55 1.5 1.5v.75\" },\n  { part: \"low\", as: \"dot\", d: \"M4.5 12.5a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\" },\n  { part: \"low\", as: \"dot\", d: \"M9.5 12.5a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\" },\n  { part: \"low\", as: \"dot\", d: \"M14.5 12.5a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\" },\n]\n\n/* The traffic is shared. */\nconst motion: IconMotion = {\n  top: settle(0.5),\n  lines: draw(),\n  low: pop(1.2, \"8px 12.5px\"),\n}\n\nfunction LoadBalancerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LoadBalancerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/load-balancer.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

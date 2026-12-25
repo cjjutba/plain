@@ -1,4 +1,4 @@
-import { Icon, nudge, settle, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "straw", as: "line", d: "M9.25 4.5V2.75c0-.85.4-1.25 1.25-1.25h1.75", stone: true },
@@ -7,11 +7,11 @@ const drawing: IconDrawing = [
   { part: "fruit", as: "line", d: "M7.75 7.5c0-.5.3-.9.9-1", cut: true },
 ]
 
-/* The straw is pushed in. */
+/* The straw is pushed in and the fruit swings. */
 const motion: IconMotion = {
   straw: nudge(0, 0.9),
   carton: settle(0.3, { delay: 90 }),
-  fruit: turn(90, "7.75px 9.5px"),
+  fruit: swing(24, "7.75px 9.5px"),
 }
 
 function JuiceIcon(props: IconProps) {
