@@ -10,7 +10,7 @@
  *
  * Pictures land in public/pro and their sizes in content/pro/pictures.json.
  * A screen gets one in each mode, one at phone width, and up to three of its
- * other views. The ones in CLOSE_UPS get a part of a view too, cut out large
+ * other views. A page of a product gets one at phone width in each mode. The ones in CLOSE_UPS get a part of a view too, cut out large
  * enough to read. A wide one in a mode also gets a small copy for the cards,
  * made from the file, so a missing copy needs no Plain Pro.
  *
@@ -274,6 +274,7 @@ function shotsOfProduct(product: ProProduct): Shot[] {
     { file: `${file}-light`, of: [name, ...of], mode: "light", signIn: true, ...place },
     { file: `${file}-dark`, of: [name, ...of], mode: "dark", signIn: true, ...place },
     { file: `${file}-phone`, of: [name, ...of], mode: "light", phone: true, signIn: true, ...place },
+    { file: `${file}-phone-dark`, of: [name, ...of], mode: "dark", phone: true, signIn: true, ...place },
   ];
   const flows = product.flows.flatMap((flow) => {
     const name = `${product.name}-flow-${flow.id}`;
@@ -383,6 +384,8 @@ async function take(browser: Browser, shot: Shot) {
     } else await page.goto(URL + shot.path);
     await page.evaluate(() => document.fonts.ready.then(() => {}));
     await page.waitForTimeout(shot.wait ?? 1800);
+    /* The buttons of a development server can lie over the one to press. A new page has them again, so they go once more below. */
+    if (shot.act) await page.addStyleTag({ content: HIDE });
     const before = page.url();
     const element = await shot.act?.(page);
     await page.addStyleTag({ content: HIDE });
