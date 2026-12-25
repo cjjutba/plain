@@ -1396,6 +1396,10 @@
         {
           "path": "components/ui/tree-view.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/find-in-page.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -2523,6 +2527,10 @@
           "path": "components/screens/record-crm-screen.tsx",
           "type": "registry:component",
           "target": "@components/screens/record-crm-screen.tsx"
+        },
+        {
+          "path": "components/ui/find-in-page.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -2622,6 +2630,10 @@
           "path": "components/screens/plum-chat-screen.tsx",
           "type": "registry:component",
           "target": "@components/screens/plum-chat-screen.tsx"
+        },
+        {
+          "path": "components/ui/find-in-page.ts",
+          "type": "registry:ui"
         }
       ]
     },

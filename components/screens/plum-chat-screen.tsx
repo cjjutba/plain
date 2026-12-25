@@ -81,6 +81,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/components/ui/context-menu"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { useFindInPage } from "@/components/ui/find-in-page"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -3074,13 +3075,13 @@ function useEarlier(messages: ChatMessage[], reach: (string | null | undefined)[
   if (messages.length && (first.at !== start || first.key !== keyOf(messages[start]))) drawFrom(start)
 
   const held = React.useRef<{ row: HTMLElement; at: number; focus: boolean } | null>(null)
-  function earlier() {
+  function earlier(to = start - STEP) {
     const row = scroller.current!.querySelector<HTMLElement>("[data-id]")
     if (!start || held.current || !row) return
     held.current = { row, at: placeOf(row, scroller.current!), focus: !!document.activeElement?.matches("[data-earlier]") }
     /* Some browsers hold the place themselves, but not at the very top, and not all do. So only we do it here. */
     scroller.current!.style.setProperty("overflow-anchor", "none")
-    drawFrom(Math.max(0, start - STEP))
+    drawFrom(Math.max(0, to))
   }
   /* What they were reading stays where it was. */
   React.useLayoutEffect(() => {
@@ -3093,6 +3094,8 @@ function useEarlier(messages: ChatMessage[], reach: (string | null | undefined)[
     /* The button is far above now, or gone, so its focus goes on from the message that was under it. */
     if (was.focus) was.row.focus({ preventScroll: true })
   }, [start, scroller])
+  /* The browser's own find only sees what is drawn. */
+  useFindInPage(() => flushSync(() => earlier(0)))
   const near = () => {
     if (start && scroller.current!.clientHeight && scroller.current!.scrollTop < NEAR) earlier()
   }
@@ -3193,7 +3196,7 @@ function MessageList({ channel, messages, editing, jump }: Editor & { channel: C
       >
         <div ref={content} className="flex min-h-full flex-col justify-end pb-[17px] max-md:pb-2">
           {start ? (
-            <button type="button" data-earlier onClick={earlier} className={cn(linkText, "mx-auto my-3 text-[13px] max-md:h-10")}>
+            <button type="button" data-earlier onClick={() => earlier()} className={cn(linkText, "mx-auto my-3 text-[13px] max-md:h-10")}>
               Show earlier messages
             </button>
           ) : (

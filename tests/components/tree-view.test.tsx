@@ -216,6 +216,27 @@ describe("a long TreeView", () => {
     vi.useRealTimers();
   });
 
+  it("draws every row before the browser's own find opens, and lets go of them at the next key", () => {
+    render(<TreeView aria-label="Files" items={long} />);
+    fireEvent.keyDown(document.body, { key: "f", ctrlKey: true });
+    expect(drawn()).toHaveLength(1000);
+    /* What find scrolled to stays, so a press on it still lands. */
+    const found = row("file 500");
+    look([found]);
+    fireEvent.keyDown(document.body, { key: "Control" });
+    expect(drawn()).toHaveLength(1000);
+    fireEvent.pointerDown(found);
+    expect(drawn().length).toBeLessThan(200);
+    expect(row("file 500")).toBe(found);
+  });
+
+  it("leaves room for rows that the app made higher", () => {
+    render(<><style>{"[role=treeitem] { height: 48px } [data-rows] { height: 100px !important }"}</style><TreeView aria-label="Files" items={long} /></>);
+    look([drawn()[0]!]);
+    /* 40 rows of 48, with 1 between them. */
+    expect(gaps()[0]!.style.height).toBe("calc(1959px)");
+  });
+
   it("draws every row to print, and with no IntersectionObserver", () => {
     const { unmount } = render(<TreeView aria-label="Files" items={long} />);
     fireEvent(window, new Event("beforeprint"));
