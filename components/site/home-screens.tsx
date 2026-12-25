@@ -19,10 +19,10 @@ export function HomeScreens({ heading, screens }: { heading: React.ReactNode; sc
       <ul role="list" className="-mx-5 mt-8 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-2 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:gap-4 sm:px-10 lg:contents">
         {screens.map(({ name, title, pro, picture }, n) => (
           <li key={name} className={cn("w-[min(62vw,240px)] shrink-0 snap-start lg:w-auto", PLACES[n])}>
-            <Link href={`/screens/${name}`} className="group relative block rounded-[28px] focus-ring">
+            <Link href={`/screens/${name}`} className="relative block rounded-[28px] focus-ring">
               <span className="block overflow-hidden rounded-[28px] border border-line bg-fill">
                 {/* eslint-disable-next-line @next/next/no-img-element -- already small, and in the right size */}
-                <img src={picture.src} width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" className="block h-auto w-full transition-[scale] duration-(--motion-slow) ease-plain group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                <img src={picture.src} width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" className="block h-auto w-full" />
               </span>
               <span className="sr-only">{title}</span>
             </Link>
