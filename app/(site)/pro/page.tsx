@@ -129,7 +129,7 @@ function Sets() {
         <li key={set.id} className={tile}>
           <div className="flex items-center gap-2 px-6 pt-5">
             <h3 className="text-[17px] font-medium">
-              <Link href={`/screens#${set.id}`} className={cover}>
+              <Link href={`/screens/${set.id}`} className={cover}>
                 {set.label}
               </Link>
             </h3>

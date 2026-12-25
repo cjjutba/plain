@@ -30,8 +30,8 @@ function CopyButton({
   onClick,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "value"> & {
-  /** The text that lands on the clipboard. */
-  value: string
+  /** The text that lands on the clipboard, or a function that gets it when someone copies. */
+  value: string | (() => Promise<string>)
   /** What a screen reader hears on the icon button. Not used with a text label, which is read instead. */
   label?: string
   /** What the label becomes after a copy, for a screen reader and in a text label. */
@@ -72,7 +72,12 @@ function CopyButton({
         onClick?.(event)
         if (event.defaultPrevented) return
         try {
-          await navigator.clipboard.writeText(value)
+          if (typeof value === "string") await navigator.clipboard.writeText(value)
+          else {
+            /* A promise inside the item keeps the write tied to the click, which Safari requires. */
+            const text = value().then((t) => new Blob([t], { type: "text/plain" }))
+            await navigator.clipboard.write([new ClipboardItem({ "text/plain": text })])
+          }
         } catch (error) {
           show(true)
           onCopyError?.(error)

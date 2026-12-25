@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
    */
   outputFileTracingIncludes: {
     "/components/*": ["./components/ui/**/*", "./components/docs/examples/**/*"],
-    "/screens/*": ["./components/screens/**/*"],
+    "/api/source/*": ["./components/screens/**/*"],
     "/icons/*": ["./components/icons/**/*"],
     "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./lib/*.ts", "./registry/plain/tokens.css"],
     "/api/markdown/*": ["./components/ui/**/*"],

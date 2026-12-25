@@ -7,7 +7,6 @@
  */
 
 import { ICONS } from "@/lib/icons";
-import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
 export type Category = "actions" | "forms" | "overlays" | "navigation" | "display";
 
@@ -113,7 +112,7 @@ export function ApiKey({ value }: { value: string }) {
       "Pass children for a button with text. Without them it is an icon button and reads the label to screen readers.",
     ],
     props: [
-      ["value", "string", "", "The text that lands on the clipboard."],
+      ["value", "string | (() => Promise<string>)", "", "The text that lands on the clipboard, or a function that gets it when someone copies."],
       ["label", "string", '"Copy"', "The name of an icon button for screen readers. It changes to copiedLabel after a copy."],
       ["copiedLabel", "string", '"Copied"', "What the name and a text label turn into after a copy."],
       ["failedLabel", "string", '"Not copied"', "What they turn into when the browser would not copy."],
@@ -2750,14 +2749,12 @@ export type NavIndex = {
   design: NavLink[];
   groups: { id: Category; label: string; items: { name: string; title: string; description: string }[] }[];
   count: number;
-  /** Every screen, by category. `mode` is the one its preview starts in. */
-  screens: { id: string; label: string; items: { name: string; title: string; mode?: "light" | "dark" }[] }[];
   /** How many icons there are. They share one page. */
   icons: number;
 };
 
 /** For a sidebar that lists none of it. */
-export const NO_NAV: NavIndex = { docs: [], design: [], groups: [], count: 0, screens: [], icons: 0 };
+export const NO_NAV: NavIndex = { docs: [], design: [], groups: [], count: 0, icons: 0 };
 
 export function navIndex(): NavIndex {
   return {
@@ -2769,11 +2766,6 @@ export function navIndex(): NavIndex {
       items: byCategory(c.id).map(({ name, title, description }) => ({ name, title, description })),
     })),
     count: COUNT,
-    screens: SCREEN_CATEGORIES.map((c) => ({
-      id: c.id,
-      label: c.label,
-      items: screensIn(c.id).map(({ name, title, mode }) => ({ name, title, mode })),
-    })),
     icons: ICONS.length,
   };
 }

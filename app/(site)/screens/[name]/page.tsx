@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BuiltPage, BuiltPageLoading } from "@/components/docs/built-page";
-import { screenGroups } from "@/components/docs/groups";
-import { GroupPage } from "@/components/docs/overview";
 import { A } from "@/components/docs/page";
 import { ProScreenPage } from "@/components/docs/pro-page";
+import { GroupPage } from "@/components/site/list-page";
 import { ProBadge } from "@/components/site/pro-badge";
 import { screenInfo, screenPrompt } from "@/lib/agent";
+import { screenGroups } from "@/lib/list-groups";
 import { PRO_SCREENS, PRO_SETS, findProScreen } from "@/lib/pro";
-import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn } from "@/lib/screens";
+import { SCREENS, SCREEN_CATEGORIES, findScreen } from "@/lib/screens";
 import { productOf } from "@/lib/showcase";
 
 const GROUPS = [...SCREEN_CATEGORIES, ...PRO_SETS];
@@ -41,25 +41,9 @@ async function Content({ params }: Props) {
   const { name } = await params;
   const pro = findProScreen(name);
   if (pro) return <ProScreenPage {...pro} />;
-  const groups = screenGroups();
-  const group = groups.find((one) => one.id === name);
-  if (group) {
-    const products = SCREEN_CATEGORIES.filter((c) => c.id === name).flatMap((c) => screensIn(c.id).flatMap((s) => productOf(s.name) ?? []));
-    return (
-      <GroupPage kind="screen" group={group} text={group.text} all={{ href: "/screens", label: "All" }} groups={groups}>
-        {products.length > 0 && (
-          <p className="mt-1 text-[14.5px] text-ink-2">
-            As a whole product:{" "}
-            {products.map((product, n) => (
-              <span key={product.slug}>
-                {n > 0 && ", "}
-                <A href={`/products/${product.slug}`}>{product.title}</A> <ProBadge small className="ml-0.5 align-middle" />
-              </span>
-            ))}
-          </p>
-        )}
-      </GroupPage>
-    );
+  if (GROUPS.some((one) => one.id === name)) {
+    const groups = screenGroups();
+    return <GroupPage kind="screen" group={groups.find((one) => one.id === name)!} groups={groups} />;
   }
   const screen = findScreen(name);
   if (!screen) notFound();

@@ -75,13 +75,15 @@ when a task leaves you a choice.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
-- `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
-  preview of a free screen, and its card with a picture on the overview.
-  The picture has "Try it" on it (`components/site/try-link.tsx`),
+- `components/docs/built-page.tsx`: the page with the live preview of a free screen.
+- `components/site/library-card.tsx`: a picture with its name under it, on the home page and on the pages with
+  every screen or block. There a free picture has "Try it" on it (`components/site/try-link.tsx`),
   which opens it live. Put it on every new list of free pictures. The home page has
   none: its pictures are quiet, and the page of a screen opens it live.
-- `components/docs/overview.tsx`: the page with every screen or block, and the page
-  of one group (`/screens/auth`, `/blocks/ai-assistant-app`). `groups.tsx` says what the groups
+- `components/site/list-page.tsx`: the page with every screen or block, and the page
+  of one group (`/screens/auth`, `/blocks/ai-assistant-app`), which is a line in the menu of the first. They have no sidebar.
+  `library-list.tsx` is the list on them, 24 cards at a time, and keeps what it shows in the address (`?tab=`, `?show=`, `?sort=` and `?q=`).
+  `lib/list-groups.ts` says what the groups
   hold. A group never has the name of a screen, because they share one
   address. A product's screens are only on its own page.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
@@ -113,8 +115,9 @@ when a task leaves you a choice.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
   one place that decides between a picture and the real app with "Try it".
 - `components/site/page-top.tsx`, `filter-row.tsx`, `filter-menu.tsx` and `unlock-pro.tsx`: the top of a page that lists
-  things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices.
-  `product-list.tsx` puts them to work on the products page. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
+  things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices. With
+  `stays` the row stays under the bar while the list scrolls. `product-list.tsx` puts them to work on the products
+  page, and `library-list.tsx` on the screens and blocks. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
@@ -138,7 +141,8 @@ when a task leaves you a choice.
   the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
 - `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
   pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order
-  of "Latest" and what the other tabs show. Add a line there with a new set of screens. The page carries the first
+  of "Latest" and what the other tabs show, and `BY_DATE` is for the New tab of the screens page. Add a new set of
+  screens to both. The page carries the first
   cards, and `lib/cards.ts` cuts the rest into small files that `lib/use-cards.ts` asks for.
 - `components/site/more-on-scroll.tsx`: the end of a list that grows while someone scrolls. Use it for every such list.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
@@ -151,14 +155,14 @@ when a task leaves you a choice.
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
-  (`/design-system`) and the component pages. The icons are in
+  (`/design-system`) and the component pages. Screens and blocks are in `app/(site)/`, with no sidebar. The icons are in
   `app/(icons)/` and the parts of a product in `app/(product)/`, because every page
   carries the lists its sidebar gets and those get only their own. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
-  shows a screen live when it is pointed at (`peek.tsx`). Its filter
+  shows the picture of a flow or a screen of a product when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
   `lib/folds.ts` keeps what someone folded. The name of a group opens the
-  group and the arrow folds it. Screens and blocks start folded. The icons
+  group and the arrow folds it. The icons
   have a shorter list of their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and
@@ -188,6 +192,8 @@ when a task leaves you a choice.
   imports it uses out of the file for the code view, so an example ends at
   the first `}` in column 0 and keeps the data it shows inside it.
 - `lib/highlight.ts`: syntax highlighting for code blocks, coloured by tokens.
+- `app/api/source/[name]/`: the file of a free screen, highlighted. The Code tab and Copy on
+  the page of a screen get it from there (`components/docs/source.ts`), so the page never carries it.
 - `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
 - `lib/site.ts`: the site URL, used for the registry URL, the MCP URL and
@@ -340,6 +346,7 @@ when a task leaves you a choice.
   loads through `useOnDemand` in `components/site/on-demand.ts`. Don't import
   `motion.tsx`, `section.tsx`, a dialog or a tooltip in the nav or in `frame.tsx`.
 - Site motion goes through `components/site/motion.tsx` (`motion/react`).
+  Put `Calm` from it around a part that moves by itself. The layout has none, so a page without such a part stays lighter.
   Kit components animate with CSS only, so they install without it.
 - A route with a dynamic segment reads `params` inside `<Suspense>`, and so
   does any client part that calls `usePathname`. See

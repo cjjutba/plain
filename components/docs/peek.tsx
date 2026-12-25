@@ -5,16 +5,11 @@ import { createPortal } from "react-dom";
 
 import { ProBadge } from "@/components/site/pro-badge";
 import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
 
 export type PeekItem = {
-  /** The page in the frame. */
+  /** Its picture. */
   src: string;
   title: string;
-  /** How wide the frame is laid out, before it is scaled down. */
-  width: number;
-  /** For something in Pro: `src` is a picture. */
-  pro?: boolean;
 };
 
 const WIDTH = 440;
@@ -30,10 +25,9 @@ const canPeek = () =>
   window.matchMedia("(hover: hover) and (min-width: 1024px)").matches && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /*
- * The live block or screen beside the link that is pointed at. It waits until
- * the pointer rests, so running down the list loads nothing, and there is only
- * ever one frame. It is a picture: hidden from screen readers and out of the
- * Tab order, because the link itself goes to the same thing.
+ * The picture of a flow or a screen of a product, beside the link that is pointed at. It waits
+ * until the pointer rests, so running down the list loads nothing. It is hidden from
+ * screen readers, because the link itself goes to the same thing.
  */
 export function usePeek(path: string) {
   const [shown, setShown] = useState<{ item: PeekItem; top: number; left: number } | null>(null);
@@ -102,10 +96,10 @@ export function usePeek(path: string) {
         className="fixed z-30 overflow-hidden rounded-card border border-line bg-surface text-[13px] text-ink shadow-pop animate-in fade-in-0 duration-(--motion-base) ease-plain"
         style={{ top: shown.top, left: shown.left, width: WIDTH }}
       >
-        <Frame key={shown.item.src} item={shown.item} />
+        <Shown key={shown.item.src} src={shown.item.src} />
         <p className="flex h-10 items-center border-t border-line px-4 font-medium">
           <span className="flex-1 truncate">{shown.item.title}</span>
-          {shown.item.pro && <ProBadge small />}
+          <ProBadge small />
         </p>
       </div>,
       document.body,
@@ -114,27 +108,13 @@ export function usePeek(path: string) {
   return { on, close, panel };
 }
 
-function Frame({ item }: { item: PeekItem }) {
+function Shown({ src }: { src: string }) {
   const [ready, setReady] = useState(false);
-  const scale = WIDTH / item.width;
   return (
-    /* inert also keeps a page that focuses its first field from taking the focus. */
-    <div inert className="relative overflow-hidden bg-page" style={{ height: HEIGHT }}>
+    <div className="relative overflow-hidden bg-page" style={{ height: HEIGHT }}>
       {!ready && <Spinner className="absolute inset-0 m-auto text-ink-3" />}
-      {item.pro ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.src} alt="" onLoad={() => setReady(true)} className="block w-full" />
-      ) : (
-      <iframe
-        src={item.src}
-        title={`${item.title} preview`}
-        tabIndex={-1}
-        scrolling="no"
-        onLoad={() => setReady(true)}
-        className={cn("block origin-top-left border-0 transition-opacity duration-(--motion-base) motion-reduce:transition-none", !ready && "opacity-0")}
-        style={{ width: item.width, height: HEIGHT / scale, scale }}
-      />
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" onLoad={() => setReady(true)} className="block w-full" />
     </div>
   );
 }
