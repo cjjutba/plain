@@ -148,7 +148,7 @@ function Hero() {
           The screens are done.
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
-          <p className="mt-4 text-[16px] text-ink-2 sm:mt-5 sm:text-[17px]">React code you own, from sign up to billing.</p>
+          <p className="mt-4 text-[16px] text-balance text-ink-2 sm:mt-5 sm:text-[17px]">React code you own, from sign up to billing.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-1.5 sm:mt-8">
             <Button asChild size="lg">
               <Link href="/screens">Browse screens</Link>
