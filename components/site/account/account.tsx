@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { BookmarkIcon } from "@/components/icons/bookmark";
 import { ProBadge } from "@/components/site/pro-badge";
 import { ProPicture } from "@/components/site/pro-picture";
+import { Thumb } from "@/components/site/thumb";
 import { Button } from "@/components/ui/button";
 import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -173,7 +174,7 @@ function Middle({ title, text, children }: { title: string; text: string; childr
   );
 }
 
-type Found = Pick<Entry, "title" | "from" | "href" | "pro"> & { pictures?: Pictures; mode?: Mode };
+type Found = Pick<Entry, "title" | "from" | "href" | "pro" | "thumb"> & { pictures?: Pictures; mode?: Mode };
 
 function Saved({ person, onChange, onFound }: { person: Person; onChange: (saved: string[]) => void; onFound: () => void }) {
   const [all, setAll] = useState<Found[] | "failed" | null>(null);
@@ -227,9 +228,10 @@ function Saved({ person, onChange, onFound }: { person: Person; onChange: (saved
         <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <li key={item.href} className="group relative min-w-0">
-              {item.pictures && (
+              {(item.pictures || item.thumb) && (
                 <div className="mb-3 overflow-hidden rounded-card border border-line transition-colors group-hover:border-ink-3">
-                  <ProPicture pictures={item.pictures} mode={item.mode} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" alt="" />
+                  {/* A flow of a product comes without its large pictures. The one from the search is there for everything. */}
+                  {item.pictures ? <ProPicture pictures={item.pictures} mode={item.mode} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" alt="" /> : <div className="aspect-[1.6]">{item.thumb && <Thumb {...item.thumb} />}</div>}
                 </div>
               )}
               <div className="flex items-start gap-2">

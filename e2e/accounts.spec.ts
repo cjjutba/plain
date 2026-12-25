@@ -196,9 +196,12 @@ test("someone who wanted to buy goes on to the checkout after signing in, unless
 });
 
 test("a saved item can be removed and put back, and stays when the server fails", async ({ page }) => {
-  const now = await server(page, { email: "mara@example.com", saved: ["screens/pill-auth-screen", "blocks/board"] });
+  const now = await server(page, { email: "mara@example.com", saved: ["screens/pill-auth-screen", "blocks/board", "products/ai-assistant-app/flow-sign-up"] });
   await open(page, "/account");
   const pill = page.getByRole("link", { name: "Pill auth" });
+  await expect(pill).toBeVisible();
+  /* Each has a picture, a flow of a product too. */
+  for (const card of await page.getByRole("tabpanel", { name: "Saved" }).getByRole("listitem").all()) await expect(card.locator("img:visible").first()).toBeVisible();
   await page.getByRole("button", { name: "Remove Pill auth" }).click();
   await expect(pill).toHaveCount(0);
   await page.getByRole("button", { name: "Undo" }).click();
