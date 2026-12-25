@@ -1,5 +1,7 @@
 import type { AnalyticsBoard, AnalyticsEvent, AnalyticsNote, AnalyticsPerson, AnalyticsReport, AnalyticsUser, EventInfo, EventValue, PropertyInfo } from "@/components/screens/violet-analytics-screen";
 
+import { seeded } from "./seeded";
+
 /*
  * A year of a made up app that repair workshops use for their bookings. Every
  * event comes from one seeded function, so the server and the browser draw the
@@ -18,17 +20,6 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const END = Date.parse(`${NOW}Z`);
 const START = Date.parse("2025-12-01T00:00:00Z");
-
-/** The same numbers every time, from one seed. */
-function seeded(seed: number) {
-  let at = seed;
-  return () => {
-    at = (at + 0x6d2b79f5) | 0;
-    let t = Math.imul(at ^ (at >>> 15), 1 | at);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const FIRST = ["Amina", "Bruno", "Chiara", "Dewi", "Emeka", "Farah", "Goran", "Hana", "Ivo", "Jamal", "Kaisa", "Lamar", "Mei", "Nadia", "Oskar", "Priya", "Quinn", "Rosa", "Samir", "Tala", "Ugo", "Vera", "Wanjiru", "Xenia", "Yusuf", "Zofia"];
 const LAST = ["Abara", "Bielska", "Carvalho", "Dahl", "Eze", "Ferro", "Gunawan", "Horvat", "Ilves", "Juma", "Kowal", "Laine", "Mbeki", "Nunes", "Otieno", "Pires", "Rahman", "Santoso", "Teixeira", "Vidal"];

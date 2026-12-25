@@ -16,7 +16,7 @@ import { UserIcon } from "@/components/icons/user";
 import { toast } from "@/components/ui/toast";
 
 import { CUSTOMERS, ME, NOW, ORDERS, PRODUCTS, RATES, STAFF, TAX, VIEWS_OF_THE_SHOP } from "../samples/counter-orders-screen";
-import { Asked, later, useViews } from "./shared";
+import { later, useViews } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Main" },
@@ -130,20 +130,12 @@ function Shop({ view }: { view: (typeof VIEWS)[number]["value"] }) {
   );
 }
 
-function CounterOrdersScreenDemo() {
+export default function CounterOrdersScreenPreview() {
   const { view, picked, picker } = useViews(VIEWS, "bottom-right");
   return (
     <>
       <Shop key={picked} view={view} />
       {picker}
     </>
-  );
-}
-
-export default function CounterOrdersScreenPreview() {
-  return (
-    <Asked>
-      <CounterOrdersScreenDemo />
-    </Asked>
   );
 }

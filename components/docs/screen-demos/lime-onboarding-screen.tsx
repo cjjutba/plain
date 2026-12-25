@@ -3,7 +3,7 @@
 import { LimeOnboardingScreen, type LimeOnboardingStep } from "@/components/screens/lime-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: LimeOnboardingStep; label: string }[] = [
   { value: "confirmed", label: "Email works" },
@@ -27,9 +27,8 @@ const STREETS = ["Example Street", "Sample Avenue", "Placeholder Road", "Test La
 /* On a phone it stands between the mark and the name of the part, so the cross stays free. */
 const IN_THE_HEADER = "max-sm:top-[30px] max-sm:bottom-auto max-sm:left-[50px] max-sm:[&_button]:w-[80px] max-sm:[&_button]:px-2.5 max-[22.4rem]:[&_button]:w-[52px]";
 
-function LimeOnboardingDemo() {
-  const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "The account is open", IN_THE_HEADER);
-  const past = (step: LimeOnboardingStep) => STEPS.findIndex((s) => s.value === from) > STEPS.findIndex((s) => s.value === step);
+export default function LimeOnboardingScreenPreview() {
+  const { from, picked, setAt, finish, past, picker } = useSteps(STEPS, true, "The account is open", IN_THE_HEADER);
   return (
     <>
       <LimeOnboardingScreen
@@ -77,13 +76,5 @@ function LimeOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function LimeOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <LimeOnboardingDemo />
-    </Asked>
   );
 }

@@ -2,4 +2,4 @@
 type: internal
 ---
 
-The Pro badge carries the Plain mark, and lists show only the mark.
+The Pro badge is easier to see, and everything from Pro has it wherever it is listed.

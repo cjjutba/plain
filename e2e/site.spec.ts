@@ -91,6 +91,20 @@ test.describe("desktop", () => {
     await expect(list).toBeHidden();
   });
 
+  test("a drawing in the library moves while it is pointed at, and ends its round", async ({ page }) => {
+    await open(page, "/pricing");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByRole("button", { name: "Library" }).hover();
+    const icons = nav.getByRole("link", { name: /^Icons/ });
+    const moving = () => icons.evaluate((tile) => tile.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.playState === "running").length);
+    await icons.hover();
+    await expect.poll(moving).toBeGreaterThan(0);
+    /* Into the second round. */
+    await expect.poll(() => icons.evaluate((tile) => Math.max(0, ...tile.getAnimations({ subtree: true }).map((a) => a.effect?.getComputedTiming().currentIteration ?? 0)))).toBeGreaterThan(0);
+    await nav.getByRole("link", { name: /^Screens/ }).hover();
+    await expect.poll(moving).toBe(0);
+  });
+
   test("the library closes with a press beside it and when the page changes", async ({ page }) => {
     await open(page, "/pricing");
     const nav = page.getByRole("navigation", { name: "Main" });
@@ -275,7 +289,8 @@ test.describe("desktop", () => {
     const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
     /* The page has an order of its own, so the pictures beside each other differ. */
     await expect(cards).toHaveCount(products.length);
-    expect((await cards.allInnerTexts()).sort()).toEqual(products.map((product) => product.title).sort());
+    /* Each one says that it is Pro. */
+    expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
     await expect(page.getByRole("main").getByText(`Explore ${products.length} apps`)).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
     await cards.first().press("Enter");
@@ -344,7 +359,8 @@ test.describe("desktop", () => {
   test("a card of a product opens in a dialog with an address, and the arrow keys go through the others", async ({ page }) => {
     await open(page, "/products/ai-assistant-app#flows");
     const cards = page.getByRole("tabpanel", { name: /^Flows/ }).getByRole("link");
-    const [first, second] = await cards.allInnerTexts();
+    /* The name without its Pro badge. */
+    const [first, second] = (await cards.allInnerTexts()).map((text) => text.split("\n")[0]);
     await cards.first().press("Enter");
     await expect(page.getByRole("dialog", { name: first })).toBeFocused();
     const address = page.url();

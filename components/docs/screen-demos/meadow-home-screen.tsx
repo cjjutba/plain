@@ -4,7 +4,7 @@ import * as Sample from "@/components/docs/samples/meadow-home-screen";
 import { MeadowHomeScreen, type MeadowHomeScreenProps } from "@/components/screens/meadow-home-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews, useWide } from "./shared";
+import { HalfCircleMark, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Home" },
@@ -66,17 +66,9 @@ const STARTS: Record<string, Partial<MeadowHomeScreenProps>> = {
   error: { ...EMPTY, error: "The server did not answer. Nothing is lost, your work is safe." },
 };
 
-/** The mark of the demo: a plain half circle over a line. */
-const mark = (
-  <svg viewBox="0 0 16 16" className="size-5" fill="currentColor" aria-hidden="true">
-    <path d="M2 8.5a6 6 0 0 1 12 0Z" />
-    <rect x="2" y="10.5" width="12" height="2.5" rx="1.25" />
-  </svg>
-);
-
 const saved = () => later();
 
-function MeadowHomeScreenDemo() {
+export default function MeadowHomeScreenPreview() {
   /* The bar at the bottom is full, on a phone and on a wide window. */
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "top-right");
@@ -107,7 +99,7 @@ function MeadowHomeScreenDemo() {
         timeZone={Sample.ZONE}
         company="Acme"
         appName="Plain"
-        logo={mark}
+        logo={<HalfCircleMark />}
         inviteHref="/invite"
         toolHref={(project, tool) => `/${project}/${tool}`}
         links={[
@@ -148,13 +140,5 @@ function MeadowHomeScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function MeadowHomeScreenPreview() {
-  return (
-    <Asked>
-      <MeadowHomeScreenDemo />
-    </Asked>
   );
 }

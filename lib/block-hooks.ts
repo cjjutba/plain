@@ -21,6 +21,13 @@ export function problemIn(answer: unknown) {
   return typeof answer.error === "string" ? answer.error : "Something went wrong. Try again."
 }
 
+/** Trims the email in place. Answers what is wrong with it. */
+export function checkEmail(field: HTMLInputElement) {
+  field.value = field.value.trim()
+  if (!field.value) return "Enter your email address"
+  if (!field.validity.valid) return "That email address is not complete"
+}
+
 /** Runs the callback of a form and gives the message to show, or "" when it worked. A thrown error shows `fallback`. */
 export async function ask(run: () => unknown, fallback: string) {
   const result = await attempt(run, fallback)
@@ -690,4 +697,29 @@ export function useResend(onSend: () => unknown, seconds: number, justSent = fal
 
   /* `sent` is for a screen reader: it is true while the wait after a press runs. */
   return { left, pending, off: left > 0 || pending, sent: again && left > 0, error, send }
+}
+
+const LESS_MOTION = "(prefers-reduced-motion: reduce)"
+function watchMotion(changed: () => void) {
+  const query = window.matchMedia(LESS_MOTION)
+  query.addEventListener("change", changed)
+  return () => query.removeEventListener("change", changed)
+}
+/** Whether they asked for less motion. It follows the setting, and is false on the server. */
+export const useStill = () => React.useSyncExternalStore(watchMotion, () => window.matchMedia(LESS_MOTION).matches, () => false)
+
+/** The clock of the browser, once a minute. The server has none, so nothing depends on it there. */
+export function useClock(now?: string) {
+  const [clock, setClock] = React.useState<number | null>(null)
+  React.useEffect(() => {
+    if (now) return
+    const tick = () => setClock(Date.now())
+    const first = setTimeout(tick)
+    const each = setInterval(tick, 60000)
+    return () => {
+      clearTimeout(first)
+      clearInterval(each)
+    }
+  }, [now])
+  return now ? Date.parse(now) : clock
 }

@@ -10,7 +10,7 @@ import { UsersIcon } from "@/components/icons/users";
 import { LinenSupportScreen, type LinenSupportScreenProps } from "@/components/screens/linen-support-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews, useWide } from "./shared";
+import { HalfCircleMark, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Inbox" },
@@ -45,14 +45,6 @@ const STARTS: Record<string, Partial<LinenSupportScreenProps>> = {
   error: { defaultConversations: [], error: "The server did not answer. Nothing is lost." },
 };
 
-/** The mark of the demo: a plain half circle over a line. */
-const mark = (
-  <svg viewBox="0 0 16 16" className="size-5" fill="currentColor" aria-hidden="true">
-    <path d="M2 8.5a6 6 0 0 1 12 0Z" />
-    <rect x="2" y="10.5" width="12" height="2.5" rx="1.25" />
-  </svg>
-);
-
 const APPS = [
   { label: "Assistant", href: "/assistant", icon: <SparklesIcon variant="solid" /> },
   { label: "Inbox", here: true, icon: <InboxIcon variant="solid" /> },
@@ -62,7 +54,7 @@ const APPS = [
   { label: "Customers", href: "/customers", icon: <UsersIcon variant="solid" /> },
 ];
 
-function LinenSupportScreenDemo() {
+export default function LinenSupportScreenPreview() {
   /* On a phone the write box is at the bottom. On a wide window the details are at the right, and their end is mostly empty. */
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
@@ -84,7 +76,7 @@ function LinenSupportScreenDemo() {
         timeZone={ZONE}
         apps={APPS}
         appName="Plain"
-        logo={mark}
+        logo={<HalfCircleMark />}
         settingsHref="/settings"
         onNavigate={(href) => toast(`Your app opens ${href} here`)}
         onRetry={() => toast("Load the conversations again here")}
@@ -111,13 +103,5 @@ function LinenSupportScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function LinenSupportScreenPreview() {
-  return (
-    <Asked>
-      <LinenSupportScreenDemo />
-    </Asked>
   );
 }
