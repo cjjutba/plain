@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-line-chart",
   "title": "Line chart icon",
-  "description": "The line is drawn again from left to right and the tip pops.",
+  "description": "The line is drawn again from left to right.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/line-chart.tsx",
-      "content": "import { Icon, draw, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M2 2.25v6.6c0 3.3 1.75 5.05 5.05 5.05H14\" },\n  { part: \"line\", as: \"line\", d: \"M5.4 9.5c.4-1.9 1.05-2.8 1.95-2.8 1.35 0 1.25 1.9 2.35 1.9.9 0 1.55-1.1 2.3-3.6\" },\n  { part: \"tip\", as: \"dot\", d: \"M11 3.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z\", stone: true },\n]\n\n/* The line is drawn again from left to right and the tip pops. */\nconst motion: IconMotion = {\n  line: draw(),\n  tip: pop(0.2, \"12.7px 3.6px\", { delay: 180 }),\n}\n\nfunction LineChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LineChartIcon }\n",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M2 2.25v6.6c0 3.3 1.75 5.05 5.05 5.05H14\" },\n  { part: \"line\", as: \"line\", d: \"M5.4 9.6c.4-1.9 1.05-2.8 1.95-2.8 1.35 0 1.25 1.9 2.35 1.9 1.25 0 2.1-1.8 3.4-5.6\", stone: true },\n]\n\n/* The line is drawn again from left to right. */\nconst motion: IconMotion = {\n  line: draw(),\n}\n\nfunction LineChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LineChartIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/line-chart.tsx"
     }

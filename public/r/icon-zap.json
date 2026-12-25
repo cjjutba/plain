@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-zap",
   "title": "Zap icon",
-  "description": "It draws up, strikes and the spark jumps off.",
+  "description": "It draws up, strikes and springs back.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/zap.tsx",
-      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bolt\", as: \"body\", d: \"M8.6 2.1c.65-.85 1.75-.45 1.65.65l-.25 2.6c0 .4.2.65.6.65h1.75c1.1 0 1.6 1.05.95 1.9l-5.2 6.1c-.7.8-1.8.35-1.65-.7l.35-2.7c.05-.45-.15-.7-.55-.7H4.4c-1.1 0-1.6-1.05-.9-1.95Z\" },\n  { part: \"spark\", as: \"dot\", d: \"M2.2 3.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z\", stone: true },\n]\n\n/* It draws up, strikes and the spark jumps off. */\nconst motion: IconMotion = {\n  bolt: nudge(-0.9, 1.6),\n  spark: pop(0.2, \"3.4px 3.4px\", { delay: 140 }),\n}\n\nfunction ZapIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ZapIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bolt\", as: \"body\", d: \"M8.6 2.1c.65-.85 1.75-.45 1.65.65l-.25 2.6c0 .4.2.65.6.65h1.75c1.1 0 1.6 1.05.95 1.9l-5.2 6.1c-.7.8-1.8.35-1.65-.7l.35-2.7c.05-.45-.15-.7-.55-.7H4.4c-1.1 0-1.6-1.05-.9-1.95Z\", stone: true },\n]\n\n/* It draws up, strikes and springs back. */\nconst motion: IconMotion = {\n  bolt: nudge(-0.9, 1.6),\n}\n\nfunction ZapIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ZapIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/zap.tsx"
     }
