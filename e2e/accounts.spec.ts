@@ -418,6 +418,8 @@ async function first(page: Page, path: string) {
   await page.route("**/_next/static/**/*.js*", (route) => route.abort());
   await page.goto(path, { waitUntil: "domcontentloaded" });
 }
+/** What only a visitor sees at the end of the header. It is the second one while accounts are off. */
+const forVisitors = (page: Page) => page.getByRole("banner").getByRole("button", { name: "Join free" }).or(page.getByRole("banner").getByRole("link", { name: "Get started" }));
 const late = async (page: Page) => page.unroute("**/_next/static/**/*.js*");
 
 test("the picture from Google is in the header, the menu and the account, and goes after signing out", async ({ page, context, baseURL }) => {
@@ -449,10 +451,9 @@ test("the picture from Google is in the header, the menu and the account, and go
 });
 
 test("the first thing on any page is the right end of the header, before its code is there", async ({ page, context, baseURL }) => {
-  test.skip(process.env.NEXT_PUBLIC_ACCOUNTS !== "1", "They are off in this build");
   await google(page);
   await server(page, { email: "mara@example.com", name: "Mara Stone", picture: PICTURE });
-  const join = page.getByRole("button", { name: "Join free" });
+  const join = forVisitors(page);
   const pro = page.getByRole("banner").getByRole("link", { name: "Get Pro" });
   const me = page.getByRole("button", { name: "Your account" });
   for (const path of ["/", "/pricing", "/docs", "/components/button"]) {
@@ -484,7 +485,6 @@ test("the first thing on any page is the right end of the header, before its cod
 });
 
 test("coming back from Google never shows Join free, and brings the picture along", async ({ page, context, baseURL }) => {
-  test.skip(process.env.NEXT_PUBLIC_ACCOUNTS !== "1", "They are off in this build");
   await google(page);
   const now = await server(page, { email: "mara@example.com", name: "Mara Stone", picture: PICTURE });
   let answer = () => {};
@@ -494,7 +494,7 @@ test("coming back from Google never shows Join free, and brings the picture alon
     await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
     await route.fallback();
   });
-  const join = page.getByRole("button", { name: "Join free" });
+  const join = forVisitors(page);
   const me = page.getByRole("button", { name: "Your account" });
   await first(page, "/signin?done");
   await expect(me).toBeVisible();
@@ -522,7 +522,6 @@ test("coming back from Google never shows Join free, and brings the picture alon
 });
 
 test("the header follows someone who signs out, or in as another person, in another tab", async ({ page, context, baseURL }) => {
-  test.skip(process.env.NEXT_PUBLIC_ACCOUNTS !== "1", "They are off in this build");
   await server(page, { email: "mara@example.com" });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
   await open(page, "/pricing");
@@ -533,14 +532,14 @@ test("the header follows someone who signs out, or in as another person, in anot
   await context.clearCookies();
   await other.getByRole("button", { name: "Sign out" }).click();
   await other.waitForURL((url) => url.pathname === "/");
-  await expect(page.getByRole("button", { name: "Join free" })).toBeVisible();
+  await expect(forVisitors(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "Your account" })).toBeHidden();
   there.email = "joe@example.com";
   await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
   await open(other, "/pricing");
   await expect.poll(async () => (await drawn(page)).letters).toBe('"J"');
   await expect(page.getByRole("button", { name: "Your account" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Join free" })).toBeHidden();
+  await expect(forVisitors(page)).toBeHidden();
   await other.close();
 });
 

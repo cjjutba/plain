@@ -89,7 +89,7 @@ function Joining() {
 
 /**
  * The end of the header: `children` for a visitor while accounts are off, then Join free, Get Pro, or only the menu.
- * A page is a file for everyone, so it has all three. What MEMBER_SCRIPT put on <html> shows the right ones
+ * A page is a file for everyone, so it has all of them. What MEMBER_SCRIPT put on <html> shows the right ones
  * from the first paint, and nobody who is signed in sees Join free first.
  */
 export function NavAccount({ className, children }: { className?: string; children: React.ReactNode }) {
@@ -100,10 +100,9 @@ export function NavAccount({ className, children }: { className?: string; childr
     if (whoNow() === "visitor" && faceNow()) keepFace(null);
     showWho(faceNow());
   }, [who, face]);
-  if (who === "visitor" && !ACCOUNTS_ON) return children;
   return (
     <>
-      {ACCOUNTS_ON && (
+      {ACCOUNTS_ON ? (
         <>
           <Button
             className="member:hidden"
@@ -118,6 +117,8 @@ export function NavAccount({ className, children }: { className?: string; childr
             <Link href="/pricing">Get Pro</Link>
           </Button>
         </>
+      ) : (
+        <div className="contents member:hidden">{children}</div>
       )}
       <Me who={who} />
       <Joining />
