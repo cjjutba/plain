@@ -4,7 +4,7 @@ The site can run on Cloudflare Workers next to Vercel. Vercel is still the live
 one until CJ switches the domain.
 
 Every page is a file, made once in the build. Cloudflare sends files for free with
-no daily limit. Only `/mcp` runs code, in `cloudflare-worker.ts`. That Worker also passes the
+no daily limit. Only `/mcp` and the pages of the icons run code, in `cloudflare-worker.ts`. That Worker also passes the
 addresses of accounts and buying on to the Worker `plain-pro`, which has to be deployed
 first (`docs/ACCOUNTS.md`).
 
@@ -37,6 +37,9 @@ server, so `scripts/cloudflare.ts` does those parts:
 - Next writes the frame and the sidebar of each page as files next to it. Where all pages of
   a kind have the same ones, the script keeps one in `out/parts/` and `_redirects` sends the
   others to it. That saves about 2,800 files.
+- An icon makes seven files, so they are put into packs in `out/packs/`, eight icons in one. The
+  Worker takes a file out of its pack at the address it always had (`lib/icon-packs.ts`). An icon adds an
+  eighth of a file, so thousands more fit. The headers are in the pack with each file.
 - A page that doesn't exist answers 404 without `proxy.ts`, because there is no file.
 - Cache Components and Partial Prefetching are off, because an export doesn't
   support them.
@@ -62,7 +65,7 @@ Read on 24 December 2026. Check them again before relying on one.
 
 | What | Free | Here |
 | --- | --- | --- |
-| [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 14,100: 6,500 in `public/`, mostly pictures, and 4 for each of 1,500 pages. `pnpm check:size` fails above 18,000 |
+| [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 12,900: 6,500 in `public/`, mostly pictures, and 4 for each page that is not an icon. `pnpm check:size` fails above 18,000 |
 | [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | A few minutes each |
-| Requests to `/mcp` | 100,000 a day | Files don't count |
+| Requests that run code | 100,000 a day | `/mcp`, the pages of single icons and their registry files. `IconLink` loads a page ahead only when someone points at it, and `@plain/icons` holds every icon in one file, to keep this low. Other files don't count |
 | Computing time for one request to `/mcp` | 10 ms | Most answers take 4 to 10 ms on a laptop, and the first one more. Watch it in the Worker's metrics |
