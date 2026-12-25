@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-step-chart",
+  "title": "Step chart icon",
+  "description": "It goes up a step.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/step-chart.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M1.5 1.5v9.75c0 2.1 1.15 3.25 3.25 3.25h9.75\" },\n  { part: \"mark\", as: \"line\", d: \"M4.5 11h2.4c.4 0 .6-.2.6-.6V8.1c0-.4.2-.6.6-.6h2.3c.4 0 .6-.2.6-.6V4.6c0-.4.2-.6.6-.6h2.4\", stone: true },\n]\n\n/* It goes up a step. */\nconst motion: IconMotion = {\n  axis: settle(0.25, { delay: 200 }),\n  mark: draw(),\n}\n\nfunction StepChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { StepChartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/step-chart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

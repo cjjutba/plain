@@ -149,6 +149,8 @@ export type MailDraft = {
   subject: string
   body: string
   files?: MailFile[]
+  /** It sends the last message of the conversation on. */
+  forward?: boolean
   /** It goes out at this time. */
   sendAt?: string
   /** Bring the conversation back then, if nobody answered. */
@@ -196,7 +198,6 @@ export type MailSettings = {
 export type OutgoingMail = MailDraft & {
   /** The conversation it answers, or the draft it was saved as. Missing for a new one. */
   threadId?: string
-  forward?: boolean
 }
 type Folder = "inbox" | "starred" | "drafts" | "sent" | "done" | "scheduled" | "reminders" | "muted" | "spam" | "trash" | "all"
 /** A folder, or `label:` and the id of a label. */
@@ -367,7 +368,7 @@ export function OrchidMailScreen({
     if (!onSend) return null
     if (defaultOpen === "compose") return { key: "start", mode: "new", start: { to: [], subject: "", body: "" } }
     const thread = defaultOpen === "reply" || defaultOpen === "send-later" ? defaultThreads.find((other) => other.id === defaultOpenId) : undefined
-    return thread ? { key: "start", mode: "reply-all", threadId: thread.id, start: thread.draft ?? answerTo(thread, lastOf(thread), "reply-all", mine) } : null
+    return thread ? { key: "start", mode: thread.draft?.forward ? "forward" : "reply-all", threadId: thread.id, start: thread.draft ?? answerTo(thread, lastOf(thread), "reply-all", mine) } : null
   })
   const [focusedMessage, setFocusedMessage] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<Notice | null>(null)
@@ -443,6 +444,17 @@ export function OrchidMailScreen({
     }
     setNotice({ id, text, action: { label: "Undo", run: back } })
     return id
+  }
+  /** It is too late to take this back, so nothing offers it any more. */
+  function dropUndo(id: number) {
+    undos.current = undos.current.filter((other) => other.id !== id)
+    /* A button that goes takes the focus with it, so the mail gets it first. */
+    const button = document.activeElement
+    if (button instanceof HTMLElement && button.dataset.notice === `${id}`) {
+      button.blur()
+      root.current?.querySelector<HTMLElement>("[data-current], [aria-label=Messages]")?.focus({ preventScroll: true })
+    }
+    setNotice((old) => (old?.id === id ? { ...old, action: undefined } : old))
   }
 
   /* Changes. They show at once and go back when the save fails. */
@@ -540,8 +552,8 @@ export function OrchidMailScreen({
     setFocusedMessage(null)
     onOpenChange?.(thread.id)
     if (thread.unread && canEdit) void put([{ id: thread.id, values: { unread: false } }])
-    const draft = thread.draft && !thread.draft.sendAt ? thread.draft : null
-    if (draft && onSend) write(thread.messages.length ? "reply-all" : "new", thread, { start: draft })
+    const draft = keptDraft(thread.id)
+    if (draft && onSend) write(modeOf(thread, draft), thread, { start: draft })
   }
   function openLine(id: string) {
     const index = lines.findIndex((line) => line.thread.id === id)
@@ -627,10 +639,19 @@ export function OrchidMailScreen({
 
   function write(mode: Writing["mode"], thread?: MailThread, from: { start?: MailDraft; body?: string; about?: MailMessage } = {}) {
     if (!onSend) return
-    const start = from.start ?? (thread && mode !== "new" ? answerTo(thread, from.about ?? message ?? lastOf(thread), mode, mine) : { to: [], subject: "", body: "" })
     leaveWriting()
+    const fresh = thread && mode !== "new" ? answerTo(thread, from.about ?? message ?? lastOf(thread), mode, mine) : { to: [], subject: "", body: "" }
+    /* A conversation keeps one draft. An answer goes on with it, and one of another kind takes its words and files along. */
+    const kept = !from.start && thread ? keptDraft(thread.id) : null
+    const start = from.start ?? (kept && !!kept.forward === !!fresh.forward ? kept : joined(fresh, kept))
+    const body = from.body === undefined || start.body.includes(from.body) ? start.body : under(start.body, from.body)
     if (mode === "new" && !thread) setOpenedId(null)
-    setWriting({ key: newId("write"), mode, threadId: thread?.id, start: from.body === undefined ? start : { ...start, body: from.body } })
+    setWriting({ key: newId("write"), mode, threadId: thread?.id, start: { ...start, body } })
+  }
+  /** What was written in a conversation and not sent, as it is after the last save. */
+  function keptDraft(id: string) {
+    const draft = list.current().find((other) => other.id === list.currentId(id))?.draft
+    return draft && !draft.sendAt ? draft : null
   }
   function keepDraft() {
     window.clearTimeout(penTimer.current)
@@ -640,12 +661,15 @@ export function OrchidMailScreen({
     const { writing, draft } = held
     const saved = { ...draft, savedAt: new Date(clock).toISOString() }
     const id = writing.threadId ?? draftIds.current.get(writing.key)
-    if (id) void put([{ id: list.currentId(id), values: { draft: emptyDraft({ ...draft, to: writing.mode === "new" ? draft.to : [], subject: writing.mode === "new" ? draft.subject : "" }) ? null : saved, ...(writing.mode === "new" && { subject: draft.subject }) } }])
+    if (id) void put([{ id: list.currentId(id), values: { draft: emptyDraft({ ...draft, to: writing.mode === "new" || writing.mode === "forward" ? draft.to : [], subject: writing.mode === "new" ? draft.subject : "" }) ? null : saved, ...(writing.mode === "new" && { subject: draft.subject }) } }])
     else if (!emptyDraft(draft)) {
       const thread: MailThread = { id: newId("mail"), subject: draft.subject, folder: "done", messages: [], draft: saved }
       draftIds.current.set(writing.key, thread.id)
       void list.change({ ids: [thread.id], creates: true, apply: addItem(thread), save: onCreate && (() => onCreate(thread)) }).then((failed) => {
-        if (failed) say(`The draft was not saved. ${failed.error}`, { bad: true })
+        if (!failed) return
+        /* It was never made, so the next save makes it, and a send does not look for it. */
+        if (draftIds.current.get(writing.key) === thread.id) draftIds.current.delete(writing.key)
+        say(`The draft was not saved. ${failed.error}`, { bad: true })
       })
     }
   }
@@ -671,12 +695,23 @@ export function OrchidMailScreen({
     }
     if (emptyDraft(draft) || !draft.body.trim()) return
     sayWithUndo("Draft thrown away", () => {
+      keepDraft()
+      const start = joined(draft, from.threadId && thread && thread.messages.length ? keptDraft(from.threadId) : null)
       if (thread && !thread.messages.length) void put([{ id: thread.id, values: { folder: "done" } }])
       if (from.threadId) setOpenedId(from.threadId)
-      setWriting({ ...from, start: draft })
-      onEdit(from, draft)
+      setWriting({ ...from, start })
+      onEdit(from, start)
     })
   }
+
+  function showDraft(id?: string) {
+    const thread = id && list.current().find((other) => other.id === list.currentId(id))
+    if (thread) show(thread)
+  }
+  /** Fields that are open in a conversation follow its draft when that gets more words. */
+  const showAgain = useStable((id: string) => {
+    if (writing?.threadId && list.currentId(writing.threadId) === list.currentId(id)) showDraft(id)
+  })
 
   /** Shows the message as sent, waits until the time to take it back is over, then hands it to the app. */
   async function send(from: Writing, draft: MailDraft, alsoDone = false) {
@@ -685,6 +720,13 @@ export function OrchidMailScreen({
     pen.current = null
     const threadId = from.threadId ?? draftIds.current.get(from.key)
     const id = threadId ? list.currentId(threadId) : newId("mail")
+    const before = keptDraft(id)
+    /** What was written, back in the fields. What was written in the conversation since goes under it. */
+    const whole = () => {
+      keepDraft()
+      const since = keptDraft(id)
+      return joined({ ...draft, sendAt: undefined }, since === before ? null : since)
+    }
     const about = from.mode === "forward" ? list.current().find((thread) => thread.id === id) : undefined
     const forwarded = about && lastOf(about)
     const mail: MailDraft = { ...draft, savedAt: undefined }
@@ -721,12 +763,15 @@ export function OrchidMailScreen({
       })
     })
     const again = () => {
+      const start = whole()
       if (from.threadId) setOpenedId(from.threadId)
       else setOpenedId(null)
       const key = newId("write")
       const kept = draftIds.current.get(from.key)
       if (kept) draftIds.current.set(key, kept)
-      setWriting({ ...from, key, threadId: from.threadId, start: { ...draft, sendAt: undefined } })
+      const writing = { ...from, key, start }
+      setWriting(writing)
+      onEdit(writing, start)
     }
 
     if (alsoDone && open) done([open.id])
@@ -742,8 +787,7 @@ export function OrchidMailScreen({
       if (alsoDone) void put([{ id: list.currentId(id), values: { folder: "inbox" } }])
       again()
     }
-    if (settings.undoSend) sayWithUndo(mail.sendAt ? `Goes out ${aheadText(toWall(Date.parse(mail.sendAt), zone), nowWall)}` : "Message sent", run)
-    else say("Message sent")
+    const undoId = settings.undoSend ? sayWithUndo(mail.sendAt ? `Goes out ${aheadText(toWall(Date.parse(mail.sendAt), zone), nowWall)}` : "Message sent", run) : say("Message sent")
 
     const failed = await list.change({
       ids: [id],
@@ -752,22 +796,22 @@ export function OrchidMailScreen({
       save: async (now) => {
         await wait
         sending.current.delete(key)
-        return takenBack ? { error: "Taken back" } : onSend({ ...mail, threadId: threadId && now(id), forward: from.mode === "forward" || undefined })
+        if (takenBack) return { error: "Taken back" }
+        dropUndo(undoId)
+        return onSend({ ...mail, threadId: threadId && now(id), forward: from.mode === "forward" || undefined })
       },
     })
     if (takenBack || !failed) return
     /* What was written is never lost: it goes back to being a draft. */
-    if (threadId) void put([{ id: list.currentId(id), values: { draft: { ...draft, sendAt: undefined, savedAt: sent.date } } }])
-    else pen.current = { writing: { ...from, key }, draft: { ...draft, sendAt: undefined } }
+    const back = whole()
+    if (threadId) void put([{ id: list.currentId(id), values: { draft: { ...back, savedAt: sent.date } } }])
+    else pen.current = { writing: { ...from, key }, draft: back }
     keepDraft()
+    showAgain(id)
     say(`Not sent to ${who}. ${failed.error}`, {
       bad: true,
-      action: { label: "Open", run: () => (threadId ? again() : showDraft(draftIds.current.get(key))) },
+      action: { label: "Open", run: () => showDraft(threadId ?? draftIds.current.get(key)) },
     })
-  }
-  function showDraft(id?: string) {
-    const thread = id && list.current().find((other) => other.id === list.currentId(id))
-    if (thread) show(thread)
   }
   function attached(file: File) {
     return onAttach ? onAttach(file) : Promise.resolve({ error: "Files are off here." })
@@ -1061,7 +1105,7 @@ export function OrchidMailScreen({
                   ? () => {
                       const draft = { ...open.draft!, sendAt: undefined }
                       void put([{ id: open.id, values: { draft } }])
-                      write(open.messages.length ? "reply-all" : "new", open, { start: draft })
+                      write(modeOf(open, draft), open, { start: draft })
                     }
                   : undefined
               }
@@ -2037,7 +2081,7 @@ const cardBox = "relative rounded-[4px] bg-surface shadow-(--card-shadow) max-md
 function answerTo(thread: MailThread, about: MailMessage | undefined, mode: Writing["mode"], me: string): MailDraft {
   const subject = thread.subject.replace(/^((re|fwd):\s*)+/i, "")
   if (!about) return { to: [], subject, body: "" }
-  if (mode === "forward") return { to: [], subject: `Fwd: ${subject}`, body: "", files: about.files }
+  if (mode === "forward") return { to: [], subject: `Fwd: ${subject}`, body: "", files: about.files, forward: true }
   const to = about.from === me ? about.to : [about.from]
   const rest = [...(about.from === me ? [] : about.to), ...(about.cc ?? [])].filter((email) => email !== me && !to.includes(email))
   return { to, cc: mode === "reply-all" && rest.length ? [...new Set(rest)] : undefined, subject: `Re: ${subject}`, body: "" }
@@ -3026,6 +3070,7 @@ function Notices({ notice, seconds, onClose }: { notice: Notice; seconds: number
       {notice.action && (
         <button
           type="button"
+          data-notice={notice.id}
           onClick={() => {
             onClose()
             notice.action?.run()
@@ -3525,6 +3570,15 @@ const faceOf = (email: string) => FACES[Array.from(email).reduce((sum, letter) =
 const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)
 const isLink = (href: string) => /^(https?:|mailto:|tel:|\/|#)/i.test(href)
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim()
+const under = (words: string, more: string) => [words.trimEnd(), more].filter(Boolean).join("\n\n")
+/** Two drafts in one: who the first goes to, with the words and the files of both. */
+function joined(draft: MailDraft, more: MailDraft | null): MailDraft {
+  if (!more) return draft
+  const files = [...(draft.files ?? NONE), ...(more.files ?? NONE)]
+  return { ...draft, body: under(draft.body, more.body), files: files.length ? files.filter((file, n) => files.findIndex((other) => other.id === file.id) === n) : undefined }
+}
+/** How a draft opens again. */
+const modeOf = (thread: MailThread, draft: MailDraft): Writing["mode"] => (!thread.messages.length ? "new" : draft.forward ? "forward" : "reply-all")
 const emptyDraft = (draft: MailDraft) => !draft.to.length && !draft.subject.trim() && !draft.body.trim() && !draft.files?.length
 
 const awayAt = (thread: MailThread, now: number) =>

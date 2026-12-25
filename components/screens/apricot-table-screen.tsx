@@ -4611,6 +4611,8 @@ function RecordWindow({ table, id, order, onOpen, onClose }: { table: WorkbookTa
           const to = e.code === "Comma" ? before : e.code === "Period" ? after : undefined
           if (!to) return
           e.preventDefault()
+          /* The field that is left saves what was typed, and the focus stays in the window. */
+          e.currentTarget.focus()
           onOpen(to.id)
         }}
       >
@@ -6062,7 +6064,8 @@ function summarize(kind: TableSummary, field: TableField, records: TableRecord[]
   const total = numbers.reduce((a, b) => a + b, 0)
   const middle = (numbers[Math.floor((numbers.length - 1) / 2)] + numbers[Math.ceil((numbers.length - 1) / 2)]) / 2
   const result = { sum: total, average: total / numbers.length, median: middle, min: numbers[0], max: numbers[numbers.length - 1], range: numbers[numbers.length - 1] - numbers[0] }[kind]
-  const rounded = field.type === "currency" ? result : Math.round(result * 10) / 10
+  /* Without decimals of its own a field shows up to four, which is too many for an average. */
+  const rounded = kind === "average" && field.decimals === undefined && field.type !== "currency" ? Math.round(result * 10) / 10 : result
   return showNumber(rounded, field.type === "rating" ? { ...field, type: "number" } : field)
 }
 

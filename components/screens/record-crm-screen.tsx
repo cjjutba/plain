@@ -2764,7 +2764,8 @@ function RecordChip({ object, record, still = false }: { object: CrmObject; reco
 function Editor({ field: f, value, seed, onDone, className }: { field: CrmField; value: CrmValue; seed?: string; onDone: Done; className?: string }) {
   const book = useBook()
   const typed = isTyped(f)
-  const [text, setText] = React.useState(() => seed ?? (typed ? say(value, f, book, "full") : ""))
+  const [first] = React.useState(() => (typed ? say(value, f, book, "full") : ""))
+  const [text, setText] = React.useState(seed ?? first)
   const [bad, setBad] = React.useState(false)
   /* A picker keeps what was ticked until it closes. */
   const [ticked, setTicked] = React.useState(value)
@@ -2783,6 +2784,7 @@ function Editor({ field: f, value, seed, onDone, className }: { field: CrmField;
   }
   if (typed) {
     const keep = (move?: "down" | "next" | "before") => {
+      if (text === first) return finish(undefined, move)
       const next = parse(text, f, book)
       if (next === undefined) return move ? setBad(true) : finish(undefined)
       finish(JSON.stringify(next) === JSON.stringify(value) ? undefined : next, move)
@@ -4990,6 +4992,7 @@ const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", y
 const SHORT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })
 const LONG = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" })
 const COUNT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 })
+const EXACT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 20 })
 
 /** A field somebody types in. The others are chosen from a list or a calendar. */
 const isTyped = (f: CrmField) => ["text", "number", "money", "link", "email", "phone"].includes(f.type)
@@ -5060,7 +5063,7 @@ function read(record: CrmRecord, f: CrmField, book: Book): CrmValue {
   return email && (!value || email > String(value)) ? email : value
 }
 
-/** A value in words, for a cell, a copy or a file. */
+/** A value in words. A cell can round it or shorten it, and "full" leaves nothing out, for a field, a copy or a file. */
 function say(value: CrmValue, f: CrmField, book: Book, format: CrmFormat | undefined = f.format): string {
   if (!isSet(value)) return ""
   const ids = Array.isArray(value) ? value : [String(value)]
@@ -5076,11 +5079,11 @@ function say(value: CrmValue, f: CrmField, book: Book, format: CrmFormat | undef
     case "money":
       return money(Number(value), book.currency, format === "short" ? { notation: "compact", maximumFractionDigits: 1 } : { minimumFractionDigits: 0 })
     case "number":
-      return COUNT.format(Number(value))
+      return (format === "full" ? EXACT : COUNT).format(Number(value))
     case "date":
       return format === "ago" ? ago(String(value), book.now) : formatDate(fromDay(String(value)), DAY)
     case "link":
-      return String(value).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+      return format === "full" ? String(value) : String(value).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
     default:
       return String(value)
   }

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-waterfall-chart",
+  "title": "Waterfall chart icon",
+  "description": "It goes up, step by step.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/waterfall-chart.tsx",
+      "content": "import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M2.3 9.5h1.15c.5 0 .8 .3 .8 .8v3.4c0 .5-.3 .8-.8 .8h-1.15c-.5 0-.8-.3-.8-.8v-3.4c0-.5 .3-.8 .8-.8Z\", low: true },\n  { part: \"two\", as: \"body\", d: \"M5.8 6h1.15c.5 0 .8 .3 .8 .8v2.9c0 .5-.3 .8-.8 .8h-1.15c-.5 0-.8-.3-.8-.8v-2.9c0-.5 .3-.8 .8-.8Z\", low: true },\n  { part: \"three\", as: \"body\", d: \"M9.3 3.5h1.15c.5 0 .8 .3 .8 .8v1.9c0 .5-.3 .8-.8 .8h-1.15c-.5 0-.8-.3-.8-.8v-1.9c0-.5 .3-.8 .8-.8Z\", low: true },\n  { part: \"four\", as: \"body\", d: \"M12.55 1.5h1.15c.5 0 .8 .3 .8 .8v11.4c0 .5-.3 .8-.8 .8h-1.15c-.5 0-.8-.3-.8-.8v-11.4c0-.5 .3-.8 .8-.8Z\", stone: true },\n]\n\n/* It goes up, step by step. */\nconst motion: IconMotion = {\n  one: nudge(0, -0.5),\n  two: nudge(0, -0.7),\n  three: nudge(0, -0.9),\n  four: stretchY(0.6, \"13px 14.5px\", { delay: 120 }),\n}\n\nfunction WaterfallChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WaterfallChartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/waterfall-chart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pyramid-chart",
+  "title": "Pyramid chart icon",
+  "description": "The levels stack up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pyramid-chart.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M7.54 2.27C7.82 1.79 8.18 1.79 8.46 2.27L10.14 5.07C10.3 5.34 10.21 5.5 9.9 5.5L6.1 5.5C5.79 5.5 5.7 5.34 5.86 5.07Z\", stone: true },\n  { part: \"middle\", as: \"body\", d: \"M4.7 7.19C4.86 6.92 5.14 6.75 5.45 6.75L10.55 6.75C10.86 6.75 11.14 6.92 11.3 7.19L12.5 9.31C12.66 9.58 12.56 9.75 12.25 9.75L3.75 9.75C3.44 9.75 3.34 9.58 3.5 9.31Z\", low: true },\n  { part: \"bottom\", as: \"body\", d: \"M2.23 11.71C2.46 11.27 2.9 11 3.4 11L12.6 11C13.1 11 13.54 11.27 13.77 11.71L14.73 13.54C14.96 13.98 14.8 14.25 14.3 14.25L1.7 14.25C1.2 14.25 1.04 13.98 1.27 13.54Z\", low: true },\n]\n\n/* The levels stack up. */\nconst motion: IconMotion = {\n  top: nudge(0, -0.8),\n  middle: nudge(0, -0.4),\n  bottom: settle(0.2),\n}\n\nfunction PyramidChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PyramidChartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pyramid-chart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
