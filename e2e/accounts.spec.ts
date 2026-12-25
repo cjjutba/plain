@@ -404,14 +404,29 @@ test("going to the account right after a press on Save shows it there", async ({
   await expect.poll(() => now.saved).toEqual(["screens/pill-auth-screen"]);
 });
 
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPj/HwAEhAKAUZJ0ZwAAAABJRU5ErkJggg==", "base64");
+const PICTURE = "https://lh3.googleusercontent.com/a/mara=s96-c";
+const google = (page: Page, headers: Record<string, string> = { "access-control-allow-origin": "*" }) => page.route("https://lh3.googleusercontent.com/**", (route) => route.fulfill({ contentType: "image/png", headers, body: PNG }));
+/** What the header draws of someone, from the styles on <html>. */
+const drawn = (page: Page) =>
+  page.evaluate(() => {
+    const { style } = document.documentElement;
+    return { image: style.getPropertyValue("--face").slice(0, 19), letters: style.getPropertyValue("--face-letters") };
+  });
+/** Opens a page whose code never arrives: what is there is what people see first. */
+async function first(page: Page, path: string) {
+  await page.route("**/_next/static/**/*.js*", (route) => route.abort());
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+}
+const late = async (page: Page) => page.unroute("**/_next/static/**/*.js*");
+
 test("the picture from Google is in the header, the menu and the account, and goes after signing out", async ({ page, context, baseURL }) => {
-  const picture = "https://lh3.googleusercontent.com/a/mara=s96-c";
-  await page.route(picture, (route) => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="teal"/></svg>' }));
-  const now = await server(page, { email: "mara@example.com", name: "Mara Stone", picture });
+  await google(page);
+  const now = await server(page, { email: "mara@example.com", name: "Mara Stone", picture: PICTURE });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
   await open(page, "/pricing");
   const button = page.getByRole("button", { name: "Your account" });
-  await expect(button.locator("img")).toHaveAttribute("src", picture);
+  await expect.poll(() => drawn(page)).toEqual({ image: "url(data:image/png;", letters: "" });
   await button.click();
   const menu = page.getByRole("menu");
   await expect(menu.getByText("Mara Stone")).toBeVisible();
@@ -421,7 +436,8 @@ test("the picture from Google is in the header, the menu and the account, and go
   /* The next page has it without a question. */
   now.asked.length = 0;
   await open(page, "/docs");
-  await expect(button.locator("img")).toHaveAttribute("src", picture);
+  await expect(button).toBeVisible();
+  expect((await drawn(page)).image).toContain("data:image/png");
   expect(now.asked).toEqual([]);
 
   await open(page, "/account");
@@ -430,6 +446,102 @@ test("the picture from Google is in the header, the menu and the account, and go
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   expect(await page.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
+});
+
+test("the first thing on any page is the right end of the header, before its code is there", async ({ page, context, baseURL }) => {
+  test.skip(process.env.NEXT_PUBLIC_ACCOUNTS !== "1", "They are off in this build");
+  await google(page);
+  await server(page, { email: "mara@example.com", name: "Mara Stone", picture: PICTURE });
+  const join = page.getByRole("button", { name: "Join free" });
+  const pro = page.getByRole("banner").getByRole("link", { name: "Get Pro" });
+  const me = page.getByRole("button", { name: "Your account" });
+  for (const path of ["/", "/pricing", "/docs", "/components/button"]) {
+    await first(page, path);
+    await expect(join, path).toBeVisible();
+    await expect(me, path).toBeHidden();
+    await expect(pro, path).toBeHidden();
+  }
+  await late(page);
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await open(page, "/pricing");
+  await expect.poll(async () => (await drawn(page)).image).toContain("data:image/png");
+  for (const [who, paths] of [["free", ["/", "/pricing", "/docs", "/components/button"]], ["pro", ["/pricing"]]] as const) {
+    await context.addCookies([{ name: "plain_account", value: who, url: baseURL! }]);
+    for (const path of paths) {
+      await first(page, path);
+      await expect(me, path).toBeVisible();
+      await expect(join, path).toBeHidden();
+      if (who === "pro") await expect(pro, path).toBeHidden();
+      expect((await drawn(page)).image, path).toContain("data:image/png");
+    }
+  }
+  /* The session ran out: a visitor again, and nothing of Mara is left for the next person. */
+  await context.clearCookies();
+  await first(page, "/pricing");
+  await expect(join).toBeVisible();
+  await expect(me).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
+});
+
+test("coming back from Google never shows Join free, and brings the picture along", async ({ page, context, baseURL }) => {
+  test.skip(process.env.NEXT_PUBLIC_ACCOUNTS !== "1", "They are off in this build");
+  await google(page);
+  const now = await server(page, { email: "mara@example.com", name: "Mara Stone", picture: PICTURE });
+  let answer = () => {};
+  const held = new Promise<void>((go) => (answer = go));
+  await page.route(/\/api\/account$/, async (route) => {
+    await held;
+    await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+    await route.fallback();
+  });
+  const join = page.getByRole("button", { name: "Join free" });
+  const me = page.getByRole("button", { name: "Your account" });
+  await first(page, "/signin?done");
+  await expect(me).toBeVisible();
+  await expect(join).toBeHidden();
+  await late(page);
+  const asked = page.waitForRequest(/\/api\/account$/);
+  await page.goto("/signin?done");
+  await asked;
+  await expect(me).toBeVisible();
+  await expect(join).toBeHidden();
+  answer();
+  await page.waitForURL("**/account");
+  await expect(me).toBeVisible();
+  expect((await drawn(page)).image).toContain("data:image/png");
+  await expect(page.getByRole("heading", { name: "Mara Stone" })).toBeVisible();
+
+  /* An old address of the same kind, with nobody signed in. */
+  await page.unroute(/\/api\/account$/);
+  now.email = undefined;
+  await context.clearCookies();
+  await page.goto("/signin?done");
+  await page.waitForURL("**/signin?next=/account");
+  await expect(join).toBeVisible();
+  await expect(me).toBeHidden();
+});
+
+test("the header follows someone who signs out, or in as another person, in another tab", async ({ page, context, baseURL }) => {
+  test.skip(process.env.NEXT_PUBLIC_ACCOUNTS !== "1", "They are off in this build");
+  await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await open(page, "/pricing");
+  await expect.poll(async () => (await drawn(page)).letters).toBe('"M"');
+  const other = await context.newPage();
+  const there = await server(other, { email: "mara@example.com" });
+  await open(other, "/account#settings");
+  await context.clearCookies();
+  await other.getByRole("button", { name: "Sign out" }).click();
+  await other.waitForURL((url) => url.pathname === "/");
+  await expect(page.getByRole("button", { name: "Join free" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Your account" })).toBeHidden();
+  there.email = "joe@example.com";
+  await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
+  await open(other, "/pricing");
+  await expect.poll(async () => (await drawn(page)).letters).toBe('"J"');
+  await expect(page.getByRole("button", { name: "Your account" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Join free" })).toBeHidden();
+  await other.close();
 });
 
 test("the menu opens each part of the account, from the account itself, from another page and with Back", async ({ page, context, baseURL }) => {
@@ -488,7 +600,7 @@ test("without a picture, or with one that doesn't load, the header shows letters
   const now = await server(page, { email: "mara@example.com" });
   await open(page, "/account");
   const button = page.getByRole("button", { name: "Your account" });
-  await expect(button).toHaveText("M");
+  await expect.poll(async () => (await drawn(page)).letters).toBe('"M"');
   await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
   Object.assign(now, { name: "Mara Lee Stone", picture: "https://lh3.googleusercontent.com/a/gone" });
   await open(page, "/account");

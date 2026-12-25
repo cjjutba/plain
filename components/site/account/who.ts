@@ -2,39 +2,27 @@
 
 import { useSyncExternalStore } from "react";
 
-import { ACCOUNTS_ON, WHO_COOKIE } from "@/lib/accounts";
+import { ACCOUNTS_ON, FACE_KEY } from "@/lib/accounts";
 
 import { call, type Account, type Wish } from "./api";
 import { keepFace } from "./face";
+import { onWho, tellWho, whoNow, type Who } from "./member";
 
-export type Who = "visitor" | "free" | "pro";
+export { onWho, whoNow };
 
-/*
- * The account server leaves a cookie that says only this, so the header needs no question
- * to be right. It opens nothing: what belongs to someone is asked for with another cookie.
- */
-export const whoNow = (): Who => (WHO_COOKIE.exec(document.cookie)?.[1] as Who) ?? "visitor";
-
-const EVENT = "plain:who";
-export function onWho(changed: () => void) {
-  window.addEventListener(EVENT, changed);
-  /* Someone can sign in or out in another tab. */
-  window.addEventListener("focus", changed);
-  return () => {
-    window.removeEventListener(EVENT, changed);
-    window.removeEventListener("focus", changed);
-  };
-}
 export const useWho = () => useSyncExternalStore(onWho, whoNow, () => "visitor" as Who);
 
 let asked: Promise<Account | undefined> | undefined;
 /** The account, asked for once for each page load. */
-export const accountOnce = () => (asked ??= call<Account>("account").then((answer) => (answer.ok ? (keepFace(answer.data), answer.data) : ((asked = undefined), window.dispatchEvent(new Event(EVENT)), undefined))));
+export const accountOnce = () => (asked ??= call<Account>("account").then((answer) => (answer.ok ? (keepFace(answer.data), answer.data) : ((asked = undefined), tellWho(), undefined))));
+
+/* Another person signed in, in another tab. */
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => e.key === FACE_KEY && (asked = undefined));
 
 /** After signing out, or deleting the account. */
 export function forgetWho() {
   asked = undefined;
-  window.dispatchEvent(new Event(EVENT));
+  tellWho();
 }
 
 /** True when there is something to show about accounts: they are on, or someone is signed in. */

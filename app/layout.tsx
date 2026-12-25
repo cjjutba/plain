@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* Puts the saved look, and whether someone is signed in, on <html> before the first paint. */}
+        {/* Puts the saved look, and who is signed in, on <html> before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: `${LOOK_SCRIPT};${FOLD_SCRIPT};${MEMBER_SCRIPT}` }} />
         {/* Sections fade in with script. Without it they are simply there. */}
         <noscript>
