@@ -7008,7 +7008,7 @@
       "name": "icon-plane",
       "type": "registry:component",
       "title": "Plane icon",
-      "description": "It draws back, takes off and glides home.",
+      "description": "It draws back, takes off, leaves a trail and glides home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -8032,7 +8032,7 @@
       "name": "icon-zap",
       "type": "registry:component",
       "title": "Zap icon",
-      "description": "It draws up, strikes and springs back.",
+      "description": "It draws up, strikes, and a spark flies off.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -8048,7 +8048,7 @@
       "name": "icons",
       "type": "registry:component",
       "title": "All icons",
-      "description": "Every Plain icon, in outline and solid, with motion.",
+      "description": "Every Plain icon, in six styles, with motion.",
       "registryDependencies": [
         "@plain/icon-align-center",
         "@plain/icon-align-left",

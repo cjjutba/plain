@@ -3,6 +3,7 @@
 import { useRef } from "react";
 
 import { Icon, type IconHandle, type IconVariant } from "@/components/icons/icon";
+import { Seg } from "@/components/site/look";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ICON_PIXELS, isIconStyle } from "@/lib/icons";
@@ -43,9 +44,15 @@ export function IconStage({ name, title, drawing, styles, agent }: { name: strin
               <Icon key={view.id} ref={handle} {...drawing} variant={view.id} size={128} />
             </button>
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-line px-4 py-3.5">
-              <ToggleGroup type="single" aria-label="Style" value={view.id} onValueChange={(v) => isIconStyle(v) && setStyle(v)}>
+              <ToggleGroup
+                type="single"
+                aria-label="Style"
+                value={view.id}
+                onValueChange={(v) => isIconStyle(v) && setStyle(v)}
+                className="max-w-full overflow-x-auto [scrollbar-width:none]"
+              >
                 {styles.map((s) => (
-                  <ToggleGroupItem key={s.id} value={s.id}>
+                  <ToggleGroupItem key={s.id} value={s.id} className="shrink-0">
                     <Icon {...drawing} variant={s.id} play="none" />
                     {s.label}
                   </ToggleGroupItem>
@@ -68,6 +75,19 @@ export function IconStage({ name, title, drawing, styles, agent }: { name: strin
           </div>
         }
       />
+    </>
+  );
+}
+
+/** Something for each style, such as its file. It shows the one for the style that is picked, here or at the preview. */
+export function IconStyleViews({ views }: { views: { id: IconVariant; label: string; view: React.ReactNode }[] }) {
+  const [style, setStyle] = useIconStyle();
+  return (
+    <>
+      <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
+        <Seg label="Style of the file" value={style} onChange={setStyle} options={views.map((v) => ({ value: v.id, label: v.label }))} />
+      </div>
+      {views.find((v) => v.id === style)?.view}
     </>
   );
 }

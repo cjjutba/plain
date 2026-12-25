@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { colourOf } from "@/lib/design-tokens";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLES, findIcon, iconStyles } from "@/lib/icons";
 import { OG_SIZE, ogImage } from "@/lib/og";
@@ -20,6 +21,6 @@ export default async function Image({ params }: { params: Promise<{ name: string
     title: icon.title,
     text: `An animated icon for React, in ${iconStyles()}.`,
     foot: `npx shadcn@latest add @plain/icon-${icon.name}`,
-    drawings: ICON_STYLES.map((s) => iconSvg(icon.name, s.id)),
+    drawings: ICON_STYLES.map((s) => iconSvg(icon.name, s.id, colourOf("--brand", "dark"))),
   });
 }

@@ -76,8 +76,9 @@ export const ICON_SECTIONS: DocSection[] = [
         items={[
           "An icon takes the colour of the text beside it. In menus and sidebars it is one step greyer than the label.",
           "A state colour is allowed when the icon is the state: a green check, a red warning.",
-          "Solid marks the selected item: the page you are on, a starred row, a tick in a filled circle. Everything else is outline.",
-          "No two-tone icons and no emoji in place of an icon.",
+          "Solid marks the selected item: the page you are on, a starred row, a tick in a filled circle. Every other icon in a control is outline.",
+          "Duotone, tonal, glass and accent are for larger icons: a card, a feature list, an empty state. Pick one of them for the whole page.",
+          "No emoji in place of an icon.",
         ]}
       />
     ),

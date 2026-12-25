@@ -31,7 +31,7 @@ export default function IconsPage() {
       <div className="-mx-5 sm:-mx-8 lg:hidden [&_a]:shrink-0 [&_nav]:mt-6 [&_nav]:[scrollbar-width:none] [&_nav]:flex-nowrap [&_nav]:overflow-x-auto [&_nav]:px-5 [&_nav]:py-1 sm:[&_nav]:px-8">
         <Jump items={ICON_CATEGORIES.map((c) => ({ href: `#icons-${c.id}`, label: c.label, count: ICONS.filter((i) => i.category === c.id).length }))} />
       </div>
-      <IconLibrary outlines={OUTLINES} />
+      <IconLibrary icons={ICONS} outlines={OUTLINES} />
 
       <section aria-labelledby="using" className="mt-16 grid gap-x-10 gap-y-5 lg:grid-cols-2">
         <div className="grid min-w-0 content-start gap-4 text-[14.5px] leading-relaxed text-ink-2">
