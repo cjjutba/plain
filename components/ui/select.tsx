@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { Select as SelectPrimitive } from "radix-ui"
 
 import { CheckIcon } from "@/components/icons/check"
@@ -81,7 +82,7 @@ function SelectTrigger({
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: "sm" | "default"
 }) {
-  const { setMode } = React.useContext(ListContext)
+  const { mode, setMode } = React.useContext(ListContext)
   const trigger = React.useRef<HTMLButtonElement>(null)
   React.useImperativeHandle(ref, () => trigger.current!, [])
 
@@ -91,7 +92,11 @@ function SelectTrigger({
     setMode((mode) => mode ?? (all ? "all" : "picked"))
   }, [setMode])
 
-  /* Focus is enough for typing on a closed list. The others open it, and a click or a key can come without a focus event. */
+  /*
+   * Focus only gets the options ready, in steps, so Tab moves on at once past a long list. A press, a click or a
+   * key needs them now, but Tab only passes. A key needs them before Radix hears it, because typing picks an option
+   * of a closed list.
+   */
   const showAll = () => setMode("all")
 
   return (
@@ -108,7 +113,7 @@ function SelectTrigger({
       ref={trigger}
       onFocus={(event) => {
         onFocus?.(event)
-        showAll()
+        React.startTransition(showAll)
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event)
@@ -121,7 +126,7 @@ function SelectTrigger({
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
-        showAll()
+        if (mode !== "all" && event.key !== "Tab" && event.key !== "Shift") flushSync(showAll)
       }}
     >
       {children}
