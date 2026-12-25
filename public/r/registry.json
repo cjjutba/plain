@@ -2912,6 +2912,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/block-utils",
         "@plain/read-number",
         "@plain/alert-dialog",
@@ -2998,6 +2999,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/block-utils",
         "@plain/read-number",
         "@plain/use-saved-list",

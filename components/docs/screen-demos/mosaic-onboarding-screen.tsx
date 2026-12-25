@@ -3,7 +3,7 @@
 import { drawn, type Kind } from "@/components/docs/samples/mosaic-pictures";
 import { MosaicOnboardingScreen, type MosaicInterest, type MosaicOnboardingStep } from "@/components/screens/mosaic-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: MosaicOnboardingStep; label: string }[] = [
   { value: "name", label: "Name" },
@@ -53,9 +53,8 @@ const WALL = [
   ...(["fruit", "coast", "books", "bikes", "mountains", "quilts", "plants", "records"] as const).map((kind) => drawn(kind)),
 ];
 
-function MosaicOnboardingDemo() {
-  const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "The feed is open");
-  const past = (step: MosaicOnboardingStep) => STEPS.findIndex((s) => s.value === from) > STEPS.findIndex((s) => s.value === step);
+export default function MosaicOnboardingScreenPreview() {
+  const { from, picked, setAt, finish, past, picker } = useSteps(STEPS, false, "The feed is open");
   return (
     <>
       <MosaicOnboardingScreen
@@ -86,13 +85,5 @@ function MosaicOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function MosaicOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <MosaicOnboardingDemo />
-    </Asked>
   );
 }

@@ -6,7 +6,7 @@ import { FileTextIcon } from "@/components/icons/file-text";
 import { PastelCalendarScreen, type PastelCalendarScreenProps } from "@/components/screens/pastel-calendar-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews } from "./shared";
+import { later, useViews } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Main" },
@@ -48,7 +48,7 @@ function Mark() {
   );
 }
 
-function PastelCalendarScreenDemo() {
+export default function PastelCalendarScreenPreview() {
   const { view, picked, picker } = useViews(VIEWS, "bottom-right");
   return (
     <>
@@ -91,13 +91,5 @@ function PastelCalendarScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function PastelCalendarScreenPreview() {
-  return (
-    <Asked>
-      <PastelCalendarScreenDemo />
-    </Asked>
   );
 }
