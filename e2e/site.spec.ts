@@ -703,7 +703,8 @@ for (const width of [1024, 768, 320])
 /** Every dot of the drawing in the footer, as one string. */
 const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-test("the drawing in the footer is only decoration, and follows the mouse and the mode", async ({ page }) => {
+/** Goes to the footer, where the drawing shows. Answers a place on the left hill, for the mouse. */
+async function hill(page: Page) {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/pricing");
   const art = page.locator("[data-footer-art]");
@@ -711,35 +712,29 @@ test("the drawing in the footer is only decoration, and follows the mouse and th
   const blank = await drawing(page);
   await art.scrollIntoViewIfNeeded();
   await expect.poll(() => drawing(page)).not.toBe(blank);
-  /* The light has come up when two looks at it are the same. */
-  const settled = async () => {
-    let last = "";
-    await expect.poll(async () => { const before = last; last = await drawing(page); return last === before; }, { intervals: [300] }).toBe(true);
-    return last;
-  };
-  const rest = await settled();
-  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
   const box = (await art.boundingBox())!;
-  await page.mouse.move(box.x + 1200, box.y + 60);
+  return { x: box.x + box.width / 2 - 200, y: box.y + box.height - 160 };
+}
+
+test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
+  const { x, y } = await hill(page);
+  const rest = await drawing(page);
+  await page.mouse.move(x, y);
   await expect.poll(() => drawing(page)).not.toBe(rest);
-  const lit = await settled();
+  await page.mouse.move(x, 10);
+  await expect.poll(() => drawing(page)).toBe(rest);
   await page.keyboard.press("d");
-  await expect.poll(() => drawing(page)).not.toBe(lit);
+  await expect.poll(() => drawing(page)).not.toBe(rest);
 });
 
 test("the drawing in the footer stands still for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize(SIZES.desktop);
-  await open(page, "/pricing");
-  const art = page.locator("[data-footer-art]");
-  const blank = await drawing(page);
-  await art.scrollIntoViewIfNeeded();
-  await expect.poll(() => drawing(page)).not.toBe(blank);
-  const first = await drawing(page);
-  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
-  const box = (await art.boundingBox())!;
-  await page.mouse.move(box.x + 1200, box.y + 60);
-  expect(await drawing(page)).toBe(first);
+  const { x, y } = await hill(page);
+  const rest = await drawing(page);
+  await page.mouse.move(x, y);
+  /* Two frames later it would have started. */
+  await page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(next)))));
+  expect(await drawing(page)).toBe(rest);
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {

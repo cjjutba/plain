@@ -347,8 +347,9 @@ the same rules, plus a few of its own:
   on the right. The active page is a `raised` pill, placed from the link's
   own place in the bar, so it only moves when the page changes.
 - The footer rests at the bottom of the window when a page is short. Behind its
-  links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
-  on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under
+  links is a wide plain drawn with dots: two hills in `ink` with a round stone in `brand` over
+  the valley between them, the two shapes of the mark (`components/site/footer-art.tsx`). Near the
+  mouse the dots turn into characters. It fades out under
   the last row, which has the copyright and the legal links. It is the only drawing of
   this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
@@ -393,8 +394,8 @@ the same rules, plus a few of its own:
   and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
   into view. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
-  open and close. The light on the drawing in the footer comes up once, in two seconds,
-  and then follows the mouse. Nothing bounces, and nothing else moves on a loop.
+  open and close. The drawing in the footer is still. Its dots turn into characters near the
+  mouse, and back in a second and a half. Nothing bounces, and nothing else moves on a loop.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and
