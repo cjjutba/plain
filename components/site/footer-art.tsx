@@ -96,16 +96,15 @@ export function FooterArt({ className }: { className?: string }) {
     let aim = new Float32Array();
     let drawn = new Int8Array();
     let mouse: Point | null = null;
-    let before: Point | null = null;
     let frame = 0;
     let last = 0;
 
     /** What a dot looks like at its heat: 0 is the dot, 1 to 3 the dot shrinking, and from 4 on a character. */
     const look = (i: number) => {
-      const warm = heat[i];
-      if (warm < 0.02) return 0;
-      if (warm < 0.14) return 1 + Math.floor((warm - 0.02) / 0.04);
-      const level = warm * (0.38 + 0.62 * dots[i].light) + (dots[i].grain - 0.5) * 0.14;
+      const hot = heat[i];
+      if (hot < 0.02) return 0;
+      if (hot < 0.14) return 1 + Math.floor((hot - 0.02) / 0.04);
+      const level = hot * (0.38 + 0.62 * dots[i].light) + (dots[i].grain - 0.5) * 0.14;
       return 4 + Math.min(RAMP.length - 1, Math.floor(between(level) * RAMP.length));
     };
     const paint = (i: number) => {
@@ -135,15 +134,19 @@ export function FooterArt({ className }: { className?: string }) {
       pen.clearRect(left, top, right - left, bottom - top);
     };
 
+    /** Heats what lies near the line from one place to another. */
+    const warm = (from: Point, to: Point) => {
+      dots.forEach((dot, i) => {
+        const far = distance(dot, from, to) / (REACH * (0.8 + 0.4 * dot.grain));
+        if (far < 1) aim[i] = Math.max(aim[i], Math.min(1, 1.35 * (1 - far * far)));
+      });
+    };
     const tick = (now: number) => {
       const passed = Math.max(0, Math.min(50, now - last));
       last = now;
       let busy = false;
+      if (mouse) warm(mouse, mouse);
       for (let i = 0; i < dots.length; i++) {
-        if (mouse) {
-          const far = distance(dots[i], before ?? mouse, mouse) / (REACH * (0.8 + 0.4 * dots[i].grain));
-          if (far < 1) aim[i] = Math.max(aim[i], Math.min(1, 1.35 * (1 - far * far)));
-        }
         if (!aim[i] && !heat[i]) continue;
         const was = heat[i];
         heat[i] += (aim[i] - was) * (1 - Math.exp(-passed / 70));
@@ -155,7 +158,6 @@ export function FooterArt({ className }: { className?: string }) {
         clear(dots[i]);
         paint(i);
       }
-      before = mouse;
       frame = busy ? requestAnimationFrame(tick) : 0;
     };
     const run = () => {
@@ -187,11 +189,13 @@ export function FooterArt({ className }: { className?: string }) {
     const follow = (event: PointerEvent) => {
       if (still.matches || !dots.length) return;
       const box = element.getBoundingClientRect();
-      mouse = { x: event.clientX - box.left, y: event.clientY - box.top };
+      const now = { x: event.clientX - box.left, y: event.clientY - box.top };
+      warm(mouse ?? now, now);
+      mouse = now;
       run();
     };
     const leave = () => {
-      mouse = before = null;
+      mouse = null;
       if (dots.length) run();
     };
 
