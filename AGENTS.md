@@ -336,8 +336,9 @@ when a task leaves you a choice.
 - The products in Pro are the ones in `lib/showcase.ts`. Only a finished one is
   added. The sets are screens, not products, so don't count them as products or
   promise a server with them.
-- The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
-  the site must not name any. Where accounts are off, as on the live site, nothing may look
+- The price of Pro is in `lib/pricing.ts`. It has no licence or date yet, so
+  the site must not name any. `app/(site)/(legal)/` has the privacy, terms and refunds
+  pages. They say only what CJ decided and what the checkout really does. Where accounts are off, as on the live site, nothing may look
   like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.

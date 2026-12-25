@@ -741,3 +741,15 @@ test("the drawing in the footer stands still for less motion", async ({ page }) 
   await page.mouse.move(box.x + 1200, box.y + 60);
   expect(await drawing(page)).toBe(first);
 });
+
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test(`the last row of the footer opens the legal pages, ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "/pricing");
+    for (const name of ["Privacy", "Terms", "Refunds"]) {
+      await page.getByRole("contentinfo").getByRole("link", { name, exact: true }).click();
+      await page.waitForURL(`**/${name.toLowerCase()}`);
+      await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+    }
+  });
+}
