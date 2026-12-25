@@ -43,7 +43,7 @@ import {
  */
 
 /** The styles it is drawn in. */
-type IconVariant = "outline" | "solid"
+type IconVariant = "outline" | "solid" | "duotone" | "tonal" | "glass" | "accent"
 
 type IconShape = {
   /** The name its motion uses. Shapes with one name move together. */
@@ -90,7 +90,7 @@ type IconMotion = Record<string, IconMove>
 type IconHandle = SVGSVGElement & { play: () => void }
 
 type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
-  /** Outline for most places. Solid for the selected item. */
+  /** Outline for most places. Solid for the selected item. The others are for larger icons. */
   variant?: IconVariant
   /** When it moves. "none" leaves it to `ref.current.play()`. */
   play?: IconPlay

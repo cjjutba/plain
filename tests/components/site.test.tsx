@@ -131,7 +131,7 @@ test("the icon list links to a page for every icon, in the style that is picked"
   window.history.replaceState(null, "", "/icons");
   render(
     <TooltipProvider>
-      <IconLibrary outlines={OUTLINES} />
+      <IconLibrary icons={ICONS} outlines={OUTLINES} />
     </TooltipProvider>,
   );
   const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));

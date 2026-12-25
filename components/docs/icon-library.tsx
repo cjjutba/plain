@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from "@/components/ui/empty-state";
 import { SearchField } from "@/components/ui/search-field";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import { ICONS, ICON_CATEGORIES, ICON_PIXELS, ICON_STYLE, ICON_STYLES, findIcon, searchIcons, type IconItem, type IconName } from "@/lib/icons";
+import { rankIcons } from "@/lib/icon-search";
+import { ICON_CATEGORIES, ICON_PIXELS, ICON_STYLE, ICON_STYLES, type IconItem, type IconName } from "@/lib/icons";
 
 import type { Outline } from "./icon-outlines";
 import { IconStyleSync, useIconStyle } from "./icon-style";
@@ -34,7 +35,8 @@ function dropCategory() {
   if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
 }
 
-export function IconLibrary({ outlines }: { outlines: Record<string, Outline> }) {
+/** The list and the drawings are data from the server, so the browser gets no code for them. */
+export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; outlines: Record<string, Outline> }) {
   const router = useRouter();
   const [style, setStyle] = useIconStyle();
   const [size, setSize] = useState("24");
@@ -70,15 +72,15 @@ export function IconLibrary({ outlines }: { outlines: Record<string, Outline> })
 
   /* Icons used to be parts of this page, so /icons#lock goes to the page of the lock. */
   useEffect(() => {
-    const icon = findIcon(window.location.hash.slice(1));
+    const icon = icons.find((i) => i.name === window.location.hash.slice(1));
     if (icon) router.replace(`/icons/${icon.name}`);
-  }, [router]);
+  }, [icons, router]);
 
   const asked = query.trim();
-  const found = asked ? searchIcons(asked) : ICONS;
+  const found = asked ? rankIcons(icons, asked) : icons;
   const groups = asked
     ? [{ id: "found", label: found.length === 1 ? "1 match" : `${found.length} matches`, icons: found }]
-    : ICON_CATEGORIES.map((c) => ({ ...c, icons: ICONS.filter((i) => i.category === c.id) }));
+    : ICON_CATEGORIES.map((c) => ({ ...c, icons: icons.filter((i) => i.category === c.id) }));
 
   return (
     <DrawingsContext value={outlines}>
@@ -99,7 +101,10 @@ export function IconLibrary({ outlines }: { outlines: Record<string, Outline> })
           shortcut="/"
           className="w-full sm:w-64 max-lg:[&_kbd]:hidden"
         />
-        <Seg label="Style" value={style} onChange={setStyle} options={ICON_STYLES.map((s) => ({ value: s.id, label: s.label }))} />
+        {/* On a phone the row of styles is wider than the page, so it scrolls. */}
+        <div className="-m-1 max-w-[calc(100%+8px)] overflow-x-auto p-1 [scrollbar-width:none]">
+          <Seg label="Style" value={style} onChange={setStyle} options={ICON_STYLES.map((s) => ({ value: s.id, label: s.label }))} />
+        </div>
         <Seg label="Size" value={size} onChange={setSize} options={ICON_PIXELS.map((s) => ({ value: String(s), label: `${s}px` }))} />
         <Seg
           label="Play on"

@@ -1,4 +1,5 @@
 import type { IconVariant } from "@/components/icons/icon";
+import { rankIcons } from "@/lib/icon-search";
 
 /**
  * The styles every icon is drawn in, the default first. The pickers, the pages
@@ -8,6 +9,10 @@ import type { IconVariant } from "@/components/icons/icon";
 export const ICON_STYLES = [
   { id: "outline", label: "Outline", text: "For most places." },
   { id: "solid", label: "Solid", text: "For the selected item." },
+  { id: "duotone", label: "Duotone", text: "Lines over a light tint, for a card or a feature list." },
+  { id: "tonal", label: "Tonal", text: "Soft layers with no lines, for an empty state." },
+  { id: "glass", label: "Glass", text: "A clear pane in front of a darker back, from 24px." },
+  { id: "accent", label: "Accent", text: "Lines with one detail in your accent colour." },
 ] as const satisfies readonly { id: IconVariant; label: string; text: string }[];
 
 /** The default style, which the code leaves out. */
@@ -262,25 +267,7 @@ export const iconUsage = (name: string, style: IconVariant = ICON_STYLE) =>
 export const findIcon = (name: string) => ICONS.find((i) => i.name === name);
 
 /** Best matches first: the name, then the title, then the words. */
-export function searchIcons(query: string, limit: number = ICONS.length): IconItem[] {
-  const terms = query.toLowerCase().trim().split(/[\s-]+/).filter(Boolean);
-  if (!terms.length) return ICONS.slice(0, limit);
-  const score = (i: IconItem) => {
-    let total = 0;
-    for (const t of terms) {
-      const parts = i.name.split("-");
-      const found = parts.includes(t) ? 4 : parts.some((p) => p.startsWith(t)) ? 3 : i.title.toLowerCase().includes(t) ? 2 : i.words.split(/[\s-]/).some((w) => w.startsWith(t)) ? 1 : 0;
-      if (!found) return 0;
-      total += found;
-    }
-    return total;
-  };
-  return ICONS.map((i) => ({ i, s: score(i) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, limit)
-    .map((x) => x.i);
-}
+export const searchIcons = (query: string, limit?: number): IconItem[] => rankIcons(ICONS, query, limit);
 
 export function iconNav(): IconNav {
   return ICON_CATEGORIES.map(({ id, label }) => ({ id, label, items: ICONS.filter((i) => i.category === id).map(({ name, title }) => ({ name, title })) }));

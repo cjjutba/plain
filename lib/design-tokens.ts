@@ -70,6 +70,13 @@ export const COLOUR_GROUPS: { id: string; title: string; text: string; tokens: C
   },
 ];
 
+/** The value of a colour, for a picture or a file that can't read a CSS variable. */
+export function colourOf(token: string, mode: "light" | "dark") {
+  const found = COLOUR_GROUPS.flatMap((group) => group.tokens).find((colour) => colour.token === token);
+  if (!found) throw new Error(`lib/design-tokens.ts has no ${token}`);
+  return found[mode];
+}
+
 export const FONTS = [
   { name: "Instrument Sans", token: "font-sans", sample: "Aa", mono: false, use: "The interface: labels, text, headings and large numbers" },
   { name: "Geist Mono", token: "font-mono", sample: "01", mono: true, use: "Data only: IDs, dates, times, file names and keyboard keys" },
