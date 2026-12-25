@@ -1,31 +1,16 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* A nudge the way it points, and a spring back. Nothing separates, so there is no gap. */
+const drawing: IconDrawing = [
+  { part: "chevron", as: "line", d: "M3.75 9.75C5.36 8.7 6.78 7.47 8 6C9.22 7.47 10.64 8.7 12.25 9.75", stone: true },
+]
+
+/* A nudge the way it points, and a spring back. */
 const motion: IconMotion = {
-  arrow: {
-    duration: 440,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.75px)", offset: 0.3, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  chevron: nudge(0, -1.5),
 }
 
-function ChevronUpIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="arrow" d="M11.1 10.5l-6.2 0c-0.98 0-1.47-1.18-0.78-1.87l3.1-3.1c0.21-0.21 0.49-0.32 0.78-0.32c0.29 0 0.57 0.12 0.78 0.32l3.1 3.1c0.69 0.69 0.2 1.87-0.78 1.87Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="arrow" d="M4.25 9.75 8 6l3.75 3.75" />
-        </>
-      )}
-    </Icon>
-  )
+function ChevronUpIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ChevronUpIcon }

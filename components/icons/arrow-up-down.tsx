@@ -1,43 +1,20 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "up", as: "line", d: "M5 13.25V3" },
+  { part: "up", as: "line", d: "M2 5.5C3.47 5.03 4.47 4.1 5 2.5C5.53 4.1 6.53 5.03 8 5.5" },
+  { part: "down", as: "line", d: "M11 2.75V13", stone: true },
+  { part: "down", as: "line", d: "M14 10.5C12.53 10.97 11.53 11.9 11 13.5C10.47 11.9 9.47 10.97 8 10.5", stone: true },
+]
 
 /* One arrow darts up as the other darts down, a beat apart. */
 const motion: IconMotion = {
-  up: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(0.6px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translateY(-1.75px)", offset: 0.48, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  down: {
-    delay: 70,
-    duration: 430,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-0.6px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translateY(1.75px)", offset: 0.48, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  up: nudge(0, -1.3),
+  down: nudge(0, 1.3, { delay: 60 }),
 }
 
-function ArrowUpDownIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="up" d="M4.75 13V3M2.25 5.5 4.75 3l2.5 2.5" strokeWidth={2} />
-          <path data-part="down" d="M11.25 3v10M8.75 10.5l2.5 2.5 2.5-2.5" strokeWidth={2} />
-        </>
-      ) : (
-        <>
-          <path data-part="up" d="M4.75 13V3M2.25 5.5 4.75 3l2.5 2.5" />
-          <path data-part="down" d="M11.25 3v10M8.75 10.5l2.5 2.5 2.5-2.5" />
-        </>
-      )}
-    </Icon>
-  )
+function ArrowUpDownIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ArrowUpDownIcon }

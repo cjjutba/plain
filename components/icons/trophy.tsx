@@ -1,35 +1,20 @@
-import { EASE_IN, EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The cup is raised, tips to one side and comes back down onto its foot. */
+const drawing: IconDrawing = [
+  { part: "ears", as: "line", d: "M4.4 3.5H3.1c-.85 0-1.35.5-1.35 1.35 0 1.95 1.2 3.2 3.1 3.4M11.6 3.5h1.3c.85 0 1.35.5 1.35 1.35 0 1.95-1.2 3.2-3.1 3.4" },
+  { part: "cup", as: "body", d: "M5.6 1.75h4.8c.8 0 1.25.45 1.25 1.25v3.1c0 2.6-1.3 4-3.65 4S4.35 8.7 4.35 6.1V3c0-.8.45-1.25 1.25-1.25Z" },
+  { part: "cup", as: "line", d: "M8 4.4v1.8", cut: true, stone: true },
+  { part: "foot", as: "line", d: "M8 10.1v4M5.4 14.1h5.2" },
+]
+
+/* The cup is raised and comes back down onto its foot. */
 const motion: IconMotion = {
-  cup: {
-    origin: "8px 10.75px",
-    duration: 600,
-    frames: [
-      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
-      { transform: "translateY(-1.5px) rotate(-8deg)", offset: 0.3, easing: EASE_IN_OUT },
-      { transform: "translateY(-1.5px) rotate(6deg)", offset: 0.58, easing: EASE_IN },
-      { transform: "translateY(0px) rotate(0deg)", offset: 0.8, easing: EASE_OUT },
-      { transform: "translateY(-0.3px) rotate(0deg)", offset: 0.9, easing: EASE_IN },
-      { transform: "translateY(0px) rotate(0deg)" },
-    ],
-  },
+  cup: hop(1.3, "8px 10px"),
+  ears: hop(1.3, "8px 10px"),
 }
 
-function TrophyIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      <g data-part="cup">
-        {variant === "solid" ? (
-          <path d="M4.6 1.5h6.8c.4 0 .7.3.7.7v3.7a4.1 4.1 0 0 1-8.2 0V2.2c0-.4.3-.7.7-.7Z" {...SOLID} />
-        ) : (
-          <path d="M4.75 2.25h6.5V6a3.25 3.25 0 0 1-6.5 0Z" />
-        )}
-        <path d="M4.75 3.5H2.5v.75A2.35 2.35 0 0 0 4.8 6.6M11.25 3.5h2.25v.75a2.35 2.35 0 0 1-2.3 2.35M8 9.25v1.5" />
-      </g>
-      <path data-part="foot" d="M5.25 13.75h5.5" />
-    </Icon>
-  )
+function TrophyIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { TrophyIcon }

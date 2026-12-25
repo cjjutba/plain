@@ -1,50 +1,18 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "bell", as: "body", d: "M8 1.75c-2.7 0-4.4 1.9-4.5 4.5-.05 1.5-.5 2.4-1.1 3.3-.8 1.2-.2 2.2 1.2 2.2h8.8c1.4 0 2-1 1.2-2.2-.6-.9-1.05-1.8-1.1-3.3-.1-2.6-1.8-4.5-4.5-4.5Z" },
+  { part: "clapper", as: "line", d: "M6.5 14.15c.95.55 2.05.55 3 0", stone: true },
+]
 
 /* The bell swings from its top and dies down. The clapper trails behind and swings wider. */
 const motion: IconMotion = {
-  body: {
-    origin: "8px 2px",
-    duration: 600,
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(14deg)", offset: 0.16 },
-      { transform: "rotate(-11deg)", offset: 0.4 },
-      { transform: "rotate(7deg)", offset: 0.62 },
-      { transform: "rotate(-3deg)", offset: 0.82 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
-  clapper: {
-    origin: "8px 2px",
-    delay: 45,
-    duration: 555,
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(20deg)", offset: 0.16 },
-      { transform: "rotate(-16deg)", offset: 0.4 },
-      { transform: "rotate(10deg)", offset: 0.62 },
-      { transform: "rotate(-4deg)", offset: 0.82 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
+  bell: swing(13, "8px 1.75px"),
+  clapper: swing(20, "8px 1.75px", { delay: 60 }),
 }
 
-function BellIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="body" d="M8 1.25a4.5 4.5 0 0 0-4.5 4.5c0 1.93-.43 2.77-1.05 3.7C1.73 10.53 2.5 12 3.8 12h8.4c1.3 0 2.07-1.47 1.35-2.55-.62-.93-1.05-1.77-1.05-3.7A4.5 4.5 0 0 0 8 1.25Z" {...SOLID} />
-          <path data-part="clapper" d="M6.75 13.85c.75.55 1.75.55 2.5 0" />
-        </>
-      ) : (
-        <>
-          <path data-part="body" d="M8 2a3.75 3.75 0 0 0-3.75 3.75c0 2.1-.5 3.1-1.17 4.1-.4.6 0 1.4.72 1.4h8.4c.72 0 1.12-.8.72-1.4-.67-1-1.17-2-1.17-4.1A3.75 3.75 0 0 0 8 2Z" />
-          <path data-part="clapper" d="M6.75 13.85c.75.55 1.75.55 2.5 0" />
-        </>
-      )}
-    </Icon>
-  )
+function BellIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { BellIcon }

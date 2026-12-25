@@ -1,43 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "tub", as: "body", d: "M2.5 4.1v7.2c0 1.85 2.1 2.95 5.5 2.95s5.5-1.1 5.5-2.95V4.1c0-1.45-2.1-2.35-5.5-2.35S2.5 2.65 2.5 4.1Z" },
+  { part: "lid", as: "line", d: "M2.5 4.4c.3 1.35 2.4 2.1 5.5 2.1s5.2-.75 5.5-2.1", cut: true },
+  { part: "band", as: "line", d: "M5.4 10.4c.8.2 1.65.3 2.6.3", cut: true, stone: true },
+]
 
 /* The lid lifts off the stack, the middle follows, and both drop back. */
 const motion: IconMotion = {
-  top: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.1px)", offset: 0.32, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  middle: {
-    delay: 60,
-    duration: 440,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-0.6px)", offset: 0.34, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  lid: nudge(0, 1),
+  band: nudge(0, 0.8, { delay: 60 }),
+  tub: stretchY(0.92, "8px 14.25px"),
 }
 
-function DatabaseIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="top" d="M14 3.8c0 1.45-2.7 2.5-6 2.5S2 5.25 2 3.8s2.7-2.5 6-2.5 6 1.05 6 2.5Z" {...SOLID} />
-          <path data-part="middle" d="M2 5.9c1.35.95 3.55 1.5 6 1.5s4.65-.55 6-1.5v2.2c0 1.45-2.7 2.5-6 2.5s-6-1.05-6-2.5Z" {...SOLID} />
-          <path data-part="body" d="M2 10.2c1.35.95 3.55 1.5 6 1.5s4.65-.55 6-1.5v2c0 1.45-2.7 2.5-6 2.5s-6-1.05-6-2.5Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="top" d="M13.25 4c0 1.1-2.35 2-5.25 2s-5.25-.9-5.25-2S5.1 2 8 2s5.25.9 5.25 2Z" />
-          <path data-part="body" d="M2.75 4v8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2V4" />
-          <path data-part="middle" d="M2.75 8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2" />
-        </>
-      )}
-    </Icon>
-  )
+function DatabaseIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { DatabaseIcon }

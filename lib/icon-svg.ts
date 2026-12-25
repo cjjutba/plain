@@ -1,18 +1,20 @@
 /*
- * An icon as an SVG file, for people who don't use React. It reads the shapes
- * of the component, so the file and the component can't differ.
+ * An icon as an SVG file, for people who don't use React. The same code paints
+ * the file and the component, so they can't differ.
  */
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 
 import type { IconVariant } from "@/components/icons/icon";
+import { paintIcon } from "@/components/icons/icon-styles";
 import { drawingOf } from "@/components/docs/icon-outlines";
 import type { IconName } from "@/lib/icons";
 
-/* "strokeWidth" is "stroke-width" in a file. data-part is only for the motion. */
+/* "strokeWidth" is "stroke-width" in a file, but "maskUnits" stays as it is. data-part is only for the motion. */
+const KEPT = ["maskUnits", "gradientUnits"];
 const attributes = (props: Record<string, unknown>) =>
   Object.entries(props)
     .filter(([name, value]) => name !== "children" && !name.startsWith("data-") && value !== undefined)
-    .map(([name, value]) => ` ${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}="${String(value)}"`)
+    .map(([name, value]) => ` ${KEPT.includes(name) ? name : name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}="${String(value)}"`)
     .join("");
 
 function shapes(node: ReactNode, indent: string): string {
@@ -30,9 +32,12 @@ function shapes(node: ReactNode, indent: string): string {
     .join("");
 }
 
-/** At 24px, where the line is 1.25. See icon-frame.tsx. */
+/* The name of the icon keeps its masks apart from those of another one on the same page. */
+const painted = (name: IconName, style: IconVariant) => paintIcon(drawingOf(name).drawing, style, 1.5, `${name}-${style}`);
+
+/** At 24px. */
 export const iconSvg = (name: IconName, style: IconVariant) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">\n${shapes(drawingOf(name, style).children, "  ")}</svg>\n`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">\n${shapes(painted(name, style), "  ")}</svg>\n`;
 
 /** Only the shapes, for the search. It draws the svg around them itself. */
-export const iconShapes = (name: IconName, style: IconVariant) => shapes(drawingOf(name, style).children, "").replaceAll("\n", "");
+export const iconShapes = (name: IconName, style: IconVariant) => shapes(painted(name, style), "").replaceAll("\n", "");

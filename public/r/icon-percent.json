@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-percent",
   "title": "Percent icon",
-  "description": "It makes half a turn, so the two rings trade places.",
+  "description": "The two rings chase each other once round the bar.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/percent.tsx",
-      "content": "import { EASE_IN_OUT, Icon, SOLID, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* It makes half a turn, so the two rings trade places. */\nconst motion: IconMotion = {\n  sign: {\n    duration: 600,\n    frames: [\n      { transform: \"rotate(0deg)\", easing: EASE_IN_OUT },\n      { transform: \"rotate(196deg)\", offset: 0.62, easing: EASE_IN_OUT },\n      { transform: \"rotate(177deg)\", offset: 0.84, easing: EASE_IN_OUT },\n      { transform: \"rotate(180deg)\" },\n    ],\n  },\n}\n\nfunction PercentIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"sign\" d=\"M12.5 3.5l-9 9\" strokeWidth={2.25} />\n          <path data-part=\"sign\" d=\"M4.4 1.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM11.6 9.1a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"sign\" d=\"M12.5 3.5l-9 9M4.5 2.75a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 9.75a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { PercentIcon }\n",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bar\", as: \"line\", d: \"M12.1 3.9l-8.2 8.2\" },\n  { part: \"one\", as: \"body\", d: \"M4.6 2.7c-1.11 0-1.9 .79-1.9 1.9s.79 1.9 1.9 1.9 1.9-.79 1.9-1.9-.79-1.9-1.9-1.9Z\", stone: true },\n  { part: \"two\", as: \"body\", d: \"M11.4 9.5c-1.11 0-1.9 .79-1.9 1.9s.79 1.9 1.9 1.9 1.9-.79 1.9-1.9-.79-1.9-1.9-1.9Z\" },\n]\n\n/* The two rings chase each other once round the bar. */\nconst motion: IconMotion = {\n  bar: turn(360, \"8px 8px\", { duration: 850 }),\n  one: turn(360, \"8px 8px\", { duration: 850 }),\n  two: turn(360, \"8px 8px\", { duration: 850 }),\n}\n\nfunction PercentIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PercentIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/percent.tsx"
     }

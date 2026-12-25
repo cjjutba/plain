@@ -1,27 +1,18 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* Both ticks are wiped and drawn again, the second a beat after the first. */
+const drawing: IconDrawing = [
+  { part: "first", as: "line", d: "M1.5 8.7c1.15.6 1.95 1.6 2.4 3 .95-2.8 2.55-5.1 4.9-6.9" },
+  { part: "second", as: "line", d: "M8.1 10.4c.4.4.7.9.9 1.5.95-2.95 2.7-5.3 5.5-7.4", stone: true },
+]
+
+/* Both ticks are drawn again, the second a beat after the first. */
 const motion: IconMotion = {
-  first: { draw: 13, duration: 420 },
-  second: { draw: 10, delay: 110, duration: 420 },
+  first: draw(),
+  second: draw({ delay: 90 }),
 }
 
-function CheckCheckIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="first" d="M1.5 8.75 4 11.25 9.6 4.75" strokeWidth={2} />
-          <path data-part="second" d="M8.2 11.05l.2.2 6.1-6.5" strokeWidth={2} />
-        </>
-      ) : (
-        <>
-          <path data-part="first" d="M1.25 8.75 4 11.5 9.75 4.75" />
-          <path data-part="second" d="M8 11.1l.4.4 6.35-6.75" />
-        </>
-      )}
-    </Icon>
-  )
+function CheckCheckIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { CheckCheckIcon }

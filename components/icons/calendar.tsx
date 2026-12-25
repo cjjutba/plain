@@ -1,41 +1,22 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The day slides off and the next one comes in. The rings hop as the page turns. */
+const drawing: IconDrawing = [
+  { part: "page", as: "body", d: "M5 3h6c1.8 0 3 1.2 3 3v3.1c0 3.15-1.85 5-5 5h-2c-3.15 0-5-1.85-5-5v-3.1c0-1.8 1.2-3 3-3Z" },
+  { part: "rings", as: "line", d: "M5.4 1.4v1.6M10.6 1.4v1.6" },
+  { part: "line", as: "line", d: "M5 7h6", cut: true },
+  { part: "day", as: "dot", d: "M8.62 10.4a1.38 1.38 0 1 0 2.76 0a1.38 1.38 0 1 0 -2.76 0Z", cut: true, stone: true },
+]
+
+/* The day hops into place as the rings lift and the page gives. */
 const motion: IconMotion = {
-  day: {
-    frames: [
-      { transform: "translateX(0px)", opacity: 1, easing: EASE_IN },
-      { transform: "translateX(2.25px)", opacity: 0, offset: 0.32 },
-      { transform: "translateX(-2.5px)", opacity: 0, offset: 0.32, easing: SPRING },
-      { transform: "translateX(0px)", opacity: 1 },
-    ],
-  },
-  rings: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1px)", offset: 0.3, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  rings: hop(0.9, "8px 4px"),
+  day: hop(1.6, "10px 11.6px", { delay: 60 }),
+  page: settle(0.5, { delay: 200 }),
+  line: settle(0.5, { delay: 200 }),
 }
 
-function CalendarIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="rings" d="M6 2.25h4v-0.5c0-0.41 0.34-0.75 0.75-0.75c0.41 0 0.75 0.34 0.75 0.75v0.5c1.66 0 3 1.34 3 3v0.25c0 0.14-0.11 0.25-0.25 0.25h-12.5c-0.14 0-0.25-0.11-0.25-0.25v-0.25c0-1.66 1.34-3 3-3v-0.5c0-0.41 0.34-0.75 0.75-0.75c0.41 0 0.75 0.34 0.75 0.75Z" {...SOLID} />
-          <path data-part="page" d="M1.75 7.15h12.5a0.25 0.25 0 0 1 0.25 0.25v4.1a3 3 0 0 1 -3 3h-7a3 3 0 0 1 -3 -3v-4.1a0.25 0.25 0 0 1 0.25 -0.25ZM10.5 9.45a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0 -2.5Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="page" d="M4.5 3h7a2.25 2.25 0 0 1 2.25 2.25v6.25a2.25 2.25 0 0 1 -2.25 2.25h-7a2.25 2.25 0 0 1 -2.25 -2.25v-6.25a2.25 2.25 0 0 1 2.25 -2.25ZM2.25 6.6h11.5" />
-          <path data-part="rings" d="M5.25 1.75v1.5M10.75 1.75v1.5" />
-          <path data-part="day" d="M10.5 9.05a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0 -2.3Z" {...SOLID} />
-        </>
-      )}
-    </Icon>
-  )
+function CalendarIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { CalendarIcon }

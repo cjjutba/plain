@@ -1,37 +1,18 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "head", as: "body", d: "M7.9 1.5h.2c1.53 0 2.55 1.02 2.55 2.55v2.5c0 1.67-.98 2.65-2.65 2.65h0c-1.67 0-2.65-.98-2.65-2.65v-2.5c0-1.53 1.02-2.55 2.55-2.55Z" },
+  { part: "stand", as: "line", d: "M2.4 7.6c.25 3 2.3 4.7 5.6 4.7s5.35-1.7 5.6-4.7M8 12.3v2.2", stone: true },
+]
 
 /* The head jumps with the voice, less each time, and lands back in the stand. */
 const motion: IconMotion = {
-  head: {
-    duration: 600,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.75px)", offset: 0.2, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.4, easing: EASE_OUT },
-      { transform: "translateY(-1px)", offset: 0.56, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.72, easing: EASE_OUT },
-      { transform: "translateY(-0.4px)", offset: 0.86, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  head: hop(1.3, "8px 9px"),
+  stand: settle(0.5, { delay: 260 }),
 }
 
-function MicIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="head" d="M8 1h0a3.15 3.15 0 0 1 3.15 3.15v3.1a3.15 3.15 0 0 1 -3.15 3.15h0a3.15 3.15 0 0 1 -3.15 -3.15v-3.1a3.15 3.15 0 0 1 3.15 -3.15Z" {...SOLID} />
-          <path data-part="stand" d="M2.4 7.25a5.6 5.6 0 0 0 11.2 0M8 12.85v1.4" />
-        </>
-      ) : (
-        <>
-          <path data-part="head" d="M8 1.75h0a2.4 2.4 0 0 1 2.4 2.4v3.1a2.4 2.4 0 0 1 -2.4 2.4h0a2.4 2.4 0 0 1 -2.4 -2.4v-3.1a2.4 2.4 0 0 1 2.4 -2.4Z" />
-          <path data-part="stand" d="M2.95 7.25a5.05 5.05 0 0 0 10.1 0M8 12.3v1.95" />
-        </>
-      )}
-    </Icon>
-  )
+function MicIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { MicIcon }

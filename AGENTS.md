@@ -50,15 +50,16 @@ when a task leaves you a choice.
   categories in `SCREEN_CATEGORIES`. The screens page, the sidebar, the search
   and the MCP server group them by it. The live demos are in `components/docs/screen-demos/` and link
   to each other through `/view/<name>`.
-- `components/icons/`: the animated icons that ship, one file each, on the
-  frame in `icon.tsx` and `icon-frame.tsx`. `lib/icons.ts` lists them with the words people search
+- `components/icons/`: the animated icons that ship, one file each. An icon is one
+  list of shapes and a motion. `icon-frame.tsx` plays it, `icon-styles.tsx` paints it
+  in every style, `icon-motion.ts` has the moves, and `icon.tsx` brings them together. `lib/icons.ts` lists them with the words people search
   for, `components/docs/icon-drawings.ts` maps each name to its drawing for
   `/icons`, and each is an `icon-<name>` item in `registry.json`. `icons` is
   the item that brings all of them. Each icon has a page at `/icons/<name>`,
   built from the same list.
 - `ICON_STYLES` in `lib/icons.ts`: the styles every icon is drawn in. The pickers,
   the pages, the SVG files and the MCP server read it. A new style is a line
-  there, a value in `IconVariant` in `icon.tsx`, and a drawing in every icon.
+  there, a value in `IconVariant` in `icon.tsx`, and a case in `icon-styles.tsx`.
 - `lib/icon-svg.ts`: an icon as an SVG file, taken from its component.
 - `components/docs/icon-outlines.ts`: the drawing of an icon as data. `/icons` sends
   every outline this way. The code of the icons loads when someone reaches for
@@ -206,9 +207,9 @@ when a task leaves you a choice.
   Anything a tool reads from disk must be listed for `/mcp` under
   `outputFileTracingIncludes` in `next.config.ts`.
 - Icons are Plain's own. Never add `lucide-react` or another icon package, not
-  even for one icon. If one is missing, draw it: a 16 grid, a 1.5 line, both
-  styles, a gap of about 1 beside the part that moves, and a motion of at most
-  600ms that starts and ends at rest. `DESIGN.md` has the rules. Then add it to the
+  even for one icon. If one is missing, draw it: a 16 grid, a 1.5 line, a
+  soft body with one `stone`, and a motion from `icon-motion.ts` that takes less
+  than a second. The styles come by themselves. `DESIGN.md` has the rules. Then add it to the
   four places above.
 - A component, block or screen that uses an icon lists `@plain/icon-<name>`
   under `registryDependencies`.

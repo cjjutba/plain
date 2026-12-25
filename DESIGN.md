@@ -138,36 +138,48 @@ shadow, and stays in Windows high contrast.
 Plain has its own set in `components/icons`. Nothing in the kit or on the site
 uses another one. Provider logos are the only exception.
 
-- Drawn on a 16 grid with a 1.5 line, round caps and round joins. From 20px the
-  line thins to 1.25. The drawing reaches from about 1 to 15.
-- A gap of about 1 marks the part that moves. Skip it where it would change the
-  meaning (a lock with a gap reads as unlocked) and on arrows and chevrons.
-- Solid is a filled shape with the details cut out, never an outline with a fill
-  behind it. Icons made only of lines get a line of about 2.25 instead. Filled
-  parts carry no stroke and do not overlap, so a see-through text colour stays
-  even.
+- Every icon follows the mark: a soft shape that holds one stone. The body is low
+  and round, with bottom corners rounder than the top ones. Rings are a little
+  square. Arrow heads, ticks and long lines bend a little.
+- The stone is the one small part that carries the meaning: the door of the house,
+  the clapper of the bell, the head of an arrow. Every icon marks one with `stone`.
+- Shapes are chubby and friendly: big heads, short bodies, a small smile where one fits.
+  They stand straight.
+- A stone is a short line, a small curve or a real part. It is a dot only where the thing
+  has one, such as a keyhole, a wheel or an eye. Never add a loose dot as decoration.
+- Nothing overlaps. Parts that join meet on the line, and parts that don't leave at least
+  0.5 clear in every style.
+- Drawn on a 16 grid with a 1.5 line at every size, round caps and round joins. The
+  drawing reaches from about 1.5 to 14.5.
+- An icon is drawn once, as a list of shapes from back to front. A shape is a
+  `body` (closed, can be filled), a `line` or a `dot`. `cut` says it lies on a body,
+  so a filled body has a hole there. `over` says it lies across what is behind it,
+  which keeps 1 clear of it. `icon-styles.tsx` paints that list in every style, so
+  never draw a style by hand.
+- Bodies are closed. Don't leave a gap in a line to mark what moves.
+- Solid is a filled shape with the details cut out. Icons made only of lines get a
+  line of 2.25 instead. Holes are masks, so a see-through text colour stays even and
+  a detail moves in solid the way it does in outline.
 - Outline is the default. Solid marks the selected item. Every icon has every style
   in `ICON_STYLES`, so a style is never offered for only some of them.
-- Each icon acts out its own job, once, in at most 600ms. It starts at rest
+- Each icon acts out its own job, once, in less than a second. It starts at rest
   and ends at rest, so nothing jumps on the first frame. It plays when its
   control is hovered, tapped or focused with the keyboard. A play that has
   started always finishes.
-- A motion has weight. A part that darts draws back first. A part that is let
-  go comes home on `SPRING`, which passes its mark by a sixth and settles. A
-  part that falls speeds up, lands and bounces once, and what it lands on gives
-  a little. Swings die down. Parts that follow each other start 60 to 80ms
-  apart.
+- A motion is made of the moves in `icon-motion.ts`: `nudge`, `hop`, `swing`, `pop`
+  and so on. They have the weight in them: a part that darts draws back first, one
+  that is let go comes home on `SPRING`, one that falls lands a little flat, and a
+  swing dies down. Use one before you write frames by hand.
+- The body leads and the stone follows: it starts 40 to 80ms later or goes a little
+  further. So do parts that take turns. What something lands on gives with `settle`.
 - A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
-  A detail that moves on its own while its parent moves sits inside a `<g>`
-  that is a part too.
-- A line that is drawn gives its length as `draw` in place of frames. The
-  frame wipes it away from its start and draws it again, with no dot left
-  behind. An icon that has just appeared is only drawn.
-- A motion is plain data. Icon files are server components, so they cannot
-  call a function from `icon-frame.tsx`, which is a client one. `icon.tsx`
-  stays free of `"use client"`, or a solid part loses its fill on the server.
-- Don't squash a stroke until it is a hairline. Slide or turn the part
-  instead.
+- A part that turns ends where it looks the same as at the start, with its stone in the
+  same place. So a cross makes half a turn and not a quarter.
+- A line that is drawn has `draw`, and the browser measures it. The frame wipes it away from its
+  start and draws it again, with no dot left behind. An icon that has just appeared
+  is only drawn.
+- Icon files are server components. `icon.tsx`, `icon-motion.ts` and
+  `icon-styles.tsx` stay free of `"use client"`, or an icon can't call them there.
 - `play="none"` for an icon that turns to show open or closed, for a separator
   and for a spinner. `play="mount"` for a tick that has just appeared.
 - Nothing moves under `prefers-reduced-motion`.

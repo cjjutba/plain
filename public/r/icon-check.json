@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-check",
   "title": "Check icon",
-  "description": "The tick is wiped away and drawn again, the way a hand draws it.",
+  "description": "The short stroke goes down and the long one flicks up, the way a hand draws a tick.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/check.tsx",
-      "content": "import { Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The tick is wiped away and drawn again, the way a hand draws it. */\nconst motion: IconMotion = {\n  tick: { draw: 15, duration: 460 },\n}\n\nfunction CheckIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"tick\" d=\"M3 8.5l3.25 3.25L13 4.5\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"tick\" d=\"M3 8.5l3.25 3.25L13 4.5\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { CheckIcon }\n",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dip\", as: \"line\", d: \"M2.75 8.6c1.6.7 2.8 1.9 3.5 3.65\" },\n  { part: \"flick\", as: \"line\", d: \"M6.25 12.25c1.3-3.6 3.6-6.4 7-8.5\", stone: true },\n]\n\n/* The short stroke goes down and the long one flicks up, the way a hand draws a tick. */\nconst motion: IconMotion = {\n  dip: draw({ duration: 340 }),\n  flick: draw({ duration: 520, delay: 60 }),\n}\n\nfunction CheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CheckIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/check.tsx"
     }

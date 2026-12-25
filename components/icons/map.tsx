@@ -1,30 +1,19 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "map", as: "body", d: "M5.7 2.6c.4-.2.8-.2 1.2 0l2.4 1.15c.35.15.7.15 1.05 0l1.7-.75c1.2-.5 2.2.1 2.2 1.4v5.35c0 .85-.4 1.45-1.15 1.8l-2.35 1.1c-.5.25-1 .25-1.5 0l-2.45-1.2c-.35-.2-.7-.2-1.05 0l-1.75.8c-1.2.5-2.25-.1-2.25-1.4V5.5c0-.85.4-1.45 1.15-1.8Z" },
+  { part: "folds", as: "line", d: "M6.1 2.9v8.2", cut: true },
+  { part: "folds", as: "line", d: "M9.9 4.2v8.2", cut: true, stone: true },
+]
 
 /* It folds in a little and springs flat. */
 const motion: IconMotion = {
-  map: {
-    frames: [
-      { transform: "scaleX(1) skewY(0deg)", easing: EASE_OUT },
-      { transform: "scaleX(0.8) skewY(-4deg)", offset: 0.34, easing: SPRING },
-      { transform: "scaleX(1) skewY(0deg)" },
-    ],
-  },
+  map: stretch(0.8),
+  folds: stretch(0.65),
 }
 
-function MapIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="map" d="M5 2v9.95l-2.45 1.1A1.1 1.1 0 0 1 1 12.05V5a2 2 0 0 1 1.25-1.87ZM6.25 1.95l3.5 1.4v10.7l-3.5-1.4ZM11 4.05l2.45-1.1A1.1 1.1 0 0 1 15 3.95V11a2 2 0 0 1-1.25 1.87L11 14Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="map" d="M5.75 2.5 2.7 3.75a1.5 1.5 0 0 0-.95 1.4v7.1a.75.75 0 0 0 1.03.7l2.97-1.2 4.5 1.75 3.05-1.25a1.5 1.5 0 0 0 .95-1.4v-7.1a.75.75 0 0 0-1.03-.7l-2.97 1.2ZM5.75 2.5v9.25M10.25 4.25v9.25" />
-        </>
-      )}
-    </Icon>
-  )
+function MapIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { MapIcon }

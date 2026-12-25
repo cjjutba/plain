@@ -1,38 +1,21 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, pop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "trunk", as: "line", d: "M4.25 1.9v7.4" },
+  { part: "root", as: "body", d: "M4.25 9.5c-1.32 0-2.25 .93-2.25 2.25s.93 2.25 2.25 2.25 2.25-.93 2.25-2.25-.93-2.25-2.25-2.25Z" },
+  { part: "branch", as: "line", d: "M4.25 9.4c0-1 .7-1.6 2-1.6h3.4c1.35 0 2.1-.55 2.1-1.55" },
+  { part: "tip", as: "body", d: "M11.75 1.65c-1.32 0-2.25 .93-2.25 2.25s.93 2.25 2.25 2.25 2.25-.93 2.25-2.25-.93-2.25-2.25-2.25Z", stone: true },
+]
 
 /* The branch is drawn again and its tip pops out at the end. */
 const motion: IconMotion = {
-  branch: { draw: 7, duration: 420 },
-  tip: {
-    origin: "11.75px 4.25px",
-    frames: [
-      { transform: "scale(1)", easing: EASE_OUT },
-      { transform: "scale(0.4)", offset: 0.28 },
-      { transform: "scale(0.4)", offset: 0.46, easing: SPRING },
-      { transform: "scale(1)" },
-    ],
-  },
+  branch: draw(),
+  tip: pop(0.3, "11.75px 3.9px", { delay: 140 }),
+  root: pop(0.85, "4.25px 11.75px"),
 }
 
-function GitBranchIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="trunk" d="M1.6 11.75c0-1.2 0.8-2.22 1.9-2.54v-6.96c0-0.41 0.34-0.75 0.75-0.75c0.41 0 0.75 0.34 0.75 0.75l0 6.96c1.1 0.32 1.9 1.34 1.9 2.54c0 1.46-1.19 2.65-2.65 2.65c-1.46 0-2.65-1.19-2.65-2.65Z" {...SOLID} />
-          <path data-part="tip" d="M11.75 1.6a2.65 2.65 0 1 0 0 5.3 2.65 2.65 0 0 0 0 -5.3Z" {...SOLID} />
-          <path data-part="branch" d="M11.75 8c-.2 2.15-1.55 3.5-4.1 3.72" />
-        </>
-      ) : (
-        <>
-          <path data-part="trunk" d="M4.25 2.25v7.2" />
-          <path data-part="trunk" d="M4.25 9.85a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0 -3.8Z" />
-          <path data-part="tip" d="M11.75 2.35a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0 -3.8Z" />
-          <path data-part="branch" d="M11.75 8c-.25 2.4-1.9 3.75-5 3.75" />
-        </>
-      )}
-    </Icon>
-  )
+function GitBranchIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { GitBranchIcon }

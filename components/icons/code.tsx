@@ -1,48 +1,20 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "left", as: "line", d: "M5 11.6C4.23 10.06 3.14 8.86 1.6 8C3.14 7.14 4.23 5.94 5 4.4" },
+  { part: "right", as: "line", d: "M11 4.4C11.77 5.94 12.86 7.14 14.4 8C12.86 8.86 11.77 10.06 11 11.6" },
+  { part: "slash", as: "line", d: "M9.1 3.1c-.75 3.3-1.5 6.5-2.2 9.8", stone: true },
+]
 
 /* The brackets part, the slash leans further over, and they spring back. */
 const motion: IconMotion = {
-  left: {
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(-1.5px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
-  slash: {
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: "rotate(10deg)", offset: 0.34, easing: SPRING },
-      { transform: "rotate(0deg)" },
-    ],
-  },
-  right: {
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
+  left: nudge(-0.8, 0),
+  right: nudge(0.8, 0),
+  slash: swing(13),
 }
 
-function CodeIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="left" d="M4.35 5.1 1.7 8 4.35 10.9" strokeWidth={2.1} />
-          <path data-part="slash" d="M9.1 3l-2.2 10" strokeWidth={2.1} />
-          <path data-part="right" d="M11.65 5.1 14.3 8l-2.65 2.9" strokeWidth={2.1} />
-        </>
-      ) : (
-        <>
-          <path data-part="left" d="M4.75 4.75 1.5 8l3.25 3.25" />
-          <path data-part="slash" d="M9.25 2.75l-2.5 10.5" />
-          <path data-part="right" d="M11.25 4.75 14.5 8l-3.25 3.25" />
-        </>
-      )}
-    </Icon>
-  )
+function CodeIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { CodeIcon }

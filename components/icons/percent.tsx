@@ -1,33 +1,20 @@
-import { EASE_IN_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It makes half a turn, so the two rings trade places. */
+const drawing: IconDrawing = [
+  { part: "bar", as: "line", d: "M12.1 3.9l-8.2 8.2" },
+  { part: "one", as: "body", d: "M4.6 2.7c-1.11 0-1.9 .79-1.9 1.9s.79 1.9 1.9 1.9 1.9-.79 1.9-1.9-.79-1.9-1.9-1.9Z", stone: true },
+  { part: "two", as: "body", d: "M11.4 9.5c-1.11 0-1.9 .79-1.9 1.9s.79 1.9 1.9 1.9 1.9-.79 1.9-1.9-.79-1.9-1.9-1.9Z" },
+]
+
+/* The two rings chase each other once round the bar. */
 const motion: IconMotion = {
-  sign: {
-    duration: 600,
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_IN_OUT },
-      { transform: "rotate(196deg)", offset: 0.62, easing: EASE_IN_OUT },
-      { transform: "rotate(177deg)", offset: 0.84, easing: EASE_IN_OUT },
-      { transform: "rotate(180deg)" },
-    ],
-  },
+  bar: turn(360, "8px 8px", { duration: 850 }),
+  one: turn(360, "8px 8px", { duration: 850 }),
+  two: turn(360, "8px 8px", { duration: 850 }),
 }
 
-function PercentIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="sign" d="M12.5 3.5l-9 9" strokeWidth={2.25} />
-          <path data-part="sign" d="M4.4 1.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM11.6 9.1a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="sign" d="M12.5 3.5l-9 9M4.5 2.75a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM11.5 9.75a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z" />
-        </>
-      )}
-    </Icon>
-  )
+function PercentIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { PercentIcon }

@@ -2,7 +2,9 @@
 
 import * as React from "react"
 
-import { EASE_IN, EASE_OUT, SPRING, type IconHandle, type IconMotion, type IconProps } from "@/components/icons/icon"
+import type { IconDrawing, IconHandle, IconMotion, IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, SPRING } from "@/components/icons/icon-motion"
+import { paintIcon } from "@/components/icons/icon-styles"
 
 /*
  * The svg every Plain icon sits in, and the code that plays its motion. Import
@@ -11,8 +13,7 @@ import { EASE_IN, EASE_OUT, SPRING, type IconHandle, type IconMotion, type IconP
  * Motion runs on the browser's own animation API. It moves the parts marked
  * with data-part, plays once, and stays still when the visitor asks for less
  * motion. A play that has started always finishes, so leaving the button
- * early never snaps the icon back. A part can sit inside a <g> that is a part
- * too, so the whole thing moves while its details do something of their own.
+ * early never snaps the icon back.
  */
 
 /* The control the icon belongs to. The whole control sets it off. */
@@ -30,6 +31,12 @@ function curve(easing: unknown) {
   springs ??= typeof CSS !== "undefined" && CSS.supports("animation-timing-function", SPRING)
   return springs ? SPRING : SPRING_OLD
 }
+
+/* Longer than any line on the grid, for a browser that can't measure one. */
+const LONGEST = 60
+
+/* A little more than the line, or its round end would be cut off. */
+const lengthOf = (part: SVGElement) => Math.ceil((part as SVGPathElement).getTotalLength?.() ?? LONGEST)
 
 /* The frames of a line that draws itself. A motion is plain data, so an icon can be a server component. */
 function line(length: number, appeared: boolean): Keyframe[] {
@@ -49,17 +56,42 @@ function line(length: number, appeared: boolean): Keyframe[] {
   ]
 }
 
+/* Moves every part of the svg that has a motion. */
+function animate(svg: SVGSVGElement, motion: IconMotion, appeared: boolean) {
+  return Array.from(svg.querySelectorAll<SVGElement>("[data-part]")).flatMap((part) => {
+    const move = motion[part.dataset.part!]
+    if (!move) return []
+    const { origin = "8px 8px", duration = DURATION, delay = 0, easing = "ease-in-out" } = move
+    const frames = move.draw ? line(move.draw === true ? lengthOf(part) : move.draw, appeared) : (move.frames ?? [])
+    return part.animate(
+      frames.map((frame) => ({ transformOrigin: origin, ...frame, easing: curve(frame.easing ?? easing) })),
+      { duration, delay, fill: "backwards" }
+    )
+  })
+}
+
 function Icon({
+  drawing,
+  variant = "outline",
   motion,
   play = "hover",
   size = 16,
-  /* Past 20px the same line looks heavy, so it thins a little. */
-  strokeWidth = typeof size === "number" && size >= 20 ? 1.25 : 1.5,
+  strokeWidth = 1.5,
   ref,
   children,
   style,
   ...props
-}: Omit<IconProps, "variant"> & { motion: IconMotion; children: React.ReactNode }) {
+}: IconProps & {
+  motion: IconMotion
+  /** The shapes, painted in the style that is asked for. */
+  drawing?: IconDrawing
+  /** For an icon of your own that has only one style, in place of a drawing. */
+  children?: React.ReactNode
+}) {
+  /* Letters and digits alone, so it can stand in a url(). */
+  const id = `icon${React.useId().replace(/\W/g, "")}`
+  /* The width as a number, to work out how much a line covers. It may come with a unit, or be a variable. */
+  const width = Number.parseFloat(String(strokeWidth))
   const svg = React.useRef<SVGSVGElement>(null)
   const running = React.useRef<Animation[]>([])
 
@@ -67,22 +99,26 @@ function Icon({
     (appeared = false) => {
       if (!svg.current || running.current.some((a) => a.playState === "running")) return
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-      running.current = Array.from(svg.current.querySelectorAll<SVGElement>("[data-part]")).flatMap((part) => {
-        const move = motion[part.dataset.part!]
-        if (!move) return []
-        const { origin = "8px 8px", duration = DURATION, delay = 0, easing = "ease-in-out" } = move
-        const frames = move.draw ? line(move.draw, appeared) : (move.frames ?? [])
-        return part.animate(
-          frames.map((frame) => ({ transformOrigin: origin, ...frame, easing: curve(frame.easing ?? easing) })),
-          { duration, delay, fill: "backwards" }
-        )
-      })
+      running.current = animate(svg.current, motion, appeared)
     },
     [motion]
   )
 
   /* The element itself, so a Tooltip or a Popover can sit straight on an icon and measure it. */
   React.useImperativeHandle(ref as React.Ref<IconHandle>, () => Object.assign(svg.current!, { play: () => start() }), [start])
+
+  /*
+   * Another style is made of other elements. A press that also turns an icon
+   * solid has started a play on the old ones, so the new ones take it over
+   * where it was.
+   */
+  React.useLayoutEffect(() => {
+    const at = running.current.find((a) => a.playState === "running")?.currentTime
+    if (at === undefined || !svg.current) return
+    running.current.forEach((a) => a.cancel())
+    running.current = animate(svg.current, motion, false)
+    running.current.forEach((a) => (a.currentTime = at))
+  }, [variant, motion])
 
   /* Before the first paint, so a tick that draws itself in is never seen whole first. */
   React.useLayoutEffect(() => {
@@ -128,7 +164,7 @@ function Icon({
       style={{ overflow: "visible", ...style }}
       {...props}
     >
-      {children}
+      {drawing ? paintIcon(drawing, variant, Number.isNaN(width) ? 1.5 : width, id) : children}
     </svg>
   )
 }

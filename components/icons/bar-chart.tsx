@@ -1,58 +1,20 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "one", as: "body", d: "M2.9 8.4h0c.78 0 1.3 .52 1.3 1.3v3c0 .82-.48 1.3-1.3 1.3h0c-.82 0-1.3-.48-1.3-1.3v-3c0-.78 .52-1.3 1.3-1.3Z" },
+  { part: "two", as: "body", d: "M8 2h0c.78 0 1.3 .52 1.3 1.3v9.4c0 .82-.48 1.3-1.3 1.3h0c-.82 0-1.3-.48-1.3-1.3v-9.4c0-.78 .52-1.3 1.3-1.3Z" },
+  { part: "three", as: "body", d: "M13.1 5.6h0c.78 0 1.3 .52 1.3 1.3v5.8c0 .82-.48 1.3-1.3 1.3h0c-.82 0-1.3-.48-1.3-1.3v-5.8c0-.78 .52-1.3 1.3-1.3Z", stone: true },
+]
 
 /* The bars sink and grow back from the ground, one after the other. */
 const motion: IconMotion = {
-  one: {
-    origin: "8px 10.25px",
-    duration: 440,
-    frames: [
-      { transform: "scaleY(1)", easing: EASE_OUT },
-      { transform: "scaleY(0.2)", offset: 0.3, easing: SPRING },
-      { transform: "scaleY(1)" },
-    ],
-  },
-  two: {
-    origin: "8px 10.25px",
-    delay: 70,
-    duration: 440,
-    frames: [
-      { transform: "scaleY(1)", easing: EASE_OUT },
-      { transform: "scaleY(0.2)", offset: 0.3, easing: SPRING },
-      { transform: "scaleY(1)" },
-    ],
-  },
-  three: {
-    origin: "8px 10.25px",
-    delay: 140,
-    duration: 440,
-    frames: [
-      { transform: "scaleY(1)", easing: EASE_OUT },
-      { transform: "scaleY(0.2)", offset: 0.3, easing: SPRING },
-      { transform: "scaleY(1)" },
-    ],
-  },
+  one: stretchY(0.5, "3px 14px"),
+  two: stretchY(0.5, "8px 14px", { delay: 60 }),
+  three: stretchY(0.5, "13px 14px", { delay: 120 }),
 }
 
-function BarChartIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="axis" d="M2.25 2.75v8.5a2 2 0 0 0 2 2h9" />
-          <path data-part="one" d="M6.25 8.5v1.5" strokeWidth={2.25} />
-          <path data-part="two" d="M9.5 4.25V10" strokeWidth={2.25} />
-          <path data-part="three" d="M12.75 6.25V10" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="axis" d="M2.5 2.75v8.5a2 2 0 0 0 2 2h8.75" />
-          <path data-part="one" d="M6.25 8.25v2" />
-          <path data-part="two" d="M9.25 4.25v6" />
-          <path data-part="three" d="M12.25 6.25v4" />
-        </>
-      )}
-    </Icon>
-  )
+function BarChartIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { BarChartIcon }

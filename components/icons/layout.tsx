@@ -1,53 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "top", as: "body", d: "M3.75 1.9h8.5c1.2 0 2 .8 2 2v.4c0 1.26-.74 2-2 2h-8.5c-1.26 0-2-.74-2-2v-.4c0-1.2 .8-2 2-2Z", stone: true },
+  { part: "left", as: "body", d: "M3.75 8.4h2.4c1.2 0 2 .8 2 2v1.3c0 1.51-.89 2.4-2.4 2.4h-1.6c-1.51 0-2.4-.89-2.4-2.4v-1.3c0-1.2 .8-2 2-2Z" },
+  { part: "right", as: "body", d: "M12.05 8.4h.45c1.05 0 1.75 .7 1.75 1.75v2.2c0 1.1-.65 1.75-1.75 1.75h-.45c-1.1 0-1.75-.65-1.75-1.75v-2.2c0-1.05 .7-1.75 1.75-1.75Z" },
+]
 
 /* The parts of the page come apart and spring back into place, one after the other. */
 const motion: IconMotion = {
-  top: {
-    duration: 420,
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(0px, -1px)", offset: 0.32, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
-  left: {
-    delay: 60,
-    duration: 420,
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(-0.9px, 0.8px)", offset: 0.32, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
-  right: {
-    delay: 120,
-    duration: 420,
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(0.9px, 0.8px)", offset: 0.32, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  top: shift(0, -0.8),
+  left: shift(-0.7, 0.6, { delay: 50 }),
+  right: shift(0.7, 0.6, { delay: 100 }),
 }
 
-function LayoutIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="top" d="M3.35 1.5h9.3a1.85 1.85 0 0 1 1.85 1.85v0.8a1.85 1.85 0 0 1 -1.85 1.85h-9.3a1.85 1.85 0 0 1 -1.85 -1.85v-0.8a1.85 1.85 0 0 1 1.85 -1.85Z" {...SOLID} />
-          <path data-part="left" d="M3.35 7.5h2.3a1.85 1.85 0 0 1 1.85 1.85v3.3a1.85 1.85 0 0 1 -1.85 1.85h-2.3a1.85 1.85 0 0 1 -1.85 -1.85v-3.3a1.85 1.85 0 0 1 1.85 -1.85Z" {...SOLID} />
-          <path data-part="right" d="M10.85 7.5h1.8a1.85 1.85 0 0 1 1.85 1.85v3.3a1.85 1.85 0 0 1 -1.85 1.85h-1.8a1.85 1.85 0 0 1 -1.85 -1.85v-3.3a1.85 1.85 0 0 1 1.85 -1.85Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="top" d="M3.35 2.25h9.3a1.1 1.1 0 0 1 1.1 1.1v0.8a1.1 1.1 0 0 1 -1.1 1.1h-9.3a1.1 1.1 0 0 1 -1.1 -1.1v-0.8a1.1 1.1 0 0 1 1.1 -1.1Z" />
-          <path data-part="left" d="M3.35 8.25h2.3a1.1 1.1 0 0 1 1.1 1.1v3.3a1.1 1.1 0 0 1 -1.1 1.1h-2.3a1.1 1.1 0 0 1 -1.1 -1.1v-3.3a1.1 1.1 0 0 1 1.1 -1.1Z" />
-          <path data-part="right" d="M10.85 8.25h1.8a1.1 1.1 0 0 1 1.1 1.1v3.3a1.1 1.1 0 0 1 -1.1 1.1h-1.8a1.1 1.1 0 0 1 -1.1 -1.1v-3.3a1.1 1.1 0 0 1 1.1 -1.1Z" />
-        </>
-      )}
-    </Icon>
-  )
+function LayoutIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { LayoutIcon }

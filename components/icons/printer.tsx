@@ -1,34 +1,20 @@
-import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "top", as: "line", d: "M4.6 5V3.6c0-1.2.65-1.85 1.85-1.85h3.1c1.2 0 1.85.65 1.85 1.85V5" },
+  { part: "printer", as: "body", d: "M4.5 5.1h7c1.65 0 2.75 1.1 2.75 2.75v.9c0 1.89-1.11 3-3 3h-6.5c-1.89 0-3-1.11-3-3v-.9c0-1.65 1.1-2.75 2.75-2.75Z" },
+  { part: "sheet", as: "body", d: "M5.75 9.4h4.5c.75 0 1.25 .5 1.25 1.25v1.2c0 1.51-.89 2.4-2.4 2.4h-2.2c-1.51 0-2.4-.89-2.4-2.4v-1.2c0-.75 .5-1.25 1.25-1.25Z", over: true, stone: true },
+]
 
 /* The sheet is pulled in and feeds back out. */
 const motion: IconMotion = {
-  sheet: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-2px)", offset: 0.3, easing: EASE_IN_OUT },
-      { transform: "translateY(0.7px)", offset: 0.62, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  sheet: nudge(0, 1),
+  top: nudge(0, 0.8),
+  printer: settle(0.3),
 }
 
-function PrinterIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path d="M5.25 1.25h5.5a1.5 1.5 0 0 1 1.5 1.5v1.5h-8.5v-1.5a1.5 1.5 0 0 1 1.5-1.5ZM3.5 5.25h9a2.25 2.25 0 0 1 2.25 2.25v2.25a2 2 0 0 1-2 2H12V10a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v1.75h-.75a2 2 0 0 1-2-2V7.5A2.25 2.25 0 0 1 3.5 5.25Z" {...SOLID} />
-          <path data-part="sheet" d="M6.25 10.25h3.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1h-3.5a1 1 0 0 1-1-1v-2.5a1 1 0 0 1 1-1Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path d="M4.5 5.5v-2a1.25 1.25 0 0 1 1.25-1.25h4.5a1.25 1.25 0 0 1 1.25 1.25v2" />
-          <path d="M4.5 11.5H3A1.25 1.25 0 0 1 1.75 10.25V6.75A1.25 1.25 0 0 1 3 5.5h10a1.25 1.25 0 0 1 1.25 1.25v3.5A1.25 1.25 0 0 1 13 11.5h-1.5" />
-          <path data-part="sheet" d="M5.5 9.5h5a1 1 0 0 1 1 1v2.25a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V10.5a1 1 0 0 1 1-1Z" />
-        </>
-      )}
-    </Icon>
-  )
+function PrinterIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { PrinterIcon }

@@ -1,59 +1,23 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "one", as: "dot", d: "M1.8 3.6a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z", stone: true },
+  { part: "one", as: "line", d: "M6.75 3.6h7.1" },
+  { part: "two", as: "dot", d: "M1.8 8a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z", stone: true },
+  { part: "two", as: "line", d: "M6.75 8h7.1" },
+  { part: "three", as: "dot", d: "M1.8 12.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z", stone: true },
+  { part: "three", as: "line", d: "M6.75 12.4h4.5" },
+]
 
 /* The rows slide along and spring back, one after the other. */
 const motion: IconMotion = {
-  first: {
-    duration: 400,
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
-  second: {
-    delay: 60,
-    duration: 400,
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
-  third: {
-    delay: 120,
-    duration: 400,
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
+  one: shift(1.3, 0),
+  two: shift(1.3, 0, { delay: 60 }),
+  three: shift(1.3, 0, { delay: 120 }),
 }
 
-function ListIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="first" d="M2.75 2.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z" {...SOLID} />
-          <path data-part="first" d="M6.5 4h7.25" strokeWidth={2.25} />
-          <path data-part="second" d="M2.75 6.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z" {...SOLID} />
-          <path data-part="second" d="M6.5 8h7.25" strokeWidth={2.25} />
-          <path data-part="third" d="M2.75 10.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z" {...SOLID} />
-          <path data-part="third" d="M6.5 12h7.25" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="first" d="M2.75 2.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z" {...SOLID} />
-          <path data-part="first" d="M6.5 4h7.25" />
-          <path data-part="second" d="M2.75 6.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z" {...SOLID} />
-          <path data-part="second" d="M6.5 8h7.25" />
-          <path data-part="third" d="M2.75 10.95a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0 -2.1Z" {...SOLID} />
-          <path data-part="third" d="M6.5 12h7.25" />
-        </>
-      )}
-    </Icon>
-  )
+function ListIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ListIcon }

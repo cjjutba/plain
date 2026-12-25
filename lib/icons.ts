@@ -3,7 +3,7 @@ import type { IconVariant } from "@/components/icons/icon";
 /**
  * The styles every icon is drawn in, the default first. The pickers, the pages
  * and the MCP server list them from here. A new style is a value of IconVariant
- * in components/icons/icon.tsx, a line here, and a drawing in every icon file.
+ * in components/icons/icon.tsx, a line here, and a case in icon-styles.tsx.
  */
 export const ICON_STYLES = [
   { id: "outline", label: "Outline", text: "For most places." },
