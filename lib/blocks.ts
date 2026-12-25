@@ -1185,6 +1185,7 @@ export function Chat() {
       "When a reply fails, set error to what the reader should know. It shows at the end, with Try again beside it.",
       "Try again asks for the last reply again. It also shows under your own message when nothing came after it, so onRetry has to work for both.",
       "Replies are plain text with line breaks. Pass renderText to use your markdown renderer.",
+      "Write renderText outside your component, or keep it with useCallback, so a long chat stays fast while a reply streams in. Give it a new function when what it draws changes, because a reply with the same text is not asked for again.",
       "Agent steps, an Approval card or a file go in a message's before, above its text. The files of the composer go in files, and a message can be files alone.",
       "The usage sends the text only. Upload the files too if your assistant reads them.",
     ],

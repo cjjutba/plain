@@ -4199,7 +4199,7 @@ export function ChatPage({ id, title, initial }: { id: string; title: string; in
       "A turn is plain data: text, and optionally files, steps, seconds and approval. You can store it as JSON.",
       "Save the answer to an approval as its decision, so the card is still answered after a reload.",
       "The card is only the question. Check on your server that the action was allowed before you run it.",
-      "Replies are plain text until you pass renderText with your markdown renderer.",
+      "Replies are plain text until you pass renderText with your markdown renderer. Write it outside your component, or keep it with useCallback, so a long chat stays fast.",
       "The app needs a TooltipProvider at the root.",
     ],
     props: [

@@ -139,26 +139,17 @@ function ChatThread({
                   {message.before}
                   {message.text && (
                     <div className="leading-[1.7] break-words">
-                      {renderText ? renderText(message.text) : <p className="whitespace-pre-wrap">{message.text}</p>}
+                      <ReplyText text={message.text} renderText={renderText} />
                     </div>
                   )}
                   <Files files={message.files} />
                   {!writing && message.text && (
-                    <div
-                      className={cn(
-                        "-ms-1.5 flex items-center gap-0.5 transition-opacity duration-(--motion-fast) ease-plain",
-                        /* Older replies show theirs on hover, in the space before the next message. */
-                        message !== last &&
-                          "-mb-7 [@media(hover:hover)]:opacity-0 group-focus-within/message:opacity-100! group-hover/message:opacity-100!"
-                      )}
-                    >
-                      <CopyButton value={message.text} label="Copy the reply" />
-                      {onRetry && message === last && !failed && (
-                        <Button variant="ghost" size="icon-sm" aria-label="Try again" className="text-ink-2" onClick={retry}>
-                          <RotateCcwIcon />
-                        </Button>
-                      )}
-                    </div>
+                    <ReplyActions
+                      text={message.text}
+                      last={message === last}
+                      /* Only the last one gets it, so a new function never draws the older ones again. */
+                      onRetry={onRetry && message === last && !failed ? retry : undefined}
+                    />
                   )}
                 </div>
               )
@@ -209,6 +200,81 @@ function ChatThread({
     </div>
   )
 }
+
+/*
+ * A long chat draws again for every word that comes in. The text and the buttons
+ * of a reply are the slow parts, so they stay as they are until they change.
+ */
+const ReplyText = React.memo(function ReplyText({
+  text,
+  renderText,
+}: {
+  text: string
+  renderText?: (text: string) => React.ReactNode
+}) {
+  return renderText ? <Drawn>{renderText(text)}</Drawn> : <p className="whitespace-pre-wrap">{text}</p>
+})
+
+/*
+ * A renderText written inside the app's component is a new function every time, and
+ * may draw something new. So it is asked again, but the same answer is not drawn again.
+ */
+const Drawn = React.memo(
+  function Drawn({ children }: { children: React.ReactNode }) {
+    return children
+  },
+  (before, after) => same(before.children, after.children)
+)
+
+/* Whether two answers of renderText say the same. When in doubt they don't, and it is drawn again. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (React.isValidElement(a)) {
+    return React.isValidElement(b) && a.type === b.type && a.key === b.key && sameKeys(a.props, b.props, same)
+  }
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, n) => same(item, b[n]))
+  /* One level of a plain object, such as a style. It may hold anything below that, itself included. */
+  return isPlain(a) && isPlain(b) && !React.isValidElement(b) && sameKeys(a, b, Object.is)
+}
+
+function isPlain(value: unknown): value is object {
+  return typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype
+}
+
+function sameKeys(a: unknown, b: unknown, equal: (a: unknown, b: unknown) => boolean) {
+  const one = a as Record<string, unknown>
+  const two = b as Record<string, unknown>
+  const keys = Object.keys(one)
+  return keys.length === Object.keys(two).length && keys.every((key) => key in two && equal(one[key], two[key]))
+}
+
+const ReplyActions = React.memo(function ReplyActions({
+  text,
+  last,
+  onRetry,
+}: {
+  text: string
+  last: boolean
+  onRetry?: () => void
+}) {
+  return (
+    <div
+      className={cn(
+        "-ms-1.5 flex items-center gap-0.5 transition-opacity duration-(--motion-fast) ease-plain",
+        /* Older replies show theirs on hover, in the space before the next message. */
+        !last &&
+          "-mb-7 [@media(hover:hover)]:opacity-0 group-focus-within/message:opacity-100! group-hover/message:opacity-100!"
+      )}
+    >
+      <CopyButton value={text} label="Copy the reply" />
+      {onRetry && (
+        <Button variant="ghost" size="icon-sm" aria-label="Try again" className="text-ink-2" onClick={onRetry}>
+          <RotateCcwIcon />
+        </Button>
+      )}
+    </div>
+  )
+})
 
 function Files({ files = [], className }: { files?: { name: string }[]; className?: string }) {
   if (files.length === 0) return null
