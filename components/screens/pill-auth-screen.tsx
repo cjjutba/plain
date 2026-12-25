@@ -578,7 +578,7 @@ function ProfileStep({
             setMissing("name")
             return name.current.focus()
           }
-          /* The parts of a birthday. A date that has not come yet is a typing mistake. */
+          /* A date that has not come yet is a typing mistake. */
           if (!profile.birthday || new Date(profile.birthday) > new Date()) {
             setMissing("birthday")
             return birthday.current.focus()

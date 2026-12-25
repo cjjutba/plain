@@ -519,8 +519,6 @@ const PLACE: Partial<Record<FocusOnboardingStep, string>> = {
   "command-done": "pt-5 pb-6",
 }
 
-/* ---------------------------------------------------------------- the steps */
-
 function WorkspaceStep({
   focus,
   save,
@@ -1147,8 +1145,6 @@ function ReadyStep({
   )
 }
 
-/* ---------------------------------------------------------------- the parts */
-
 function Form({ onSubmit, className, children }: { onSubmit: () => void; className?: string; children: React.ReactNode }) {
   return (
     <form
@@ -1324,8 +1320,6 @@ function gitHub(appName: string): FocusOnboardingHost {
     ],
   }
 }
-
-/* ---------------------------------------------------------------- the rules */
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const ADDRESS = /^[a-z0-9]+(-[a-z0-9]+)*$/

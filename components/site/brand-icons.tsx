@@ -36,17 +36,14 @@ function Mark({ d, viewBox = "0 0 24 24", fill = "currentColor", children, ...pr
   );
 }
 
-/** Claude, in Anthropic orange. */
 export function ClaudeIcon(props: Props) {
   return <Mark {...props} d={PATHS.claude} fill="#D97757" />;
 }
 
-/** Claude Code, in Anthropic orange. */
 export function ClaudeCodeIcon(props: Props) {
   return <Mark {...props} d={PATHS.claudeCode} fill="#D97757" />;
 }
 
-/** ChatGPT. The OpenAI mark is black, or white on dark. */
 export function ChatGPTIcon(props: Props) {
   return <Mark {...props} d={PATHS.openai} />;
 }
@@ -77,12 +74,10 @@ export function GeminiIcon(props: Props) {
   );
 }
 
-/** v0. Black, or white on dark. */
 export function V0Icon(props: Props) {
   return <Mark {...props} d={PATHS.v0} />;
 }
 
-/** VS Code, in its blue. */
 export function VSCodeIcon(props: Props) {
   return <Mark {...props} d={PATHS.vscode} viewBox="0 0 16 16" fill="#1F9CF0" />;
 }

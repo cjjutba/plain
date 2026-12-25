@@ -67,12 +67,13 @@ function Card({ card, eager, late }: { card: LibraryCard; eager?: boolean; /** I
         <CardPicture card={card} eager={eager} />
         {waits && loading}
       </div>
-      <p className="mt-3 flex items-center gap-2 text-[14px]">
+      <p className="mt-3 flex text-[14px]">
         {/* The link covers the picture too. */}
-        <Link href={card.href} prefetch={false} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
-          {card.title}
+        <Link href={card.href} prefetch={false} className="flex min-w-0 items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
+          <span className="truncate">{card.title}</span>
+          {/* Over the picture's link and still a part of it, so it has its hint and opens the card. */}
+          {card.pro && <ProBadge small className="relative z-1" />}
         </Link>
-        {card.pro && <ProBadge className="shrink-0" />}
       </p>
     </li>
   );
