@@ -61,7 +61,7 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
   in compact density.
 - Geist Mono only for data: IDs, dates, times, file names and keyboard keys.
   Large numbers use Instrument Sans with tabular figures, not mono.
-- Weights: 400 for text, 500 for labels and active items, 600 for headings. The large titles of the home page are 500, and none is over 52px.
+- Weights: 400 for text, 500 for labels and active items, 600 for headings. The large titles of the home page are 500, and none is over 60px.
 
 ## Focus
 
@@ -186,12 +186,13 @@ uses another one. Provider logos are the only exception.
 - A motion is made of the moves in `icon-motion.ts`: `nudge`, `hop`, `swing`, `pop`
   and so on. They have the weight in them: a part that darts draws back first, one
   that is let go comes home on `SPRING`, one that falls lands a little flat, and a
-  swing dies down. Use one before you write frames by hand.
+  swing dies down. Small dots that go in turn use `wave`, because a knock on a dot looks like jitter. Use one before you write frames by hand.
 - The body leads and the stone follows: it starts 40 to 80ms later or goes a little
   further. So do parts that take turns. What something lands on gives with `settle`.
 - A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
 - A part that turns ends where it looks the same as at the start, with its stone in the
-  same place. So a cross makes half a turn and not a quarter.
+  same place. So a cross makes half a turn and not a quarter, and a
+  part that looks the same only one way up goes all the way round. `tests/icon-motion.test.ts` checks it.
 - A line that is drawn has `draw`, and the browser measures it. The frame wipes it away from its
   start and draws it again, with no dot left behind. An icon that has just appeared
   is only drawn.
@@ -345,13 +346,22 @@ the same rules, plus a few of its own:
   ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
   buttons, MCP, Copy, a menu with the rest, and the sun and moon pair.
   Below 768px the marks, MCP and Copy fold into the menu.
-- The nav holds the eight pages in one pill group in the middle of the bar,
-  with the logo on the left and search, the sun and moon pair and Get started
-  on the right. The active page is a `raised` pill, placed from the link's
-  own place in the bar, so it only moves when the page changes.
+- The nav holds Library, Pro, Pricing and Docs in one bar in the middle, with the logo
+  on the left and search, the sun and moon pair and Get started on the right. The bar and
+  those controls are `surface` with a 1px `line` and a thin light edge on top. The
+  highlight is `fill`: it glides to the link that is pointed at and back to the page you are on.
+- Library opens the bar itself. It grows into the panel as one shape in 480ms and back in
+  340ms, with the same 22px corners, and it can turn around halfway. The links stay where
+  they are and nothing is scaled, so no letter moves or blurs. The panel has five small
+  drawings, the same app from far to near, each with a name and a number. In a drawing one
+  thing is in the accent and moves when it is pointed at. It opens by pointing at it, with a
+  press or with the down arrow. What is beside the bar fades when the panel needs its room.
+- The menu on a phone grows out of its button in the same way, and its close button lies
+  where that button was.
 - The footer rests at the bottom of the window when a page is short. Behind its
-  links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
-  on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under
+  links is a wide plain drawn with dots: two hills in `ink` with a round stone in `brand` over
+  the valley between them, the two shapes of the mark (`components/site/footer-art.tsx`). Near the
+  mouse the dots turn into characters. It fades out under
   the last row, which has the copyright and the legal links. It is the only drawing of
   this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
@@ -377,10 +387,8 @@ the same rules, plus a few of its own:
   list that is all Pro has it once, beside its title. Nothing has a
   "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on
-  the home page it comes right after the row of screens. There every product is a picture in a grid
-  of tiles of three sizes, cropped to the part that says what it is, with no words around it. Its
-  name is there for screen readers. After it come five screens as whole phones around their
-  heading, with only the Pro badge on the ones of Pro. The products page shows products only: one full picture of a
+  the landing page they are the first column of the library, the first of its pictures and the first
+  tile. The products page shows products only: one full picture of a
   page each, with no box around it and only its name under it, small and quiet. Three stand in a
   row on a computer or a tablet and two on a phone, all the same size. A product's own page has no
   sidebar: the name, one line and one button, lined up on the left, then tabs with the preview
@@ -390,18 +398,22 @@ the same rules, plus a few of its own:
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
-- Motion does six jobs. The row of screens at the top of the home page moves from left
-  to right all the time, about 45px a second. It has no arrows and no dots. One small
-  button stops it, because everything that moves for more than five seconds needs one,
-  and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
-  into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
+- Someone who is signed in opens the library in place of the landing page: a search field, five
+  columns of names in large type, tabs, and pictures three in a row with only their name under them.
+  A visitor sees the top of the same library in a window under the headline, and can use it there.
+- Motion does six jobs. On the landing page a row of screens moves from left to right all the
+  time, about 45px a second. A search over it types itself, and the row turns into what it
+  finds. The icon and the small screen in the headline turn over, and so do the tiles. One small
+  button stops all of it, because everything that moves for more than five seconds needs one. It
+  waits while the mouse or the keyboard is on the row, and where nobody sees it. The talk with an agent plays once. A section fades up 16px the first time it scrolls
+  into view, and the fan at the end of the home page opens the same way, once. The highlight glides between the nav links, and the bar grows into its panel.
   An animated icon moves when its control is used. Overlays keep the kit's own
-  open and close. The light on the drawing in the footer comes up once, in two seconds,
-  and then follows the mouse. Nothing bounces, and nothing else moves on a loop.
+  open and close. The drawing in the footer is still. Its dots turn into characters near the
+  mouse, and back in a second and a half. Nothing bounces, and nothing else moves on a loop.
 - The home page ends like it starts: one short column in the middle. Over it is a fan of
   five free screens, which opens once when it comes into view.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and
-  sections only fade. The row of screens and the footer stand still. With JavaScript off, every section is
+  sections only fade. Everything on the landing page and the footer stand still. With JavaScript off, every section is
   visible from the start.

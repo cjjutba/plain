@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pager",
+  "title": "Pager icon",
+  "description": "It beeps.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pager.tsx",
+      "content": "import { Icon, blink, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M4 3.5h8c1.55 0 2.5 .95 2.5 2.5v4c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-4c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"screen\", as: \"line\", d: \"M4.6 5.75h6.8c.37 0 .6 .23 .6 .6v1.3c0 .37-.23 .6-.6 .6h-6.8c-.37 0-.6-.23-.6-.6v-1.3c0-.37 .23-.6 .6-.6Z\", cut: true },\n  { part: \"keys\", as: \"line\", d: \"M4.75 10.5h.1M11.25 10.5h.1\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M7 10.5h2\", cut: true, stone: true },\n]\n\n/* It beeps. */\nconst motion: IconMotion = {\n  case: jiggle(6),\n  screen: blink(\"8px 7px\"),\n  keys: jiggle(6),\n  mark: jiggle(6),\n}\n\nfunction PagerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PagerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pager.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

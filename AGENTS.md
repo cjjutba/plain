@@ -83,7 +83,7 @@ when a task leaves you a choice.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
-  `footer-art.tsx` draws the mark behind the links of the footer, with characters.
+  `footer-art.tsx` draws the hills behind the links of the footer, with dots that turn into characters near the mouse.
 - `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
@@ -91,6 +91,10 @@ when a task leaves you a choice.
   Plain Pro shows up with no page to edit, but a product needs its line in
   `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
   product are, so its preview can be clicked through.
+- `components/site/main-nav.tsx`: the links in the middle of the nav, and the panel the bar
+  grows into. A new kind of thing is a line in `library-pages.tsx`, a drawing in
+  `library-art.tsx` and its number in `lib/nav-counts.ts`. Those three run on the server,
+  so they add no JavaScript. `phone-menu.tsx` shows the same.
 - `components/site/page-picture.tsx`: the picture of a whole page, from edge to edge, on
   the products page and for the flows and screens of a product. `PartPicture` in
   `pro-picture.tsx` is the one for a block or a component.
@@ -113,15 +117,19 @@ when a task leaves you a choice.
 - `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.
-- `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
-  screens that moves by itself (`home-row`), the products as a grid of
-  pictures (`home-products`), five
-  screens around their heading (`home-screens`), three tokens to change over
-  working parts (`home-theme`) and the ways to install
-  (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
+- `app/(site)/page.tsx`: two pages at one address. A visitor gets the landing page, and
+  someone who is signed in gets the library as the whole page. Both are in the HTML.
+  `MEMBER_SCRIPT` in `lib/accounts.ts` sets `data-member` on `<html>` before the first paint, and
+  the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
+- `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
+  pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order
+  of "Latest" and what the other tabs show. Add a line there with a new set of screens.
+- `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
+  (`home-swap`), a search that types itself over a row of screens (`home-search`), a tile for each
+  kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the
+  fan at the end (`home-fan`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
-  read with `lib/shots.ts`. `home-fan` is the fan of free screens at the end. A new product in Plain Pro shows up by itself. In the grid
-  of products it is a small tile at the end, until `TILES` in that file has a place and a crop for it.
+  read with `lib/shots.ts`. `seen.ts` stops what moves when nobody looks, for less motion and with the button.
 - `public/shots/`: pictures of the free screens. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).

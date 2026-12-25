@@ -11,10 +11,11 @@ import { FileTextIcon } from "@/components/icons/file-text";
 import { MessageTextIcon } from "@/components/icons/message-text";
 import { MonitorIcon } from "@/components/icons/monitor";
 import { MoreIcon } from "@/components/icons/more";
+import { PlugSparkleIcon } from "@/components/icons/plug-sparkle";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { TabletIcon } from "@/components/icons/tablet";
 import { TerminalIcon } from "@/components/icons/terminal";
-import { ChatGPTIcon, ClaudeIcon, CursorIcon, GeminiIcon, McpIcon, V0Icon } from "@/components/site/brand-icons";
+import { ChatGPTIcon, ClaudeIcon, CursorIcon, GeminiIcon, V0Icon } from "@/components/site/brand-icons";
 import { useCloseOnLeave } from "@/components/site/leave";
 import { ModePair } from "@/components/site/look";
 import type { Mode } from "@/lib/look";
@@ -187,7 +188,7 @@ export function Stage({
           <span aria-hidden className="mx-0.5 hidden h-4 w-px bg-line md:block" />
 
           <Button variant="ghost" size="sm" aria-label="Connect the MCP server" className="hidden px-2.5 md:inline-flex" onClick={() => setMcp(true)}>
-            <McpIcon />
+            <PlugSparkleIcon />
             <span className="lg:max-xl:hidden">MCP</span>
           </Button>
           <CopyButton value={agent.usage} label={frame ? "Copy the screen" : "Copy the example code"} size="sm" className="hidden px-2.5 md:inline-flex">
@@ -228,7 +229,7 @@ export function Stage({
                 ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => setMcp(true)}>
-                  <McpIcon />
+                  <PlugSparkleIcon />
                   Connect the MCP server
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />

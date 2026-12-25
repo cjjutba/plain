@@ -8,9 +8,9 @@ const drawing: IconDrawing = [
 
 /* It turns slowly, spikes and all. */
 const motion: IconMotion = {
-  spikes: turn(45),
+  spikes: turn(360, "8px 8px", { duration: 900 }),
   virus: pop(0.94),
-  spots: turn(45),
+  spots: turn(360, "8px 8px", { duration: 900 }),
 }
 
 function VirusIcon(props: IconProps) {

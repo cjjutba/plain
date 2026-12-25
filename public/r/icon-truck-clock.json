@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-truck-clock",
+  "title": "Delivery time icon",
+  "description": "It is on its way.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/truck-clock.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"truck\", as: \"body\", d: \"M3.5 3.5h3.5c1.24 0 2 .76 2 2v4.75c0 1.09-.66 1.75-1.75 1.75h-4c-1.08 0-1.75-.66-1.75-1.75v-4.75c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"truck\", as: \"body\", d: \"M9 6h2.05c.65 0 1.15.25 1.55.75l1.35 1.7c.35.45.55.9.55 1.45v.35c0 1.15-.6 1.75-1.75 1.75H9Z\", over: true, low: true },\n  { part: \"wheels\", as: \"body\", d: \"M6.25 12.25a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\", over: true, low: true },\n  { part: \"wheels\", as: \"body\", d: \"M12.75 12.25a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\", over: true, low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.25 5v2l1.4.95\", cut: true, stone: true },\n]\n\n/* It is on its way. */\nconst motion: IconMotion = {\n  truck: settle(0.4),\n  wheels: settle(0.2),\n  mark: turn(360, \"5.25px 7px\"),\n}\n\nfunction TruckClockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TruckClockIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/truck-clock.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

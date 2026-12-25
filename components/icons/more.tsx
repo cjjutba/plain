@@ -1,4 +1,4 @@
-import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, wave, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "first", as: "dot", d: "M4.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z" },
@@ -6,11 +6,11 @@ const drawing: IconDrawing = [
   { part: "third", as: "dot", d: "M14.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z" },
 ]
 
-/* The dots hop in turn. */
+/* The dots rise and sink one after another. */
 const motion: IconMotion = {
-  first: hop(2, "3.25px 9.3px"),
-  second: hop(2, "8px 9.3px", { delay: 70 }),
-  third: hop(2, "12.75px 9.3px", { delay: 140 }),
+  first: wave(2),
+  second: wave(2, { delay: 90 }),
+  third: wave(2, { delay: 180 }),
 }
 
 function MoreIcon(props: IconProps) {

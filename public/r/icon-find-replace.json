@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-find-replace",
+  "title": "Find and replace icon",
+  "description": "One word becomes another.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/find-replace.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M3 1.5h2.5c.93 0 1.5 .57 1.5 1.5v2.5c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-2.5c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M10.5 9h2.5c.93 0 1.5 .57 1.5 1.5v2.5c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-2.5c0-.93 .57-1.5 1.5-1.5Z\", stone: true },\n  { part: \"arrows\", as: \"line\", d: \"M9.5 3.5h1.25c1.1 0 1.75.65 1.75 1.75V6.4M10.9 5.15l1.6 1.6 1.6-1.6M6.5 12.5H5.25c-1.1 0-1.75-.65-1.75-1.75V9.6M1.9 10.85l1.6-1.6 1.6 1.6\" },\n]\n\n/* One word becomes another. */\nconst motion: IconMotion = {\n  one: nudge(0.5, 0.5),\n  mark: nudge(-0.5, -0.5),\n  arrows: settle(0.3),\n}\n\nfunction FindReplaceIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FindReplaceIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/find-replace.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

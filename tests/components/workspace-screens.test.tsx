@@ -221,7 +221,7 @@ async function moveOne(answers: { update?: () => unknown; create?: () => unknown
 
 test("a day of a repeating event comes back when its new time could not be saved", async () => {
   const { onUpdateEvent, before, after } = await moveOne({ create: () => ({ error: "No" }) });
-  expect(onUpdateEvent.mock.calls).toEqual([["e", { skip: ["2026-12-16"] }], ["e", { skip: undefined }]]);
+  expect(onUpdateEvent.mock.calls).toEqual([["e", { skip: ["2026-12-16"] }], ["e", { skip: null }]]);
   expect(after).toBe(before);
 });
 

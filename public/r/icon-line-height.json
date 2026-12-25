@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-line-height",
+  "title": "Line height icon",
+  "description": "The lines move apart.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/line-height.tsx",
+      "content": "import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"line\", d: \"M3.75 2.5v11\" },\n  { part: \"arrow\", as: \"line\", d: \"M1.65 4.1L3.3 2.45Q3.75 1.84 4.2 2.45L5.85 4.1M5.85 11.9L4.2 13.55Q3.75 14.16 3.3 13.55L1.65 11.9\" },\n  { part: \"mark\", as: \"line\", d: \"M8 3.5h6.5M8 8h6.5M8 12.5h6.5\", stone: true },\n]\n\n/* The lines move apart. */\nconst motion: IconMotion = {\n  arrow: stretchY(1.1),\n  mark: stretchY(1.12),\n}\n\nfunction LineHeightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LineHeightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/line-height.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

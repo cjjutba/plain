@@ -12,6 +12,11 @@ const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"
 const EASE_IN = "cubic-bezier(0.5, 0, 0.9, 0.5)"
 /* Slow at both ends, for a swing or a full turn. The same curve as --motion-in-out. */
 const EASE_IN_OUT = "cubic-bezier(0.65, 0, 0.35, 1)"
+/* Up in the air and down again, slowest at the top, the way weight pulls on it. */
+const RISE = "cubic-bezier(0.33, 1, 0.68, 1)"
+const FALL = "cubic-bezier(0.32, 0, 0.67, 0)"
+/* Soft at both ends with no rush between them, for a small part that floats. */
+const FLOAT = "cubic-bezier(0.37, 0, 0.63, 1)"
 /* A spring. It passes its mark by a sixth, comes back and settles. */
 const SPRING =
   "linear(0, 0.049, 0.172, 0.337, 0.517, 0.691, 0.844, 0.969, 1.061, 1.122, 1.154, 1.163, 1.154, 1.134, 1.107, 1.077, 1.049, 1.024, 1.004, 0.989, 0.98, 0.975, 0.973, 0.975, 0.978, 0.983, 0.988, 0.992, 0.996, 0.999, 1.002, 1.003, 1)"
@@ -85,14 +90,25 @@ const twist = (angle: number, origin = CENTRE, timing?: Timing): IconMove =>
 /** It ducks, jumps, lands a little flat and springs back into shape. The origin is what it stands on. */
 const hop = (height: number, origin = CENTRE, timing?: Timing): IconMove => ({
   frames: [
-    { transform: "translateY(0px) scale(1, 1)", easing: EASE_OUT },
-    { transform: "translateY(0px) scale(1.05, 0.9)", offset: 0.18, easing: EASE_OUT },
-    { transform: `translateY(${-height}px) scale(0.98, 1.04)`, offset: 0.46, easing: EASE_IN },
+    { transform: "translateY(0px) scale(1, 1)", easing: FLOAT },
+    { transform: "translateY(0px) scale(1.05, 0.9)", offset: 0.18, easing: RISE },
+    { transform: `translateY(${-height}px) scale(0.98, 1.04)`, offset: 0.46, easing: FALL },
     { transform: "translateY(0px) scale(1.05, 0.92)", offset: 0.68, easing: SPRING },
     { transform: "translateY(0px) scale(1, 1)" },
   ],
   origin,
   duration: 700,
+  ...timing,
+})
+
+/** It floats up and sinks back, with no knock. For small dots that go one after another. */
+const wave = (height: number, timing?: Timing): IconMove => ({
+  frames: [
+    { transform: "translateY(0px)", easing: FLOAT },
+    { transform: `translateY(${-height}px)`, offset: 0.45, easing: FLOAT },
+    { transform: "translateY(0px)" },
+  ],
+  duration: 560,
   ...timing,
 })
 
@@ -107,10 +123,12 @@ const jiggle = (angle: number, origin = CENTRE, timing?: Timing): IconMove =>
 /** It winds back, turns, runs a little past and rocks into place. Use an angle that leaves the part looking the same. */
 const turn = (angle: number, origin = CENTRE, timing?: Timing): IconMove => {
   const past = Math.sign(angle) * Math.min(12, Math.abs(angle) / 9)
+  /* A whole round is a long way, so it keeps an even pace. */
+  const round = Math.abs(angle) >= 360 ? FLOAT : EASE_IN_OUT
   return {
     frames: [
       { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: `rotate(${-past}deg)`, offset: 0.16, easing: EASE_IN_OUT },
+      { transform: `rotate(${-past}deg)`, offset: 0.16, easing: round },
       { transform: `rotate(${angle + past}deg)`, offset: 0.74, easing: EASE_IN_OUT },
       { transform: `rotate(${angle}deg)` },
     ],
@@ -223,7 +241,7 @@ const fly = (x: number, y: number, timing?: Timing): IconMove => ({
 /** Tossed like a coin: it turns over in the air and bounces as it lands. A sign on it is never seen back to front. */
 const flip = (timing?: Timing): IconMove => ({
   frames: [
-    { transform: "translateY(0px) scaleX(1)", easing: "ease-out" },
+    { transform: "translateY(0px) scaleX(1)", easing: "ease-in" },
     { transform: "translateY(-1.2px) scaleX(0.06)", offset: 0.2, easing: "ease-out" },
     { transform: "translateY(-1.6px) scaleX(1)", offset: 0.38, easing: "ease-in" },
     { transform: "translateY(-1px) scaleX(0.06)", offset: 0.56, easing: "ease-out" },
@@ -236,4 +254,4 @@ const flip = (timing?: Timing): IconMove => ({
 })
 
 export { EASE_IN, EASE_IN_OUT, EASE_OUT, SPRING }
-export { beat, blink, draw, drift, flip, fly, hop, jiggle, lean, look, nudge, pop, scribble, settle, shift, stretch, stretchY, swing, tip, turn, twist }
+export { beat, blink, draw, drift, flip, fly, hop, jiggle, lean, look, nudge, pop, scribble, settle, shift, stretch, stretchY, swing, tip, turn, twist, wave }

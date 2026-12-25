@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-distribute-vertical",
+  "title": "Distribute vertically icon",
+  "description": "It finds the middle.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/distribute-vertical.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edges\", as: \"line\", d: \"M14.5 1.75l-13 0M14.5 14.25l-13 0\" },\n  { part: \"mark\", as: \"body\", d: \"M12.5 7.4l0 1.2c0 .87-.53 1.4-1.4 1.4l-6.2 0c-.87 0-1.4-.53-1.4-1.4l0-1.2c0-.87 .53-1.4 1.4-1.4l6.2 0c.87 0 1.4 .53 1.4 1.4Z\", stone: true },\n]\n\n/* It finds the middle. */\nconst motion: IconMotion = {\n  edges: settle(0.1),\n  mark: nudge(0, 1.4),\n}\n\nfunction DistributeVerticalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DistributeVerticalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/distribute-vertical.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

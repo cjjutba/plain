@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-omega",
+  "title": "Omega icon",
+  "description": "It takes a bow.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/omega.tsx",
+      "content": "import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M2 13.5h3.4c.3 0 .4-.3.2-.5C3.8 11.5 2.75 9.5 2.75 7.35a5.25 5.25 0 0 1 10.5 0C13.25 9.5 12.2 11.5 10.4 13c-.2.2-.1.5.2.5H14\", stone: true },\n]\n\n/* It takes a bow. */\nconst motion: IconMotion = {\n  mark: stretchY(0.88, \"8px 13.5px\"),\n}\n\nfunction OmegaIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { OmegaIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/omega.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
