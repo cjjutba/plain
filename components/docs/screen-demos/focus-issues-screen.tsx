@@ -9,7 +9,7 @@ import { FocusIssuesScreen } from "@/components/screens/focus-issues-screen";
 import { toast } from "@/components/ui/toast";
 
 import { ISSUES, LABELS, ME, NOTIFICATIONS, NOW, PEOPLE, PROJECTS } from "../samples/focus-issues-screen";
-import { Asked, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Main" },
@@ -44,7 +44,7 @@ function Loaf() {
   );
 }
 
-function FocusIssuesScreenDemo() {
+export default function FocusIssuesScreenPreview() {
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   const [tries, setTries] = useState(0);
@@ -104,13 +104,5 @@ function FocusIssuesScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function FocusIssuesScreenPreview() {
-  return (
-    <Asked>
-      <FocusIssuesScreenDemo />
-    </Asked>
   );
 }

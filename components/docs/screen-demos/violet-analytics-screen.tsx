@@ -4,7 +4,7 @@ import { BOARDS, EVENT_INFO, EVENTS, ME, NOTES, NOW, PEOPLE, PROPERTIES, REPORTS
 import { VioletAnalyticsScreen, type VioletAnalyticsScreenProps } from "@/components/screens/violet-analytics-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useViews, useWide } from "./shared";
+import { RingMark, later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Report" },
@@ -39,15 +39,7 @@ const STARTS: Record<string, Partial<VioletAnalyticsScreenProps>> = {
   error: { error: "The server did not answer. Your reports are safe.", defaultPage: { at: "home" } },
 };
 
-/** The mark of the demo: a plain ring with a dot in it. */
-const mark = (
-  <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-    <circle cx="8" cy="8" r="5.5" />
-    <circle cx="8" cy="8" r="1.75" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-function VioletAnalyticsScreenDemo() {
+export default function VioletAnalyticsScreenPreview() {
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   return (
@@ -68,7 +60,7 @@ function VioletAnalyticsScreenDemo() {
         project="Acme"
         projectNote="Sample data"
         appName="Plain"
-        logo={mark}
+        logo={<RingMark />}
         upgradeHref="/plans"
         setupHref="/setup"
         defaultPage={{ at: "report", id: "growth" }}
@@ -93,13 +85,5 @@ function VioletAnalyticsScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function VioletAnalyticsScreenPreview() {
-  return (
-    <Asked>
-      <VioletAnalyticsScreenDemo />
-    </Asked>
   );
 }

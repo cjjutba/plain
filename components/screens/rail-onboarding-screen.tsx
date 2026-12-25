@@ -1485,7 +1485,7 @@ function Count({ className, used, of }: { className?: string; used: number; of: 
 type Writing = { className?: string; value: string; max: number; placeholder: string; wrong: boolean; onChange: (value: string) => void; onEnter: () => void }
 
 /* The text lies twice on the same spot: once unseen, which gives the height, and once in the field. */
-function Grow({ value, max, placeholder, wrong, onChange, onEnter, type, min }: Omit<Writing, "className"> & { type: string; min?: string }) {
+function Grow({ label, value, max, placeholder, wrong, onChange, onEnter, type, min }: Omit<Writing, "className"> & { label?: string; type: string; min?: string }) {
   return (
     <span className="grid w-full">
       <span aria-hidden className={cn(type, min, "invisible col-start-1 row-start-1 [overflow-wrap:anywhere] whitespace-pre-wrap")}>
@@ -1495,7 +1495,8 @@ function Grow({ value, max, placeholder, wrong, onChange, onEnter, type, min }: 
         data-first
         data-ask
         rows={1}
-        aria-labelledby="rail-ask"
+        aria-label={label}
+        aria-labelledby={label ? undefined : "rail-ask"}
         aria-describedby="rail-count"
         aria-invalid={wrong || undefined}
         maxLength={max}
@@ -1635,7 +1636,7 @@ function Place({ title, hint, value, asked = false, onOpen }: { title: string; h
 
 /* ---- The dialogs ---- */
 
-const window = cn(
+const dialogBox = cn(
   look,
   "gap-0 overflow-hidden rounded-[32px] border-0 bg-surface p-0 text-[16px] leading-5 shadow-[0_8px_28px_rgb(0_0_0/0.28),0_0_0_200vmax_rgb(0_0_0/0.2)]",
   "sm:max-w-[568px] max-sm:mb-0 max-sm:max-w-full max-sm:rounded-b-none",
@@ -1686,7 +1687,7 @@ function Window({
         data-density="comfortable"
         showCloseButton={false}
         {...(!text && { "aria-describedby": undefined })}
-        className={cn(window, tall && "sm:h-[523px]")}
+        className={cn(dialogBox, tall && "sm:h-[523px]")}
         onCloseAutoFocus={giveBack}
         onOpenAutoFocus={(event) => {
           keep()
@@ -1760,11 +1761,9 @@ function LineDialog({ open, title, example, value, optional, onClose, onSave }: 
 
   return (
     <Window open={open} title={title} problem={problem} tall onClose={onClose} onSave={save}>
-      <h2 id="rail-ask" className="sr-only">
-        {title}
-      </h2>
       <span ref={field} className="flex flex-1 flex-col justify-center py-6">
         <Grow
+          label={title}
           type="text-center text-[16px] leading-5 placeholder:text-ink-3"
           min="min-h-[60px]"
           value={text}
@@ -1955,7 +1954,7 @@ function TipsDialog({ open, tips, onClose }: { open: boolean; tips: string[]; on
   const [keep, giveBack] = useWayBack()
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent data-density="comfortable" showCloseButton={false} aria-describedby={undefined} className={window} onOpenAutoFocus={keep} onCloseAutoFocus={giveBack}>
+      <DialogContent data-density="comfortable" showCloseButton={false} aria-describedby={undefined} className={dialogBox} onOpenAutoFocus={keep} onCloseAutoFocus={giveBack}>
         <Cross className="absolute end-4 top-4" onClick={onClose} />
         <div className="overflow-y-auto px-6 pt-12 pb-10 sm:px-12 sm:pt-[72px]">
           <DialogTitle className="text-center text-[26px] leading-[30px] font-semibold tracking-[-0.026em]">A few tips</DialogTitle>
@@ -2053,7 +2052,7 @@ function PhotosDialog({
       <DialogContent
         data-density="comfortable"
         showCloseButton={false}
-        className={window}
+        className={dialogBox}
         onOpenAutoFocus={(event) => {
           keep()
           event.preventDefault()
@@ -2570,11 +2569,8 @@ const MassageArt = (
 
 const GardenArt = (
   <Art floor={[56, 104, 44]}>
-    <g>
-      <path d="M50 66C44 48 26 46 14 50c4 14 20 22 36 16Zm2 0C44 44 46 24 58 12c12 14 12 38-2 54Zm4 0c4-20 20-26 36-24-2 18-18 30-36 24Z" fill="var(--art-green)" />
-      <path d="M50 66C44 48 26 46 14 50c4 14 20 22 36 16Zm2 0C44 44 46 24 58 12c12 14 12 38-2 54Zm4 0c4-20 20-26 36-24-2 18-18 30-36 24Z" fill="url(#rail-shine)" />
-      <path d="M20 52c12 2 24 7 32 16M57 20c-1 18-3 32-3 46M88 45C74 50 62 56 55 67" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
-    </g>
+    <Solid c="green" d="M50 66C44 48 26 46 14 50c4 14 20 22 36 16Zm2 0C44 44 46 24 58 12c12 14 12 38-2 54Zm4 0c4-20 20-26 36-24-2 18-18 30-36 24Z" />
+    <path d="M20 52c12 2 24 7 32 16M57 20c-1 18-3 32-3 46M88 45C74 50 62 56 55 67" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
     <Solid c="clay" d="M30 72h48l-6 28a6 6 0 0 1-6 5H42a6 6 0 0 1-6-5Z" p="tube" />
     <Solid c="clay" d="M26 63h56a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H26a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Z" p="tube" />
     <g transform="rotate(22 94 80)">

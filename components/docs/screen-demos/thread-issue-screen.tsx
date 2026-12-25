@@ -6,7 +6,7 @@ import { ThreadIssueScreen, type ThreadIssuePanel, type ThreadIssueView } from "
 import { toast } from "@/components/ui/toast";
 
 import { ACCOUNT, CLOSED, ISSUES, LABELS, LINKS, ME, MILESTONES, NOW, PEOPLE, PROJECTS, PULLS, REPLIES, REPOS, SHORTCUTS, TABS, TEMPLATE, TYPES } from "../samples/thread-issue-screen";
-import { Asked, later, useViews } from "./shared";
+import { later, useViews } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Main" },
@@ -50,7 +50,7 @@ function Stamp() {
   );
 }
 
-function ThreadIssueScreenDemo() {
+export default function ThreadIssueScreenPreview() {
   const { view, picked, picker } = useViews(VIEWS, "bottom-right");
   const [tries, setTries] = useState(0);
   const failed = view === "error" && !tries;
@@ -106,13 +106,5 @@ function ThreadIssueScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function ThreadIssueScreenPreview() {
-  return (
-    <Asked>
-      <ThreadIssueScreenDemo />
-    </Asked>
   );
 }

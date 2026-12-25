@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { addItem, dropItems, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { attempt, formatDate, initials, localDay, newId, type SaveAnswer } from "@/lib/block-utils"
+import { readNumber, writeNumber } from "@/lib/read-number"
 import { cn } from "@/lib/utils"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
 import { ArrowUpDownIcon } from "@/components/icons/arrow-up-down"
@@ -3199,6 +3200,11 @@ function Toolbar({ editor, panel, onPanel, onMore, onComment }: { editor: Editor
   const plain = ids.every((id) => doc.blocks.find((block) => block.id === id)?.type === "code")
   const cell = isCell(sel!.focus.leaf)
   const tool = "focus-ring grid size-8 cursor-pointer place-items-center rounded-[6px] text-ink transition-colors duration-100 hover:bg-hover aria-pressed:text-brand"
+  const markButton = (button: (typeof MARK_BUTTONS)[number]) => (
+    <IconButton key={button.name} label={button.label} shortcut={mod + button.key} aria-pressed={!!marks[button.name]} disabled={plain} className={tool} onClick={() => toggleMark(editor, button.name)}>
+      {button.icon}
+    </IconButton>
+  )
   const back = () => {
     onPanel(null)
     editor.set({ tick: editor.state.tick + 1 })
@@ -3258,19 +3264,11 @@ function Toolbar({ editor, panel, onPanel, onMore, onComment }: { editor: Editor
                     <ColourPanel marks={marks} onPick={(next) => mark(editor, next)} />
                   </Pop>
                 </Popover>
-                {MARK_BUTTONS.slice(0, 3).map((button) => (
-                  <IconButton key={button.name} label={button.label} shortcut={mod + button.key} aria-pressed={!!marks[button.name]} disabled={plain} className={tool} onClick={() => toggleMark(editor, button.name)}>
-                    {button.icon}
-                  </IconButton>
-                ))}
+                {MARK_BUTTONS.slice(0, 3).map(markButton)}
                 <IconButton label="Link" shortcut={`${mod}K`} aria-pressed={!!marks.link} disabled={plain} className={tool} onClick={() => onPanel("link")}>
                   <LinkIcon />
                 </IconButton>
-                {MARK_BUTTONS.slice(3).map((button) => (
-                  <IconButton key={button.name} label={button.label} shortcut={mod + button.key} aria-pressed={!!marks[button.name]} disabled={plain} className={tool} onClick={() => toggleMark(editor, button.name)}>
-                    {button.icon}
-                  </IconButton>
-                ))}
+                {MARK_BUTTONS.slice(3).map(markButton)}
                 <IconButton label="Clear the look" className={tool} disabled={plain} onClick={() => mark(editor, { bold: undefined, italic: undefined, underline: undefined, strike: undefined, code: undefined, color: undefined, back: undefined })}>
                   <XIcon />
                 </IconButton>
@@ -3613,6 +3611,17 @@ function cellText(column: Column, cell: Cell, people: Person[] = []) {
   return typeof cell === "number" ? numbers.format(cell) : String(cell)
 }
 
+/** What the field of a cell starts with. */
+const fieldText = (cell: Cell) => (typeof cell === "number" ? writeNumber(cell) : String(cell ?? ""))
+/** Saves what was typed in that field. A text that is no number leaves the cell as it was. Null was Escape. */
+function writeCell(column: Column, cell: Cell, typed: string | null, save: (now: Cell) => void) {
+  if (typed === null) return
+  const text = typed.trim()
+  const now = column.type === "number" && text ? readNumber(text) : text || undefined
+  if (Number.isNaN(now)) toast(`"${text.slice(0, 40)}" is not a number.`)
+  else if (now !== (cell ?? undefined)) save(now)
+}
+
 function passes(database: Database, line: Line, filter: NonNullable<DatabaseView["filters"]>[number], people: Person[]) {
   const column = database.columns.find((one) => one.id === filter.column)
   if (!column) return true
@@ -3782,27 +3791,21 @@ function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnl
           {!readOnly && (
             <>
               <Popover open={panel === "filter"} onOpenChange={(on) => setPanel(on ? "filter" : null)}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <PopoverTrigger aria-label="Filter" className={cn(tool, rules && "text-brand")}>
-                      <FilterIcon />
-                    </PopoverTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>Filter</TooltipContent>
-                </Tooltip>
+                <PopoverTrigger asChild>
+                  <IconButton label="Filter" className={cn(tool, rules && "text-brand")}>
+                    <FilterIcon />
+                  </IconButton>
+                </PopoverTrigger>
                 <Pop align="end" aria-label="Filter" className="w-[min(500px,var(--radix-popover-content-available-width))]">
                   <FilterPanel database={value} view={view} onChange={(filters) => setView({ filters })} />
                 </Pop>
               </Popover>
               <Popover open={panel === "sort"} onOpenChange={(on) => setPanel(on ? "sort" : null)}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <PopoverTrigger aria-label="Sort" className={cn(tool, sorted && "text-brand")}>
-                      <ArrowUpDownIcon />
-                    </PopoverTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>Sort</TooltipContent>
-                </Tooltip>
+                <PopoverTrigger asChild>
+                  <IconButton label="Sort" className={cn(tool, sorted && "text-brand")}>
+                    <ArrowUpDownIcon />
+                  </IconButton>
+                </PopoverTrigger>
                 <Pop align="end" aria-label="Sort" className="w-[260px]">
                   <Actions
                     label="Sort by"
@@ -3918,14 +3921,11 @@ function ViewMenu({ database, view, onChange, onView, className }: { database: D
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <PopoverTrigger aria-label="View" className={className}>
-            <SettingsIcon />
-          </PopoverTrigger>
-        </TooltipTrigger>
-        <TooltipContent>View</TooltipContent>
-      </Tooltip>
+      <PopoverTrigger asChild>
+        <IconButton label="View" className={className}>
+          <SettingsIcon />
+        </IconButton>
+      </PopoverTrigger>
       <Pop align="end" aria-label="View" className="flex w-[260px] flex-col overflow-hidden">
         <Actions
           label="View"
@@ -4146,14 +4146,9 @@ function Grid({ database, lines, people, readOnly, edit, onEdit, onCell, onOptio
                     <CellInput
                       label={column.name}
                       type={column.type}
-                      value={first || (cell === undefined || cell === null ? "" : String(cell))}
+                      value={first || fieldText(cell)}
                       onDone={(next, way) => {
-                        const text = next?.trim()
-                        if (text !== undefined) {
-                          const number = Number(text.replace(/,/g, ""))
-                          const now = column.type === "number" ? (text && Number.isFinite(number) ? number : undefined) : text || undefined
-                          if (now !== (cell ?? undefined)) onCell(line.id, column.id, now)
-                        }
+                        writeCell(column, cell, next, (now) => onCell(line.id, column.id, now))
                         onEdit(null)
                         if (way) queueMicrotask(() => go(row + way[0], n + way[1]))
                       }}
@@ -4366,13 +4361,13 @@ function ColumnHead({ database, column, readOnly, onChange, onView }: { database
 /** Another type for a column keeps what can be kept. */
 function retype(database: Database, column: Column, type: ColumnType): Database {
   const pick = type === "select" || type === "status"
-  const texts = new Map(database.lines.map((line) => [line.id, cellText(column, line.cells[column.id])]))
+  const texts = new Map(database.lines.map((line) => [line.id, column.type === "number" ? writeNumber(cellText(column, line.cells[column.id])) : cellText(column, line.cells[column.id])]))
   const names = [...new Set([...texts.values()].filter(Boolean))]
   const options = pick ? (column.options ?? names.map((name, n) => ({ id: newId(`option${n}`), name, color: TINTS[(n * 3 + 5) % TINTS.length] }))) : undefined
   const cellOf = (line: Line): Cell => {
     const text = texts.get(line.id) ?? ""
     if (pick) return column.options ? line.cells[column.id] : options?.find((option) => option.name === text)?.id
-    if (type === "number") return text && Number.isFinite(Number(text.replace(/,/g, ""))) ? Number(text.replace(/,/g, "")) : undefined
+    if (type === "number") return Number.isNaN(readNumber(text)) ? undefined : readNumber(text)
     if (type === "check") return column.type === "check" ? line.cells[column.id] : undefined
     return type === "text" ? text || undefined : undefined
   }
@@ -4600,10 +4595,9 @@ function LinePeek({ database, line, readOnly, onClose, onCell, onOptions, onWrit
                         <CellInput
                           label={column.name}
                           type={column.type}
-                          value={cell === undefined || cell === null ? "" : String(cell)}
+                          value={fieldText(cell)}
                           onDone={(next) => {
-                            const text = next?.trim()
-                            if (text !== undefined) onCell(line.id, column.id, column.type === "number" ? (text && Number.isFinite(Number(text)) ? Number(text) : undefined) : text || undefined)
+                            writeCell(column, cell, next, (now) => onCell(line.id, column.id, now))
                             setEdit(null)
                           }}
                         />
@@ -4817,16 +4811,11 @@ function PhoneBar({ editor, onMenu }: { editor: Editor; onMenu: () => void }) {
     >
       {button("Add a block", <PlusIcon size={20} />, () => {
         const { doc, sel } = editor.state
-        if (sel && sel.focus.leaf !== TITLE && !isCell(sel.focus.leaf) && doc.blocks.find((block) => block.id === sel.focus.leaf)?.type !== "code") {
-          const { doc: base, at } = asCaret(doc, sel)
-          const next = insertSpans(base, caret(at.leaf, at.at), [{ text: "/" }])
-          editor.commit(next.doc, { sel: next.sel, slash: at })
-        } else {
-          const below = ids.length ? writeBelow(doc, ids.at(-1)!) : breakLine(doc, sel ?? caret(TITLE, doc.title.length))
-          const at = below.sel!.anchor
-          const next = insertSpans(below.doc, below.sel!, [{ text: "/" }])
-          editor.commit(next.doc, { sel: next.sel, slash: at })
-        }
+        const here = sel && sel.focus.leaf !== TITLE && !isCell(sel.focus.leaf) && doc.blocks.find((block) => block.id === sel.focus.leaf)?.type !== "code"
+        const place = here ? { doc, sel } : ids.length ? writeBelow(doc, ids.at(-1)!) : breakLine(doc, sel ?? caret(TITLE, doc.title.length))
+        const { doc: base, at } = asCaret(place.doc, place.sel!)
+        const next = insertSpans(base, caret(at.leaf, at.at), [{ text: "/" }])
+        editor.commit(next.doc, { sel: next.sel, slash: at })
       })}
       {button("Undo", <UndoIcon size={20} />, () => editor.travel(true), { disabled: !canUndo })}
       {button("Redo", <RedoIcon size={20} />, () => editor.travel(false), { disabled: !canRedo })}
@@ -4902,6 +4891,14 @@ type TalkActs = {
   onResolve?: (thread: string, resolved: boolean) => void
   onRemove?: (thread: string, message: string) => void
 }
+
+const messageOf = (text: string, me?: Person): Message => ({ id: newId("message"), by: me?.id ?? "", at: new Date().toISOString(), text })
+
+const talkActs = (threads: Thread[], me: Person | undefined, onThreads: (threads: Thread[]) => void): Required<TalkActs> => ({
+  onReply: (id, text) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, messages: [...thread.messages, messageOf(text, me)] } : thread))),
+  onResolve: (id, resolved) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, resolved: resolved || undefined } : thread))),
+  onRemove: (id, message) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, messages: thread.messages.filter((one) => one.id !== message) } : thread)).filter((thread) => thread.messages.length)),
+})
 
 function Messages({ thread, line, loose, onRemove }: { thread: Thread; line?: boolean; loose?: boolean } & Pick<TalkActs, "onRemove">) {
   const { people, me, now } = useDesk()
@@ -5221,17 +5218,8 @@ function PageView({ page, editor, covers, readOnly, onThreads, inside, templates
   const margin = roomy && open_.length > 0
 
   const set = (patch: Partial<Doc>) => editor.commit({ ...editor.state.doc, ...patch })
-  const say = (text: string): Message => ({ id: newId("message"), by: me?.id ?? "", at: new Date().toISOString(), text })
-  const acts: TalkActs = onThreads
-    ? {
-        onReply: (id, text) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, messages: [...thread.messages, say(text)] } : thread))),
-        onResolve: (id, resolved) => {
-          onThreads(threads.map((thread) => (thread.id === id ? { ...thread, resolved: resolved || undefined } : thread)))
-          setActive(null)
-        },
-        onRemove: (id, message) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, messages: thread.messages.filter((one) => one.id !== message) } : thread)).filter((thread) => thread.messages.length)),
-      }
-    : {}
+  const talk = onThreads && talkActs(threads, me, onThreads)
+  const acts: TalkActs = { ...talk, onResolve: talk && ((id, resolved) => (talk.onResolve(id, resolved), setActive(null))) }
   const current = !margin && active ? open_.find((thread) => thread.id === active) : undefined
   const [anchor] = React.useState(() => (id: string): Spot => ({ getBoundingClientRect: () => editor.box?.querySelector(`[data-talk="${CSS.escape(id)}"]`)?.getClientRects()[0] ?? new DOMRect() }))
 
@@ -5338,7 +5326,7 @@ function PageView({ page, editor, covers, readOnly, onThreads, inside, templates
                     const { doc: now } = editor.state
                     const parts = stretches(now, draft.sel).filter((part) => part.leaf !== TITLE && part.to > part.from)
                     const quote = parts.map((part) => textOf(cut(readLeaf(now, part.leaf), part.from, part.to))).join(" ")
-                    onThreads!([...threads, { id, quote: quote.slice(0, 280), messages: [say(text)] }])
+                    onThreads!([...threads, { id, quote: quote.slice(0, 280), messages: [messageOf(text, me)] }])
                     editor.commit(parts.reduce((next, part) => writeLeaf(next, part.leaf, setMarks(readLeaf(next, part.leaf), part.from, part.to, { comment: id })), now), { sel: caret(draft.sel.focus.leaf, draft.sel.focus.at) })
                     setDraft(null)
                     setActive(id)
@@ -5377,7 +5365,7 @@ function PageView({ page, editor, covers, readOnly, onThreads, inside, templates
                   onSend={(text) => {
                     setWriting(false)
                     if (about.length) acts.onReply!(about[0].id, text)
-                    else onThreads([...threads, { id: newId("thread"), messages: [say(text)] }])
+                    else onThreads([...threads, { id: newId("thread"), messages: [messageOf(text, me)] }])
                   }}
                 />
               )}
@@ -6489,6 +6477,7 @@ export function PaperDocsScreen({
   const role = page?.access?.people.find((one) => one.id === me?.id)?.role ?? "full"
   const canEdit = !!onPageChange && (role === "full" || role === "edit")
   const readOnly = !canEdit || !!page?.locked
+  const saveThreads = page && onPageChange && role !== "view" ? (threads: Thread[]) => void patch(page.id, { threads }, "The comment was not saved") : undefined
 
   /* ---- Saving. The words stay in the editor whatever happens, only the mark in the top bar says so. */
 
@@ -7001,7 +6990,7 @@ export function PaperDocsScreen({
                         <SharePanel page={page} people={people} me={me} onAccess={onPageChange && role === "full" ? (access) => void patch(page.id, { access }, "The access was not changed") : undefined} onInvite={onInvite && ((emails, as) => onInvite(page.id, emails, as))} onCopy={() => void copyLink(page.id)} />
                       </Pop>
                     </Popover>
-                    <CommentsButton page={page} editor={editor!} open={panel === "comments"} onOpen={(on) => setPanel(on ? "comments" : null)} pane={pane} onThreads={onPageChange && role !== "view" ? (threads) => void patch(page.id, { threads }, "The comment was not saved") : undefined} />
+                    <CommentsButton page={page} editor={editor!} open={panel === "comments"} onOpen={(on) => setPanel(on ? "comments" : null)} pane={pane} onThreads={saveThreads} />
                     {onPageChange && (
                       <IconButton label={page.favorite ? "Remove from favorites" : "Add to favorites"} aria-pressed={!!page.favorite} className="mx-px max-sm:hidden" onClick={() => void patch(page.id, { favorite: !page.favorite }, "The favorites were not saved")}>
                         <StarIcon size={18} variant={page.favorite ? "solid" : "outline"} className={cn(page.favorite && "text-(--gold)")} />
@@ -7075,7 +7064,7 @@ export function PaperDocsScreen({
                     templates={templates}
                     inside={insideOf(tree, page, editor.state.doc.blocks, saved.idNow)}
                     start={defaultView === "slash" || defaultView === "format" || defaultView === "block-menu" || defaultView === "comments" ? defaultView : undefined}
-                    onThreads={onPageChange && role !== "view" ? (threads) => void patch(page.id, { threads }, "The comment was not saved") : undefined}
+                    onThreads={saveThreads}
                   />
                 )
               )}
@@ -7268,11 +7257,7 @@ function CommentsButton({ page, editor, open, onOpen, pane, onThreads }: { page:
             onOpen(false)
             pane.current?.querySelector(`[data-talk="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" })
           }}
-          {...(onThreads && {
-            onReply: (id, text) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, messages: [...thread.messages, { id: newId("message"), by: me?.id ?? "", at: new Date().toISOString(), text }] } : thread))),
-            onResolve: (id, resolved) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, resolved: resolved || undefined } : thread))),
-            onRemove: (id, message) => onThreads(threads.map((thread) => (thread.id === id ? { ...thread, messages: thread.messages.filter((one) => one.id !== message) } : thread)).filter((thread) => thread.messages.length)),
-          })}
+          {...(onThreads && talkActs(threads, me, onThreads))}
         />
       </Pop>
     </Popover>
