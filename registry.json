@@ -1898,6 +1898,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/block-utils",
         "@plain/use-saved-list",
         "@plain/alert-dialog",
@@ -1968,6 +1969,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/alert-dialog",
         "@plain/checkbox",
         "@plain/command",
@@ -2279,6 +2281,8 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
+        "@plain/event-time",
         "@plain/block-utils",
         "@plain/use-saved-list",
         "@plain/calendar",
@@ -2435,6 +2439,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/block-utils",
         "@plain/read-number",
         "@plain/use-saved-list",
@@ -2624,6 +2629,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/block-utils",
         "@plain/use-saved-list",
         "@plain/popover",
@@ -2683,6 +2689,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/block-utils",
         "@plain/use-saved-list",
         "@plain/calendar",
@@ -2760,6 +2767,7 @@
       "registryDependencies": [
         "utils",
         "@plain/tokens",
+        "@plain/block-hooks",
         "@plain/block-utils",
         "@plain/use-saved-list",
         "@plain/checkbox",
