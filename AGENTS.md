@@ -128,7 +128,9 @@ when a task leaves you a choice.
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
-  (`/design-system`) and the component pages. Full width, with a
+  (`/design-system`) and the component pages. The parts of a product are in
+  `app/(product)/`, because every page carries the lists its sidebar gets and those
+  get only their own. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
@@ -305,6 +307,8 @@ when a task leaves you a choice.
   result and previous and next links come from that line.
 - Marketing pages have no frame lines, section rules or background textures.
   Don't add a border that is not part of a card or a control.
+- A card that is a link has no hover effect: no zoom, lift, shadow or colour. Its arrow
+  has `play="none"`. Icon cards still play their icon.
 - Don't move a highlight between items with `layoutId`. Inside the sticky bar
   it re-measures on scroll and jumps. Place it from `offsetLeft`, as
   `usePill` in `components/site/nav.tsx` does.
@@ -383,7 +387,8 @@ Every time you change a file in this repo, run the `verify` skill
 (`.claude/skills/verify/SKILL.md`) before you say the work is done, commit it or
 open a pull request. Don't wait to be asked. It picks the steps from what you
 changed. It runs the same checks as `pnpm check`, but lint, typecheck,
-consistency and tests at the same time, so don't run `pnpm check` as well.
+consistency and tests at the same time, and leaves the full build and the page sizes to
+GitHub, so don't run `pnpm check` as well.
 
 ```bash
 pnpm check   # lint, typecheck, check:consistency, test, build, check:size
@@ -397,8 +402,8 @@ and the version. `pnpm check:size` fails when a page downloads more JavaScript
 than its limit, and needs a build first. CI runs the same steps and fails if the
 build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
 
-Then run `pnpm test:browsers --project=chromium`, which opens what you changed and
-walks the main flows in the build you just made. GitHub adds the engines of Safari and
+Then run the browser tests of what you changed, `pnpm test:browsers --project=chromium -g <name>`,
+in the build you just made. GitHub runs the others in Chrome, adds the engines of Safari and
 Firefox for a risky change, and opens everything in all three every night. Never make it pass with a retry, a fixed wait or a skip.
 
 Then look at the changed pages in the browser in dark (the default), light,

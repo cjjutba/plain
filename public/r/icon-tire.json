@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tire",
+  "title": "Tyre icon",
+  "description": "It rolls a little.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tire.tsx",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tyre\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"rim\", as: \"body\", d: \"M11.5 8a3.5 3.5 0 1 1 -7 0a3.5 3.5 0 1 1 7 0Z\", cut: true, stone: true },\n  { part: \"tread\", as: \"line\", d: \"M8 1.75v1M8 13.25v1M1.75 8h1M13.25 8h1M3.6 3.6l.7.7M11.7 11.7l.7.7M12.4 3.6l-.7.7M4.3 11.7l-.7.7\", cut: true },\n]\n\n/* It rolls a little. */\nconst motion: IconMotion = {\n  tyre: turn(45),\n  rim: turn(45),\n  tread: turn(45),\n}\n\nfunction TireIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TireIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tire.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

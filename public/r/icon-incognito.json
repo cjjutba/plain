@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-incognito",
+  "title": "Private browsing icon",
+  "description": "The hat is tipped.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/incognito.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"hat\", as: \"body\", d: \"M4.6 6.5l.9-3.35c.2-.8.85-1.1 1.6-.85.6.2 1.2.2 1.8 0 .75-.25 1.4.05 1.6.85l.9 3.35Z\", low: true },\n  { part: \"brim\", as: \"line\", d: \"M1.5 6.75h13\" },\n  { part: \"glasses\", as: \"body\", d: \"M6.9 11a2.15 2.15 0 1 1 -4.3 0a2.15 2.15 0 1 1 4.3 0Z\", stone: true },\n  { part: \"glasses\", as: \"body\", d: \"M13.4 11a2.15 2.15 0 1 1 -4.3 0a2.15 2.15 0 1 1 4.3 0Z\", stone: true },\n  { part: \"bridge\", as: \"line\", d: \"M6.9 10.6c.6-.5 1.6-.5 2.2 0\" },\n]\n\n/* The hat is tipped. */\nconst motion: IconMotion = {\n  hat: nudge(0, -0.9),\n  brim: nudge(0, -0.9),\n  glasses: settle(0.3),\n  bridge: settle(0.3),\n}\n\nfunction IncognitoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { IncognitoIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/incognito.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

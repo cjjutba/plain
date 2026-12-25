@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-footnote",
+  "title": "Superscript note icon",
+  "description": "The note is added.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/footnote.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M1.75 4h7.5M1.75 8h12.5M1.75 12h9\" },\n  { part: \"mark\", as: \"line\", d: \"M12 2.4l1.25-.9v3.75\", stone: true },\n]\n\n/* The note is added. */\nconst motion: IconMotion = {\n  lines: settle(0.1),\n  mark: nudge(0, -0.7),\n}\n\nfunction FootnoteIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FootnoteIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/footnote.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-neural-network",
+  "title": "Neural network icon",
+  "description": "A signal runs through it.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/neural-network.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"links\", as: \"line\", d: \"M3.25 4.5L8 3M3.25 4.5L8 8M3.25 11.5L8 8M3.25 11.5L8 13M8 3l4.75 5M8 8h4.75M8 13l4.75-5\" },\n  { part: \"nodes\", as: \"body\", d: \"M4.65 4.5a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", over: true, low: true },\n  { part: \"nodes\", as: \"body\", d: \"M4.65 11.5a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", over: true, low: true },\n  { part: \"middle\", as: \"body\", d: \"M9.4 3a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", over: true, stone: true },\n  { part: \"middle\", as: \"body\", d: \"M9.4 8a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", over: true, stone: true },\n  { part: \"middle\", as: \"body\", d: \"M9.4 13a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", over: true, stone: true },\n  { part: \"nodes\", as: \"body\", d: \"M14.15 8a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", over: true, low: true },\n]\n\n/* A signal runs through it. */\nconst motion: IconMotion = {\n  links: settle(0.1),\n  nodes: pop(1.05),\n  middle: pop(1.05),\n}\n\nfunction NeuralNetworkIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { NeuralNetworkIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/neural-network.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

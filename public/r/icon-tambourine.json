@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tambourine",
+  "title": "Tambourine icon",
+  "description": "It is shaken.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tambourine.tsx",
+      "content": "import { Icon, jiggle, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rim\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"skin\", as: \"body\", d: \"M11.75 8a3.75 3.75 0 1 1 -7.5 0a3.75 3.75 0 1 1 7.5 0Z\", cut: true, stone: true },\n  { part: \"jingles\", as: \"line\", d: \"M8 2.9h.1M12.4 5.4h.1M12.4 10.6h.1M8 13.1h.1M3.6 10.6h.1M3.6 5.4h.1\", cut: true },\n]\n\n/* It is shaken. */\nconst motion: IconMotion = {\n  rim: jiggle(8),\n  skin: settle(0.4),\n  jingles: jiggle(14),\n}\n\nfunction TambourineIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TambourineIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tambourine.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
