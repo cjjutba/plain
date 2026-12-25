@@ -22,7 +22,7 @@ type Name = { label: string; href: string; pro?: boolean };
 type Column = { title: string; href: string; /** All of it is Pro, so the title says it once. */ pro?: boolean; names: Name[] };
 
 /* A block from five products, by the name of its picture. */
-const BLOCKS = ["loft-composer", "coffer-movements", "weft-review-list", "vane-query-builder", "alcove-colour-picker"];
+const BLOCKS = ["loft-composer", "coffer-invoices", "weft-review-list", "vane-query-builder", "alcove-colour-picker"];
 /* The parts people look for most. */
 const PARTS = ["button", "dialog", "calendar", "data-table", "command"];
 
@@ -52,17 +52,17 @@ export function LibraryHome({ className }: { className?: string }) {
     <section
       aria-label="The library"
       className={cn(
-        "member:px-5 member:pt-6 member:pb-24 sm:member:px-10 sm:member:pt-10 lg:member:px-14",
+        "member:px-5 member:pt-8 member:pb-24 sm:member:px-10 sm:member:pt-12 lg:member:px-14",
         "visitor:mx-3 visitor:overflow-hidden visitor:rounded-[24px] visitor:border visitor:border-line visitor:bg-surface visitor:px-5 visitor:pt-5 visitor:pb-7 sm:visitor:mx-8 sm:visitor:px-8 lg:visitor:mx-12",
         className,
       )}
     >
       <h1 className="sr-only visitor:hidden">The library</h1>
-      <div className="flex items-center justify-center gap-4 visitor:relative">
-        <PlainMark className="absolute left-0 member:hidden max-sm:hidden" />
+      <div className="relative flex items-center justify-center gap-4 member:hidden">
+        <PlainMark className="absolute left-0 max-sm:hidden" />
         <LibrarySearch />
       </div>
-      <nav aria-label="The library" className="mt-14 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5 visitor:mt-9 visitor:gap-y-8">
+      <nav aria-label="The library" className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-5 visitor:mt-9 visitor:gap-y-8">
         {COLUMNS.map(({ title, href, pro, names }, n) => (
           <div key={title} className={cn("min-w-0", n === 4 && "max-lg:hidden", n === 3 && "sm:max-lg:hidden")}>
             <h2 className="flex items-center gap-2 text-[13.5px] text-ink-2">
@@ -74,7 +74,7 @@ export function LibraryHome({ className }: { className?: string }) {
             <ul role="list" className="mt-3 grid gap-1">
               {names.slice(0, NAMES).map((name) => (
                 <li key={name.href} className="flex min-w-0 items-center gap-2">
-                  <Link href={name.href} className="truncate rounded-sm text-[clamp(17px,1.75vw,22px)] leading-[1.35] font-medium tracking-[-0.02em] transition-colors hover:text-ink-2 focus-ring visitor:text-[clamp(16px,1.5vw,19px)]">
+                  <Link href={name.href} className="truncate rounded-sm text-[clamp(17px,1.5vw,20px)] leading-[1.4] font-medium tracking-[-0.02em] transition-colors hover:text-ink-2 focus-ring visitor:text-[clamp(16px,1.5vw,19px)] visitor:leading-[1.35]">
                     {name.label}
                   </Link>
                   {name.pro && <ProBadge small />}
@@ -84,7 +84,7 @@ export function LibraryHome({ className }: { className?: string }) {
           </div>
         ))}
       </nav>
-      <div className="mt-16 visitor:mt-10 sm:member:mt-20">
+      <div className="mt-14 visitor:mt-10 sm:member:mt-16">
         <LibraryGrid first={latestCards(library()).slice(0, FIRST)} />
       </div>
     </section>
