@@ -537,7 +537,7 @@ test("someone who is signed in opens the library in place of the landing page, a
   /* The bar above has the search. */
   await expect(library.getByRole("button", { name: "Search the library" })).toBeHidden();
   await library.getByRole("button", { name: "Show more" }).press("Enter");
-  await expect(cards).toHaveCount(24);
+  await expect(cards.nth(23)).toBeAttached();
   /* What is saved, the newest first. */
   await library.getByRole("button", { name: "Saved" }).press("Enter");
   await expect(cards).toHaveCount(3);
@@ -553,6 +553,46 @@ test("someone who is signed in opens the library in place of the landing page, a
   await expect(library.getByRole("button", { name: "Latest" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("the library adds pictures while someone scrolls, and going back keeps the place", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  /* The list comes when the test says so, and until then the skeletons stand in for it. */
+  let send = () => {};
+  const asked = new Promise<void>((resolve) => (send = resolve));
+  await page.route("**/api/library", async (route) => {
+    await asked;
+    await route.continue();
+  });
+  await page.goto("/");
+  await settled(page);
+  const library = page.getByRole("region", { name: "The library" });
+  const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
+  const waiting = library.locator("li[aria-hidden]");
+
+  /* End goes past the list to the footer, and nothing is added. */
+  const footer = page.getByRole("contentinfo");
+  await page.keyboard.press("End");
+  await expect(footer.getByRole("link", { name: "Screens", exact: true })).toBeInViewport();
+  await expect(waiting).toHaveCount(0);
+
+  await page.mouse.move(400, 400);
+  await expect(async () => {
+    await page.mouse.wheel(0, -100);
+    await expect(waiting).toHaveCount(12, { timeout: 100 });
+  }).toPass();
+  await expect(cards).toHaveCount(12);
+  send();
+  await expect(waiting).toHaveCount(0);
+  await expect(cards.nth(23)).toBeAttached();
+
+  const link = cards.nth(20).getByRole("link");
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
+  await expect(page).not.toHaveURL(/\/$/);
+  await page.goBack();
+  await expect(link).toBeInViewport();
+});
+
 test("the library keeps its pictures when the rest does not load, and tries again", async ({ page, context, baseURL }) => {
   await server(page, { email: "mara@example.com" });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
@@ -566,5 +606,5 @@ test("the library keeps its pictures when the rest does not load, and tries agai
   await expect(cards).toHaveCount(12);
   await page.unroute("**/api/library");
   await library.getByRole("button", { name: "Try again" }).press("Enter");
-  await expect(cards).toHaveCount(24);
+  await expect(cards.nth(23)).toBeAttached();
 });
