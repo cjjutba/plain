@@ -49,7 +49,7 @@ export function ShippingCards() {
           <RadioGroupItem value={option.value} disabled={option.disabled} className="mt-px" />
           <span className="grid gap-1">
             {option.title}
-            <span className={cn("font-normal", option.disabled ? "text-ink-2" : "text-ink-2")}>{option.text}</span>
+            <span className="font-normal text-ink-2">{option.text}</span>
           </span>
         </Label>
       ))}

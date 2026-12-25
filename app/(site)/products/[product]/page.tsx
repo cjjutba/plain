@@ -53,7 +53,7 @@ async function Content({ params }: Props) {
     <>
       <header>
         <h1 className="text-[min(8vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
-          {product.title} <ProBadge className="relative -top-0.5 align-middle tracking-normal" />
+          {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" />
         </h1>
         <p className="mt-2.5 text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
       </header>

@@ -45,8 +45,8 @@ export function useBusy<T extends string = "send">() {
     if (busy === null) {
       if (document.activeElement === document.body && from.current instanceof HTMLElement) from.current.focus()
       from.current = null
+      return
     }
-    if (busy === null) return
     const unlock = () => setBusy(null)
     const timer = busy === "done" ? setTimeout(unlock, LOCK) : undefined
     /* The browser froze the page when it went to a provider, and shows it again on Back. The callback may never answer then. */

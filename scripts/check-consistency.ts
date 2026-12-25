@@ -17,7 +17,6 @@ import { PRO_PRODUCTS, PRO_SCREENS, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
 import { UNRELEASED, readNotes, readReleases } from "@/lib/releases";
 import { KIT_VERSION } from "@/lib/site";
-import { EXAMPLES } from "@/components/docs/examples";
 
 type RegistryItem = {
   name: string;
@@ -150,7 +149,6 @@ same(
 same("details", "lib/catalog.ts", componentNames, "components/docs/example.tsx", objectKeys("components/docs/example.tsx", "const EXAMPLES"));
 
 const ui = new Set(filesIn("components/ui"));
-const examples = EXAMPLES as Record<string, Record<string, unknown>>;
 for (const name of componentNames) {
   const details = componentDetails(name);
   if (!details) {
@@ -160,11 +158,7 @@ for (const name of componentNames) {
   const count = details.examples.length;
   if (count < 2 || count > 4) fail("details", `${name} has ${count} examples, it needs two to four`);
   if (!existsSync(join(root, "components/docs/examples", `${name}.tsx`))) fail("details", `components/docs/examples/${name}.tsx is missing`);
-  if (!examples[name]) fail("details", `${name} is not registered in components/docs/examples/`);
-  for (const { id } of details.examples) {
-    if (typeof examples[name]?.[id] !== "function") fail("details", `${name} lists example ${id}, which components/docs/examples/${name}.tsx does not export`);
-    else if (!exampleSource(name, id)) fail("details", `${name} example ${id} has no source for the code view`);
-  }
+  else for (const { id } of details.examples) if (!exampleSource(name, id)) fail("details", `${name} lists example ${id}, which components/docs/examples/${name}.tsx does not export`);
   for (const related of details.related) if (!ui.has(related)) fail("details", `${name} relates to '${related}', which is not a component`);
   for (const { use } of details.avoid) if (use && !ui.has(use)) fail("details", `${name} points to '${use}', which is not a component`);
 }

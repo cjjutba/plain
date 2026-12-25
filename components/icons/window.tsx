@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "sill", as: "line", d: "M1.5 14.5h13", stone: true },
 ]
 
-/* The light moves over the glass. */
+/* The frame sinks, and the sill narrows under it. */
 const motion: IconMotion = {
   frame: settle(0.3),
   bars: settle(0.3),

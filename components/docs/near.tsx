@@ -8,7 +8,7 @@ import { Demo } from "./demos";
 
 /*
  * A demo that loads when its card comes near the window. The components page
- * has 66 of them, and loading all of them at once is more code than the rest
+ * has dozens of them, and loading all of them at once is more code than the rest
  * of the site. `now` draws it on the server, for the cards people see first.
  */
 export function NearDemo({ name, now = false }: { name: string; now?: boolean }) {
@@ -31,7 +31,7 @@ export function NearDemo({ name, now = false }: { name: string; now?: boolean })
  * covers it. A demo with something to use stands above that, and one that is only
  * to look at stays under it, so a click on it opens the page.
  *
- * It is one of 70 on a long page, so three things differ from the page of a component:
+ * It is one of dozens on a long page, so three things differ from the page of a component:
  * a sample link goes nowhere, Tab leaves the code editor, and a scroll that reaches
  * the end of a list goes on down the page.
  */

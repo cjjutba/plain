@@ -65,12 +65,7 @@ export function FieldHint() {
     <div className="w-full max-w-sm">
       <Input aria-label="Reply" placeholder="Reply to Ana Costa" aria-describedby="reply-hint" />
       <p id="reply-hint" className="mt-2 text-[13px] text-ink-2">
-        Press <Kbd>↵</Kbd> to send and{" "}
-        <KbdGroup>
-          <Kbd>⇧</Kbd>
-          <Kbd>↵</Kbd>
-        </KbdGroup>{" "}
-        for a new line.
+        Press <Kbd>↵</Kbd> to send.
       </p>
     </div>
   )

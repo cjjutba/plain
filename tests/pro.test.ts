@@ -1,6 +1,6 @@
 /*
  * What the site knows about Plain Pro. This repository is public and Plain Pro
- * is not, so the first two tests keep its code out.
+ * is not, so some of these tests keep its code out.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 

@@ -3,7 +3,6 @@
   "name": "input-group",
   "title": "Input group",
   "description": "An input with text, an icon or a button inside its border, on either side.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

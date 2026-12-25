@@ -58,7 +58,7 @@ export const SHADOW_SECTIONS: DocSection[] = [
             In dark mode a shadow on black cannot be seen, so three of the four draw nothing. Depth comes from the surface being
             a lighter grey than the page.
           </>,
-          "Shadows are black at 4 to 12 percent. No coloured shadows and no glow.",
+          "In light mode shadows are black at 4 to 12 percent. No coloured shadows and no glow.",
         ]}
       />
     ),

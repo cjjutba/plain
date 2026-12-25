@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "chips", as: "line", d: "M5.25 6.5h.1M7.75 8.25h.1M5.5 10.5h.1M9.75 11h.1", cut: true, stone: true },
 ]
 
-/* A bite is taken and it bounces back. */
+/* It rocks from side to side. */
 const motion: IconMotion = {
   cookie: swing(-10),
   chips: swing(-10),

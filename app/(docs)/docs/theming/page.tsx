@@ -26,7 +26,7 @@ export default function Page() {
   return (
     <DocPage
       href="/docs/theming"
-      top={<TokenPlayground compact />}
+      top={<TokenPlayground />}
       sections={[
         {
           id: "file",

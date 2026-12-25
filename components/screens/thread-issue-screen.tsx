@@ -475,7 +475,6 @@ export function ThreadIssueScreen({
 
   const [place, setPlace] = React.useState<Place>(() => ({ view: defaultView === "new" && !onCreateIssue && !onChange ? "list" : defaultIssue || defaultView !== "issue" ? defaultView : "list", issue: defaultIssue }))
   const [query, setQuery] = React.useState(defaultQuery)
-  const [aim, setAim] = React.useState<{ id: string; at: number } | null>(null)
   const [search, setSearch] = React.useState(defaultPanel === "search")
   const [keys, setKeys] = React.useState(defaultPanel === "keys")
   const [said, setSaid] = React.useState("")
@@ -632,7 +631,6 @@ export function ThreadIssueScreen({
 
   const show = (next: Place) => {
     setPlace(next)
-    setAim(null)
     onViewChange?.(next.view, next.issue)
     requestAnimationFrame(() => {
       const top = root.current
@@ -640,9 +638,8 @@ export function ThreadIssueScreen({
       top?.querySelector<HTMLElement>("[data-start]")?.focus({ preventScroll: true })
     })
   }
-  const open = useStable((id: string, about?: string) => {
+  const open = useStable((id: string) => {
     if (id !== openId || place.view !== "issue") show({ view: "issue", issue: id })
-    if (about) setAim({ id: about, at: (aim?.at ?? 0) + 1 })
   })
   const go = useStable((view: ThreadIssueView, more?: { draft?: Partial<Draft>; query?: string }) => {
     if (more?.query !== undefined) setQuery(more.query)
@@ -730,7 +727,7 @@ export function ThreadIssueScreen({
     const key = event.key.toLowerCase()
     if (key === "c" && desk.can.create && place.view !== "new") return (event.preventDefault(), go("new"))
     if (key === "u" && place.view === "issue") return (event.preventDefault(), go("list"))
-    if ("lamrpyteb".includes(key) && key.length === 1) press(key)
+    if ("lamrpte".includes(key) && key.length === 1) press(key)
   })
   React.useEffect(() => {
     window.addEventListener("keydown", keyDown)
@@ -772,7 +769,7 @@ export function ThreadIssueScreen({
           ) : place.view === "new" ? (
             <NewIssue key={JSON.stringify(place.draft ?? null)} draft={place.draft} template={template} />
           ) : place.view === "issue" && issue ? (
-            <IssuePage key={issue.id} issue={issue} aim={aim} />
+            <IssuePage key={issue.id} issue={issue} />
           ) : place.view === "issue" ? (
             <main aria-label="Issue" className="flex-1 px-4 py-16 md:py-24">
               <h1 className="sr-only">Issue</h1>
@@ -967,19 +964,11 @@ function TopBar({
           </button>
           <span aria-hidden className="mx-[3px] h-5 w-px bg-line max-lg:hidden" />
           {can.create && (
-            <DropdownMenu>
-              <DropdownMenuTrigger aria-label="Make something new" className={cn("flex h-8 items-center gap-2 rounded-[6px] ps-2 pe-[11px] focus-ring max-md:hidden", box)}>
+            <Tip label="New issue" keys="C">
+              <button type="button" aria-label="New issue" onClick={() => act.go("new")} className={cn("grid size-8 place-items-center rounded-[6px] focus-ring max-md:hidden", box)}>
                 <PlusIcon play="none" />
-                <Caret />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent collisionPadding={8} align="end" sideOffset={4} data-density="comfortable" className={menu}>
-                <DropdownMenuItem className={menuItem} onSelect={() => act.go("new")}>
-                  <OpenMark />
-                  New issue
-                  <DropdownMenuShortcut className="[font-family:inherit] text-[12px]">C</DropdownMenuShortcut>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </button>
+            </Tip>
           )}
           {shortcuts.map((s) => (
             <Tip key={s.href} label={s.label}>
@@ -1230,7 +1219,7 @@ function KeysDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open
 
 /* One issue */
 
-function IssuePage({ issue, aim }: { issue: ThreadIssue; aim: { id: string; at: number } | null }) {
+function IssuePage({ issue }: { issue: ThreadIssue }) {
   const desk = useDesk()
   const { act, can, me } = desk
   const pills = React.useRef<HTMLDivElement>(null)
@@ -1253,11 +1242,6 @@ function IssuePage({ issue, aim }: { issue: ThreadIssue; aim: { id: string; at: 
     box.scrollIntoView({ block: "start" })
     box.focus({ preventScroll: true })
   })
-  React.useEffect(() => {
-    if (!aim) return
-    const frame = requestAnimationFrame(() => jump(aim.id))
-    return () => cancelAnimationFrame(frame)
-  }, [aim, jump])
 
   /* A panel that opens at the start is further down the page. */
   React.useEffect(() => {
@@ -2177,7 +2161,7 @@ function AddSub({ issue, className }: { issue: ThreadIssue; className?: string }
 const REASONS: { id: ThreadCloseReason; name: string; text: string; button: string }[] = [
   { id: "completed", name: "Close, it is done", text: "The work is finished", button: "Close issue" },
   { id: "not-planned", name: "Close, we will not do it", text: "It does not fit, or we can’t make it happen", button: "Close, we will not do it" },
-  { id: "duplicate", name: "Close as a double", text: "Duplicate of another issue", button: "Close as a double" },
+  { id: "duplicate", name: "Close as a duplicate", text: "Duplicate of another issue", button: "Close as a duplicate" },
 ]
 
 function Reply({ issue, writer }: { issue: ThreadIssue; writer: React.Ref<EditorHandle> }) {
@@ -2258,7 +2242,7 @@ function Reply({ issue, writer }: { issue: ThreadIssue; writer: React.Ref<Editor
                   <Btn className="min-w-0 rounded-e-none" onClick={() => void turn(text)}>
                     <span className="flex max-sm:hidden">{reopen ? <OpenMark className="text-(--go-ink)" /> : reason.id === "completed" ? <DoneMark className="text-(--done-ink)" /> : <StopMark className="text-ink-2" />}</span>
                     <span className="truncate">
-                      {reopen ? (text.trim() ? "Reopen with comment" : "Reopen issue") : reason.id === "duplicate" && twin ? `Close as a double of #${desk.issue(twin)?.number}` : reason.id === "completed" && text.trim() ? "Close with comment" : reason.button}
+                      {reopen ? (text.trim() ? "Reopen with comment" : "Reopen issue") : reason.id === "duplicate" && twin ? `Close as a duplicate of #${desk.issue(twin)?.number}` : reason.id === "completed" && text.trim() ? "Close with comment" : reason.button}
                     </span>
                   </Btn>
                   <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -2321,7 +2305,7 @@ function Side({ issue }: { issue: ThreadIssue }) {
 
   return (
     <aside aria-label="Settings of the issue" className="w-full shrink-0 text-[12px] leading-[18px] md:w-[256px] md:px-2 lg:w-[296px]">
-      <Fields values={issue} exclude={issue.id} onChange={can.edit ? (changes) => void act.update(issue.id, changes) : undefined} />
+      <Fields values={issue} first onChange={can.edit ? (changes) => void act.update(issue.id, changes) : undefined} />
       <Relations issue={issue} />
       <Development issue={issue} />
       {me && can.edit && (
@@ -2453,10 +2437,9 @@ const Gear = ({ children }: { children: string }) => (
 )
 
 /** Assignees, labels, type, projects and milestone. The page of an issue and the one that makes a new one both have it. */
-function Fields({ values, exclude, onChange }: { values: ThreadIssueChanges; exclude?: string; onChange?: (changes: ThreadIssueChanges) => void }) {
+function Fields({ values, first = false, onChange }: { values: ThreadIssueChanges; /** The start panel opens here. */ first?: boolean; onChange?: (changes: ThreadIssueChanges) => void }) {
   const desk = useDesk()
   const { me, people, labels, types, projects, milestones, person, panel } = desk
-  const first = !!exclude
   const [labelsOpen, setLabelsOpen] = React.useState(first && panel === "labels")
   const [peopleOpen, setPeopleOpen] = React.useState(first && panel === "assignees")
   const assignees = values.assignees ?? NONE
@@ -4144,7 +4127,7 @@ function IssueForm({ page = false, start, parent, onCancel, onMade }: { page?: b
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_256px] md:gap-2 lg:grid-cols-[minmax(0,1fr)_296px] lg:gap-6">
       {form}
       <aside aria-label="Settings of the new issue" className="text-[12px] leading-[18px] md:px-2 md:pt-[3px]">
-        <Fields values={set} exclude="new" onChange={(c) => setSet((s) => ({ ...s, ...c }))} />
+        <Fields values={set} first onChange={(c) => setSet((s) => ({ ...s, ...c }))} />
       </aside>
     </div>
   )

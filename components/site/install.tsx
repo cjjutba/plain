@@ -5,7 +5,6 @@ import { useState } from "react";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FONTS_CSS, FONTS_TSX, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
-import { cn } from "@/lib/utils";
 
 import { Code } from "./frame";
 
@@ -38,11 +37,8 @@ export function InstallCommand({ items, className }: { items: string; className?
   return <ShadcnCommand args={`add ${items}`} className={className} />;
 }
 
-/**
- * The whole way in, in order. `stacked` is the installation page, which also
- * shows what to do by hand and in a src/ project.
- */
-export function Steps({ items = "@plain/select @plain/dialog", stacked = false }: { items?: string; stacked?: boolean }) {
+/** The whole way in, in order, with what to do by hand and in a src/ project. */
+export function Steps({ items = "@plain/select @plain/dialog" }: { items?: string }) {
   const steps = [
     {
       title: "Add the registry",
@@ -50,15 +46,11 @@ export function Steps({ items = "@plain/select @plain/dialog", stacked = false }
       block: (
         <div className="grid gap-3">
           <ShadcnCommand args={REGISTRY_ADD} />
-          {stacked && (
-            <>
-              <p className="text-[14px] leading-relaxed text-ink-2">
-                Or by hand: put this entry inside the outer braces of <Code>components.json</Code>. If the file already has <Code>registries</Code>, add
-                only the <Code>@plain</Code> line.
-              </p>
-              <CodeBlock name="components.json" code={REGISTRY_ENTRY} />
-            </>
-          )}
+          <p className="text-[14px] leading-relaxed text-ink-2">
+            Or by hand: put this entry inside the outer braces of <Code>components.json</Code>. If the file already has <Code>registries</Code>, add
+            only the <Code>@plain</Code> line.
+          </p>
+          <CodeBlock name="components.json" code={REGISTRY_ENTRY} />
         </div>
       ),
     },
@@ -73,34 +65,28 @@ export function Steps({ items = "@plain/select @plain/dialog", stacked = false }
       block: (
         <div className="grid gap-3">
           <CodeBlock name="app/globals.css" code={TOKEN_IMPORT} />
-          {stacked && (
-            <>
-              <p className="text-[14px] leading-relaxed text-ink-2">
-                <Code>shadcn init</Code> writes the first three lines. If your project is older and one is missing, install <Code>tw-animate-css</Code>{" "}
-                and <Code>shadcn</Code> and add it. The path of the last line depends on where your stylesheet is:
-              </p>
-              <ul className="grid gap-1.5 text-[14px] text-ink-2">
-                {TOKEN_PATHS.map(([stylesheet, path]) => (
-                  <li key={stylesheet}>
-                    <Code>{stylesheet}</Code> imports <Code>{path}</Code>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <p className="text-[14px] leading-relaxed text-ink-2">
+            <Code>shadcn init</Code> writes the first three lines. If your project is older and one is missing, install <Code>tw-animate-css</Code>{" "}
+            and <Code>shadcn</Code> and add it. The path of the last line depends on where your stylesheet is:
+          </p>
+          <ul className="grid gap-1.5 text-[14px] text-ink-2">
+            {TOKEN_PATHS.map(([stylesheet, path]) => (
+              <li key={stylesheet}>
+                <Code>{stylesheet}</Code> imports <Code>{path}</Code>
+              </li>
+            ))}
+          </ul>
         </div>
       ),
     },
     {
       title: "Set the fonts",
-      text: `The registry installs no fonts. Plain is drawn with Instrument Sans, and Geist Mono for data. Any pair works.${stacked ? "" : " The installation page has the lines that load them."}`,
-      block: stacked ? (
+      text: "The registry installs no fonts. Plain is drawn with Instrument Sans, and Geist Mono for data. Any pair works.",
+      block: (
         <div className="grid gap-3">
           <CodeBlock name="app/layout.tsx" code={FONTS_TSX} />
           <CodeBlock name="app/globals.css" code={FONTS_CSS} />
         </div>
-      ) : (
-        <CodeBlock name="app/globals.css" code={FONTS_CSS} />
       ),
     },
   ];
@@ -109,7 +95,7 @@ export function Steps({ items = "@plain/select @plain/dialog", stacked = false }
     <ol className="relative grid gap-10">
       <span aria-hidden className="absolute top-3 bottom-3 left-[11.5px] w-px bg-line" />
       {steps.map((s, n) => (
-        <li key={s.title} className={cn("relative grid gap-4 pl-11", !stacked && "lg:grid-cols-[minmax(0,300px)_1fr] lg:gap-10")}>
+        <li key={s.title} className="relative grid gap-4 pl-11">
           <span className="absolute top-0 left-0 grid size-6 place-items-center rounded-pill bg-ink text-[12px] font-semibold text-page tabular-nums ring-4 ring-page">
             {n + 1}
           </span>

@@ -335,10 +335,11 @@ the same rules, plus a few of its own:
   visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
-- A list shows screens and blocks as pictures, so it stays quick. A free one has a
-  small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
+- A list shows screens and blocks as pictures, taken from the real thing, so it stays quick.
+  A free one has a small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
-  its page. A page never runs more than one live frame.
+  its page. A live frame is a whole page to load, so there is one at a time: on the
+  screen's own page, or beside the sidebar.
 - A screen preview is a window of its own (`/view/<name>`), laid out at 1280,
   768 or 390px and scaled down to fit, so its breakpoints are real. A screen
   page is wider than a component page and has no "On this page".
@@ -362,19 +363,20 @@ the same rules, plus a few of its own:
   links is a wide plain drawn with dots: two hills in `ink` with a round stone in `brand` over
   the valley between them, the two shapes of the mark (`components/site/footer-art.tsx`). Near the
   mouse the dots turn into characters. It fades out under
-  the last row, which has the copyright and the legal links. It is the only drawing of
+  the last row, which has the copyright and the legal links.
+- Behind the headline of the home page is water made of small round dots, in `ink`
+  (`components/site/hero-water.ts`). Slow rings run out from the words. The mouse lifts
+  the dots around it in `brand` and leaves small rings, and so does a tap. The dots fade
+  out before every word, button and picture. They are for computers: a touch screen or a window under 1024px has none. This and the footer are the only drawings of
   this kind on the site.
-- Section headings are two-tone: the claim in `ink`, the detail after it in
-  `ink-2`, in one sentence run.
-- No textures but the one in the footer. A component preview sits on plain `page`, so nothing competes
+- Section headings are in `ink`. On the Pro page they are two-tone: the claim in
+  `ink`, the detail after it in `ink-2`, in one sentence run.
+- No textures but the ones in the footer and behind the headline of the home page. A component preview sits on plain `page`, so nothing competes
   with the component. No gradients, glows, grids, dots or blurred blobs.
 - Live components, not mock-ups. The cards on the components page and the preview
   on every page of something free are the real thing, and respond to the mode and
   density switches. No mock app windows. A whole app only shows up as one of the
   screens the kit ships.
-- A list of blocks or screens shows pictures, taken from the real thing. A live
-  frame is a whole page to load, so there is one at a time: on the
-  screen's own page, or beside the sidebar.
 - Plain Pro is the exception: it shows as pictures, because a live preview would
   send its code to everyone. A picture is AVIF, follows the site's mode or keeps
   the mode of a screen with its own look, and is never touched up. On a phone it is
@@ -382,8 +384,10 @@ the same rules, plus a few of its own:
 - One card on the site is filled with the accent: the one-time price of Pro. It wears
   the `light` class, so its blue is the deep one in both modes, and its words, its
   button and its focus outline are white. No other card or button gets this.
-- What comes with Pro has the Pro badge, a small pill in the accent, beside its
-  name: on cards, in the sidebar, in the search and on its own page. A page or a
+- What comes with Pro has the Pro badge beside its name: the mark and "Pro" in a soft
+  blue pill with a thin bright edge and a little glow. It goes on titles, headings and
+  pictures. Where it repeats, in the sidebar, the search, cards and lists of names, it is
+  only the mark in a circle (`small`), with no glow. A page or a
   list that is all Pro has it once, beside its title. Nothing has a
   "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on
@@ -398,12 +402,14 @@ the same rules, plus a few of its own:
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
-- Someone who is signed in opens the library in place of the landing page: a search field, five
-  columns of names in large type, tabs, and pictures three in a row with only their name under them.
-  A visitor sees the top of the same library in a window under the headline, and can use it there.
+- Someone who is signed in opens the library in place of the landing page: five
+  columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. More
+  come by themselves before the end is reached, with skeletons as large as the pictures until they
+  are there. It has no search field of its own, because the search is in the bar above. A visitor sees the
+  top of the same library in a window under the headline, with a field, and can use it there.
 - Motion does six jobs. On the landing page a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
-  finds. The icon and the small screen in the headline turn over, and so do the tiles. One small
+  finds. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small
   button stops all of it, because everything that moves for more than five seconds needs one. It
   waits while the mouse or the keyboard is on the row, and where nobody sees it. The talk with an agent plays once. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The highlight glides between the nav links, and the bar grows into its panel.

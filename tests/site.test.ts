@@ -6,6 +6,10 @@ import { readFileSync, readdirSync } from "node:fs";
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+/* Loaded here first, so the first test doesn't spend its five seconds on reading the whole library. */
+import "@/app/robots";
+import "@/lib/agent";
+
 const PRODUCTION = "https://plain.cjjutba.dev";
 const BRANCH_HOST = "plain-git-preview-example.vercel.app";
 const MAIN_HOST = "plain-git-main-christianjeraldjutbas-projects.vercel.app";
@@ -125,4 +129,11 @@ test("every usage example is code, because the site, the markdown and the MCP se
   const [{ COMPONENTS }, { SCREENS }] = await Promise.all([import("@/lib/catalog"), import("@/lib/screens")]);
   const prose = [...COMPONENTS, ...SCREENS].filter((item) => !/^("use client"|import |\/[/*])/.test(item.usage));
   expect(prose.map((item) => item.name)).toEqual([]);
+});
+
+test("the Pro badge draws the mark of lib/mark.ts", async () => {
+  const { MARK } = await import("@/lib/mark");
+  const css = readFileSync("app/site.css", "utf8");
+  expect(css).toContain(MARK.small.body);
+  expect(css).toContain(MARK.small.stone);
 });

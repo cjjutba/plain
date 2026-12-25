@@ -123,8 +123,7 @@ function typeOf(value: unknown): JsonType {
   if (value instanceof Date) return "other"
   const type = typeof value
   if (type === "object") return "object"
-  if (type === "string" || type === "boolean") return type
-  if (type === "number") return "number"
+  if (type === "string" || type === "boolean" || type === "number") return type
   return "other"
 }
 
@@ -540,7 +539,6 @@ const TreeRow = React.memo(function TreeRow({
   } else shown = marked(plainText(value), needle)
 
   const extra = actions?.filter((action) => action.show?.(row) ?? true)
-  const mine = copied?.path === row.path ? copied : undefined
 
   return (
     <div
@@ -641,8 +639,8 @@ const TreeRow = React.memo(function TreeRow({
             {renderEnd(row)}
           </span>
         )}
-        {(copy || extra?.length) && (active || mine) ? (
-          <Actions copy={copy} extra={extra} copied={mine} tab={tab} words={words} />
+        {(copy || extra?.length) && (active || copied) ? (
+          <Actions copy={copy} extra={extra} copied={copied} tab={tab} words={words} />
         ) : copy || extra?.length ? (
           /* Under the pointer only. The row that has Tab keeps them for good, above. */
           <Actions copy={copy} extra={extra} tab={-1} words={words} hover />
