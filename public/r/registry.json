@@ -20498,6 +20498,22 @@
       ]
     },
     {
+      "name": "icon-plug-sparkle",
+      "type": "registry:component",
+      "title": "Plug sparkle icon",
+      "description": "The plug is pushed in, and the spark at the end of its cable turns.",
+      "registryDependencies": [
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/plug-sparkle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plug-sparkle.tsx"
+        }
+      ]
+    },
+    {
       "name": "icon-plus",
       "type": "registry:component",
       "title": "Plus icon",
@@ -33369,6 +33385,11 @@
           "path": "components/icons/plug.tsx",
           "type": "registry:component",
           "target": "@components/icons/plug.tsx"
+        },
+        {
+          "path": "components/icons/plug-sparkle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plug-sparkle.tsx"
         },
         {
           "path": "components/icons/plus.tsx",
