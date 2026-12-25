@@ -39,7 +39,8 @@ export type ProLinks = Record<string, { wide?: ProLink[]; phone?: ProLink[] }>;
 
 export type Picture = { src: string; width: number; height: number; /** The addresses with their widths in pixels, when there is a small copy. */ srcSet?: string };
 /** One thing in the modes it was taken in. */
-export type Pictures = Partial<Record<Mode | "phone", Picture>>;
+/** The one on a phone is in the mode the thing starts in. A product can have a dark one beside it. */
+export type Pictures = Partial<Record<Mode | "phone" | "phoneDark", Picture>>;
 
 export const { products: PRO_PRODUCTS, sets: PRO_SETS } = catalogue as ProCatalogue;
 
@@ -92,7 +93,7 @@ function picture(file: string): Picture | undefined {
 
 /** The pictures of a screen or a part, by its registry name. */
 export function picturesOf(name: string): Pictures {
-  return { light: picture(`${name}-light`), dark: picture(`${name}-dark`), phone: picture(`${name}-phone`) };
+  return { light: picture(`${name}-light`), dark: picture(`${name}-dark`), phone: picture(`${name}-phone`), phoneDark: picture(`${name}-phone-dark`) };
 }
 
 /** The part of a view that matters, cut out large enough to read. */

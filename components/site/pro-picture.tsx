@@ -2,6 +2,9 @@ import type { Mode } from "@/lib/look";
 import type { Picture, Pictures } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
+/** The pictures of a page on a phone, as the ones that show in light and dark. */
+export const phonePictures = ({ phone, phoneDark }: Pictures): Pictures => ({ light: phone, dark: phoneDark });
+
 function Img({ picture, alt, eager, sizes, className }: { picture: Picture; alt: string; eager?: boolean; sizes?: string; className?: string }) {
   return (
     /* The pictures are small AVIF files already, so there is nothing for an image service to do. */

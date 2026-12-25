@@ -93,6 +93,8 @@ test("everything in the catalogue has its pictures, and no picture is left over"
     expect(dark, name).toBeDefined();
   }
   for (const screen of PRO_SCREENS) expect(picturesOf(screen.name).phone, screen.name).toBeDefined();
+  for (const product of PRO_PRODUCTS)
+    for (const { kind, picture } of piecesOf(product)) if (kind === "flow" || kind === "screen") expect(picturesOf(picture).phoneDark, picture).toBeDefined();
   const small = Object.keys(sizes).filter((file) => hasSmall(file, sizes[file][0])).map((file) => `${file}-small`);
   expect(small.length).toBeGreaterThan(200);
   const pictures = readdirSync("public/pro").filter((file) => !IS_VIDEO.test(file));
