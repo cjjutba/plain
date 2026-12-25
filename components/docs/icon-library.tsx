@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Icon, type IconPlay, type IconProps, type IconVariant } from "@/components/icons/icon";
@@ -15,6 +14,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui
 import { rankIcons } from "@/lib/icon-search";
 import { ICON_CATEGORIES, ICON_PIXELS, ICON_STYLE, ICON_STYLES, type IconItem, type IconName } from "@/lib/icons";
 
+import { IconLink } from "./icon-link";
 import type { Outline } from "./icon-outlines";
 import { IconStyleSync, useIconStyle } from "./icon-style";
 import { goToField, useSlashKey } from "./slash-key";
@@ -199,7 +199,7 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
               <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5">
                 {group.icons.map((icon) => (
                   <li key={icon.name}>
-                    <Link
+                    <IconLink
                       href={pageOf(icon, style)}
                       onClick={dropCategory}
                       className="flex h-28 flex-col items-center rounded-xl border border-line bg-surface px-1.5 pb-1.5 text-ink shadow-card transition-colors duration-(--motion-fast) hover:border-line-strong hover:bg-hover focus-ring"
@@ -208,7 +208,7 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
                         <Drawing name={icon.name} variant={style} size={Number(size)} play={play} />
                       </span>
                       <span className="line-clamp-2 min-h-8 w-full text-center text-[12.5px] leading-4 text-balance text-ink-2">{icon.title}</span>
-                    </Link>
+                    </IconLink>
                   </li>
                 ))}
               </ul>

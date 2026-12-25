@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
+import { FooterArt } from "./footer-art";
 import { FRAME } from "./frame";
-import { Logo } from "./logo";
 import { ModKey } from "./mod-key";
+
+const LINK = "rounded-md text-[14.5px] text-ink-2 transition-colors hover:text-ink focus-ring";
 
 const COLUMNS = [
   {
@@ -38,39 +40,56 @@ const COLUMNS = [
   },
 ];
 
+const LEGAL = [
+  ["https://github.com/cjjutba/plain/blob/main/LICENSE", "License"],
+];
+
 export function Footer({ wide = false }: { wide?: boolean }) {
+  const inside = wide ? "px-5 sm:px-8 xl:px-12" : cn(FRAME, "px-5 sm:px-10 lg:px-14");
   return (
-    <footer className={cn(wide && "border-t border-line")}>
-      <div className={wide ? "px-5 sm:px-8 xl:px-12" : cn(FRAME, "px-5 sm:px-10 lg:px-14")}>
-        <div className="grid gap-10 py-14 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
-          <div>
-            <Logo />
-            <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-2">React screens and parts you own.</p>
+    <footer className={cn("relative isolate overflow-hidden", wide && "border-t border-line")}>
+      <FooterArt className="absolute inset-x-0 bottom-0 -z-10 h-[400px] sm:h-[500px]" />
+      <div className={cn(inside, "grid grid-cols-2 gap-x-6 gap-y-10 pt-14 sm:grid-cols-[1.6fr_repeat(3,1fr)] sm:pt-20")}>
+        <div className="max-sm:col-span-2">
+          <p className="max-w-[14ch] text-[22px] leading-[1.2] font-medium tracking-[-0.025em] sm:text-[24px]">React screens and parts you own.</p>
+          <p className="mt-5 grid justify-items-start gap-2 text-[13px] text-ink-2 max-sm:hidden pointer-coarse:hidden">
+            <span className="flex items-center gap-1.5">
+              <Kbd>D</Kbd> Light or dark
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Kbd>
+                <ModKey />
+              </Kbd>
+              <Kbd>K</Kbd> Search
+            </span>
+          </p>
+        </div>
+        {COLUMNS.map((c) => (
+          <div key={c.title}>
+            <p className="text-[14.5px]">{c.title}</p>
+            <ul className="mt-3.5 grid gap-2.5">
+              {c.links.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className={LINK}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          {COLUMNS.map((c) => (
-            <div key={c.title}>
-              <p className="text-[13px] font-medium">{c.title}</p>
-              <ul className="mt-3 grid gap-2">
-                {c.links.map(([href, label]) => (
-                  <li key={href}>
-                    <Link href={href} className="text-[13.5px] text-ink-2 transition-colors hover:text-ink">
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        ))}
+      </div>
+      <div className={cn(inside, "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-[270px] pb-7 text-[14.5px] text-ink-2 sm:pt-[350px]")}>
+        <span>© 2026 Plain</span>
+        <ul className="flex gap-5 sm:gap-7">
+          {LEGAL.map(([href, label]) => (
+            <li key={href}>
+              <Link href={href} className={LINK}>
+                {label}
+              </Link>
+            </li>
           ))}
-        </div>
-        <div className={cn("flex flex-wrap items-center justify-between gap-3 py-6 text-[12.5px] text-ink-2", wide && "border-t border-line")}>
-          <span>© 2026 Plain</span>
-          <span className="flex items-center gap-1.5">
-            Press <Kbd>D</Kbd> to switch light and dark, <Kbd>
-              <ModKey />
-            </Kbd>{" "}
-            <Kbd>K</Kbd> to search
-          </span>
-        </div>
+        </ul>
       </div>
     </footer>
   );

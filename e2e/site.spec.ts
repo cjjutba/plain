@@ -601,20 +601,19 @@ test("the home page shows a product, parts that follow the tokens and the line t
   await page.setViewportSize(desktop);
 
   const parts = page.locator("#parts");
-  await parts.getByRole("slider", { name: "Goal" }).press("ArrowRight");
-  await expect(parts.getByText("25", { exact: true }).first()).toBeVisible();
-  /* The day at the start of the range is in the accent, and the box around the parts has the tokens. */
-  const day = parts.getByRole("button", { name: /January 12th, 2027/ });
-  const before = await day.evaluate((one) => getComputedStyle(one).backgroundColor);
+  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
+  await expect(parts.getByText("for 13 seats")).toBeVisible();
+  const lines = parts.getByLabel("The lines to write");
+  const before = await lines.textContent();
   await parts.getByRole("button", { name: "Green" }).press("Enter");
   await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
-  await expect(day).not.toHaveCSS("background-color", before);
+  await expect(lines).not.toHaveText(before!);
   await parts.getByRole("slider", { name: "Corners" }).press("Home");
-  const team = parts.getByRole("textbox", { name: "Team name" });
-  await expect(team).toHaveCSS("border-radius", "0px");
-  const tall = (await team.boundingBox())!.height;
+  await expect(lines).toContainText("--radius: 0px");
+  await expect(parts.getByRole("textbox", { name: "Team name" })).toHaveCSS("border-radius", "0px");
+  await expect(lines).toContainText("--card-radius: 0px");
   await parts.getByRole("tab", { name: "Comfortable" }).press("ArrowRight");
-  await expect.poll(async () => (await team.boundingBox())!.height).toBeLessThan(tall);
+  await expect(lines).toContainText('data-density="compact"');
 
   const start = page.locator("#start");
   await start.getByRole("tab", { name: "With your agent" }).press("ArrowRight");
@@ -689,6 +688,8 @@ test("the bar over a screen follows it, and a change of mode keeps what was type
   await page.waitForURL("**/screens");
 
   await open(page, "/try/issues-screen");
+  /* Before the screen runs, its links are plain ones, and lead to pages that are not there. */
+  await ready((await (await page.locator("iframe").elementHandle())!.contentFrame())!);
   await screen.getByRole("link", { name: "Inbox" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
@@ -706,3 +707,45 @@ for (const width of [1024, 768, 320])
     const [inner, outer] = [(await bar.boundingBox())!, (await card.boundingBox())!];
     expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
   });
+
+/** Every dot of the drawing in the footer, as one string. */
+const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+
+test("the drawing in the footer is only decoration, and follows the mouse and the mode", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/pricing");
+  const art = page.locator("[data-footer-art]");
+  await expect(art).toHaveAttribute("aria-hidden", "true");
+  const blank = await drawing(page);
+  await art.scrollIntoViewIfNeeded();
+  await expect.poll(() => drawing(page)).not.toBe(blank);
+  /* The light has come up when two looks at it are the same. */
+  const settled = async () => {
+    let last = "";
+    await expect.poll(async () => { const before = last; last = await drawing(page); return last === before; }, { intervals: [300] }).toBe(true);
+    return last;
+  };
+  const rest = await settled();
+  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
+  const box = (await art.boundingBox())!;
+  await page.mouse.move(box.x + 1200, box.y + 60);
+  await expect.poll(() => drawing(page)).not.toBe(rest);
+  const lit = await settled();
+  await page.keyboard.press("d");
+  await expect.poll(() => drawing(page)).not.toBe(lit);
+});
+
+test("the drawing in the footer stands still for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/pricing");
+  const art = page.locator("[data-footer-art]");
+  const blank = await drawing(page);
+  await art.scrollIntoViewIfNeeded();
+  await expect.poll(() => drawing(page)).not.toBe(blank);
+  const first = await drawing(page);
+  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
+  const box = (await art.boundingBox())!;
+  await page.mouse.move(box.x + 1200, box.y + 60);
+  expect(await drawing(page)).toBe(first);
+});

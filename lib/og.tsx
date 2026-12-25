@@ -18,6 +18,13 @@ const BRAND = dark("--brand");
 const INK_2 = dark("--ink-2");
 const LINE = dark("--line-strong");
 
+const DRAWING = 96;
+const ROW = DRAWING + 32;
+
+/* Side by side in one svg. Every picture in a picture takes a while to draw, and there is one of these for each icon. */
+const row = (drawings: string[]) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ROW * drawings.length} ${DRAWING}">${drawings.map((svg, at) => svg.replace(/ width="24" height="24"/, ` x="${ROW * at}" width="${DRAWING}" height="${DRAWING}"`)).join("")}</svg>`.replaceAll("currentColor", INK);
+
 /** `drawings` are svg files in currentColor, shown above the title. */
 export function ogImage({ kind, title, text, foot, drawings = [] }: { kind: string; title: string; text: string; foot: string; drawings?: string[] }) {
   return new ImageResponse(
@@ -35,12 +42,8 @@ export function ogImage({ kind, title, text, foot, drawings = [] }: { kind: stri
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           {drawings.length > 0 && (
-            <div style={{ display: "flex", marginBottom: 26 }}>
-              {drawings.map((svg) => (
-                // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-                <img key={svg} width={96} height={96} style={{ marginRight: 32 }} src={`data:image/svg+xml,${encodeURIComponent(svg.replaceAll("currentColor", INK))}`} />
-              ))}
-            </div>
+            // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+            <img width={ROW * drawings.length} height={DRAWING} style={{ marginBottom: 26 }} src={`data:image/svg+xml,${encodeURIComponent(row(drawings))}`} />
           )}
           <div style={{ display: "flex", fontSize: title.length > 24 ? 80 : 108, lineHeight: 1.04, letterSpacing: "-0.04em" }}>{title}</div>
           <div style={{ display: "flex", marginTop: 30, fontSize: 34, lineHeight: 1.4, color: INK_2, maxWidth: 980 }}>{short(text)}</div>
