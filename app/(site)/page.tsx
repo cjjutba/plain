@@ -38,7 +38,7 @@ import { shotOf } from "@/lib/shots";
 
 export const metadata: Metadata = {
   title: { absolute: "Plain: real product screens for React, with the code" },
-  description: "Sign up, onboarding, the app, billing and settings as React code you own. Install a free screen with the shadcn CLI, or start from a whole AI assistant app.",
+  description: "Sign up, onboarding, the app, billing and settings as React code you own. Install a free screen with the shadcn CLI, or start from a whole app.",
 };
 
 /** Fade up on load, one step after another. Off when the user asks for less motion. */

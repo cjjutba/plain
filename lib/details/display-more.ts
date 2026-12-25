@@ -43,7 +43,8 @@ export const DETAILS: Record<string, Details> = {
   "data-table": {
     avoid: [
       { text: "When the server pages the rows, or when sort and page must live in the URL. DataTable holds them in its own state and keeps every row in memory. Render a Table and sort on the server.", use: "table" },
-      { text: "When you need column resizing, grouping or pinned columns. Use TanStack Table with the Table parts.", use: "table" },
+      { text: "When you need column resizing or pinned columns.", use: "data-grid" },
+      { text: "When you need grouping. Use TanStack Table with the Table parts.", use: "table" },
       { text: "For a short list that nobody sorts or filters. A plain Table is lighter.", use: "table" },
     ],
     examples: [
@@ -80,7 +81,7 @@ export const DETAILS: Record<string, Details> = {
       "Give it an aria-label. Pass rowLabel when the first column does not name the row, and labels for a page that is not in English.",
       "A new filter goes back to the first page by itself.",
       "Build the columns in a client component. They hold functions, so a server component cannot pass them down.",
-      "Selection, sort and page live inside the table. To clear them after the data changes, give DataTable a new key.",
+      "Sort and page live inside the table. To clear them after the data changes, give DataTable a new key. Selection does too, unless you pass selected.",
     ],
     related: ["table", "search-field", "pagination", "badge", "checkbox", "empty-state"],
   },
@@ -114,8 +115,6 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Put it inside what is waiting: a button, a row or a panel. Disable the button while the spinner shows.",
       "Set the size with a size-* class and the colour with a text colour class on the spinner or its parent. It draws in the current text colour.",
-      "Use Skeleton for page and list loads, and Progress when you know the amount.",
-      "Pass label when the spinner stands alone, and aria-hidden when text beside it says the same thing.",
     ],
     related: ["skeleton", "progress", "button", "toast"],
   },
@@ -147,12 +146,10 @@ export const DETAILS: Record<string, Details> = {
       "The bar is w-full and 6px tall at every width. Set its width from the parent, or with max-w on the bar.",
     ],
     ai: [
-      "Always pass aria-label or aria-labelledby.",
       "A value outside 0 to max is held inside it, and a max of 0 is an empty bar.",
       "Pass value as a number from 0 to max. Leave value out when the length is unknown, because 0 reads as zero percent.",
       "Show the number or the step count as text beside the bar. Progress draws none.",
       "Update value and let the component animate. Do not add your own transition or set a fill colour.",
-      "Use Meter, not Progress, for a level such as storage used.",
     ],
     related: ["meter", "spinner", "skeleton", "stepper", "toast", "file-upload"],
   },
@@ -185,7 +182,6 @@ export const DETAILS: Record<string, Details> = {
       "Put the parts in this order: MeterLabel, MeterValue, MeterTrack. The grid places the track on the row below.",
       "Use real units for value, min and max. Write the visible text with a function in MeterValue, and pass getAriaValueText so screen readers hear the same words.",
       "Leave tone off while there is room. Use warn when the limit is close and danger at the limit. Do not use tone for decoration.",
-      "Use Progress for a task and Meter for a level. Do not pick by looks.",
     ],
     related: ["progress", "stat", "slider", "badge", "card"],
   },
@@ -218,7 +214,6 @@ export const DETAILS: Record<string, Details> = {
       "Write a title that says what is missing, like \"No issues yet\". Add one line on what goes here and one action that adds the first item.",
       "Use one default Button for the main action. A second action is a ghost Button.",
       "Write different copy for a first visit and for a filter that finds nothing. For a filter, offer to clear it.",
-      "Show it only after the data has loaded and is empty.",
       "Add a frame with className, like rounded-(--card-radius) border border-dashed border-line-strong. It has no border of its own.",
     ],
     related: ["button", "card", "data-table", "skeleton", "alert"],
@@ -263,7 +258,8 @@ export const DETAILS: Record<string, Details> = {
   timeline: {
     avoid: [
       { text: "For steps that someone still has to do.", use: "stepper" },
-      { text: "For a long log with thousands of entries, or entries that have columns of fields.", use: "data-table" },
+      { text: "For a long log with thousands of entries.", use: "log-view" },
+      { text: "For entries that have columns of fields.", use: "data-table" },
       { text: "For a conversation. A thread needs avatars, long text and replies, which a timeline does not give you." },
     ],
     examples: [
@@ -334,7 +330,6 @@ export const DETAILS: Record<string, Details> = {
     ],
     ai: [
       "Give every node an id that is unique across the whole tree, not only among its siblings.",
-      "Pass an aria-label to TreeView.",
       "Only leaves call onSelectedChange. A click on a branch opens or closes it. Do not build a folder picker with it.",
       "Control selection with selected and onSelectedChange. The branches around it open when it is selected or loaded.",
       "Use defaultExpanded for the branches open at first. Use expanded with onExpandedChange to save them, to open or close them all, or to load a branch when it opens. Then open the branches around the selected item yourself.",

@@ -25,7 +25,6 @@ const VIEWS = [
   { value: "error", label: "Error" },
 ];
 
-/* What each view starts with. */
 const START: Record<string, Partial<WallpaperBoardScreenProps>> = {
   card: { defaultOpenId: "c6" },
   quick: { defaultShow: "quick" },

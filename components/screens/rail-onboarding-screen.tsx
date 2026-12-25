@@ -258,7 +258,7 @@ type RailAnswers = {
 }
 
 type RailOnboardingActions = {
-  /** Runs on every Next, with everything so far. Throw or answer `{ error }` to stay on the step with a message. */
+  /** Runs on Next with everything so far, but not on the last step, and once for all the steps of an offering, after its price. Throw or answer `{ error }` to stay on the step with a message. */
   onSave?: (answers: RailAnswers, step: RailOnboardingStep) => SaveAnswer
   /** Stores one photo. Answer its address, or nothing to keep the preview. */
   onUpload?: (file: File) => string | void | { error: string } | Promise<string | void | { error: string }>

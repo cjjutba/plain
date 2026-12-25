@@ -139,12 +139,12 @@ function LatticeAuthScreen({
 
   const split = SPLIT.includes(step)
 
-  /* The buttons of a step. SSO and email are steps of this screen, the rest are yours. */
   function done() {
     end()
     actions.onDone?.()
   }
 
+  /* The buttons of a step. SSO and email are steps of this screen, the rest are yours. */
   function others(verb: string, list: Provider[], busy: boolean) {
     /* Without onProvider only the two that are steps of this screen are left. */
     const shown = actions.onProvider ? list : list.filter((id) => id === "sso" || id === "email")

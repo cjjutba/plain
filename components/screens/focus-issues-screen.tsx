@@ -1364,8 +1364,6 @@ type Actions = {
   land: (id: string | null) => void
 }
 
-/* The parts */
-
 function Side({
   appName,
   logo,
@@ -4599,8 +4597,6 @@ function Bones({ inbox }: { inbox?: boolean }) {
   )
 }
 
-/* Small marks */
-
 /* The Escape presses that only closed a tooltip. They still count for the page. */
 const tipKeys = new WeakSet<Event>()
 
@@ -4843,8 +4839,6 @@ function iconOf(field: FilterField, value: string, desk: Desk): React.ReactNode 
       return fieldIcon(field)
   }
 }
-
-/* The helpers */
 
 /** The same function for as long as a part lives, which always does what the last render said. */
 function useStable<A extends unknown[]>(run: (...args: A) => void) {

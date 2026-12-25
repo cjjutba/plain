@@ -1556,7 +1556,7 @@ const NineDots = () => (
   </svg>
 )
 
-/** Every folder, each level one step in. Goes to one, and takes what is dropped on it. */
+/** Every folder, each level one step in. Goes to the one you pick. */
 function FolderTree({ onPick }: { onPick: (id?: string) => void }) {
   const { inside } = useKit()
   const [shut, setShut] = React.useState<string[]>([])

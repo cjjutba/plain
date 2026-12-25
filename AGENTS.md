@@ -313,7 +313,7 @@ when a task leaves you a choice.
   has `play="none"`. Icon cards still play their icon.
 - Don't move a highlight between items with `layoutId`. Inside the sticky bar
   it re-measures on scroll and jumps. Place it from `offsetLeft`, as
-  `usePill` in `components/site/nav.tsx` does.
+  `useSpot` in `components/site/main-nav.tsx` does.
 - Radix is the primitive library. Use Base UI (`@base-ui/react`) only for a
   part Radix does not have: combobox, autocomplete, number field, meter.
   Don't add another library for a component before checking that CSS or
@@ -392,27 +392,9 @@ changed. It runs the same checks as `pnpm check`, but lint, typecheck,
 consistency and tests at the same time, and leaves the full build and the page sizes to
 GitHub, so don't run `pnpm check` as well.
 
-```bash
-pnpm check   # lint, typecheck, check:consistency, test, build, check:size
-```
-
-`pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
-clone. `pnpm check:consistency` (`scripts/check-consistency.ts`) fails when
-the lists above disagree: registry.json, public/r, the catalog,
-screens, demos, details, examples, the four icon places, the design tokens
-and the version. `pnpm check:size` fails when a page downloads more JavaScript
-than its limit, and needs a build first. CI runs the same steps and fails if the
-build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
-
-Then run the browser tests of what you changed, `pnpm test:browsers --project=chromium -g <name>`,
-in the build you just made. GitHub runs the others in Chrome, adds the engines of Safari and
-Firefox for a risky change, and opens everything in all three every night. Never make it pass with a retry, a fixed wait or a skip.
-
-Then look at the changed pages in the browser in dark (the default), light,
-in compact and at phone width. After a change to the MCP server, call it with
-a client (`tools/list` and each tool you touched). `pnpm test` runs the
-contract tests in `tests/mcp.test.ts`; a change to a tool's arguments or
-output changes its snapshot, so check it is meant and run `pnpm test -u`.
+CI runs the same steps and fails if the build changes a committed file, so commit
+`public/r/` after `pnpm registry:build`. Never make a browser test pass with a retry,
+a fixed wait or a skip.
 
 ## Deploy
 
