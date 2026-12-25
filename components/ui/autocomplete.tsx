@@ -16,7 +16,7 @@ import { usePortalContainer } from "@/components/ui/portal-container"
 const Autocomplete = function Autocomplete(props: AutocompletePrimitive.Root.Props<unknown>) {
   const long = useLongList(props)
   return (
-    <LongList value={long.rows}>
+    <LongList value={long.list}>
       <AutocompletePrimitive.Root
         {...props}
         {...long.props}
@@ -91,7 +91,7 @@ function AutocompleteList({
   children,
   ...props
 }: React.ComponentProps<typeof AutocompletePrimitive.List>) {
-  const long = useIsLong()
+  const long = useIsLong(children)
   const items = AutocompletePrimitive.useFilteredItems<unknown>()
 
   return (
@@ -100,7 +100,7 @@ function AutocompleteList({
       className={cn("outline-none data-empty:hidden", className)}
       {...props}
     >
-      {long && typeof children === "function" ? <LongRows items={items}>{children}</LongRows> : children}
+      {long ? <LongRows items={items}>{children as React.ComponentProps<typeof LongRows>["children"]}</LongRows> : children}
     </AutocompletePrimitive.List>
   )
 }

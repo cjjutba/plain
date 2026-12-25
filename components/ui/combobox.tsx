@@ -19,7 +19,7 @@ import { usePortalContainer } from "@/components/ui/portal-container"
 const Combobox = function Combobox(props: ComboboxPrimitive.Root.Props<unknown, boolean | undefined>) {
   const long = useLongList(props)
   return (
-    <LongList value={long.rows}>
+    <LongList value={long.list}>
       <ComboboxPrimitive.Root
         {...props}
         {...long.props}
@@ -129,7 +129,7 @@ function ComboboxList({
   children,
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.List>) {
-  const long = useIsLong()
+  const long = useIsLong(children)
   const items = ComboboxPrimitive.useFilteredItems<unknown>()
 
   return (
@@ -138,7 +138,7 @@ function ComboboxList({
       className={cn("outline-none data-empty:hidden", className)}
       {...props}
     >
-      {long && typeof children === "function" ? <LongRows items={items}>{children}</LongRows> : children}
+      {long ? <LongRows items={items}>{children as React.ComponentProps<typeof LongRows>["children"]}</LongRows> : children}
     </ComboboxPrimitive.List>
   )
 }

@@ -32,17 +32,20 @@ type Root = {
 type Highlight = { index: number }
 type Typed = { reason: string; isCanceled: boolean }
 
-const LongListContext = React.createContext<React.RefObject<Rows | null> | null>(null)
+const LongListContext = React.createContext<{ rows: React.RefObject<Rows | null>; drawWhole: () => void } | null>(null)
 const RowContext = React.createContext<{ index: number; "aria-setsize": number; "aria-posinset": number } | undefined>(undefined)
 
 /**
- * For the root. `rows` goes to LongList, and is null for a list that is drawn whole:
- * a short one, one with groups or a grid, and one the app draws in parts itself.
+ * For the root. `list` goes to LongList, and is null for a list that is drawn whole:
+ * a short one, one with groups or a grid, one whose options are not made by a
+ * function, and one the app draws in parts itself.
  */
 function useLongList({ items, virtualized, grid, inline, onItemHighlighted }: Root) {
   const ref = React.useRef<Rows>(null)
+  const [whole, setWhole] = React.useState(false)
+  const list = React.useMemo(() => ({ rows: ref, drawWhole: () => setWhole(true) }), [])
   const long =
-    Array.isArray(items) && items.length > LONG && !Array.isArray(items[0]?.items) && virtualized === undefined && !grid && !inline
+    !whole && Array.isArray(items) && items.length > LONG && !Array.isArray(items[0]?.items) && virtualized === undefined && !grid && !inline
 
   /*
    * Options that load later make a list long while it is open. Base UI hears that
@@ -55,7 +58,7 @@ function useLongList({ items, virtualized, grid, inline, onItemHighlighted }: Ro
   const counted = React.useMemo(() => (long && heard ? [...(items as unknown[])] : undefined), [long, heard, items])
 
   return {
-    rows: long ? ref : null,
+    list: long ? list : null,
     /* Virtualized tells Base UI that an option can be in the list and not on the page. */
     props: long && {
       items: counted ?? (items as unknown[]),
@@ -73,9 +76,15 @@ function useLongList({ items, virtualized, grid, inline, onItemHighlighted }: Ro
 
 const LongList = LongListContext.Provider
 
-/** Whether the list around it is long. */
-function useIsLong() {
-  return React.useContext(LongListContext) !== null
+/** For the list: whether to draw its options in parts. Only options made by a function can be. */
+function useIsLong(children: unknown) {
+  const list = React.useContext(LongListContext)
+  const byFunction = typeof children === "function"
+  /* Options of its own that are not in `items` would be out of reach of the arrows. */
+  React.useLayoutEffect(() => {
+    if (!byFunction) list?.drawWhole()
+  }, [byFunction, list])
+  return list !== null && byFunction
 }
 
 /** For an option: its place in the whole list, which the page can't tell while a part is missing. */
@@ -92,7 +101,7 @@ function LongRows({ items, children }: { items: readonly unknown[]; children: Dr
   const more = drawn < items.length
 
   React.useImperativeHandle(
-    React.useContext(LongListContext),
+    React.useContext(LongListContext)?.rows,
     () => ({
       reach: (index) => setDrawn((now) => (index < now ? now : (Math.floor(index / PART) + 2) * PART)),
       restart() {
