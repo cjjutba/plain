@@ -22,7 +22,7 @@
     "preview:cloudflare": "wrangler dev --port 8787",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit -p .",
+    "typecheck": "next typegen && tsc --noEmit -p . --tsBuildInfoFile .next/cache/.tsbuildinfo",
     "check:consistency": "tsx scripts/check-consistency.ts",
     "check:size": "tsx scripts/check-size.ts",
     "test": "vitest run",
