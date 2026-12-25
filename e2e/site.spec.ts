@@ -704,7 +704,9 @@ test("the drawing in the footer is only decoration, and follows the mouse and th
     return last;
   };
   const rest = await settled();
-  await art.hover({ position: { x: 1200, y: 60 } });
+  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
+  const box = (await art.boundingBox())!;
+  await page.mouse.move(box.x + 1200, box.y + 60);
   await expect.poll(() => drawing(page)).not.toBe(rest);
   const lit = await settled();
   await page.keyboard.press("d");
@@ -720,6 +722,8 @@ test("the drawing in the footer stands still for less motion", async ({ page }) 
   await art.scrollIntoViewIfNeeded();
   await expect.poll(() => drawing(page)).not.toBe(blank);
   const first = await drawing(page);
-  await art.hover({ position: { x: 1200, y: 60 } });
+  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
+  const box = (await art.boundingBox())!;
+  await page.mouse.move(box.x + 1200, box.y + 60);
   expect(await drawing(page)).toBe(first);
 });

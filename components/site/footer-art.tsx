@@ -6,27 +6,32 @@ import { MARK } from "@/lib/mark";
 import { cn } from "@/lib/utils";
 
 /*
- * The mark, drawn with characters at the bottom of every page. The two shapes of
- * lib/mark.ts are rounded and lit from one side, and each character is as dense as
- * the light on it. The light comes up once when the drawing scrolls into view, then
+ * The mark, drawn with characters behind the links at the bottom of every page. The two
+ * shapes of lib/mark.ts are rounded and lit from one side, and each character is as dense
+ * as the light on it. Around it are rings as wide as the page, and all of it fades out
+ * under the last row. The light comes up once when the drawing scrolls into view, then
  * follows the mouse. In between nothing runs. For less motion it is a still picture.
  */
 
 /** From dark to light. */
 const RAMP = "..·:-=+*#%@";
-/** The part of the mark's 32 grid that shows. The body goes on below the page. */
-const VIEW = { width: 33, height: 19.5, middle: 16, top: 0.8 };
+/** The part of the mark's 32 grid that shows. The rest of the body is under the last row, where all fades. */
+const VIEW = { width: 33, height: 24, middle: 16, top: 2.4 };
+/** How much of the drawing is above the mark, behind the links. Only rings are there. */
+const LEAD = 0.26;
+/** Where it starts to fade and where nothing is left, in pixels from the bottom. */
+const FADE = { from: 190, to: 34 };
 /** Where the light rests, and where it starts. */
 const REST = { x: -0.45, y: -0.7 };
 const START = { x: -1.6, y: 1.1 };
 const RISE = 2200;
 /** How far the rings around the mark reach, on the same grid. */
-const REACH = 27;
+const REACH = 44;
 
 type Light = { x: number; y: number };
 type Point = [x: number, y: number];
 /** One character: its place, the way its surface faces, or how strong its ring is. */
-type Cell = { x: number; y: number; stone: boolean; ring: number; nx: number; ny: number; nz: number };
+type Cell = { x: number; y: number; stone: boolean; ring: number; nx: number; ny: number; nz: number; fade: number };
 
 /** The corners of a path made of one M and only C curves, as the mark's are. */
 function outline(path: string) {
@@ -70,7 +75,7 @@ function height(distance: number, round: number) {
 
 /** Everything about the drawing but the light, so moving the light is cheap. */
 function layOut(width: number, tall: number, cellWidth: number, cellHeight: number) {
-  const scale = Math.min(width / VIEW.width, tall / VIEW.height);
+  const scale = Math.min(width / VIEW.width, (tall * (1 - LEAD)) / VIEW.height);
   const shapes = [
     { points: outline(MARK.stone), round: 5.6, stone: true },
     { points: outline(MARK.body), round: 6, stone: false },
@@ -82,15 +87,16 @@ function layOut(width: number, tall: number, cellWidth: number, cellHeight: numb
   for (let row = 0; row * cellHeight < tall; row++) {
     for (let column = -half; column <= half; column++) {
       const x = (column * cellWidth) / scale + VIEW.middle;
-      const y = (row * cellHeight) / scale + VIEW.top;
-      const cell = { x: width / 2 + column * cellWidth, y: row * cellHeight, stone: false, ring: 0, nx: 0, ny: 0, nz: 0 };
+      const y = (row * cellHeight - tall * LEAD) / scale + VIEW.top;
+      const cell = { x: width / 2 + column * cellWidth, y: row * cellHeight, stone: false, ring: 0, nx: 0, ny: 0, nz: 0, fade: Math.min(1, (tall - row * cellHeight - FADE.to) / (FADE.from - FADE.to)) };
+      if (cell.fade <= 0) continue;
       const away = shapes.map(({ points }) => depth(points, x, y));
       const on = away.findIndex((distance) => distance > 0);
       if (on < 0) {
         const distance = Math.min(-away[0], -away[1]);
-        const crest = (Math.cos(distance * 1.9 - 2.6) - 0.72) / 0.28;
+        const crest = (Math.cos(distance * 1.7 - 2.6) - 0.35) / 0.65;
         /* They fade out to the sides and to the top, so the drawing has no edge there. */
-        cell.ring = Math.max(0, crest) * Math.max(0, 1 - distance / REACH) * Math.min(1, cell.y / (tall * 0.3));
+        cell.ring = Math.max(0, crest) * Math.max(0, 1 - distance / REACH) * Math.min(1, cell.y / (tall * 0.45));
         if (cell.ring > 0.04) cells.push(cell);
         continue;
       }
@@ -105,13 +111,15 @@ function layOut(width: number, tall: number, cellWidth: number, cellHeight: numb
   return cells;
 }
 
+/** Goes in the element whose mouse the light follows. */
 export function FooterArt({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const element = canvas.current;
     const pen = element?.getContext("2d");
-    if (!element || !pen) return;
+    const area = element?.parentElement;
+    if (!element || !area || !pen) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let cells: Cell[] = [];
     let light: Light = { ...REST };
@@ -128,9 +136,9 @@ export function FooterArt({ className }: { className?: string }) {
       pen.clearRect(0, 0, element.width, element.height);
       for (const cell of cells) {
         const lit = cell.ring ? 0 : Math.max(0, (cell.nx * light.x + cell.ny * light.y + cell.nz * 0.55) / strength);
-        const value = cell.ring ? cell.ring * 0.26 : 0.1 + 0.89 * lit;
+        const value = cell.ring ? cell.ring * 0.42 : 0.1 + 0.89 * lit;
         pen.fillStyle = cell.stone ? brand : ink;
-        pen.globalAlpha = 0.22 + 0.78 * value;
+        pen.globalAlpha = (0.16 + 0.7 * value) * cell.fade;
         pen.fillText(RAMP[Math.floor(value * RAMP.length)], cell.x, cell.y);
       }
     };
@@ -211,16 +219,16 @@ export function FooterArt({ className }: { className?: string }) {
     /* The colours are the page's, so it is drawn again when the mode changes. */
     const mode = new MutationObserver(draw);
     mode.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    element.addEventListener("pointermove", follow);
-    element.addEventListener("pointerleave", leave);
+    area.addEventListener("pointermove", follow);
+    area.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frame);
       near.disconnect();
       shown.disconnect();
       resized.disconnect();
       mode.disconnect();
-      element.removeEventListener("pointermove", follow);
-      element.removeEventListener("pointerleave", leave);
+      area.removeEventListener("pointermove", follow);
+      area.removeEventListener("pointerleave", leave);
     };
   }, []);
 

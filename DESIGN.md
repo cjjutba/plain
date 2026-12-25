@@ -346,10 +346,11 @@ the same rules, plus a few of its own:
   with the logo on the left and search, the sun and moon pair and Get started
   on the right. The active page is a `raised` pill, placed from the link's
   own place in the bar, so it only moves when the page changes.
-- The footer rests at the bottom of the window when a page is short. It ends in the
-  mark, drawn with characters: the body in `ink` and the stone in `brand`, on rings
-  that fade out (`components/site/footer-art.tsx`). It is the only drawing of this
-  kind on the site.
+- The footer rests at the bottom of the window when a page is short. Behind its
+  links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
+  on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under
+  the last row, which has the copyright and the legal links. It is the only drawing of
+  this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
   `ink-2`, in one sentence run.
 - No textures but the one in the footer. A component preview sits on plain `page`, so nothing competes
