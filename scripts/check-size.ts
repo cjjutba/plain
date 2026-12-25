@@ -14,6 +14,7 @@ import { gzipSync } from "node:zlib";
 
 import { BLOCKS } from "../lib/blocks";
 import { COMPONENTS } from "../lib/catalog";
+import { packOf } from "../lib/icon-packs";
 import { ICONS } from "../lib/icons";
 import { SCREENS } from "../lib/screens";
 
@@ -104,8 +105,11 @@ console.log(`${pages.filter((page) => page.kb <= GOAL).length} of ${pages.length
 
 /* Counted from this build, because CI doesn't make the one for Cloudflare. It comes within one in a hundred. */
 const filesIn = (folder: string, keep?: (name: string) => boolean) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && (!keep || keep(entry.name))).length;
-const markdown = COMPONENTS.length + BLOCKS.length + SCREENS.length + ICONS.length;
-const files = pages.length * FILES_PER_PAGE + markdown + filesIn("public") + filesIn(".next/static") + filesIn(PAGES, (name) => /^opengraph-image.*\.body$/.test(name));
+const markdown = COMPONENTS.length + BLOCKS.length + SCREENS.length;
+/* The files of the icons are in packs, so one icon is an eighth of a file. */
+const icons = pages.filter((page) => page.address.startsWith("/icons/")).length;
+const packs = new Set(ICONS.map(({ name }) => packOf(`/icons/${name}`))).size;
+const files = (pages.length - icons) * FILES_PER_PAGE + packs + markdown + filesIn("public", (name) => !packOf(`/r/${name}`)) + filesIn(".next/static") + filesIn(PAGES, (name) => /^opengraph-image.*\.body$/.test(name)) - icons;
 console.log(`About ${files} files on Cloudflare, of ${FILE_LIMIT}.`);
 if (files > FILE_LIMIT) problems.push(`The site is about ${files} files on Cloudflare, over ${FILE_LIMIT}. The free plan takes 20,000. docs/CLOUDFLARE.md says what makes them`);
 

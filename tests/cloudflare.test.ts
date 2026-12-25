@@ -7,7 +7,8 @@ import { expect, test } from "vitest";
 
 import { FORWARDED, forwardedPath } from "@/lib/accounts";
 import nextConfig from "@/next.config";
-import { redirectLines, shareParts } from "@/scripts/cloudflare";
+import { answerFromPack, packOf } from "@/lib/icon-packs";
+import { packIcons, redirectLines, shareParts } from "@/scripts/cloudflare";
 
 test("a choice in a redirect is one line each, and a rest of a path is a splat", () => {
   expect(
@@ -47,9 +48,48 @@ test("a part that every page of a kind has is kept once, and one that differs st
   expect(existsSync(join(out, "docs", "faq", "__next._index.txt"))).toBe(true);
 });
 
-test("Cloudflare runs the Worker for the MCP server and for what is passed on, and for nothing else", () => {
+test("the files of an icon are answered from a pack as they were", async () => {
+  const out = mkdtempSync(join(tmpdir(), "plain-packs-"));
+  const files: Record<string, [string, string]> = {
+    "icons/bell.html": ["/icons/bell", "text/html; charset=utf-8"],
+    "icons/bell.txt": ["/icons/bell.txt", "text/plain; charset=utf-8"],
+    "icons/bell.md": ["/icons/bell.md", "text/markdown; charset=utf-8"],
+    "icons/bell/__next.!KGRvY3Mp.icons.$d$name.__PAGE__.txt": ["/icons/bell/__next.!KGRvY3Mp.icons.$d$name.__PAGE__.txt", "text/plain; charset=utf-8"],
+    "icons/bell/opengraph-image-1a2b3c": ["/icons/bell/opengraph-image-1a2b3c", "image/png"],
+    "r/icon-bell.json": ["/r/icon-bell.json", "application/json"],
+  };
+  mkdirSync(join(out, "icons", "bell"), { recursive: true });
+  mkdirSync(join(out, "r"));
+  for (const file of [...Object.keys(files), "r/icon.json", "r/icons.json"]) writeFileSync(join(out, file), `what is in ${file}`);
+  packIcons(out, [{ key: "X-Frame-Options", value: "DENY" }]);
+  expect(readdirSync(join(out, "r")).sort()).toEqual(["icon.json", "icons.json"]);
+
+  const assets = async (path: string) => (existsSync(join(out, path)) ? new Response(readFileSync(join(out, path))) : new Response(null, { status: 404 }));
+  const ask = (path: string, init?: RequestInit) => answerFromPack(new Request(`https://plain.test${path}`, init), assets);
+  for (const [file, [path, type]] of Object.entries(files)) {
+    const answer = (await ask(path))!;
+    expect(await answer.text(), path).toBe(`what is in ${file}`);
+    expect(answer.headers.get("Content-Type"), path).toBe(type);
+    expect(answer.headers.get("X-Frame-Options"), path).toBe("DENY");
+    const packed = (await ask(path, { headers: { "Accept-Encoding": "gzip, br" } }))!;
+    expect(packed.headers.get("Content-Encoding"), path).toBe(type === "image/png" ? null : "gzip");
+    const again = (await ask(path, { headers: { "If-None-Match": `W/${answer.headers.get("ETag")}` } }))!;
+    expect(again.status, path).toBe(304);
+  }
+  expect((await ask("/icons/bell.md"))!.headers.get("Link")).toMatch(/\/icons\/bell>; rel="canonical"$/);
+  expect((await ask("/icons/bell/?style=solid"))!.headers.get("Location")).toBe("/icons/bell?style=solid");
+  expect((await ask("/icons/bell", { method: "POST" }))!.status).toBe(405);
+  for (const none of ["/icons/nope", "/icons/bell/nope", "/icons/", "/r/icon-nope.json", "/r/icons.json"]) expect(await ask(none), none).toBeUndefined();
+});
+
+test("an icon alone in the registry is in a pack, and what all of them share is not", () => {
+  expect(packOf("/r/icon-bell.json")).toBe(packOf("/icons/bell"));
+  for (const shared of ["/icons", "/r/icon.json", "/r/icons.json", "/r/bell.json"]) expect(packOf(shared)).toBeUndefined();
+});
+
+test("Cloudflare runs the Worker for the MCP server, the icons and what is passed on, and for nothing else", () => {
   const settings = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, ""));
-  expect(settings.assets.run_worker_first).toEqual(["/mcp", ...FORWARDED]);
+  expect(settings.assets.run_worker_first).toEqual(["/mcp", "/icons/*", "/r/icon-*", ...FORWARDED]);
 });
 
 test("the account server gets its own addresses, and the site keeps the rest", () => {
