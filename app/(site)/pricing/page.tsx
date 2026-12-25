@@ -13,24 +13,18 @@ import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { PRICE } from "@/lib/pricing";
 import { PRO_COUNT, PRO_PRODUCTS, PRO_SETS, picturesOf } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";
-import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
   title: "Pricing",
   description: `Plain is free. Plain Pro is $${PRICE.full} once, or $${PRICE.early} for the first ${PRICE.earlyBuyers} buyers, or $${PRICE.yearly} a year. It is not on sale yet.`,
 };
 
-const [FIRST] = PRO_PRODUCTS;
-/* One product shows its pages. With more, each product shows its cover. */
-const PRODUCT =
-  PRO_PRODUCTS.length === 1
-    ? { title: FIRST.title, text: "A whole product, from sign up to billing.", href: `/products/${FIRST.slug}`, stops: tourOf(FIRST, ["ask", "sign-in", "pictures", "projects", "upgrade", "settings"]) }
-    : {
-        title: `${PRO_PRODUCTS.length} whole products`,
-        text: "Each with every page it needs.",
-        href: "/products",
-        stops: PRO_PRODUCTS.map((one) => ({ id: one.slug, title: one.title, text: one.description, href: `/products/${one.slug}`, pictures: picturesOf(one.cover) })),
-      };
+const PRODUCT = {
+  title: `${PRO_PRODUCTS.length} whole products`,
+  text: "Each with every page it needs.",
+  href: "/products",
+  stops: PRO_PRODUCTS.map((one) => ({ id: one.slug, title: one.title, text: one.description, href: `/products/${one.slug}`, pictures: picturesOf(one.cover) })),
+};
 
 const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];
 const CLIENTS = AGENTS.flatMap((id) => {

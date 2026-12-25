@@ -70,11 +70,7 @@ export default function Page() {
         {
           id: "ask",
           title: "What to ask",
-          body: (
-            <>
-              <List items={ASK} />
-            </>
-          ),
+          body: <List items={ASK} />,
         },
         {
           id: "tools",

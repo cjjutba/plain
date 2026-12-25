@@ -2305,7 +2305,7 @@ function Side({ issue }: { issue: ThreadIssue }) {
 
   return (
     <aside aria-label="Settings of the issue" className="w-full shrink-0 text-[12px] leading-[18px] md:w-[256px] md:px-2 lg:w-[296px]">
-      <Fields values={issue} exclude={issue.id} onChange={can.edit ? (changes) => void act.update(issue.id, changes) : undefined} />
+      <Fields values={issue} first onChange={can.edit ? (changes) => void act.update(issue.id, changes) : undefined} />
       <Relations issue={issue} />
       <Development issue={issue} />
       {me && can.edit && (
@@ -2437,10 +2437,9 @@ const Gear = ({ children }: { children: string }) => (
 )
 
 /** Assignees, labels, type, projects and milestone. The page of an issue and the one that makes a new one both have it. */
-function Fields({ values, exclude, onChange }: { values: ThreadIssueChanges; exclude?: string; onChange?: (changes: ThreadIssueChanges) => void }) {
+function Fields({ values, first = false, onChange }: { values: ThreadIssueChanges; /** The start panel opens here. */ first?: boolean; onChange?: (changes: ThreadIssueChanges) => void }) {
   const desk = useDesk()
   const { me, people, labels, types, projects, milestones, person, panel } = desk
-  const first = !!exclude
   const [labelsOpen, setLabelsOpen] = React.useState(first && panel === "labels")
   const [peopleOpen, setPeopleOpen] = React.useState(first && panel === "assignees")
   const assignees = values.assignees ?? NONE
@@ -4128,7 +4127,7 @@ function IssueForm({ page = false, start, parent, onCancel, onMade }: { page?: b
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_256px] md:gap-2 lg:grid-cols-[minmax(0,1fr)_296px] lg:gap-6">
       {form}
       <aside aria-label="Settings of the new issue" className="text-[12px] leading-[18px] md:px-2 md:pt-[3px]">
-        <Fields values={set} exclude="new" onChange={(c) => setSet((s) => ({ ...s, ...c }))} />
+        <Fields values={set} first onChange={(c) => setSet((s) => ({ ...s, ...c }))} />
       </aside>
     </div>
   )

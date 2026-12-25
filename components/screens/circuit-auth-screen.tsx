@@ -1325,8 +1325,8 @@ function Trace({ points, period, className }: { points: Point[]; period: number;
       if (now - read > 500) {
         read = now
         const style = getComputedStyle(canvas!)
-        from = style.getPropertyValue("--beam-from").split("_").join(" ").trim().split(" ").map(Number)
-        to = style.getPropertyValue("--beam-to").split("_").join(" ").trim().split(" ").map(Number)
+        from = style.getPropertyValue("--beam-from").trim().split(" ").map(Number)
+        to = style.getPropertyValue("--beam-to").trim().split(" ").map(Number)
       }
       paint!.clearRect(0, 0, width, height)
       if (now < start) return

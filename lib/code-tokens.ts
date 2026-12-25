@@ -196,8 +196,6 @@ function bash(code: string, push: Push) {
       if (BASH_WORDS.has(m[0])) {
         push(m[0], "keyword")
         command = /^(do|then|else|elif|if|while|until)$/.test(m[0])
-      } else if (command && m[0] === "$") {
-        push(m[0], "punctuation")
       } else {
         say(m[0], command ? "name" : "plain")
       }

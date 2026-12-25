@@ -1007,12 +1007,7 @@ function RainbowProjectsScreen({
                     compact={compact}
                     setCompact={setCompact}
                     onTab={goTo}
-                    onTabs={
-                      onViewsChange &&
-                      ((apply, id) => {
-                        changeViews(apply, id)
-                      })
-                    }
+                    onTabs={onViewsChange && changeViews}
                     onBoard={onBoardChange && changeBoard}
                     settings={settings}
                     {...{ actions, onNavigate }}
@@ -3306,9 +3301,7 @@ function LabelPicker({ col, value, letter, onPick }: { col: Col; value: string |
               tabIndex={n === first ? 0 : -1}
               onClick={() => onPick(label?.id ?? null)}
               style={label ? filled(label.color) : undefined}
-              className={cn(
-                "flex h-8 min-w-0 items-center justify-center rounded-[2px] bg-(--blank) px-2 outline-offset-2 transition-[filter] duration-[70ms] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-(--focus) aria-selected:outline-2 aria-selected:outline-(--accent-ink) max-md:h-11"
-              )}
+              className="flex h-8 min-w-0 items-center justify-center rounded-[2px] bg-(--blank) px-2 outline-offset-2 transition-[filter] duration-[70ms] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-(--focus) aria-selected:outline-2 aria-selected:outline-(--accent-ink) max-md:h-11"
             >
               <span className="truncate">{label?.name}</span>
             </button>
@@ -3915,7 +3908,7 @@ function TimeBar({ bar, top, height, px, start, inside, fixed, onMove }: { bar: 
         </>
       )}
       {!fits && (
-        <span className={cn("pointer-events-none absolute inset-y-0 flex items-center whitespace-nowrap text-ink")} style={{ insetInlineStart: wide + 8 }}>
+        <span className="pointer-events-none absolute inset-y-0 flex items-center whitespace-nowrap text-ink" style={{ insetInlineStart: wide + 8 }}>
           {bar.item.name}
         </span>
       )}

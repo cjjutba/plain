@@ -294,11 +294,10 @@ const Row = React.memo(function Row({ index, number, tokens, marks, brackets, cu
   )
 }, sameRow)
 
-type CodeEditorProps = Omit<React.ComponentProps<"textarea">, "value" | "defaultValue" | "onChange" | "className" | "style" | "wrap" | "children"> & {
+type CodeEditorProps = Omit<React.ComponentProps<"textarea">, "value" | "defaultValue" | "wrap" | "children"> & {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>
   language?: CodeLanguage
   /** The name of the field for a screen reader. "Code" when nothing else names it. */
   label?: string
@@ -329,8 +328,6 @@ type CodeEditorProps = Omit<React.ComponentProps<"textarea">, "value" | "default
   messagesLabel?: string
   runFailedLabel?: string
   lineLabel?: (line: number, column: number) => string
-  style?: React.CSSProperties
-  className?: string
 }
 
 /*

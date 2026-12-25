@@ -71,8 +71,8 @@ function Hero() {
         <p className="mx-auto mt-5 max-w-[46ch] text-[17px] leading-relaxed text-balance text-ink-2">Swap in your idea, connect your server, and launch.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-2.5">
           <Button asChild size="lg">
-            <Link href={PRO_PRODUCTS.length > 1 ? "/products" : `/products/${product.slug}`}>
-              {PRO_PRODUCTS.length > 1 ? "See the products" : `See the ${product.title}`}
+            <Link href="/products">
+              See the products
               <ArrowRightIcon />
             </Link>
           </Button>

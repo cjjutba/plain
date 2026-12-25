@@ -69,9 +69,7 @@ function ApricotTableScreenDemo() {
         hrefFor={({ table, view, record }) => `/workbooks/ceramics/${table}/${view}${record ? `/${record}` : ""}`}
         onNavigate={go}
         onRetry={() => toast("Your app loads the workbook again here", { id: "apricot-demo" })}
-        onUpdateRecords={async () => {
-          await later();
-        }}
+        onUpdateRecords={() => later()}
         onCreateRecords={async () => {
           await later();
         }}

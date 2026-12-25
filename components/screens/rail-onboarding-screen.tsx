@@ -560,8 +560,7 @@ function RailOnboardingScreen({
     setPicked(from)
     const same = id === answers.service
     /* Another line of work has other kinds, so the offerings start again. */
-    const all = { ...answers, service: id, offerings: same ? answers.offerings : [] }
-    setAnswers(all)
+    setAnswers({ ...answers, service: id, offerings: same ? answers.offerings : [] })
     if (!same) setDraft(blank(units[0]))
     go("start")
   }
@@ -617,11 +616,7 @@ function RailOnboardingScreen({
     details: answers.agreed ? "Terms accepted" : "",
   }
 
-  function visit(to: Chapter) {
-    const target = CHAPTERS.find((one) => one.id === to)!
-    if (target.first === step) return
-    go(target.first)
-  }
+  const visit = (to: RailOnboardingStep) => to !== step && go(to)
 
   const mark = (
     <a href={homeHref} aria-label={appName} className="grid size-10 shrink-0 place-items-center rounded-[8px] text-[32px] leading-none focus-ring">
@@ -747,7 +742,7 @@ function RailOnboardingScreen({
               <ul className="mt-8 max-w-[434px] border-b border-line pb-[23px] md:mt-10">
                 {CHAPTERS.map((one) => (
                   <li key={one.id}>
-                    <button type="button" className="group -mx-3 flex h-[72px] w-[calc(100%+24px)] cursor-pointer items-center gap-4 rounded-[16px] px-3 text-start transition-colors duration-200 focus-ring-inset hover:bg-(--tile)" onClick={() => visit(one.id)}>
+                    <button type="button" className="group -mx-3 flex h-[72px] w-[calc(100%+24px)] cursor-pointer items-center gap-4 rounded-[16px] px-3 text-start transition-colors duration-200 focus-ring-inset hover:bg-(--tile)" onClick={() => visit(one.first)}>
                       <span className={cn("block size-12 shrink-0 overflow-hidden", one.id === "about" ? "rounded-full" : "rounded-[12px]")}>{media[one.id]}</span>
                       <span className="min-w-0 flex-1 text-[14px] leading-[18px]">
                         <span className="block font-semibold">{one.label}</span>
@@ -799,7 +794,6 @@ function RailOnboardingScreen({
   /* ---- The chapters ---- */
 
   const wait = missing()
-  const kindIcon = kind?.icon
 
   const steps: Partial<Record<RailOnboardingStep, () => React.ReactNode>> = {
     years: () => (
@@ -1049,7 +1043,7 @@ function RailOnboardingScreen({
                     <Picture photo={photoOf(draft.photo)} />
                   </span>
                 ) : (
-                  (kindIcon ?? <TagIcon size={24} />)
+                  (kind?.icon ?? <TagIcon size={24} />)
                 )}
               </span>
               <span className="text-[16px] leading-5 font-medium">{kind?.label}</span>
@@ -1156,7 +1150,7 @@ function RailOnboardingScreen({
 
   return (
     <Frame ref={root} className={cn("flex min-h-dvh flex-col bg-(--stage) text-ink md:h-dvh md:min-h-[600px] md:flex-row", className)}>
-      <Rail at={at} reached={FLOW.slice(0, furthest + 1).reduce((most, one) => Math.max(most, CHAPTERS.findIndex((c) => c.id === CHAPTER_OF[one])), checked ? CHAPTERS.length - 1 : 0)} wide={wide} onWide={setWide} mark={mark} media={media} said={said} busy={pending !== null} onVisit={visit} />
+      <Rail at={at} reached={FLOW.slice(0, furthest + 1).reduce((most, one) => Math.max(most, CHAPTERS.findIndex((c) => c.id === CHAPTER_OF[one])), 0)} wide={wide} onWide={setWide} mark={mark} media={media} said={said} busy={pending !== null} onVisit={visit} />
       <form
         noValidate
         className="flex min-w-0 flex-1 flex-col bg-page max-md:rounded-t-[20px] md:my-3 md:me-3 md:min-h-0 md:rounded-[20px]"
@@ -1327,7 +1321,7 @@ function Rail({
   media: Record<Chapter, React.ReactNode>
   said: Record<Chapter, string>
   busy: boolean
-  onVisit: (chapter: Chapter) => void
+  onVisit: (first: RailOnboardingStep) => void
 }) {
   return (
     <nav
@@ -1361,7 +1355,7 @@ function Rail({
                 aria-current={n === at ? "step" : undefined}
                 aria-label={filled ? `${one.label}, done` : one.label}
                 className={cn("flex cursor-pointer items-center gap-4 rounded-[14px] text-start outline-offset-8! focus-ring disabled:cursor-default", !wide && "md:w-(--tile-size)")}
-                onClick={() => onVisit(one.id)}
+                onClick={() => onVisit(one.first)}
               >
                 <span
                   className={cn(
@@ -1594,13 +1588,12 @@ function Years({ value, onChange }: { value: number; onChange: (value: number) =
 function Price({ value, currency, hint, wrong, onChange }: { value: number | null; currency: string; hint: number; wrong: boolean; onChange: (value: number | null) => void }) {
   const parts = React.useMemo(() => new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).formatToParts(1), [currency])
   const sign = parts.find((part) => part.type === "currency")?.value ?? currency
-  const isAfter = parts[0].type !== "currency"
   const say = (amount: number) => amount.toLocaleString("en-US")
   const text = value ? say(value) : ""
   const type = "text-[64px] leading-[72px] font-bold tracking-[-0.04em] md:text-[96px] md:leading-[104px]"
 
   return (
-    <label className={cn(type, "mx-auto mt-8 flex max-w-full cursor-text items-baseline justify-center md:mt-[52px]", isAfter && "flex-row-reverse")}>
+    <label className={cn(type, "mx-auto mt-8 flex max-w-full cursor-text items-baseline justify-center md:mt-[52px]")}>
       <span className={cn("transition-colors duration-300", !value && "text-(--big)")}>{sign}</span>
       <span className="relative min-w-0">
         <span aria-hidden className="invisible pe-1 whitespace-pre">
@@ -1670,7 +1663,6 @@ function Window({
   title,
   text,
   save = "Save",
-  busy = false,
   problem,
   tall = false,
   onClose,
@@ -1681,7 +1673,6 @@ function Window({
   title: string
   text?: string
   save?: string
-  busy?: boolean
   problem?: string
   tall?: boolean
   onClose: () => void
@@ -1690,7 +1681,7 @@ function Window({
 }) {
   const [keep, giveBack] = useWayBack()
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && !busy && onClose()}>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent
         data-density="comfortable"
         showCloseButton={false}
@@ -1708,7 +1699,7 @@ function Window({
           className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
-            if (!busy) onSave()
+            onSave()
           }}
         >
           <Cross className="absolute end-4 top-4 z-10" onClick={onClose} />
@@ -1723,7 +1714,7 @@ function Window({
               {problem}
             </p>
           )}
-          <Bar save={save} busy={busy} onClose={onClose} />
+          <Bar save={save} onClose={onClose} />
         </form>
       </DialogContent>
     </Dialog>

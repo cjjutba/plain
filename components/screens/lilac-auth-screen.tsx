@@ -307,8 +307,7 @@ function LilacAuthScreen({
           label="Use passkey"
           icon={<KeyIcon play="none" size={14} />}
           onAct={async () => {
-            if (!actions.onPasskey) return "Passkeys can't be checked here. Use a 2FA code instead."
-            const message = problemIn(await actions.onPasskey())
+            const message = problemIn(await actions.onPasskey?.())
             if (message) return message
             done()
           }}

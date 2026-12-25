@@ -419,23 +419,6 @@ type Unread = { count: number; mentions: number }
 type Jump = { id: string; n: number } | null
 type Open = { name: PlumChatDialog; tab?: string } | null
 
-function useValue({ me, people, channels, now, timeZone, settings, recent, pop, can }: Omit<Chat, "people" | "channels" | "times"> & { people: ChatPerson[]; channels: ChatChannel[]; timeZone?: string }): Chat {
-  return React.useMemo(
-    () => ({
-      me,
-      now,
-      settings,
-      recent,
-      pop,
-      can,
-      people: new Map(people.map((person) => [person.id, person])),
-      channels: new Map(channels.map((channel) => [channel.id, channel])),
-      times: timesIn(timeZone),
-    }),
-    [me, people, channels, now, timeZone, settings, recent, pop, can]
-  )
-}
-
 /** What every part reads: who and what there is, and how to write a time. */
 type Chat = {
   me: string
@@ -660,7 +643,20 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     }),
     [onSend, onEdit, onDelete, onReact, onPin, onSave, onSchedule, onCreateChannel, onUpdateChannel, onLeaveChannel, onStatus, onPresence, onPause, onJoinCall, onCallDevice, messageHref, onSignOut]
   )
-  const chat = useValue({ me, people, channels: rooms.items, now, timeZone, settings, recent, pop, can })
+  const chat = React.useMemo<Chat>(
+    () => ({
+      me,
+      now,
+      settings,
+      recent,
+      pop,
+      can,
+      people: new Map(people.map((person) => [person.id, person])),
+      channels: new Map(rooms.items.map((channel) => [channel.id, channel])),
+      times: timesIn(timeZone),
+    }),
+    [me, people, rooms.items, now, timeZone, settings, recent, pop, can]
+  )
 
   /* ------------------------------------------------------ What they do */
 
@@ -1094,7 +1090,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
 
             <SearchWindow open={open?.name === "search"} query={place.view === "search" ? (place.query ?? "") : ""} />
             <CreateWindow open={open?.name === "create"} />
-            <SettingsWindow open={open?.name === "settings"} tab={open?.tab} />
+            <SettingsWindow open={open?.name === "settings"} />
             <ShortcutsWindow open={open?.name === "shortcuts"} />
             <StatusWindow open={open?.name === "status"} />
             {channel && <DetailsWindow key={channel.id} open={open?.name === "details"} tab={open?.tab} channel={channel} />}
@@ -3347,12 +3343,12 @@ function Thread({ parent, editing, jump }: Editor & { parent: ChatMessage }) {
         </button>
       }
     >
-      <ThreadBody parent={parent} channel={channel} editing={editing} jump={jump} autoFocus />
+      <ThreadBody parent={parent} channel={channel} editing={editing} jump={jump} />
     </Side>
   )
 }
 
-function ThreadBody({ parent, channel, editing, jump, autoFocus = false, inCard = false }: Editor & { parent: ChatMessage; channel: ChatChannel; autoFocus?: boolean; inCard?: boolean }) {
+function ThreadBody({ parent, channel, editing, jump, inCard = false }: Editor & { parent: ChatMessage; channel: ChatChannel; inCard?: boolean }) {
   const chat = useChat()
   const act = useAct()
   const data = useData()
@@ -3423,7 +3419,7 @@ function ThreadBody({ parent, channel, editing, jump, autoFocus = false, inCard 
             placeholder="Reply"
             start={data.drafts[parent.id] ?? ""}
             mode="thread"
-            autoFocus={autoFocus}
+            autoFocus={!inCard}
             onUp={() => act.editLast(channel.id, parent.id)}
             onSend={({ text, files }, alsoInChannel) => act.send({ channel: channel.id, text, files, replyTo: parent.id, ...(alsoInChannel && { alsoInChannel }) })}
           />
@@ -3712,7 +3708,7 @@ function PauseRows() {
   )
 }
 
-function MeMenu({ side, align = "end", className, children }: { side: "right" | "bottom" | "top"; align?: "start" | "end"; className: string; children: React.ReactNode }) {
+function MeMenu({ side, className, children }: { side: "right" | "bottom"; className: string; children: React.ReactNode }) {
   const chat = useChat()
   const act = useAct()
   const { can } = chat
@@ -3723,7 +3719,7 @@ function MeMenu({ side, align = "end", className, children }: { side: "right" | 
       <DropdownMenuTrigger aria-label={`You, ${me.name}`} className={className}>
         {children}
       </DropdownMenuTrigger>
-      <DropdownMenuContent data-density="compact" side={side} align={align} className={cn(chat.pop, menuBox, "w-[300px]")}>
+      <DropdownMenuContent data-density="compact" side={side} align="end" className={cn(chat.pop, menuBox, "w-[300px]")}>
         <div className="flex items-center gap-2 px-6 pt-2 pb-3">
           <Face person={me} size={36} />
           <span className="min-w-0 leading-[18px]">
@@ -5647,11 +5643,11 @@ function StatusBody() {
   )
 }
 
-function SettingsWindow({ open, tab = "look" }: { open: boolean; tab?: string }) {
+function SettingsWindow({ open }: { open: boolean }) {
   const chat = useChat()
   const act = useAct()
   const { settings } = chat
-  const [at, setAt] = React.useState(tab)
+  const [at, setAt] = React.useState("look")
   const tabs = [["look", "Appearance", PaletteIcon], ["messages", "Messages", MessageIcon]] as const
   const name = React.useId()
   return (

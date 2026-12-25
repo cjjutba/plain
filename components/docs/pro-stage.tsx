@@ -216,7 +216,6 @@ export function ProStage({
           {running ? (
             <BlockFrame
               key={src}
-              name={view.id}
               src={src}
               title={`${title}, ${view.label}`}
               width={phone ? 390 : 1280}

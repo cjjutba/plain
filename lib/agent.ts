@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES, byCategory, findComponent, type Category, type Item } from "@/lib/catalog";
+import { CATEGORIES, DESIGN_PAGES, DOC_PAGES, byCategory, findComponent, type Category, type Item } from "@/lib/catalog";
 import { componentDetails } from "@/lib/details";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_CATEGORIES, ICON_STYLES, findIcon, iconExport, iconStyles, iconUsage, relatedIcons, type IconCategory, type IconItem } from "@/lib/icons";
@@ -847,4 +847,3 @@ export function llmsText() {
   );
 }
 
-export { COMPONENTS, findComponent };

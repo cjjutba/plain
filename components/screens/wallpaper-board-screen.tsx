@@ -444,7 +444,7 @@ function Screen({
   const [compose, setCompose] = React.useState<Compose | null>(defaultShow === "compose" && firstList && (onCardCreate || onCardsChange) ? { listId: firstList, before: null } : null)
   const [roving, setRoving] = React.useState<string | null>(null)
   const [drag, setDrag] = React.useState<Drag | null>(null)
-  const [status, setStatus] = React.useState("")
+  const [status, say] = React.useState("")
 
   const root = React.useRef<HTMLDivElement>(null)
   const aim = React.useRef<string | null>(null)
@@ -474,7 +474,6 @@ function Screen({
 
   /* ---- Saving ---- */
 
-  const say = (text: string) => setStatus(text)
   const fail = (what: string, failed: { error: string; replaced?: boolean } | undefined) => {
     if (failed && !failed.replaced) {
       toast.error(what, { description: failed.error })
@@ -591,16 +590,15 @@ function Screen({
     void addCard(event ? { ...card, notes: [event] } : card, before)
     say(`Added ${title.trim()} to ${listTitle(listId)}`)
   }
-  const archiveValues = (archived: boolean) => ({ archived })
   function archive(id: string) {
     const card = cardNow(id)
     if (!card || !can.edit) return
     setPop(null)
     setQuick(null)
     if (openId === id) setOpenId(null)
-    const step: Step = { name: "Archive card", undo: () => void saveCard(id, archiveValues(false)), redo: () => void saveCard(id, archiveValues(true)) }
+    const step: Step = { name: "Archive card", undo: () => void saveCard(id, { archived: false }), redo: () => void saveCard(id, { archived: true }) }
     remember(step)
-    void saveCard(id, archiveValues(true), eventNow("archived this card")).then((ok) => ok || forget(step))
+    void saveCard(id, { archived: true }, eventNow("archived this card")).then((ok) => ok || forget(step))
     say(`Archived ${card.title}`)
     toast("Card archived", {
       description: card.title,
@@ -608,7 +606,7 @@ function Screen({
         label: "Undo",
         onClick: () => {
           forget(step)
-          void saveCard(id, archiveValues(false))
+          void saveCard(id, { archived: false })
         },
       },
     })
@@ -670,7 +668,7 @@ function Screen({
   }
   function archiveAll(id: string) {
     const inside = cards.current().filter((c) => c.listId === id && !c.archived)
-    asOne("Archive all cards", () => inside.forEach((card) => patch(card.id, archiveValues(true), "Archive card", "archived this card")))
+    asOne("Archive all cards", () => inside.forEach((card) => patch(card.id, { archived: true }, "Archive card", "archived this card")))
     toast(`${plural(inside.length, "card")} archived`, { description: listTitle(id) })
   }
 
@@ -907,7 +905,7 @@ function Screen({
       lists: can.moveList,
       set: (next) => {
         setDrag(next)
-        if (next && next.kind === "card" && "list" in next.over && next.over.list) setStatus(`Over ${listTitle(next.over.list)}`)
+        if (next && next.kind === "card" && "list" in next.over && next.over.list) say(`Over ${listTitle(next.over.list)}`)
       },
       drop: ({ kind, id, over }) => {
         if ("slot" in over) {
@@ -3065,7 +3063,7 @@ function BoardMenu({
   onMarks: (on: boolean) => void
   onKeys: () => void
 }) {
-  const { acts, can, names, people, now, lists } = useKit()
+  const { acts, can, names, people, now } = useKit()
   const [words, setWords] = React.useState("")
   const [sure, setSure] = React.useState<string | null>(null)
   const back = () => onPage("root")
@@ -3167,7 +3165,7 @@ function BoardMenu({
     )
   }
   const seen = VISIBILITY[board.visibility ?? "team"]
-  const away = shelf.length + (lists.length ? cards.filter((card) => card.archived).length : 0)
+  const away = shelf.length + cards.filter((card) => card.archived).length
   const row = "h-9 py-0 font-medium"
   return (
     <>
@@ -3931,8 +3929,8 @@ function QuickEdit({ card, box: from, onClose, onReturn, children }: { card: Wal
     { name: "Copy card", Icon: CopyIcon, run: () => (acts.current.copy(card.id), onClose()), show: can.create },
     { name: "Archive", Icon: ArchiveIcon, run: () => acts.current.archive(card.id), show: true },
   ].filter((item) => item.show)
-  const wide = typeof window === "undefined" ? 1512 : window.innerWidth
-  const tall = typeof window === "undefined" ? 945 : window.innerHeight
+  const wide = window.innerWidth
+  const tall = window.innerHeight
   const flip = from.x + from.width + 190 > wide
   const phone = wide < 768
   const y = Math.max(12, Math.min(from.y, tall - items.length * 36 - 16))
@@ -4997,11 +4995,11 @@ function sayAgo(at: string, now: string) {
   if (!now) return sayDay(at, now)
   const minutes = Math.round((count(now) - count(at)) / 6e4)
   if (minutes < 1) return "just now"
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`
-  if (minutes < 1440) return `${Math.floor(minutes / 60)} ${minutes < 120 ? "hour" : "hours"} ago`
+  if (minutes < 60) return `${plural(minutes, "minute")} ago`
+  if (minutes < 1440) return `${plural(Math.floor(minutes / 60), "hour")} ago`
   return `${sayDay(at, now)}, ${sayTime(at)}`
 }
-const plural = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 
 function dueState(card: WallpaperCard, now: string): "done" | "late" | "soon" | "later" {
   if (card.done) return "done"

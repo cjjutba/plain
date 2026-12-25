@@ -145,8 +145,7 @@ const BACK: Partial<Record<GalleryAuthStep, GalleryAuthStep>> = {
   "new-password": "log-in",
 }
 
-const LESS_MOTION = "(prefers-reduced-motion: reduce)"
-const lessMotion = () => window.matchMedia(LESS_MOTION).matches
+const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 function GalleryAuthScreen({
   appName = "Plain",
@@ -268,7 +267,6 @@ function GalleryAuthScreen({
           Enter your email address
         </Title>
         <OneField
-          key="email"
           focus={moved}
           label="Email address"
           type="email"
@@ -300,7 +298,6 @@ function GalleryAuthScreen({
       <>
         <Title text="Use at least 8 characters">Choose a password</Title>
         <OneField
-          key="password"
           focus={moved}
           label="Password"
           type="password"
@@ -324,7 +321,6 @@ function GalleryAuthScreen({
       <>
         <Title text="So we know what to call you">What&apos;s your full name?</Title>
         <OneField
-          key="name"
           focus={moved}
           label="Name"
           name="name"
@@ -343,7 +339,6 @@ function GalleryAuthScreen({
       <>
         <Title text="It shapes what we show you first">How old are you?</Title>
         <OneField
-          key="age"
           focus={moved}
           label="Age"
           name="age"
@@ -393,7 +388,6 @@ function GalleryAuthScreen({
       <>
         <Title text="Enter your email and we'll send you a link to reset your password.">Reset password</Title>
         <OneField
-          key="reset"
           focus={moved}
           label="Email"
           type="email"
@@ -1199,17 +1193,15 @@ const shore = picture(800, 640,
   `<path d="M208 606L360 582L330 602Z" fill="#6e4f24" opacity="0.45" filter="url(#s)"/><path d="M184 448L206 602" stroke="#4a3320" stroke-width="7" stroke-linecap="round"/><path d="M82 472C104 404 250 386 290 446Z" fill="#c9502f"/><path d="M122 466C136 422 168 408 184 410L162 463ZM212 454C214 428 200 412 184 410C228 402 262 420 254 450Z" fill="#f6ecd4"/><path d="M82 472L290 446" stroke="#8f2f1a" stroke-width="4"/>` +
   `<path d="M262 590l78 -12l18 24l-78 13Z" fill="#2f5a86"/><path d="M276 597l66 -10" stroke="#f6ecd4" stroke-width="4"/>`)
 
-const DRAWINGS = [lamp, room, vessels, dunes, paper, stair, fruit, shore]
-
 const IMAGES: GalleryImage[] = [
-  { src: DRAWINGS[0], alt: "A dome lamp and a closed book on a green cloth", width: 800, height: 640 },
-  { src: DRAWINGS[1], alt: "An arched window lighting a room with a chair, a plant and two shelves", width: 600, height: 800 },
-  { src: DRAWINGS[2], alt: "Three vessels and dry stems casting a long shadow", width: 600, height: 800 },
-  { src: DRAWINGS[3], alt: "Desert dunes under a low sun", width: 600, height: 800 },
-  { src: DRAWINGS[4], alt: "Coloured paper shapes laid over one another", width: 600, height: 800 },
-  { src: DRAWINGS[5], alt: "A terracotta stair under an arch open to the sky", width: 600, height: 800 },
-  { src: DRAWINGS[6], alt: "Oranges on a plate on a blue cloth", width: 600, height: 800 },
-  { src: DRAWINGS[7], alt: "A white house above the sea with a striped umbrella", width: 800, height: 640 },
+  { src: lamp, alt: "A dome lamp and a closed book on a green cloth", width: 800, height: 640 },
+  { src: room, alt: "An arched window lighting a room with a chair, a plant and two shelves", width: 600, height: 800 },
+  { src: vessels, alt: "Three vessels and dry stems casting a long shadow", width: 600, height: 800 },
+  { src: dunes, alt: "Desert dunes under a low sun", width: 600, height: 800 },
+  { src: paper, alt: "Coloured paper shapes laid over one another", width: 600, height: 800 },
+  { src: stair, alt: "A terracotta stair under an arch open to the sky", width: 600, height: 800 },
+  { src: fruit, alt: "Oranges on a plate on a blue cloth", width: 600, height: 800 },
+  { src: shore, alt: "A white house above the sea with a striped umbrella", width: 800, height: 640 },
 ]
 
 export { GalleryAuthScreen, type GalleryAuthActions, type GalleryAuthStep, type GalleryImage, type InterestGroup }

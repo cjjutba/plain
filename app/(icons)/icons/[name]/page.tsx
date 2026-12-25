@@ -252,13 +252,11 @@ async function Content({ params }: Props) {
       id: "source",
       title: "Source",
       body: (
-        <>
-          <Snippet
-            name={info.file}
-            code={readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), info.file), "utf8")}
-            className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
-          />
-        </>
+        <Snippet
+          name={info.file}
+          code={readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), info.file), "utf8")}
+          className="[&_[data-slot=code-block-code]]:max-h-[440px] [&_[data-slot=code-block-code]]:overflow-y-auto"
+        />
       ),
     },
   ];

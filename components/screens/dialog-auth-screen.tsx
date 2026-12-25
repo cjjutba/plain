@@ -349,7 +349,7 @@ function DialogAuthScreen({
     if (step === "password") {
       return (
         <>
-          <Title text={<Who email={address} lead="Enter your password for" onChange={() => go("log-in")} />}>Enter your password</Title>
+          <Title text={<Who email={address} onChange={() => go("log-in")} />}>Enter your password</Title>
           <PasswordForm
             focus={moved}
             email={email}
@@ -1124,10 +1124,10 @@ function Title({ children, text, focus = false }: { children: string; text: Reac
   )
 }
 
-function Who({ email, lead, onChange }: { email: string; lead: string; onChange: () => void }) {
+function Who({ email, onChange }: { email: string; onChange: () => void }) {
   return (
     <>
-      {lead} {email}.{" "}
+      Enter your password for {email}.{" "}
       <button type="button" className={cn(textLink, "text-(--link) hover:underline")} onClick={onChange}>
         Change
       </button>

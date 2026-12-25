@@ -171,7 +171,6 @@ function serveRegistry() {
 function targetOf(file: RegistryFile) {
   if (file.target) return file.target.replace(/^~\//, "").replace(/^@(components|lib|hooks|ui)\//, (_, alias: string) => (alias === "ui" ? "components/ui/" : alias + "/"));
   if (file.type === "registry:ui") return "components/ui/" + basename(file.path);
-  if (isWindows) return "components/" + basename(file.path);
   return file.path;
 }
 

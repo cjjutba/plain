@@ -1049,7 +1049,7 @@ function DataGrid<R>({
     onChangesChange?.(next)
   }
 
-  function write(list: { r: number; c: number; value: unknown }[], remember = true) {
+  function write(list: { r: number; c: number; value: unknown }[]) {
     const edits: GridEdit[] = []
     for (const { r, c, value } of list) {
       if (!canEdit(r, c)) continue
@@ -1077,7 +1077,7 @@ function DataGrid<R>({
       return
     }
     const base = latest.current
-    if (remember) history.current.push(edits.map((e) => ({ rowId: e.rowId, columnId: e.columnId, had: !!base[e.rowId] && e.columnId in base[e.rowId], value: base[e.rowId]?.[e.columnId] })))
+    history.current.push(edits.map((e) => ({ rowId: e.rowId, columnId: e.columnId, had: !!base[e.rowId] && e.columnId in base[e.rowId], value: base[e.rowId]?.[e.columnId] })))
     if (history.current.length > 100) history.current.shift()
     putChanges(
       patch(
