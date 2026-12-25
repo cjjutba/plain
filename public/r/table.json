@@ -3,7 +3,6 @@
   "name": "table",
   "title": "Table",
   "description": "A plain data table. Hairlines between rows, a small grey header, and a row height that follows the density.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"

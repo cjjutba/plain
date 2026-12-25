@@ -214,10 +214,9 @@ when a task leaves you a choice.
 ## Rules
 
 - Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-full`,
-  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The three
-  exceptions are the deliberately bad "generated" card in
-  `components/site/compare.tsx`, the provider logos, and the `look` at the top
-  of a screen that has its own.
+  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The two
+  exceptions are the provider logos, and the `look` at the top of a screen that
+  has its own.
 - The components and the site are white and black with one blue
   accent, `--brand`. `DESIGN.md` says where it goes. The main button stays ink.
   An app sets `--brand` for a colour of its own. There is no `data-brand`, and

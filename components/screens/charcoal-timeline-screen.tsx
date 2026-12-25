@@ -1760,7 +1760,7 @@ function Timeline({
           </div>
         </div>
       )}
-      {tray && <Undated tasks={undated} onPress={press} onClose={onTray} onDone={() => skipClick.current} held={drag?.mode === "tray" ? drag.id : null} live={live} canEdit={can.edit} />}
+      {tray && <Undated tasks={undated} onPress={press} onClose={onTray} onDone={() => skipClick.current} held={drag?.mode === "tray" ? drag.id : null} canEdit={can.edit} />}
     </section>
   )
 }
@@ -2180,7 +2180,7 @@ const Lines = React.memo(function Lines({ links, chosen, critical, canEdit }: { 
           const lit = chosen.has(link.from.id) || chosen.has(link.to.id) || over === link.key
           const quiet = !!critical && !(critical.has(link.from.id) && critical.has(link.to.id))
           return (
-            <g key={link.key + link.path} className={cn("animate-in duration-200 fade-in-0 motion-reduce:animate-none", link.clash ? "text-(--clash)" : lit ? "text-(--focus)" : "text-(--arrow)")} opacity={quiet ? 0.3 : 1} data-clash={link.clash || undefined}>
+            <g key={link.key + link.path} className={cn("animate-in duration-200 fade-in-0 motion-reduce:animate-none", link.clash ? "text-(--clash)" : lit ? "text-(--focus)" : "text-(--arrow)")} opacity={quiet ? 0.3 : 1}>
               <Route link={link} strong={lit || link.clash} />
               {canEdit && <path d={link.path} fill="none" stroke="transparent" strokeWidth={11} className="pointer-events-[stroke]" onPointerEnter={() => enter(link.key)} onPointerLeave={leave} />}
             </g>
@@ -2233,7 +2233,7 @@ function LiveLines({ links, held, drag, live, place }: { links: Link[]; held: Se
         .map((link) => {
           const next = connect(shift(link.from), shift(link.to), NONE)
           return (
-            <g key={link.key} className={next.clash ? "text-(--clash)" : "text-(--focus)"} data-clash={next.clash || undefined}>
+            <g key={link.key} className={next.clash ? "text-(--clash)" : "text-(--focus)"}>
               <Route link={next} strong />
             </g>
           )
@@ -2256,7 +2256,7 @@ function LinkLine({ from, side, live }: { from: Box; side: "start" | "end"; live
 
 /* ---- Tasks with no date ---- */
 
-function Undated({ tasks, onPress, onClose, onDone, held, live, canEdit }: { tasks: TimelineTask[]; onPress: (event: React.PointerEvent) => void; onClose: () => void; onDone: () => boolean; held: string | null; live: LiveStore; canEdit: boolean }) {
+function Undated({ tasks, onPress, onClose, onDone, held, canEdit }: { tasks: TimelineTask[]; onPress: (event: React.PointerEvent) => void; onClose: () => void; onDone: () => boolean; held: string | null; canEdit: boolean }) {
   const { acts, person } = useKit()
   const one = held ? tasks.find((task) => task.id === held) : undefined
   return (
@@ -2279,13 +2279,13 @@ function Undated({ tasks, onPress, onClose, onDone, held, live, canEdit }: { tas
         ))}
       </ul>
       {!tasks.length && <p className="px-4 pb-4 text-ink-2">Every task has a date.</p>}
-      {one && <TrayGhost task={one} live={live} />}
+      {one && <TrayGhost task={one} />}
     </aside>
   )
 }
 
 /** The card under the pointer on its way from the tray to a day. */
-function TrayGhost({ task, live }: { task: TimelineTask; live: LiveStore }) {
+function TrayGhost({ task }: { task: TimelineTask }) {
   const box = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     const move = (event: PointerEvent) => {
@@ -2293,7 +2293,7 @@ function TrayGhost({ task, live }: { task: TimelineTask; live: LiveStore }) {
     }
     window.addEventListener("pointermove", move)
     return () => window.removeEventListener("pointermove", move)
-  }, [live])
+  }, [])
   return (
     <div ref={box} aria-hidden className="pointer-events-none fixed inset-0 z-50 h-fit w-fit max-w-52 truncate rounded-[4px] bg-surface px-2.5 py-2 text-[12px] leading-[14px] shadow-(--elev-pop)" style={{ translate: "-999px -999px" }}>
       {task.name}
@@ -3183,7 +3183,7 @@ function SettingsPane({ kind, settings, onSet, onClose, canEdit }: { kind: "opti
     <Pane label={kind === "options" ? "Options" : "Customize"} className="w-[380px]">
       <div className="flex h-14 shrink-0 items-center border-b border-line ps-6 pe-3 max-md:ps-4">
         <h2 className="flex-1 text-[16px] font-medium">{kind === "options" ? "Options" : "Customize"}</h2>
-        <button type="button" data-first aria-label="Close" className={iconButton} onClick={onClose}>
+        <button type="button" aria-label="Close" className={iconButton} onClick={onClose}>
           <CollapseIcon />
         </button>
       </div>
@@ -3782,7 +3782,6 @@ function TaskPane({ task, wide, onWide, onClose, projectName, projectColor }: { 
   const { acts, can, person, me, today, byId, kids, sections } = useKit()
   const [scrolled, setScrolled] = React.useState(false)
   const [adding, setAdding] = React.useState(false)
-  const pane = React.useRef<HTMLDivElement>(null)
   const parent = task.parentId ? byId.get(task.parentId) : undefined
   const parts = kids.get(task.id) ?? NONE
   const span = spanOf(task)
@@ -3863,7 +3862,7 @@ function TaskPane({ task, wide, onWide, onClose, projectName, projectColor }: { 
           </Tip>
         </div>
       </div>
-      <div ref={pane} onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 60)} className="@container flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:var(--strong)_transparent] [scrollbar-width:thin]">
+      <div onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 60)} className="@container flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:var(--strong)_transparent] [scrollbar-width:thin]">
         <div className={cn("flex flex-col px-6 pt-4 pb-8 max-md:px-4", wide && "mx-auto w-full max-w-[900px]")}>
           {parent && (
             <button type="button" onClick={() => acts.current.open(parent.id)} className="mb-1 flex w-fit max-w-full cursor-pointer items-center gap-1 rounded-[4px] text-[12px] text-(--pick-ink) focus-ring hover:underline">

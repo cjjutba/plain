@@ -16,15 +16,12 @@ export function FrameCard({
   href,
   pictures,
   title,
-  label,
   mode,
   live,
 }: {
   href: string;
   pictures: Pictures;
   title: string;
-  /** A small word beside the title. */
-  label?: string;
   /** The mode the picture is in, for a screen with a look of its own. Left out, it follows the site. */
   mode?: Mode;
   /** The name of the screen it shows, to open it live. */
@@ -43,7 +40,6 @@ export function FrameCard({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2 text-[14.5px] font-medium">
             {title}
-            {label && <span className="text-[12.5px] font-normal text-ink-2">{label}</span>}
           </span>
         </span>
         <ArrowUpRightIcon play="none" className="size-4 shrink-0 text-ink-3" />

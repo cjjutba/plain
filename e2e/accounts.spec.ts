@@ -649,6 +649,8 @@ test("someone who is signed in opens the library in place of the landing page, a
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
   await expect(cards).toHaveCount(12);
+  /* The bar above has the search. */
+  await expect(library.getByRole("button", { name: "Search the library" })).toBeHidden();
   await library.getByRole("button", { name: "Show more" }).press("Enter");
   await expect(cards).toHaveCount(24);
   /* What is saved, the newest first. */
