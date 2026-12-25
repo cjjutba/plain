@@ -88,7 +88,7 @@ function Joining() {
 }
 
 /**
- * The end of the header: `children` for a visitor while accounts are off, then Join free, Get Pro, or only the menu.
+ * The end of the header: `children` for a visitor while accounts are off, then Join free, Unlock Pro, or only the menu.
  * A page is a file for everyone, so it has all of them. What MEMBER_SCRIPT put on <html> shows the right ones
  * from the first paint, and nobody who is signed in sees Join free first.
  */
@@ -114,7 +114,7 @@ export function NavAccount({ className, children }: { className?: string; childr
             Join free
           </Button>
           <Button asChild className={cn("not-free:hidden", className)}>
-            <Link href="/pricing">Get Pro</Link>
+            <Link href="/pricing">Unlock Pro</Link>
           </Button>
         </>
       ) : (
