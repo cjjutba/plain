@@ -1,11 +1,11 @@
 import { Icon, beat, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "star", as: "body", d: "M7.58 2.36c.72-1.05 2.2-.82 2.57 .41l.66 2.23c.13 .43 .39 .72 .83 .84l2.22 .71c1.2 .39 1.43 1.85 .4 2.59l-1.83 1.33c-.34 .25-.55 .62-.53 1.08l0 2.23c-.01 1.32-1.32 1.97-2.32 1.2l-1.76-1.34c-.41-.32-.9-.4-1.38-.22l-2.09 .73c-1.18 .42-2.23-.61-1.83-1.86l.69-2.12c.17-.43 .08-.85-.17-1.19l-1.33-1.83c-.75-1.03-.08-2.34 1.18-2.34l2.33 .01c.45 .02 .79-.18 1.05-.54Z" },
-  { part: "glint", as: "line", d: "M5.23 7.56c1.01 .01 1.73-.38 2.17-1.23", cut: true, stone: true },
+  { part: "star", as: "body", d: "M6.7 2.5c.55-1.15 2.05-1.15 2.6 0l1 2.1c.2.4.5.65.95.7l2.3.35c1.25.2 1.7 1.6.8 2.5l-1.6 1.6c-.3.3-.45.7-.35 1.15l.35 2.2c.2 1.3-1 2.15-2.1 1.55l-1.95-1.05c-.45-.25-.95-.25-1.4 0l-1.95 1.05c-1.1.6-2.3-.25-2.1-1.55l.35-2.2c.1-.45-.05-.85-.35-1.15l-1.6-1.6c-.9-.9-.45-2.3.8-2.5l2.3-.35c.45-.05.75-.3.95-.7Z" },
+  { part: "glint", as: "line", d: "M5.2 8c1-.15 1.65-.65 1.95-1.55", cut: true, stone: true },
 ]
 
-/* It ducks, spins on by one point and springs back to size, so it ends where it began. */
+/* It twinkles: two quick beats, the second one softer. */
 const motion: IconMotion = {
   star: beat("8px 8.4px"),
   glint: beat("8px 8.4px", { delay: 40 }),

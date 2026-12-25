@@ -47,13 +47,16 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
 
   const clear = (shape: IconShape) => shape.over && path({ shape, colour: "black", width: line + 2 * CLEAR, filled: shape.as === "body" })
 
-  /* A sheet of colour that shows where the shapes in its mask are white. */
+  /*
+   * A sheet of colour that shows where the shapes in its mask are white. It is
+   * one very thick line, so it takes the stroke of the svg as any line does.
+   */
   const sheet = (shapes: React.ReactNode, name: string) => (
-    <g key={name} stroke="none">
+    <g key={name}>
       <mask id={`${id}-${name}`} maskUnits="userSpaceOnUse" {...AREA}>
         <g stroke="white">{shapes}</g>
       </mask>
-      <rect {...AREA} fill="currentColor" mask={`url(#${id}-${name})`} />
+      <path d="M-4 8L20 8.01" strokeWidth={24} strokeLinecap="butt" mask={`url(#${id}-${name})`} />
     </g>
   )
 

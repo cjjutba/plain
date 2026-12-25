@@ -440,7 +440,7 @@ export function iconMarkdown(name: string, { source = true }: { source?: boolean
     ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...ICON_PROPS.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${d}\`` : "none"} | ${cell(w)} |`)].join("\n"),
     ICON_TRIGGER,
     "## SVG",
-    "The same drawings as files, without the motion.",
+    "The same drawings as files, without the motion. If one that has a mask is pasted into a page twice, each copy needs a mask id of its own.",
     ...ICON_STYLES.flatMap((s) => [s.label, fence("svg", iconSvg(icon.name, s.id))]),
     "## Related",
     list(relatedIcons(icon).map((i) => `${i.title}: \`@plain/icon-${i.name}\`, ${SITE_URL}/icons/${i.name}.md`)),

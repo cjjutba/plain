@@ -5872,7 +5872,7 @@
       "name": "icon-eye-off",
       "type": "registry:component",
       "title": "Eye off icon",
-      "description": "The line is drawn across again, and the eye squints under it.",
+      "description": "The lid lifts for a peek, shuts again and the lashes land with it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -6832,7 +6832,7 @@
       "name": "icon-music",
       "type": "registry:component",
       "title": "Music icon",
-      "description": "It hops and sways to the beat.",
+      "description": "It hops to the beat, the high note a touch late.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -7008,7 +7008,7 @@
       "name": "icon-plane",
       "type": "registry:component",
       "title": "Plane icon",
-      "description": "It draws back, takes off and glides home.",
+      "description": "It draws back, takes off with a puff behind it and glides home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -7520,7 +7520,7 @@
       "name": "icon-star",
       "type": "registry:component",
       "title": "Star icon",
-      "description": "It ducks, spins on by one point and springs back to size, so it ends where it began.",
+      "description": "It twinkles: two quick beats, the second one softer.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -7776,7 +7776,7 @@
       "name": "icon-trophy",
       "type": "registry:component",
       "title": "Trophy icon",
-      "description": "The cup is raised, tips to one side and comes back down onto its foot.",
+      "description": "The cup is raised and comes back down onto its foot.",
       "registryDependencies": [
         "@plain/icon"
       ],

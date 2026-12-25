@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "high", as: "body", d: "M11.75 7.9c-1.23 0-2.1 .87-2.1 2.1s.87 2.1 2.1 2.1 2.1-.87 2.1-2.1-.87-2.1-2.1-2.1Z", stone: true },
 ]
 
-/* It hops and sways to the beat. */
+/* It hops to the beat, the high note a touch late. */
 const motion: IconMotion = {
   notes: hop(1.3, "8px 14px"),
   low: hop(1.3, "8px 14px"),

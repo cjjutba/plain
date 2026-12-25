@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   pencil: scribble(),
   nib: scribble(),
-  line: draw(5, { delay: 160 }),
+  line: draw({ delay: 160 }),
 }
 
 function PencilIcon(props: IconProps) {

@@ -20,7 +20,7 @@ export const ICON_SECTIONS: DocSection[] = [
       <>
         <p>
           Plain has its own <A href="/icons">{ICONS.length} icons</A>, and nothing in the kit uses another set. They are drawn on a 16 grid with a
-          1.5 line and round ends, because 16px is the size an app shows them at. Each one is a soft shape that holds one small stone, like the Plain mark.
+          1.5 line and round ends, because 16px is the size an app shows them at. Each one is a soft shape with one small detail that carries the meaning.
         </p>
         <div className="flex flex-wrap items-center gap-6 rounded-xl border border-line bg-surface p-5 text-ink-2 shadow-card">
           <SearchIcon className="size-4" />

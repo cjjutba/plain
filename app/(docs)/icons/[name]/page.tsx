@@ -167,7 +167,7 @@ async function Content({ params }: Props) {
       title: "SVG",
       body: (
         <>
-          <p>The same drawings, without the motion.</p>
+          <p>The same drawings, without the motion. If you paste one that has a mask into a page twice, give each copy a mask id of its own.</p>
           {ICON_STYLES.map((s) => {
             const svg = iconSvg(name, s.id);
             const file = `${name}-${s.id}.svg`;

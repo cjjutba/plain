@@ -8,8 +8,8 @@ const drawing: IconDrawing = [
 
 /* The words are written in again. */
 const motion: IconMotion = {
-  one: draw(6),
-  two: draw(4, { delay: 120 }),
+  one: draw(),
+  two: draw({ delay: 120 }),
   page: settle(0.3),
 }
 

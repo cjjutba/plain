@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The letter hops and the line is drawn under it again. */
 const motion: IconMotion = {
   letter: hop(1.2, "8px 10.8px"),
-  line: draw(11, { delay: 60 }),
+  line: draw({ delay: 60 }),
 }
 
 function UnderlineIcon(props: IconProps) {

@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The line is drawn again and the tip shoots down. */
 const motion: IconMotion = {
-  line: draw(16),
+  line: draw(),
   head: nudge(1.1, 1.1, { delay: 120 }),
 }
 

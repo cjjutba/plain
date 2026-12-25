@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/terminal.tsx",
-      "content": "import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"prompt\", as: \"line\", d: \"M3 3C4.12 4.61 5.43 6.03 7 7.25C5.43 8.47 4.12 9.89 3 11.5\" },\n  { part: \"line\", as: \"line\", d: \"M8.75 12.5h4.75\", stone: true },\n]\n\n/* The prompt nudges forward and the line is typed again. */\nconst motion: IconMotion = {\n  prompt: nudge(1.2, 0),\n  line: draw(6, { delay: 100 }),\n}\n\nfunction TerminalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TerminalIcon }\n",
+      "content": "import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"prompt\", as: \"line\", d: \"M3 3C4.12 4.61 5.43 6.03 7 7.25C5.43 8.47 4.12 9.89 3 11.5\" },\n  { part: \"line\", as: \"line\", d: \"M8.75 12.5h4.75\", stone: true },\n]\n\n/* The prompt nudges forward and the line is typed again. */\nconst motion: IconMotion = {\n  prompt: nudge(1.2, 0),\n  line: draw({ delay: 100 }),\n}\n\nfunction TerminalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TerminalIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/terminal.tsx"
     }

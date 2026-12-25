@@ -4,7 +4,9 @@ import * as React from "react";
 import { expect, test, vi } from "vitest";
 
 import { BellIcon } from "@/components/icons/bell";
+import { CheckIcon } from "@/components/icons/check";
 import type { IconHandle } from "@/components/icons/icon";
+import { ThumbsUpIcon } from "@/components/icons/thumbs-up";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 test("a ref on an icon is the svg, and plays it", () => {
@@ -45,4 +47,36 @@ test("only an icon inside a control listens for the focus, because a browser mak
   render(<BellIcon role="img" tabIndex={0} aria-label="Alerts" />);
   expect(heard()).toContain(screen.getByRole("img", { name: "Alerts" }));
   listen.mockRestore();
+});
+
+test("a press that also turns an icon solid keeps moving, on the new drawing", async () => {
+  const playing: { on: Element; cancelled: boolean; currentTime: number }[] = [];
+  const animate = vi.spyOn(Element.prototype, "animate").mockImplementation(function (this: Element) {
+    const play = { on: this, cancelled: false, currentTime: 120, playState: "running", cancel: () => (play.cancelled = true) };
+    playing.push(play);
+    return play as unknown as Animation;
+  });
+  function Like() {
+    const [on, setOn] = React.useState(false);
+    return (
+      <button onClick={() => setOn(true)}>
+        <ThumbsUpIcon variant={on ? "solid" : "outline"} play="click" />
+      </button>
+    );
+  }
+  render(<Like />);
+  await userEvent.click(screen.getByRole("button"));
+  const live = playing.filter((play) => !play.cancelled);
+  expect(live.length).toBeGreaterThan(0);
+  expect(live.every((play) => play.on.isConnected && play.currentTime === 120)).toBe(true);
+  animate.mockRestore();
+});
+
+test("a line width with a unit or a variable still draws the lines", () => {
+  for (const strokeWidth of ["2px", "var(--line)"]) {
+    const { container, unmount } = render(<CheckIcon strokeWidth={strokeWidth} />);
+    expect(container.querySelector("svg")!.getAttribute("stroke-width")).toBe(strokeWidth);
+    expect(container.querySelector('path[stroke="none"]')).toBeNull();
+    unmount();
+  }
 });

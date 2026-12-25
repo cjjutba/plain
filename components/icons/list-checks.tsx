@@ -8,8 +8,8 @@ const drawing: IconDrawing = [
 
 /* The ticks are drawn again, top to bottom. */
 const motion: IconMotion = {
-  one: draw(7),
-  two: draw(7, { delay: 110 }),
+  one: draw(),
+  two: draw({ delay: 110 }),
   rows: shift(0.6, 0),
 }
 

@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-eye-off",
   "title": "Eye off icon",
-  "description": "The line is drawn across again, and the eye squints under it.",
+  "description": "The lid lifts for a peek, shuts again and the lashes land with it.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/eye-off.tsx",
-      "content": "import { Icon, draw, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"eye\", as: \"body\", d: \"M8 3.25c2.7 0 4.65 1.15 6 3.3.6.95.6 1.95 0 2.9-1.35 2.15-3.3 3.3-6 3.3s-4.65-1.15-6-3.3c-.6-.95-.6-1.95 0-2.9 1.35-2.15 3.3-3.3 6-3.3Z\" },\n  { part: \"eye\", as: \"dot\", d: \"M6.1 8a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0Z\", cut: true },\n  { part: \"slash\", as: \"line\", d: \"M2.4 2.6c3.4 4 6.9 7.5 11.2 10.8\", over: true, stone: true },\n]\n\n/* The line is drawn across again, and the eye squints under it. */\nconst motion: IconMotion = {\n  slash: draw(16),\n  eye: stretchY(0.6, \"8px 8.6px\"),\n}\n\nfunction EyeOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EyeOffIcon }\n",
+      "content": "import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lid\", as: \"line\", d: \"M1.75 6.4c1.45 2.65 3.55 4 6.25 4s4.8-1.35 6.25-4\" },\n  { part: \"lashes\", as: \"line\", d: \"M4 9.6l-1.15 1.9M8 10.6v2.3M12 9.6l1.15 1.9\", stone: true },\n]\n\n/* The lid lifts for a peek, shuts again and the lashes land with it. */\nconst motion: IconMotion = {\n  lid: stretchY(0.55, \"8px 6.4px\"),\n  lashes: nudge(0, -1.4, { delay: 30 }),\n}\n\nfunction EyeOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EyeOffIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/eye-off.tsx"
     }

@@ -70,11 +70,12 @@ type IconMove = {
   /** What the part does. It starts and ends at rest. Lengths are in grid units, so they scale with the icon. */
   frames?: Keyframe[]
   /**
-   * For a line, in place of frames: how long it is on the grid, rounded up.
-   * The line is wiped away from its start and drawn again in one movement.
+   * For a line, in place of frames. The line is wiped away from its start and
+   * drawn again in one movement. The browser measures it, so true is enough. A
+   * number is a length on the grid of your own.
    * An icon that has just appeared has nothing to wipe, so it is only drawn.
    */
-  draw?: number
+  draw?: number | true
   /** The point it turns or scales around, on the 16 grid. */
   origin?: string
   duration?: number

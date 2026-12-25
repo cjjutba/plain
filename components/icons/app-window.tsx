@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The page loads. The dot blinks and the address is typed in. */
 const motion: IconMotion = {
   dot: pop(0.2, "4.9px 5.4px"),
-  address: draw(5, { delay: 80 }),
+  address: draw({ delay: 80 }),
   window: settle(0.3),
 }
 

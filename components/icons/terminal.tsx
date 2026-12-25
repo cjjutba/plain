@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The prompt nudges forward and the line is typed again. */
 const motion: IconMotion = {
   prompt: nudge(1.2, 0),
-  line: draw(6, { delay: 100 }),
+  line: draw({ delay: 100 }),
 }
 
 function TerminalIcon(props: IconProps) {

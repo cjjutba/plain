@@ -5296,7 +5296,7 @@
       "name": "icon-braces",
       "type": "registry:component",
       "title": "Braces icon",
-      "description": "The braces squeeze together and spring apart, and the stone between them gives.",
+      "description": "The braces squeeze together and spring apart.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -6272,7 +6272,7 @@
       "name": "icon-home",
       "type": "registry:component",
       "title": "Home icon",
-      "description": "The house ducks, stretches up and settles, and the stone in the door hops with it.",
+      "description": "The house ducks, stretches up and settles, and the door hops with it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -6304,7 +6304,7 @@
       "name": "icon-inbox",
       "type": "registry:component",
       "title": "Inbox icon",
-      "description": "What came in lifts and drops into the tray, which gives under it.",
+      "description": "Something lands in the tray: it dips under the weight and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -6448,7 +6448,7 @@
       "name": "icon-line-chart",
       "type": "registry:component",
       "title": "Line chart icon",
-      "description": "The line is drawn again from left to right and the tip pops.",
+      "description": "The line is drawn again from left to right.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -6832,7 +6832,7 @@
       "name": "icon-music",
       "type": "registry:component",
       "title": "Music icon",
-      "description": "It hops and sways to the beat.",
+      "description": "It hops to the beat, the high note a touch late.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -7008,7 +7008,7 @@
       "name": "icon-plane",
       "type": "registry:component",
       "title": "Plane icon",
-      "description": "It draws back, takes off with a puff behind it and glides home.",
+      "description": "It draws back, takes off and glides home.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -7520,7 +7520,7 @@
       "name": "icon-star",
       "type": "registry:component",
       "title": "Star icon",
-      "description": "It ducks, spins on by one point and springs back to size, so it ends where it began.",
+      "description": "It twinkles: two quick beats, the second one softer.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -7776,7 +7776,7 @@
       "name": "icon-trophy",
       "type": "registry:component",
       "title": "Trophy icon",
-      "description": "The cup is raised, tips to one side and comes back down onto its foot.",
+      "description": "The cup is raised and comes back down onto its foot.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -8032,7 +8032,7 @@
       "name": "icon-zap",
       "type": "registry:component",
       "title": "Zap icon",
-      "description": "It draws up, strikes and the spark jumps off.",
+      "description": "It draws up, strikes and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],

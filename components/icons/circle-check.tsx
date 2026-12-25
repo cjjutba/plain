@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The ring takes a breath as the tick is drawn again. */
 const motion: IconMotion = {
   ring: pop(0.93),
-  tick: draw(10),
+  tick: draw(),
 }
 
 function CircleCheckIcon(props: IconProps) {

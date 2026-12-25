@@ -7,8 +7,8 @@ const drawing: IconDrawing = [
 
 /* The short stroke goes down and the long one flicks up, the way a hand draws a tick. */
 const motion: IconMotion = {
-  dip: draw(5, { duration: 340 }),
-  flick: draw(12, { duration: 520, delay: 60 }),
+  dip: draw({ duration: 340 }),
+  flick: draw({ duration: 520, delay: 60 }),
 }
 
 function CheckIcon(props: IconProps) {

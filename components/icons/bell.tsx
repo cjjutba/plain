@@ -1,14 +1,14 @@
 import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "bell", as: "body", d: "M8.88 1.78c-2.67-.42-4.64 1.19-5.15 3.74c-.28 1.47-.87 2.29-1.6 3.09c-.98 1.06-.54 2.14 .84 2.36l8.69 1.38c1.38 .22 2.13-.67 1.53-1.99c-.45-.98-.76-1.94-.57-3.43c.31-2.58-1.07-4.73-3.74-5.15Z" },
-  { part: "clapper", as: "dot", d: "M6.54 14.01a1.4 1.4 0 1 0 2.77 .44a1.4 1.4 0 1 0 -2.77-.44Z", stone: true },
+  { part: "bell", as: "body", d: "M8 1.75c-2.7 0-4.4 1.9-4.5 4.5-.05 1.5-.5 2.4-1.1 3.3-.8 1.2-.2 2.2 1.2 2.2h8.8c1.4 0 2-1 1.2-2.2-.6-.9-1.05-1.8-1.1-3.3-.1-2.6-1.8-4.5-4.5-4.5Z" },
+  { part: "clapper", as: "line", d: "M6.5 14.15c.95.55 2.05.55 3 0", stone: true },
 ]
 
 /* The bell swings from its top and dies down. The clapper trails behind and swings wider. */
 const motion: IconMotion = {
-  bell: swing(13, "9px 1.8px"),
-  clapper: swing(20, "9px 1.8px", { delay: 60 }),
+  bell: swing(13, "8px 1.75px"),
+  clapper: swing(20, "8px 1.75px", { delay: 60 }),
 }
 
 function BellIcon(props: IconProps) {

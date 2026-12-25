@@ -7,8 +7,8 @@ const drawing: IconDrawing = [
 
 /* Both ticks are drawn again, the second a beat after the first. */
 const motion: IconMotion = {
-  first: draw(12),
-  second: draw(12, { delay: 90 }),
+  first: draw(),
+  second: draw({ delay: 90 }),
 }
 
 function CheckCheckIcon(props: IconProps) {

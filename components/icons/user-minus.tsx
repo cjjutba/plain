@@ -1,7 +1,7 @@
 import { Icon, shift, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "head", as: "body", d: "M6 1.9c-1.67 0-2.85 1.18-2.85 2.85s1.18 2.85 2.85 2.85 2.85-1.18 2.85-2.85-1.18-2.85-2.85-2.85Z" },
+  { part: "head", as: "body", d: "M5.85 1.95c-1.64 0-2.8 1.16-2.8 2.8s1.16 2.8 2.8 2.8 2.8-1.16 2.8-2.8-1.16-2.8-2.8-2.8Z" },
   { part: "shoulders", as: "body", d: "M6 9.8c2.7 0 4.3 1.05 4.3 2.7 0 1.1-.8 1.75-2.3 1.75H4c-1.5 0-2.3-.65-2.3-1.75 0-1.65 1.6-2.7 4.3-2.7Z" },
   { part: "minus", as: "line", d: "M10.85 5h3.8", stone: true },
 ]

@@ -40,8 +40,8 @@ const rock = (angles: number[], offsets: number[], move: IconMove): IconMove => 
   ...move,
 })
 
-/** A line is wiped away and drawn again. The length is the line's own on the grid, rounded up. */
-const draw = (length: number, timing?: Timing): IconMove => ({ draw: length, duration: 560, ...timing })
+/** A line is wiped away and drawn again. */
+const draw = (timing?: Timing): IconMove => ({ draw: true, duration: 560, ...timing })
 
 /** It draws back, darts to a point and springs home. */
 const nudge = (x: number, y: number, timing?: Timing): IconMove => ({

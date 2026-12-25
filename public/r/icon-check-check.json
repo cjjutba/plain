@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/check-check.tsx",
-      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"first\", as: \"line\", d: \"M1.5 8.7c1.15.6 1.95 1.6 2.4 3 .95-2.8 2.55-5.1 4.9-6.9\" },\n  { part: \"second\", as: \"line\", d: \"M8.1 10.4c.4.4.7.9.9 1.5.95-2.95 2.7-5.3 5.5-7.4\", stone: true },\n]\n\n/* Both ticks are drawn again, the second a beat after the first. */\nconst motion: IconMotion = {\n  first: draw(12),\n  second: draw(12, { delay: 90 }),\n}\n\nfunction CheckCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CheckCheckIcon }\n",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"first\", as: \"line\", d: \"M1.5 8.7c1.15.6 1.95 1.6 2.4 3 .95-2.8 2.55-5.1 4.9-6.9\" },\n  { part: \"second\", as: \"line\", d: \"M8.1 10.4c.4.4.7.9.9 1.5.95-2.95 2.7-5.3 5.5-7.4\", stone: true },\n]\n\n/* Both ticks are drawn again, the second a beat after the first. */\nconst motion: IconMotion = {\n  first: draw(),\n  second: draw({ delay: 90 }),\n}\n\nfunction CheckCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CheckCheckIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/check-check.tsx"
     }

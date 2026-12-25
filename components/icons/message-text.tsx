@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The bubble rocks on its tail as the words are written in again. */
 const motion: IconMotion = {
   bubble: swing(-5, "3px 13.5px"),
-  one: draw(7),
-  two: draw(4, { delay: 120 }),
+  one: draw(),
+  two: draw({ delay: 120 }),
 }
 
 function MessageTextIcon(props: IconProps) {

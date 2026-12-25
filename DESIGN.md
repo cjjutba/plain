@@ -143,9 +143,12 @@ uses another one. Provider logos are the only exception.
   square. Arrow heads, ticks and long lines bend a little.
 - The stone is the one small part that carries the meaning: the door of the house,
   the clapper of the bell, the head of an arrow. Every icon marks one with `stone`.
-- Shapes are chubby and friendly: big heads, short bodies, thick stones. A round thing
-  such as a bell, a heart or a star leans about 9 degrees. A frame, an arrow or a sign
-  stands straight. A face gets tall eyes and a small smile.
+- Shapes are chubby and friendly: big heads, short bodies, a small smile where one fits.
+  They stand straight.
+- A stone is a short line, a small curve or a real part. It is a dot only where the thing
+  has one, such as a keyhole, a wheel or an eye. Never add a loose dot as decoration.
+- Nothing overlaps. Parts that join meet on the line, and parts that don't leave at least
+  0.5 clear in every style.
 - Drawn on a 16 grid with a 1.5 line at every size, round caps and round joins. The
   drawing reaches from about 1.5 to 14.5.
 - An icon is drawn once, as a list of shapes from back to front. A shape is a
@@ -172,7 +175,7 @@ uses another one. Provider logos are the only exception.
 - A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
 - A part that turns ends where it looks the same as at the start, with its stone in the
   same place. So a cross makes half a turn and not a quarter.
-- A line that is drawn has `draw` with its length. The frame wipes it away from its
+- A line that is drawn has `draw`, and the browser measures it. The frame wipes it away from its
   start and draws it again, with no dot left behind. An icon that has just appeared
   is only drawn.
 - Icon files are server components. `icon.tsx`, `icon-motion.ts` and

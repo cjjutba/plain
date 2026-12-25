@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/pin.tsx",
-      "content": "import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"needle\", as: \"line\", d: \"M8 10.6v3.65\", stone: true },\n  { part: \"pin\", as: \"body\", d: \"M6.1 1.75h3.8c1 0 1.55.7 1.35 1.65l-.45 2c-.1.5 0 .9.35 1.25l.95.9c1.2 1.2.7 3-1.05 3H4.95c-1.75 0-2.25-1.8-1.05-3l.95-.9c.35-.35.45-.75.35-1.25l-.45-2c-.2-.95.35-1.65 1.35-1.65Z\" },\n]\n\n/* It is pulled out and pressed back in. */\nconst motion: IconMotion = {\n  pin: hop(1.6, \"8px 10.6px\"),\n  needle: nudge(0, -0.8),\n}\n\nfunction PinIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PinIcon }\n",
+      "content": "import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"needle\", as: \"line\", d: \"M6.56 9.94l-1.88 3\", stone: true },\n  { part: \"pin\", as: \"body\", d: \"M9.55 1.68l3.13 1.95c.82 .51 .92 1.37 .26 2.05l-1.4 1.41c-.34 .36-.46 .74-.35 1.21l.32 1.23c.37 1.6-.97 2.83-2.41 1.93l-5.02-3.14c-1.44-.9-.93-2.64 .68-3.01l1.24-.25c.47-.11 .76-.39 .93-.85l.66-1.88c.32-.88 1.14-1.18 1.96-.66Z\" },\n]\n\n/* It is pulled out and pressed back in. */\nconst motion: IconMotion = {\n  pin: hop(1.6, \"8px 10.6px\"),\n  needle: nudge(0, -0.8),\n}\n\nfunction PinIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PinIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/pin.tsx"
     }

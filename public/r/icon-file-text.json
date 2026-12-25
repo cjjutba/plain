@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/file-text.tsx",
-      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5.25 1.75h3c.8 0 1.45.27 2 .8l2.2 2.2c.53.55.8 1.2.8 2v2.6c0 3.2-1.7 4.9-4.9 4.9h-.7c-3.2 0-4.9-1.7-4.9-4.9v-5.1c0-1.55 1-2.5 2.5-2.5Z\" },\n  { part: \"one\", as: \"line\", d: \"M5.6 7.5h4.8\", cut: true },\n  { part: \"two\", as: \"line\", d: \"M5.6 10.5h2.4\", cut: true, stone: true },\n]\n\n/* The words are written in again. */\nconst motion: IconMotion = {\n  one: draw(6),\n  two: draw(4, { delay: 120 }),\n  page: settle(0.3),\n}\n\nfunction FileTextIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileTextIcon }\n",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5.25 1.75h3c.8 0 1.45.27 2 .8l2.2 2.2c.53.55.8 1.2.8 2v2.6c0 3.2-1.7 4.9-4.9 4.9h-.7c-3.2 0-4.9-1.7-4.9-4.9v-5.1c0-1.55 1-2.5 2.5-2.5Z\" },\n  { part: \"one\", as: \"line\", d: \"M5.6 7.5h4.8\", cut: true },\n  { part: \"two\", as: \"line\", d: \"M5.6 10.5h2.4\", cut: true, stone: true },\n]\n\n/* The words are written in again. */\nconst motion: IconMotion = {\n  one: draw(),\n  two: draw({ delay: 120 }),\n  page: settle(0.3),\n}\n\nfunction FileTextIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileTextIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/file-text.tsx"
     }

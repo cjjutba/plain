@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/circle-alert.tsx",
-      "content": "import { Icon, pop, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z\" },\n  { part: \"mark\", as: \"line\", d: \"M8 4.5v3.9\", cut: true },\n  { part: \"dot\", as: \"dot\", d: \"M6.95 11.15a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0Z\", cut: true, stone: true },\n]\n\n/* The mark shakes its head, less each time. */\nconst motion: IconMotion = {\n  mark: swing(13, \"8px 11px\"),\n  dot: pop(0.6, \"8px 11.15px\"),\n}\n\nfunction CircleAlertIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleAlertIcon }\n",
+      "content": "import { Icon, pop, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z\" },\n  { part: \"mark\", as: \"line\", d: \"M8 4.5v3.9\", cut: true },\n  { part: \"dot\", as: \"dot\", d: \"M6.79 11.15a1.21 1.21 0 1 0 2.42 0a1.21 1.21 0 1 0 -2.41 0Z\", cut: true, stone: true },\n]\n\n/* The mark shakes its head, less each time. */\nconst motion: IconMotion = {\n  mark: swing(13, \"8px 11px\"),\n  dot: pop(0.6, \"8px 11.15px\"),\n}\n\nfunction CircleAlertIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleAlertIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/circle-alert.tsx"
     }

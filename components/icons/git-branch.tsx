@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The branch is drawn again and its tip pops out at the end. */
 const motion: IconMotion = {
-  branch: draw(10),
+  branch: draw(),
   tip: pop(0.3, "11.75px 3.9px", { delay: 140 }),
   root: pop(0.85, "4.25px 11.75px"),
 }

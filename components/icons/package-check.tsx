@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The lid drops back, and the tick is drawn on the parcel again. */
 const motion: IconMotion = {
   box: hop(1.1, "8px 14px"),
-  tick: draw(8, { delay: 120 }),
+  tick: draw({ delay: 120 }),
 }
 
 function PackageCheckIcon(props: IconProps) {
