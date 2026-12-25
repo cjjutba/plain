@@ -343,7 +343,7 @@ export function screensMarkdown() {
   return (
     [
       "# Plain screens",
-      "Whole pages and whole flows, built from Plain blocks and components. Some are in Plain's own look and work together as one app. The rest, such as the sign in and onboarding flows, each have a look of their own. Each one is a file the project owns, and installing it brings every block it uses. Call get_screen with a name for its props, usage and source.",
+      "Whole pages and whole flows, built from Plain blocks and components. Each has a look of its own, in light and dark. Each one is a file the project owns, and installing it brings every block it uses. Call get_screen with a name for its props, usage and source.",
       ...SCREEN_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(screensIn(c.id).map((s) => `\`${s.name}\`: ${s.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ACCOUNTS_ON } from "@/lib/accounts";
 import { cn } from "@/lib/utils";
 
+import { useCloseOnLeave } from "./leave";
 import { PlainMark } from "./logo";
 import { ModePair } from "./look";
 import { BAR, type LibraryPage, type NavPage } from "./main-nav";
@@ -30,6 +31,7 @@ const GAP = 6;
 
 /** The menu on a small screen. nav.tsx loads it when it is needed. */
 export function PhoneMenu({ open, onOpenChange, from, button, library, pages, children }: Props) {
+  useCloseOnLeave(open, onOpenChange);
   const top = from.top - GAP;
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

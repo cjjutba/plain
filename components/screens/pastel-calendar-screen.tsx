@@ -3,6 +3,7 @@
 import "@fontsource-variable/inter"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -1862,7 +1863,15 @@ function TodoCard({ todo, can, canRemove, canCreate, lists, acts }: { todo: Past
   const title = useText(todo.title, (next) => next.trim() && acts.save(todo.id, { title: next.trim() }))
   const note = useText(todo.note ?? "", (next) => acts.save(todo.id, { note: next.trim() || undefined }))
   const steps = todo.steps ?? []
-  const saveSteps = (next: PastelStep[]) => acts.save(todo.id, { steps: next.length ? next : undefined })
+  /* Enter saves the words and then adds a step, before the first change is drawn. So each change starts from the last one. */
+  const latest = React.useRef(steps)
+  React.useLayoutEffect(() => {
+    latest.current = steps
+  })
+  function saveSteps(change: (now: PastelStep[]) => PastelStep[]) {
+    latest.current = change(latest.current)
+    acts.save(todo.id, { steps: latest.current.length ? latest.current : undefined })
+  }
   React.useEffect(() => {
     card.current?.scrollIntoView({ block: "nearest" })
     card.current?.querySelector<HTMLElement>("[data-title]")?.focus()
@@ -1870,7 +1879,7 @@ function TodoCard({ todo, can, canRemove, canCreate, lists, acts }: { todo: Past
   /* A new step is empty, so the words go right into it. */
   function addStep() {
     const step = { id: newId("step"), title: "" }
-    saveSteps([...steps, step])
+    saveSteps((now) => [...now, step])
     requestAnimationFrame(() => card.current?.querySelector<HTMLElement>(`[data-step="${step.id}"]`)?.focus())
   }
   return (
@@ -1897,8 +1906,8 @@ function TodoCard({ todo, can, canRemove, canCreate, lists, acts }: { todo: Past
                 <StepRow
                   key={step.id}
                   step={step}
-                  onSave={(changes) => saveSteps(steps.map((other) => (other.id === step.id ? { ...other, ...changes } : other)))}
-                  onDrop={() => saveSteps(steps.filter((other) => other.id !== step.id))}
+                  onSave={(changes) => saveSteps((now) => now.map((other) => (other.id === step.id ? { ...other, ...changes } : other)))}
+                  onDrop={() => saveSteps((now) => now.filter((other) => other.id !== step.id))}
                   onNext={addStep}
                 />
               ))}
@@ -3315,6 +3324,7 @@ function PastelCalendarScreen({
   const [selected, setSelected] = React.useState<string[]>(defaultSelected)
   const [editing, setEditing] = React.useState<string | null>(defaultTodo ?? null)
   const [draft, setDraft] = React.useState<PastelEvent | null>(null)
+  const draftNow = useLatest(() => draft)
   const [opened, setOpened] = React.useState<Opened | null>(() => {
     const event = givenEvents.find((item) => item.id === defaultOpen)
     return event ? { kind: "event", id: event.id, day: dayText(toMs(event.start)) } : null
@@ -3414,6 +3424,7 @@ function PastelCalendarScreen({
   }
   function startDraft(span: Span, title = "") {
     if (!canEvent) return
+    if (draft) closeCard()
     const calendar = calendars.items.find((item) => !item.readOnly && !item.hidden) ?? calendars.items.find((item) => !item.readOnly)!
     setSelected(NO_IDS)
     setEditing(null)
@@ -3422,6 +3433,10 @@ function PastelCalendarScreen({
     setOpened({ kind: "event", id: DRAFT, day: dayText(span.start) })
   }
   function saveDraft(as: "event" | "todo") {
+    /* A field of the card gives its words when it is left, and a key or a press outside does not leave it. */
+    const field = document.activeElement
+    if (field instanceof HTMLElement && field.closest("[data-card]")) flushSync(() => field.blur())
+    const draft = draftNow()
     if (!draft) return
     const title = draft.title.trim() || "New event"
     if (as === "event") void events.create({ ...draft, id: newId("event"), title })
@@ -3495,6 +3510,7 @@ function PastelCalendarScreen({
     toast("Only this one was deleted", { id: "pastel-once", action: { label: "Undo", onClick: () => history.undo() } })
   }
   function doubleEntry(event: PastelEvent, span: Span) {
+    if (draft) closeCard()
     const copy = { ...event, repeat: undefined, skip: undefined, id: newId("event"), ...spanText(span) }
     void events.create(copy)
     setOpened({ kind: "event", id: copy.id, day: dayText(span.start) })
@@ -4309,6 +4325,7 @@ function PastelCalendarScreen({
           people={guestNames}
           onPick={({ entry, todo }) => {
             setOpen(null)
+            if (draft) closeCard()
             if (entry) {
               setPage("calendar")
               if (mode === "month" || mode === "agenda") setMode("week")

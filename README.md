@@ -28,14 +28,12 @@ contributions are welcome: see [Contributing](#contributing).
   zone, create workspace, setup checklist, issue table, activity feed,
   comments, board, event calendar, analytics, chat composer, chat thread,
   agent steps and approval card. Free, and installed the same way.
-- **Screens.** Whole pages. Built from the blocks: overview, issue list, issue
-  page, board, calendar, inbox, projects, settings, plans, AI start, AI chat,
-  a short onboarding, and one for not found, error and no access. With a look
-  of their own: ten sign in and sign up flows, fifteen onboarding flows and
-  sixteen workspace screens (issues, boards, projects, a calendar, documents,
-  a CRM, team chat, mail, support, files, analytics, tables, orders and a home
-  page). Free too. Installing one brings every part it uses.
-- **997 icons.** Drawn for Plain in six styles, and they move when they are
+- **Screens.** Whole pages, each with a look of its own: ten sign in and sign
+  up flows, fifteen onboarding flows and sixteen workspace screens (issues,
+  boards, projects, a calendar, documents, a CRM, team chat, mail, support,
+  files, analytics, tables, orders and a home page). Free too. Installing one
+  brings every part it uses.
+- **1115 icons.** Drawn for Plain in six styles, and they move when they are
   used. Install one with `@plain/icon-<name>`, or all of them with `@plain/icons`.
 - **Two densities.** `data-density="compact"` on `<html>` or any container.
 - **An MCP server.** `https://plain.cjjutba.dev/mcp` gives a coding agent
@@ -223,6 +221,7 @@ components/icons/           the animated icons that ship, one file each
 registry.json               registry items; pnpm registry:build writes public/r/
 app/(site)/                 home, products, pricing and Pro
 app/(docs)/                 the docs, the design system and the component pages
+app/(product)/              the parts of each product, with a sidebar of their own
 components/site/            parts the pages share (nav, footer, search, look)
 components/docs/            the docs shell, the sidebar and the live demos, one file each
 lib/catalog.ts              every component, the docs pages, the design system pages

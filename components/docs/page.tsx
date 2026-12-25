@@ -110,12 +110,12 @@ function PagerLink({ step, dir }: { step: Step; dir: "prev" | "next" }) {
       href={step.href}
       rel={dir}
       className={cn(
-        "group flex min-w-0 items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring",
+        "flex min-w-0 items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-card focus-ring",
         dir === "next" && "flex-row-reverse text-right sm:col-start-2",
       )}
     >
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-fill text-ink-3 transition-colors group-hover:text-ink">
-        <Arrow className="size-4" />
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-fill text-ink-3">
+        <Arrow play="none" className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] text-ink-2">{dir === "prev" ? "Previous" : "Next"}</span>
