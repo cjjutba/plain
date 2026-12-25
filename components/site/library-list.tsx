@@ -82,15 +82,17 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
     if (!query) return cards;
     return entries ? find(entries, query).hits.flatMap(({ entry }) => (isOnList({ kind, group }, entry) ? [entry] : [])) : [];
   }, [cards, entries, query, kind, group]);
-  const isNew = fresh && tab === "new" ? fresh[show] : undefined;
+  const onNew = fresh && tab === "new" && !query;
+  /* The words of the search look through all of it, as the search itself says. */
+  const isNew = onNew ? fresh[show] : undefined;
   const listed = all.filter((card) => (show === "all" || card.pro === (show === "pro")) && (!isNew || isNew.includes(card.href)));
-  if (isNew && !query) listed.sort((a, b) => isNew.indexOf(a.href) - isNew.indexOf(b.href));
+  if (isNew) listed.sort((a, b) => isNew.indexOf(a.href) - isNew.indexOf(b.href));
   if (sort === "name") listed.sort((a, b) => a.title.localeCompare(b.title));
 
-  function pick(asked: Partial<Record<"tab" | "show" | "sort", string>>) {
+  function pick(asked: Partial<Record<"tab" | "show" | "sort" | "q", string>>) {
     const url = new URL(window.location.href);
     for (const [key, value] of Object.entries(asked)) {
-      if (value === "all" || value === "latest") url.searchParams.delete(key);
+      if (!value || value === "all" || value === "latest") url.searchParams.delete(key);
       else url.searchParams.set(key, value);
     }
     /* Not a step for the Back button. */
@@ -112,7 +114,7 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
             choices={[{ id: "all", label: `All ${noun}`, href: `/${noun}` }, ...groups.filter((one) => one.id === at || show === "all" || one.pro === (show === "pro"))]}
           />
         }
-        show={fresh && { label: "Show", picked: tab, choices: TABS.map((one) => ({ ...one, href: one.id === "all" ? `/${noun}` : `/${noun}?tab=new` })), onPick: (tab) => pick({ tab }) }}
+        show={fresh && { label: "Show", picked: onNew ? "new" : "all", choices: TABS.map((one) => ({ ...one, href: one.id === "all" ? `/${noun}` : `/${noun}?tab=new` })), onPick: (tab) => pick({ tab, ...(tab === "new" && { q: "" }) }) }}
         /* Links, so one works before the page has started too. A second press shows both again. */
         also={mixed ? { label: "Price", picked: show, choices: SHOW.map((one) => ({ ...one, href: one.id === show ? `/${noun}` : `/${noun}?show=${one.id}` })), onPick: (id) => pick({ show: id === show ? "all" : id }) } : undefined}
         after={<FilterMenu label="Sort" align="end" picked={sort} choices={SORT} onPick={(sort) => pick({ sort })} />}
@@ -146,7 +148,7 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
               all.length ? (
                 <>
                   {all.length === 1 ? `One ${kind} fits, but the filter leaves it out.` : `${all.length} ${noun} fit, but the filter leaves them out.`}
-                  <Button size="sm" variant="secondary" onClick={() => pick({ tab: "all", show: "all" })}>
+                  <Button size="sm" variant="secondary" onClick={() => pick({ show: "all" })}>
                     Show {all.length === 1 ? "it" : "them"}
                   </Button>
                 </>

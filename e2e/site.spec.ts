@@ -323,7 +323,7 @@ test.describe("desktop", () => {
     const price = page.getByRole("main").getByRole("group", { name: "Price" });
     await price.getByRole("link", { name: "Pro" }).click();
     await expect(card).toBeHidden();
-    await price.getByRole("link", { name: "All" }).click();
+    await price.getByRole("link", { name: "Pro" }).click();
     await card.click();
     await page.waitForURL("**/screens/pastel-calendar-screen");
     await page.goBack();
@@ -441,7 +441,7 @@ test.describe("desktop", () => {
   test("the old address of a set of screens opens its group", async ({ page }) => {
     await page.goto("/products/booking");
     await page.waitForURL("**/screens/booking");
-    await expect(page.getByRole("heading", { level: 1, name: "Booking", exact: true })).toBeInViewport();
+    await expect(page.getByRole("heading", { level: 1, name: "Booking screens", exact: true })).toBeInViewport();
   });
 
   test("a wrong product address is a real 404", async ({ request }) => {
@@ -590,6 +590,26 @@ test("the blocks are all Pro, so they have no filter, and an old address and the
   await page.waitForURL("**/blocks/ai-assistant-app");
   await expect(page.getByRole("heading", { level: 1, name: "AI assistant app blocks" })).toBeVisible();
   await expect(cards.filter({ hasText: "Composer" }).first()).toBeVisible();
+});
+
+test("a search on the New tab looks through every screen, and the open menu goes away with Back", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/pricing");
+  await page.goto("/screens?tab=new&q=calendar");
+  const { groups, show, cards, menu } = listOf(page);
+  await expect(cards.filter({ hasText: "Pastel calendar" })).toBeVisible();
+  await expect(show.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "true");
+  await show.getByRole("link", { name: "New" }).click();
+  await expect(page).toHaveURL(/\/screens\?tab=new$/);
+  await expect(cards).toHaveCount(24);
+  await groups.click();
+  await menu.getByRole("menuitem", { name: "Auth" }).click();
+  await page.waitForURL("**/screens/auth");
+  await groups.click();
+  await expect(menu).toBeVisible();
+  await page.goBack();
+  await page.waitForURL("**/screens?tab=new");
+  await expect(menu).toHaveCount(0);
 });
 
 test("a group opens from the menu with the keyboard on a phone, and the menu says which one it is", async ({ page }) => {

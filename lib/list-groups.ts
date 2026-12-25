@@ -72,15 +72,17 @@ export const blockGroups = (): ListGroup[] =>
 
 const listed = (groups: ListGroup[]) => groups.flatMap(({ id, from, cards }) => cards.map((card) => ({ ...card, group: id, from })));
 
+const productsByDate = (groups: ListGroup[]) => groups.toSorted((a, b) => Date.parse(SHOWCASE[b.id].added) - Date.parse(SHOWCASE[a.id].added));
+
 /** Every card of a list, the newest first and no two of a group side by side. */
-export const mixed = (kind: "screen" | "block", groups: ListGroup[]) => (kind === "screen" ? latestCards : blockCards)(listed(groups));
+export const mixed = (kind: "screen" | "block", groups: ListGroup[]) => (kind === "screen" ? latestCards(listed(groups)) : blockCards(listed(productsByDate(groups))));
 
 /** How much the New tab has. Numbers and not a time, so it is never empty and never all of them. */
 const NEW = { groups: 3, cards: 24 };
 
 /** The addresses in the New tab: the groups that were added last, one card of each in turn. */
 export function newest(kind: "screen" | "block", groups: ListGroup[]) {
-  const last = kind === "screen" ? setsByDate(groups) : groups.toSorted((a, b) => Date.parse(SHOWCASE[b.id].added) - Date.parse(SHOWCASE[a.id].added));
+  const last = kind === "screen" ? setsByDate(groups) : productsByDate(groups);
   return inTurn(last.slice(0, NEW.groups).map(({ cards }) => cards))
     .slice(0, NEW.cards)
     .map(({ href }) => href);
