@@ -206,9 +206,11 @@ test("a saved item can be removed and put back, and stays when the server fails"
   await expect(pill).toHaveCount(0);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(pill).toBeVisible();
-  expect(now.saved).toContain("screens/pill-auth-screen");
+  await expect.poll(() => now.saved).toContain("screens/pill-auth-screen");
   now.down = true;
   await page.getByRole("button", { name: "Remove Pill auth" }).click();
+  await expect(page.getByText("Pill auth is still saved")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
   await expect(page.getByText("That didn't work. Try again in a minute.")).toBeVisible();
   await expect(pill).toBeVisible();
 });
@@ -300,6 +302,87 @@ test("someone who is signed in has a menu in the header, and saves a page", asyn
   await page.getByRole("menuitem", { name: "Saved" }).click();
   await page.waitForURL("**/account#saved");
   await expect(page.getByRole("link", { name: "Pill auth" })).toBeVisible();
+});
+
+test("Save changes before the server answers, says nothing when it worked, and goes back when it didn't", async ({ page, context, baseURL }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  let answer = () => {};
+  const slow = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/api/account/saved/**", async (route) => {
+    await slow;
+    await route.fallback();
+  });
+  await open(page, "/screens/pill-auth-screen");
+  const save = page.getByRole("button", { name: /^Saved?$/ });
+  const toasts = page.locator("[data-sonner-toast]");
+  await save.focus();
+  await page.keyboard.press("Enter");
+  await expect(save).toHaveText("Saved");
+  await expect(save).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: "Pill auth saved" })).toHaveCount(1);
+  expect(now.saved).toEqual([]);
+  /* Two more presses while the first is on its way end where the last one left it. */
+  await save.click();
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  answer();
+  await expect.poll(() => now.saved).toEqual(["screens/pill-auth-screen"]);
+  await expect(toasts).toHaveCount(0);
+
+  now.down = true;
+  await save.click();
+  await expect(page.getByText("Pill auth is still saved")).toBeVisible();
+  await expect(save).toHaveText("Saved");
+  now.down = false;
+  await save.click();
+  await expect(save).toHaveText("Save");
+  await expect.poll(() => now.saved).toEqual([]);
+  await expect(toasts).toHaveCount(0);
+  now.down = true;
+  await save.click();
+  await expect(page.getByText("Pill auth wasn't saved")).toBeVisible();
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a save that fails at once, with no connection, still says so", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await page.addInitScript(() => {
+    const ask = window.fetch;
+    window.fetch = (...what) => (String(what[0]).includes("/account/saved/") ? Promise.reject(new TypeError("offline")) : ask(...what));
+  });
+  await open(page, "/screens/pill-auth-screen");
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  for (let time = 0; time < 2; time++) {
+    await save.click();
+    await expect(page.getByText("Pill auth wasn't saved")).toBeVisible();
+    await expect(page.getByText("Check your connection and try again.")).toBeVisible();
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+  }
+});
+
+test("going to the account right after a press on Save shows it there", async ({ page, context, baseURL }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  let answer = () => {};
+  const slow = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/api/account/saved/**", async (route) => {
+    await slow;
+    await route.fallback();
+  });
+  await open(page, "/screens/pill-auth-screen");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitem", { name: "Saved" }).click();
+  const pill = page.getByRole("link", { name: "Pill auth" });
+  await expect(pill).toBeVisible();
+  await page.getByRole("button", { name: "Remove Pill auth" }).click();
+  await expect(pill).toHaveCount(0);
+  answer();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(pill).toBeVisible();
+  await expect.poll(() => now.saved).toEqual(["screens/pill-auth-screen"]);
 });
 
 test("the picture from Google is in the header, the menu and the account, and goes after signing out", async ({ page, context, baseURL }) => {

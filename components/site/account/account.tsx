@@ -23,6 +23,7 @@ import type { Pictures } from "@/lib/pro";
 import { call, type Account as Person } from "./api";
 import { Box, PAGE, TextButton } from "./box";
 import type { Product } from "./pro";
+import { keep, savedNow, useChosen } from "./saves";
 import { faceOf, FacePicture, keepFace } from "./face";
 import { forgetWho, signOut } from "./who";
 
@@ -145,7 +146,6 @@ export function Account({ products }: { products: Product[] }) {
         <TabsContent value="saved">
           <Saved
             person={person}
-            onChange={(saved) => change({ saved })}
             onFound={() => {
               toast.success("Pro is on this account now", { id: "claim" });
               void load();
@@ -176,31 +176,24 @@ function Middle({ title, text, children }: { title: string; text: string; childr
 
 type Found = Pick<Entry, "title" | "from" | "href" | "pro" | "thumb"> & { pictures?: Pictures; mode?: Mode };
 
-function Saved({ person, onChange, onFound }: { person: Person; onChange: (saved: string[]) => void; onFound: () => void }) {
+function Saved({ person, onFound }: { person: Person; onFound: () => void }) {
   const [all, setAll] = useState<Found[] | "failed" | null>(null);
   /* Undefined until it is asked for the first time. */
   const [find, setFind] = useState<boolean>();
-  const some = person.saved.length > 0;
+  const saved = savedNow(person.saved, useChosen());
+  const some = saved.length > 0;
   useEffect(() => {
     if (!some) return;
     void call<Found[]>("library").then((answer) => setAll(answer.ok ? answer.data : "failed"));
   }, [some]);
 
-  const items = Array.isArray(all) ? person.saved.flatMap((name) => all.find((one) => one.href === `/${name}`) ?? []) : [];
+  const items = Array.isArray(all) ? saved.flatMap((name) => all.find((one) => one.href === `/${name}`) ?? []) : [];
 
-  async function put(item: Found, saved: string[], method: "PUT" | "DELETE") {
-    const was = person.saved;
-    onChange(saved);
-    const answer = await call(`account/saved${item.href}`, method);
-    if (!answer.ok) {
-      onChange(was);
-      toast.error(answer.error, { id: "saved" });
-    }
-    return answer.ok;
-  }
-  async function remove(item: Found) {
-    const was = person.saved;
-    if (await put(item, was.filter((one) => `/${one}` !== item.href), "DELETE")) toast(`${item.title} removed`, { id: "saved", action: { label: "Undo", onClick: () => void put(item, was, "PUT") } });
+  function remove(item: Found) {
+    const name = item.href.slice(1);
+    keep(name, item.title, false);
+    /* It is gone from the list, so this one has a message, to put it back. */
+    toast(`${item.title} removed`, { id: `removed ${name}`, action: { label: "Undo", onClick: () => keep(name, item.title, true) } });
   }
 
   return (
