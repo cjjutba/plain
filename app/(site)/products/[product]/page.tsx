@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ProductPage(props: Props) {
   return (
-    <div className="px-5 pt-6 pb-20 sm:px-10 sm:pt-10 sm:pb-28 lg:px-14">
+    <div className="px-5 pt-10 pb-20 sm:px-10 sm:pt-14 sm:pb-28 lg:px-14">
       <Suspense fallback={<div aria-busy className="min-h-dvh" />}>
         <Content {...props} />
       </Suspense>
@@ -51,23 +51,23 @@ async function Content({ params }: Props) {
 
   return (
     <>
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-5">
-        <ProductIcon slug={slug} className="size-14 rounded-[16px]" />
-        <div className="min-w-0 flex-1 basis-[220px]">
-          <h1 className="text-[clamp(23px,2.6vw,28px)] leading-tight font-semibold tracking-[-0.025em]">
-            <span className="align-middle">{product.title}</span> <ProBadge className="ml-1 align-middle tracking-normal" />
-          </h1>
-          <p className="mt-0.5 text-[15.5px] leading-snug text-ink-2">{line}</p>
-        </div>
-        <Button asChild className="max-sm:w-full">
-          <Link href="/pricing">
-            See the price
-            <ArrowRightIcon />
-          </Link>
-        </Button>
+      <header>
+        <h1 className="text-[min(8vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
+          {product.title} <ProBadge className="relative -top-0.5 align-middle tracking-normal" />
+        </h1>
+        <p className="mt-2.5 text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
       </header>
 
-      <div className="mt-6 sm:mt-8">
+      <div className="relative mt-6 sm:mt-8">
+        {/* In the row of the tabs where there is room for both. */}
+        <div className="mb-5 lg:absolute lg:top-2 lg:right-0 lg:mb-0">
+          <Button asChild>
+            <Link href="/pricing">
+              See the price
+              <ArrowRightIcon />
+            </Link>
+          </Button>
+        </div>
         <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
           <ProductTabs
             home={home}
@@ -119,7 +119,7 @@ function Parts({ product, kind }: { product: ProProduct; kind: ProGroup["kind"] 
     <div className="grid gap-12">
       {groups.map((group) => (
         <section key={group.id} aria-label={group.title}>
-          {groups.length > 1 && <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.015em]">{group.title}</h2>}
+          {groups.length > 1 && <h2 className="mb-4 text-[17px] font-medium tracking-[-0.015em]">{group.title}</h2>}
           <div className={kind === "screen" ? PAGES : GRID}>
             {group.parts.map((part) => (
               <PieceCard key={part.name} part={kind !== "screen"} href={`/products/${product.slug}/${part.slug}`} title={part.title} pictures={picturesOf(part.name)} />
