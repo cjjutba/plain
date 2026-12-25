@@ -1,7 +1,7 @@
 /*
  * The words a list page is filtered by. They are in its address, as ?q=, so a
  * link and the Back button keep them. The search writes them while someone types,
- * and components/docs/list-results.tsx shows what they leave.
+ * and components/site/library-list.tsx shows what they leave.
  */
 export type ListPage = {
   kind: "screen" | "block";

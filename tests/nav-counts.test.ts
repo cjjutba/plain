@@ -1,8 +1,8 @@
 /* The numbers in the Library menu are the ones on the pages it opens. */
 import { expect, test } from "vitest";
 
-import { blockGroups, screenGroups } from "@/components/docs/groups";
 import { navIndex } from "@/lib/catalog";
+import { blockGroups, screenGroups } from "@/lib/list-groups";
 import { navCounts } from "@/lib/nav-counts";
 import { proNav } from "@/lib/pro-nav";
 import { SHOWCASE } from "@/lib/showcase";

@@ -256,9 +256,10 @@ test.describe("desktop", () => {
     const card = matches.getByRole("link", { name: /^Pastel calendar/ });
     await expect(card).toBeVisible();
     /* The filter of the page still works on what is left. */
-    await page.getByText("Pro", { exact: false }).and(page.locator("label")).click();
+    const price = page.getByRole("main").getByRole("group", { name: "Price" });
+    await price.getByRole("link", { name: "Pro" }).click();
     await expect(card).toBeHidden();
-    await page.locator("label").filter({ hasText: "All" }).click();
+    await price.getByRole("link", { name: "All" }).click();
     await card.click();
     await page.waitForURL("**/screens/pastel-calendar-screen");
     await page.goBack();
@@ -266,7 +267,7 @@ test.describe("desktop", () => {
     await expect(card).toBeVisible();
     await matches.getByRole("button", { name: /^Clear/ }).click();
     await expect(page).toHaveURL(/\/screens$/);
-    await expect(page.getByRole("heading", { level: 2, name: "Auth" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Every screen" })).toBeVisible();
   });
 
   test("the products page shows only products, and a picture opens its product", async ({ page }) => {
@@ -426,97 +427,89 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await expect(checkbox).toBeVisible();
 });
 
-test("the filter keeps what someone picked while the page was still loading", async ({ page }) => {
-  await page.setViewportSize(SIZES.desktop);
-  let ready = () => {};
-  const waiting = new Promise<void>((done) => (ready = done));
-  await page.route(/\.js(\?|$)/, async (route) => {
-    await waiting;
-    await route.continue();
-  });
-  await page.goto("/screens", { waitUntil: "commit" });
+/** The row over the pictures of the screens or the blocks, and the pictures. */
+const listOf = (page: Page) => {
   const main = page.getByRole("main");
-  await main.getByText(/^Free/).click();
-  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
-  ready();
-  await expect(page).toHaveURL(/\?show=free$/);
-  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
-  await expect(main.getByRole("heading", { level: 2, name: "Booking" })).toBeHidden();
+  return { main, groups: main.getByRole("group", { name: "Groups" }), price: main.getByRole("group", { name: "Price" }), sort: main.getByRole("group", { name: "Sort" }), cards: main.getByRole("listitem") };
+};
+
+test("the filter works before the page has started", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: SIZES.desktop });
+  const page = await context.newPage();
+  await page.goto("/screens");
+  await listOf(page).price.getByRole("link", { name: "Free" }).click();
+  await expect(page).toHaveURL(/\/screens\?show=free$/);
+  await context.close();
 });
 
-test("the filter in the address wins over what a browser puts back", async ({ page }) => {
-  await page.setViewportSize(SIZES.desktop);
-  /* A reload can bring back an older choice before the page is ready, without telling the page. */
-  await page.addInitScript(() => {
-    document.addEventListener("readystatechange", () => {
-      const old = document.querySelector<HTMLInputElement>('input[name="show-screens"][value="free"]');
-      if (old && document.readyState === "interactive") old.checked = true;
-    });
-  });
-  await open(page, "/screens?show=pro");
-  await expect(page.getByRole("main").getByRole("radio", { name: /^Pro/ })).toBeChecked();
-  await expect(page).toHaveURL(/\?show=pro$/);
-});
-
-test("the screens page shows only what is free or only Pro", async ({ page }) => {
+test("the screens page shows only what is free or only Pro, and sorts by name", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/screens");
-  const main = page.getByRole("main");
-  const free = main.getByRole("heading", { level: 2, name: "Auth" });
-  const pro = main.getByRole("heading", { level: 2, name: "Billing and upgrades" });
-  await main.getByRole("radio", { name: /^All/ }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
-  await expect(free).toBeVisible();
-  await expect(pro).toBeHidden();
-  await page.keyboard.press("ArrowRight");
-  await expect(free).toBeHidden();
-  await expect(pro).toBeVisible();
-  /* The address has it, so a link can open the page filtered. */
-  await expect(page).toHaveURL(/\/screens\?show=pro$/);
+  const { groups, price, sort, cards } = listOf(page);
+  const all = await cards.count();
+  await price.getByRole("link", { name: "Free" }).press("Enter");
+  await expect(price.getByRole("link", { name: "Free" })).toHaveAttribute("aria-current", "true");
+  await expect(cards.filter({ hasText: "Pill auth" })).toBeVisible();
+  await expect(groups.getByRole("link", { name: "Booking" })).toHaveCount(0);
+  const free = await cards.count();
+  await price.getByRole("link", { name: "Pro" }).press("Enter");
+  await expect(cards.filter({ hasText: "Pill auth" })).toHaveCount(0);
+  await expect(cards).toHaveCount(all - free);
+  await sort.getByRole("button", { name: "A to Z" }).press("Enter");
+  await expect(cards.first()).toContainText("Almanac trial");
+  /* The address has it, so a link can open the page this way. */
+  await expect(page).toHaveURL(/\/screens\?show=pro&sort=name$/);
   await page.reload();
-  await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
-  await expect(free).toBeHidden();
+  await expect(cards).toHaveCount(all - free);
+  await expect(cards.first()).toContainText("Almanac trial");
+  await price.getByRole("link", { name: "All" }).click();
+  await sort.getByRole("button", { name: "Latest" }).click();
+  await expect(page).toHaveURL(/\/screens$/);
+  await expect(cards).toHaveCount(all);
+});
+
+test("the row over the pictures stays in sight, and a press far down starts at the top of the list", async ({ page }) => {
+  for (const size of ["desktop", "phone"] as const) {
+    await page.setViewportSize(SIZES[size]);
+    await open(page, "/screens");
+    const { groups, price, sort, cards } = listOf(page);
+    await cards.nth(60).scrollIntoViewIfNeeded();
+    await expect(groups.getByRole("link", { name: "Auth" })).toBeInViewport();
+    /* A phone has room for one line of it. */
+    if (size === "phone") {
+      await expect(price).not.toBeInViewport();
+      continue;
+    }
+    await sort.getByRole("button", { name: "A to Z" }).click();
+    await expect(cards.first()).toBeInViewport();
+    await expect(groups).toBeInViewport();
+  }
 });
 
 test("the blocks are all Pro, so they have no filter, and an old address opens the list", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/blocks/data");
   await expect(page).toHaveURL(/\/blocks$/);
-  const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 2, name: "AI assistant app" })).toBeVisible();
-  await expect(main.getByRole("radio")).toHaveCount(0);
+  const { groups, price, cards } = listOf(page);
+  await expect(cards.first()).toBeVisible();
+  await expect(price).toHaveCount(0);
+  await groups.getByRole("link", { name: "AI assistant" }).click();
+  await page.waitForURL("**/blocks/ai-assistant-app");
+  await expect(page.getByRole("heading", { level: 1, name: "AI assistant app blocks" })).toBeVisible();
+  await expect(cards.filter({ hasText: "Composer" }).first()).toBeVisible();
 });
 
-for (const [kind, title, group, inside, href] of [
-  ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
-  ["blocks", "Blocks", "AI assistant app", "Composer Pro", "/blocks/ai-assistant-app"],
-]) {
-  test(`a group of the ${kind} unfolds in the sidebar, and its name opens its page`, async ({ page }) => {
-    await page.setViewportSize(SIZES.desktop);
-    await open(page, `/${kind}`);
-    const list = page.getByRole("navigation", { name: title, exact: true });
-    const item = list.getByRole("link", { name: inside, exact: true });
-    const name = list.getByRole("link", { name: new RegExp(`^${group}`) });
-    await expect(item).toBeHidden();
-    await list.getByRole("button", { name: `List ${group}`, exact: true }).press("Enter");
-    await expect(item).toBeVisible();
-    await page.reload();
-    await ready(page);
-    await expect(item).toBeVisible();
-    await name.click();
-    await page.waitForURL(`**${href}`);
-    await expect(page.getByRole("heading", { level: 1, name: group })).toBeVisible();
-    await expect(name).toHaveAttribute("aria-current", "page");
-  });
-}
-
-test("a phone has the groups as links at the top", async ({ page }) => {
+test("a tab at the end of the row opens its group on a phone, and is in sight there", async ({ page }) => {
   await page.setViewportSize(SIZES.phone);
   await open(page, "/screens");
-  await page.getByRole("navigation", { name: "Groups" }).getByRole("link", { name: "Onboarding" }).click();
-  await page.waitForURL("**/screens/onboarding");
-  await expect(page.getByRole("main").getByRole("link", { name: /^Midnight onboarding/ })).toBeVisible();
+  const { groups, main } = listOf(page);
+  await groups.getByRole("link", { name: "Developer console" }).click();
+  await page.waitForURL("**/screens/console");
+  await expect(page.getByRole("heading", { level: 1, name: "Developer console screens" })).toBeVisible();
+  const tab = groups.getByRole("link", { name: "Developer console" });
+  await expect(tab).toHaveAttribute("aria-current", "page");
+  await expect(tab).toBeInViewport({ ratio: 1 });
+  await expect(main.getByRole("link", { name: /^Strata deploy/ })).toBeVisible();
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {
@@ -1010,7 +1003,7 @@ const CARDS = [
   ["/", "/products/ai-assistant-app"],
   ["/products", "/products/clinic-notes-app"],
   ["/products/ai-assistant-app", "/products/ai-assistant-app/flow-welcome"],
-  ["/pro", "/screens#billing"],
+  ["/pro", "/screens/billing"],
   ["/screens/auth", "/screens/wave-auth-screen"],
   ["/blocks/ai-assistant-app", "/products/ai-assistant-app/composer"],
   ["/components", "/components/button"],

@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { blockCards, latestCards, savedCards, type LibraryCard } from "@/lib/latest";
-import type { Pictures } from "@/lib/pro";
 import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
 
@@ -14,11 +12,8 @@ import type { Account } from "./account/api";
 import { savedNow, useChosen } from "./account/saves";
 import { accountOnce, useWho } from "./account/who";
 import { FilterRow } from "./filter-row";
-import { PICTURES, PICTURE_SIZES } from "./frame";
-import { PagePicture } from "./page-picture";
-import { ProBadge } from "./pro-badge";
-import { PartPicture } from "./pro-picture";
-import { Thumb } from "./thumb";
+import { PICTURES } from "./frame";
+import { CARD_LOADING, LibraryCardItem, WIDE } from "./library-card";
 
 type Tab = "latest" | "product" | "screen" | "block" | "saved";
 const TABS: { id: Tab; label: string; className?: string }[] = [
@@ -38,51 +33,16 @@ type Price = (typeof PRICES)[number]["id"];
 /** How many more come at a time. */
 const STEP = 12;
 
-/** A screen with a look of its own has the picture of its mode, and anything else follows the site. */
-const shownPictures = (pictures: Pictures, mode: LibraryCard["mode"]): Pictures => (mode && pictures[mode] ? { [mode]: pictures[mode], phone: pictures.phone } : pictures);
-
-const WIDE = "aspect-[1/0.62]";
 /* A visitor sees the first row, which the window cuts. */
 const GRID = cn(PICTURES, "mt-6 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:max-3xl:[&>li:nth-child(n+4)]:hidden visitor:3xl:max-4xl:[&>li:nth-child(n+5)]:hidden visitor:4xl:[&>li:nth-child(n+7)]:hidden");
-
-function CardPicture({ card: { kind, pictures, thumb, mode }, eager }: { card: LibraryCard; eager?: boolean }) {
-  if (pictures && kind === "block") return <PartPicture pictures={pictures} alt="" eager={eager} sizes={PICTURE_SIZES} className={cn(WIDE, "rounded-card p-5")} imageClassName="max-h-full" />;
-  if (pictures) return <PagePicture pictures={shownPictures(pictures, mode)} eager={eager} sizes={PICTURE_SIZES} className={cn(!pictures.phone && WIDE)} />;
-  /* A part that someone saved, which has only the small picture of the search. */
-  return <span className={cn(WIDE, "relative block overflow-hidden rounded-card bg-fill after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line")}>{thumb && <Thumb {...thumb} />}</span>;
-}
-
-/** What moves in the box of a picture until the picture is there. */
-const loading = <Skeleton className="absolute inset-0 rounded-[14px] bg-hover sm:rounded-card" />;
 
 /** Cards that are on their way, as large as the ones that come. */
 const placeholders = Array.from({ length: STEP }, (_, n) => (
   <li key={n} aria-hidden="true">
-    <div className={cn(WIDE, "relative rounded-[14px] bg-fill max-sm:aspect-[1/2] sm:rounded-card")}>{loading}</div>
+    <div className={cn(WIDE, "relative rounded-[14px] bg-fill max-sm:aspect-[1/2] sm:rounded-card")}>{CARD_LOADING}</div>
     <Skeleton className="mt-3 h-[21px] w-1/2" />
   </li>
 ));
-
-function Card({ card, eager, late }: { card: LibraryCard; eager?: boolean; /** It came after the page did, so its picture is still on its way. */ late?: boolean }) {
-  const [waits, setWaits] = useState(late && !!(card.pictures ?? card.thumb));
-  return (
-    /* What has no picture at phone size takes the whole row on a phone. */
-    <li className={cn("relative min-w-0", !card.pictures?.phone && "max-sm:col-span-2")}>
-      <div className="relative" onLoadCapture={() => setWaits(false)} onErrorCapture={() => setWaits(false)}>
-        <CardPicture card={card} eager={eager} />
-        {waits && loading}
-      </div>
-      <p className="mt-3 flex text-[14px]">
-        {/* The link covers the picture too. */}
-        <Link href={card.href} prefetch={false} className="flex min-w-0 items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
-          <span className="truncate">{card.title}</span>
-          {/* Over the picture's link and still a part of it, so it has its hint and opens the card. */}
-          {card.pro && <ProBadge small className="relative z-1" />}
-        </Link>
-      </p>
-    </li>
-  );
-}
 
 /** What someone saved, once the account answered. Null when it did not. */
 function useSaved(on: boolean) {
@@ -193,7 +153,7 @@ export function LibraryGrid({ first }: { first: LibraryCard[] }) {
       {cards && cards.length > 0 ? (
         <ul role="list" className={GRID}>
           {cards.slice(0, count).map((card, n) => (
-            <Card key={card.href} card={card} eager={tab === "latest" && n < 3} late={!early || n >= first.length} />
+            <LibraryCardItem key={card.href} card={card} eager={tab === "latest" && n < 3} late={!early || n >= first.length} />
           ))}
           {waiting && !failed && placeholders}
         </ul>

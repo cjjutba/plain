@@ -7,7 +7,6 @@
  */
 
 import { ICONS } from "@/lib/icons";
-import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
 export type Category = "actions" | "forms" | "overlays" | "navigation" | "display";
 
@@ -2750,14 +2749,12 @@ export type NavIndex = {
   design: NavLink[];
   groups: { id: Category; label: string; items: { name: string; title: string; description: string }[] }[];
   count: number;
-  /** Every screen, by category. `mode` is the one its preview starts in. */
-  screens: { id: string; label: string; items: { name: string; title: string; mode?: "light" | "dark" }[] }[];
   /** How many icons there are. They share one page. */
   icons: number;
 };
 
 /** For a sidebar that lists none of it. */
-export const NO_NAV: NavIndex = { docs: [], design: [], groups: [], count: 0, screens: [], icons: 0 };
+export const NO_NAV: NavIndex = { docs: [], design: [], groups: [], count: 0, icons: 0 };
 
 export function navIndex(): NavIndex {
   return {
@@ -2769,11 +2766,6 @@ export function navIndex(): NavIndex {
       items: byCategory(c.id).map(({ name, title, description }) => ({ name, title, description })),
     })),
     count: COUNT,
-    screens: SCREEN_CATEGORIES.map((c) => ({
-      id: c.id,
-      label: c.label,
-      items: screensIn(c.id).map(({ name, title, mode }) => ({ name, title, mode })),
-    })),
     icons: ICONS.length,
   };
 }

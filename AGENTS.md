@@ -71,13 +71,15 @@ when a task leaves you a choice.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
-- `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
-  preview of a free screen, and its card with a picture on the overview.
-  The picture has "Try it" on it (`components/site/try-link.tsx`),
+- `components/docs/built-page.tsx`: the page with the live preview of a free screen.
+- `components/site/library-card.tsx`: a picture with its name under it, on the home page and on the pages with
+  every screen or block. There a free picture has "Try it" on it (`components/site/try-link.tsx`),
   which opens it live. Put it on every new list of free pictures. The home page has
   none: its pictures are quiet, and the page of a screen opens it live.
-- `components/docs/overview.tsx`: the page with every screen or block, and the page
-  of one group (`/screens/auth`, `/blocks/ai-assistant-app`). `groups.tsx` says what the groups
+- `components/site/list-page.tsx`: the page with every screen or block, and the page
+  of one group (`/screens/auth`, `/blocks/ai-assistant-app`), which is a tab of the first. They have no sidebar.
+  `library-list.tsx` is the list on them and keeps what it shows in the address (`?show=`, `?sort=` and `?q=`).
+  `lib/list-groups.ts` says what the groups
   hold. A group never has the name of a screen, because they share one
   address. A product's screens are only on its own page.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
@@ -107,7 +109,7 @@ when a task leaves you a choice.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
   one place that decides between a picture and the real app with "Try it".
 - `components/site/page-top.tsx`, `filter-row.tsx` and `unlock-pro.tsx`: the top of a page that lists things, the row
-  over its pictures with tabs on the left and one more choice on the right, and the button to the prices. `product-list.tsx`
+  over its pictures with tabs on the left and one more choice on the right, and the button to the prices. With `stays` the row stays under the bar while the list scrolls. `product-list.tsx`
   puts them to work on the products page. The tab a product is in is its `kinds` in `lib/showcase.ts`.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
@@ -143,14 +145,14 @@ when a task leaves you a choice.
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
-  (`/design-system`) and the component pages. The icons are in
+  (`/design-system`) and the component pages. Screens and blocks are in `app/(site)/`, with no sidebar. The icons are in
   `app/(icons)/` and the parts of a product in `app/(product)/`, because every page
   carries the lists its sidebar gets and those get only their own. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
-  shows a screen live when it is pointed at (`peek.tsx`). Its filter
+  shows the picture of a flow or a screen of a product when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
   `lib/folds.ts` keeps what someone folded. The name of a group opens the
-  group and the arrow folds it. Screens and blocks start folded. The icons
+  group and the arrow folds it. The icons
   have a shorter list of their own (`icon-nav.tsx`). No
   page has a breadcrumb. Component pages have "On
   this page" on the right, with Preview first and links to the markdown and

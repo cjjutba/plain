@@ -41,8 +41,6 @@ type Section = {
   title: string;
   /** What the filter and its messages call the things in it. */
   noun: string;
-  /** Its groups start shut, because each one has a page and the list would be very long. */
-  shut?: boolean;
   /** The page that shows all of them. */
   all?: { href: string; title: string; count: number };
   groups: Group[];
@@ -63,7 +61,7 @@ const proGroup = (g: ProNavGroup): Group => ({
   label: g.label,
   href: g.href,
   pro: true,
-  items: g.items.map((i) => ({ href: i.href, title: i.title, label: without(i.title, g.label), words: i.words, pro: true, peek: i.picture ? { src: i.picture, title: i.title, width: 1440, pro: true } : undefined })),
+  items: g.items.map((i) => ({ href: i.href, title: i.title, label: without(i.title, g.label), words: i.words, pro: true, peek: i.picture ? { src: i.picture, title: i.title } : undefined })),
 });
 /** Pro comes after what is free, in a list that has both. */
 const withPro = (groups: Group[], pro: ProNavGroup[]) => [...groups, ...pro.map(proGroup)];
@@ -94,40 +92,6 @@ function sectionAt(path: string, index: NavIndex, pro: ProNav): Section | null {
           items: g.items.map((c) => ({ href: `/components/${c.name}`, name: c.name, title: c.title, label: c.title })).sort(byTitle),
         })),
         pro.components,
-      ),
-    };
-  if (under(path, "/blocks"))
-    return {
-      id: "blocks",
-      title: "Blocks",
-      noun: "blocks",
-      shut: true,
-      all: { href: "/blocks", title: "All blocks", count: total(pro.blocks.map(proGroup)) },
-      groups: pro.blocks.map(proGroup),
-    };
-  if (under(path, "/screens"))
-    return {
-      id: "screens",
-      title: "Screens",
-      noun: "screens",
-      shut: true,
-      all: { href: "/screens", title: "All screens", count: index.screens.reduce((n, g) => n + g.items.length, 0) + total(pro.screens.map(proGroup)) },
-      groups: withPro(
-        index.screens.map((g) => ({
-          id: g.id,
-          label: g.label,
-          href: `/screens/${g.id}`,
-          items: g.items
-            .map((s) => ({
-              href: `/screens/${s.name}`,
-              name: s.name,
-              title: s.title,
-              label: without(s.title, g.label),
-              peek: { src: `/view/${s.name}${s.mode ? `?mode=${s.mode}` : ""}`, title: s.title, width: 1280 },
-            }))
-            .sort(byTitle),
-        })),
-        pro.screens,
       ),
     };
   if (under(path, "/docs") || under(path, "/design-system"))
@@ -217,14 +181,12 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
   const best = asked ? groups[0]?.items[0] : undefined;
   const here = section.groups.find((g) => g.href === path || g.items.some((i) => i.href === path))?.id;
   const nameOf = (id: string) => `${section.id}/${id}`;
-  /* What is saved is the groups that are not the way they start, under a name of its own for the ones that start shut. */
-  const savedAs = (id: string) => (section.shut ? `open-${nameOf(id)}` : nameOf(id));
-  const isOpen = (id: string) => !!asked || (id === here ? !foldedHere : folds.includes(savedAs(id)) === !!section.shut);
+  const isOpen = (id: string) => !!asked || (id === here ? !foldedHere : !folds.includes(nameOf(id)));
 
   const fold = (id: string, open: boolean, group: HTMLElement | null) => {
     setPressed(true);
     if (id === here) setFoldedHere(!open);
-    setFolded(savedAs(id), open === !!section.shut);
+    setFolded(nameOf(id), !open);
     /* Its name may be held at the top while its list is scrolled away. Go back to its start, or the name would leave with the list. */
     const box = menu ? scroller.current?.closest("[role=dialog]") : scroller.current;
     if (open || !box || !group) return;
@@ -301,7 +263,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
           )}
           {groups.map((g, n) => (
             <Collapsible key={g.id} asChild open={isOpen(g.id)}>
-              <SidebarGroup data-fold={nameOf(g.id)} data-here={g.id === here ? "" : undefined} className={cn("group/fold gap-0", (n > 0 || (section.all && !asked)) && (section.shut && !asked ? "mt-1" : "mt-3"))}>
+              <SidebarGroup data-fold={nameOf(g.id)} data-here={g.id === here ? "" : undefined} className={cn("group/fold gap-0", (n > 0 || (section.all && !asked)) && "mt-3")}>
                 <SidebarGroupLabel className={cn("sticky top-0 z-1 h-8 bg-(--side) px-0 font-medium text-ink", menu && "h-(--nav)")}>
                   {asked ? (
                     <span className="flex flex-1 items-center gap-2 px-3">
@@ -404,7 +366,7 @@ function Rail({ children }: { children?: React.ReactNode }) {
  * the bar at the top already goes from one to the next: a filter, then every
  * page of that section under the name of its group. The name goes to the group.
  * The arrow beside it folds the group, and it stays that way (`lib/folds.ts`). Pointing at a
- * block or a screen shows it. The icons have a shorter list of their own. With `menu` it is the same list in the phone menu.
+ * flow or a screen of a product shows its picture. The icons have a shorter list of their own. With `menu` it is the same list in the phone menu.
  */
 export function DocsSidebar(props: Props) {
   return (
