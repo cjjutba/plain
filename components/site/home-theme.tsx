@@ -31,13 +31,16 @@ const STAY: DateRange = { from: new Date(2027, 0, 12), to: new Date(2027, 0, 16)
 
 const ALERTS = ["New sign ups", "Failed payments", "Weekly summary"];
 
+/* A thin line round each part, and nothing behind it: no fill, no shadow and no panel. */
+const PART = "min-w-0 rounded-card border border-line p-6 sm:p-7";
+
 /* Orders on seven days. A bar is in the full accent when it reaches the goal. */
 const ORDERS = [14, 22, 17, 31, 26, 38, 29];
 
 function Goal() {
   const [goal, setGoal] = useState(24);
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-7">
+    <div className={cn(PART, "flex flex-col justify-between gap-7")}>
       <div className="flex items-baseline gap-2">
         <StatValue className="text-[44px] leading-none! font-medium tracking-[-0.045em]">{goal}</StatValue>
         <span className="text-ink-2">orders a day</span>
@@ -55,7 +58,7 @@ function Goal() {
 function Dates() {
   const [range, setRange] = useState<DateRange | undefined>(STAY);
   return (
-    <div className="grid min-w-0 place-items-center">
+    <div className={cn(PART, "grid place-items-center")}>
       <Calendar mode="range" selected={range} onSelect={setRange} defaultMonth={MONTH} today={MONTH} fixedWeeks />
     </div>
   );
@@ -63,7 +66,7 @@ function Dates() {
 
 function Team() {
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-6 max-lg:hidden">
+    <div className={cn(PART, "flex flex-col justify-between gap-6 max-lg:hidden")}>
       <div className="grid gap-2">
         <Label htmlFor="home-team">Team name</Label>
         <Input id="home-team" defaultValue="Harbour Studio" autoComplete="off" />
@@ -81,7 +84,7 @@ function Team() {
   );
 }
 
-/** Three tokens to change, and working parts of an app that follow them. The parts stand on the page, with no box around them. The parts only know the tokens around them. */
+/** Three tokens to change, and working parts of an app that follow them. The parts stand on the page, with no panel behind them. The parts only know the tokens around them. */
 export function HomeTheme({ heading }: { heading: React.ReactNode }) {
   const [accent, setAccent] = useState(0);
   const [radius, setRadius] = useState(10);
@@ -92,6 +95,8 @@ export function HomeTheme({ heading }: { heading: React.ReactNode }) {
     ...(size === "comfortable" && COMFORTABLE),
     ...(accent && { "--brand": value, "--brand-ink": ink, "--focus": value }),
     "--radius": `${radius}px`,
+    /* The line round a part grows with the rest: 18px where the others are 10px. */
+    "--card-radius": `${Math.round(radius * 1.8)}px`,
   } as React.CSSProperties;
 
   return (
@@ -124,7 +129,7 @@ export function HomeTheme({ heading }: { heading: React.ReactNode }) {
           </Tabs>
         </div>
       </div>
-      <div style={style} data-density={size} className="mt-12 grid gap-x-16 gap-y-14 text-[length:var(--fs-ui)] sm:mt-16 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-24">
+      <div style={style} data-density={size} className="mt-9 grid gap-4 text-[length:var(--fs-ui)] sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
         <Goal />
         <Dates />
         <Team />
