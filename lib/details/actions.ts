@@ -75,7 +75,7 @@ export const DETAILS: Record<string, Details> = {
       "Give the value min-w-0 and truncate, so a long value does not push the button off the row.",
     ],
     ai: [
-      "Always pass value. It is the string that lands on the clipboard, whatever the screen shows.",
+      "Always pass value. It is the string that lands on the clipboard, whatever the screen shows. For a long text that is not on the page, pass a function that gets it.",
       "For an icon button, set label to say what is copied, such as Copy API key. Do not leave the default Copy in a list.",
       "Pass a plain string child for a text button. An element child is shown as it is and does not roll into Copied.",
       "When you pass variant secondary or outline, add className=\"text-ink\". The base is a grey ghost button, an icon button without children and size sm with them.",

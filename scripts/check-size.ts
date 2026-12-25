@@ -104,7 +104,8 @@ console.log(`${pages.filter((page) => page.kb <= GOAL).length} of ${pages.length
 
 /* Counted from this build, because CI doesn't make the one for Cloudflare. It comes within one in a hundred. */
 const filesIn = (folder: string, keep?: (name: string) => boolean) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && (!keep || keep(entry.name))).length;
-const markdown = COMPONENTS.length + SCREENS.length;
+/* A screen has its code as a file too. */
+const markdown = COMPONENTS.length + SCREENS.length * 2;
 /* The files of the icons are in packs, so one icon is an eighth of a file. */
 const icons = pages.filter((page) => page.address.startsWith("/icons/")).length;
 const packs = new Set(ICONS.map(({ name }) => packOf(`/icons/${name}`))).size;

@@ -113,7 +113,7 @@ export function ApiKey({ value }: { value: string }) {
       "Pass children for a button with text. Without them it is an icon button and reads the label to screen readers.",
     ],
     props: [
-      ["value", "string", "", "The text that lands on the clipboard."],
+      ["value", "string | (() => Promise<string>)", "", "The text that lands on the clipboard, or a function that gets it when someone copies."],
       ["label", "string", '"Copy"', "The name of an icon button for screen readers. It changes to copiedLabel after a copy."],
       ["copiedLabel", "string", '"Copied"', "What the name and a text label turn into after a copy."],
       ["failedLabel", "string", '"Not copied"', "What they turn into when the browser would not copy."],

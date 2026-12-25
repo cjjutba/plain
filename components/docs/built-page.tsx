@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { A, DocShell, List, Table } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
+import { SourceView } from "@/components/docs/source-view";
 import { Stage } from "@/components/docs/stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { Code } from "@/components/site/frame";
@@ -42,7 +40,8 @@ export function BuiltPage({
   const { name } = item;
   const at = all.indexOf(item);
   const step = (i?: Screen) => i && { href: `/screens/${i.name}`, title: i.title };
-  const source = readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), info.file), "utf8");
+  /* The file is long, up to 370 KB, so it is not in the page. */
+  const source = `/api/source/${name}`;
   /* The sign in buttons are a part of the screens and have no page. */
   const components = info.parts.filter((p) => findComponent(p));
 
@@ -57,10 +56,10 @@ export function BuiltPage({
         <Stage
           name={name}
           frame={{ height: item.height, mode: item.mode }}
-          code={<Snippet code={source} />}
+          code={<SourceView address={source} />}
           agent={{
             title: item.title,
-            usage: source,
+            usage: { address: source },
             install: installCommand([name], "npm"),
             prompt: prompt.full,
             link: prompt.link,

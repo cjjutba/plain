@@ -47,6 +47,28 @@ test("says when it did not copy", async () => {
   await waitFor(() => expect(button().querySelector(".sr-only")!.textContent).toBe("Could not copy"));
 });
 
+test("copies what a function gets, and says when it could not get it", async () => {
+  const { user } = setup();
+  const write = vi.fn(async (items: { text: Promise<Blob> }[]) => void (await items[0].text));
+  Object.assign(navigator.clipboard, { write });
+  vi.stubGlobal("ClipboardItem", class { text: Promise<Blob>; constructor(parts: Record<string, Promise<Blob>>) { this.text = parts["text/plain"]; } });
+  let arrive: (text: string) => void;
+  const value = vi.fn(() => new Promise<string>((done) => { arrive = done; }));
+  const { rerender } = render(<CopyButton value={value} />);
+  expect(value).not.toHaveBeenCalled();
+  await user.click(button());
+  /* Safari only allows a write in the click, so it starts before the text is here. */
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(button().getAttribute("aria-label")).toBe("Copy");
+  arrive!("the file");
+  await waitFor(() => expect(button().getAttribute("aria-label")).toBe("Copied"));
+  expect((await write.mock.calls[0][0][0].text).size).toBe("the file".length);
+
+  rerender(<CopyButton value={async () => { throw new Error("Offline"); }} />);
+  await user.click(button());
+  await waitFor(() => expect(button().getAttribute("aria-label")).toBe("Not copied"));
+});
+
 test("does not copy when you prevent the click", async () => {
   const { user, writeText } = setup();
   render(<CopyButton value="x" onClick={(event) => event.preventDefault()} />);
