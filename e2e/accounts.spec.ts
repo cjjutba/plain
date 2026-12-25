@@ -306,6 +306,26 @@ test("the page after paying waits for the key, and says so when the payment fail
   }
 });
 
+test("the bookmark beside View preview saves a product, also with a dialog open over it", async ({ page, context, baseURL }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await open(page, "/products/ai-assistant-app");
+  const save = page.getByRole("button", { name: "Save AI assistant app" });
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => now.saved).toEqual(["products/ai-assistant-app"]);
+  /* The address is the one of the flow now, and the bookmark is still the product's. */
+  await page.getByRole("tab", { name: /^Flows/ }).click();
+  await page.getByRole("tabpanel", { name: /^Flows/ }).getByRole("link").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await save.press("Enter");
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => now.saved).toEqual([]);
+});
+
 test("someone who is signed in has a menu in the header, and saves a page", async ({ page, context, baseURL }) => {
   const now = await server(page, { email: "mara@example.com" });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);

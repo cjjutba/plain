@@ -1,9 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { Tabs as TabsPrimitive } from "radix-ui";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
+import { PILL } from "./filter-row";
 import { useKeepInRow } from "./keep-in-row";
 
 export type ProductTab = { id: string; label: string; count?: number; content: React.ReactNode };
@@ -24,6 +27,12 @@ const tabOf = (home: string) => {
   return kept.get(home) ?? "";
 };
 
+/** Opens a tab of the product whose page is open. The first one has the bare address. */
+export function openTab(id?: string) {
+  window.history.replaceState(null, "", `${location.pathname}${location.search}${id ? `#${id}` : ""}`);
+  window.dispatchEvent(new Event(CHANGED));
+}
+
 /**
  * What is in a product, one kind at a time. The open tab is in the address, so it can be
  * linked and the Back button comes back to it. The first tab has the bare address.
@@ -31,26 +40,23 @@ const tabOf = (home: string) => {
 export function ProductTabs({ home, label, tabs }: { /** The address of the product. */ home: string; label: string; tabs: ProductTab[] }) {
   const hash = useSyncExternalStore(subscribe, () => tabOf(home), () => "");
   const open = tabs.find((tab) => tab.id === hash) ?? tabs[0];
-  const show = (id: string) => {
-    window.history.replaceState(null, "", `${location.pathname}${location.search}${id === tabs[0].id ? "" : `#${id}`}`);
-    window.dispatchEvent(new Event(CHANGED));
-  };
+  const show = (id: string) => openTab(id === tabs[0].id ? undefined : id);
 
   /* On a phone the row is wider than the screen. */
   const row = useKeepInRow<HTMLDivElement>('[aria-selected="true"]', open.id);
 
   return (
-    <Tabs value={open.id} onValueChange={show} className="gap-4 sm:gap-5">
+    <Tabs value={open.id} onValueChange={show} className="gap-4">
       {/* The room around the row is for the focus outline, which a box that scrolls would cut. */}
-      <div ref={row} className="-mx-5 overflow-x-auto px-5 pt-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden">
-        <TabsList variant="line" aria-label={label} className="flex w-max gap-6 border-b-0">
+      <div ref={row} className="-mx-5 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden">
+        <TabsPrimitive.List aria-label={label} className="flex w-max gap-0.5">
           {tabs.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} className="h-11 text-[15px]">
+            <TabsPrimitive.Trigger key={tab.id} value={tab.id} className={cn(PILL, "gap-1.5")}>
               {tab.label}
               {tab.count !== undefined && <span className="text-[13px] font-normal tabular-nums">{tab.count}</span>}
-            </TabsTrigger>
+            </TabsPrimitive.Trigger>
           ))}
-        </TabsList>
+        </TabsPrimitive.List>
       </div>
       {/* All of them stay on the page, so a preview keeps the view someone picked. Pictures in a closed one don't load. */}
       {tabs.map((tab) => (

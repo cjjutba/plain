@@ -3,19 +3,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { HowToGet, inApp, liveOf } from "@/components/docs/pro-page";
-import { ProStage } from "@/components/docs/pro-stage";
-import { ArrowRightIcon } from "@/components/icons/arrow-right";
+import { HowToGet, liveOf, stageOf } from "@/components/docs/pro-page";
+import { EyeIcon } from "@/components/icons/eye";
+import { SaveButton } from "@/components/site/account/save-button";
 import { GUTTER } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
+import { PreviewSize, ProductPreview, SizeOfPreview } from "@/components/site/product-preview";
 import { ProductIcon } from "@/components/site/product-icon";
 import { ProductPieces } from "@/components/site/product-pieces";
 import { ProductTabs } from "@/components/site/product-tabs";
+import { Showcase } from "@/components/site/showcase";
 import { Button } from "@/components/ui/button";
-import { PRO_PRODUCTS, findProduct, flowSlug, partsOfKind, picturesOf, piecesOf, type ProFlow, type ProGroup, type ProProduct } from "@/lib/pro";
-import { SHOWCASE } from "@/lib/showcase";
+import { PRICE } from "@/lib/pricing";
+import { PRO_PRODUCTS, findProduct, flowSlug, partsOfKind, picturesOf, piecesOf, type ProGroup, type ProProduct } from "@/lib/pro";
+import { SHOWCASE, moreLike } from "@/lib/showcase";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ product: string }> };
@@ -45,11 +48,7 @@ async function Content({ params }: Props) {
   const product = findProduct(slug);
   if (!product) notFound();
   const home = `/products/${slug}`;
-  const name = (flow: ProFlow) => `${product.name}-flow-${flow.id}`;
-  const { line, start } = SHOWCASE[slug];
-  const cover = { id: "cover", label: "The app", live: inApp(product.href), pictures: picturesOf(product.cover), name: product.cover };
-  const flows = product.flows.map((flow) => ({ id: flow.id, label: flow.title, live: inApp(flow.href), pictures: picturesOf(name(flow)), name: name(flow) }));
-  const screens = partsOfKind(product, "screen").filter((part) => start || part.name !== product.cover).map((part) => ({ id: part.slug, label: part.title, live: `/view/${part.name}`, pictures: picturesOf(part.name), name: part.name, unlisted: true }));
+  const { line, video } = SHOWCASE[slug];
 
   return (
     <>
@@ -57,31 +56,49 @@ async function Content({ params }: Props) {
         <h1 className="text-[min(8vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
           {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" />
         </h1>
-        <p className="mt-2.5 text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5">
+          <p className="text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
+          <Link href="/pricing" className="rounded-[4px] text-[14px] text-ink-2 underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-ring">
+            From ${PRICE.yearly} a year
+          </Link>
+        </div>
       </header>
 
-      <div className="relative mt-6 sm:mt-8 lg:mt-3">
-        {/* In the row of the tabs where there is room for both. */}
-        <div className="mb-5 lg:absolute lg:top-2 lg:right-0 lg:mb-0">
-          <Button asChild>
-            <Link href="/pricing">
-              See the price
-              <ArrowRightIcon />
-            </Link>
-          </Button>
+      <SizeOfPreview video={video}>
+        <div className="relative mt-6 lg:mt-4">
+          {/* In the row of the tabs where there is room for both. */}
+          <div className="mb-5 flex gap-2 lg:absolute lg:top-1 lg:right-0 lg:mb-0">
+            <Button asChild size="md">
+              {/* Few people press it, and it brings every page of the product. */}
+              <Link href={`/try/${slug}`} prefetch={false}>
+                <EyeIcon />
+                View preview
+              </Link>
+            </Button>
+            <SaveButton icon name={home.slice(1)} title={product.title} />
+            <PreviewSize />
+          </div>
+          <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
+            <ProductTabs
+              home={home}
+              label={`What is in the ${product.title}`}
+              tabs={[
+                { id: "preview", label: "Preview", content: <ProductPreview {...stageOf(product)} video={video} /> },
+                { id: "flows", label: "Flows", count: product.flows.length, content: <Flows product={product} /> },
+                ...(["screen", "block", "component"] as const).map((kind) => ({ id: `${kind}s`, label: { screen: "Screens", block: "Blocks", component: "Components" }[kind], count: partsOfKind(product, kind).length, content: <Parts product={product} kind={kind} /> })),
+              ]}
+            />
+          </ProductPieces>
         </div>
-        <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
-          <ProductTabs
-            home={home}
-            label={`What is in the ${product.title}`}
-            tabs={[
-              { id: "preview", label: "Preview", content: <ProStage title={product.title} product={product.name} start={start} views={[...(start ? [] : [cover]), ...flows, ...screens]} list="Go through it" /> },
-              { id: "flows", label: "Flows", count: flows.length, content: <Flows product={product} /> },
-              ...(["screen", "block", "component"] as const).map((kind) => ({ id: `${kind}s`, label: { screen: "Screens", block: "Blocks", component: "Components" }[kind], count: partsOfKind(product, kind).length, content: <Parts product={product} kind={kind} /> })),
-            ]}
-          />
-        </ProductPieces>
-      </div>
+      </SizeOfPreview>
+
+      <section aria-labelledby="more" className="mt-20 sm:mt-28">
+        <h2 id="more" className="mb-5 text-[22px] font-medium tracking-[-0.025em] sm:mb-6">
+          More products
+        </h2>
+        {/* There are six, so every row is full. */}
+        <Showcase products={moreLike(slug)} className="3xl:grid-cols-3" />
+      </section>
     </>
   );
 }

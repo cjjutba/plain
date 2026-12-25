@@ -9,14 +9,14 @@ import { expect, test } from "vitest";
 import { SCREENS } from "@/lib/screens";
 import { shotFile, shotModes, smallFile } from "@/lib/shots";
 
-test("only the page of a thing, the window to try it in and the sidebar run it live", () => {
+test("only the page of a thing and the window to try it in run it live", () => {
   const live = ["app", "components"].flatMap((folder) =>
     readdirSync(folder, { recursive: true, encoding: "utf8" })
       .map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
       .filter((file) => file.endsWith(".tsx") && !file.startsWith("components/screens/") && /<iframe|<BlockFrame/.test(readFileSync(file, "utf8"))),
   );
   /* Each frame is a whole page to load and run. */
-  const known = ["components/docs/block-frame.tsx", "components/docs/pro-stage.tsx", "components/docs/stage.tsx", "components/site/try-window.tsx"];
+  const known = ["components/docs/block-frame.tsx", "components/docs/pro-stage.tsx", "components/docs/stage.tsx", "components/site/product-window.tsx", "components/site/try-window.tsx"];
   expect(live.filter((file) => !known.includes(file))).toEqual([]);
 });
 
