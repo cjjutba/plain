@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-surprised",
+  "title": "Surprised face icon",
+  "description": "Its mouth falls open.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/surprised.tsx",
+      "content": "import { Icon, nudge, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"face\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M5.75 6v.9M10.25 6v.9\", cut: true },\n  { part: \"mouth\", as: \"line\", d: \"M9.4 10.6a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", cut: true, stone: true },\n]\n\n/* Its mouth falls open. */\nconst motion: IconMotion = {\n  face: settle(0.3),\n  eyes: nudge(0, -0.5),\n  mouth: pop(1.25, \"8px 10.6px\"),\n}\n\nfunction SurprisedIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SurprisedIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/surprised.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
