@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { ACCOUNTS_ON } from "@/lib/accounts";
+import { ACCOUNTS_ON, WHO_COOKIE } from "@/lib/accounts";
 
 import { call, type Account, type Wish } from "./api";
 import { keepFace } from "./face";
@@ -13,7 +13,7 @@ export type Who = "visitor" | "free" | "pro";
  * The account server leaves a cookie that says only this, so the header needs no question
  * to be right. It opens nothing: what belongs to someone is asked for with another cookie.
  */
-export const whoNow = (): Who => (/(?:^|; )plain_account=(free|pro)(?:;|$)/.exec(document.cookie)?.[1] as Who) ?? "visitor";
+export const whoNow = (): Who => (WHO_COOKIE.exec(document.cookie)?.[1] as Who) ?? "visitor";
 
 const EVENT = "plain:who";
 export function onWho(changed: () => void) {

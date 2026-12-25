@@ -20,7 +20,7 @@ and it is a little above its goal.
   limits are in `scripts/check-size.ts`.
 - **The goal** is where we are going. Nothing fails if a page is above it.
 - **Styles** are held apart from the scripts, because nothing shows until they are here.
-  `app/site.css` leaves out the classes of the screens and the blocks, which only
+  `app/site.css` leaves out the classes of the screens, which only
   `/view` draws. That took them from 143 KB to 31 KB.
 - `/icons` is held at the goal. The other limits are 20 to 35 KB above their
   largest page while the pages of the site still change. When that settles, measure

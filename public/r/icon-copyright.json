@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-copyright",
+  "title": "Copyright icon",
+  "description": "It is claimed.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/copyright.tsx",
+      "content": "import { Icon, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M10.35 6.1A2.95 2.95 0 1 0 10.35 9.9\", cut: true, stone: true },\n]\n\n/* It is claimed. */\nconst motion: IconMotion = {\n  ring: settle(0.3),\n  mark: twist(-30),\n}\n\nfunction CopyrightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CopyrightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/copyright.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

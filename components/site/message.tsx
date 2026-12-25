@@ -28,10 +28,10 @@ export function Message({ code, title, text, action }: { code?: string; title: s
           <li key={p.href}>
             <Link
               href={p.href}
-              className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
+              className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card focus-ring"
             >
               <span className="min-w-0 flex-1 text-[14.5px] font-medium text-ink">{p.title}</span>
-              <ArrowRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
+              <ArrowRightIcon play="none" className="size-4 shrink-0 text-ink-3" />
             </Link>
           </li>
         ))}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-align-middle",
+  "title": "Align text middle icon",
+  "description": "It moves to the middle.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/align-middle.tsx",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edge\", as: \"line\", d: \"M1.5 2h13M1.5 14h13\" },\n  { part: \"mark\", as: \"line\", d: \"M4 6.25h8M5.5 9.75h5\", stone: true },\n]\n\n/* It moves to the middle. */\nconst motion: IconMotion = {\n  edge: settle(0.1),\n  mark: settle(0.6),\n}\n\nfunction AlignMiddleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignMiddleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/align-middle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

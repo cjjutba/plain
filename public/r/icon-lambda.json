@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lambda",
+  "title": "Lambda icon",
+  "description": "The leg swings out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lambda.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"long\", as: \"line\", d: \"M3.75 2.5h.9c1.35 0 2.1.6 2.6 1.9l3 7.7c.35.95.85 1.4 1.75 1.4h.5\" },\n  { part: \"leg\", as: \"line\", d: \"M7.5 7.25L3.75 13.5\", stone: true },\n]\n\n/* The leg swings out. */\nconst motion: IconMotion = {\n  long: settle(0.3),\n  leg: swing(-10, \"7.5px 7.25px\"),\n}\n\nfunction LambdaIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LambdaIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lambda.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

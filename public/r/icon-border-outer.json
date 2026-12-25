@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-border-outer",
+  "title": "Outer border icon",
+  "description": "The frame is drawn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/border-outer.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M3.25 1.75h9.5c.93 0 1.5 .57 1.5 1.5v9.5c0 .93-.57 1.5-1.5 1.5h-9.5c-.93 0-1.5-.57-1.5-1.5v-9.5c0-.93 .57-1.5 1.5-1.5Z\", stone: true },\n  { part: \"inner\", as: \"line\", d: \"M8 4.75v.1M8 8h.1M8 11.25v.1M4.75 8h.1M11.25 8h.1\" },\n]\n\n/* The frame is drawn. */\nconst motion: IconMotion = {\n  mark: pop(1.08),\n  inner: settle(0.2),\n}\n\nfunction BorderOuterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BorderOuterIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/border-outer.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -6,11 +6,11 @@ const drawing: IconDrawing = [
   { part: "caps", as: "line", d: "M3 2.5h10M3 13.5h10", over: true },
 ]
 
-/* It is turned over, and the sand runs down. */
+/* It is turned over twice. */
 const motion: IconMotion = {
-  glass: turn(180),
-  sand: turn(180, "8px 8px", { delay: 30 }),
-  caps: turn(180),
+  glass: turn(360, "8px 8px", { duration: 900 }),
+  sand: turn(360, "8px 8px", { duration: 900 }),
+  caps: turn(360, "8px 8px", { duration: 900 }),
 }
 
 function HourglassIcon(props: IconProps) {

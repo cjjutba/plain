@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-wrap-left",
+  "title": "Wrap text right icon",
+  "description": "The words make room.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/wrap-left.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"body\", d: \"M2.9 2.5h2.7c.87 0 1.4 .53 1.4 1.4v2.7c0 .87-.53 1.4-1.4 1.4h-2.7c-.87 0-1.4-.53-1.4-1.4v-2.7c0-.87 .53-1.4 1.4-1.4Z\", stone: true },\n  { part: \"rows\", as: \"line\", d: \"M9.75 3h4.75M9.75 7.5h4.75M1.5 11h13M1.5 14.25h8\" },\n]\n\n/* The words make room. */\nconst motion: IconMotion = {\n  mark: nudge(-0.6, 0),\n  rows: nudge(0.6, 0),\n}\n\nfunction WrapLeftIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WrapLeftIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wrap-left.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

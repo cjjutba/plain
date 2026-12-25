@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-greater-than",
+  "title": "Greater than icon",
+  "description": "It points on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/greater-than.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M4 3l8 4.55c.4.25.4.65 0 .9L4 13\", stone: true },\n]\n\n/* It points on. */\nconst motion: IconMotion = {\n  mark: nudge(1.1, 0),\n}\n\nfunction GreaterThanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GreaterThanIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/greater-than.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

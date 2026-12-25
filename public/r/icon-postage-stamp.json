@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-postage-stamp",
+  "title": "Postage stamp icon",
+  "description": "It sticks on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/postage-stamp.tsx",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"paper\", as: \"body\", d: \"M2 2l0.96 0a.9.9 0 0 0 1.8 0l0.96 0a.9.9 0 0 0 1.8 0l0.96 0a.9.9 0 0 0 1.8 0l0.96 0a.9.9 0 0 0 1.8 0l0.96 0l0 0.96a.9.9 0 0 0 0 1.8l0 0.96a.9.9 0 0 0 0 1.8l0 0.96a.9.9 0 0 0 0 1.8l0 0.96a.9.9 0 0 0 0 1.8l0 0.96l-0.96 0a.9.9 0 0 0 -1.8 0l-0.96 0a.9.9 0 0 0 -1.8 0l-0.96 0a.9.9 0 0 0 -1.8 0l-0.96 0a.9.9 0 0 0 -1.8 0l-0.96 0l0 -0.96a.9.9 0 0 0 0 -1.8l0 -0.96a.9.9 0 0 0 0 -1.8l0 -0.96a.9.9 0 0 0 0 -1.8l0 -0.96a.9.9 0 0 0 0 -1.8l0 -0.96Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.25 5.25h3.5c.62 0 1 .38 1 1v3.5c0 .62-.38 1-1 1h-3.5c-.62 0-1-.38-1-1v-3.5c0-.62 .38-1 1-1Z\", cut: true, stone: true },\n]\n\n/* It sticks on. */\nconst motion: IconMotion = {\n  paper: settle(0.6),\n  mark: settle(0.6),\n}\n\nfunction PostageStampIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PostageStampIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/postage-stamp.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

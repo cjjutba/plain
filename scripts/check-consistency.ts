@@ -1,6 +1,6 @@
 /*
  * Checks the hand-kept lists that have to agree with each other: registry.json,
- * the files it ships, public/r, the catalog, blocks, screens, icons, demos,
+ * the files it ships, public/r, the catalog, screens, icons, demos,
  * details, examples, the design tokens, the version and the change notes. AGENTS.md says what goes where.
  *
  * pnpm check:consistency
@@ -9,7 +9,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { componentDetails } from "@/lib/details";
-import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { COLOUR_GROUPS, DENSITY, DURATIONS, EASINGS, SHADOWS } from "@/lib/design-tokens";
 import { exampleSource } from "@/lib/examples";
@@ -170,13 +169,11 @@ for (const name of componentNames) {
   for (const { use } of details.avoid) if (use && !ui.has(use)) fail("details", `${name} points to '${use}', which is not a component`);
 }
 
-/* Blocks and screens: files, registry, lists and demos. */
+/* Screens: files, registry, lists and demos. What several of them share is in components/blocks and has no page of its own. */
 const blockItems = registry.items.filter((i) => i.type === "registry:block").map((i) => i.name);
-const blockNames = BLOCKS.map((b) => b.name);
-duplicates("blocks", "lib/blocks.ts", blockNames);
-same("blocks", "lib/blocks.ts", blockNames, "components/blocks/", filesIn("components/blocks"));
-same("blocks", "lib/blocks.ts", blockNames, "registry.json", blockItems.filter((n) => !n.endsWith("-screen")));
-same("blocks", "lib/blocks.ts", blockNames, "components/docs/block-demos/index.tsx", objectKeys("components/docs/block-demos/index.tsx", "const DEMOS"));
+const shared = blockItems.filter((n) => !n.endsWith("-screen"));
+same("blocks", "registry.json", shared, "components/blocks/", filesIn("components/blocks"));
+for (const name of shared) if (!registry.items.some((item) => item.registryDependencies?.includes(`@plain/${name}`))) fail("blocks", `no screen uses components/blocks/${name}.tsx`);
 
 const screenNames = SCREENS.map((s) => s.name);
 duplicates("screens", "lib/screens.ts", screenNames);
@@ -262,7 +259,6 @@ const LINE_WORDS = 12;
 type Line = { name: string; summary?: string; description: string };
 const lines: [string, Line[]][] = [
   ["lib/catalog.ts", COMPONENTS],
-  ["lib/blocks.ts", BLOCKS],
   ["lib/screens.ts", SCREENS],
   ["content/pro/catalogue.json", [...PRO_SCREENS, ...PRO_PRODUCTS.flatMap((product) => [product, ...piecesOf(product).map((piece) => ({ name: piece.slug, description: piece.description }))])]],
 ];
@@ -288,5 +284,5 @@ if (problems.length) {
 }
 
 console.log(
-  `Consistency check passed: version ${KIT_VERSION}, ${registry.items.length} registry items, ${componentNames.length} components, ${blockNames.length} blocks, ${screenNames.length} screens, ${iconNames.length} icons.`,
+  `Consistency check passed: version ${KIT_VERSION}, ${registry.items.length} registry items, ${componentNames.length} components, ${screenNames.length} screens, ${iconNames.length} icons.`,
 );

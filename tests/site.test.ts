@@ -67,7 +67,7 @@ test("the names Plain shares with shadcn are components in the kit", async () =>
 });
 
 test("the main part takes focus only for the skip link, and the page scrolls to below the bar", () => {
-  for (const layout of ["app/(site)/layout.tsx", "app/(docs)/layout.tsx"]) {
+  for (const layout of ["app/(site)/layout.tsx", "components/docs/docs-frame.tsx"]) {
     const source = readFileSync(layout, "utf8");
     expect(source).toContain("<main id={CONTENT_ID} ");
     expect(source).not.toContain("tabIndex");
@@ -76,25 +76,22 @@ test("the main part takes focus only for the skip link, and the page scrolls to 
   expect(readFileSync("components/site/nav.tsx", "utf8")).toContain("<header data-site-bar ");
 });
 
-/* app/site.css leaves out the classes of the screens and the blocks, so one drawn straight on a page of the site has no styles. The two lists and the guide in lib hold example code as text. */
-test("only the demos draw a screen or a block, and only /view draws the demos", () => {
+/* app/site.css leaves out the classes of the screens, so one drawn straight on a page of the site has no styles. The two lists and the guide in lib hold example code as text. */
+test("only the demos draw a screen, and only /view draws the demos", () => {
   const files = ["app", "components", "lib"].flatMap((folder) =>
     readdirSync(folder, { recursive: true, encoding: "utf8" })
       .map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
-      .filter((file) => /\.tsx?$/.test(file) && !/^(app\/view|components\/(screens|blocks|docs\/(samples|(screen|block)-demos)))\//.test(file) && !/^lib\/(screens|blocks|first-page)\.ts$/.test(file)),
+      .filter((file) => /\.tsx?$/.test(file) && !/^(app\/view|components\/(screens|blocks|docs\/(samples|screen-demos)))\//.test(file) && !/^lib\/(screens|first-page)\.ts$/.test(file)),
   );
   expect(files.length).toBeGreaterThan(200);
-  const inside = /(components|\.\.?)\/(screens|blocks|(docs\/)?(screen|block)-demos)(\/|$)/;
-  /* The window to sign in is made of two blocks, and app/site.css keeps the classes of those two. */
-  const kept = [...readFileSync("app/site.css", "utf8").matchAll(/components\/blocks\/!\(([\w|-]+)\)\.tsx/g)].flatMap(([, names]) => names.split("|"));
-  expect(kept).toEqual(["provider-buttons", "verify-code"]);
+  const inside = /(components|\.\.?)\/(screens|(docs\/)?screen-demos)(\/|$)/;
   const draws = files.filter((file) => {
     const source = readFileSync(file, "utf8");
     /* Importing a type draws nothing. */
     const typesOnly = (names: string) => /^(type\s|\{(\s*type\s+\w+,?)+\s*\}$)/.test(names.trim());
     const fixed = [...source.matchAll(/^(?:import|export)\s+((?:(?!\sfrom\s)[^;"])*?)\s+from\s+"([^"]+)"/gm)].filter(([, names]) => !typesOnly(names)).map(([, , from]) => from);
     const later = [...source.matchAll(/\bimport\(\s*"([^"]+)"/g)].map(([, from]) => from);
-    return [...fixed, ...later].some((from) => inside.test(from) && !kept.some((name) => from === `@/components/blocks/${name}`));
+    return [...fixed, ...later].some((from) => inside.test(from));
   });
   expect(draws).toEqual([]);
   expect(readFileSync("app/view/layout.tsx", "utf8")).toContain('import "@/app/globals.css";');
@@ -125,7 +122,7 @@ test("a part listed as missing is not in Plain's file, and the guides name it", 
 });
 
 test("every usage example is code, because the site, the markdown and the MCP server print it as code", async () => {
-  const [{ COMPONENTS }, { BLOCKS }, { SCREENS }] = await Promise.all([import("@/lib/catalog"), import("@/lib/blocks"), import("@/lib/screens")]);
-  const prose = [...COMPONENTS, ...BLOCKS, ...SCREENS].filter((item) => !/^("use client"|import |\/[/*])/.test(item.usage));
+  const [{ COMPONENTS }, { SCREENS }] = await Promise.all([import("@/lib/catalog"), import("@/lib/screens")]);
+  const prose = [...COMPONENTS, ...SCREENS].filter((item) => !/^("use client"|import |\/[/*])/.test(item.usage));
   expect(prose.map((item) => item.name)).toEqual([]);
 });

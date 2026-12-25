@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-user-lock",
+  "title": "User lock icon",
+  "description": "The lock clicks shut.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/user-lock.tsx",
+      "content": "import { Icon, hop, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M8.75 4.5a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\" },\n  { part: \"shoulders\", as: \"body\", d: \"M6 9.5C8.75 9.5 10.5 10.9 10.5 12.85C10.5 13.95 9.9 14.5 8.9 14.5L6 14.5L3.1 14.5C2.1 14.5 1.5 13.95 1.5 12.85C1.5 10.9 3.25 9.5 6 9.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M11.4 5.25V4.4a1.35 1.35 0 0 1 2.7 0v.85\", stone: true },\n  { part: \"lock\", as: \"body\", d: \"M11.4 5.25h2.7c.56 0 .9 .34 .9 .9v1.7c0 .56-.34 .9-.9 .9h-2.7c-.56 0-.9-.34-.9-.9v-1.7c0-.56 .34-.9 .9-.9Z\", stone: true },\n]\n\n/* The lock clicks shut. */\nconst motion: IconMotion = {\n  head: hop(0.9, \"6px 7.25px\"),\n  shoulders: settle(0.5, { delay: 80 }),\n  mark: nudge(0, 0.4),\n  lock: settle(0.4),\n}\n\nfunction UserLockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UserLockIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/user-lock.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

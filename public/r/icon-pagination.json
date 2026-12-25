@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pagination",
+  "title": "Pagination icon",
+  "description": "It goes to the next page.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pagination.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M3.5 5.5L1.75 8l1.75 2.5\" },\n  { part: \"mark\", as: \"body\", d: \"M6.9 5.5h2.2c.87 0 1.4 .53 1.4 1.4v2.2c0 .87-.53 1.4-1.4 1.4h-2.2c-.87 0-1.4-.53-1.4-1.4v-2.2c0-.87 .53-1.4 1.4-1.4Z\", stone: true },\n  { part: \"right\", as: \"line\", d: \"M12.5 5.5L14.25 8l-1.75 2.5\" },\n]\n\n/* It goes to the next page. */\nconst motion: IconMotion = {\n  left: nudge(-0.7, 0),\n  mark: settle(0.4),\n  right: nudge(0.7, 0),\n}\n\nfunction PaginationIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PaginationIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pagination.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
