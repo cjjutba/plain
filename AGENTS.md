@@ -111,7 +111,8 @@ when a task leaves you a choice.
 - `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
   screens that moves by itself (`home-row`), the products as a grid of
   pictures (`home-products`), five
-  screens around their heading (`home-screens`), the tokens to change (`home-theme`) and the ways to install
+  screens around their heading (`home-screens`), three tokens to change over
+  working parts (`home-theme`) and the ways to install
   (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
   read with `lib/shots.ts`. A new product in Plain Pro shows up by itself. In the grid

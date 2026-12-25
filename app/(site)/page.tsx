@@ -107,7 +107,7 @@ const FOLDERS = (["screen", "block", "component", "icon", "helper", "tokens"] as
 });
 const PACKAGES = [...new Set(LANDS.flatMap(packagesOf).map(packageName))];
 
-const GAP = "py-14 sm:py-22";
+const GAP = "py-12 sm:py-16";
 
 /** A short title, and at most one short line. */
 function Title({ children, line, className = "mb-9 sm:mb-12" }: { children: React.ReactNode; line?: string; className?: string }) {
