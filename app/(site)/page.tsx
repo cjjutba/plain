@@ -7,16 +7,13 @@ import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { HomeScreens } from "@/components/site/home-screens";
 import { Start } from "@/components/site/home-start";
 import { HomeTheme } from "@/components/site/home-theme";
+import { PricingCards } from "@/components/site/pricing";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
-import { BLOCK_COUNT } from "@/lib/blocks";
-import { COUNT } from "@/lib/catalog";
-import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
-import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
-import { SCREEN_COUNT, findScreen } from "@/lib/screens";
+import { findScreen } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
 
@@ -140,39 +137,10 @@ function Hero() {
 function Price() {
   return (
     <Section id="price" className={GAP}>
-      <div className="mb-9 flex flex-wrap items-end justify-between gap-6 sm:mb-12">
-        <Title className="" line="Pay when you need a whole app.">
-          Start free.
-        </Title>
-        <Button asChild size="lg" variant="outline">
-          <Link href="/pricing">
-            See pricing
-            <ArrowRightIcon />
-          </Link>
-        </Button>
-      </div>
-      <div className="grid rounded-[28px] border border-line md:grid-cols-2">
-        <div className="p-7 sm:p-10">
-          <h3 className="text-[16px] font-medium">Plain</h3>
-          <p className="mt-8 text-[52px] leading-none font-medium tracking-[-0.04em]">$0</p>
-          <p className="mt-5 max-w-[34ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
-            {SCREEN_COUNT} screens, {BLOCK_COUNT} blocks, {COUNT} components and {ICONS.length} icons.
-          </p>
-        </div>
-        <div className="border-line p-7 max-md:border-t sm:p-10 md:border-l">
-          <h3 className="flex items-center gap-2 text-[16px] font-medium">
-            Plain
-            <ProBadge />
-          </h3>
-          <p className="mt-8 flex items-baseline gap-2">
-            <span className="text-[52px] leading-none font-medium tracking-[-0.04em]">${PRICE.full}</span>
-            <span className="text-[16px] text-ink-2">once</span>
-          </p>
-          <p className="mt-5 max-w-[40ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
-            Or ${PRICE.yearly} a year. The first {PRICE.earlyBuyers} buyers pay ${PRICE.early} once.{!ON_SALE && " Not on sale yet."}
-          </p>
-        </div>
-      </div>
+      <Title className="mb-9 text-center sm:mb-12" line="The free screens are yours. Pro adds whole apps.">
+        Start free. Pay once.
+      </Title>
+      <PricingCards short />
     </Section>
   );
 }
