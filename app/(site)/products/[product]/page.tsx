@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { HowToGet, liveOf, stageOf } from "@/components/docs/pro-page";
 import { EyeIcon } from "@/components/icons/eye";
 import { SaveButton } from "@/components/site/account/save-button";
-import { GUTTER } from "@/components/site/frame";
+import { FITTED, GUTTER } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
@@ -36,8 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function ProductPage(props: Props) {
   return (
     <div className={cn(GUTTER, "pt-8 pb-20 sm:pb-28 lg:pt-5")}>
-      {/* Everything has the same two sides. On a computer they are as far apart as the whole preview, which is 16 to 10, can be with what is over it in the window. */}
-      <div className="mx-auto w-full lg:max-w-[clamp(880px,calc((100dvh-268px)*1.6),1760px)]">
+      <div className={FITTED}>
         <Suspense fallback={<div aria-busy className="min-h-dvh" />}>
           <Content {...props} />
         </Suspense>
@@ -120,7 +119,7 @@ function piecesFor(product: ProProduct): Piece[] {
 }
 
 /* Three in a row on a computer. On a phone two pages fit beside each other, and a part needs the whole row. */
-const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 ";
+const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3";
 const PAGES = `${GRID} grid-cols-2`;
 
 function Flows({ product }: { product: ProProduct }) {

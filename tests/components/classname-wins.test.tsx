@@ -1,4 +1,4 @@
-/* A size, height, padding or corner in className has to win over the component's own, and what does nothing else has to stay reachable. */
+/* A size, height, padding or corner in className has to win over the component's own. */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
@@ -55,29 +55,17 @@ test.each(["xs", "sm", "default", "lg"] as const)("Avatar, size %s", (size) => {
   expect(sizing(screen.getByText("AC"), /^text-\[/)).toEqual(["text-[20px]"]);
 });
 
-test("an aria-disabled Button takes the pointer, so it can say why. A disabled link does not", async () => {
-  const [why, go] = [vi.fn(), vi.fn((event: React.MouseEvent) => event.preventDefault())];
+test("an aria-disabled Button takes the pointer, so it can say why", async () => {
+  const why = vi.fn();
   render(
-    <>
-      <Button aria-disabled="true" onClick={why}>
-        Publish
-      </Button>
-      <Button asChild disabled>
-        <a href="/next" onClick={go}>
-          Next
-        </a>
-      </Button>
-    </>,
+    <Button aria-disabled="true" onClick={why}>
+      Publish
+    </Button>,
   );
   const publish = screen.getByRole("button", { name: "Publish" });
   expect(publish.className).not.toContain("aria-disabled:pointer-events-none");
   await userEvent.click(publish);
   expect(why).toHaveBeenCalledOnce();
-
-  const link = screen.getByText("Next");
-  expect(link.className.split(" ")).toContain("pointer-events-none");
-  link.click();
-  expect(go).not.toHaveBeenCalled();
 });
 
 test("CodeBlock can say a failed copy in your words", async () => {

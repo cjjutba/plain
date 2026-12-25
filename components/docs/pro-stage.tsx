@@ -76,7 +76,7 @@ const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
 /* A button on top of a picture. */
 const OVER = "border border-line bg-raised text-ink shadow-float";
-const SIZES = "(min-width: 1200px) max(1152px, calc((100vh - 200px) * 1.6)), 100vw";
+const SIZES = "(min-width: 1200px) max(880px, calc((100vh - 268px) * 1.6)), 100vw";
 
 /**
  * The preview of something in Plain Pro. Everyone sees pictures first. The links on the
@@ -188,8 +188,7 @@ export function ProStage({
           <AskedView onAsk={(id) => views.some((one) => one.id === id && one.pictures) && setAt(id)} />
         </Suspense>
       )}
-      {/* On a wide window the page is only as large as fits in its height. */}
-      <div ref={stage} className="mx-auto w-full max-w-[max(1152px,calc((100dvh-200px)*1.6))] scroll-mt-20">
+      <div ref={stage} className="scroll-mt-20">
         <div className="relative grid justify-items-center">
           {running ? (
             <BlockFrame
