@@ -1507,6 +1507,19 @@
       ]
     },
     {
+      "name": "read-number",
+      "type": "registry:lib",
+      "title": "Read a number",
+      "description": "Reads a typed number with a comma or a point as the decimal mark, and says when it is not one.",
+      "files": [
+        {
+          "path": "lib/read-number.ts",
+          "type": "registry:lib",
+          "target": "@lib/read-number.ts"
+        }
+      ]
+    },
+    {
       "name": "use-drag",
       "type": "registry:lib",
       "title": "Drag hook",
@@ -2121,6 +2134,7 @@
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
+        "@plain/read-number",
         "@plain/use-saved-list",
         "@plain/alert-dialog",
         "@plain/calendar",
@@ -2331,6 +2345,7 @@
         "utils",
         "@plain/tokens",
         "@plain/block-utils",
+        "@plain/read-number",
         "@plain/use-saved-list",
         "@plain/calendar",
         "@plain/dialog",
@@ -2421,6 +2436,7 @@
         "utils",
         "@plain/tokens",
         "@plain/block-utils",
+        "@plain/read-number",
         "@plain/use-saved-list",
         "@plain/icon-arrow-down",
         "@plain/icon-arrow-left",
@@ -2897,6 +2913,7 @@
         "utils",
         "@plain/tokens",
         "@plain/block-utils",
+        "@plain/read-number",
         "@plain/alert-dialog",
         "@plain/calendar",
         "@plain/context-menu",
@@ -2982,6 +2999,7 @@
         "utils",
         "@plain/tokens",
         "@plain/block-utils",
+        "@plain/read-number",
         "@plain/use-saved-list",
         "@plain/checkbox",
         "@plain/command",

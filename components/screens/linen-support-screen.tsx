@@ -414,6 +414,7 @@ export function LinenSupportScreen({
   const [away, setAway] = React.useState(!!me?.away)
   const [folded, setFolded] = React.useState<Record<string, boolean>>({ "nav:teams": true, "nav:people": true, data: true, recent: true, notes: true, "user-tags": true, tags: true })
   const [win, setWin] = React.useState<{ kind: WindowKind; open: boolean; from?: WindowKind }>({ kind: startWindow(defaultOpen), open: ["commands", "macros", "snooze", "assign", "tag", "shortcuts"].includes(defaultOpen ?? "") })
+  /* These two are kept under the first id a conversation had, so a new one keeps them when the server gives it its id. */
   const [drafts, setDrafts] = React.useState<Record<string, Draft>>(() =>
     defaultOpenId && (defaultDraft || defaultOpen === "note") ? { [defaultOpenId]: { ...EMPTY_DRAFT, kind: defaultOpen === "note" ? "note" : "reply", text: defaultDraft ?? "" } } : {}
   )
@@ -610,7 +611,7 @@ export function LinenSupportScreen({
   /** Nothing that was written is lost: it is back in the composer, above what was written since. */
   const restore = useStable((id: string, draft: Draft) => {
     if (open?.id === list.currentId(id) && pen.current) pen.current.restore(draft)
-    else setDrafts((old) => ({ ...old, [id]: joined(draft, old[id]) }))
+    else setDrafts((old) => ({ ...old, [list.keyOf(id)]: joined(draft, old[list.keyOf(id)]) }))
   })
   async function start(conversation: SupportConversation) {
     setPage("inbox")
@@ -646,27 +647,30 @@ export function LinenSupportScreen({
   }
   const addLate = useStable((id: string, file: Draft["files"][number]) => {
     if (open?.id === list.currentId(id) && pen.current) return pen.current.add(file)
-    setDrafts((old) => ({ ...old, [id]: { ...(old[id] ?? EMPTY_DRAFT), files: [...(old[id]?.files ?? NONE), file] } }))
+    const key = list.keyOf(id)
+    setDrafts((old) => ({ ...old, [key]: { ...(old[key] ?? EMPTY_DRAFT), files: [...(old[key]?.files ?? NONE), file] } }))
   })
   function keepDraft(id: string, draft: Draft | undefined) {
+    const key = list.keyOf(id)
     setDrafts((old) => {
-      const { [id]: before, ...rest } = old
+      const { [key]: before, ...rest } = old
       const empty = !draft || (!draft.text.trim() && !draft.files.length && !draft.actions.length)
-      return empty ? (before ? rest : old) : { ...rest, [id]: draft }
+      return empty ? (before ? rest : old) : { ...rest, [key]: draft }
     })
   }
   async function ask(id: string, question: string) {
     const about = conversations.find((one) => one.id === id)
     if (!about || !onAsk) return
     const key = newId("question")
-    const write = (answer: Partial<Question>) => setAsked((old) => ({ ...old, [id]: (old[id] ?? NONE).map((one) => (one.id === key ? { ...one, ...answer } : one)) }))
-    setAsked((old) => ({ ...old, [id]: [...(old[id] ?? NONE), { id: key, question }] }))
+    const kept = list.keyOf(id)
+    const write = (answer: Partial<Question>) => setAsked((old) => ({ ...old, [kept]: (old[kept] ?? NONE).map((one) => (one.id === key ? { ...one, ...answer } : one)) }))
+    setAsked((old) => ({ ...old, [kept]: [...(old[kept] ?? NONE), { id: key, question }] }))
     const answer = await attempt(() => onAsk(question, about), "The assistant did not answer.")
     write(answer.ok ? { answer: answer.value } : { error: answer.message })
   }
   /* The question a view starts with. */
   const askFirst = useStable(() => {
-    if (defaultQuestion && open && !asked[open.id]) void ask(open.id, defaultQuestion)
+    if (defaultQuestion && open && !asked[list.keyOf(open.id)]) void ask(open.id, defaultQuestion)
   })
   React.useEffect(() => {
     const wait = window.setTimeout(askFirst)
@@ -871,7 +875,7 @@ export function LinenSupportScreen({
   )
   const detailsAt = open && (
     <Details
-      key={open.id}
+      key={list.keyOf(open.id)}
       conversation={open}
       customer={customer}
       others={conversations.filter((one) => one.customer === open.customer && one.id !== open.id)}
@@ -883,7 +887,7 @@ export function LinenSupportScreen({
       now={now}
       tab={onAsk ? tab : "details"}
       hasAssistant={!!onAsk}
-      questions={asked[open.id] ?? NONE}
+      questions={asked[list.keyOf(open.id)] ?? NONE}
       folded={folded}
       onFold={(id) => setFolded((old) => ({ ...old, [id]: !old[id] }))}
       onTab={setTab}
@@ -915,11 +919,11 @@ export function LinenSupportScreen({
         onRun={run}
         onLink={(kind, words) => act([open.id], { links: [...(open.links ?? []), { id: newId("link"), kind, title: words, status: "Submitted" }] }, "Ticket added")}
       />
-      <Timeline key={open.id} conversation={open} customer={customer} book={book} now={now} events={events} onDeleteNote={onDeleteNote ? (partId) => void deleteNote(open.id, partId) : undefined} onNavigate={onNavigate} onSay={setSaid} />
+      <Timeline key={list.keyOf(open.id)} conversation={open} customer={customer} book={book} now={now} events={events} onDeleteNote={onDeleteNote ? (partId) => void deleteNote(open.id, partId) : undefined} onNavigate={onNavigate} onSay={setSaid} />
       {waitsFor && <Replying name={waitsFor.name} id={waitsFor.id} />}
       {onSend ? (
         <Composer
-          key={`pen:${open.id}`}
+          key={`pen:${list.keyOf(open.id)}`}
           ref={pen}
           channel={open.channel}
           name={customer?.name ?? "the customer"}
@@ -929,7 +933,7 @@ export function LinenSupportScreen({
           nowWall={nowWall}
           mac={mac}
           startOpen={defaultOpen === "send-menu"}
-          draft={drafts[open.id] ?? EMPTY_DRAFT}
+          draft={drafts[list.keyOf(open.id)] ?? EMPTY_DRAFT}
           onDraft={(draft) => keepDraft(open.id, draft)}
           onAttach={onAttach}
           onLate={(file) => addLate(open.id, file)}
@@ -1020,7 +1024,7 @@ export function LinenSupportScreen({
                     counts={statuses}
                     sort={sort}
                     down={down}
-                    drafts={drafts}
+                    draftOf={(id) => drafts[list.keyOf(id)]}
                     replying={replying}
                     loading={loading}
                     error={error}
@@ -1661,7 +1665,7 @@ function Queue({
   counts,
   sort,
   down,
-  drafts,
+  draftOf,
   replying,
   loading,
   error,
@@ -1694,7 +1698,7 @@ function Queue({
   counts?: Record<Shown, number>
   sort: Sort
   down: boolean
-  drafts: Record<string, Draft>
+  draftOf: (id: string) => Draft | undefined
   replying?: Record<string, string>
   loading: boolean
   error?: string
@@ -1771,7 +1775,7 @@ function Queue({
               picked={selected.includes(conversation.id)}
               picking={selected.length > 0}
               canEdit={canEdit}
-              draft={drafts[conversation.id]}
+              draft={draftOf(conversation.id)}
               replying={replying?.[conversation.id]}
               onOpen={onOpen}
               onPick={onPick}

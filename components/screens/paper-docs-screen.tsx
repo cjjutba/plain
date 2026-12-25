@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { addItem, dropItems, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { attempt, formatDate, initials, localDay, newId, type SaveAnswer } from "@/lib/block-utils"
+import { readNumber, writeNumber } from "@/lib/read-number"
 import { cn } from "@/lib/utils"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
 import { ArrowUpDownIcon } from "@/components/icons/arrow-up-down"
@@ -3613,6 +3614,17 @@ function cellText(column: Column, cell: Cell, people: Person[] = []) {
   return typeof cell === "number" ? numbers.format(cell) : String(cell)
 }
 
+/** What the field of a cell starts with. */
+const fieldText = (cell: Cell) => (typeof cell === "number" ? writeNumber(cell) : String(cell ?? ""))
+/** Saves what was typed in that field. A text that is no number leaves the cell as it was. Null was Escape. */
+function writeCell(column: Column, cell: Cell, typed: string | null, save: (now: Cell) => void) {
+  if (typed === null) return
+  const text = typed.trim()
+  const now = column.type === "number" && text ? readNumber(text) : text || undefined
+  if (Number.isNaN(now)) toast(`"${text.slice(0, 40)}" is not a number.`)
+  else if (now !== (cell ?? undefined)) save(now)
+}
+
 function passes(database: Database, line: Line, filter: NonNullable<DatabaseView["filters"]>[number], people: Person[]) {
   const column = database.columns.find((one) => one.id === filter.column)
   if (!column) return true
@@ -4146,14 +4158,9 @@ function Grid({ database, lines, people, readOnly, edit, onEdit, onCell, onOptio
                     <CellInput
                       label={column.name}
                       type={column.type}
-                      value={first || (cell === undefined || cell === null ? "" : String(cell))}
+                      value={first || fieldText(cell)}
                       onDone={(next, way) => {
-                        const text = next?.trim()
-                        if (text !== undefined) {
-                          const number = Number(text.replace(/,/g, ""))
-                          const now = column.type === "number" ? (text && Number.isFinite(number) ? number : undefined) : text || undefined
-                          if (now !== (cell ?? undefined)) onCell(line.id, column.id, now)
-                        }
+                        writeCell(column, cell, next, (now) => onCell(line.id, column.id, now))
                         onEdit(null)
                         if (way) queueMicrotask(() => go(row + way[0], n + way[1]))
                       }}
@@ -4366,13 +4373,13 @@ function ColumnHead({ database, column, readOnly, onChange, onView }: { database
 /** Another type for a column keeps what can be kept. */
 function retype(database: Database, column: Column, type: ColumnType): Database {
   const pick = type === "select" || type === "status"
-  const texts = new Map(database.lines.map((line) => [line.id, cellText(column, line.cells[column.id])]))
+  const texts = new Map(database.lines.map((line) => [line.id, column.type === "number" ? writeNumber(cellText(column, line.cells[column.id])) : cellText(column, line.cells[column.id])]))
   const names = [...new Set([...texts.values()].filter(Boolean))]
   const options = pick ? (column.options ?? names.map((name, n) => ({ id: newId(`option${n}`), name, color: TINTS[(n * 3 + 5) % TINTS.length] }))) : undefined
   const cellOf = (line: Line): Cell => {
     const text = texts.get(line.id) ?? ""
     if (pick) return column.options ? line.cells[column.id] : options?.find((option) => option.name === text)?.id
-    if (type === "number") return text && Number.isFinite(Number(text.replace(/,/g, ""))) ? Number(text.replace(/,/g, "")) : undefined
+    if (type === "number") return Number.isNaN(readNumber(text)) ? undefined : readNumber(text)
     if (type === "check") return column.type === "check" ? line.cells[column.id] : undefined
     return type === "text" ? text || undefined : undefined
   }
@@ -4600,10 +4607,9 @@ function LinePeek({ database, line, readOnly, onClose, onCell, onOptions, onWrit
                         <CellInput
                           label={column.name}
                           type={column.type}
-                          value={cell === undefined || cell === null ? "" : String(cell)}
+                          value={fieldText(cell)}
                           onDone={(next) => {
-                            const text = next?.trim()
-                            if (text !== undefined) onCell(line.id, column.id, column.type === "number" ? (text && Number.isFinite(Number(text)) ? Number(text) : undefined) : text || undefined)
+                            writeCell(column, cell, next, (now) => onCell(line.id, column.id, now))
                             setEdit(null)
                           }}
                         />
