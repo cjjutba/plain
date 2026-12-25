@@ -10,7 +10,7 @@ import { PEOPLE, SIZES, expect, open, pick, settled, test } from "./test";
 const CODE = "482913";
 const KEY = "PLAIN-SAMPLE-7F3K-92QD";
 
-type Purchase = { pro: boolean; key?: string; plan: "once" | "yearly"; renewal?: { state: string; until: string }; receipts: unknown[] };
+type Purchase = { pro: boolean; key?: string; plan: "once" | "yearly"; renewal?: { state: string; until: string }; receipts: unknown[]; yearly?: { state: string; until: string } };
 const RECEIPT = { id: "order-1", date: "2026-12-24T09:00:00Z", amount: 7900, currency: "usd", refunded: false };
 const YEARLY: Purchase = { pro: true, key: KEY, plan: "yearly", renewal: { state: "on", until: "2027-12-24T09:00:00Z" }, receipts: [RECEIPT] };
 
@@ -252,6 +252,25 @@ test("a plan that failed, stops or ended says what to do", async ({ page }) => {
     await expect(page.getByRole("button", { name: button })).toBeVisible();
   }
   await expect(page.getByRole("button", { name: "Copy key" })).toHaveCount(0);
+});
+
+test("someone who paid once sees the yearly plan they had while it still runs, and can manage it", async ({ page }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  const until = "2027-12-24T09:00:00Z";
+  const billing = page.getByRole("button", { name: "Card and renewal" });
+  for (const [state, line] of [["off", "Ends 24 Dec 2027"], ["on", "Renews 24 Dec 2027"], ["failed", "Payment due 24 Dec 2027"]]) {
+    now.purchase = { ...YEARLY, plan: "once", renewal: undefined, yearly: { state, until } };
+    await open(page, "/account");
+    await expect(page.getByText(line)).toBeVisible();
+    await expect(billing).toBeVisible();
+    await expect(page.getByText("Pro works until")).toHaveCount(0);
+  }
+  for (const yearly of [undefined, { state: "ended", until }]) {
+    now.purchase = { ...YEARLY, plan: "once", renewal: undefined, yearly };
+    await open(page, "/account");
+    await expect(page.getByText("Never")).toBeVisible();
+    await expect(billing).toHaveCount(0);
+  }
 });
 
 test("deleting asks for the word, and then nothing is left", async ({ page }) => {

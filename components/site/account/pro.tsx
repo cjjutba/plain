@@ -69,20 +69,24 @@ export function ProTab({ products }: { products: Product[] }) {
   return <Plan purchase={purchase} products={products} onKey={(key) => setAnswer({ ...answer, data: { purchase: { ...purchase, key } } })} />;
 }
 
+const WHEN = { on: "Renews", off: "Ends", failed: "Payment due", ended: "Ended" };
+
 function Plan({ purchase, products, onKey }: { purchase: Purchase; products: Product[]; onKey: (key: string) => void }) {
   const [item, setItem] = useState(products[0].name);
   const [open, setOpen] = useState<"connect" | "replace" | null>(null);
   const [replaced, setReplaced] = useState(false);
-  const { key, plan, renewal, receipts } = purchase;
+  const { key, plan, renewal, yearly, receipts } = purchase;
   const state = renewal?.state;
   const until = renewal && dateOf(renewal.until);
   const ended = !purchase.pro;
   const paid = receipts[0];
+  /* Paying once ends the yearly plan. Until that is done it has its own line, and the button to manage it. */
+  const old = plan === "once" && yearly && yearly.state !== "ended" ? yearly : undefined;
 
   const facts: [string, string][] = [];
   if (paid) facts.push(["Price", `${moneyOf(paid.amount, paid.currency)}${plan === "yearly" ? " a year" : " once"}`]);
-  if (plan === "once") facts.push(["Renews", "Never"], ["Updates", ended ? "Stopped" : "Every future one"]);
-  if (state && until) facts.push([{ on: "Renews", off: "Ends", failed: "Payment due", ended: "Ended" }[state], until], ["Updates", { on: "While it runs", off: "Until it ends", failed: "While we try your card", ended: "Stopped" }[state]]);
+  if (plan === "once") facts.push(old ? ["Yearly plan", `${WHEN[old.state]} ${dateOf(old.until)}`] : ["Renews", "Never"], ["Updates", ended ? "Stopped" : "Every future one"]);
+  if (state && until) facts.push([WHEN[state], until], ["Updates", { on: "While it runs", off: "Until it ends", failed: "While we try your card", ended: "Stopped" }[state]]);
 
   return (
     <div className="grid gap-4">
@@ -175,12 +179,12 @@ function Plan({ purchase, products, onKey }: { purchase: Purchase; products: Pro
             <dl className="mt-3 grid gap-2.5 text-[14.5px]">
               {facts.map(([name, value]) => (
                 <div key={name} className="flex justify-between gap-3">
-                  <dt className="text-ink-2">{name}</dt>
+                  <dt className="shrink-0 text-ink-2">{name}</dt>
                   <dd className="text-right tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
-            {plan === "yearly" && !ended && (
+            {((plan === "yearly" && !ended) || old) && (
               <Button variant="secondary" className="mt-5 w-full" onClick={openBilling}>
                 Card and renewal
                 <ArrowUpRightIcon />
