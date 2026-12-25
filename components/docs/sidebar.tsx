@@ -338,11 +338,10 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                     {g.items.map((i) => (
                       <SidebarMenuItem key={i.href}>
                         <SidebarMenuButton asChild isActive={path === i.href} className={cn(i === best && path !== i.href && "bg-hover text-ink")}>
-                          <Link href={i.href} aria-label={i.label === i.title ? undefined : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
-                            <span className="flex-1">{i.label}</span>
-                            {i.pro && g.pro && <span className="sr-only">Pro</span>}
-                            {i.pro && !g.pro && <ProBadge small />}
+                          <Link href={i.href} aria-label={i.label === i.title ? undefined : i.pro ? `${i.title} Pro` : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
+                            <span className="min-w-0 flex-1 truncate">{i.label}</span>
                             {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
+                            {i.pro && <ProBadge small />}
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -391,7 +390,7 @@ function Live({ index, pro, icons, aliases, menu = false }: Props) {
 
 function Rail({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="sticky top-[calc(4rem+1px)] hidden h-[calc(100dvh-4rem-1px)] w-[264px] shrink-0 lg:block">
+    <div data-rail className="sticky top-[calc(4rem+1px)] hidden h-[calc(100dvh-4rem-1px)] w-[264px] shrink-0 lg:block">
       <Sidebar role="none" className="[--nav:28px] [--side:var(--canvas)] in-data-[density=compact]:[--nav:26px]">
         {children}
       </Sidebar>

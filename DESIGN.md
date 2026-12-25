@@ -315,7 +315,7 @@ the same rules, plus a few of its own:
   scrolls, with its count on the right. Rows are 28px, 26px in compact. A title
   drops the word its group already says, so "Pill auth" is "Pill" under Auth,
   and keeps the full name for screen readers. What is from Pro comes after what is
-  free and has its badge. No row icons, tree lines or other badges.
+  free, and each row of it has the badge on the right. No row icons, tree lines or other badges.
 - The field at the top of the sidebar filters that section, and `/` goes to it.
   It also knows the names people use elsewhere ("modal" finds Dialog), and
   shows the word that matched on the right. Enter opens the first result. With
@@ -358,6 +358,10 @@ the same rules, plus a few of its own:
   thing in the accent. It moves for as long as its tile is pointed at, in rounds as long as
   a swing of the icons, with their curve, that start and end at rest. It opens by pointing at it, with a
   press or with the down arrow. What is beside the bar fades when the panel needs its room.
+- The bar leaves after 64px on the way down and is back after 4px on the way up, in
+  `--motion-slow`. It stays near the top of the page, while something in it is open, while the
+  keyboard is in it, and on every page with a sidebar on screen: the two are one frame there.
+  With less motion asked for, it changes at once.
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.
 - The footer rests at the bottom of the window when a page is short. Behind its
@@ -385,16 +389,16 @@ the same rules, plus a few of its own:
 - One card on the site is filled with the accent: the one-time price of Pro. It wears
   the `light` class, so its blue is the deep one in both modes, and its words, its
   button and its focus outline are white. No other card or button gets this.
-- What comes with Pro has the Pro badge beside its name: the mark and "Pro" in a soft
-  blue pill with a thin bright edge and a little glow. It goes on titles, headings and
-  pictures. Where it repeats, in the sidebar, the search, cards and lists of names, it is
-  only the mark in a circle (`small`), with no glow. A page or a
-  list that is all Pro has it once, beside its title. Nothing has a
-  "Free" badge.
+- Everything that comes with Pro has the Pro badge beside its name: the word "Pro" in a
+  soft blue pill with a thin bright edge and a little glow, and no icon. It goes on titles,
+  headings and pictures. Where it repeats, in the sidebar, the search, cards and lists of
+  names, it is a smaller pill (`small`) with no glow. Each item has its own, also on a page
+  that is all Pro, so nobody has to look up to know. Only the names at the top of the signed
+  in home have it once, beside the title of their column. Nothing has a "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on
   the landing page they are the first column of the library, the first of its pictures and the first
   tile. The products page shows products only: one full picture of a
-  page each, with no box around it and only its name under it, small and quiet. Three stand in a
+  page each, with no box around it and only its name and the Pro badge under it. Its title says what they are, with one line that counts them and one button to the prices. Above the pictures is the row the library home has too (`components/site/filter-row.tsx`): a menu for the kind of app and the tabs All and New on the left, and a menu for the order on the right. Three stand in a
   row on a computer or a tablet and two on a phone, all the same size. A product's own page has no
   sidebar: the name, one line and one button, lined up on the left, then tabs with the preview
   first. The preview fills its card from edge to edge, with its controls under it and its other
@@ -404,9 +408,9 @@ the same rules, plus a few of its own:
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Someone who is signed in opens the library in place of the landing page: five
-  columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. More
-  come by themselves before the end is reached, with skeletons as large as the pictures until they
-  are there. It has no search field of its own, because the search is in the bar above. A visitor sees the
+  columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. At the
+  end a row of skeletons and "Loading more" stand for half a second, and then twelve more are there. After
+  240 it waits for a press, so the footer can be reached. It has no search field of its own, because the search is in the bar above. A visitor sees the
   top of the same library in a window under the headline, with a field, and can use it there.
 - Motion does six jobs. On the landing page a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it

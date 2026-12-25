@@ -204,3 +204,80 @@ test("a call that did not start, or could not be left, leaves the microphone off
   await waitFor(() => expect(call().getByRole("button", { name: "#all" })).toBeTruthy());
   expect(isOn("Microphone")).toBe("false");
 });
+
+/* ----------------------------------------------------- A long channel */
+
+const LONG = Array.from({ length: 300 }, (_, n) => ({ id: `m${n}`, channel: "all", from: n % 2 ? "jo" : "mara", at: new Date(Date.parse("2026-12-22T14:00:00Z") - (299 - n) * 3600000).toISOString(), text: `Message ${n}` }));
+const openLong = (props: Partial<PlumChatScreenProps> = {}) => ({ messages: LONG, read: { all: "m299" }, onEdit: vi.fn(), ...props });
+const rows = () => [...screen.getByRole("region", { name: "Messages in all" }).querySelectorAll<HTMLElement>("[data-id]")];
+const drawn = () => rows().map((row) => row.dataset.id);
+const earlier = () => screen.queryByRole("button", { name: "Show earlier messages" });
+
+test("a long channel draws its last 60 messages, and all of a short one", () => {
+  const { unmount } = open(openLong());
+  expect(drawn()).toEqual(LONG.slice(-60).map((message) => message.id));
+  expect(earlier()).toBeTruthy();
+  unmount();
+  open(openLong({ messages: LONG.slice(-60) }));
+  expect(rows()).toHaveLength(60);
+  expect(earlier()).toBeNull();
+});
+
+test("earlier messages come 60 at a time, and the focus stays on where they were", async () => {
+  open(openLong());
+  const before = rows();
+  earlier()!.focus();
+  await press(earlier()!);
+  expect(drawn()).toEqual(LONG.slice(-120).map((message) => message.id));
+  expect(rows().slice(60)).toEqual(before);
+  expect(document.activeElement).toBe(before[0]);
+  for (let n = 0; n < 3; n++) await press(earlier()!);
+  expect(rows()).toHaveLength(300);
+  expect(earlier()).toBeNull();
+});
+
+test("messages that come in at either end don't move the first one drawn", () => {
+  const { rerender } = open(openLong());
+  const show = (messages: PlumChatScreenProps["messages"]) => rerender(<><PlumChatScreen {...CHAT} onSend={onSend} onDraft={onDraft} {...openLong({ messages })} /><Toaster /></>);
+  const next = [...LONG, { ...LONG[0], id: "new", at: "2026-12-22T14:59:00Z", text: "New" }];
+  show(next);
+  expect(drawn()).toEqual(next.slice(-61).map((message) => message.id));
+  show([{ ...LONG[0], id: "old", at: "2026-12-01T10:00:00Z", text: "Old" }, ...next]);
+  expect(drawn()[0]).toBe("m240");
+  show(next.filter((message) => message.id !== "m240"));
+  expect(drawn()[0]).toBe("m241");
+});
+
+test("it starts earlier when what is new does", () => {
+  open(openLong({ read: { all: "m99" } }));
+  expect(drawn()[0]).toBe("m80");
+  expect(document.querySelector("[data-line]")).toBeTruthy();
+});
+
+test("a pinned message from long ago is drawn and gets the focus", async () => {
+  open(openLong({ onPin: vi.fn(), messages: LONG.map((message) => (message.id === "m30" ? { ...message, pinnedBy: "mara" } : message)) }));
+  await act(async () => void fireEvent.mouseDown(screen.getByRole("tab", { name: /^Pins/ }), { button: 0 }));
+  await press(screen.getByRole("button", { name: "Go to it" }));
+  expect(drawn()[0]).toBe("m10");
+  await waitFor(() => expect((document.activeElement as HTMLElement).dataset.id).toBe("m30"));
+});
+
+test("Home goes to the very first message", () => {
+  open(openLong());
+  rows().at(-1)!.focus();
+  fireEvent.keyDown(document.activeElement!, { key: "Home" });
+  expect((document.activeElement as HTMLElement).dataset.id).toBe("m0");
+  fireEvent.keyDown(document.activeElement!, { key: "End" });
+  expect((document.activeElement as HTMLElement).dataset.id).toBe("m299");
+});
+
+test("the menu of a day goes to a day that is not drawn yet", async () => {
+  open(openLong());
+  const day = screen.getAllByRole("button", { name: "Today" })[0];
+  await act(async () => void fireEvent.keyDown(day, { key: "Enter" }));
+  const items = screen.getAllByRole("menuitem");
+  expect(items).toHaveLength(9);
+  await press(items.at(-1)!);
+  await waitFor(() => expect(document.activeElement!.closest<HTMLElement>("[data-day]")?.dataset.day).toBe("2026-12-15"));
+  expect(rows().length).toBeLessThan(300);
+});

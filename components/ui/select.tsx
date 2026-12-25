@@ -10,8 +10,54 @@ import { cn } from "@/lib/utils"
 import { fieldClasses } from "@/components/ui/input"
 import { menuItemClasses, menuPanelClasses } from "@/components/ui/dropdown-menu"
 
+/*
+ * Radix keeps every option of a closed list mounted, out of sight, and a page with many long lists is slow to
+ * show for it. The trigger only needs the picked one. So a closed list starts with that one ("picked"), and has
+ * all of them ("all") from the moment someone reaches for it, and then for good. Until a SelectTrigger outside a
+ * form asks for less, there is no mode and every option is there.
+ */
+type ListMode = "picked" | "all"
+
+const ListContext = React.createContext<{
+  mode?: ListMode
+  value?: string
+  setMode: React.Dispatch<React.SetStateAction<ListMode | undefined>>
+}>({ setMode: () => {} })
+
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  const { value: valueProp, defaultValue, open, defaultOpen, form } = props
+  const [mode, setMode] = React.useState<ListMode>()
+  /* Nobody can pick before every option is there, so in "picked" the first value is still the value. */
+  const [firstValue] = React.useState(defaultValue)
+  const value = valueProp === undefined ? firstValue : valueProp
+
+  if (mode !== "all" && (open || defaultOpen || form !== undefined)) setMode("all")
+
+  const list = React.useMemo(() => ({ mode, value, setMode }), [mode, value])
+  return (
+    <ListContext value={list}>
+      <SelectPrimitive.Root data-slot="select" {...props} />
+    </ListContext>
+  )
+}
+
+/** The option with this value, or null. Undefined when a part we can't see into is there, because it may hold options too. */
+function pickedOption(children: React.ReactNode, value: string | undefined) {
+  let picked: React.ReactNode = null
+  let clear = true
+  function look(nodes: React.ReactNode) {
+    React.Children.forEach(nodes, (node) => {
+      if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(node)) return
+      if (node.type === SelectItem) {
+        if (picked === null && node.props.value === value) picked = node
+      } else if (node.type === SelectGroup || node.type === React.Fragment) look(node.props.children)
+      else if (node.type !== SelectLabel && node.type !== SelectSeparator) clear = false
+    })
+  }
+  look(children)
+  if (!clear) return undefined
+  /* The key keeps React from turning this option into another one, which would keep the words it is found by. */
+  return picked && <React.Fragment key={`picked:${value}`}>{picked}</React.Fragment>
 }
 
 function SelectGroup(props: React.ComponentProps<typeof SelectPrimitive.Group>) {
@@ -26,10 +72,28 @@ function SelectTrigger({
   className,
   size = "default",
   children,
+  ref,
+  onFocus,
+  onPointerDown,
+  onClick,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: "sm" | "default"
 }) {
+  const { setMode } = React.useContext(ListContext)
+  const trigger = React.useRef<HTMLButtonElement>(null)
+  React.useImperativeHandle(ref, () => trigger.current!, [])
+
+  /* In a form the browser fills in, checks and sends a hidden select, which needs every option. Focus can come before React does. */
+  React.useLayoutEffect(() => {
+    const all = trigger.current?.closest("form") || trigger.current === document.activeElement
+    setMode((mode) => mode ?? (all ? "all" : "picked"))
+  }, [setMode])
+
+  /* Focus is enough for typing on a closed list. The others open it, and a click or a key can come without a focus event. */
+  const showAll = () => setMode("all")
+
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -41,6 +105,24 @@ function SelectTrigger({
         className
       )}
       {...props}
+      ref={trigger}
+      onFocus={(event) => {
+        onFocus?.(event)
+        showAll()
+      }}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        /* A finger opens it with the click, and may only be scrolling past. */
+        if (event.pointerType === "mouse") showAll()
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        showAll()
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        showAll()
+      }}
     >
       {children}
       <SelectPrimitive.Icon asChild>
@@ -58,6 +140,8 @@ function SelectContent({
   sideOffset = 6,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  const { mode, value } = React.useContext(ListContext)
+  const picked = mode === "picked" ? pickedOption(children, value) : undefined
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -74,7 +158,7 @@ function SelectContent({
         {...props}
       >
         <SelectScrollUpButton />
-        <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
+        <SelectPrimitive.Viewport className="p-1">{picked === undefined ? children : picked}</SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>

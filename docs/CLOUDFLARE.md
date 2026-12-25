@@ -29,7 +29,8 @@ Two variables are read in the build:
 server, so `scripts/cloudflare.ts` does those parts:
 
 - A file named `route.server.ts` is only in the Vercel build. The script writes the
-  same answers as files: the markdown pages, `/api/library`, the code of each screen in `/api/source/` and `/llms.txt`. A new
+  same answers as files: the markdown pages, `/api/library`, the cards of the library, the code of each
+  screen in `/api/source/` and `/llms.txt`. A new
   route needs a line in the script, or a place in `cloudflare-worker.ts`.
 - `redirects()` becomes `_redirects`. A rule Cloudflare can't say stops the build.
 - `headers()` becomes `_headers`. The rule for every path is copied. Any other rule has to

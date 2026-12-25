@@ -69,18 +69,44 @@ export function newId(prefix = "new") {
   return `${prefix}-${Date.now().toString(36)}-${made.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
 
+/*
+ * Making a formatter takes about a hundred times as long as using one, so each
+ * is made once and kept. A server may see any language and currency, so the
+ * list starts over at 100.
+ */
+const formats = new Map<string, Intl.NumberFormat>()
+
+function moneyFormat(locale: string, currency: string, options: Intl.NumberFormatOptions = {}) {
+  const key = `${locale} ${currency} ${JSON.stringify(options)}`
+  let format = formats.get(key)
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { style: "currency", currency, ...options })
+    if (formats.size >= 100) formats.clear()
+    formats.set(key, format)
+  }
+  return format
+}
+
+const units = new Map<string, number>()
+
 /**
  * How many of a currency's smallest unit make one: 100 for USD, 1 for JPY,
  * 1000 for KWD. Payment providers send amounts in that unit.
  */
 export function minorUnits(currency: string) {
-  return 10 ** (new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2)
+  let unit = units.get(currency)
+  if (!unit) {
+    unit = 10 ** (moneyFormat("en-US", currency).resolvedOptions().maximumFractionDigits ?? 2)
+    if (units.size >= 100) units.clear()
+    units.set(currency, unit)
+  }
+  return unit
 }
 
 /** An amount in the smallest unit, as money: 4800 is $48 in USD and ¥4,800 in JPY. Pass options such as `notation`. */
 export function money(amount: number, currency: string, options: Intl.NumberFormatOptions & { locale?: string } = {}) {
   const { locale = "en-US", ...format } = options
-  return new Intl.NumberFormat(locale, { style: "currency", currency, ...(format.notation === "compact" && { minimumFractionDigits: 0 }), ...format }).format(amount / minorUnits(currency))
+  return moneyFormat(locale, currency, { ...(format.notation === "compact" && { minimumFractionDigits: 0 }), ...format }).format(amount / minorUnits(currency))
 }
 
 /** The day on the reader's own calendar as yyyy-mm-dd. toISOString gives the day in UTC, which is yesterday in Manila until 8 AM. */

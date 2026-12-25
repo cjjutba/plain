@@ -105,6 +105,56 @@ test.describe("desktop", () => {
     await expect.poll(moving).toBe(0);
   });
 
+  test("the bar leaves on the way down, comes back on the way up, and stays while it is used", async ({ page }) => {
+    await open(page, "/pricing");
+    const bar = page.getByRole("banner");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await page.mouse.move(700, 400);
+    await page.mouse.wheel(0, 100);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(100);
+    await expect(bar).toBeInViewport();
+    await page.mouse.wheel(0, 300);
+    await expect(bar).not.toBeInViewport();
+    await page.mouse.wheel(0, -20);
+    await expect(bar).toBeInViewport({ ratio: 1 });
+
+    /* Tab into it brings it back too. */
+    await page.mouse.wheel(0, 300);
+    await expect(bar).not.toBeInViewport();
+    await nav.getByRole("link", { name: "Docs" }).focus();
+    await expect(bar).toBeInViewport({ ratio: 1 });
+
+    await nav.getByRole("button", { name: "Library" }).click();
+    const before = await page.evaluate(() => scrollY);
+    await page.mouse.move(1200, 600);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 200);
+    await expect(nav.getByRole("list", { name: "Library" })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("the bar stays beside a sidebar, and leaves there on a phone", async ({ page }) => {
+    await open(page, "/components/button");
+    const bar = page.getByRole("banner");
+    const down = async () => {
+      const before = await page.evaluate(() => scrollY);
+      await page.mouse.move(330, 500);
+      await page.mouse.wheel(0, 380);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(before + 380);
+    };
+    await down();
+    await down();
+    await settled(page);
+    await expect(bar).toBeInViewport({ ratio: 1 });
+
+    await page.setViewportSize(SIZES.phone);
+    await down();
+    await expect(bar).not.toBeInViewport();
+    /* Back on a computer the next scroll brings it back. */
+    await page.setViewportSize(SIZES.desktop);
+    await down();
+    await expect(bar).toBeInViewport({ ratio: 1 });
+  });
+
   test("the library closes with a press beside it and when the page changes", async ({ page }) => {
     await open(page, "/pricing");
     const nav = page.getByRole("navigation", { name: "Main" });
@@ -285,14 +335,51 @@ test.describe("desktop", () => {
 
   test("the products page shows only products, and a picture opens its product", async ({ page }) => {
     await open(page, "/products");
-    const cards = page.getByRole("main").getByRole("link");
+    const cards = page.getByRole("main").getByRole("link").filter({ has: page.locator("img") });
     const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
     /* The page has an order of its own, so the pictures beside each other differ. */
     await expect(cards).toHaveCount(products.length);
-    expect((await cards.allInnerTexts()).sort()).toEqual(products.map((product) => product.title).sort());
+    /* Each one says that it is Pro. */
+    expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
+    await expect(page.getByRole("main").getByText(`Explore ${products.length} apps`)).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
+  });
+
+  test("the products page narrows and sorts, and Back brings the same list", async ({ page }) => {
+    await open(page, "/products");
+    const main = page.getByRole("main");
+    const cards = main.getByRole("link").filter({ has: page.locator("img") });
+    const kind = main.getByRole("button", { name: /^Kind of app/ });
+    const sort = main.getByRole("button", { name: /^Sort/ });
+    const all = await cards.count();
+    /* The newest ones, with the newest first. */
+    await main.getByRole("button", { name: "New", exact: true }).press("Enter");
+    await expect(cards).toHaveCount(6);
+    await expect(sort).toHaveText("Newest");
+    await expect(page).toHaveURL(/\/products\?show=new$/);
+    await main.getByRole("button", { name: "All", exact: true }).press("Enter");
+    await expect(sort).toHaveText("Our picks");
+    /* By keyboard, and Escape changes nothing. */
+    await kind.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(kind).toBeFocused();
+    await expect(cards).toHaveCount(all);
+    await kind.press("Enter");
+    await page.getByRole("menuitemradio", { name: "Money" }).press("Enter");
+    await expect(kind).toBeFocused();
+    await sort.click();
+    await page.getByRole("menuitemradio", { name: "Most screens" }).click();
+    await expect(page).toHaveURL(/\/products\?for=money&sort=screens$/);
+    await expect(cards).toHaveText([/^Payments app/, /^Business account app/]);
+    await cards.first().click();
+    await page.waitForURL("**/products/payments-app");
+    await page.goBack();
+    await expect(cards).toHaveText([/^Payments app/, /^Business account app/]);
+    await expect(kind).toHaveText("Money");
   });
 
   test("the tabs of a product work with the keyboard, and Back comes to the one that was open", async ({ page }) => {
@@ -322,7 +409,8 @@ test.describe("desktop", () => {
   test("a card of a product opens in a dialog with an address, and the arrow keys go through the others", async ({ page }) => {
     await open(page, "/products/ai-assistant-app#flows");
     const cards = page.getByRole("tabpanel", { name: /^Flows/ }).getByRole("link");
-    const [first, second] = await cards.allInnerTexts();
+    /* The name without its Pro badge. */
+    const [first, second] = (await cards.allInnerTexts()).map((text) => text.split("\n")[0]);
     await cards.first().press("Enter");
     await expect(page.getByRole("dialog", { name: first })).toBeFocused();
     const address = page.url();
@@ -781,7 +869,7 @@ test("the library on the home page works for a visitor, and the rest of the page
   await library.getByRole("button", { name: "Blocks" }).press("Enter");
   await expect(library.getByRole("button", { name: "Blocks" })).toHaveAttribute("aria-pressed", "true");
   await expect(library.getByRole("listitem").filter({ has: page.locator("img"), visible: true })).toHaveCount(3);
-  await library.getByRole("button", { name: "free", exact: true }).press("Enter");
+  await library.getByRole("button", { name: "Free", exact: true }).press("Enter");
   await expect(library.getByText("Nothing here with this filter.")).toBeVisible();
   await library.getByRole("button", { name: "Search the library" }).press("Enter");
   await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();

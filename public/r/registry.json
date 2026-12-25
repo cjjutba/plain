@@ -894,6 +894,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "components/ui/long-list.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "components/ui/portal-container.tsx",
           "type": "registry:ui"
         }
@@ -915,6 +919,10 @@
       "files": [
         {
           "path": "components/ui/autocomplete.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/long-list.tsx",
           "type": "registry:ui"
         },
         {
