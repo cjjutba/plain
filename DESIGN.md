@@ -349,11 +349,15 @@ the same rules, plus a few of its own:
 - The footer rests at the bottom of the window when a page is short. Behind its
   links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
   on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under
-  the last row, which has the copyright and the legal links. It is the only drawing of
+  the last row, which has the copyright and the legal links.
+- Behind the headline of the home page is water made of small round dots, in `ink`
+  (`components/site/hero-water.ts`). Slow rings run out from the words. The mouse lifts
+  the dots around it in `brand` and leaves small rings, and so does a tap. The dots fade
+  out before every word, button and picture. This and the footer are the only drawings of
   this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
   `ink-2`, in one sentence run.
-- No textures but the one in the footer. A component preview sits on plain `page`, so nothing competes
+- No textures but the ones in the footer and behind the headline of the home page. A component preview sits on plain `page`, so nothing competes
   with the component. No gradients, glows, grids, dots or blurred blobs.
 - Live components, not mock-ups. The cards on the components page and the preview
   on every page of something free are the real thing, and respond to the mode and
@@ -388,9 +392,9 @@ the same rules, plus a few of its own:
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Motion does six jobs. The row of screens at the top of the home page moves from left
-  to right all the time, about 45px a second. It has no arrows and no dots. One small
-  button stops it, because everything that moves for more than five seconds needs one,
-  and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
+  to right all the time, about 45px a second. It has no arrows and no dots. The rings
+  behind the headline move too, slower. One small button stops both, because everything that moves for more than five seconds needs one,
+  and the row waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. The light on the drawing in the footer comes up once, in two seconds,
@@ -400,5 +404,5 @@ the same rules, plus a few of its own:
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and
-  sections only fade. The row of screens and the footer stand still. With JavaScript off, every section is
+  sections only fade. The row of screens, the rings behind the headline and the footer stand still. With JavaScript off, every section is
   visible from the start.

@@ -709,6 +709,48 @@ for (const width of [1024, 768, 320])
     expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
   });
 
+/** Every dot behind the headline of the home page, as one string. */
+const rings = (page: Page) => page.locator("[data-hero-dots]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+
+test("the rings behind the headline move, stop with the button of the row, and follow the mouse and the mode", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/");
+  await expect(page.locator("[data-hero-dots]")).toHaveAttribute("aria-hidden", "true");
+  const first = await rings(page);
+  await expect.poll(() => rings(page)).not.toBe(first);
+
+  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  const settled = async () => {
+    let last = "";
+    await expect.poll(async () => { const before = last; last = await rings(page); return last === before; }, { intervals: [300] }).toBe(true);
+    return last;
+  };
+  const stopped = await settled();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
+  const words = (await page.locator("[data-words]").boundingBox())!;
+  await page.mouse.move(20, words.y + 80);
+  await expect.poll(() => rings(page)).not.toBe(stopped);
+  await page.mouse.move(120, SIZES.desktop.height - 20);
+  const rested = await settled();
+  await page.keyboard.press("d");
+  await expect.poll(() => rings(page)).not.toBe(rested);
+});
+
+test("the rings behind the headline are one still picture for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/");
+  const blank = await page.locator("[data-hero-dots]").evaluate(({ width, height }: HTMLCanvasElement) => Object.assign(document.createElement("canvas"), { width, height }).toDataURL());
+  await expect.poll(() => rings(page)).not.toBe(blank);
+  const first = await rings(page);
+  const words = (await page.locator("[data-words]").boundingBox())!;
+  await page.mouse.move(120, words.y + 80);
+  await page.waitForTimeout(300);
+  expect(await rings(page)).toBe(first);
+});
+
 /** Every dot of the drawing in the footer, as one string. */
 const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 

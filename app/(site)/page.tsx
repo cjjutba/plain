@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { HeroDots } from "@/components/site/hero-dots";
+import { HeroMotion } from "@/components/site/hero-motion";
 import { HomeProducts, type HomeProduct } from "@/components/site/home-products";
 import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { HomeScreens } from "@/components/site/home-screens";
@@ -108,29 +110,34 @@ function Title({ children, line, className = "mb-9 sm:mb-12" }: { children: Reac
 
 function Hero() {
   return (
-    <section className="pt-16 pb-10 sm:pt-28 sm:pb-14">
-      <div className="px-5 text-center sm:px-10 lg:px-14">
-        <h1 className={`${enter} text-[min(9.2vw,52px)] leading-[1.08] font-medium tracking-[-0.035em]`}>
-          Launch your app. <br />
-          The screens are done.
-        </h1>
-        <div className={enter} style={{ animationDelay: "80ms" }}>
-          <p className="mt-4 text-[16px] text-balance text-ink-2 sm:mt-5 sm:text-[17px]">React code you own, from sign up to billing.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-1.5 sm:mt-8">
-            <Button asChild size="lg">
-              <Link href="/screens">Browse screens</Link>
-            </Button>
-            <Button asChild size="lg" variant="ghost">
-              <Link href="/products">See products</Link>
-            </Button>
+    <HeroMotion>
+      <section className="pb-10 sm:pb-14">
+        <div className="relative isolate px-5 pt-16 pb-16 text-center sm:px-10 sm:pt-28 sm:pb-24 lg:px-14">
+          <HeroDots className="absolute top-0 left-1/2 -z-10 h-full w-screen -translate-x-1/2" />
+          <div data-words>
+            <h1 className={`${enter} text-[min(9.2vw,52px)] leading-[1.08] font-medium tracking-[-0.035em]`}>
+              Launch your app. <br />
+              The screens are done.
+            </h1>
+            <div className={enter} style={{ animationDelay: "80ms" }}>
+              <p className="mt-4 text-[16px] text-balance text-ink-2 sm:mt-5 sm:text-[17px]">React code you own, from sign up to billing.</p>
+              <div className="mt-7 flex flex-wrap justify-center gap-1.5 sm:mt-8">
+                <Button asChild size="lg">
+                  <Link href="/screens">Browse screens</Link>
+                </Button>
+                <Button asChild size="lg" variant="ghost">
+                  <Link href="/products">See products</Link>
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      {/* As wide as the window. The site layout clips what goes past it. No fade: the first picture is the largest thing on the page. */}
-      <div className="relative left-1/2 mt-16 w-screen -translate-x-1/2 sm:mt-24">
-        <HomeRow label="Screens from Plain" screens={SCREENS} />
-      </div>
-    </section>
+        {/* As wide as the window. The site layout clips what goes past it. No fade: the first picture is the largest thing on the page. */}
+        <div className="relative left-1/2 w-screen -translate-x-1/2">
+          <HomeRow label="Screens from Plain" screens={SCREENS} />
+        </div>
+      </section>
+    </HeroMotion>
   );
 }
 

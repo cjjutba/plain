@@ -86,6 +86,9 @@ when a task leaves you a choice.
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
   `footer-art.tsx` draws the mark behind the links of the footer, with characters.
+  `hero-water.ts` draws the rings behind the headline of the home page, and `hero-dots.tsx`
+  loads it after the page. What a drawing of
+  dots needs besides its dots is in `dot-canvas.ts`.
 - `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,

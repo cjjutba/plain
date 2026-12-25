@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { Picture } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
+import { useHeroPaused } from "./hero-motion";
 import { ProBadge } from "./pro-badge";
 
 export type RowScreen = { id: string; title: string; href: string; pro?: boolean; phone: Picture; /** Left out for a screen that shows as a phone on a computer too. */ wide?: Picture };
@@ -27,7 +28,7 @@ const FIRST = 3;
  */
 export function HomeRow({ label, screens }: { label: string; screens: RowScreen[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useHeroPaused();
   /* The rest of the pictures wait until the page has loaded. A lazy one would only start when it is already in view. */
   const [rest, setRest] = useState(false);
   useEffect(() => {
