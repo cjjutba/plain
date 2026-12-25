@@ -1,80 +1,63 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-import { ArrowRightIcon } from "@/components/icons/arrow-right";
-import type { Pictures } from "@/lib/pro";
+import type { Picture, Pictures } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
-import { ProPicture } from "./pro-picture";
+import { ScreenPicture } from "./screen-picture";
 
-export type HomeProduct = { slug: string; title: string; line: string; href: string; icon: React.ReactNode; /** The page that stands for it, then two more. */ pages: { id: string; title: string; pictures: Pictures }[] };
+/** The part of a page to show: where it starts and how wide it is, in pixels of the page. On a phone it is the page at phone size, from `phone` down. */
+export type Crop = { x: number; y: number; width: number; phone?: number };
+export type HomeProduct = { slug: string; name: string; href: string; pictures: Pictures; crop: Crop; size: keyof typeof TILES; /** It takes the whole row on a phone. */ row?: boolean };
 
-const follow = ({ light, dark }: Pictures) => ({ light, dark });
+/* How much of the grid a tile takes, and how wide its picture is there. There are six columns, and two on a phone. */
+const TILES = {
+  large: { tile: "sm:col-span-4 sm:row-span-2", width: 720 },
+  tall: { tile: "sm:col-span-2 sm:row-span-2", width: 350 },
+  small: { tile: "sm:col-span-2", width: 350 },
+};
 
-/**
- * Every finished product as a list. The one under the mouse or the focus shows its page beside
- * the list, with two more of its pages. On a small screen each has its own small picture.
- */
-export function HomeProducts({ products }: { products: HomeProduct[] }) {
-  const [at, setAt] = useState(0);
-  /* The pictures of the others wait until somebody comes to the list. From then on the next one shows at once. */
-  const [used, setUsed] = useState(false);
-  /* A mouse on its way to the picture crosses other names, and those stay as they are. */
-  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(wait.current), []);
-
+function Tile({ product: { name, href, pictures, crop, size, row } }: { product: HomeProduct }) {
+  const { light, dark, phone } = pictures;
+  const any = (light ?? dark)!;
+  const zoom = any.width / crop.width;
+  const percent = (part: number) => `${(part * 100).toFixed(2)}%`;
+  const show = (wide: Picture, className?: string) => (
+    <ScreenPicture wide={wide} phone={phone} sizes={`${Math.round(TILES[size].width * zoom)}px`} className={cn("block mt-(--p) sm:mt-(--y) sm:ml-(--x) sm:w-(--w) sm:max-w-none", className)} />
+  );
   return (
-    <div className="grid gap-x-14 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
-      <ul className="-mx-3 grid sm:max-lg:grid-cols-2" onPointerEnter={() => setUsed(true)} onPointerLeave={() => clearTimeout(wait.current)}>
-        {products.map((product, n) => (
-          <li key={product.slug}>
-            <Link
-              href={product.href}
-              onFocus={() => {
-                setUsed(true);
-                setAt(n);
-              }}
-              onPointerEnter={(event) => {
-                if (event.pointerType !== "mouse") return;
-                clearTimeout(wait.current);
-                wait.current = setTimeout(() => setAt(n), 70);
-              }}
-              className={cn("group flex items-center gap-4 rounded-[16px] p-3 transition-colors focus-ring-inset", n === at && "lg:bg-fill")}
-            >
-              {product.icon}
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15.5px] leading-snug font-medium">{product.title}</span>
-                <span className="mt-0.5 block text-[14px] leading-snug text-pretty text-ink-2">{product.line}</span>
-              </span>
-              <ArrowRightIcon className={cn("size-4 text-ink-3 opacity-0 max-lg:hidden", n === at && "opacity-100")} />
-              <span className="w-24 shrink-0 overflow-hidden rounded-[8px] border border-line bg-fill lg:hidden">
-                <ProPicture pictures={follow(product.pages[0].pictures)} alt="" sizes="96px" />
-              </span>
-            </Link>
-          </li>
+    <li className={cn("min-w-0", TILES[size].tile, row && "max-sm:col-span-2")}>
+      <Link href={href} className="group relative block rounded-card focus-ring sm:h-full">
+        <span className={cn("block overflow-hidden rounded-card border border-line bg-fill sm:h-full", row ? "max-sm:aspect-[7/6]" : "max-sm:aspect-square")}>
+          <span
+            className="block origin-center transition-[scale] duration-(--motion-slow) ease-plain group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            style={{ "--w": percent(zoom), "--x": percent(-crop.x / crop.width), "--y": percent(-crop.y / crop.width), "--p": percent(-(crop.phone ?? 0) / (phone?.width ?? 390)) } as React.CSSProperties}
+          >
+            {light && dark ? (
+              <>
+                {show(light, "dark:hidden")}
+                {show(dark, "hidden dark:block")}
+              </>
+            ) : (
+              show(any)
+            )}
+          </span>
+        </span>
+        <span className="sr-only">{name}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Every finished product as a picture of the part that says most about it, in tiles of different sizes. The name is there for screen readers only, so the picture has to say what the product is. */
+export function HomeProducts({ products }: { products: HomeProduct[] }) {
+  return (
+    <div className="@container">
+      {/* A row is a part of the width, so a tile keeps its shape, and its picture always fills it. */}
+      <ul className="grid grid-cols-2 gap-3 sm:auto-rows-[19.5cqw] sm:grid-cols-6 sm:gap-4 lg:gap-5">
+        {products.map((product) => (
+          <Tile key={product.slug} product={product} />
         ))}
       </ul>
-      <div className="max-lg:hidden">
-        <div className="sticky top-24 grid">
-          {products.map(
-            (product, n) =>
-              (n === at || used) && (
-                <Link key={product.slug} href={product.href} tabIndex={-1} aria-hidden className={cn("col-start-1 row-start-1 grid grid-cols-2 content-start gap-x-5 gap-y-6", n !== at && "invisible")}>
-                  {product.pages.map((page, m) => (
-                    <span key={page.id} className={cn(m === 0 && "col-span-2")}>
-                      <span className="block aspect-[1440/900] overflow-hidden rounded-card border border-line bg-fill">
-                        <ProPicture pictures={follow(page.pictures)} alt="" sizes={m === 0 ? "632px" : "306px"} />
-                      </span>
-                      <span className="mt-2.5 block text-[14px] text-ink-2">{page.title}</span>
-                    </span>
-                  ))}
-                </Link>
-              ),
-          )}
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-indent",
+  "title": "Indent icon",
+  "description": "The arrow pushes the lines in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/indent.tsx",
+      "content": "import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M2.5 3.5h11M8 6.5h5.5M8 9.5h5.5M2.5 12.5h11\" },\n  { part: \"arrow\", as: \"line\", d: \"M3 6L4.55 7.55Q5.16 8 4.55 8.45L3 10\", stone: true },\n]\n\n/* The arrow pushes the lines in. */\nconst motion: IconMotion = {\n  lines: shift(0.8, 0, { delay: 60 }),\n  arrow: nudge(1, 0),\n}\n\nfunction IndentIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { IndentIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/indent.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

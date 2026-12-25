@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tractor",
+  "title": "Tractor icon",
+  "description": "It bumps along the field.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tractor.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cab\", as: \"line\", d: \"M3 6.25V2.5h5.5l1.4 4.25M12 6.5V4\" },\n  { part: \"body\", as: \"body\", d: \"M8 6.75h4.75c1.15 0 1.75.6 1.75 1.75V11H8.5Z\", low: true },\n  { part: \"big\", as: \"body\", d: \"M8.75 10.75a3.75 3.75 0 1 1 -7.5 0a3.75 3.75 0 1 1 7.5 0Z\", over: true, stone: true },\n  { part: \"big\", as: \"body\", d: \"M6.1 10.75a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", cut: true },\n  { part: \"small\", as: \"body\", d: \"M14.25 12.5a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", over: true },\n]\n\n/* It bumps along the field. */\nconst motion: IconMotion = {\n  cab: nudge(0.9, 0),\n  body: nudge(0.9, 0),\n  big: nudge(0.9, 0, { delay: 30 }),\n  small: nudge(0.9, 0, { delay: 30 }),\n}\n\nfunction TractorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TractorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tractor.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

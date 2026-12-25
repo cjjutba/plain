@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-cast",
+  "title": "Cast icon",
+  "description": "The waves spread into the screen.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/cast.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"line\", d: \"M1.5 5.75v-.5C1.5 3.4 2.4 2.5 4.25 2.5h7.5c1.85 0 2.75.9 2.75 2.75v5.5c0 1.85-.9 2.75-2.75 2.75H9.5\" },\n  { part: \"near\", as: \"line\", d: \"M1.5 11a2.5 2.5 0 0 1 2.5 2.5\", stone: true },\n  { part: \"far\", as: \"line\", d: \"M1.5 8a5.5 5.5 0 0 1 5.5 5.5\", stone: true },\n]\n\n/* The waves spread into the screen. */\nconst motion: IconMotion = {\n  screen: settle(0.25),\n  near: pop(1.2, \"1.5px 13.5px\"),\n  far: pop(1.12, \"1.5px 13.5px\", { delay: 80 }),\n}\n\nfunction CastIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CastIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/cast.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

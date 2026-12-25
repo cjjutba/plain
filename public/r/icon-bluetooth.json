@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bluetooth",
+  "title": "Bluetooth icon",
+  "description": "The line is drawn in one go.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bluetooth.tsx",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sign\", as: \"line\", d: \"M4 4.75l7.5 6L8 14V2l3.5 3.25L4 11.25\", stone: true },\n]\n\n/* The line is drawn in one go. */\nconst motion: IconMotion = {\n  sign: draw({ duration: 800 }),\n}\n\nfunction BluetoothIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BluetoothIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bluetooth.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

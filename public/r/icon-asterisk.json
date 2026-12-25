@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-asterisk",
+  "title": "Asterisk icon",
+  "description": "It makes a small turn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/asterisk.tsx",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M8 2l0 12\", stone: true },\n  { part: \"rest\", as: \"line\", d: \"M13.2 5l-10.39 6\" },\n  { part: \"rest\", as: \"line\", d: \"M13.2 11l-10.39-6\" },\n]\n\n/* It makes a small turn. */\nconst motion: IconMotion = {\n  one: turn(60),\n  rest: turn(60),\n}\n\nfunction AsteriskIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AsteriskIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/asterisk.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

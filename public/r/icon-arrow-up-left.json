@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-up-left",
+  "title": "Arrow up left icon",
+  "description": "It darts up to the left and springs home.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-up-left.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shaft\", as: \"line\", d: \"M12 12L4.4 4.4\" },\n  { part: \"head\", as: \"line\", d: \"M4 10.5V5c0-.65.35-1 1-1h5.5\", stone: true },\n]\n\n/* It darts up to the left and springs home. */\nconst motion: IconMotion = {\n  shaft: nudge(-1.5, -1.5),\n  head: nudge(-1.5, -1.5, { delay: 40 }),\n}\n\nfunction ArrowUpLeftIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowUpLeftIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-up-left.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

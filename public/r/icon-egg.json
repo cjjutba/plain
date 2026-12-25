@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-egg",
+  "title": "Egg icon",
+  "description": "It wobbles and stands up again.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/egg.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"egg\", as: \"body\", d: \"M8 1.5C10.7 1.5 13 5.7 13 9.1C13 12.4 10.9 14.5 8 14.5C5.1 14.5 3 12.4 3 9.1C3 5.7 5.3 1.5 8 1.5Z\", low: true },\n  { part: \"shine\", as: \"line\", d: \"M5.4 9.25c0-1.75.55-3.35 1.4-4.5\", cut: true, stone: true },\n]\n\n/* It wobbles and stands up again. */\nconst motion: IconMotion = {\n  egg: swing(10, \"8px 14px\"),\n  shine: swing(10, \"8px 14px\"),\n}\n\nfunction EggIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EggIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/egg.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-minimize",
+  "title": "Minimize icon",
+  "description": "The four corners pull in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/minimize.tsx",
+      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rest\", as: \"line\", d: \"M10.5 2v1c0 1.65.85 2.5 2.5 2.5h1M5.5 14v-1c0-1.65-.85-2.5-2.5-2.5H2\" },\n  { part: \"stone\", as: \"line\", d: \"M2 5.5h1c1.65 0 2.5-.85 2.5-2.5V2M14 10.5h-1c-1.65 0-2.5.85-2.5 2.5v1\", stone: true },\n]\n\n/* The four corners pull in. */\nconst motion: IconMotion = {\n  rest: pop(0.86),\n  stone: pop(0.86, \"8px 8px\", { delay: 40 }),\n}\n\nfunction MinimizeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MinimizeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/minimize.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

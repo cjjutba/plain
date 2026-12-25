@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-up-to-line",
+  "title": "Arrow up to line icon",
+  "description": "The arrow pushes the line up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-up-to-line.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2.5 2h11\" },\n  { part: \"arrow\", as: \"line\", d: \"M8 14.5V5.25\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M4.75 8.25L7.55 5.45Q8 4.84 8.45 5.45L11.25 8.25\", stone: true },\n]\n\n/* The arrow pushes the line up. */\nconst motion: IconMotion = {\n  line: settle(-0.6, { delay: 160 }),\n  arrow: nudge(0, -1.4),\n}\n\nfunction ArrowUpToLineIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowUpToLineIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-up-to-line.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

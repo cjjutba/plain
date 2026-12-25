@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-aperture",
+  "title": "Aperture icon",
+  "description": "The blades close a little and open.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/aperture.tsx",
+      "content": "import { Icon, pop, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"blades\", as: \"line\", d: \"M10.60 8.00L13.12 12.00M9.30 10.25L7.10 14.44M6.70 10.25L1.97 10.43M5.40 8.00L2.88 4.00M6.70 5.75L8.90 1.56M9.30 5.75L14.03 5.57\", cut: true, stone: true },\n]\n\n/* The blades close a little and open. */\nconst motion: IconMotion = {\n  ring: pop(0.96),\n  blades: twist(40),\n}\n\nfunction ApertureIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ApertureIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/aperture.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

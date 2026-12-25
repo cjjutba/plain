@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-equal",
+  "title": "Equal icon",
+  "description": "The two lines draw level.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/equal.tsx",
+      "content": "import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M3 5.75h10\" },\n  { part: \"low\", as: \"line\", d: \"M3 10.25h10\", stone: true },\n]\n\n/* The two lines draw level. */\nconst motion: IconMotion = {\n  top: stretch(0.6),\n  low: stretch(0.6, \"8px 8px\", { delay: 60 }),\n}\n\nfunction EqualIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EqualIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/equal.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bus",
+  "title": "Bus icon",
+  "description": "It rocks as it stops.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bus.tsx",
+      "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bus\", as: \"body\", d: \"M5.25 1.5h5.5c1.55 0 2.5 .95 2.5 2.5v6.5c0 1.55-.95 2.5-2.5 2.5h-5.5c-1.55 0-2.5-.95-2.5-2.5v-6.5c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"window\", as: \"line\", d: \"M3 8.5h10M6.25 3.75h3.5\", cut: true },\n  { part: \"lights\", as: \"line\", d: \"M5.25 10.75h.75M10 10.75h.75\", cut: true, stone: true },\n  { part: \"wheels\", as: \"line\", d: \"M4.75 13.25v1.25M11.25 13.25v1.25\" },\n  { part: \"mirrors\", as: \"line\", d: \"M1.25 5.5v2M14.75 5.5v2\" },\n]\n\n/* It rocks as it stops. */\nconst motion: IconMotion = {\n  bus: settle(-0.6),\n  window: settle(-0.6),\n  lights: blink(\"8px 10.75px\"),\n  wheels: settle(0.2),\n  mirrors: settle(-0.6),\n}\n\nfunction BusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

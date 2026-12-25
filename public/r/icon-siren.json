@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-siren",
+  "title": "Siren icon",
+  "description": "The light flashes over its base.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/siren.tsx",
+      "content": "import { Icon, pop, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lamp\", as: \"body\", d: \"M4.5 11.5V9a3.5 3.5 0 0 1 7 0v2.5Z\" },\n  { part: \"glint\", as: \"line\", d: \"M6.75 9c0-.75.5-1.25 1.25-1.25\", cut: true },\n  { part: \"base\", as: \"line\", d: \"M3 14h10\", low: true },\n  { part: \"rays\", as: \"line\", d: \"M8 1.5v1.75M2.6 3.6l1.2 1.2M13.4 3.6l-1.2 1.2\", stone: true },\n]\n\n/* The light flashes over its base. */\nconst motion: IconMotion = {\n  lamp: pop(1.05, \"8px 11.5px\"),\n  glint: swing(20, \"8px 9px\"),\n  base: settle(0.3),\n  rays: pop(1.25, \"8px 9px\"),\n}\n\nfunction SirenIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SirenIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/siren.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

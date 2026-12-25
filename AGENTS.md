@@ -110,11 +110,13 @@ when a task leaves you a choice.
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.
 - `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
-  screens that moves by itself (`home-row`), the products (`home-products`), the screens
+  screens that moves by itself (`home-row`), the products as a grid of
+  pictures (`home-products`), the screens
   for each step (`home-steps`), the tokens to change (`home-theme`) and the ways to install
   (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
-  read with `lib/shots.ts`. A new product in Plain Pro shows up by itself.
+  read with `lib/shots.ts`. A new product in Plain Pro shows up by itself. In the grid
+  of products it is a small tile at the end, until `TILES` in that file has a place and a crop for it.
 - `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).

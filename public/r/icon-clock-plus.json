@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-clock-plus",
+  "title": "Clock plus icon",
+  "description": "The plus turns while the hands tick on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/clock-plus.tsx",
+      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"line\", d: \"M14.45 7.2A6.5 6.5 0 1 0 8.8 14.45\" },\n  { part: \"hands\", as: \"line\", d: \"M8 4.5V8l1.75 1.15\" },\n  { part: \"mark\", as: \"line\", d: \"M12.25 10.25v4M10.25 12.25h4\", stone: true },\n]\n\n/* The plus turns while the hands tick on. */\nconst motion: IconMotion = {\n  ring: pop(0.95),\n  hands: turn(360),\n  mark: turn(180, \"12.25px 12.25px\"),\n}\n\nfunction ClockPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClockPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/clock-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

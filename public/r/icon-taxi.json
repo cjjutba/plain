@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-taxi",
+  "title": "Taxi icon",
+  "description": "The sign lights up on the roof.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/taxi.tsx",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sign\", as: \"line\", d: \"M6.75 1.25h2.5\", stone: true },\n  { part: \"cabin\", as: \"body\", d: \"M3 7.65l1-3C4.35 3.7 4.95 3.15 6 3.15l4 0c1.05 0 1.65 .55 2 1.5l1 3Z\" },\n  { part: \"car\", as: \"body\", d: \"M3.5 7.65l9 0c1.24 0 2 .76 2 2l0 1.25c0 1.24-.76 2-2 2l-9 0c-1.24 0-2-.76-2-2l0-1.25c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"lights\", as: \"line\", d: \"M4.25 10.3l1 0M10.75 10.3l1 0M7.25 10.3l1.5 0\", cut: true },\n  { part: \"wheels\", as: \"line\", d: \"M3.75 13.15l0 1.5M12.25 13.15l0 1.5\" },\n]\n\n/* The sign lights up on the roof. */\nconst motion: IconMotion = {\n  sign: hop(0.6, \"8px 1.75px\"),\n  cabin: settle(-0.5),\n  car: settle(-0.3),\n  lights: settle(-0.3),\n  wheels: settle(0.2),\n}\n\nfunction TaxiIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TaxiIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/taxi.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

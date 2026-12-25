@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-sunrise",
+  "title": "Sunrise icon",
+  "description": "The sun comes up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/sunrise.tsx",
+      "content": "import { Icon, nudge, pop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sun\", as: \"body\", d: \"M4.5 11.75a3.5 3.5 0 0 1 7 0Z\", low: true },\n  { part: \"rays\", as: \"line\", d: \"M1.5 11.75h.75M13.75 11.75h.75M3.4 7.15l.55.55M12.6 7.15l-.55.55\" },\n  { part: \"sea\", as: \"line\", d: \"M3.5 14.25h9\" },\n  { part: \"arrow\", as: \"line\", d: \"M8 6V1.75\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M6.1 3.15L7.55 1.7Q8 1.09 8.45 1.7L9.9 3.15\", stone: true },\n]\n\n/* The sun comes up. */\nconst motion: IconMotion = {\n  sun: nudge(0, -0.5),\n  rays: pop(1.1, \"8px 11.75px\"),\n  sea: stretch(0.7, \"8px 14.25px\"),\n  arrow: nudge(0, -0.8),\n}\n\nfunction SunriseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SunriseIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/sunrise.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

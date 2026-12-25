@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-atom",
+  "title": "Atom icon",
+  "description": "The electrons run round their orbits.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/atom.tsx",
+      "content": "import { Icon, pop, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M12.77 12.77c-1.17 1.17-4.24 0-6.89-2.65s-3.82-5.73-2.65-6.89S7.47 3.23 10.12 5.88s3.82 5.73 2.65 6.89Z\" },\n  { part: \"two\", as: \"line\", d: \"M12.77 3.23c1.17 1.17 0 4.24-2.65 6.89s-5.73 3.82-6.89 2.65S3.23 8.53 5.88 5.88s5.73-3.82 6.89-2.65Z\" },\n  { part: \"core\", as: \"body\", d: \"M9.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", stone: true },\n]\n\n/* The electrons run round their orbits. */\nconst motion: IconMotion = {\n  one: twist(30),\n  two: twist(-30),\n  core: pop(1.4),\n}\n\nfunction AtomIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AtomIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/atom.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

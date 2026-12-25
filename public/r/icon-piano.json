@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-piano",
+  "title": "Piano icon",
+  "description": "The keys are played one after the other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/piano.tsx",
+      "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"keys\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"lines\", as: \"line\", d: \"M5.85 10.25v3.25M10.15 10.25v3.25\", cut: true },\n  { part: \"left\", as: \"body\", d: \"M4.6 2.5h2.5v5c0 .5-.25.75-.75.75h-1c-.5 0-.75-.25-.75-.75Z\", cut: true },\n  { part: \"right\", as: \"body\", d: \"M8.9 2.5h2.5v5c0 .5-.25.75-.75.75h-1c-.5 0-.75-.25-.75-.75Z\", cut: true, stone: true },\n]\n\n/* The keys are played one after the other. */\nconst motion: IconMotion = {\n  keys: settle(0.25),\n  lines: settle(0.25),\n  left: stretchY(1.18, \"8px 2.5px\"),\n  right: stretchY(1.18, \"8px 2.5px\", { delay: 100 }),\n}\n\nfunction PianoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PianoIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/piano.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

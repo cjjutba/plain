@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-octagon",
+  "title": "Octagon icon",
+  "description": "It turns on to its next side.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/octagon.tsx",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shape\", as: \"body\", d: \"M4.32 2.28C4.8 1.8 5.52 1.5 6.2 1.5L9.8 1.5C10.48 1.5 11.2 1.8 11.68 2.28L13.72 4.32C14.2 4.8 14.5 5.52 14.5 6.2L14.5 9.8C14.5 10.48 14.2 11.2 13.72 11.68L11.68 13.72C11.2 14.2 10.48 14.5 9.8 14.5L6.2 14.5C5.52 14.5 4.8 14.2 4.32 13.72L2.28 11.68C1.8 11.2 1.5 10.48 1.5 9.8L1.5 6.2C1.5 5.52 1.8 4.8 2.28 4.32Z\", stone: true },\n]\n\n/* It turns on to its next side. */\nconst motion: IconMotion = {\n  shape: turn(45),\n}\n\nfunction OctagonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { OctagonIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/octagon.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
