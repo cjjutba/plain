@@ -127,7 +127,9 @@ when a task leaves you a choice.
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
-  (`/design-system`) and the component pages. Full width, with a
+  (`/design-system`) and the component pages. The parts of a product are in
+  `app/(product)/`, because every page carries the lists its sidebar gets and those
+  get only their own. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and

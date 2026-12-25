@@ -67,7 +67,7 @@ test("the names Plain shares with shadcn are components in the kit", async () =>
 });
 
 test("the main part takes focus only for the skip link, and the page scrolls to below the bar", () => {
-  for (const layout of ["app/(site)/layout.tsx", "app/(docs)/layout.tsx"]) {
+  for (const layout of ["app/(site)/layout.tsx", "components/docs/docs-frame.tsx"]) {
     const source = readFileSync(layout, "utf8");
     expect(source).toContain("<main id={CONTENT_ID} ");
     expect(source).not.toContain("tabIndex");
