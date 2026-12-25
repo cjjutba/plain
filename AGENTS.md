@@ -105,6 +105,9 @@ when a task leaves you a choice.
   `pro-picture.tsx` is the one for a block or a component.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
   one place that decides between a picture and the real app with "Try it".
+- `components/site/page-top.tsx`, `filter-row.tsx`, `filter-menu.tsx` and `unlock-pro.tsx`: the top of a page that lists
+  things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices.
+  `product-list.tsx` puts them to work on the products page. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
@@ -303,7 +306,7 @@ when a task leaves you a choice.
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats: each row
   of the sidebar and the search, each card and each name in a list, also when the whole list is Pro. Only the
-  names at the top of the signed in home have it once, beside the title of their column. What is free has no badge and no
+  names at the top of the signed in home have it once, beside the title of their column. The title of the products page has none: its line says that the code comes with Pro. What is free has no badge and no
   "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
 - A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
   runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.
