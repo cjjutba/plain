@@ -90,6 +90,9 @@ when a task leaves you a choice.
   Plain Pro shows up with no page to edit, but a product needs its line in
   `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
   product are, so its preview can be clicked through.
+- `components/site/page-picture.tsx`: the picture of a whole page, from edge to edge, on
+  the products page and for the flows and screens of a product. `PartPicture` in
+  `pro-picture.tsx` is the one for a block or a component.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
   one place that decides between a picture and the real app with "Try it".
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
@@ -103,8 +106,9 @@ when a task leaves you a choice.
 - `public/thumbs/`: the small pictures in the search. After new pictures in
   `public/shots/` or `public/pro/`, or a new component, run `pnpm search:pictures`
   with the site running. A name takes that one again.
-- `lib/showcase.ts`: the icon, the line and the picture each product has on the
-  products page. Its first lines say how to add a product.
+- `lib/showcase.ts`: the icon, the line and the cover of each product. Its first lines
+  say how to add a product. The products page has its own order and pictures, in `ORDER`
+  in `app/(site)/products/page.tsx`. A product that is not there comes last.
 - `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.
@@ -288,7 +292,8 @@ when a task leaves you a choice.
   words, pictures and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
-  group that is all Pro has it once, on its name, and so do the lists on the home page. What is free has no badge and no
+  group that is all Pro has it once, on its name, and so do the lists on the home page.
+  The products page and a product's own page have it once, beside the title. What is free has no badge and no
   "Free" label. Only the filter on Screens and Blocks says Free.
 - A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
   runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.
