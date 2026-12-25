@@ -679,7 +679,7 @@ export function rulesMarkdown() {
       "## Icons",
       list([
         'Import each one from its own file: `import { BellIcon } from "@/components/icons/bell"`. Install it with `@plain/icon-bell`.',
-        "Outline everywhere. `variant=\"solid\"` marks the selected item, such as the page you are on or a starred row.",
+        "Outline everywhere. `variant=\"solid\"` marks the selected item, such as the page you are on or a starred row. The other styles are for larger icons, such as one in a card or an empty state. Use one of them for the whole page.",
         "An icon plays once when its control is hovered or focused. Leave that on for buttons, links and menu items.",
         "Set `play=\"none\"` on an icon that turns to show open or closed, on a separator, and on a spinner. Set `play=\"mount\"` on a tick that has just appeared.",
         "16px by default, 14px in small controls, 12px inside a key. The icon takes the text colour.",

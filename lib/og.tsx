@@ -5,16 +5,12 @@
  */
 import { ImageResponse } from "next/og";
 
-import { COLOUR_GROUPS } from "./design-tokens";
+import { colourOf } from "./design-tokens";
 import { MARK } from "./mark";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-function dark(token: string) {
-  const found = COLOUR_GROUPS.flatMap((group) => group.tokens).find((colour) => colour.token === token);
-  if (!found) throw new Error(`lib/design-tokens.ts has no ${token}`);
-  return found.dark;
-}
+const dark = (token: string) => colourOf(token, "dark");
 
 const PAGE = dark("--page");
 const INK = dark("--ink");

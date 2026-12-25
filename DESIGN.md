@@ -160,7 +160,18 @@ uses another one. Provider logos are the only exception.
 - Solid is a filled shape with the details cut out. Icons made only of lines get a
   line of 2.25 instead. Holes are masks, so a see-through text colour stays even and
   a detail moves in solid the way it does in outline.
-- Outline is the default. Solid marks the selected item. Every icon has every style
+- The other styles have the same shapes. Duotone puts a tint under the outline. Tonal and
+  glass have three layers: a back, a cradle in front of it and the details on top. The
+  cradle is the lower part of the body under the bowed edge of the Plain mark, at the same
+  height in every icon. In tonal it is a deeper tone, in glass a clear pane with a lit edge.
+  Thin lines behind the front have one tone, because the cradle would split them.
+  Accent is the outline with its stone in
+  `--icon-accent`, or `--brand` when that is not set. In an icon made only of lines the
+  stone stays dark and the rest steps back.
+- An icon with a body also has a stone that is not the whole body, or tonal and glass have
+  nothing in front and accent paints all of it.
+- Outline is the default. Solid marks the selected item. The others are for larger icons:
+  one style for the whole page, never in a menu or a button. Every icon has every style
   in `ICON_STYLES`, so a style is never offered for only some of them.
 - Each icon acts out its own job, once, in less than a second. It starts at rest
   and ends at rest, so nothing jumps on the first frame. It plays when its

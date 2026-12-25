@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { BuiltPageLoading } from "@/components/docs/built-page";
 import { DRAWINGS } from "@/components/docs/icon-drawings";
 import { drawingOf } from "@/components/docs/icon-outlines";
-import { IconStage } from "@/components/docs/icon-stage";
+import { IconStage, IconStyleViews } from "@/components/docs/icon-stage";
 import { A, DocShell, List, Table, type DocSection } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
@@ -168,20 +168,26 @@ async function Content({ params }: Props) {
       body: (
         <>
           <p>The same drawings, without the motion. If you paste one that has a mask into a page twice, give each copy a mask id of its own.</p>
-          {ICON_STYLES.map((s) => {
-            const svg = iconSvg(name, s.id);
-            const file = `${name}-${s.id}.svg`;
-            return (
-              <div key={s.id} className="grid justify-items-start gap-2.5">
-                <Snippet name={file} code={svg} className="w-full" />
-                <Button asChild variant="secondary" size="sm">
-                  <a href={`data:image/svg+xml,${encodeURIComponent(svg)}`} download={file}>
-                    Download {s.label.toLowerCase()}
-                  </a>
-                </Button>
-              </div>
-            );
-          })}
+          <IconStyleViews
+            views={ICON_STYLES.map((s) => {
+              const svg = iconSvg(name, s.id);
+              const file = `${name}-${s.id}.svg`;
+              return {
+                id: s.id,
+                label: s.label,
+                view: (
+                  <div className="grid justify-items-start gap-2.5">
+                    <Snippet name={file} code={svg} className="w-full" />
+                    <Button asChild variant="secondary" size="sm">
+                      <a href={`data:image/svg+xml,${encodeURIComponent(svg)}`} download={file}>
+                        Download {s.label.toLowerCase()}
+                      </a>
+                    </Button>
+                  </div>
+                ),
+              };
+            })}
+          />
         </>
       ),
     },

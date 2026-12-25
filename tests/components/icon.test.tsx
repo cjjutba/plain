@@ -7,6 +7,7 @@ import { BellIcon } from "@/components/icons/bell";
 import { CheckIcon } from "@/components/icons/check";
 import type { IconHandle } from "@/components/icons/icon";
 import { ThumbsUpIcon } from "@/components/icons/thumbs-up";
+import { DRAWINGS } from "@/components/docs/icon-drawings";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 test("a ref on an icon is the svg, and plays it", () => {
@@ -79,4 +80,18 @@ test("a line width with a unit or a variable still draws the lines", () => {
     expect(container.querySelector('path[stroke="none"]')).toBeNull();
     unmount();
   }
+});
+
+test("accent colours a part of an icon with a body, never all of it", () => {
+  const painted = Object.entries(DRAWINGS).filter(([, Icon]) => {
+    const { container, unmount } = render(<Icon variant="accent" play="none" />);
+    const parts = [...container.querySelectorAll("[data-part]")];
+    /* Where shapes overlap, the colour is on the sheet over a mask. */
+    const sheets = [...container.querySelectorAll("path[mask]")];
+    const coloured = (sheets.length ? sheets : parts).filter((part) => /--brand/.test(`${part.getAttribute("stroke")}${part.getAttribute("fill")}`));
+    const all = parts.length > 1 && (coloured.length === 0 || coloured.length === (sheets.length || parts.length));
+    unmount();
+    return all;
+  });
+  expect(painted.map(([name]) => name)).toEqual([]);
 });
