@@ -39,6 +39,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The pictures of shared links (lib/og-kept.ts). Saved again only when an icon, a list or the drawing changes.
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache/og
+          key: og-${{ hashFiles('components/icons/**', 'components/docs/icon-*.ts', 'content/pro/**', 'lib/icons.ts', 'lib/catalog.ts', 'lib/screens.ts', 'lib/og*.ts*', 'lib/mark.ts', 'lib/design-tokens.ts', 'pnpm-lock.yaml') }}
+          restore-keys: og-
+
       - run: pnpm build:cloudflare
 
       # The files that are the same in public/ come with the checkout of the next job. Pages are nearly alike, so a long window makes them tiny.
