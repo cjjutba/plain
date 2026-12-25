@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-big-right",
+  "title": "Big arrow right icon",
+  "description": "It pushes to the right.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-big-right.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"body\", d: \"M13.8 8.75L8.4 14c-.5 .5-1.15 .3-1.15-.4l0-2.35l-4 0c-.8 0-1.25-.45-1.25-1.25l0-4c0-.8 .45-1.25 1.25-1.25l4 0l0-2.35c0-.7 .65-.9 1.15-.4L13.8 7.25c.5 .5 .5 1 0 1.5Z\", stone: true },\n]\n\n/* It pushes to the right. */\nconst motion: IconMotion = {\n  arrow: nudge(1.1, 0),\n}\n\nfunction ArrowBigRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowBigRightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-big-right.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

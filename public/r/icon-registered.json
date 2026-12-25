@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-registered",
+  "title": "Registered icon",
+  "description": "It is registered.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/registered.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.25 11V5H8.4a1.75 1.75 0 0 1 0 3.5H6.25M8.25 8.5L10 11\", cut: true, stone: true },\n]\n\n/* It is registered. */\nconst motion: IconMotion = {\n  ring: settle(0.3),\n  mark: pop(0.85),\n}\n\nfunction RegisteredIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RegisteredIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/registered.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

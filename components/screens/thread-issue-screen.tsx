@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { attempt, followLink, formatDate, initials, newId } from "@/lib/block-utils"
-import { addItem, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
+import { addItem, emptied, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
@@ -222,7 +222,7 @@ export type ThreadComment = {
   editedAt?: string
   reactions?: ThreadReactions
   /** Why it is folded away, such as outdated. */
-  hidden?: string
+  hidden?: string | null
 }
 
 export type ThreadEventKind =
@@ -272,9 +272,9 @@ export type ThreadIssue = {
   /** Markdown. */
   body: string
   state: "open" | "closed"
-  reason?: ThreadCloseReason
+  reason?: ThreadCloseReason | null
   /** The id of the issue it repeats. */
-  duplicateOf?: string
+  duplicateOf?: string | null
   author: string
   at: string
   editedBy?: string
@@ -282,8 +282,8 @@ export type ThreadIssue = {
   updatedAt?: string
   assignees?: string[]
   labels?: string[]
-  type?: string
-  milestone?: string
+  type?: string | null
+  milestone?: string | null
   projects?: { id: string; status?: string }[]
   /** Ids of issues, in the order they show. */
   subIssues?: string[]
@@ -514,7 +514,7 @@ export function ThreadIssueScreen({
           if (changes.blockedBy) next.blockedBy = changes.blockedBy.map(idNow)
           return next
         }),
-      save: onUpdateIssue && ((idNow) => onUpdateIssue(idNow(id), { ...changes, ...(changes.subIssues && { subIssues: changes.subIssues.map(idNow) }), ...(changes.blockedBy && { blockedBy: changes.blockedBy.map(idNow) }) }, events)),
+      save: onUpdateIssue && ((idNow) => onUpdateIssue(idNow(id), { ...emptied(changes), ...(changes.subIssues && { subIssues: changes.subIssues.map(idNow) }), ...(changes.blockedBy && { blockedBy: changes.blockedBy.map(idNow) }) }, events)),
     })
     if (problem && !problem.replaced) return failed(`#${before.number} was not changed`, problem.error)
     return !problem
@@ -585,7 +585,7 @@ export function ThreadIssueScreen({
     talk(
       id,
       (line) => line.map((e) => (e.kind === "comment" && e.id === cid(about) ? { ...e, ...changes } : e)),
-      onUpdateComment && ((issue) => onUpdateComment(issue, cid(about), changes)),
+      onUpdateComment && ((issue) => onUpdateComment(issue, cid(about), emptied(changes))),
       "The comment was not changed"
     )
   )
@@ -817,7 +817,7 @@ function eventsFor(before: ThreadIssue, changes: ThreadIssueChanges, write: (wha
     ["type", "type"],
   ] as const
   for (const [field, what] of ones) {
-    if (!(field in changes) || changes[field] === before[field]) continue
+    if (!(field in changes) || (changes[field] ?? null) === (before[field] ?? null)) continue
     events.push(write(what, { added: changes[field] ? [changes[field]] : [], removed: before[field] ? [before[field]] : [] }))
   }
   if (changes.title !== undefined && changes.title !== before.title) events.push(write("title", { from: before.title, to: changes.title }))
@@ -836,7 +836,7 @@ function eventsFor(before: ThreadIssue, changes: ThreadIssueChanges, write: (wha
   if (changes.branch && changes.branch !== before.branch) events.push(write("branch", { to: changes.branch }))
   if (changes.state === "open" && before.state === "closed") events.push(write("reopened"))
   if (changes.state === "closed" && (before.state === "open" || changes.reason !== before.reason))
-    events.push(write("closed", { reason: changes.reason, added: changes.duplicateOf ? [changes.duplicateOf] : undefined }))
+    events.push(write("closed", { reason: changes.reason ?? undefined, added: changes.duplicateOf ? [changes.duplicateOf] : undefined }))
   return events
 }
 
@@ -2104,6 +2104,15 @@ function SubRow({ issue, grip, menu, depth = 0, className, style }: { issue: Thr
   )
 }
 
+/** The id and every one it leads to. Saved issues can hold a loop, so each is followed once. */
+function reach(id: string, next: (id: string) => string[], seen = new Set<string>()) {
+  if (!seen.has(id)) {
+    seen.add(id)
+    next(id).forEach((other) => reach(other, next, seen))
+  }
+  return seen
+}
+
 /** The button that makes a sub-issue, with the one for an issue that exists behind its arrow. */
 function AddSub({ issue, className }: { issue: ThreadIssue; className?: string }) {
   const { after, onCloseAutoFocus } = useAfterMenu()
@@ -2111,7 +2120,8 @@ function AddSub({ issue, className }: { issue: ThreadIssue; className?: string }
   const { act, can } = desk
   const [making, setMaking] = React.useState(desk.panel === "sub-issue")
   const [picking, setPicking] = React.useState(false)
-  const taken = new Set([issue.id, ...(issue.subIssues ?? NONE), desk.parentOf(issue.id)?.id])
+  /* Not what it is in already, however far up. That would make a loop. */
+  const taken = new Set(picking ? [...(issue.subIssues ?? NONE), ...reach(issue.id, (id) => desk.issues.filter((i) => i.subIssues?.includes(id)).map((i) => i.id))] : NONE)
   return (
     <>
       <Picker
@@ -2672,8 +2682,7 @@ function Relations({ issue }: { issue: ThreadIssue }) {
     setLast(what)
     after(() => setPicking(what))
   }
-  const under = (id: string): string[] => [id, ...(desk.issue(id)?.subIssues ?? NONE).flatMap(under)]
-  const barred = new Set(last === "parent" ? under(issue.id) : [issue.id])
+  const barred = new Set(last === "parent" ? reach(issue.id, (id) => desk.issue(id)?.subIssues ?? NONE) : [issue.id])
   const groups: [string, string[]][] = [
     ["Parent", parent ? [parent.id] : []],
     ["Blocked by", by],

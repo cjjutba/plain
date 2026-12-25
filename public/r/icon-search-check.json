@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-search-check",
+  "title": "Match found icon",
+  "description": "It is found.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/search-check.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lens\", as: \"body\", d: \"M12.5 7a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z\", low: true },\n  { part: \"handle\", as: \"line\", d: \"M11 11l3.5 3.5\" },\n  { part: \"mark\", as: \"line\", d: \"M4.8 7.52l1.49 1.49 2.92 -3.3\", cut: true, stone: true },\n]\n\n/* It is found. */\nconst motion: IconMotion = {\n  lens: settle(0.3),\n  handle: settle(0.3),\n  mark: draw(),\n}\n\nfunction SearchCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SearchCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/search-check.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

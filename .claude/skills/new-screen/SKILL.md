@@ -56,16 +56,17 @@ A number you did not measure is a guess. Say so next to it.
 
 ## 3. List the parts
 
-Before you write code, list the steps, the blocks and components each one uses, the
+Before you write code, list the steps, the components each one uses, the
 icons and the font. Then:
 
-- **A block lacks something small.** Add a prop to the block.
+- **The sign in buttons lack something small.** Add a prop to
+  `components/blocks/provider-buttons.tsx`. It is the one part the screens share.
 - **An icon is missing.** If another branch has drawn it, copy that file as it is.
   Two drawings of one icon conflict when the branches meet. Otherwise draw it by
   the icon rules in `AGENTS.md` and `DESIGN.md`.
 - **A font.** An `@fontsource-variable` package, only if the font is free.
 
-For more than one screen, commit the shared icons, fonts and block props first,
+For more than one screen, commit the shared icons and fonts first,
 then each screen in a commit of its own.
 
 ## 4. Build it
@@ -102,7 +103,7 @@ the page. Decide where it goes:
 
 | Place | What |
 | --- | --- |
-| `registry.json` | The item, with every block, component, icon and lib file it imports, and the font under `dependencies` |
+| `registry.json` | The item, with every component, icon and lib file it imports, and the font under `dependencies` |
 | `lib/screens.ts` | The entry with `usage`, `notes`, `props`, `height` and `mode`. A new category also goes in `ScreenCategory` and `SCREEN_CATEGORIES` |
 | `components/docs/screen-demos/` | The demo, and its line in `index.tsx`. For a flow, use `useSteps` from `shared.tsx`, so `?step=` opens any step. Make one answer fail on purpose |
 | `.changes/unreleased/` | One `new` note for each screen. One for the new icons |

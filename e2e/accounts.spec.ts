@@ -10,7 +10,7 @@ import { PEOPLE, SIZES, expect, open, pick, settled, test } from "./test";
 const CODE = "482913";
 const KEY = "PLAIN-SAMPLE-7F3K-92QD";
 
-type Purchase = { pro: boolean; key?: string; plan: "once" | "yearly"; renewal?: { state: string; until: string }; receipts: unknown[] };
+type Purchase = { pro: boolean; key?: string; plan: "once" | "yearly"; renewal?: { state: string; until: string }; receipts: unknown[]; yearly?: { state: string; until: string } };
 const RECEIPT = { id: "order-1", date: "2026-12-24T09:00:00Z", amount: 7900, currency: "usd", refunded: false };
 const YEARLY: Purchase = { pro: true, key: KEY, plan: "yearly", renewal: { state: "on", until: "2027-12-24T09:00:00Z" }, receipts: [RECEIPT] };
 
@@ -254,6 +254,25 @@ test("a plan that failed, stops or ended says what to do", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Copy key" })).toHaveCount(0);
 });
 
+test("someone who paid once sees the yearly plan they had while it still runs, and can manage it", async ({ page }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  const until = "2027-12-24T09:00:00Z";
+  const billing = page.getByRole("button", { name: "Card and renewal" });
+  for (const [state, line] of [["off", "Ends 24 Dec 2027"], ["on", "Renews 24 Dec 2027"], ["failed", "Payment due 24 Dec 2027"]]) {
+    now.purchase = { ...YEARLY, plan: "once", renewal: undefined, yearly: { state, until } };
+    await open(page, "/account");
+    await expect(page.getByText(line)).toBeVisible();
+    await expect(billing).toBeVisible();
+    await expect(page.getByText("Pro works until")).toHaveCount(0);
+  }
+  for (const yearly of [undefined, { state: "ended", until }]) {
+    now.purchase = { ...YEARLY, plan: "once", renewal: undefined, yearly };
+    await open(page, "/account");
+    await expect(page.getByText("Never")).toBeVisible();
+    await expect(billing).toHaveCount(0);
+  }
+});
+
 test("deleting asks for the word, and then nothing is left", async ({ page }) => {
   const now = await server(page, { email: "mara@example.com" });
   await open(page, "/account#settings");
@@ -483,4 +502,67 @@ test("a visitor sees nothing about accounts while they are off", async ({ page }
   await open(page, "/screens/pill-auth-screen");
   await expect(page.getByRole("button", { name: /^(Save|Join free|Your account)$/ })).toHaveCount(0);
   expect(now.asked).toEqual([]);
+});
+
+test("a window of the account is closed when someone comes back to the page", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com", purchase: YEARLY });
+  await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
+  await open(page, "/pro");
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitem", { name: "Settings" }).click();
+  const ask = page.getByRole("dialog", { name: "Delete your account?" });
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(ask).toBeVisible();
+  await page.goBack();
+  await page.waitForURL("**/pro");
+  await expect(ask).toHaveCount(0);
+  await page.goForward();
+  await page.waitForURL("**/account#settings");
+  await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
+  await expect(ask).toHaveCount(0);
+});
+
+test("someone who is signed in opens the library in place of the landing page, and signing out brings that back", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com", saved: ["products/ai-assistant-app/composer", "products/ai-assistant-app/flow-sign-up", "screens/sky-auth-screen"] });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  /* The right one is there before any script of the page has run. */
+  await page.goto("/", { waitUntil: "commit" });
+  const landing = page.getByRole("heading", { name: /^Launch your/ });
+  await expect(page.getByRole("heading", { level: 1, name: "The library" })).toBeAttached();
+  await expect(landing).toBeHidden();
+  await settled(page);
+  const library = page.getByRole("region", { name: "The library" });
+  const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
+  await expect(cards).toHaveCount(12);
+  await library.getByRole("button", { name: "Show more" }).press("Enter");
+  await expect(cards).toHaveCount(24);
+  /* What is saved, the newest first. */
+  await library.getByRole("button", { name: "Saved" }).press("Enter");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/products/ai-assistant-app/composer");
+  await library.getByRole("button", { name: "free", exact: true }).press("Enter");
+  await expect(cards).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Your account" }).click();
+  await context.clearCookies();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(landing).toBeVisible();
+  /* What they saved is gone with them. */
+  await expect(library.getByRole("button", { name: "Latest" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the library keeps its pictures when the rest does not load, and tries again", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await page.route("**/api/library", (route) => route.abort());
+  await page.goto("/");
+  await settled(page);
+  const library = page.getByRole("region", { name: "The library" });
+  const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
+  await library.getByRole("button", { name: "Show more" }).press("Enter");
+  await expect(library.getByText("The library did not load.")).toBeVisible();
+  await expect(cards).toHaveCount(12);
+  await page.unroute("**/api/library");
+  await library.getByRole("button", { name: "Try again" }).press("Enter");
+  await expect(cards).toHaveCount(24);
 });

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-chevrons-down-up",
+  "title": "Chevrons down up icon",
+  "description": "They move together.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/chevrons-down-up.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"up\", as: \"line\", d: \"M4.75 2.75l2.8 2.8c.35.35.55.35.9 0l2.8-2.8\" },\n  { part: \"down\", as: \"line\", d: \"M4.75 13.25l2.8-2.8c.35-.35.55-.35.9 0l2.8 2.8\", stone: true },\n]\n\n/* They move together. */\nconst motion: IconMotion = {\n  up: nudge(0, 0.9),\n  down: nudge(0, -0.9),\n}\n\nfunction ChevronsDownUpIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChevronsDownUpIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/chevrons-down-up.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

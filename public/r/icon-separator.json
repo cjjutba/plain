@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-separator",
+  "title": "Divider line icon",
+  "description": "The line is drawn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/separator.tsx",
+      "content": "import { Icon, stretch, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"text\", as: \"line\", d: \"M4 3h8M4 13h8\" },\n  { part: \"mark\", as: \"line\", d: \"M1.5 8h13\", stone: true },\n]\n\n/* The line is drawn. */\nconst motion: IconMotion = {\n  text: stretchY(1.12),\n  mark: stretch(0.4),\n}\n\nfunction SeparatorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SeparatorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/separator.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

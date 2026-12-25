@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-toggle-off",
+  "title": "Toggle off icon",
+  "description": "It is switched off.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/toggle-off.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"track\", as: \"body\", d: \"M5.25 4h5.5c2.48 0 4 1.52 4 4v0c0 2.48-1.52 4-4 4h-5.5c-2.48 0-4-1.52-4-4v0c0-2.48 1.52-4 4-4Z\", low: true },\n  { part: \"knob\", as: \"body\", d: \"M7.25 8a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", cut: true, stone: true },\n]\n\n/* It is switched off. */\nconst motion: IconMotion = {\n  track: settle(0.2),\n  knob: nudge(1.5, 0),\n}\n\nfunction ToggleOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ToggleOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/toggle-off.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

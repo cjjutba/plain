@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tags",
+  "title": "Price tags icon",
+  "description": "The tags swing.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tags.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tag\", as: \"body\", d: \"M7.52 1.41l2.92 0c1.42 0 2.15 .73 2.15 2.15l0 2.92c0 .65-.21 1.16-.64 1.63l-3.78 3.78c-.99 .99-2.28 .99-3.27 0L2.1 9.11c-.99-.99-.99-2.28 0-3.27l3.78-3.78c.47-.43 .99-.64 1.63-.64Z\", low: true },\n  { part: \"tag\", as: \"dot\", d: \"M10.5 3.9a.9 .9 0 1 1 -1.8 0a.9 .9 0 1 1 1.8 0Z\", cut: true },\n  { part: \"back\", as: \"line\", d: \"M14.5 5.5v2.4c0 .85-.3 1.5-.85 2.1L9.5 14.15\", stone: true },\n]\n\n/* The tags swing. */\nconst motion: IconMotion = {\n  tag: swing(9, \"9.6px 3.9px\"),\n  back: swing(5, \"14px 5px\"),\n}\n\nfunction TagsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TagsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tags.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

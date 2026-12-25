@@ -60,7 +60,7 @@ export default function Page() {
                     With npm, the CLI can also stop at a question about React 19, which <Code>--overwrite</Code> does not answer. It means a package in
                     your project is too old for React 19, often <Code>react-day-picker</Code> 8. Install <Code>react-day-picker@^10</Code> first.
                   </>,
-                  "If you keep your own Button, Plain's blocks and larger components run on it. It lacks sizes and variants they use, so expect type errors and a mixed look.",
+                  "If you keep your own Button, Plain's screens and larger components run on it. It lacks sizes and variants they use, so expect type errors and a mixed look.",
                   "A later add from shadcn or another registry can offer to replace Plain's file in the same way.",
                 ]}
               />
@@ -218,12 +218,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <>
                   In shadcn&apos;s monorepo, run every <Code>add</Code> inside the ui package (<Code>cd packages/ui</Code>), and add the registry to the{" "}
                   <Code>components.json</Code> there. The components and their icons then land together, and you import both from{" "}
-                  <Code>@workspace/ui/components</Code>. Run it from <Code>apps/web</Code> and the icons, blocks and screens go to the app while the
+                  <Code>@workspace/ui/components</Code>. Run it from <Code>apps/web</Code> and the icons and screens go to the app while the
                   components go to the package. The tokens land in <Code>packages/ui/styles/plain.css</Code>, which{" "}
                   <Code>packages/ui/src/styles/globals.css</Code> imports as <Code>../../styles/plain.css</Code>.
                 </>,
                 <>
-                  Icons, blocks and screens go under the folder your <Code>components</Code> alias points at, on every system. With{" "}
+                  Icons and screens go under the folder your <Code>components</Code> alias points at, on every system. With{" "}
                   <Code>@/app/_components</Code>, the bell is <Code>@/app/_components/icons/bell</Code>. The CLI rewrites the imports in the files it writes.
                   In the examples here, swap <Code>@/components</Code> for your alias.
                 </>,

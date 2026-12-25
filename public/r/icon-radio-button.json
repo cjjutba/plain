@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-radio-button",
+  "title": "Radio button icon",
+  "description": "It is chosen.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/radio-button.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M10.5 8a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 1 1 5 0Z\", cut: true, stone: true },\n]\n\n/* It is chosen. */\nconst motion: IconMotion = {\n  ring: settle(0.3),\n  mark: pop(1.25),\n}\n\nfunction RadioButtonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RadioButtonIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/radio-button.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

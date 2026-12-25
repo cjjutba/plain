@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-text-color",
+  "title": "Text colour icon",
+  "description": "The colour is changed.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/text-color.tsx",
+      "content": "import { Icon, hop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M4 10l3.65-8h.7L12 10M5.4 7h5.2\" },\n  { part: \"mark\", as: \"body\", d: \"M2.7 11.75h10.6c.74 0 1.2 .46 1.2 1.2v.35c0 .74-.46 1.2-1.2 1.2h-10.6c-.74 0-1.2-.46-1.2-1.2v-.35c0-.74 .46-1.2 1.2-1.2Z\", stone: true },\n]\n\n/* The colour is changed. */\nconst motion: IconMotion = {\n  letter: hop(0.9, \"8px 10px\"),\n  mark: stretch(0.7, \"1.5px 13px\"),\n}\n\nfunction TextColorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TextColorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/text-color.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

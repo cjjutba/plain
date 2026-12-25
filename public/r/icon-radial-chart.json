@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-radial-chart",
+  "title": "Radial chart icon",
+  "description": "The rings run round, one after another.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/radial-chart.tsx",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M8 1.5A6.5 6.5 0 1 1 1.5 8\" },\n  { part: \"middle\", as: \"line\", d: \"M8 4A4 4 0 1 1 4.55 10.05\", stone: true },\n  { part: \"core\", as: \"line\", d: \"M8 6.5A1.5 1.5 0 1 1 6.5 8\" },\n]\n\n/* The rings run round, one after another. */\nconst motion: IconMotion = {\n  outer: turn(360, \"8px 8px\", { duration: 900 }),\n  middle: turn(360, \"8px 8px\", { delay: 50, duration: 900 }),\n  core: turn(360, \"8px 8px\", { delay: 100, duration: 900 }),\n}\n\nfunction RadialChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RadialChartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/radial-chart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,13 +1,12 @@
-import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { CATEGORY_WORDS } from "@/lib/find-words";
 import { iconShapes } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLE } from "@/lib/icons";
 import { ALIASES } from "@/lib/kit-search";
 import type { Mode } from "@/lib/look";
-import { PRO_PRODUCTS, PRO_SETS, picturesOf, piecesOf, viewPictures, type Pictures } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SETS, picturesOf, piecesOf, viewPictures, type Pictures, type ProProduct } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
-import { blockSize, cardShots } from "@/lib/shots";
+import { cardShots, phoneShot } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
 import { stepLabel, stepsOf } from "@/lib/steps";
 import { viewThumb, type Thumb } from "@/lib/thumbs";
@@ -26,6 +25,8 @@ export type Entry = {
   text: string;
   /** The product, the set or the category it belongs to. */
   from: string;
+  /** For a screen that is not part of a product: the id of its set or group. */
+  group?: string;
   href: string;
   pro: boolean;
   /** Search words of its own. */
@@ -45,6 +46,9 @@ export type Entry = {
 const NAMES = new Map<string, [string, number][]>();
 for (const [name, items] of Object.entries(ALIASES)) items.forEach((item, place) => NAMES.set(item, [...(NAMES.get(item) ?? []), [name, place]]));
 
+/** The picture that stands for a product. */
+const coverOf = (product: ProProduct) => `${product.name}-flow-${SHOWCASE[product.slug]?.cover ?? product.flows[0].id}`;
+
 const labelIn = (list: readonly { id: string; label: string }[], id: string) => list.find((one) => one.id === id)!.label;
 
 /* The pages with all of a kind. */
@@ -61,7 +65,7 @@ export function library(): Entry[] {
     ...PRO_PRODUCTS.flatMap((product): Entry[] => {
       const home = `/products/${product.slug}`;
       return [
-        { kind: "product", title: product.title, text: SHOWCASE[product.slug]?.line ?? product.description, from: "", href: home, pro: true, words: "app product whole complete template", thumb: { name: `${product.name}-flow-${SHOWCASE[product.slug]?.cover ?? product.flows[0].id}` } },
+        { kind: "product", title: product.title, text: SHOWCASE[product.slug]?.line ?? product.description, from: "", href: home, pro: true, words: "app product whole complete template", thumb: { name: coverOf(product) }, pictures: picturesOf(coverOf(product)) },
         ...piecesOf(product).map((piece): Entry => ({ kind: piece.kind, title: piece.title, text: piece.description, from: product.title, href: `${home}/${piece.slug}`, pro: true, words: piece.words, thumb: { name: piece.picture }, pictures: piece.kind === "block" ? picturesOf(piece.picture) : undefined })),
       ];
     }),
@@ -76,13 +80,14 @@ export function library(): Entry[] {
         title: screen.title,
         text: screen.description,
         from: labelIn(SCREEN_CATEGORIES, screen.category),
+        group: screen.category,
         href: `/screens/${screen.name}`,
         pro: false,
         words: CATEGORY_WORDS[screen.category] ?? "",
         names: NAMES.get(screen.name),
         views: stepsOf(screen.name).map((id) => ({ id, label: stepLabel(id) })),
         thumb: { name: screen.name, mode: screen.mode },
-        pictures: cardShots(screen.name, screen),
+        pictures: { ...cardShots(screen.name, screen), phone: phoneShot(screen.name, screen.mode) },
         mode: screen.mode,
       }),
     ),
@@ -95,6 +100,7 @@ export function library(): Entry[] {
           title: screen.title,
           text: screen.description,
           from: set.label,
+          group: set.id,
           href: `/screens/${screen.name}`,
           pro: true,
           words: CATEGORY_WORDS[set.id] ?? "",
@@ -107,7 +113,6 @@ export function library(): Entry[] {
       }),
     ]),
 
-    ...BLOCKS.map((block): Entry => ({ kind: "block", title: block.title, text: block.description, from: labelIn(BLOCK_CATEGORIES, block.category), href: `/blocks/${block.name}`, pro: false, words: "", names: NAMES.get(block.name), thumb: { name: block.name }, pictures: cardShots(block.name, { size: blockSize(block.thumb) }) })),
     ...COMPONENTS.map((item): Entry => ({ kind: "component", title: item.title, text: item.description, from: labelIn(CATEGORIES, item.category), href: `/components/${item.name}`, pro: false, words: "", names: NAMES.get(item.name), thumb: { name: item.name } })),
     ...ICONS.map((icon): Entry => ({ kind: "icon", title: icon.title, text: "", from: "", href: `/icons/${icon.name}`, pro: false, words: icon.words, shapes: iconShapes(icon.name, ICON_STYLE) })),
     ...LISTS.map(([name, text]): Entry => ({ kind: "doc", title: `All ${name}`, text, from: "", href: `/${name}`, pro: false, words: "overview library list", names: [[name, 0]] })),

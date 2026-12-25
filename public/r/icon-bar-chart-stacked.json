@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bar-chart-stacked",
+  "title": "Stacked bar chart icon",
+  "description": "The parts stack up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bar-chart-stacked.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"low\", as: \"body\", d: \"M2.4 9h1.2c.56 0 .9 .34 .9 .9v3.7c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-3.7c0-.56 .34-.9 .9-.9Z\", low: true },\n  { part: \"high\", as: \"body\", d: \"M2.4 5.5h1.2c.56 0 .9 .34 .9 .9v.2c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-.2c0-.56 .34-.9 .9-.9Z\", stone: true },\n  { part: \"low\", as: \"body\", d: \"M7.4 7h1.2c.56 0 .9 .34 .9 .9v5.7c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-5.7c0-.56 .34-.9 .9-.9Z\", low: true },\n  { part: \"high\", as: \"body\", d: \"M7.4 1.5h1.2c.56 0 .9 .34 .9 .9v2.2c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-2.2c0-.56 .34-.9 .9-.9Z\", stone: true },\n  { part: \"low\", as: \"body\", d: \"M12.4 10.5h1.2c.56 0 .9 .34 .9 .9v2.2c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-2.2c0-.56 .34-.9 .9-.9Z\", low: true },\n  { part: \"high\", as: \"body\", d: \"M12.4 3.5h1.2c.56 0 .9 .34 .9 .9v3.7c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-3.7c0-.56 .34-.9 .9-.9Z\", stone: true },\n]\n\n/* The parts stack up. */\nconst motion: IconMotion = {\n  low: settle(0.4),\n  high: nudge(0, -0.9),\n}\n\nfunction BarChartStackedIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BarChartStackedIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bar-chart-stacked.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

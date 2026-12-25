@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-corner-radius",
+  "title": "Corner radius icon",
+  "description": "The corner bends.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/corner-radius.tsx",
+      "content": "import { Icon, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M2.5 13.5V9c0-4.25 2.25-6.5 6.5-6.5h4.5\", stone: true },\n  { part: \"dots\", as: \"line\", d: \"M13.5 6v.1M13.5 9.75v.1M13.5 13.5h.1M9.75 13.5h.1M6 13.5h.1\" },\n]\n\n/* The corner bends. */\nconst motion: IconMotion = {\n  mark: twist(8, \"13.5px 13.5px\"),\n  dots: settle(0.2),\n}\n\nfunction CornerRadiusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CornerRadiusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/corner-radius.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

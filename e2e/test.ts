@@ -95,11 +95,11 @@ export const PEOPLE = {
     async function reach(target: Locator) {
       await expect(target).toBeVisible();
       await expect(target).toBeEnabled();
-      const there = () => target.evaluate((part) => part === document.activeElement);
-      for (let presses = 0; !(await there()); presses++) {
+      /* One question for each press, because a long way through a page takes many and each question takes time. */
+      const next = () => target.evaluate((part) => (part === document.activeElement ? null : document.activeElement!.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_PRECEDING ? "Shift+Tab" : "Tab"));
+      for (let presses = 0, key = await next(); key; presses++, key = await next()) {
         if (presses === 80) throw new Error(`Tab never reached ${target}`);
-        const above = await target.evaluate((part) => Boolean(document.activeElement!.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_PRECEDING));
-        await page.keyboard.press(above ? "Shift+Tab" : "Tab");
+        await page.keyboard.press(key);
       }
       expect(await target.evaluate((part) => part.matches(":focus-visible")), `${target} shows its focus`).toBe(true);
     }

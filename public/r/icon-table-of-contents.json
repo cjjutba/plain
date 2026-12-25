@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-table-of-contents",
+  "title": "Table of contents icon",
+  "description": "The place moves down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/table-of-contents.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M1.75 3h8.5M1.75 6.35h8.5M1.75 9.7h8.5M1.75 13h8.5\" },\n  { part: \"mark\", as: \"line\", d: \"M14 3v.1M14 6.35v.1M14 9.7v.1M14 13v.1\", stone: true },\n]\n\n/* The place moves down. */\nconst motion: IconMotion = {\n  lines: settle(0.2),\n  mark: nudge(0, 0.8),\n}\n\nfunction TableOfContentsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TableOfContentsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/table-of-contents.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

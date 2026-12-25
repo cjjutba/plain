@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-align-objects-left",
+  "title": "Align left edges icon",
+  "description": "They line up on the left.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/align-objects-left.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edge\", as: \"line\", d: \"M1.75 1.5l0 13\" },\n  { part: \"one\", as: \"body\", d: \"M5.35 3l7.8 0c.68 0 1.1 .42 1.1 1.1l0 1.3c0 .68-.42 1.1-1.1 1.1l-7.8 0c-.68 0-1.1-.42-1.1-1.1l0-1.3c0-.68 .42-1.1 1.1-1.1Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M5.35 9.5l3.8 0c.68 0 1.1 .42 1.1 1.1l0 1.3c0 .68-.42 1.1-1.1 1.1l-3.8 0c-.68 0-1.1-.42-1.1-1.1l0-1.3c0-.68 .42-1.1 1.1-1.1Z\", stone: true },\n]\n\n/* They line up on the left. */\nconst motion: IconMotion = {\n  edge: settle(0.1),\n  one: nudge(-0.9, 0),\n  mark: nudge(-0.9, 0),\n}\n\nfunction AlignObjectsLeftIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignObjectsLeftIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/align-objects-left.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

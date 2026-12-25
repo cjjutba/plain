@@ -15,6 +15,7 @@ import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { TabletIcon } from "@/components/icons/tablet";
 import { TerminalIcon } from "@/components/icons/terminal";
 import { ChatGPTIcon, ClaudeIcon, CursorIcon, GeminiIcon, McpIcon, V0Icon } from "@/components/site/brand-icons";
+import { useCloseOnLeave } from "@/components/site/leave";
 import { ModePair } from "@/components/site/look";
 import type { Mode } from "@/lib/look";
 import { Button } from "@/components/ui/button";
@@ -123,9 +124,12 @@ export function Stage({
   /** Let the preview reach the edges, when it has a layout of its own. */
   flush?: boolean;
   /** Set for a block or a screen: which of the two it is, and the height of its window in pixels. */
-  frame?: { height: number; kind: "block" | "screen"; mode?: Mode };
+  frame?: { height: number; mode?: Mode };
 }) {
   const [mcp, setMcp] = useState(false);
+  const [more, setMore] = useState(false);
+  useCloseOnLeave(mcp, setMcp);
+  useCloseOnLeave(more, setMore);
   const [tab, setTab] = useState("preview");
   const [device, setDevice] = useState<string>("");
   const [mode, setMode] = useState(frame?.mode);
@@ -186,7 +190,7 @@ export function Stage({
             <McpIcon />
             <span className="lg:max-xl:hidden">MCP</span>
           </Button>
-          <CopyButton value={agent.usage} label={frame ? `Copy the ${frame.kind}` : "Copy the example code"} size="sm" className="hidden px-2.5 md:inline-flex">
+          <CopyButton value={agent.usage} label={frame ? "Copy the screen" : "Copy the example code"} size="sm" className="hidden px-2.5 md:inline-flex">
             <span className="lg:max-xl:hidden">Copy</span>
           </CopyButton>
 
@@ -200,7 +204,7 @@ export function Stage({
             </Button>
           )}
 
-          <DropdownMenu>
+          <DropdownMenu open={more} onOpenChange={setMore}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
@@ -232,7 +236,7 @@ export function Stage({
               <DropdownMenuLabel>Copy</DropdownMenuLabel>
               <DropdownMenuItem onSelect={() => copy(agent.usage, "Code copied")}>
                 <ClipboardIcon />
-                {frame ? (frame.kind === "block" ? "Block code" : "Screen code") : "Example code"}
+                {frame ? "Screen code" : "Example code"}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => copy(agent.install, "Command copied")}>
                 <TerminalIcon />
