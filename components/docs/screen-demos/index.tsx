@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import { Suspense, type ComponentType } from "react";
 
 /*
  * One module per demo, loaded by name. A page that shows one screen gets the
@@ -53,8 +53,8 @@ const DEMOS: Record<string, ComponentType> = {
   "midnight-onboarding-screen": dynamic(() => import("./midnight-onboarding-screen")),
 };
 
-/** The live screen, for /view/<name>, by registry name. */
+/** The live screen, for /view/<name>, by registry name. It reads ?step= or ?view= from the address, which a page can only do inside a Suspense. */
 export function ScreenDemo({ name }: { name: string }) {
   const Preview = DEMOS[name];
-  return Preview ? <Preview /> : null;
+  return <Suspense>{Preview && <Preview />}</Suspense>;
 }

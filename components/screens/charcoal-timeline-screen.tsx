@@ -1944,15 +1944,7 @@ function SectionMenu({ lane, onRename, className }: { lane: { id: string; title:
               <PencilIcon play="none" />
               Rename
             </MenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-[12px] font-normal text-ink-2">Colour of its bars</DropdownMenuLabel>
-            <div className="grid grid-cols-6 gap-1.5 px-2 pt-0.5 pb-2">
-              {PAINTS.map((name) => (
-                <DropdownMenuItem key={name} aria-label={PAINT[name].name} onSelect={() => acts.current.patchSection(lane.id, { color: name })} className={cn("grid size-6 min-h-0 place-items-center rounded-[5px] bg-(--paint) p-0 text-(--on-paint) focus:bg-(--paint) focus:focus-outline max-md:size-8", PAINT[name].set)}>
-                  {lane.section?.color === name && <CheckIcon play="none" className="size-3.5 text-(--on-paint)!" />}
-                </DropdownMenuItem>
-              ))}
-            </div>
+            <Swatches label="Colour of its bars" value={lane.section?.color ?? undefined} onPick={(color) => acts.current.patchSection(lane.id, { color })} />
           </>
         )}
         {can.dropSection && (
@@ -1966,6 +1958,22 @@ function SectionMenu({ lane, onRename, className }: { lane: { id: string; title:
         )}
       </Menu>
     </DropdownMenu>
+  )
+}
+
+function Swatches({ label, value, onPick }: { label: string; value?: PaintName; onPick: (name: PaintName) => void }) {
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel className="text-[12px] font-normal text-ink-2">{label}</DropdownMenuLabel>
+      <div className="grid grid-cols-6 gap-1.5 px-2 pt-0.5 pb-2">
+        {PAINTS.map((name) => (
+          <DropdownMenuItem key={name} aria-label={PAINT[name].name} onSelect={() => onPick(name)} className={cn("grid size-6 min-h-0 place-items-center rounded-[5px] bg-(--paint) p-0 text-(--on-paint) focus:bg-(--paint) focus:focus-outline max-md:size-8", PAINT[name].set)}>
+            {value === name && <CheckIcon play="none" className="size-3.5 text-(--on-paint)!" />}
+          </DropdownMenuItem>
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -2769,19 +2777,7 @@ function ProjectHeader({
                 <UsersIcon play="none" />
                 People
               </MenuItem>
-              {onPatch && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[12px] font-normal text-ink-2">Colour</DropdownMenuLabel>
-                  <div className="grid grid-cols-6 gap-1.5 px-2 pt-0.5 pb-2">
-                    {PAINTS.map((name) => (
-                      <DropdownMenuItem key={name} aria-label={PAINT[name].name} onSelect={() => onPatch({ color: name })} className={cn("grid size-6 min-h-0 place-items-center rounded-[5px] bg-(--paint) p-0 text-(--on-paint) focus:bg-(--paint) focus:focus-outline max-md:size-8", PAINT[name].set)}>
-                        {project.color === name && <CheckIcon play="none" className="size-3.5 text-(--on-paint)!" />}
-                      </DropdownMenuItem>
-                    ))}
-                  </div>
-                </>
-              )}
+              {onPatch && <Swatches label="Colour" value={project.color} onPick={(color) => onPatch({ color })} />}
             </Menu>
           </DropdownMenu>
         )}
@@ -4358,14 +4354,7 @@ function Overview({ project, onPatch, onStatus, onPeople }: { project: TimelineP
             </ul>
           </>
         )}
-        {(project.start || project.due) && (
-          <p className="mt-6 flex items-center gap-2.5 text-ink-2">
-            <span className={cn(dashed, "size-7 border-solid")}>
-              <CalendarIcon play="none" className="size-3.5" />
-            </span>
-            {sayProject(project, today)}
-          </p>
-        )}
+        <ProjectDates project={project} today={today} className="mt-6 text-ink-2" />
       </aside>
     </div>
   )
@@ -4554,6 +4543,18 @@ function ProjectsPage({ projects, currentId, looked, onLook, narrow }: { project
   )
 }
 
+function ProjectDates({ project, today, className }: { project: TimelineProject; today: number | null; className: string }) {
+  if (!project.start && !project.due) return null
+  return (
+    <p className={cn("flex items-center gap-2.5", className)}>
+      <span className={cn(dashed, "size-7 border-solid")}>
+        <CalendarIcon play="none" className="size-3.5" />
+      </span>
+      {sayProject(project, today)}
+    </p>
+  )
+}
+
 function ProjectPane({ project, onClose, onOpen, onStatus }: { project: TimelineProject; onClose: () => void; onOpen?: () => void; onStatus?: (kind: StatusKind) => void }) {
   const { person, today } = useKit()
   const latest = project.statuses?.[0]
@@ -4578,14 +4579,7 @@ function ProjectPane({ project, onClose, onOpen, onStatus }: { project: Timeline
           </span>
           <h2 className="min-w-0 text-[24px] leading-8 font-medium">{project.name}</h2>
         </div>
-        {(project.start || project.due) && (
-          <p className="mt-5 flex items-center gap-2.5">
-            <span className={cn(dashed, "size-7 border-solid")}>
-              <CalendarIcon play="none" className="size-3.5" />
-            </span>
-            {sayProject(project, today)}
-          </p>
-        )}
+        <ProjectDates project={project} today={today} className="mt-5" />
         <div className="mt-7 mb-3 flex min-h-9 items-center justify-between">
           <h3 className="text-[16px] font-medium">Latest status</h3>
           {onStatus && <StatusMenu onStatus={onStatus} />}

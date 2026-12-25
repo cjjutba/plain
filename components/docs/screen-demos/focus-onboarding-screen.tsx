@@ -3,7 +3,7 @@
 import { FocusOnboardingScreen, type FocusOnboardingStep } from "@/components/screens/focus-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: FocusOnboardingStep; label: string }[] = [
   { value: "workspace", label: "Workspace" },
@@ -19,7 +19,7 @@ const STEPS: { value: FocusOnboardingStep; label: string }[] = [
   { value: "ready", label: "Ready" },
 ];
 
-function FocusOnboardingDemo() {
+export default function FocusOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "Setup is finished", "max-sm:absolute max-sm:top-auto max-sm:bottom-3");
   return (
     /* On a phone the menu has a row of its own under the dots, so it never covers the screen. */
@@ -54,13 +54,5 @@ function FocusOnboardingDemo() {
       />
       {picker}
     </div>
-  );
-}
-
-export default function FocusOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <FocusOnboardingDemo />
-    </Asked>
   );
 }

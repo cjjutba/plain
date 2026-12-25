@@ -659,8 +659,8 @@ function MosaicOnboardingScreen({
             <div
               className={cn(
                 "min-h-0 flex-1",
-                step === "tuning" ? "overflow-hidden" : step === "ready" ? "overflow-hidden" : "overflow-y-auto overscroll-contain",
-                step !== "interests" && step !== "tuning" && step !== "ready" && "px-6 pb-1 sm:px-16"
+                step === "tuning" || step === "ready" ? "overflow-hidden" : "overflow-y-auto overscroll-contain",
+                !wide && "px-6 pb-1 sm:px-16"
               )}
             >
               {page.body}
