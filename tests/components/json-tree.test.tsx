@@ -8,7 +8,7 @@ import { JsonTree, jsonPaths, jsonText } from "@/components/ui/json-tree";
 const order = { id: "ord_1", paid: true, items: [{ name: "Mug", count: 2 }, { name: "Bowl", count: 1 }], note: null };
 
 const row = (name: RegExp) => screen.getByRole("treeitem", { name });
-const focused = () => document.activeElement?.getAttribute("data-path") ?? document.activeElement?.textContent;
+const focused = () => document.activeElement?.textContent;
 
 describe("JsonTree", () => {
   it("shows the first level and folds the rest with a count", () => {
@@ -46,9 +46,15 @@ describe("JsonTree", () => {
 
   it("opens what matches a search and steps through it", async () => {
     render(<JsonTree value={order} search />);
-    await userEvent.type(within(screen.getByRole("search")).getByRole("textbox"), "bowl");
+    const search = screen.getByRole("search");
+    await userEvent.type(within(search).getByRole("textbox"), "count");
     expect(row(/Bowl/)).toBeTruthy();
-    expect(document.querySelector("mark")?.textContent).toBe("Bowl");
+    expect(document.querySelector("mark")?.textContent).toBe("count");
+    expect(search.textContent).toContain("1 of 2");
+    await userEvent.click(within(search).getByRole("button", { name: "Next match" }));
+    expect(search.textContent).toContain("2 of 2");
+    await userEvent.click(within(search).getByRole("button", { name: "Next match" }));
+    expect(search.textContent).toContain("1 of 2");
   });
 
   it("marks what differs from the older value", () => {
