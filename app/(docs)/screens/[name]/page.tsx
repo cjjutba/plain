@@ -49,11 +49,11 @@ async function Content({ params }: Props) {
       <GroupPage kind="screen" group={group} text={group.text} all={{ href: "/screens", label: "All" }} groups={groups}>
         {products.length > 0 && (
           <p className="mt-1 text-[14.5px] text-ink-2">
-            As a whole product <ProBadge small className="me-0.5 align-middle" />:{" "}
+            As a whole product:{" "}
             {products.map((product, n) => (
               <span key={product.slug}>
                 {n > 0 && ", "}
-                <A href={`/products/${product.slug}`}>{product.title}</A>
+                <A href={`/products/${product.slug}`}>{product.title}</A> <ProBadge small className="ml-0.5 align-middle" />
               </span>
             ))}
           </p>

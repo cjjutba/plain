@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { PagePicture } from "@/components/site/page-picture";
+import { ProBadge } from "@/components/site/pro-badge";
 import { PartPicture } from "@/components/site/pro-picture";
 import type { Pictures } from "@/lib/pro";
 
@@ -16,7 +17,10 @@ export function PieceCard({ href, title, pictures, part = false }: { href: strin
       ) : (
         <PagePicture pictures={pictures} sizes={SIZES} />
       )}
-      <span className="mt-2.5 block truncate text-[13.5px] leading-5 text-ink-2">{title}</span>
+      <span className="mt-2.5 flex items-center gap-2 text-[13.5px] leading-5 text-ink-2">
+        <span className="truncate">{title}</span>
+        <ProBadge small />
+      </span>
     </Link>
   );
 }

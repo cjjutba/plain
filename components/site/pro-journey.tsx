@@ -7,6 +7,7 @@ import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import type { Stop } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 
+import { ProBadge } from "./pro-badge";
 import { ProPicture } from "./pro-picture";
 
 export type Journey = { id: string; title: string; href: string; stops: Stop[]; /** The step it opens on. */ start: number };
@@ -38,8 +39,8 @@ export function ProJourney({ products }: { products: Journey[] }) {
       {products.length > 1 && (
         <div role="group" aria-label="Product to show" className="mb-8 flex flex-wrap gap-1">
           {products.map((one, p) => (
-            <button key={one.id} type="button" aria-pressed={p === which} onClick={() => go(p, one.start)} className={pill}>
-              {one.title}
+            <button key={one.id} type="button" aria-pressed={p === which} onClick={() => go(p, one.start)} className={cn(pill, "flex items-center gap-2")}>
+              {one.title} <ProBadge small />
             </button>
           ))}
         </div>
