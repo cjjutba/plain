@@ -437,7 +437,7 @@ function Screen({
   const [sideOpen, setSideOpen] = React.useState(true)
   const [linkFrom, setLinkFrom] = React.useState<string | null>(null)
   const [looked, setLooked] = React.useState<string | null>(null)
-  const [status, setStatus] = React.useState("")
+  const [status, say] = React.useState("")
 
   const roomy = useMedia("(min-width: 1024px)")
   const root = React.useRef<HTMLDivElement>(null)
@@ -470,7 +470,6 @@ function Screen({
 
   /* ---- Saving ---- */
 
-  const say = (text: string) => setStatus(text)
   function fail(what: string, failed: { error: string; replaced?: boolean } | undefined) {
     if (failed && !failed.replaced) {
       toast.error(what, { description: failed.error, position: "bottom-left" })
@@ -914,7 +913,7 @@ function Screen({
       const one = ringed && byId.has(ringed) && !chosen.includes(ringed) ? [ringed] : chosen
       if (command && event.key === "Enter" && !typing && one.length && can.edit) return act(() => done(one))
       if (event.key === "Escape") {
-        if (typing && at !== document.body) return
+        if (typing) return
         if (linkFrom) return act(() => setLinkFrom(null))
         if (openTask) return act(() => open(null))
         if (looked) return act(() => setLooked(null))
@@ -2058,7 +2057,7 @@ const Bar = React.memo(
           )}
         >
           {gem && (
-            <span className={cn("absolute inset-x-0 top-[9px] grid size-4 place-items-center")}>
+            <span className="absolute inset-x-0 top-[9px] grid size-4 place-items-center">
               <Gem done={task.done} className={cn("size-[17px]", dim && "text-(--strong)", (picked || aimed) && "text-(--focus)")} />
             </span>
           )}
@@ -3399,7 +3398,7 @@ function ListView({
     const id = el.dataset.open
     if (!id || event.metaKey || event.ctrlKey) return
     const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0
-    const parts = byId.get(id) && (event.key === "ArrowRight") !== unfolded.includes(id)
+    const parts = (event.key === "ArrowRight") !== unfolded.includes(id)
     if (event.altKey && step && can.move) {
       event.preventDefault()
       nudge(id, step > 0)
@@ -4158,7 +4157,7 @@ function Reply({ task, wide }: { task: TimelineTask; wide: boolean }) {
         }}
       >
         {person(me) && <Face person={person(me)!} size={28} className="mt-0.5" />}
-        <div className={cn("flex min-w-0 flex-1 flex-col rounded-[6px] border border-(--line-field) bg-field has-[textarea:focus-visible]:border-(--focus) has-[textarea:focus-visible]:shadow-[0_0_0_1px_var(--focus)]")}>
+        <div className="flex min-w-0 flex-1 flex-col rounded-[6px] border border-(--line-field) bg-field has-[textarea:focus-visible]:border-(--focus) has-[textarea:focus-visible]:shadow-[0_0_0_1px_var(--focus)]">
           <textarea
             ref={box}
             aria-label="Add a comment"
@@ -4399,21 +4398,23 @@ function StatusCard({ status, project, small }: { status: ProjectStatus; project
       <div className={cn("px-[17px] pt-4 pb-5", project && "px-6 pt-6 pb-8")}>
         <h3 className={cn("font-medium", project ? "text-[20px] leading-7" : "text-[16px] leading-[22px]")}>{status.title}</h3>
         {project && <Author who={who} at={sayAgo(status.at, now)} className="mt-3" />}
-        <dl className={cn("mt-4 flex-col gap-3", project ? "flex" : "hidden")}>
-          <div className="flex items-center">
-            <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Status</dt>
-            <dd>
-              <StatusTag kind={status.kind} />
-            </dd>
-          </div>
-          <div className="flex items-center">
-            <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Project</dt>
-            <dd className="flex min-w-0 items-center gap-2 px-2">
-              <span aria-hidden className={cn("size-2 rounded-[2px] bg-(--paint)", PAINT[project?.color ?? "blue"].set)} />
-              <span className="truncate">{project?.name}</span>
-            </dd>
-          </div>
-        </dl>
+        {project && (
+          <dl className="mt-4 flex flex-col gap-3">
+            <div className="flex items-center">
+              <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Status</dt>
+              <dd>
+                <StatusTag kind={status.kind} />
+              </dd>
+            </div>
+            <div className="flex items-center">
+              <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Project</dt>
+              <dd className="flex min-w-0 items-center gap-2 px-2">
+                <span aria-hidden className={cn("size-2 rounded-[2px] bg-(--paint)", PAINT[project.color ?? "blue"].set)} />
+                <span className="truncate">{project.name}</span>
+              </dd>
+            </div>
+          </dl>
+        )}
         {status.text && !small && (
           <div className="mt-4">
             <h4 className={cn("mb-1 font-medium", project ? "text-[18px] leading-7" : "text-[14px] font-semibold")}>Summary</h4>
@@ -4798,9 +4799,10 @@ const KEYS: { name: string; rows: [string, string][] }[] = [
     rows: [
       ["Q", "New task"],
       ["/", "Search"],
-      ["F", "Filter"],
+      ["F", "Filter the list or the timeline"],
       ["M", "Take the picked tasks yourself"],
       ["Cmd Enter", "Mark the picked tasks done"],
+      ["Delete", "Delete the picked tasks"],
       ["Cmd Z", "Undo, and Shift Cmd Z to do it again"],
       ["Esc", "Close, one step at a time"],
     ],
@@ -4823,6 +4825,7 @@ const KEYS: { name: string; rows: [string, string][] }[] = [
       ["Up and Down", "Walk from task to task"],
       ["Left and Right", "Fold and unfold the subtasks"],
       ["Alt Up or Down", "Move the task"],
+      ["Space", "Pick more than one"],
       ["F2", "Rename it"],
     ],
   },

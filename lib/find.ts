@@ -34,7 +34,7 @@ export type Found = {
 const plain = (text: string) => text.toLowerCase().replaceAll("colour", "color").replaceAll(/['’]/g, "");
 export const wordsOf = (text: string) => plain(text).split(/[^a-z0-9]+/).filter(Boolean);
 /* "Payments" is "payment". */
-const single = (word: string) => (word.length > 4 && word.endsWith("ies") ? `${word.slice(0, -3)}y` : word.length > 3 && /[^s]s$/.test(word) ? word.slice(0, -1) : word);
+export const single = (word: string) => (word.length > 4 && word.endsWith("ies") ? `${word.slice(0, -3)}y` : word.length > 3 && /[^s]s$/.test(word) ? word.slice(0, -1) : word);
 
 /* "in" is a word of its own in "sign in", not the start of "insurance". */
 const WHOLE = new Set(["in", "up", "on", "to", "an", "of"]);

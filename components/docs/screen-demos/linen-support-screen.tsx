@@ -29,7 +29,6 @@ const VIEWS = [
   { value: "error", label: "Error" },
 ];
 
-/** What each view starts with. */
 const STARTS: Record<string, Partial<LinenSupportScreenProps>> = {
   note: { defaultOpenId: "ines-pump", defaultOpen: "note", defaultDraft: "@Wanjiru Kamau she planted the basil on day one. Is that a problem for the roots?" },
   macros: { defaultOpenId: "ines-pump", defaultOpen: "macros" },

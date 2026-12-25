@@ -130,3 +130,10 @@ test("every usage example is code, because the site, the markdown and the MCP se
   const prose = [...COMPONENTS, ...SCREENS].filter((item) => !/^("use client"|import |\/[/*])/.test(item.usage));
   expect(prose.map((item) => item.name)).toEqual([]);
 });
+
+test("the Pro badge draws the mark of lib/mark.ts", async () => {
+  const { MARK } = await import("@/lib/mark");
+  const css = readFileSync("app/site.css", "utf8");
+  expect(css).toContain(MARK.small.body);
+  expect(css).toContain(MARK.small.stone);
+});

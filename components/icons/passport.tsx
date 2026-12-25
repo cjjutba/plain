@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "line", as: "line", d: "M5.75 12h4.5", cut: true },
 ]
 
-/* It is opened for the stamp. */
+/* The globe turns on the cover. */
 const motion: IconMotion = {
   cover: settle(0.4),
   globe: turn(180, "8px 6.5px"),

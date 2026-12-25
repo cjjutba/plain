@@ -620,7 +620,6 @@ function ApricotTableScreen({
     toast(move ? `Did again: ${move.label}` : "Nothing to do again", { id: "apricot-undo", action: undefined })
   }
 
-  const openRecord = useStable((at: Place | null) => setOpen(at))
   const attach = useStable(async (files: File[]): Promise<TableFile[]> => {
     if (!onAttach || !files.length) return []
     const answer = await attempt(() => onAttach(files), "Those files did not upload. Try again.")
@@ -670,7 +669,7 @@ function ApricotTableScreen({
   })
 
   const linkTo = hrefFor && table && view ? (record?: Place) => hrefFor({ table: record?.table ?? table.id, view: view.id, record: record && store.serverId(record.record) }) : undefined
-  const kit: Kit = { store, tables: data.tables, log: data.log, people, peopleById, me, today, now, can, phone, renderFile, linkTo, openRecord, attach, comment, uncomment }
+  const kit: Kit = { store, tables: data.tables, log: data.log, people, peopleById, me, today, now, can, phone, renderFile, linkTo, openRecord: setOpen, attach, comment, uncomment }
   const togglePanel = (which: ApricotTablePanel) => (on: boolean) => setPanel(on ? which : null)
   const openTableOf = open && data.tables.find((t) => t.id === open.table)
 
@@ -768,7 +767,7 @@ function ApricotTableScreen({
                         setHeld={setHeld}
                         onToggleGroup={(key) => setClosed((all) => withToggled(all, key))}
                         hits={hits}
-                        hit={hits.length ? hits[((find.at % hits.length) + hits.length) % hits.length] : null}
+                        hit={hits.length ? hits[find.at % hits.length] : null}
                         start={defaultCells}
                         adding={panel === "addField"}
                         onAdding={togglePanel("addField")}
@@ -1468,7 +1467,7 @@ function ViewList({
       {starred.length > 0 && (
         <>
           <h2 className="mt-2.5 flex h-8 shrink-0 items-center gap-2 px-3 font-medium">
-            <StarIcon variant="solid" play="none" className="text-(--gold)" /> Starred by me
+            <StarIcon variant="solid" play="none" className="text-(--gold)" /> Starred
           </h2>
           <ul className="ms-5 border-s border-line ps-2">{starred.map((v) => row(v, true))}</ul>
         </>
@@ -1501,14 +1500,14 @@ function ViewRow({ table, view, current, nested, onOpen, setViews }: { table: Wo
           <DropdownMenu>
             <PopoverAnchor asChild>
               <DropdownMenuTrigger asChild>
-                <button type="button" aria-label={`Menu of ${view.name}${nested ? ", favorite" : ""}`} className="me-1 flex size-6 shrink-0 items-center justify-center rounded-[3px] text-ink-2 opacity-0 group-hover/view:opacity-100 hover:bg-raised focus-ring-inset focus-visible:opacity-100 aria-expanded:opacity-100 max-sm:size-10 pointer-coarse:opacity-100">
+                <button type="button" aria-label={`Menu of ${view.name}${nested ? ", starred" : ""}`} className="me-1 flex size-6 shrink-0 items-center justify-center rounded-[3px] text-ink-2 opacity-0 group-hover/view:opacity-100 hover:bg-raised focus-ring-inset focus-visible:opacity-100 aria-expanded:opacity-100 max-sm:size-10 pointer-coarse:opacity-100">
                   <MoreIcon />
                 </button>
               </DropdownMenuTrigger>
             </PopoverAnchor>
             <DropdownMenuContent align="start" data-density="compact" className={menu} onCloseAutoFocus={(e) => renaming && e.preventDefault()}>
               <DropdownMenuItem onSelect={() => edit({ starred: !view.starred }, view.starred ? `Unstar ${view.name}` : `Star ${view.name}`)}>
-                <StarIcon /> {view.starred ? "Remove from favorites" : "Add to favorites"}
+                <StarIcon /> {view.starred ? "Unstar" : "Star"}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setRenaming(true)}>
                 <PencilIcon /> Rename
@@ -1645,7 +1644,7 @@ function Shortcuts({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-density="compact" className={cn(look, "gap-4 border-0 sm:max-w-[720px]")}>
         <DialogTitle className="text-[19px] font-medium">Keyboard shortcuts</DialogTitle>
-        <DialogDescription className="sr-only">Every key this screen answers to. On Windows and Linux, ⌘ is Ctrl.</DialogDescription>
+        <DialogDescription className="text-ink-2">Every key this screen answers to. On Windows and Linux, ⌘ is Ctrl.</DialogDescription>
         <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {SHORTCUTS.map(([title, keys]) => (
             <section key={title}>
@@ -1932,7 +1931,6 @@ function ViewBar({
                   <DownloadIcon /> Download as CSV
                 </button>
               </div>
-              <p className="text-[12px] text-ink-2">Only people in this workbook can open the link.</p>
             </div>
           </ToolButton>
         )}
@@ -1973,7 +1971,7 @@ function FindBar({ find, hits, onFind, onClose }: { find: { text: string; at: nu
         className="min-w-0 flex-1 bg-transparent outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
       />
       <span role="status" className="px-1.5 whitespace-nowrap text-ink-2">
-        {find.text.trim() ? (hits ? `${(((find.at % hits) + hits) % hits) + 1} of ${hits}` : "No results") : ""}
+        {find.text.trim() ? (hits ? `${(find.at % hits) + 1} of ${hits}` : "No results") : ""}
       </span>
       <button type="button" aria-label="Previous result" disabled={!hits} className={iconButton} onClick={() => step(-1)}>
         <ChevronUpIcon play="none" />
@@ -2280,9 +2278,8 @@ function Order({ kind, table, view, change, onCollapse }: { kind: "sorts" | "gro
       value={[]}
       onChange={([field]) => {
         if (field) set([...list, { field }])
-        setAdding(false)
       }}
-      onDone={() => {}}
+      onDone={() => setAdding(false)}
     />
   )
   if (!list.length)
@@ -2362,10 +2359,7 @@ function Coloring({ table, view, change, onDone }: { table: WorkbookTable; view:
           label="Pick a field to color by"
           choices={[{ id: "none", label: "No color" }, ...fields.map((f) => ({ id: f.id, label: f.name, icon: <FieldIcon type={f.type} className="text-ink-2" /> }))]}
           value={[view.colorBy ?? "none"]}
-          onChange={([id]) => {
-            change({ colorBy: !id || id === "none" ? undefined : id }, "Change the color")
-            onDone()
-          }}
+          onChange={([id]) => change({ colorBy: !id || id === "none" ? undefined : id }, "Change the color")}
           onDone={onDone}
         />
       ) : (
@@ -2460,7 +2454,7 @@ function Picker({
   const now = Math.min(at, last)
   const pick = (n: number) => {
     if (n === rows.length) {
-      if (canCreate) onCreate?.(query.trim())
+      onCreate?.(query.trim())
       setQuery("")
       if (!many) onDone()
       return
@@ -2874,7 +2868,6 @@ function Grid({
     const made: TableRecord[] = []
     const changes: { record: string; field: string; value: TableValue }[] = []
     let skipped = 0
-    const lastRow = rows[band.r1]?.record.id ?? null
     for (let i = 0; i < tall; i++) {
       const row = rows[band.r0 + i]
       if (!row && !can.add) break
@@ -2903,7 +2896,7 @@ function Grid({
     const more: Step[] = []
     if (nextFields !== table.fields) more.push({ kind: "fields", table: table.id, before: table.fields, after: nextFields })
     if (made.length) {
-      const at = lastRow && !arranged ? table.records.findIndex((r) => r.id === rows[rows.length - 1].record.id) + 1 : table.records.length
+      const at = arranged ? table.records.length : table.records.findIndex((r) => r.id === rows[rows.length - 1].record.id) + 1
       more.push({ kind: "add", table: table.id, records: made, at: made.map((_, n) => at + n) })
     }
     write("Paste", changes, more)
@@ -2930,18 +2923,17 @@ function Grid({
   /* Editing */
   const beginEdit = (spot: Spot, seed: string | null) => {
     const field = fields[columnOf(spot.field)]
-    if (!can.edit || !field) return false
+    if (!can.edit || !field) return
     if (field.type === "checkbox") {
       write(`Edit ${field.name}`, [{ ...spot, value: recordById.get(spot.record)?.values[field.id] !== true }])
-      return false
+      return
     }
     if (field.type === "rating") {
       const digit = Number(seed)
       if (seed && digit >= 0) write(`Edit ${field.name}`, [{ ...spot, value: Math.min(digit, field.max ?? 5) || null }])
-      return false
+      return
     }
     flushSync(() => setEditing({ ...spot, seed }))
-    return true
   }
   const finishEdit = useStable((value: TableValue | undefined, go: Go, options?: TableOption[]) => {
     if (!editing) return
@@ -3022,7 +3014,7 @@ function Grid({
     if ((key === "Delete" || key === "Backspace") && checked.size && !many) return done(), remove(chosen())
     if (!spot || !band) return
     if (key === "Enter" && event.shiftKey) return done(), add({}, spot.record)
-    if (key === "Enter" || key === "F2") return done(), void beginEdit(spot, null)
+    if (key === "Enter" || key === "F2") return done(), beginEdit(spot, null)
     if (key === " ") return done(), openRecord({ table: table.id, record: spot.record })
     if (key === "Delete" || key === "Backspace") return done(), clear(band)
     if (key.length !== 1 || event.nativeEvent.isComposing) return
@@ -3263,7 +3255,6 @@ function Grid({
               </Tip>
             )}
             <ColumnMenu
-              table={table}
               view={view}
               field={field}
               first={!n}
@@ -3782,7 +3773,6 @@ function Summary({ field, width, kind, records, lookup, onPick }: { field: Table
 }
 
 function ColumnMenu({
-  table,
   view,
   field,
   first,
@@ -3798,7 +3788,6 @@ function ColumnMenu({
   onDelete,
   onClosed,
 }: {
-  table: WorkbookTable
   view: TableView
   field: TableField
   first: boolean
@@ -3888,7 +3877,7 @@ function ColumnMenu({
             <DropdownMenuItem onSelect={() => change({ hidden: [...(view.hidden ?? []), field.id] }, `Hide ${field.name}`)}>
               <EyeOffIcon /> Hide the field
             </DropdownMenuItem>
-            {can.fields && table.fields.length > 1 && (
+            {can.fields && (
               <DropdownMenuItem variant="destructive" onSelect={onDelete}>
                 <TrashIcon /> Delete the field
               </DropdownMenuItem>
@@ -4582,7 +4571,7 @@ function RecordWindow({ table, id, order, onOpen, onClose }: { table: WorkbookTa
   }
   const sideButton = (which: "comments" | "history", label: string, SideIcon: React.ComponentType) => (
     <Tip label={side === which ? `Hide the ${label}` : `Show the ${label}`}>
-      <button type="button" aria-label={`${capital(label)}`} aria-pressed={side === which} className={cn(iconButton, "aria-pressed:bg-hover aria-pressed:text-ink")} onClick={() => setSide(side === which ? null : which)}>
+      <button type="button" aria-label={capital(label)} aria-pressed={side === which} className={cn(iconButton, "aria-pressed:bg-hover aria-pressed:text-ink")} onClick={() => setSide(side === which ? null : which)}>
         <SideIcon />
       </button>
     </Tip>

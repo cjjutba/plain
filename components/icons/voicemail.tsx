@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "right", as: "line", d: "M14.5 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z", stone: true },
 ]
 
-/* The two reels turn. */
+/* The two reels shrink and spring back, one after the other. */
 const motion: IconMotion = {
   tape: settle(0.4),
   left: pop(0.86, "4.5px 8px"),

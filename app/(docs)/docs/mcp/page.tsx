@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
 
 import { DocPage, docMeta } from "@/components/docs/doc";
 import { McpSetup } from "@/components/docs/mcp-setup";
-import { A, List, Sub, Table } from "@/components/docs/page";
+import { A, List, Names, Table } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Command } from "@/components/site/copy";
 import { Code } from "@/components/site/frame";
@@ -11,7 +10,7 @@ import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { SCREEN_COUNT } from "@/lib/screens";
 import { COMPONENT_URI, JSON_TOOLS, PROMPT, RESOURCES, TOOLS, TOOL_COUNT } from "@/lib/mcp-tools";
-import { MCP_URL, SITE_URL } from "@/lib/site";
+import { MCP_URL } from "@/lib/site";
 
 export const metadata: Metadata = docMeta("/docs/mcp");
 
@@ -70,11 +69,7 @@ export default function Page() {
         {
           id: "ask",
           title: "What to ask",
-          body: (
-            <>
-              <List items={ASK} />
-            </>
-          ),
+          body: <List items={ASK} />,
         },
         {
           id: "tools",
@@ -83,12 +78,7 @@ export default function Page() {
             <>
               <p>
                 Every tool answers in markdown. These {JSON_TOOLS.length} also return JSON:{" "}
-                {JSON_TOOLS.map((name, i) => (
-                  <Fragment key={name}>
-                    {i > 0 && (i === JSON_TOOLS.length - 1 ? " and " : ", ")}
-                    <Code>{name}</Code>
-                  </Fragment>
-                ))}
+                <Names names={JSON_TOOLS}>{(name) => <Code>{name}</Code>}</Names>
                 .
               </p>
               <Table head={["Tool", "Arguments", "What comes back"]} cols={["25%", "27%", "48%"]}>
@@ -162,25 +152,8 @@ export default function Page() {
           body: (
             <>
               <p>An agent that can fetch a URL can read the kit with no setup at all.</p>
-              <Sub title="llms.txt">
-                <p>
-                  <Code>{SITE_URL}/llms.txt</Code> is the index: what Plain is, how to install it, and a link to every page.
-                </p>
-              </Sub>
-              <Sub title="Any part as markdown">
-                <p>
-                  Add <Code>.md</Code> to the URL of a component, a screen or an icon. <Code>{SITE_URL}/components/button.md</Code> is the
-                  button page as markdown, with the props, the usage and the source.
-                </p>
-              </Sub>
-              <Sub title="The registry">
-                <p>
-                  <Code>{SITE_URL}/r/button.json</Code> is the registry item the shadcn CLI reads, with the file, its npm packages and the Plain
-                  parts it needs.
-                </p>
-              </Sub>
               <p>
-                <A href="/docs/ai-agents">Using with AI agents</A> covers the buttons on each page and the rules to paste into{" "}
+                <A href="/docs/ai-agents">Using with AI agents</A> covers the addresses, the buttons on each page and the rules to paste into{" "}
                 <Code>AGENTS.md</Code>.
               </p>
             </>

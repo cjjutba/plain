@@ -37,7 +37,7 @@ export const DETAILS: Record<string, Details> = {
     ai: [
       "Use one default (ink) button per view. Every other button is secondary, outline or ghost.",
       "Use destructive for a delete action. Only the confirm button inside an Alert dialog may be solid red.",
-      "Never set a colour or height on a Button with className. Pick a variant and a size.",
+      "Never set a colour on a Button with className. Pick a variant, and a size before a height of your own.",
       "An icon-only button needs size=\"icon\" and an aria-label.",
       "Inside a form, add type=\"button\" to every button that does not send it. The default is submit, as in plain HTML.",
       "Use asChild with a Link for navigation, not onClick with router.push.",

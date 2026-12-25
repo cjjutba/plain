@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-passport",
   "title": "Passport icon",
-  "description": "It is opened for the stamp.",
+  "description": "The globe turns on the cover.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/passport.tsx",
-      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cover\", as: \"body\", d: \"M5 1.5h6c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"globe\", as: \"line\", d: \"M10.75 6.5a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0ZM5.5 6.5h5\", cut: true, stone: true },\n  { part: \"line\", as: \"line\", d: \"M5.75 12h4.5\", cut: true },\n]\n\n/* It is opened for the stamp. */\nconst motion: IconMotion = {\n  cover: settle(0.4),\n  globe: turn(180, \"8px 6.5px\"),\n  line: settle(0.4),\n}\n\nfunction PassportIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PassportIcon }\n",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cover\", as: \"body\", d: \"M5 1.5h6c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"globe\", as: \"line\", d: \"M10.75 6.5a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0ZM5.5 6.5h5\", cut: true, stone: true },\n  { part: \"line\", as: \"line\", d: \"M5.75 12h4.5\", cut: true },\n]\n\n/* The globe turns on the cover. */\nconst motion: IconMotion = {\n  cover: settle(0.4),\n  globe: turn(180, \"8px 6.5px\"),\n  line: settle(0.4),\n}\n\nfunction PassportIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PassportIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/passport.tsx"
     }

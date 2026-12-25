@@ -323,7 +323,6 @@ export const ORDER_VIEWS: OrderView[] = [
   { id: "open", name: "Open", fixed: true, filters: [{ field: "status", values: ["open"] }] },
   { id: "archived", name: "Archived", fixed: true, filters: [{ field: "status", values: ["archived"] }] },
 ]
-const DOLLARS = "USD"
 const NONE: never[] = []
 
 /* --------------------------------------------------------------- screen -- */
@@ -376,7 +375,7 @@ export function CounterOrdersScreen(props: CounterOrdersScreenProps) {
     me = YOU,
     views: givenViews = ORDER_VIEWS,
     onViewsChange,
-    currency = DOLLARS,
+    currency = "USD",
     now: start,
     pageSize = 25,
     defaultPlace = { page: "orders" },
@@ -1566,7 +1565,7 @@ function FilterChip({ filter, open, onOpen, onChange, onRemove, options }: { fil
           <span className={cn("bg-fill px-1.5 leading-5 whitespace-nowrap", names.length ? "rounded-s-md" : "rounded-md")}>
             {FIELDS[filter.field]} {filter.not ? "is not" : "is"}
           </span>
-          {names.length > 0 && <span className="truncate rounded-e-md bg-(--new) px-1.5 leading-5 text-(--new-ink)">{names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(filter.not ? " or " : " or ")}</span>}
+          {names.length > 0 && <span className="truncate rounded-e-md bg-(--new) px-1.5 leading-5 text-(--new-ink)">{names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(" or ")}</span>}
         </PopoverTrigger>
       </span>
       <PopoverContent aria-label={FIELDS[filter.field]} ref={box} align="start" data-density="compact" onKeyDown={step} className={cn(look, panel, "w-[218px] p-0")}>
@@ -2984,8 +2983,7 @@ function OrderPage({ order: o, rows, panel: first }: { order: Order; rows: Order
               {o.channel && (
                 <section className={cn(card, "p-4")}>
                   <h2 className={heading}>Channel information</h2>
-                  <p className="mt-2 text-ink-2">Channel</p>
-                  <p className="mt-1">{o.channel}</p>
+                  <p className="mt-2">{o.channel}</p>
                 </section>
               )}
               <CustomerCard order={o} />

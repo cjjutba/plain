@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "label", as: "line", d: "M4.75 7.5h4.5v4h-4.5", cut: true },
 ]
 
-/* The cap pops up and turns shut. */
+/* The cap pops up and lands on the bottle. */
 const motion: IconMotion = {
   cap: hop(1, "8px 4.5px"),
   bottle: settle(0.4, { delay: 120 }),

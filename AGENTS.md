@@ -66,8 +66,8 @@ when a task leaves you a choice.
   another style.
 - `lib/mark.ts`: the Plain mark as paths. `components/site/logo.tsx` draws it
   (`Logo`, and `PlainMark` alone) and so does `lib/og.tsx`. `app/icon.svg`,
-  `app/favicon.ico` and `app/apple-icon.png` are the same drawing, so change them
-  together.
+  `app/favicon.ico`, `app/apple-icon.png` and the Pro badge in `app/site.css` are the same
+  drawing, so change them together.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
@@ -172,8 +172,7 @@ when a task leaves you a choice.
   exported function with no props, listed by its name in the component's
   `examples` in `lib/details/`. `lib/examples.ts` cuts the function and the
   imports it uses out of the file for the code view, so an example ends at
-  the first `}` in column 0 and keeps the data it shows inside it. Register
-  each file in the index for its category in the same folder.
+  the first `}` in column 0 and keeps the data it shows inside it.
 - `lib/highlight.ts`: syntax highlighting for code blocks, coloured by tokens.
 - `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
@@ -298,7 +297,7 @@ when a task leaves you a choice.
 - Never put anything from Plain Pro here but its names, descriptions, search
   words, pictures and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
-- Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
+- Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats in a list. In the sidebar a
   group that is all Pro has it once, on its name, and so do the lists on the home page.
   The products page and a product's own page have it once, beside the title. What is free has no badge and no
   "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
@@ -313,7 +312,7 @@ when a task leaves you a choice.
   has `play="none"`. Icon cards still play their icon.
 - Don't move a highlight between items with `layoutId`. Inside the sticky bar
   it re-measures on scroll and jumps. Place it from `offsetLeft`, as
-  `usePill` in `components/site/nav.tsx` does.
+  `useSpot` in `components/site/main-nav.tsx` does.
 - Radix is the primitive library. Use Base UI (`@base-ui/react`) only for a
   part Radix does not have: combobox, autocomplete, number field, meter.
   Don't add another library for a component before checking that CSS or
@@ -392,27 +391,9 @@ changed. It runs the same checks as `pnpm check`, but lint, typecheck,
 consistency and tests at the same time, and leaves the full build and the page sizes to
 GitHub, so don't run `pnpm check` as well.
 
-```bash
-pnpm check   # lint, typecheck, check:consistency, test, build, check:size
-```
-
-`pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
-clone. `pnpm check:consistency` (`scripts/check-consistency.ts`) fails when
-the lists above disagree: registry.json, public/r, the catalog,
-screens, demos, details, examples, the four icon places, the design tokens
-and the version. `pnpm check:size` fails when a page downloads more JavaScript
-than its limit, and needs a build first. CI runs the same steps and fails if the
-build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
-
-Then run the browser tests of what you changed, `pnpm test:browsers --project=chromium -g <name>`,
-in the build you just made. GitHub runs the others in Chrome, adds the engines of Safari and
-Firefox for a risky change, and opens everything in all three every night. Never make it pass with a retry, a fixed wait or a skip.
-
-Then look at the changed pages in the browser in dark (the default), light,
-in compact and at phone width. After a change to the MCP server, call it with
-a client (`tools/list` and each tool you touched). `pnpm test` runs the
-contract tests in `tests/mcp.test.ts`; a change to a tool's arguments or
-output changes its snapshot, so check it is meant and run `pnpm test -u`.
+CI runs the same steps and fails if the build changes a committed file, so commit
+`public/r/` after `pnpm registry:build`. Never make a browser test pass with a retry,
+a fixed wait or a skip.
 
 ## Deploy
 
