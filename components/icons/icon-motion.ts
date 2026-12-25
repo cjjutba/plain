@@ -220,11 +220,13 @@ const fly = (x: number, y: number, timing?: Timing): IconMove => ({
   ...timing,
 })
 
-/** Tossed like a coin: it turns over once in the air and bounces as it lands. */
+/** Tossed like a coin: it turns over in the air and bounces as it lands. A sign on it is never seen back to front. */
 const flip = (timing?: Timing): IconMove => ({
   frames: [
     { transform: "translateY(0px) scaleX(1)", easing: "ease-out" },
-    { transform: "translateY(-1.6px) scaleX(-1)", offset: 0.38, easing: "ease-in" },
+    { transform: "translateY(-1.2px) scaleX(0.06)", offset: 0.2, easing: "ease-out" },
+    { transform: "translateY(-1.6px) scaleX(1)", offset: 0.38, easing: "ease-in" },
+    { transform: "translateY(-1px) scaleX(0.06)", offset: 0.56, easing: "ease-out" },
     { transform: "translateY(0px) scaleX(1)", offset: 0.72, easing: EASE_OUT },
     { transform: "translateY(-0.4px) scaleX(1)", offset: 0.86, easing: EASE_IN },
     { transform: "translateY(0px) scaleX(1)" },

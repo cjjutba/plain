@@ -21,7 +21,7 @@
     "build:cloudflare": "shadcn build && tsx scripts/cloudflare.ts",
     "preview:cloudflare": "wrangler dev --port 8787",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --concurrency auto --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "typecheck": "next typegen && tsc --noEmit -p . --tsBuildInfoFile .next/cache/.tsbuildinfo",
     "check:consistency": "tsx scripts/check-consistency.ts",
     "check:size": "tsx scripts/check-size.ts",

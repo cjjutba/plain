@@ -13,7 +13,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import type { NavIndex } from "@/lib/catalog";
 import { dropFoldStyle, getFolds, getServerFolds, setFolded, subscribeFolds } from "@/lib/folds";
-import type { IconNav } from "@/lib/icons";
+import type { IconNav } from "@/lib/icon-nav";
 import type { ProNav, ProNavGroup } from "@/lib/pro-nav";
 import { cn } from "@/lib/utils";
 

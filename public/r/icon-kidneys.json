@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-kidneys",
+  "title": "Kidneys icon",
+  "description": "They work side by side.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/kidneys.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"body\", d: \"M4.25 2.5c1.75 0 2.75 1.15 2.75 2.6C7 6.5 5.9 6.9 5.9 8c0 1.15 1.1 1.4 1.1 2.75 0 1.4-1 2.5-2.75 2.5C2.4 13.25 1.5 11 1.5 8s.9-5.5 2.75-5.5Z\", low: true },\n  { part: \"right\", as: \"body\", d: \"M11.75 2.5C10 2.5 9 3.65 9 5.1c0 1.4 1.1 1.8 1.1 2.9 0 1.15-1.1 1.4-1.1 2.75 0 1.4 1 2.5 2.75 2.5 1.85 0 2.75-2.25 2.75-5.25s-.9-5.5-2.75-5.5Z\", low: true },\n  { part: \"tubes\", as: \"line\", d: \"M5.9 8h1c.75 0 1.1.4 1.1 1.15v5.35M10.1 8h-1C8.35 8 8 8.4 8 9.15\", stone: true },\n]\n\n/* They work side by side. */\nconst motion: IconMotion = {\n  left: pop(1.07, \"4px 8px\"),\n  right: pop(1.07, \"12px 8px\", { delay: 90 }),\n  tubes: settle(0.2),\n}\n\nfunction KidneysIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { KidneysIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/kidneys.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

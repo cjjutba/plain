@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bear",
+  "title": "Bear icon",
+  "description": "It wiggles its ears.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bear.tsx",
+      "content": "import { Icon, blink, jiggle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ears\", as: \"body\", d: \"M5.85 4a2.1 2.1 0 1 1 -4.2 0a2.1 2.1 0 1 1 4.2 0Z\", low: true },\n  { part: \"ears\", as: \"body\", d: \"M14.35 4a2.1 2.1 0 1 1 -4.2 0a2.1 2.1 0 1 1 4.2 0Z\", low: true },\n  { part: \"head\", as: \"body\", d: \"M13.6 8.75a5.6 5.6 0 1 1 -11.2 0a5.6 5.6 0 1 1 11.2 0Z\", over: true, low: true },\n  { part: \"eyes\", as: \"line\", d: \"M5.75 8h.1M10.15 8h.1\", cut: true },\n  { part: \"snout\", as: \"body\", d: \"M7.6 9.25h.8c.84 0 1.35 .51 1.35 1.35v.05c0 .84-.51 1.35-1.35 1.35h-.8c-.84 0-1.35-.51-1.35-1.35v-.05c0-.84 .51-1.35 1.35-1.35Z\", cut: true, stone: true },\n]\n\n/* It wiggles its ears. */\nconst motion: IconMotion = {\n  ears: jiggle(6, \"8px 9px\"),\n  head: swing(4),\n  eyes: blink(\"8px 8px\"),\n  snout: swing(4),\n}\n\nfunction BearIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BearIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bear.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

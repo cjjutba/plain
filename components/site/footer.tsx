@@ -41,6 +41,9 @@ const COLUMNS = [
 ];
 
 const LEGAL = [
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+  ["/refunds", "Refunds"],
   ["https://github.com/cjjutba/plain/blob/main/LICENSE", "License"],
 ];
 
@@ -81,7 +84,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
       </div>
       <div className={cn(inside, "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-[270px] pb-7 text-[14.5px] text-ink-2 sm:pt-[350px]")}>
         <span>© 2026 Plain</span>
-        <ul className="flex gap-5 sm:gap-7">
+        <ul className="flex gap-3.5 sm:gap-7">
           {LEGAL.map(([href, label]) => (
             <li key={href}>
               <Link href={href} className={LINK}>
