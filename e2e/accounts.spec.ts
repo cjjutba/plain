@@ -685,7 +685,8 @@ test("the library adds pictures while someone scrolls, and going back keeps the 
     await asked;
     await route.continue();
   });
-  await page.goto("/");
+  /* Before the page has started it does not know that End was pressed. */
+  await open(page, "/");
   await settled(page);
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
