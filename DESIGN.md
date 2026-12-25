@@ -345,10 +345,18 @@ the same rules, plus a few of its own:
   ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
   buttons, MCP, Copy, a menu with the rest, and the sun and moon pair.
   Below 768px the marks, MCP and Copy fold into the menu.
-- The nav holds the eight pages in one pill group in the middle of the bar,
-  with the logo on the left and search, the sun and moon pair and Get started
-  on the right. The active page is a `raised` pill, placed from the link's
-  own place in the bar, so it only moves when the page changes.
+- The nav holds Library, Pro, Pricing and Docs in one bar in the middle, with the logo
+  on the left and search, the sun and moon pair and Get started on the right. The bar and
+  those controls are `surface` with a 1px `line` and a thin light edge on top. The
+  highlight is `fill`: it glides to the link that is pointed at and back to the page you are on.
+- Library opens the bar itself. It grows into the panel as one shape in 480ms and back in
+  340ms, with the same 22px corners, and it can turn around halfway. The links stay where
+  they are and nothing is scaled, so no letter moves or blurs. The panel has five small
+  drawings, the same app from far to near, each with a name and a number. In a drawing one
+  thing is in the accent and moves when it is pointed at. It opens by pointing at it, with a
+  press or with the down arrow. What is beside the bar fades when the panel needs its room.
+- The menu on a phone grows out of its button in the same way, and its close button lies
+  where that button was.
 - The footer rests at the bottom of the window when a page is short. Behind its
   links is a wide plain drawn with dots: two hills in `ink` with a round stone in `brand` over
   the valley between them, the two shapes of the mark (`components/site/footer-art.tsx`). Near the
@@ -397,7 +405,7 @@ the same rules, plus a few of its own:
   finds. The icon and the small screen in the headline turn over, and so do the tiles. One small
   button stops all of it, because everything that moves for more than five seconds needs one. It
   waits while the mouse or the keyboard is on the row, and where nobody sees it. The talk with an agent plays once. A section fades up 16px the first time it scrolls
-  into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
+  into view, and the fan at the end of the home page opens the same way, once. The highlight glides between the nav links, and the bar grows into its panel.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. The drawing in the footer is still. Its dots turn into characters near the
   mouse, and back in a second and a half. Nothing bounces, and nothing else moves on a loop.
