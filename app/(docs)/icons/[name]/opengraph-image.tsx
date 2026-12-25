@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { ahead } from "@/lib/ahead";
 import { colourOf } from "@/lib/design-tokens";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLES, findIcon, iconStyles } from "@/lib/icons";
@@ -10,7 +11,7 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return ICONS.map(({ name }) => ({ name }));
+  return ahead(ICONS.map(({ name }) => ({ name })));
 }
 
 export default async function Image({ params }: { params: Promise<{ name: string }> }) {

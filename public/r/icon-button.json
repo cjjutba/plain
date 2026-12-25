@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "title": "Button icon",
+  "description": "It turns on its thread.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/button.tsx",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"button\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"rim\", as: \"line\", d: \"M12 8a4 4 0 1 1 -8 0a4 4 0 1 1 8 0Z\", cut: true, lined: true },\n  { part: \"holes\", as: \"line\", d: \"M6.9 6.9h.1M9 6.9h.1M6.9 9.1h.1M9 9.1h.1\", cut: true, stone: true },\n]\n\n/* It turns on its thread. */\nconst motion: IconMotion = {\n  button: turn(90),\n  rim: turn(90),\n  holes: turn(90),\n}\n\nfunction ButtonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ButtonIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/button.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

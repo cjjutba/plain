@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-panda",
+  "title": "Panda icon",
+  "description": "It blinks.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/panda.tsx",
+      "content": "import { Icon, blink, jiggle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ears\", as: \"dot\", d: \"M5.5 3.9a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", stone: true },\n  { part: \"ears\", as: \"dot\", d: \"M14.5 3.9a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", stone: true },\n  { part: \"head\", as: \"body\", d: \"M13.75 8.5a5.75 5.75 0 1 1 -11.5 0a5.75 5.75 0 1 1 11.5 0Z\", over: true, low: true },\n  { part: \"eyes\", as: \"dot\", d: \"M6.95 8a1.35 1.35 0 1 1 -2.7 0a1.35 1.35 0 1 1 2.7 0Z\", cut: true },\n  { part: \"eyes\", as: \"dot\", d: \"M11.75 8a1.35 1.35 0 1 1 -2.7 0a1.35 1.35 0 1 1 2.7 0Z\", cut: true },\n  { part: \"nose\", as: \"line\", d: \"M7.5 10.9h1\", cut: true },\n]\n\n/* It blinks. */\nconst motion: IconMotion = {\n  ears: jiggle(6, \"8px 9px\"),\n  head: swing(4),\n  eyes: blink(\"8px 8px\"),\n  nose: swing(4),\n}\n\nfunction PandaIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PandaIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/panda.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

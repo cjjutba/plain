@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-mixer",
+  "title": "Hand mixer icon",
+  "description": "The whisks turn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/mixer.tsx",
+      "content": "import { Icon, jiggle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"body\", as: \"body\", d: \"M1.75 4.75C1.75 3.15 2.65 2.25 4.5 2.25h6.25c2.35 0 3.75 1.1 3.75 3s-1.4 3-3.75 3H4.5c-1.85 0-2.75-.9-2.75-2.5Z\", low: true },\n  { part: \"grip\", as: \"line\", d: \"M4.75 5h5\", cut: true, stone: true },\n  { part: \"whisks\", as: \"line\", d: \"M5 8.5v1.75M5 14.5c-1.9-1-1.9-3.25 0-4.25 1.9 1 1.9 3.25 0 4.25ZM10.5 8.5v1.75M10.5 14.5c-1.9-1-1.9-3.25 0-4.25 1.9 1 1.9 3.25 0 4.25Z\" },\n]\n\n/* The whisks turn. */\nconst motion: IconMotion = {\n  body: jiggle(2, \"8px 5px\"),\n  grip: jiggle(2, \"8px 5px\"),\n  whisks: stretchY(0.9, \"8px 8px\"),\n}\n\nfunction MixerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MixerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mixer.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

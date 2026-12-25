@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-comet",
+  "title": "Comet icon",
+  "description": "It streaks past.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/comet.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"comet\", as: \"body\", d: \"M9 10.75a3.75 3.75 0 1 1 -7.5 0a3.75 3.75 0 1 1 7.5 0Z\", stone: true },\n  { part: \"tail\", as: \"line\", d: \"M7 5.75L11.25 1.5M9.6 7.5l4.9-4.9M10.25 9l2.5-2.5\" },\n  { part: \"crater\", as: \"line\", d: \"M4.4 10h.1M6.1 11.75h.1\", cut: true },\n]\n\n/* It streaks past. */\nconst motion: IconMotion = {\n  comet: nudge(-0.8, 0.8),\n  tail: nudge(-0.8, 0.8, { delay: 50 }),\n  crater: nudge(-0.8, 0.8),\n}\n\nfunction CometIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CometIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/comet.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

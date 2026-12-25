@@ -5,9 +5,10 @@ import Link from "next/link";
 
 import { OPEN_SEARCH } from "@/components/site/search";
 import { SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub } from "@/components/ui/sidebar";
-import type { IconNav } from "@/lib/icons";
+import { readNavIcon, type IconNav } from "@/lib/icon-nav";
 import { cn } from "@/lib/utils";
 
+import { IconLink } from "./icon-link";
 import { inReach, useSlashKey } from "./slash-key";
 
 const ALL = "/icons";
@@ -21,7 +22,7 @@ export function IconSidebar({ groups, path, menu }: { groups: IconNav; path: str
   const list = path === ALL;
   const box = useRef<HTMLDivElement>(null);
   const inSight = useCategoryInSight(list && !menu);
-  const here = list ? undefined : groups.find((g) => g.items.some((i) => `${ALL}/${i.name}` === path))?.id;
+  const here = list ? undefined : groups.find((g) => g.items.some((i) => `${ALL}/${readNavIcon(i).name}` === path))?.id;
 
   /* The page of an icon has no search field, so the key opens the search of the site. The list has its own. */
   useSlashKey(() => {
@@ -60,12 +61,12 @@ export function IconSidebar({ groups, path, menu }: { groups: IconNav; path: str
               </SidebarMenuButton>
               {g.id === here && (
                 <SidebarMenuSub aria-label={g.label} className="gap-0 pb-2">
-                  {g.items.map((i) => (
+                  {g.items.map(readNavIcon).map((i) => (
                     <SidebarMenuItem key={i.name}>
                       <SidebarMenuButton asChild isActive={path === `${ALL}/${i.name}`}>
-                        <Link href={`${ALL}/${i.name}`}>
+                        <IconLink href={`${ALL}/${i.name}`}>
                           <span>{i.title}</span>
-                        </Link>
+                        </IconLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}

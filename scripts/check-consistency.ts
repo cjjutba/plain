@@ -200,9 +200,10 @@ same(
 same(
   "icons",
   "lib/icons.ts",
-  iconNames.map((n) => `@plain/icon-${n}`),
+  iconNames.map((n) => `components/icons/${n}.tsx`),
   "the icons item in registry.json",
-  items.get("icons")?.registryDependencies ?? [],
+  /* It holds the files themselves, so installing every icon is one request and not one for each. */
+  (items.get("icons")?.files ?? []).map((f) => f.path),
 );
 
 /* Design tokens: every token the design system pages name is in tokens.css. */

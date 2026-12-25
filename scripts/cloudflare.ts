@@ -4,15 +4,17 @@
  * 1. next build, with PLAIN_STATIC=1, writes every page to out/.
  * 2. This adds what the Next.js server does elsewhere: the markdown pages, the
  *    search list, llms.txt, the redirects and the headers.
- * 3. The MCP server is bundled into .cloudflare/, with the sources it prints.
+ * 3. The files of the icons are put into packs, so thousands of icons fit.
+ * 4. The MCP server is bundled into .cloudflare/, with the sources it prints.
  *
  * docs/CLOUDFLARE.md says how to run and publish it.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, extname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 
 import { build } from "esbuild";
 
@@ -21,6 +23,7 @@ import nextConfig from "../next.config";
 import { blockMarkdown, componentMarkdown, iconMarkdown, llmsText, screenMarkdown } from "../lib/agent";
 import { BLOCKS } from "../lib/blocks";
 import { COMPONENTS } from "../lib/catalog";
+import { packOf, writePack } from "../lib/icon-packs";
 import { ICONS, ICON_CATEGORIES } from "../lib/icons";
 import { library } from "../lib/library";
 import { SCREENS } from "../lib/screens";
@@ -101,20 +104,58 @@ export function shareParts(out: string) {
   return rules;
 }
 
-/* The headers of next.config.ts that have no pattern are for every path. The rest are said again here, in Cloudflare's words. */
-async function headers(files: string[]) {
+type Header = { key: string; value: string };
+
+/** What every answer of the site is sent with. */
+async function everyHeader(): Promise<Header[]> {
   const everywhere = (await nextConfig.headers!()).find((rule) => rule.source === "/:path*")!.headers;
-  const lines = (path: string, values: { key: string; value: string }[]) => [path, ...values.map(({ key, value }) => `  ${key}: ${value}`)].join("\n");
+  return IS_PREVIEW ? [...everywhere, { key: "X-Robots-Tag", value: "noindex" }] : everywhere;
+}
+
+const canonical = (section: string, name: string) => ({ key: "Link", value: `<${SITE_URL}/${section}/${name}>; rel="canonical"` });
+
+/* What a file is, by its ending. The pictures of shared links have none. */
+const TYPES = { html: "text/html; charset=utf-8", txt: "text/plain; charset=utf-8", md: "text/markdown; charset=utf-8", json: "application/json" };
+const PICTURE = /(^|\/)opengraph-image[^/.]*$/;
+
+/* Moves the files of the icons into packs. The headers go in with each file, because _headers is only for files that are sent as they are. */
+export function packIcons(out: string, everywhere: Header[]) {
+  const packs = new Map<string, Parameters<typeof writePack>[0]>();
+  for (const folder of ["icons", "r"]) {
+    for (const entry of readdirSync(join(out, folder), { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const file = join(entry.parentPath, entry.name);
+      const path = `/${relative(out, file).replaceAll("\\", "/")}`.replace(/\.html$/, "");
+      const pack = packOf(path);
+      if (!pack) continue;
+      const bytes = readFileSync(file);
+      const type = PICTURE.test(path) ? "image/png" : TYPES[extname(file).slice(1) as keyof typeof TYPES];
+      if (!type) throw new Error(`packIcons doesn't know what ${file} is`);
+      const headers = Object.fromEntries(everywhere.map(({ key, value }) => [key, value]));
+      Object.assign(headers, { "Content-Type": type, "Cache-Control": "public, max-age=0, must-revalidate", ETag: `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"` });
+      if (path.endsWith(".md")) headers.Link = canonical("icons", path.slice("/icons/".length, -".md".length)).value;
+      const gzip = type !== "image/png";
+      packs.set(pack, [...(packs.get(pack) ?? []), { path, bytes: gzip ? gzipSync(bytes) : bytes, gzip, headers }]);
+      rmSync(file);
+    }
+  }
+  for (const [pack, files] of packs) {
+    mkdirSync(dirname(join(out, pack)), { recursive: true });
+    writeFileSync(join(out, pack), writePack(files));
+  }
+}
+
+/* The headers of next.config.ts that have no pattern are for every path. The rest are said again here, in Cloudflare's words. */
+function headers(files: string[], everywhere: Header[]) {
+  const lines = (path: string, values: Header[]) => [path, ...values.map(({ key, value }) => `  ${key}: ${value}`)].join("\n");
   const type = (value: string) => [{ key: "Content-Type", value }];
-  /* The pictures of shared links have no ending, so nothing else says what they are. */
-  const pictures = new Set(files.filter((file) => /(^|\/)opengraph-image[^/.]*$/.test(file)).map((file) => `/${file}`.replace(/^\/(\w+)\/[^/]+\//, "/$1/:name/")));
+  /* Nothing else says what the pictures of shared links are. */
+  const pictures = new Set(files.filter((file) => PICTURE.test(file)).map((file) => `/${file}`.replace(/^\/(\w+)\/[^/]+\//, "/$1/:name/")));
   return [
-    lines("/*", IS_PREVIEW ? [...everywhere, { key: "X-Robots-Tag", value: "noindex" }] : everywhere),
+    lines("/*", everywhere),
     lines("/_next/static/*", [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]),
     ...["pro", "shots", "people"].map((folder) => lines(`/${folder}/*`, [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }])),
-    ...["components", "blocks", "screens", "icons"].map((section) =>
-      lines(`/${section}/:name.md`, [...type("text/markdown; charset=utf-8"), { key: "Link", value: `<${SITE_URL}/${section}/:name>; rel="canonical"` }]),
-    ),
+    ...["components", "blocks", "screens"].map((section) => lines(`/${section}/:name.md`, [...type(TYPES.md), canonical(section, ":name")])),
     lines("/api/library", type("application/json")),
     lines("/api/icons/*", type("application/json")),
     ...[...pictures].map((path) => lines(path, type("image/png"))),
@@ -151,15 +192,17 @@ async function main() {
     if (next.status !== 0) process.exit(next.status ?? 1);
   }
   /* An export writes a page that is off as a file, which would answer 200. */
-  if (!IS_PREVIEW && process.env.NEXT_PUBLIC_ACCOUNTS !== "1") for (const page of ["account", "privacy", "signin", "welcome"]) for (const file of [page, `${page}.html`, `${page}.txt`]) rmSync(join(OUT, file), { recursive: true, force: true });
+  if (!IS_PREVIEW && process.env.NEXT_PUBLIC_ACCOUNTS !== "1") for (const page of ["account", "signin", "welcome"]) for (const file of [page, `${page}.html`, `${page}.txt`]) rmSync(join(OUT, file), { recursive: true, force: true });
   markdown();
   write("api/library", JSON.stringify(library()));
   for (const { id } of ICON_CATEGORIES) write(`api/icons/${id}`, JSON.stringify(drawingsOf(id)));
   write("llms.txt", llmsText());
   write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);
+  const everywhere = await everyHeader();
+  packIcons(OUT, everywhere);
   const entries = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
   const files = entries.map((entry) => join(entry.parentPath, entry.name).slice(OUT.length + 1).replaceAll("\\", "/"));
-  write("_headers", `${await headers(files)}\n`);
+  write("_headers", `${headers(files, everywhere)}\n`);
   await worker();
   const big = files.filter((file) => statSync(join(OUT, file)).size > MAX_FILE_MB * 1024 * 1024);
   if (big.length > 0) throw new Error(`Cloudflare takes no file over ${MAX_FILE_MB} MB: ${big.join(", ")}`);

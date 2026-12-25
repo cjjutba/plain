@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-frying-pan",
+  "title": "Frying pan icon",
+  "description": "It is tossed.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/frying-pan.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pan\", as: \"body\", d: \"M9.65 12.73a4.51 4.51 0 1 1 -6.38-6.38a4.51 4.51 0 1 1 6.38 6.38Z\", low: true },\n  { part: \"inside\", as: \"body\", d: \"M8.2 11.29a2.47 2.47 0 1 1 -3.49-3.49a2.47 2.47 0 1 1 3.49 3.49Z\", cut: true, lined: true },\n  { part: \"handle\", as: \"body\", d: \"M13.34 2.66l0 0c.42 .42 .42 .93 0 1.34l-2.35 2.35c-.42 .42-.93 .42-1.34 0l0 0c-.42-.42-.42-.93 0-1.34l2.35-2.35c.42-.42 .93-.42 1.34 0Z\", stone: true },\n]\n\n/* It is tossed. */\nconst motion: IconMotion = {\n  pan: swing(-9, \"13.5px 2.5px\"),\n  inside: swing(-9, \"13.5px 2.5px\"),\n  handle: swing(-9, \"13.5px 2.5px\"),\n}\n\nfunction FryingPanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FryingPanIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/frying-pan.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

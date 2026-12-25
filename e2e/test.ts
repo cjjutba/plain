@@ -1,4 +1,4 @@
-import { expect, test as base, type Locator, type Page } from "@playwright/test";
+import { expect, test as base, type Frame, type Locator, type Page } from "@playwright/test";
 
 /** Desktop and phone, as wide as the ones DESIGN.md is checked at. */
 export const SIZES = {
@@ -38,9 +38,10 @@ export { expect };
  * machine more than on a quick one. React tags a part while it still works on it,
  * so a tag is not enough: the part has to be in the tree React has finished. What
  * a part listens for on the window, such as the keys of the search, comes right
- * after that, before the next timer behind a frame.
+ * after that, before the next timer behind a frame. A screen in a frame starts by
+ * itself, so wait for that frame too before a click in it.
  */
-export async function ready(page: Page) {
+export async function ready(page: Page | Frame) {
   await page.waitForFunction(() => {
     type Fiber = { stateNode: unknown; child: Fiber | null; sibling: Fiber | null };
     const key = Object.keys(document).find((one) => one.startsWith("__reactContainer$"));
