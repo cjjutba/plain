@@ -218,14 +218,23 @@ test.describe("desktop", () => {
     await expect(page.getByRole("button", { name: "Payment failed" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("what was opened last is in the search until it is cleared", async ({ page }) => {
+  test("what was opened and searched for last is in the search until it is cleared", async ({ page }) => {
     await open(page, "/components/button");
     await open(page, "/icons/bell");
     await page.keyboard.press("ControlOrMeta+k");
     const search = page.getByRole("dialog", { name: "Search" });
-    const recent = search.getByRole("group", { name: "Recently viewed" });
-    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Button/]);
-    await search.getByRole("button", { name: /^Clear recently viewed/ }).click();
+    const recent = search.getByRole("group", { name: "Recent" });
+    await expect(recent.getByRole("option")).toHaveText(["Bell", "Button"]);
+    await page.keyboard.type("snackbar");
+    await expect(search.getByRole("option", { name: /^Toast/ }).first()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/components/toast");
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(recent.getByRole("option")).toHaveText(["Toast", "snackbar", "Bell", "Button"]);
+    await recent.getByRole("option", { name: "snackbar" }).click();
+    await expect(search.getByRole("combobox")).toHaveValue("snackbar");
+    await search.getByRole("button", { name: "Clear the search" }).click();
+    await search.getByRole("button", { name: /^Clear recent/ }).click();
     await expect(recent).toHaveCount(0);
     await expect(search.getByRole("combobox")).toBeFocused();
   });

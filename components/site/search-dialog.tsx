@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
+import { AppWindowIcon } from "@/components/icons/app-window";
 import { BookOpenIcon } from "@/components/icons/book-open";
+import { ComponentIcon } from "@/components/icons/component";
+import { GridIcon } from "@/components/icons/grid";
+import { LayoutIcon } from "@/components/icons/layout";
+import { MonitorIcon } from "@/components/icons/monitor";
 import { MoonIcon } from "@/components/icons/moon";
 import { SearchIcon } from "@/components/icons/search";
+import { ShapesIcon } from "@/components/icons/shapes";
 import { SunIcon } from "@/components/icons/sun";
 import { XIcon } from "@/components/icons/x";
 import { Button } from "@/components/ui/button";
@@ -16,8 +22,8 @@ import { SECTIONS, find, grouped, sectionOf, wordsOf, type Hit, type SectionId }
 import type { Entry } from "@/lib/library";
 import { isOnList, isShown } from "@/lib/list-match";
 import { getListPage, readListQuery, subscribeListPage, writeListQuery } from "@/lib/list-query";
-import { clearRecent, getRecent, getServerRecent, subscribeRecent } from "@/lib/recent";
-import { START } from "@/lib/search-start";
+import { addRecent, clearRecent, getRecent, getServerRecent, subscribeRecent } from "@/lib/recent";
+import { START_GROUPS, type StartLook } from "@/lib/search-start";
 import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
 
@@ -31,18 +37,37 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   query: string;
   onQueryChange: (query: string) => void;
-  /** Where the box grows from. */
+  /** Where it grows from, and goes back to. */
   from: () => DOMRect | undefined;
 };
 
-/* Pictures three in a row, two on a phone. Icons are small, and docs are lines. */
-const LAYOUT = { pictures: "grid grid-cols-2 gap-1 sm:grid-cols-3", icons: "grid grid-cols-3 gap-1 sm:grid-cols-6", docs: "grid gap-0.5" };
+const KINDS: { id?: SectionId; label: string; icon: typeof GridIcon }[] = [
+  { label: "Everything", icon: GridIcon },
+  ...SECTIONS.map(({ id, label }) => ({ id, label, icon: { products: AppWindowIcon, screens: MonitorIcon, blocks: LayoutIcon, components: ComponentIcon, icons: ShapesIcon, docs: BookOpenIcon }[id] })),
+];
+
+/* Pictures three in a row, two on a phone. The others are what it shows before anyone types. */
+type Look = "pictures" | "icons" | "docs" | "recent" | StartLook;
+const LAYOUT: Record<Look, string> = {
+  pictures: "grid grid-cols-2 gap-1 sm:grid-cols-3",
+  icons: "grid grid-cols-3 gap-1 sm:grid-cols-6",
+  docs: "grid gap-0.5",
+  recent: "flex gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,#000_8px,#000_calc(100%-32px),transparent)]",
+  marks: "grid grid-cols-3 gap-1 sm:grid-cols-5",
+  cards: "grid grid-cols-2 gap-2 px-2 sm:grid-cols-4",
+  chips: "flex flex-wrap gap-1.5 px-2",
+  glyphs: "grid grid-cols-6 gap-1 px-1 sm:grid-cols-12",
+};
 const layoutOf = (id: SectionId) => (id === "icons" || id === "docs" ? id : "pictures");
 /* How many of a section show before "Show all". The first one is what was most likely meant. */
 const FIRST = { pictures: [6, 3], icons: [12, 6], docs: [5, 3] };
+/** How many of a long list there are at first, and how many more come near its end. */
+const PAGE = 60;
 /** Above the options, with room for "Show all" at its end. */
 const HEADING = "flex h-9 items-center gap-2 px-2 text-[12.5px] text-ink-2";
 const OPTION = "min-w-0 cursor-default rounded-[14px] outline-none scroll-my-12 aria-selected:bg-hover";
+/* These stand on a tint already, so the one that is picked gets an edge too. */
+const CHIP = "flex h-8 shrink-0 cursor-default items-center gap-2 rounded-pill bg-fill px-3 text-[13.5px] whitespace-nowrap outline-none scroll-my-12 scroll-mx-10 aria-selected:bg-hover aria-selected:shadow-[inset_0_0_0_1px_var(--line-field)]";
 
 const hrefOf = ({ entry, view }: Hit) => (view?.thumb ? `${entry.href}?view=${view.id}` : entry.href);
 const hit = (entry: Entry): Hit => ({ entry, score: 0 });
@@ -51,33 +76,61 @@ const useListPage = () => useSyncExternalStore(subscribeListPage, getListPage, (
 
 /** What the site search opens. search.tsx loads it when it is needed. */
 export function SearchDialog(props: Props) {
+  const { open, from } = props;
   const list = useListPage();
-  useCloseOnLeave(props.open, props.onOpenChange);
+  useCloseOnLeave(open, props.onOpenChange);
+  /* The row of what was last needs room of its own. */
+  const known = useSyncExternalStore(subscribeRecent, getRecent, getServerRecent).length > 0;
+  const box = useRef<HTMLDivElement | null>(null);
+  /* Where the button is, for the movement in site.css. */
+  const place = useCallback(() => {
+    const at = from();
+    if (!at || !box.current) return;
+    for (const side of ["top", "left", "width", "height"] as const) box.current.style.setProperty(`--from-${side}`, `${at[side]}px`);
+  }, [from]);
+  const mount = useCallback(
+    (el: HTMLDivElement | null) => {
+      box.current = el;
+      place();
+    },
+    [place],
+  );
+  /* The window can have another size by the time it closes. */
+  useLayoutEffect(() => void (!open && place()), [open, place]);
   /** What had the focus before. It gets it back. */
   const before = useRef<HTMLElement | null>(null);
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+    <Dialog open={open} onOpenChange={props.onOpenChange}>
       <DialogPortal>
         {/* A list page changes behind the search, so it stays easy to see there. */}
-        <DialogOverlay className={list ? "bg-overlay/50 backdrop-blur-[2px]" : "backdrop-blur-md"} />
+        <DialogOverlay className={cn("data-[state=closed]:duration-(--motion-slow)", list && "bg-overlay/50")} />
         <DialogPrimitive.Content
+          ref={mount}
           data-search
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             before.current = document.activeElement as HTMLElement | null;
             const field = (e.currentTarget as HTMLElement).querySelector("input");
-            field?.focus();
+            field?.focus({ preventScroll: true });
             field?.setSelectionRange(field.value.length, field.value.length);
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             if (before.current?.isConnected) before.current.focus({ preventScroll: true });
           }}
-          className="fixed inset-x-0 top-(--above,0px) z-50 mx-auto flex max-h-(--seen,100dvh) w-full max-w-[784px] flex-col gap-2 p-2 text-[length:var(--fs-ui)] text-ink outline-none sm:p-3 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--motion-fast)"
+/* A phone is all search. Elsewhere it is one card under the header, and as tall with one result as with a hundred. */
+          className={cn(
+            "search-box fixed top-(--above,0px) left-[calc(50%-var(--wide)/2)] z-50 h-(--tall) w-(--wide) overflow-clip bg-surface text-[length:var(--fs-ui)] text-ink outline-none [--tall:var(--seen,100dvh)] [--wide:100vw]",
+            "sm:top-[calc(var(--above,0px)+76px)] sm:rounded-[24px] sm:shadow-[0_0_0_1px_var(--line-strong),var(--elev-pop)] sm:[--wide:min(840px,100vw-32px)]",
+            list ? "sm:[--tall:min(440px,56dvh)]" : known ? "sm:[--tall:min(640px,var(--seen,100dvh)-100px)]" : "sm:[--tall:min(568px,var(--seen,100dvh)-100px)]",
+          )}
         >
-          <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>
-          <Body {...props} />
+          {/* It has its full size from the start, so nothing in it moves apart while the card grows. */}
+          <div className="relative left-1/2 flex h-(--tall) w-(--wide) -translate-x-1/2 flex-col">
+            <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>
+            <Body {...props} />
+          </div>
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
@@ -85,7 +138,7 @@ export function SearchDialog(props: Props) {
 }
 
 /* It is made again each time the search opens, so it starts with nothing picked. */
-function Body({ onOpenChange, query, onQueryChange, from }: Props) {
+function Body({ onOpenChange, query, onQueryChange }: Props) {
   const id = useId();
   const { entries, failed, want } = useLibrary();
   const recent = useSyncExternalStore(subscribeRecent, getRecent, getServerRecent);
@@ -94,6 +147,7 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
   const [section, setSection] = useState<SectionId>();
   /** The option the arrows are on. Undefined is where a new list starts. */
   const [picked, setPicked] = useState<string>();
+  const [most, setMost] = useState(PAGE);
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -119,22 +173,6 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
   useEffect(() => void (last.current = query), [query]);
   useEffect(() => () => void (list && settled.current !== last.current && writeListQuery(last.current)), [list]);
 
-  /* The box grows out of the search in the bar. */
-  useLayoutEffect(() => {
-    const start = from();
-    const el = box.current;
-    if (!start || !el?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const end = el.getBoundingClientRect();
-    const run = el.animate(
-      [
-        { width: `${start.width}px`, height: `${start.height}px`, transform: `translate(${start.left - end.left}px, ${start.top - end.top}px)` },
-        { width: `${end.width}px`, height: `${end.height}px`, transform: "none" },
-      ],
-      { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-    );
-    return () => run.cancel();
-  }, [from]);
-
   /* A phone's keyboard covers the page without making it smaller, so the panel would end under it. */
   useEffect(() => {
     const view = window.visualViewport;
@@ -156,11 +194,13 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
   const change = (next: string) => {
     onQueryChange(next);
     setPicked(undefined);
+    setMost(PAGE);
     panel.current?.scrollTo({ top: 0 });
   };
   const show = (next?: SectionId) => {
     setSection(next);
     setPicked(undefined);
+    setMost(PAGE);
     panel.current?.scrollTo({ top: 0 });
     /* On a phone the field would bring the keyboard back over what was just asked for. */
     if (window.matchMedia("(pointer: fine)").matches) input.current?.focus();
@@ -173,7 +213,7 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
     return all;
   }, [entries, found, typed]);
 
-  type Shown = { key: string; label: string; layout: keyof typeof LAYOUT; hits: Hit[]; /** All of them, when some are left out. */ of?: number; more?: SectionId; clear?: boolean };
+  type Shown = { key: string; label: string; layout: Look; hits: Hit[]; /** All of them, when some are left out. */ of?: number; more?: SectionId; /** All of it is Pro, so its heading says it once. */ pro?: boolean };
   const groups: Shown[] = useMemo(() => {
     if (!entries) return [];
     if (typed || section) {
@@ -182,22 +222,21 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
       const all = grouped(hits).filter((group) => !section || group.id === section);
       return all.map((group, at) => {
         const layout = layoutOf(group.id);
-        const most = section ? Infinity : FIRST[layout][at ? 1 : 0];
-        const cut = group.hits.length > most;
-        return { key: group.id, label: group.label, layout, hits: cut ? group.hits.slice(0, most) : group.hits, of: cut ? group.hits.length : undefined, more: cut ? group.id : undefined };
+        const first = section ? Infinity : FIRST[layout][at ? 1 : 0];
+        const cut = group.hits.length > first;
+        return { key: group.id, label: group.label, layout, hits: cut ? group.hits.slice(0, first) : group.hits, of: cut ? group.hits.length : undefined, more: cut ? group.id : undefined };
       });
     }
     const at = new Map(entries.map((entry) => [entry.href, entry]));
-    const pick = (hrefs: readonly string[]) => hrefs.flatMap((href) => at.get(href) ?? []).filter((entry) => entry.kind !== "set" || START.includes(entry.href));
-    const opened = pick(recent);
-    /* Whole rows, once there is one. */
-    const seen = opened.slice(0, opened.length < 6 ? 3 : 6);
-    const start = pick(START).filter((entry) => !seen.includes(entry));
-    return [
-      ...(seen.length ? [{ key: "recent", label: "Recently viewed", layout: "pictures" as const, hits: seen.map(hit), clear: true }] : []),
-      { key: "start", label: "Start here", layout: "pictures", hits: start.slice(0, seen.length ? 3 : 6).map(hit) },
-    ];
-  }, [entries, found, recent, section, typed]);
+    return START_GROUPS.map(({ id, look, hrefs }) => ({ key: id, label: SECTIONS.find((one) => one.id === id)!.label, layout: look, hits: hrefs.flatMap((href) => at.get(href) ?? []).map(hit), pro: id === "products" }));
+  }, [entries, found, section, typed]);
+
+  /* What was opened and what was searched for last, in one row. */
+  const lately = useMemo(() => {
+    if (!entries || typed || section) return [];
+    const at = new Map(entries.map((entry) => [entry.href, entry]));
+    return recent.flatMap((one): { key: string; words?: string; entry?: Entry }[] => (one.startsWith("?") ? [{ key: one, words: one.slice(1) }] : at.has(one) ? [{ key: one, entry: at.get(one) }] : [])).slice(0, 8);
+  }, [entries, recent, section, typed]);
 
   const total = section ? counts[section] : found.hits.length;
   /* "dark" is also something to do. */
@@ -258,95 +297,94 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
     /* Before the link goes: a change of the address after it would call the new page off. */
     if (list) writeListQuery(query);
     settled.current = query;
+    if (typed) addRecent(`?${found.fixed ?? query.trim()}`);
     onOpenChange(false);
   };
 
   return (
     <>
-        <div className="flex h-12 shrink-0 items-center gap-1 sm:h-14">
-          <div
-            ref={box}
-            className="flex size-full min-w-0 items-center gap-3 overflow-hidden rounded-pill border border-line-strong bg-surface pr-2 pl-4 shadow-pop transition-colors has-[input:focus]:border-ink-3 sm:pl-5"
-            onMouseDown={(e) => {
-              if (e.target === input.current || (e.target as HTMLElement).closest("button")) return;
-              e.preventDefault();
+      <div
+        ref={box}
+        className="flex h-14 shrink-0 items-center gap-3 border-b border-line pr-2 pl-5 sm:h-15 sm:pr-3"
+        onMouseDown={(e) => {
+          if (e.target === input.current || (e.target as HTMLElement).closest("button")) return;
+          e.preventDefault();
+          input.current?.focus();
+        }}
+      >
+        <SearchIcon className="size-[18px] shrink-0 text-ink-2" />
+        <input
+          ref={input}
+          role="combobox"
+          aria-label="Search"
+          aria-expanded
+          aria-autocomplete="list"
+          aria-controls={`${id}-list`}
+          aria-activedescendant={active}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="go"
+          value={query}
+          onChange={(e) => change(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder="Search by name or need"
+          className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3"
+        />
+        {query ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            aria-label="Clear the search"
+            onClick={() => {
+              change("");
               input.current?.focus();
             }}
           >
-            <SearchIcon className="size-[18px] shrink-0 text-ink-2" />
-            <input
-              ref={input}
-              role="combobox"
-              aria-label="Search"
-              aria-expanded
-              aria-autocomplete="list"
-              aria-controls={`${id}-list`}
-              aria-activedescendant={active}
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              value={query}
-              onChange={(e) => change(e.target.value)}
-              onKeyDown={onKeyDown}
-              placeholder="Search by name or need"
-              className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3 sm:text-[17px]"
-            />
-            {query ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                aria-label="Clear the search"
-                onClick={() => {
-                  change("");
-                  input.current?.focus();
-                }}
-              >
-                <XIcon />
-              </Button>
-            ) : (
-              <Kbd className="mr-2 max-sm:hidden">Esc</Kbd>
-            )}
-          </div>
-          {/* A phone has no Escape key. */}
-          <DialogPrimitive.Close asChild>
-            <Button variant="ghost" className="sm:hidden">
-              Cancel
-            </Button>
-          </DialogPrimitive.Close>
+            <XIcon />
+          </Button>
+        ) : (
+          <Kbd className="mr-2 max-sm:hidden">Esc</Kbd>
+        )}
+        {/* A phone has no Escape key. */}
+        <DialogPrimitive.Close asChild>
+          <Button variant="ghost" className="-ml-2 sm:hidden">
+            Cancel
+          </Button>
+        </DialogPrimitive.Close>
+      </div>
+
+      <div className="flex min-h-0 flex-1 max-sm:flex-col">
+        <div role="group" aria-label="Show only" className="flex shrink-0 gap-1 px-3 [scrollbar-width:none] max-sm:overflow-x-auto max-sm:pt-3 max-sm:pb-1 sm:w-46 sm:flex-col sm:gap-0.5 sm:overflow-y-auto sm:py-3">
+          {KINDS.map(({ id: kind, label, icon: Icon }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={section === kind}
+              disabled={Boolean(entries && kind && !counts[kind] && section !== kind)}
+              onClick={() => show(kind)}
+              className={cn(
+                "flex h-9 shrink-0 items-center gap-2.5 rounded-[10px] px-3 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring-inset disabled:pointer-events-none disabled:opacity-45 max-sm:rounded-pill",
+                section === kind && "bg-fill text-ink",
+              )}
+            >
+              <Icon play="none" className="size-4 shrink-0 max-sm:hidden" />
+              {label}
+              {typed && entries && kind && counts[kind] > 0 && <span className="ml-auto text-[12px] text-ink-3 tabular-nums">{counts[kind]}</span>}
+            </button>
+          ))}
         </div>
 
         <div
           ref={panel}
-          className={cn(
-            "min-h-0 overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-surface shadow-pop transition-none animate-in fade-in-0 slide-in-from-top-2 duration-(--motion-slow) ease-plain motion-reduce:[--tw-enter-translate-y:0]",
-            /* On a list page, the cards it changes stay in sight under it. */
-            list && typed && "sm:max-h-[56dvh]",
-          )}
+          onScroll={(e) => {
+            const { scrollTop, clientHeight, scrollHeight } = e.currentTarget;
+            if (section && scrollHeight - scrollTop - clientHeight < 600 && groups.some((group) => group.hits.length > most)) setMost(most + PAGE);
+          }}
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
         >
-          <div className="sticky top-0 z-10 bg-surface pt-3">
-            <div role="group" aria-label="Show only" className="flex gap-1.5 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:px-4">
-              {SECTIONS.map((one) => (
-                <button
-                  key={one.id}
-                  type="button"
-                  aria-pressed={section === one.id}
-                  disabled={entries && !counts[one.id] && section !== one.id}
-                  onClick={() => show(section === one.id ? undefined : one.id)}
-                  className={cn(
-                    "inline-flex h-8 shrink-0 items-center gap-2 rounded-pill bg-fill px-3.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring-inset disabled:pointer-events-none disabled:opacity-45",
-                    section === one.id && "bg-ink text-page hover:text-page",
-                  )}
-                >
-                  {one.label}
-                  <span className="min-w-3 font-mono text-[11.5px] tabular-nums">{entries ? counts[one.id] : ""}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="px-2 pb-3 sm:px-3">
+          <div className="px-2 pt-2 pb-4 sm:pr-3 sm:pl-0">
             {typed && entries && total > 0 && (
               <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 px-2 text-[13px] text-ink-2">
                 <p>
@@ -377,8 +415,8 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
 
             {!entries && (failed ? <Failed again={want} /> : <Waiting />)}
             {entries && total === 0 && typed && !switches && (
-              <div className="px-2 py-8 text-center">
-                <p className="text-[15px]">Nothing fits “{query.trim()}”{section && found.hits.length ? " here" : ""}.</p>
+              <div className="px-2 py-8 text-center sm:py-24">
+                <p className="text-[15px] wrap-anywhere">Nothing fits “{query.trim()}”{section && found.hits.length ? " here" : ""}.</p>
                 {section && found.hits.length ? (
                   <Button variant="secondary" size="sm" className="mt-3" onClick={() => show(undefined)}>
                     Look everywhere
@@ -407,7 +445,7 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
 
             <div className="relative">
               {/* Only options go in the list, so this button stands over its heading. */}
-              {groups[0]?.clear && (
+              {lately.length > 0 && (
                 <button
                   type="button"
                   onClick={() => {
@@ -417,25 +455,53 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
                   }}
                   className="absolute top-1.5 right-2 z-1 h-6 rounded-sm text-[12.5px] text-ink-2 transition-colors hover:text-ink focus-ring"
                 >
-                  Clear<span className="sr-only"> recently viewed</span>
+                  Clear<span className="sr-only"> recent</span>
                 </button>
               )}
               {/* A press keeps the focus, and with it the keys, in the field. */}
               <div ref={options} id={`${id}-list`} role="listbox" aria-label="Results" onMouseDown={(e) => e.preventDefault()}>
+                {lately.length > 0 && (
+                  <div role="group" aria-label="Recent">
+                    <p aria-hidden className={HEADING}>
+                      Recent
+                    </p>
+                    <div role="presentation" className={LAYOUT.recent}>
+                      {lately.map(({ key, words, entry }) =>
+                        entry ? (
+                          <Link key={key} href={key} prefetch={false} onClick={onOpen} {...optionProps(optionId("recent", key))} className={CHIP}>
+                            {entry.shapes ? <Shapes entry={entry} className="size-4 text-ink-2" /> : <KindIcon kind={sectionOf(entry.kind)} />}
+                            {entry.title}
+                          </Link>
+                        ) : (
+                          <div
+                            key={key}
+                            {...optionProps(optionId("recent", key))}
+                            onClick={() => change(words!)}
+                            className={CHIP}
+                          >
+                            <SearchIcon play="none" className="size-3.5 text-ink-2" />
+                            {words}
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                )}
                 {groups.map((group, at) => (
-                  <div key={group.key} role="group" aria-label={group.label} className={cn("relative", at > 0 && "mt-2")}>
+                  <div key={group.key} role="group" aria-label={group.label} className={cn("relative", (at > 0 || lately.length > 0) && "mt-2")}>
                     <p aria-hidden className={HEADING}>
                       {group.label}
+                      {group.pro && <ProBadge />}
                     </p>
                     <div role="presentation" className={LAYOUT[group.layout]}>
-                      {group.hits.map((one, n) => (
+                      {group.hits.slice(0, section ? most : undefined).map((one, n) => (
                         <Link
                           key={hrefOf(one)}
                           href={hrefOf(one)}
                           prefetch={false}
                           onClick={onOpen}
                           {...optionProps(optionId(group.key, hrefOf(one)))}
-                          className={cn(OPTION, group.layout === "pictures" && group.hits.length === 3 && n === 2 && (group.of || (!typed && !section)) && "max-sm:hidden")}
+                          className={cn(group.layout === "chips" ? CHIP : OPTION, group.layout === "pictures" && group.hits.length === 3 && n === 2 && group.of && "max-sm:hidden", group.layout === "marks" && n > 2 && "max-sm:hidden")}
                         >
                           <Result hit={one} layout={group.layout} />
                         </Link>
@@ -470,6 +536,7 @@ function Body({ onOpenChange, query, onQueryChange, from }: Props) {
             </div>
           </div>
         </div>
+      </div>
     </>
   );
 }
@@ -488,7 +555,35 @@ function nextRow(all: HTMLElement[], now: HTMLElement, way: 1 | -1) {
   return rows.filter((row) => Math.abs(row.top - top) < 4).sort((a, b) => a.across - b.across)[0].one;
 }
 
-function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: keyof typeof LAYOUT }) {
+function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: Look }) {
+  if (layout === "chips") return entry.title;
+  if (layout === "glyphs")
+    return (
+      <span className="grid h-11 place-items-center">
+        <Shapes entry={entry} className="size-5" />
+        <span className="sr-only">{entry.title}</span>
+      </span>
+    );
+  if (layout === "marks")
+    return (
+      <span className="grid justify-items-center gap-2 px-1 pt-3 pb-2.5">
+        <span className="grid size-11 place-items-center rounded-[12px] bg-ink text-page">
+          <Shapes entry={entry} className="size-1/2" />
+        </span>
+        <span className="w-full truncate text-center text-[12.5px]">{entry.title.replace(/ app$/, "")}</span>
+        <span className="sr-only">Pro</span>
+      </span>
+    );
+  if (layout === "cards")
+    return (
+      <span className="block overflow-hidden rounded-[inherit] bg-fill pt-2.5 pl-3 in-aria-selected:bg-hover">
+        <span className="flex h-5 items-center gap-1.5 pr-3">
+          <span className="truncate text-[13.5px] font-medium">{entry.title.split(" and ")[0]}</span>
+          {entry.pro && <ProBadge className="shrink-0" />}
+        </span>
+        <span className="mt-2.5 block aspect-[1.7] overflow-hidden rounded-tl-[8px] border-t border-l border-line bg-page">{entry.thumb && <Thumb {...entry.thumb} />}</span>
+      </span>
+    );
   if (layout === "docs")
     return (
       <span className="flex min-h-11 items-center gap-3 px-2 py-1.5">
@@ -515,7 +610,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: keyof type
       <span className="block aspect-[1.6] overflow-hidden rounded-[10px] border border-line bg-page">{thumb ? <Thumb {...thumb} /> : entry.shapes && <Shapes entry={entry} className="m-auto h-full w-7" />}</span>
       <span className="mt-2 flex items-center gap-1.5 px-0.5">
         <span className="truncate text-[13.5px] font-medium">{entry.title}</span>
-        {entry.pro && <ProBadge className="h-[18px] shrink-0 px-1.5 text-[11px]" />}
+        {entry.pro && <ProBadge className="shrink-0" />}
       </span>
       <span aria-hidden={!told} className="block h-[18px] truncate px-0.5 text-[12.5px] text-ink-2">
         {note || (entry.kind === "set" ? "Group of screens" : entry.kind === "product" ? "Whole product" : entry.kind === "icon" ? "Icon" : "")}
@@ -523,6 +618,11 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: keyof type
     </span>
   );
 }
+
+const KindIcon = ({ kind }: { kind: SectionId }) => {
+  const Icon = KINDS.find((one) => one.id === kind)!.icon;
+  return <Icon play="none" className="size-4 text-ink-2" />;
+};
 
 const Shapes = ({ entry, className }: { entry: Entry; className?: string }) => (
   /* The shapes are our own, written by lib/icon-svg.ts when the site is built. */
