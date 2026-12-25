@@ -170,7 +170,9 @@ test.describe("desktop", () => {
     await page.waitForURL("**/products/ai-assistant-app#screens");
     await page.getByRole("tabpanel", { name: /^Screens/ }).getByRole("link", { name: /^Checkout/ }).click();
     await page.waitForURL("**/products/ai-assistant-app/checkout-screen");
+    await expect(page.getByRole("dialog", { name: /^Checkout/ })).toBeVisible();
     await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(tab(/^Screens/)).toHaveAttribute("aria-selected", "true");
     /* The first tab has the bare address. */
     await tab(/^Preview/).click();
@@ -178,6 +180,36 @@ test.describe("desktop", () => {
     await page.reload();
     await ready(page);
     await expect(tab(/^Preview/)).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("a card of a product opens in a dialog with an address, and the arrow keys go through the others", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app#flows");
+    const cards = page.getByRole("tabpanel", { name: /^Flows/ }).getByRole("link");
+    const [first, second] = await cards.allInnerTexts();
+    await cards.first().press("Enter");
+    await expect(page.getByRole("dialog", { name: first })).toBeFocused();
+    const address = page.url();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("dialog", { name: second })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(/#flows$/);
+    await expect(cards.first()).toBeFocused();
+    /* The same address, opened on its own, is a page. */
+    await open(page, address);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: first })).toBeVisible();
+  });
+
+  test("the pictures of a product can be clicked through like the app", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app");
+    const links = page.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
+    const now = page.getByRole("tabpanel", { name: "Preview" }).locator("p[aria-live]");
+    await expect(now).toHaveText("The app");
+    await links.getByRole("button", { name: "Open Find it again" }).first().click();
+    await expect(now).toHaveText("Find it again");
+    await page.getByRole("button", { name: "Back to the page before" }).click();
+    await expect(now).toHaveText("The app");
   });
 
   test("the old address of a set of screens opens its group", async ({ page }) => {

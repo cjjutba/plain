@@ -15,12 +15,19 @@ const subscribe = (tell: () => void) => {
   };
 };
 
+/* The tab of each product that was open last. A dialog over the page has an address of its own, and the tab under it stays. */
+const kept = new Map<string, string>();
+const tabOf = (home: string) => {
+  if (location.pathname === home) kept.set(home, location.hash.slice(1));
+  return kept.get(home) ?? "";
+};
+
 /**
  * What is in a product, one kind at a time. The open tab is in the address, so it can be
  * linked and the Back button comes back to it. The first tab has the bare address.
  */
-export function ProductTabs({ label, tabs }: { label: string; tabs: ProductTab[] }) {
-  const hash = useSyncExternalStore(subscribe, () => location.hash.slice(1), () => "");
+export function ProductTabs({ home, label, tabs }: { /** The address of the product. */ home: string; label: string; tabs: ProductTab[] }) {
+  const hash = useSyncExternalStore(subscribe, () => tabOf(home), () => "");
   const open = tabs.find((tab) => tab.id === hash) ?? tabs[0];
   const show = (id: string) => {
     window.history.replaceState(null, "", `${location.pathname}${location.search}${id === tabs[0].id ? "" : `#${id}`}`);
@@ -39,7 +46,7 @@ export function ProductTabs({ label, tabs }: { label: string; tabs: ProductTab[]
   }, [open.id]);
 
   return (
-    <Tabs value={open.id} onValueChange={show} className="gap-6 sm:gap-8">
+    <Tabs value={open.id} onValueChange={show} className="gap-5 sm:gap-6">
       {/* The room around the row is for the focus outline, which a box that scrolls would cut. */}
       <div ref={row} className="-mx-5 overflow-x-auto px-5 pt-1 [scrollbar-width:none] sm:-mx-10 sm:px-10 lg:-mx-14 lg:px-14 [&::-webkit-scrollbar]:hidden">
         <TabsList variant="line" aria-label={label} className="w-full min-w-max gap-6">
