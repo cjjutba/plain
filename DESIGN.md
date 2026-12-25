@@ -386,8 +386,10 @@ the same rules, plus a few of its own:
 - One card on the site is filled with the accent: the one-time price of Pro. It wears
   the `light` class, so its blue is the deep one in both modes, and its words, its
   button and its focus outline are white. No other card or button gets this.
-- What comes with Pro has the Pro badge, a small pill in the accent, beside its
-  name: on cards, in the sidebar, in the search and on its own page. A page or a
+- What comes with Pro has the Pro badge beside its name: the mark and "Pro" in a soft
+  blue pill with a thin bright edge and a little glow. It goes on titles, headings and
+  pictures. Where it repeats, in the sidebar, the search, cards and lists of names, it is
+  only the mark in a circle (`small`), with no glow. A page or a
   list that is all Pro has it once, beside its title. Nothing has a
   "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on
