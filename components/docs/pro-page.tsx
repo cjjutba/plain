@@ -3,7 +3,7 @@ import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PRICE } from "@/lib/pricing";
-import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
+import { flowSlug, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
 
 /** What a page says in the place where a free one has its install command. */
 export function HowToGet() {
@@ -118,7 +118,3 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
   );
 }
 
-/** "17 screens, 28 blocks and 18 components". */
-export function countsOf(product: ProProduct) {
-  return `${product.flows.length} flows, ${partsOfKind(product, "screen").length} screens, ${partsOfKind(product, "block").length} blocks and ${partsOfKind(product, "component").length} components`;
-}

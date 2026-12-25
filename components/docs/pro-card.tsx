@@ -14,15 +14,12 @@ import { cn } from "@/lib/utils";
 export function ProCard({
   href,
   title,
-  from,
   pictures,
   mode,
   part = false,
 }: {
   href: string;
   title: string;
-  /** The product or set it belongs to, where that is not clear from the page. */
-  from?: string;
   pictures: Pictures;
   mode?: Mode;
   /** A component or a block, which has a picture of any shape. It stands in the middle with room around it. */
@@ -41,7 +38,6 @@ export function ProCard({
           <span className="flex items-center gap-2 text-[14.5px] font-medium">
             <span className="truncate">{title}</span>
             <ProBadge small className="relative z-1" />
-            {from && <span className="truncate text-[12.5px] font-normal text-ink-2">{from}</span>}
           </span>
         </span>
         <ArrowUpRightIcon play="none" className="size-4 shrink-0 text-ink-3" />

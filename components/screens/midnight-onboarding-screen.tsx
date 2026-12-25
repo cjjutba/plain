@@ -926,7 +926,6 @@ function OwnerForm({ start, owners, minShare, onSave, onRemove, onClose }: Omit<
   const [scrolled, setScrolled] = React.useState(false)
   const [about, setAbout] = React.useState(false)
   const [added, setAdded] = React.useState("")
-  const form = React.useRef<HTMLFormElement>(null)
   React.useEffect(() => {
     if (!added) return
     const timer = setTimeout(() => setAdded(""), 2800)
@@ -968,7 +967,6 @@ function OwnerForm({ start, owners, minShare, onSave, onRemove, onClose }: Omit<
 
   return (
     <form
-      ref={form}
       noValidate
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {

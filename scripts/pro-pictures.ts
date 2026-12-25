@@ -222,18 +222,15 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "tender-links-screen": { path: "/tender/links" },
   "tender-payouts-screen": { path: "/tender/payouts" },
   "tender-webhooks-screen": { path: "/tender/webhooks" },
-  "tender-home-screen": { path: "/tender" },
   "tender-refunds-screen": { path: "/tender/refunds" },
   "tender-logs-screen": { path: "/tender/logs" },
   "tender-invoice-form-screen": { path: "/tender/invoices/new/edit" },
   "tender-link-form-screen": { path: "/tender/links/new/edit" },
-  "tender-keys-screen": { path: "/tender/developers" },
   "tender-bill-screen": { path: "/tender/invoices", act: openBill },
   "tender-search-open": { path: "/tender", act: (page) => page.keyboard.press("Control+k") },
   "gantry-sign-up": { path: "/gantry/sign-in", act: (page) => page.getByText("Don't have an account?").first().click() },
   "gantry-new-database-screen": { path: "/gantry/new/postgres" },
   "gantry-project-screen": { path: "/gantry/projects/bakery" },
-  "gantry-projects-screen": { path: "/gantry" },
   "gantry-groups-screen": { path: "/gantry/variables" },
   "gantry-group-screen": { path: "/gantry/variables/mail" },
   "gantry-deploy-screen": { path: "/gantry/services/order-mailer", act: first("/deploys/") },
@@ -272,7 +269,7 @@ const PLACES: Record<string, Pick<Shot, "path" | "act">> = {
   "sorrel-checkout-screen": { path: "/sorrel/checkout?cycle=monthly" },
 };
 /* The same for a flow whose first page says little about it. */
-const FLOW_PLACES: Record<string, string> = { "tender-flow-take": "tender-payment-screen", "tender-flow-dispute": "tender-dispute-screen", "tender-flow-customer": "tender-customer-screen", "tender-flow-product": "tender-product-screen", "tender-flow-subscribe": "tender-subscription-screen", "tender-flow-invoice": "tender-invoice-screen", "tender-flow-link": "tender-link-screen", "tender-flow-find": "tender-search-open", "gantry-flow-sign-up": "gantry-sign-up", "gantry-flow-projects": "gantry-project-screen", "gantry-flow-fix": "gantry-deploy-screen", "coffer-flow-accounts": "coffer-account-screen", "coffer-flow-bills": "coffer-bill-screen", "coffer-flow-invoices": "coffer-invoice-screen", "parley-flow-rules": "parley-question-rules", "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "loft-flow-upgrade": "loft-plans-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "vane-flow-insights": "vane-insight-screen", "vane-flow-dashboards": "vane-dashboard-screen", "vane-flow-replays": "vane-replay-screen", "vane-flow-people": "vane-person-screen", "vane-flow-cohorts": "vane-cohort-screen", "vane-flow-groups": "vane-group-screen", "vane-flow-flags": "vane-flag-screen", "vane-flow-experiments": "vane-experiment-screen", "vane-flow-surveys": "vane-survey-screen", "vane-flow-queries": "vane-query-screen", "sorrel-flow-sign-up": "sorrel-sign-up", "sorrel-flow-record": "sorrel-visit-planned", "sorrel-flow-letters": "sorrel-visit-letter", "sorrel-flow-ask": "sorrel-visit-ask" };
+const FLOW_PLACES: Record<string, string> = { "tender-flow-take": "tender-payment-screen", "tender-flow-dispute": "tender-dispute-screen", "tender-flow-customer": "tender-customer-screen", "tender-flow-product": "tender-product-screen", "tender-flow-subscribe": "tender-subscription-screen", "tender-flow-invoice": "tender-invoice-screen", "tender-flow-link": "tender-link-screen", "tender-flow-find": "tender-search-open", "gantry-flow-sign-up": "gantry-sign-up", "gantry-flow-projects": "gantry-project-screen", "gantry-flow-fix": "gantry-deploy-screen", "coffer-flow-accounts": "coffer-account-screen", "coffer-flow-bills": "coffer-bill-screen", "coffer-flow-invoices": "coffer-invoice-screen", "parley-flow-rules": "parley-question-rules", "loft-flow-ask": "loft-chat-screen", "loft-flow-talk": "loft-voice-screen", "loft-flow-share": "loft-shared-screen", "latch-flow-help": "latch-user-screen", "alcove-flow-search": "alcove-search-screen", "alcove-flow-add": "alcove-add", "alcove-flow-share": "alcove-share", "weft-flow-run": "weft-review-running", "weft-flow-problems": "weft-review-screen", "sorrel-flow-check": "sorrel-visit-screen", "vane-flow-insights": "vane-insight-screen", "vane-flow-dashboards": "vane-dashboard-screen", "vane-flow-replays": "vane-replay-screen", "vane-flow-people": "vane-person-screen", "vane-flow-cohorts": "vane-cohort-screen", "vane-flow-groups": "vane-group-screen", "vane-flow-flags": "vane-flag-screen", "vane-flow-experiments": "vane-experiment-screen", "vane-flow-surveys": "vane-survey-screen", "vane-flow-queries": "vane-query-screen", "sorrel-flow-sign-up": "sorrel-sign-up", "sorrel-flow-record": "sorrel-visit-planned", "sorrel-flow-letters": "sorrel-visit-letter", "sorrel-flow-ask": "sorrel-visit-ask" };
 
 function shotsOfProduct(product: ProProduct): Shot[] {
   const of = [product.name, product.slug];
