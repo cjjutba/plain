@@ -144,7 +144,10 @@ export function Stage({
   const { usage } = agent;
   const text = typeof usage === "string" ? usage : () => loadSource(usage.address).then((source) => source.text);
   /* The file of a screen is asked for when someone gets near what needs it. One that fails here is asked for again. */
-  const near = typeof usage === "string" ? undefined : { onPointerEnter: () => void loadSource(usage.address).catch(() => {}) };
+  const ask = typeof usage === "string" ? undefined : () => void loadSource(usage.address).catch(() => {});
+  const near = ask && { onPointerEnter: ask };
+  /* A finger is never near before it presses. So it also comes once the preview is drawn and has no more to load, unless they save data. */
+  const early = ask && (() => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData || ask());
 
   /* The link opens the tool. The click also puts the full prompt on the clipboard. */
   const hand = (label: string) => () => {
@@ -293,7 +296,7 @@ export function Stage({
 
       {frame ? (
         <TabsContent value="preview" className={cn("bg-page", PANEL)}>
-          <BlockFrame src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} still={frame.still} />
+          <BlockFrame src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} still={frame.still} onDrawn={early} />
         </TabsContent>
       ) : (
         <TabsContent value="preview" className={cn("grid min-h-[380px] grid-cols-1 bg-page", !flush && "place-items-center p-6 sm:p-10", PANEL)}>

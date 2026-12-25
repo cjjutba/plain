@@ -1048,6 +1048,22 @@ test("a preview shows the picture of the screen until the screen is drawn", asyn
   await expect(still).toHaveCount(0);
 });
 
+test("the code of a screen comes once its preview is drawn, and not for someone who saves data", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => new URL(request.url()).pathname.startsWith("/api/source/") && asked.push(request.url()));
+  const file = page.waitForRequest("**/api/source/pill-auth-screen");
+  await page.goto("/screens/pill-auth-screen");
+  await file;
+  await expect(page.locator("[data-still]")).toHaveCSS("opacity", "0");
+  asked.length = 0;
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+  await page.goto("/screens/sky-auth-screen");
+  await expect(page.locator("[data-still]")).toHaveCSS("opacity", "0");
+  expect(asked).toEqual([]);
+  await page.getByRole("tab", { name: "Code" }).first().click();
+  await expect.poll(() => asked.length).toBe(1);
+});
+
 test("the address of a step opens that step, live", async ({ page }) => {
   await open(page, "/try/sky-auth-screen?step=sign-up");
   await expect(page.locator("iframe")).toHaveAttribute("src", /step=sign-up/);

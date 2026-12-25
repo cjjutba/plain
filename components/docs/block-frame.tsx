@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Still, useReady, type StillPictures } from "@/components/site/still";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ export function BlockFrame({
   width,
   height,
   still,
+  onDrawn,
   className,
 }: {
   src: string;
@@ -25,12 +26,19 @@ export function BlockFrame({
   height: number;
   /** Shown over the frame until it is drawn. */
   still?: StillPictures;
+  /** Called once what is in the frame is drawn. */
+  onDrawn?: () => void;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [room, setRoom] = useState(0);
   const ready = useReady(frame, room > 0);
+  const drawn = useEffectEvent(() => onDrawn?.());
+
+  useEffect(() => {
+    if (ready) drawn();
+  }, [ready]);
 
   useEffect(() => {
     if (!box.current) return;
