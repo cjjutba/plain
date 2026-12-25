@@ -73,7 +73,7 @@ function Show({ noun, groups }: { noun: string; groups: OverviewGroup[] }) {
 
 /** The groups on a small screen, where the sidebar is not there. */
 function Groups({ all, groups, current }: { all: { href: string; label: string }; groups: OverviewGroup[]; current?: string }) {
-  const chip = "inline-flex h-9 shrink-0 items-center rounded-pill bg-fill px-4 text-[14px] text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-[current=page]:bg-ink aria-[current=page]:text-page";
+  const chip = "inline-flex h-9 shrink-0 items-center gap-2 rounded-pill bg-fill px-4 text-[14px] text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-[current=page]:bg-ink aria-[current=page]:text-page";
   return (
     <nav aria-label="Groups" className="-mx-5 mt-6 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:hidden">
       <Link href={all.href} aria-current={current ? undefined : "page"} className={chip}>
@@ -83,6 +83,7 @@ function Groups({ all, groups, current }: { all: { href: string; label: string }
       {groups.toSorted((a, b) => Number(b.id === current) - Number(a.id === current)).map((group) => (
         <Link key={group.id} href={group.href} aria-current={current === group.id ? "page" : undefined} className={cn(chip, HIDDEN[group.pro ? "pro" : "free"])}>
           {group.label}
+          {group.pro && <ProBadge small />}
         </Link>
       ))}
     </nav>
@@ -94,7 +95,7 @@ export function Overview({ title, text, kind, href, groups, first }: { title: st
   const allPro = groups.every((group) => group.pro);
   return (
     <div className={cn("group/overview", FRAME)}>
-      {/* With only Pro there is nothing to filter, and one badge says it for all of them. */}
+      {/* With only Pro there is nothing to filter. */}
       <Title title={title} pro={allPro} text={text}>
         {!allPro && <Show noun={`${kind}s`} groups={groups} />}
       </Title>
@@ -108,7 +109,7 @@ export function Overview({ title, text, kind, href, groups, first }: { title: st
                 {group.label}
               </Link>
             </h2>
-            {group.pro && !allPro && <ProBadge />}
+            {group.pro && <ProBadge />}
             {group.cards.length > first && (
               <Link href={group.href} aria-label={`See all ${group.cards.length} in ${group.label}`} className="group/all ml-auto flex shrink-0 items-center gap-1.5 rounded-sm text-[14px] text-ink-2 transition-colors hover:text-ink focus-ring">
                 See all {group.cards.length}

@@ -71,8 +71,7 @@ function Card({ card, eager, late }: { card: LibraryCard; eager?: boolean; /** I
         {/* The link covers the picture too. */}
         <Link href={card.href} prefetch={false} className="flex min-w-0 items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
           <span className="truncate">{card.title}</span>
-          {/* Over the picture's link and still a part of it, so it has its hint and opens the card. */}
-          {card.pro && <ProBadge small className="relative z-1" />}
+          {card.pro && <ProBadge small />}
         </Link>
       </p>
     </li>
