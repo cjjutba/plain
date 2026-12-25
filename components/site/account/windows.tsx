@@ -33,6 +33,7 @@ function WindowContent(props: React.ComponentProps<typeof DialogContent>) {
 
 type Window = { open: boolean; onOpenChange: (open: boolean) => void };
 type Body<T> = Omit<T, "open" | "onOpenChange"> & { onClose: () => void };
+type Busy = { busy: boolean; setBusy: (busy: boolean) => void };
 
 /* What a window asks is a part of its own inside it, so a window that opens again starts fresh. */
 
@@ -52,16 +53,17 @@ export function ConnectWindow({ value, product, ...props }: Window & { value: st
 
 type Replacing = Window & { onReplaced: (key: string) => void };
 export function ReplaceWindow({ open, onOpenChange, ...props }: Replacing) {
+  const [busy, setBusy] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(to) => !busy && onOpenChange(to)}>
       <WindowContent>
-        <Replace onClose={() => onOpenChange(false)} {...props} />
+        <Replace busy={busy} setBusy={setBusy} onClose={() => onOpenChange(false)} {...props} />
       </WindowContent>
     </Dialog>
   );
 }
-function Replace({ onReplaced, onClose }: Body<Replacing>) {
-  const [busy, setBusy] = useState(false);
+/* It stays open until the answer is there, so nobody misses that the old key still works. */
+function Replace({ onReplaced, onClose, busy, setBusy }: Body<Replacing> & Busy) {
   const [error, setError] = useState("");
   async function replace() {
     if (busy) return;
@@ -161,18 +163,18 @@ function Find({ email, onFound, onClose }: Body<Finding>) {
 
 type Deleting = Window & { bought: boolean; onDeleted: () => void };
 export function DeleteWindow({ open, onOpenChange, ...props }: Deleting) {
+  const [busy, setBusy] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(to) => !busy && onOpenChange(to)}>
       <WindowContent>
-        <Delete {...props} />
+        <Delete busy={busy} setBusy={setBusy} {...props} />
       </WindowContent>
     </Dialog>
   );
 }
-function Delete({ bought, onDeleted }: Omit<Deleting, keyof Window>) {
+function Delete({ bought, onDeleted, busy, setBusy }: Omit<Deleting, keyof Window> & Busy) {
   const [word, setWord] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   const box = useRef<HTMLInputElement>(null);
   const id = useId();
   const wrong = (text: string) => {

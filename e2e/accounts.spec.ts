@@ -222,7 +222,10 @@ test("paid with another email: the link brings Pro here, and a key of someone el
   await find.getByRole("tab", { name: "I know the email" }).click();
   await find.getByRole("textbox", { name: "Email you paid with" }).fill("work@example.com");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Check that inbox" })).toBeVisible();
+  await page.getByRole("dialog", { name: "Check that inbox" }).getByRole("button", { name: "Done" }).click();
+  /* It asks again the next time, not what it said before. */
+  await page.getByRole("button", { name: "Find your purchase" }).click();
+  await expect(find.getByRole("textbox", { name: "Email you paid with" })).toBeVisible();
   await page.goto("about:blank");
   await open(page, "/account#claim=secret");
   await expect(page.getByText("Pro is on this account now")).toBeVisible();
@@ -348,6 +351,12 @@ test("the menu opens each part of the account, from the account itself, from ano
   await page.goBack();
   await tab("Saved");
   await page.goForward();
+  await tab("Pro");
+  /* Back from another page finds the part that was open. */
+  await page.getByRole("contentinfo").getByRole("link", { name: "Pricing" }).click();
+  await page.waitForURL("**/pricing");
+  await expect(page.getByRole("tab", { name: "Pro" })).toHaveCount(0);
+  await page.goBack();
   await tab("Pro");
   for (const [item, name] of PARTS) {
     await open(page, "/pricing");

@@ -17,12 +17,26 @@ import { faceOf, FacePicture } from "./face";
 import { accountOnce, signOut } from "./who";
 
 /*
- * Next moves to a tab of the page someone is on without telling the page (no hashchange). So
- * there the browser follows the link itself. From any other page Next is faster.
+ * Next moves to a tab of the page someone is on without telling the page (no hashchange), so
+ * there this says it. The browser can't follow the link alone: Next would not know the
+ * address, and Back from the next page would show the wrong one.
  */
-function TabLink({ tab, ...props }: { tab: "pro" | "saved" | "settings" } & Omit<React.ComponentProps<"a">, "href">) {
+function TabLink({ tab, onClick, ...props }: { tab: "pro" | "saved" | "settings" } & Omit<React.ComponentProps<"a">, "href">) {
   const href = `/account#${tab}`;
-  return usePathname() === "/account" ? <a {...props} href={href} /> : <Link {...props} href={href} />;
+  const here = usePathname() === "/account";
+  return (
+    <Link
+      {...props}
+      href={href}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!here || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        window.history.pushState(null, "", href);
+        window.dispatchEvent(new Event("hashchange"));
+      }}
+    />
+  );
 }
 
 /** What the round button in the header opens. nav-account.tsx loads it when someone reaches for it. */

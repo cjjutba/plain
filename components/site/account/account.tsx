@@ -127,8 +127,7 @@ export function Account({ products }: { products: Product[] }) {
         value={on}
         onValueChange={(to) => {
           setTab(to as Tab);
-          /* Not through Next, which writes the address a second time a moment later, over a link pressed in between. */
-          History.prototype.replaceState.call(window.history, window.history.state, "", `#${to}`);
+          window.history.replaceState(null, "", `#${to}`);
         }}
         className="mt-7 gap-8"
       >
