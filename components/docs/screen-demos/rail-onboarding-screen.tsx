@@ -2,7 +2,7 @@
 
 import { RailOnboardingScreen, type RailAnswers, type RailOnboardingStep, type RailPhoto } from "@/components/screens/rail-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: RailOnboardingStep; label: string }[] = [
   { value: "service", label: "Service" },
@@ -82,19 +82,17 @@ const DRAFT: Partial<RailAnswers> = {
 };
 
 /* Opened in the middle, a step has the answers of the steps before it. */
-function draftFor(step: RailOnboardingStep): Partial<RailAnswers> {
-  const at = STEPS.findIndex((one) => one.value === step);
-  const has = (needed: RailOnboardingStep) => at > STEPS.findIndex((one) => one.value === needed);
+function draftFor(past: (step: RailOnboardingStep) => boolean): Partial<RailAnswers> {
   return {
-    ...(has("service") && { service: DRAFT.service }),
-    ...(has("years") && { years: DRAFT.years }),
-    ...(has("qualifications") && { qualifications: DRAFT.qualifications }),
-    ...(has("location") && { area: DRAFT.area }),
-    ...(has("photos") && { photos: DRAFT.photos }),
-    ...(has("title") && { title: DRAFT.title }),
-    ...(has("expertise") && { expertise: DRAFT.expertise }),
-    ...(has("offerings-intro") && { offerings: DRAFT.offerings }),
-    ...(has("requirements") && { agreed: true }),
+    ...(past("service") && { service: DRAFT.service }),
+    ...(past("years") && { years: DRAFT.years }),
+    ...(past("qualifications") && { qualifications: DRAFT.qualifications }),
+    ...(past("location") && { area: DRAFT.area }),
+    ...(past("photos") && { photos: DRAFT.photos }),
+    ...(past("title") && { title: DRAFT.title }),
+    ...(past("expertise") && { expertise: DRAFT.expertise }),
+    ...(past("offerings-intro") && { offerings: DRAFT.offerings }),
+    ...(past("requirements") && { agreed: true }),
   };
 }
 
@@ -104,8 +102,8 @@ function draftFor(step: RailOnboardingStep): Partial<RailAnswers> {
  */
 const BESIDE = "bottom-auto max-md:top-2.5 max-md:left-[57px] max-md:[&_button]:w-16 max-md:[&_button]:px-2.5 max-[23.75rem]:[&_button]:w-11 max-[23.75rem]:[&_button_span]:hidden max-[22.5rem]:top-[58px] max-[22.5rem]:left-[182px] max-[22.5rem]:[&_button]:h-7 md:top-[34px] md:max-lg:left-52 lg:left-auto lg:right-48";
 
-function RailOnboardingDemo() {
-  const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "Your listing is sent", BESIDE);
+export default function RailOnboardingScreenPreview() {
+  const { from, picked, setAt, finish, past, picker } = useSteps(STEPS, true, "Your listing is sent", BESIDE);
   return (
     <>
       <RailOnboardingScreen
@@ -113,7 +111,7 @@ function RailOnboardingDemo() {
         logo={<span className="size-[0.8em] rotate-45 rounded-[0.2em] border-[0.14em] border-current" />}
         personName="Jo Rivera"
         defaultStep={from}
-        defaultAnswers={draftFor(from)}
+        defaultAnswers={draftFor(past)}
         samplePhotos={SAMPLES}
         onStepChange={setAt}
         onSave={async (answers, step) => {
@@ -133,13 +131,5 @@ function RailOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function RailOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <RailOnboardingDemo />
-    </Asked>
   );
 }
