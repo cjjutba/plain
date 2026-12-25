@@ -3,7 +3,7 @@
 import { DialogAuthScreen, type DialogAuthStep } from "@/components/screens/dialog-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: DialogAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -20,7 +20,7 @@ const STEPS: { value: DialogAuthStep; label: string }[] = [
   { value: "done", label: "Done" },
 ];
 
-function DialogAuthDemo() {
+export default function DialogAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS);
   return (
     <>
@@ -53,13 +53,5 @@ function DialogAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function DialogAuthScreenPreview() {
-  return (
-    <Asked>
-      <DialogAuthDemo />
-    </Asked>
   );
 }

@@ -3,7 +3,7 @@
 import { CircuitAuthScreen, type CircuitAuthStep } from "@/components/screens/circuit-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: CircuitAuthStep; label: string }[] = [
   { value: "log-in", label: "Sign in" },
@@ -19,7 +19,7 @@ const STEPS: { value: CircuitAuthStep; label: string }[] = [
   { value: "changed", label: "Password changed" },
 ];
 
-function CircuitAuthDemo() {
+export default function CircuitAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS);
   return (
     <>
@@ -47,13 +47,5 @@ function CircuitAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function CircuitAuthScreenPreview() {
-  return (
-    <Asked>
-      <CircuitAuthDemo />
-    </Asked>
   );
 }

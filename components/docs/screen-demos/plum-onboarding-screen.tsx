@@ -3,7 +3,7 @@
 import { PlumOnboardingScreen, type PlumOnboardingAnswers, type PlumOnboardingStep } from "@/components/screens/plum-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: PlumOnboardingStep; label: string }[] = [
   { value: "welcome", label: "Welcome" },
@@ -24,7 +24,7 @@ const SO_FAR: [PlumOnboardingStep, Partial<PlumOnboardingAnswers>][] = [
   ["plan", { plan: "free" }],
 ];
 
-function PlumOnboardingDemo() {
+export default function PlumOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "Setup is finished", "right-4 left-auto");
   const before = STEPS.findIndex((s) => s.value === from) - 1;
   return (
@@ -61,13 +61,5 @@ function PlumOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function PlumOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <PlumOnboardingDemo />
-    </Asked>
   );
 }
