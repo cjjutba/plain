@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { ACCOUNTS_ON } from "@/lib/accounts";
 
 import { call, type Account, type Wish } from "./api";
+import { keepFace } from "./face";
 
 export type Who = "visitor" | "free" | "pro";
 
@@ -28,7 +29,7 @@ export const useWho = () => useSyncExternalStore(subscribe, read, () => "visitor
 
 let asked: Promise<Account | undefined> | undefined;
 /** The account, asked for once for each page load. */
-export const accountOnce = () => (asked ??= call<Account>("account").then((answer) => (answer.ok ? answer.data : ((asked = undefined), window.dispatchEvent(new Event(EVENT)), undefined))));
+export const accountOnce = () => (asked ??= call<Account>("account").then((answer) => (answer.ok ? (keepFace(answer.data), answer.data) : ((asked = undefined), window.dispatchEvent(new Event(EVENT)), undefined))));
 
 /** After signing out, or deleting the account. */
 export function forgetWho() {
@@ -51,6 +52,9 @@ export function onJoin(open: (what: Join) => void) {
 
 export async function signOut() {
   const answer = await call("auth/sign-out", "POST", {});
-  if (answer.ok) forgetWho();
+  if (answer.ok) {
+    keepFace(null);
+    forgetWho();
+  }
   return answer.ok;
 }

@@ -10,22 +10,29 @@ import { LogOutIcon } from "@/components/icons/log-out";
 import { SettingsIcon } from "@/components/icons/settings";
 import { ProBadge } from "@/components/site/pro-badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
+import type { Account } from "./api";
+import { faceOf, FacePicture } from "./face";
 import { accountOnce, signOut } from "./who";
 
 /** What the round button in the header opens. nav-account.tsx loads it when someone reaches for it. */
 export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; open: boolean; onOpenChange: (open: boolean) => void; children: React.ReactNode }) {
-  const [email, setEmail] = useState("");
+  const [me, setMe] = useState<Account>();
   const router = useRouter();
   useEffect(() => {
-    void accountOnce().then((account) => account && setEmail(account.email));
+    void accountOnce().then((account) => account && setMe(account));
   }, []);
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="flex min-h-7 items-center gap-2">
-          <span className="truncate text-ink">{email}</span>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuLabel className="flex min-h-12 items-center gap-2.5">
+          {me && <FacePicture face={faceOf(me)} className="size-9 text-[13px]" />}
+          <span className="grid min-w-0">
+            {me?.name && <span className="truncate text-[14px] font-medium text-ink">{me.name}</span>}
+            <span className={cn("truncate", !me?.name && "text-ink")}>{me?.email}</span>
+          </span>
           {pro && <ProBadge className="ml-auto" />}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

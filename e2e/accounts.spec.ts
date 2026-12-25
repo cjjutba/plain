@@ -14,8 +14,8 @@ type Purchase = { pro: boolean; key?: string; plan: "once" | "yearly"; renewal?:
 const RECEIPT = { id: "order-1", date: "2026-12-24T09:00:00Z", amount: 7900, currency: "usd", refunded: false };
 const YEARLY: Purchase = { pro: true, key: KEY, plan: "yearly", renewal: { state: "on", until: "2027-12-24T09:00:00Z" }, receipts: [RECEIPT] };
 
-async function server(page: Page, start: { email?: string; saved?: string[]; purchase?: Purchase } = {}) {
-  const now = { email: start.email, news: false, saved: start.saved ?? [], purchase: start.purchase && { ...start.purchase }, down: false, bought: [] as unknown[], asked: [] as string[] };
+async function server(page: Page, start: { email?: string; name?: string; picture?: string; saved?: string[]; purchase?: Purchase } = {}) {
+  const now = { email: start.email, name: start.name, picture: start.picture, news: false, saved: start.saved ?? [], purchase: start.purchase && { ...start.purchase }, down: false, bought: [] as unknown[], asked: [] as string[] };
   await page.route(/\/api\/(account|auth|code|bought)\b/, async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -38,7 +38,7 @@ async function server(page: Page, start: { email?: string; saved?: string[]; pur
     if (!now.email) return answer({ error: "Sign in first." }, 401);
     const what = `${request.method()} ${pathname.slice("/api/account".length)}`;
     const name = /\/saved\/(.+)$/.exec(pathname)?.[1];
-    if (what === "GET ") return answer({ email: now.email, news: now.news, saved: now.saved, pro: !!now.purchase?.pro, bought: !!now.purchase });
+    if (what === "GET ") return answer({ email: now.email, name: now.name, picture: now.picture, news: now.news, saved: now.saved, pro: !!now.purchase?.pro, bought: !!now.purchase });
     if (what === "GET /pro") return answer({ purchase: now.purchase && { email: now.email, ...now.purchase } });
     if (what === "PUT /news") now.news = body.on;
     if (what === "POST /key") return answer({ key: (now.purchase!.key = "PLAIN-SAMPLE-NEW1") });
@@ -265,6 +265,48 @@ test("someone who is signed in has a menu in the header, and saves a page", asyn
   await page.getByRole("menuitem", { name: "Saved" }).click();
   await page.waitForURL("**/account#saved");
   await expect(page.getByRole("link", { name: "Pill auth" })).toBeVisible();
+});
+
+test("the picture from Google is in the header, the menu and the account, and goes after signing out", async ({ page, context, baseURL }) => {
+  const picture = "https://lh3.googleusercontent.com/a/mara=s96-c";
+  await page.route(picture, (route) => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="teal"/></svg>' }));
+  const now = await server(page, { email: "mara@example.com", name: "Mara Stone", picture });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await open(page, "/pricing");
+  const button = page.getByRole("button", { name: "Your account" });
+  await expect(button.locator("img")).toHaveAttribute("src", picture);
+  await button.click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByText("Mara Stone")).toBeVisible();
+  await expect(menu.getByText("mara@example.com")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  /* The next page has it without a question. */
+  now.asked.length = 0;
+  await open(page, "/docs");
+  await expect(button.locator("img")).toHaveAttribute("src", picture);
+  expect(now.asked).toEqual([]);
+
+  await open(page, "/account");
+  await expect(page.getByRole("heading", { name: "Mara Stone" })).toBeVisible();
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  expect(await page.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
+});
+
+test("without a picture, or with one that doesn't load, the header shows letters", async ({ page, context, baseURL }) => {
+  await page.route("https://lh3.googleusercontent.com/**", (route) => route.abort());
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  const now = await server(page, { email: "mara@example.com" });
+  await open(page, "/account");
+  const button = page.getByRole("button", { name: "Your account" });
+  await expect(button).toHaveText("M");
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  Object.assign(now, { name: "Mara Lee Stone", picture: "https://lh3.googleusercontent.com/a/gone" });
+  await open(page, "/account");
+  await expect(button).toHaveText("MS");
+  await expect(button.locator("img")).toHaveCount(0);
 });
 
 test("a visitor sees nothing about accounts while they are off", async ({ page }) => {

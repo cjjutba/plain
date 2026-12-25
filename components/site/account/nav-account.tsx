@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
-import { UserIcon } from "@/components/icons/user";
 import { useCallOff, useOnDemand } from "@/components/site/on-demand";
 import { Button } from "@/components/ui/button";
 import { ACCOUNTS_ON } from "@/lib/accounts";
 
-import { join, onJoin, useWho, type Join } from "./who";
+import { FacePicture, useFace } from "./face";
+import { accountOnce, join, onJoin, useWho, type Join } from "./who";
 
 const loadMenu = () => import("./me-menu").then((m) => m.MeMenu);
 const loadWindow = () => import("./join-window").then((m) => m.JoinWindow);
@@ -21,10 +21,16 @@ function Me({ pro }: { pro: boolean }) {
   const close = useCallback(() => setOpen(false), []);
   const [Menu, want] = useOnDemand(loadMenu, close);
   useCallOff(open && !Menu, close);
+  const face = useFace();
+  useEffect(() => {
+    /* The answer brings the face. Only a browser that hasn't got it yet has to ask. */
+    if (!face) void accountOnce();
+  }, [face]);
   const button = (
     <Button
       variant="secondary"
       size="icon"
+      className="relative overflow-hidden"
       aria-label="Your account"
       onPointerEnter={want}
       onFocus={want}
@@ -38,7 +44,7 @@ function Me({ pro }: { pro: boolean }) {
         },
       })}
     >
-      <UserIcon />
+      <FacePicture face={face} className="absolute -inset-px text-[12px]" />
     </Button>
   );
   return Menu ? (
