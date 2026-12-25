@@ -8,6 +8,7 @@ import { SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem, Sideba
 import type { IconNav } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
+import { IconLink } from "./icon-link";
 import { inReach, useSlashKey } from "./slash-key";
 
 const ALL = "/icons";
@@ -63,9 +64,9 @@ export function IconSidebar({ groups, path, menu }: { groups: IconNav; path: str
                   {g.items.map((i) => (
                     <SidebarMenuItem key={i.name}>
                       <SidebarMenuButton asChild isActive={path === `${ALL}/${i.name}`}>
-                        <Link href={`${ALL}/${i.name}`}>
+                        <IconLink href={`${ALL}/${i.name}`}>
                           <span>{i.title}</span>
-                        </Link>
+                        </IconLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
