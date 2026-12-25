@@ -15,8 +15,8 @@ export function CardGrid({ cards, className }: { cards: Card[]; className?: stri
   return (
     <ul className={cn("grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3", className)}>
       {cards.map((card) => (
-        <li key={card.href} className="group relative min-w-0">
-          <div className="aspect-[4/5] overflow-hidden rounded-card border border-line bg-fill transition-colors group-hover:border-ink-3 sm:aspect-[1440/900]">
+        <li key={card.href} className="relative min-w-0">
+          <div className="aspect-[4/5] overflow-hidden rounded-card border border-line bg-fill sm:aspect-[1440/900]">
             <ScreenPicture wide={card.wide} phone={card.phone} sizes={SIZES} className={card.dark ? "dark:hidden" : "block"} />
             {card.dark && <ScreenPicture {...card.dark} sizes={SIZES} className="hidden dark:block" />}
           </div>

@@ -305,6 +305,8 @@ when a task leaves you a choice.
   result and previous and next links come from that line.
 - Marketing pages have no frame lines, section rules or background textures.
   Don't add a border that is not part of a card or a control.
+- A card that is a link has no hover effect: no zoom, lift, shadow or colour. Its arrow
+  has `play="none"`. Icon cards still play their icon.
 - Don't move a highlight between items with `layoutId`. Inside the sticky bar
   it re-measures on scroll and jumps. Place it from `offsetLeft`, as
   `usePill` in `components/site/nav.tsx` does.
