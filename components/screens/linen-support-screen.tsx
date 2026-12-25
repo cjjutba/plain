@@ -1757,7 +1757,8 @@ function Queue({
           </Nothing>
         )
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto px-[11px] pb-20 [scrollbar-width:none]">
+        /* The list says that something is ticked, and the rows follow with CSS, so the first tick does not draw them all. */
+        <ul data-picking={selected.length > 0 || undefined} className="group/list min-h-0 flex-1 overflow-y-auto px-[11px] pb-20 [scrollbar-width:none]">
           {drawn.map(({ conversation, gone }) => (
             <Row
               key={conversation.id}
@@ -1766,10 +1767,9 @@ function Queue({
               now={now}
               /* Only the row itself knows if it is on, so a move draws two rows and not all of them. */
               on={!gone && conversation.id === openId}
-              auto={auto}
+              auto={auto && conversation.id === openId}
               gone={gone}
               picked={selected.includes(conversation.id)}
-              picking={selected.length > 0}
               canEdit={canEdit}
               draft={drafts[conversation.id]}
               replying={replying?.[conversation.id]}
@@ -1806,7 +1806,6 @@ type RowProps = {
   auto: boolean
   gone: boolean
   picked: boolean
-  picking: boolean
   canEdit: boolean
   draft?: Draft
   replying?: string
@@ -1816,7 +1815,7 @@ type RowProps = {
   onMenu: (id: string, what: string) => void
 }
 
-const Row = React.memo(function Row({ conversation, book, now, on, auto, gone, picked, picking, canEdit, draft, replying, onOpen, onPick, onClose, onMenu }: RowProps) {
+const Row = React.memo(function Row({ conversation, book, now, on, auto, gone, picked, canEdit, draft, replying, onOpen, onPick, onClose, onMenu }: RowProps) {
   const { id, unread, subject } = conversation
   const customer = book.customers.get(conversation.customer)
   const name = customer?.name ?? "Unknown"
@@ -1843,7 +1842,7 @@ const Row = React.memo(function Row({ conversation, book, now, on, auto, gone, p
         )}
       />
       <span aria-hidden="true" className="pointer-events-none relative flex h-full gap-2 ps-[13px] pe-[13px] pt-3">
-        <span className={cn("transition-opacity duration-100", (picked || picking) && "opacity-0", canEdit && "md:group-hover/row:opacity-0")}>
+        <span className={cn("transition-opacity duration-100 group-data-picking/list:opacity-0", canEdit && "md:group-hover/row:opacity-0")}>
           <Face id={conversation.customer} name={name} />
         </span>
         <span className="min-w-0 flex-1 pt-[-1px]">
@@ -1868,7 +1867,7 @@ const Row = React.memo(function Row({ conversation, book, now, on, auto, gone, p
       </span>
       {canEdit && (
         <>
-          <Tick picked={picked} label={`Tick ${name}`} onPick={(range) => onPick(id, range)} className={cn("absolute start-[13px] top-3", !picked && !picking && "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 max-md:hidden")} />
+          <Tick picked={picked} label={`Tick ${name}`} onPick={(range) => onPick(id, range)} className="absolute start-[13px] top-3 opacity-0 group-hover/row:opacity-100 group-data-picking/list:opacity-100 focus-visible:opacity-100 max-md:hidden max-md:group-data-picking/list:grid" />
           <span className="absolute end-[44px] top-[5px] flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 max-md:hidden">
             <IconButton label={conversation.status === "closed" ? "Open again" : "Close"} icon={conversation.status === "closed" ? InboxIcon : CloseSign} size={15} onClick={() => onClose(id)} className="size-7" />
             <DropdownMenu>

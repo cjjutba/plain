@@ -3305,7 +3305,8 @@ function ListView({
   onClear: () => void
 }) {
   const { acts, can, person, byId, today } = useKit()
-  const columns = COLUMNS.filter((column) => !hidden.includes(column.id))
+  /* The same list until a column is hidden, so opening a task draws two rows and not all of them. */
+  const columns = React.useMemo(() => COLUMNS.filter((column) => !hidden.includes(column.id)), [hidden])
   const box = React.useRef<HTMLDivElement>(null)
   const [held, setHeld] = React.useState<{ id: string; spot: Spot | null } | null>(null)
   const ghost = React.useRef<HTMLDivElement>(null)
