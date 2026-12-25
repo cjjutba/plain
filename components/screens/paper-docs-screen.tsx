@@ -3906,7 +3906,7 @@ function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnl
           </button>
         </p>
       )}
-      {line && <LinePeek key={line.id} database={value} line={line} readOnly={readOnly} onClose={() => setPeek(null)} onCell={setCell} onOptions={setOptions} onBlocks={(blocks, tag) => setLines(value.lines.map((one) => (one.id === line.id ? { ...one, blocks } : one)), tag)} />}
+      {line && <LinePeek key={line.id} database={value} line={line} readOnly={readOnly} onClose={() => setPeek(null)} onCell={setCell} onOptions={setOptions} onWrite={(doc) => setLines(value.lines.map((one) => (one.id === line.id ? { ...one, cells: { ...one.cells, [title.id]: doc.title || undefined }, blocks: doc.blocks } : one)), `line-${line.id}`)} />}
     </div>
   )
 }
@@ -4539,23 +4539,16 @@ function Board({ database, view, lines, readOnly, onLines, onOpen, onAdd, action
 
 /* ---- A line, opened as a small page */
 
-function LinePeek({ database, line, readOnly, onClose, onCell, onOptions, onBlocks }: { database: Database; line: Line; readOnly: boolean; onClose: () => void; onCell: GridProps["onCell"]; onOptions: GridProps["onOptions"]; onBlocks: (blocks: Block[], tag: string) => void }) {
+function LinePeek({ database, line, readOnly, onClose, onCell, onOptions, onWrite }: { database: Database; line: Line; readOnly: boolean; onClose: () => void; onCell: GridProps["onCell"]; onOptions: GridProps["onOptions"]; onWrite: (doc: Doc) => void }) {
   const { people } = useDesk()
   const [edit, setEdit] = React.useState<string | null>(null)
   const title = database.columns.find((column) => column.type === "title")!
   const [editor] = React.useState(() => createEditor({ title: cellText(title, line.cells[title.id]), blocks: line.blocks ?? [] }))
-  const last = React.useRef({ onBlocks, onCell, title: editor.state.doc.title })
+  /* Enter in the title changes the title and the blocks at once, so they are saved in one go. */
   React.useEffect(() => {
-    last.current = { ...last.current, onBlocks, onCell }
-    const onEdit = (doc: Doc) => {
-      if (doc.title !== last.current.title) {
-        last.current.title = doc.title
-        last.current.onCell(line.id, title.id, doc.title || undefined)
-      } else last.current.onBlocks(doc.blocks, `line-${line.id}`)
-    }
-    editor.tune({ onEdit })
+    editor.tune({ onEdit: onWrite })
     return () => editor.tune({ onEdit: null })
-  }, [editor, line.id, title.id, onBlocks, onCell])
+  }, [editor, onWrite])
 
   return (
     <Dialog open onOpenChange={(on) => !on && onClose()}>

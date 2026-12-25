@@ -2806,7 +2806,7 @@ export function ChatPage({ me, people, channels, messages, read }: { me: string;
       ["onCreateChannel", "(channel: ChatChannel) => Promise<ChatChannel | { error: string } | void>", "", "A new channel, or the first message to someone."],
       ["onUpdateChannel, onLeaveChannel", "(id: string, values: Partial<ChatChannel>) => SaveAnswer, (id: string) => SaveAnswer", "", "The name, topic, description, star, notifications and people of a channel, and leaving it."],
       ["onStatus, onPresence, onPause", "(status: ChatStatus) => SaveAnswer, (presence: \"active\" | \"away\") => SaveAnswer, (until: string | null) => SaveAnswer", "", "Their status, whether they are there, and no notifications until a time."],
-      ["onJoinCall, onLeaveCall, onCallDevice", "(channel: string) => SaveAnswer, (channel: string) => SaveAnswer, (device: \"microphone\" | \"camera\", on: boolean) => void", "", "Start, join and leave a call, and its two switches."],
+      ["onJoinCall, onLeaveCall, onCallDevice", "(channel: string) => SaveAnswer, (channel: string) => SaveAnswer, (device: \"microphone\" | \"camera\", on: boolean) => void", "", "Start, join and leave a call, and its two switches. A new call starts with the microphone on and the camera off."],
       ["onSettings", "(settings: PlumChatSettings) => SaveAnswer", "", "The theme of the frame, compact messages, and what Enter does."],
       ["onSignOut", "() => void", "", "Without it their menu has no Sign out."],
       ["defaultView", "PlumChatView", "\"home\"", "Where it opens: home, dms, activity, files, later, threads, drafts, search or new."],

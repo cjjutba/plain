@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-clock-check",
+  "title": "Clock check icon",
+  "description": "It is on time.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/clock-check.tsx",
+      "content": "import { Icon, draw, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"line\", d: \"M14.45 7.2A6.5 6.5 0 1 0 8.8 14.45\" },\n  { part: \"hands\", as: \"line\", d: \"M8 4.5V8l1.75 1.15\" },\n  { part: \"mark\", as: \"line\", d: \"M10 12.25l1.6 1.6 2.9-3.3\", stone: true },\n]\n\n/* It is on time. */\nconst motion: IconMotion = {\n  ring: settle(0.4),\n  hands: turn(360),\n  mark: draw({ delay: 80 }),\n}\n\nfunction ClockCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClockCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/clock-check.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

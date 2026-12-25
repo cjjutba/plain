@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 
 import { find, grouped } from "@/lib/find";
+import { ICONS, searchIcons } from "@/lib/icons";
 import { ALIASES, searchKit } from "@/lib/kit-search";
 import { library } from "@/lib/library";
 import { START } from "@/lib/search-start";
@@ -18,6 +19,11 @@ test("a name finds the thing first, also when only its start is typed", () => {
 
 test("other names for a thing find it", () => {
   for (const [query, title] of [["modal", "Dialog"], ["snackbar", "Toast"], ["login", "Pill auth"], ["padlock", "Lock"]]) expect(titles(query).slice(0, 3), query).toContain(title);
+});
+
+test("the icons put the plain one before its variants", () => {
+  for (const icon of ICONS.filter((i) => !i.name.includes("-"))) expect(searchIcons(icon.name)[0].name, icon.name).toBe(icon.name);
+  expect(searchIcons("padlock")[0].name).toBe("lock");
 });
 
 test("what someone needs finds the screen with that state, and opens it there", () => {
