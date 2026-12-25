@@ -34,7 +34,7 @@ function Title({ title, pro, text, children }: { title: string; pro?: boolean; t
       <div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">{title}</h1>
-          {pro && <ProBadge className="h-6 px-2.5 text-[12.5px]" />}
+          {pro && <ProBadge />}
         </div>
         <p className="mt-3 text-[16.5px] leading-relaxed text-ink-2">{text}</p>
       </div>

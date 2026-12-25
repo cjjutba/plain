@@ -104,10 +104,6 @@ export function createServer() {
     },
   );
 
-  /* ---------------------------------------------------------------- */
-  /* Tools                                                              */
-  /* ---------------------------------------------------------------- */
-
   server.registerTool(
     "list_components",
     {
@@ -324,10 +320,7 @@ export function createServer() {
     async ({ include_css }) => text(tokensMarkdown({ css: include_css ?? false })),
   );
 
-  /* ---------------------------------------------------------------- */
-  /* Resources: the same text, for clients that attach context by hand   */
-  /* ---------------------------------------------------------------- */
-
+  /* The same text, for clients that attach context by hand. */
   const READERS: Record<(typeof RESOURCES)[number]["uri"], () => string> = {
     "plain://rules": rulesMarkdown,
     "plain://setup": setupMarkdown,
@@ -362,10 +355,6 @@ export function createServer() {
       return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: doc }] };
     },
   );
-
-  /* ---------------------------------------------------------------- */
-  /* Prompt                                                             */
-  /* ---------------------------------------------------------------- */
 
   server.registerPrompt(
     PROMPT.name,

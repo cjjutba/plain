@@ -8,7 +8,7 @@ import { JOIN_BEFORE_BUYING } from "@/lib/accounts";
 import type { Plan } from "./api";
 import { join, useWho } from "./who";
 
-const joinToBuy = (plan: Plan) => join({ title: "Join to get Pro", text: "Your license key waits in your account. Next is the checkout.", wish: { buy: plan } });
+const joinToBuy = (plan: Plan) => join({ title: "Join to unlock Pro", text: "Your license key waits in your account. Next is the checkout.", wish: { buy: plan } });
 
 /**
  * Leads to the checkout. A visitor joins first, in a window over the page. It is a form,

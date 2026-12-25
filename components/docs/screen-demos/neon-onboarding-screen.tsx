@@ -34,9 +34,7 @@ function NeonOnboardingDemo() {
           ...(past("plan") && { plan: "free" }),
         }}
         onStepChange={setAt}
-        onSave={async () => {
-          await later(600);
-        }}
+        onSave={() => later(600)}
         /* Every username is free but "plain". Type that one to see the error. */
         onCheckUsername={async (username) => {
           await later(500);

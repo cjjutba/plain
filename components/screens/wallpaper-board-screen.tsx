@@ -125,6 +125,7 @@ const iconButton =
 const field =
   "w-full rounded-[6px] bg-field px-3 text-[14px] leading-5 text-ink inset-ring inset-ring-line-field transition-shadow duration-100 focus-ring-inset placeholder:text-ink-3 max-md:text-[16px]"
 const caption = "text-[12px] leading-4 font-semibold text-ink-2"
+const DUE = { done: "bg-ok text-(--late-ink)", late: "bg-danger-fill text-(--late-ink)", soon: "bg-(--soon) text-(--soon-on)", later: "" }
 const quietLink = "cursor-pointer rounded-[2px] text-[12px] leading-4 text-ink-2 underline underline-offset-2 focus-ring hover:text-ink"
 
 type PaintName = keyof typeof PAINT
@@ -334,7 +335,6 @@ type Acts = {
   patchLabel: (id: string, values: Partial<BoardLabel>) => void
   dropLabel: (id: string) => void
   board: (values: Partial<WallpaperBoard>) => void
-  go: (href: string) => void
 }
 type Kit = {
   acts: React.RefObject<Acts>
@@ -444,7 +444,7 @@ function Screen({
   const [compose, setCompose] = React.useState<Compose | null>(defaultShow === "compose" && firstList && (onCardCreate || onCardsChange) ? { listId: firstList, before: null } : null)
   const [roving, setRoving] = React.useState<string | null>(null)
   const [drag, setDrag] = React.useState<Drag | null>(null)
-  const [status, setStatus] = React.useState("")
+  const [status, say] = React.useState("")
 
   const root = React.useRef<HTMLDivElement>(null)
   const aim = React.useRef<string | null>(null)
@@ -474,7 +474,6 @@ function Screen({
 
   /* ---- Saving ---- */
 
-  const say = (text: string) => setStatus(text)
   const fail = (what: string, failed: { error: string; replaced?: boolean } | undefined) => {
     if (failed && !failed.replaced) {
       toast.error(what, { description: failed.error })
@@ -591,16 +590,15 @@ function Screen({
     void addCard(event ? { ...card, notes: [event] } : card, before)
     say(`Added ${title.trim()} to ${listTitle(listId)}`)
   }
-  const archiveValues = (archived: boolean) => ({ archived })
   function archive(id: string) {
     const card = cardNow(id)
     if (!card || !can.edit) return
     setPop(null)
     setQuick(null)
     if (openId === id) setOpenId(null)
-    const step: Step = { name: "Archive card", undo: () => void saveCard(id, archiveValues(false)), redo: () => void saveCard(id, archiveValues(true)) }
+    const step: Step = { name: "Archive card", undo: () => void saveCard(id, { archived: false }), redo: () => void saveCard(id, { archived: true }) }
     remember(step)
-    void saveCard(id, archiveValues(true), eventNow("archived this card")).then((ok) => ok || forget(step))
+    void saveCard(id, { archived: true }, eventNow("archived this card")).then((ok) => ok || forget(step))
     say(`Archived ${card.title}`)
     toast("Card archived", {
       description: card.title,
@@ -608,7 +606,7 @@ function Screen({
         label: "Undo",
         onClick: () => {
           forget(step)
-          void saveCard(id, archiveValues(false))
+          void saveCard(id, { archived: false })
         },
       },
     })
@@ -670,7 +668,7 @@ function Screen({
   }
   function archiveAll(id: string) {
     const inside = cards.current().filter((c) => c.listId === id && !c.archived)
-    asOne("Archive all cards", () => inside.forEach((card) => patch(card.id, archiveValues(true), "Archive card", "archived this card")))
+    asOne("Archive all cards", () => inside.forEach((card) => patch(card.id, { archived: true }, "Archive card", "archived this card")))
     toast(`${plural(inside.length, "card")} archived`, { description: listTitle(id) })
   }
 
@@ -692,11 +690,6 @@ function Screen({
   async function patchBoard(values: Partial<WallpaperBoard>) {
     if (!shown || !can.board) return
     fail("The board was not saved", await saved.change({ ids: [shown.id], apply: patchItems<WallpaperBoard>([shown.id], values), save: () => onBoardUpdate?.(values) }))
-  }
-  const go = (href: string) => {
-    if (!safeHref(href)) return
-    if (onNavigate) onNavigate(href)
-    else window.location.assign(href)
   }
 
   /* ---- What is on the board ---- */
@@ -761,7 +754,6 @@ function Screen({
     patchLabel: (id, values) => void patchLabel(id, values),
     dropLabel: (id) => void dropLabel(id),
     board: (values) => void patchBoard(values),
-    go,
   }
   const acts = React.useRef<Acts>(latest)
 
@@ -913,7 +905,7 @@ function Screen({
       lists: can.moveList,
       set: (next) => {
         setDrag(next)
-        if (next && next.kind === "card" && "list" in next.over && next.over.list) setStatus(`Over ${listTitle(next.over.list)}`)
+        if (next && next.kind === "card" && "list" in next.over && next.over.list) say(`Over ${listTitle(next.over.list)}`)
       },
       drop: ({ kind, id, over }) => {
         if ("slot" in over) {
@@ -1082,7 +1074,7 @@ const motionRules = `
 @keyframes wb-window { from { opacity: 0; transform: scale(0.95) } }
 @keyframes wb-bar { from { opacity: 0; transform: translateY(-100%) } }
 @keyframes wb-pulse { 50% { opacity: 0.45 } }
-[data-lifted] [data-tile], [data-lifted]:is([data-tile]) { box-shadow: var(--elev-pop) }
+[data-lifted] [data-tile] { box-shadow: var(--elev-pop) }
 `
 
 /* ------------------------------------------------------------------ */
@@ -2027,7 +2019,7 @@ function CardRows({
     </li>
   )
   return (
-    <ol ref={box} data-cards aria-label={`Cards in ${label}`} className={cn("relative flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 [scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]", cards.length || hole !== undefined || compose ? "-my-1 py-1" : "min-h-0")}>
+    <ol ref={box} data-cards aria-label={`Cards in ${label}`} className={cn("relative flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 [scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]", cards.length || hole !== undefined || compose ? "-my-1 py-1" : undefined)}>
       {cards.map((card) => (
         <React.Fragment key={keyOf?.(card.id) ?? card.id}>
           {hole === card.id && gap}
@@ -2221,7 +2213,7 @@ const CardTile = React.memo(function CardTile({ card, tabbable, still }: { card:
         {!full && (dates || card.description || comments > 0 || card.links?.length || words.all > 0 || on.length > 0) && (
           <div className="mt-1 flex flex-wrap items-center gap-x-1 text-ink-2">
             {dates && (
-              <span className={cn(badge, due === "done" && "bg-ok text-(--late-ink)", due === "late" && "bg-danger-fill text-(--late-ink)", due === "soon" && "bg-(--soon) text-(--soon-on)")}>
+              <span className={cn(badge, DUE[due])}>
                 <ClockIcon play="none" />
                 {dates}
                 {due !== "later" && <span className="sr-only">{{ done: ", done", late: ", late", soon: ", due soon" }[due]}</span>}
@@ -3071,7 +3063,7 @@ function BoardMenu({
   onMarks: (on: boolean) => void
   onKeys: () => void
 }) {
-  const { acts, can, names, people, now, lists } = useKit()
+  const { acts, can, names, people, now } = useKit()
   const [words, setWords] = React.useState("")
   const [sure, setSure] = React.useState<string | null>(null)
   const back = () => onPage("root")
@@ -3173,7 +3165,7 @@ function BoardMenu({
     )
   }
   const seen = VISIBILITY[board.visibility ?? "team"]
-  const away = shelf.length + (lists.length ? cards.filter((card) => card.archived).length : 0)
+  const away = shelf.length + cards.filter((card) => card.archived).length
   const row = "h-9 py-0 font-medium"
   return (
     <>
@@ -3478,7 +3470,7 @@ function CardWindow({ card, onClose, onReturn, row, onOpen, onNavigate, children
                           <ClockIcon play="none" /> Dates
                         </button>
                       )}
-                      <button type="button" data-act="checklist" onClick={pop("checklist")} className={cn(lineButton, "[&_svg]:size-4")}>
+                      <button type="button" data-act="checklist" onClick={pop("checklist")} className={lineButton}>
                         <CheckBoxIcon /> Checklist
                       </button>
                       {!on.length && (
@@ -3539,7 +3531,7 @@ function CardWindow({ card, onClose, onReturn, row, onOpen, onNavigate, children
                         {sayDates(card, now)}
                         {card.due && `, ${sayTime(card.due)}`}
                         {due !== "later" && (
-                          <span className={cn("rounded-[3px] px-1 text-[12px] leading-4", due === "done" && "bg-ok text-(--late-ink)", due === "late" && "bg-danger-fill text-(--late-ink)", due === "soon" && "bg-(--soon) text-(--soon-on)")}>
+                          <span className={cn("rounded-[3px] px-1 text-[12px] leading-4", DUE[due])}>
                             {{ done: "Done", late: "Late", soon: "Due soon" }[due]}
                           </span>
                         )}
@@ -3797,6 +3789,7 @@ function Talk({ card, onNavigate }: { card: WallpaperCard; onNavigate?: (href: s
   const [open, setOpen] = React.useState(false)
   const [text, setText] = React.useState("")
   const [editing, setEditing] = React.useState<{ id: string; text: string } | null>(null)
+  const [sure, setSure] = React.useState("")
   const notes = (card.notes ?? NONE).filter((note: CardNote) => events || !note.event)
   const self = people.find((person) => person.id === me)
   const send = async () => {
@@ -3895,8 +3888,8 @@ function Talk({ card, onNavigate }: { card: WallpaperCard; onNavigate?: (href: s
                           <button type="button" onClick={() => setEditing({ id: note.id, text: note.text })} className={quietLink}>
                             Edit
                           </button>
-                          <button type="button" onClick={() => void acts.current.note(card.id, (list) => list.filter((other) => other.id !== note.id))} className={quietLink}>
-                            Delete
+                          <button type="button" onClick={() => (sure === note.id ? void acts.current.note(card.id, (list) => list.filter((other) => other.id !== note.id)) : setSure(note.id))} onBlur={() => setSure("")} className={cn(quietLink, sure === note.id && "text-danger-ink")}>
+                            {sure === note.id ? "Delete it for good?" : "Delete"}
                           </button>
                         </div>
                       )}
@@ -3936,8 +3929,8 @@ function QuickEdit({ card, box: from, onClose, onReturn, children }: { card: Wal
     { name: "Copy card", Icon: CopyIcon, run: () => (acts.current.copy(card.id), onClose()), show: can.create },
     { name: "Archive", Icon: ArchiveIcon, run: () => acts.current.archive(card.id), show: true },
   ].filter((item) => item.show)
-  const wide = typeof window === "undefined" ? 1512 : window.innerWidth
-  const tall = typeof window === "undefined" ? 945 : window.innerHeight
+  const wide = window.innerWidth
+  const tall = window.innerHeight
   const flip = from.x + from.width + 190 > wide
   const phone = wide < 768
   const y = Math.max(12, Math.min(from.y, tall - items.length * 36 - 16))
@@ -5002,11 +4995,11 @@ function sayAgo(at: string, now: string) {
   if (!now) return sayDay(at, now)
   const minutes = Math.round((count(now) - count(at)) / 6e4)
   if (minutes < 1) return "just now"
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`
-  if (minutes < 1440) return `${Math.floor(minutes / 60)} ${minutes < 120 ? "hour" : "hours"} ago`
+  if (minutes < 60) return `${plural(minutes, "minute")} ago`
+  if (minutes < 1440) return `${plural(Math.floor(minutes / 60), "hour")} ago`
   return `${sayDay(at, now)}, ${sayTime(at)}`
 }
-const plural = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 
 function dueState(card: WallpaperCard, now: string): "done" | "late" | "soon" | "later" {
   if (card.done) return "done"

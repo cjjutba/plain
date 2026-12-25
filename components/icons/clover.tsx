@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
   { part: "one", as: "body", d: "M8 2.28C8.3 1.65 8.88 1.27 9.5 1.27C10.5 1.27 11.25 2.07 11.25 3.15C11.25 4.65 10.1 5.9 8.45 6.95C8.3 7.05 8.15 7.1 8 7.1C7.85 7.1 7.7 7.05 7.55 6.95C5.9 5.9 4.75 4.65 4.75 3.15C4.75 2.07 5.5 1.27 6.5 1.27C7.13 1.27 7.7 1.65 8 2.28Z", stone: true },
 ]
 
-/* It spins for luck. */
+/* The leaves open and the stem sways. */
 const motion: IconMotion = {
   leaves: pop(1.08, "8px 8px"),
   one: pop(1.15, "8px 7px"),

@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
   { part: "tick", as: "line", d: "M9.25 12.25L11 14l3.5-4", over: true, stone: true },
 ]
 
-/* The lid drops back, and the tick is drawn on the parcel again. */
+/* The parcel hops, and the tick is drawn on it again. */
 const motion: IconMotion = {
   box: hop(1.1, "8px 14px"),
   tick: draw({ delay: 120 }),

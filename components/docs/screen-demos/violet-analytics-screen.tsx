@@ -23,7 +23,6 @@ const VIEWS = [
   { value: "error", label: "Error" },
 ];
 
-/** What each view starts with. */
 const STARTS: Record<string, Partial<VioletAnalyticsScreenProps>> = {
   compare: { defaultPage: { at: "report", id: "active" } },
   "chart-menu": { defaultOpen: "chart-menu" },

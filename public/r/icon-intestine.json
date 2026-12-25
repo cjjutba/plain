@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-intestine",
+  "title": "Intestine icon",
+  "description": "It works its way through.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/intestine.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tube\", as: \"line\", d: \"M5 1.5v1.25C5 4 5.5 4.5 6.5 4.5h4.75a1.75 1.75 0 0 1 0 3.5h-6.5a1.75 1.75 0 0 0 0 3.5h4.5c1 0 1.5.55 1.5 1.5v1.5\", stone: true },\n  { part: \"wall\", as: \"line\", d: \"M2 3.25c-.35 1.4-.5 3-.5 4.75s.15 3.35.5 4.75M14 3.25c.35 1.4.5 3 .5 4.75s-.15 3.35-.5 4.75\", low: true },\n]\n\n/* It works its way through. */\nconst motion: IconMotion = {\n  tube: draw(),\n  wall: settle(0.1),\n}\n\nfunction IntestineIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { IntestineIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/intestine.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

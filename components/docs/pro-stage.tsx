@@ -8,6 +8,7 @@ import { ExpandIcon } from "@/components/icons/expand";
 import { MonitorIcon } from "@/components/icons/monitor";
 import { PlayIcon } from "@/components/icons/play";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
+import { useKeepInRow } from "@/components/site/keep-in-row";
 import { ModePair, useLook } from "@/components/site/look";
 import { PartPicture, ProPicture } from "@/components/site/pro-picture";
 import { Button } from "@/components/ui/button";
@@ -77,15 +78,7 @@ const SIZES = "(min-width: 1200px) 1088px, 100vw";
 
 /** The views of a product as small pictures in one row. The one that shows is marked, and stays in sight. */
 function Strip({ label, views, at, onPick }: { label: string; views: ProView[]; at: string; onPick: (id: string) => void }) {
-  const row = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const box = row.current;
-    const now = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!box || !now) return;
-    const a = now.getBoundingClientRect();
-    const b = box.getBoundingClientRect();
-    if (a.left < b.left || a.right > b.right) box.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
-  }, [at]);
+  const row = useKeepInRow<HTMLUListElement>('[aria-pressed="true"]', at);
   return (
     <section aria-label={label}>
       {/* The room around the row is for the outlines, which a box that scrolls would cut. */}
@@ -216,7 +209,6 @@ export function ProStage({
           {running ? (
             <BlockFrame
               key={src}
-              name={view.id}
               src={src}
               title={`${title}, ${view.label}`}
               width={phone ? 390 : 1280}

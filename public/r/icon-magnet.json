@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-magnet",
   "title": "Magnet icon",
-  "description": "It pulls, and the ends buzz.",
+  "description": "It pulls and springs back.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/magnet.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"magnet\", as: \"body\", d: \"M7.58 .8l2.47 2.47l-3.71 3.71a1.75 1.75 0 0 0 2.47 2.47l3.71-3.71l2.47 2.47l-3.71 3.71a5.25 5.25 0 0 1 -7.42-7.42Z\", low: true },\n  { part: \"tips\", as: \"line\", d: \"M5.63 3.1l2.12 2.12M10.58 8.05l2.12 2.12\", cut: true, stone: true },\n]\n\n/* It pulls, and the ends buzz. */\nconst motion: IconMotion = {\n  magnet: nudge(1.1, -1.1),\n  tips: nudge(1.1, -1.1),\n}\n\nfunction MagnetIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MagnetIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"magnet\", as: \"body\", d: \"M7.58 .8l2.47 2.47l-3.71 3.71a1.75 1.75 0 0 0 2.47 2.47l3.71-3.71l2.47 2.47l-3.71 3.71a5.25 5.25 0 0 1 -7.42-7.42Z\", low: true },\n  { part: \"tips\", as: \"line\", d: \"M5.63 3.1l2.12 2.12M10.58 8.05l2.12 2.12\", cut: true, stone: true },\n]\n\n/* It pulls and springs back. */\nconst motion: IconMotion = {\n  magnet: nudge(1.1, -1.1),\n  tips: nudge(1.1, -1.1),\n}\n\nfunction MagnetIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MagnetIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/magnet.tsx"
     }

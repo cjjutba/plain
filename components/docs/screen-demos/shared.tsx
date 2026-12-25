@@ -22,7 +22,7 @@ export function Fresh({ children }: { children: React.ReactNode }) {
   return <Fragment key={visit}>{children}</Fragment>;
 }
 
-/** Opens an item at the start on a wide window only, so a phone starts on the list. Null until it knows. */
+/** True on a wide window. A demo opens an item or places its menu by it. Null until it knows. */
 export function useWide() {
   const [wide, setWide] = useState<boolean | null>(null);
   useEffect(() => {
@@ -43,7 +43,7 @@ export function Asked({ children }: { children: React.ReactNode }) {
 
 /*
  * Starts a flow on any of its steps, or on ?step=. `from` is where the screen
- * starts, `at` is where it is now. Picking a step starts it again from there.
+ * starts, `setAt` tells the menu where it is now. Picking a step starts it again from there.
  * `finish` is for onDone. There is no app behind a flow here, so it says `done`
  * and starts again on the first step.
  * On a phone the menu is at the top, or at the bottom for a screen with a bar there.

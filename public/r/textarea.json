@@ -3,7 +3,6 @@
   "name": "textarea",
   "title": "Textarea",
   "description": "Multi-line field that grows with its content. Same look as Input.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

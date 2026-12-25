@@ -1,7 +1,9 @@
+import { Fragment } from "react";
 import Link from "next/link";
 
 import { ArrowLeftIcon } from "@/components/icons/arrow-left";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
+import type { Prop } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { Toc } from "./toc";
@@ -205,11 +207,28 @@ export function Table({ head, cols, children }: { head: string[]; cols: string[]
   );
 }
 
-export function Swatch({ value }: { value: string }) {
+/** The props of a component, screen or icon. */
+export function PropsTable({ props, cols = ["19%", "33%", "16%", "32%"] }: { props: Prop[]; cols?: string[] }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[12.5px] text-ink">
-      <span aria-hidden className="size-4 shrink-0 rounded-[5px] ring-1 ring-line ring-inset" style={{ background: value }} />
-      {value}
-    </span>
+    <Table head={["Prop", "Type", "Default", "What it does"]} cols={cols}>
+      {props.map(([prop, type, fallback, text]) => (
+        <tr key={prop}>
+          <td className="font-mono text-[12.5px] text-ink">{prop}</td>
+          <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
+          <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
+          <td>{text}</td>
+        </tr>
+      ))}
+    </Table>
   );
+}
+
+/** Names in a sentence: "Avatar, Button and Card". */
+export function Names({ names, children }: { names: readonly string[]; children: (name: string) => React.ReactNode }) {
+  return names.map((name, n) => (
+    <Fragment key={name}>
+      {n > 0 && (n === names.length - 1 ? " and " : ", ")}
+      {children(name)}
+    </Fragment>
+  ));
 }

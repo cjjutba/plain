@@ -6,8 +6,8 @@ from other projects and keep their own terms.
 ## Provider logos
 
 `components/site/brand-icons.tsx` draws the logos of Claude, Claude Code,
-ChatGPT, Codex, Cursor, Gemini, v0, Visual Studio Code and the Model Context
-Protocol. They are trademarks of their owners, shown only to name the tools
+ChatGPT, Codex, Grok Build (formerly Cursor), Gemini, v0, Visual Studio Code
+and the Model Context Protocol. They are trademarks of their owners, shown only to name the tools
 Plain works with. Plain is not affiliated with or endorsed by them, and the
 MIT license gives no rights to these marks.
 

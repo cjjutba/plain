@@ -1,11 +1,14 @@
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-/** Marks one thing that comes with Plain Pro. What is free has no badge. */
-export function ProBadge({ className }: { className?: string }) {
+/**
+ * Marks one thing that comes with Plain Pro. What is free has no badge. `small` is only the mark in a
+ * circle, for what repeats: a list, the sidebar, cards. Its looks are in app/site.css, so a page
+ * with a hundred of them stays light.
+ */
+export function ProBadge({ small, className }: { small?: boolean; className?: string }) {
   return (
-    <Badge variant="brand" data-pro className={cn("h-5 px-2 text-[11.5px]", className)}>
-      Pro
-    </Badge>
+    <span data-pro={small ? "small" : ""} title={small ? "Comes with Plain Pro" : undefined} className={cn("pro-badge", className)}>
+      <span className={small ? "sr-only" : undefined}>Pro</span>
+    </span>
   );
 }
