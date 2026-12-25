@@ -33,7 +33,7 @@ contributions are welcome: see [Contributing](#contributing).
   boards, projects, a calendar, documents, a CRM, team chat, mail, support,
   files, analytics, tables, orders and a home page). Free too. Installing one
   brings every part it uses.
-- **821 icons.** Drawn for Plain in six styles, and they move when they are
+- **997 icons.** Drawn for Plain in six styles, and they move when they are
   used. Install one with `@plain/icon-<name>`, or all of them with `@plain/icons`.
 - **Two densities.** `data-density="compact"` on `<html>` or any container.
 - **An MCP server.** `https://plain.cjjutba.dev/mcp` gives a coding agent

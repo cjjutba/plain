@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ramadan-lantern",
+  "title": "Ramadan lantern icon",
+  "description": "It swings and glows.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ramadan-lantern.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"line\", d: \"M8 2V1\" },\n  { part: \"dome\", as: \"body\", d: \"M8 2C9.75 2.6 11 3.75 11 5.25L8 5.25L5 5.25C5 3.75 6.25 2.6 8 2Z\", stone: true },\n  { part: \"glass\", as: \"body\", d: \"M3.76 6.01C3.91 5.54 4.3 5.25 4.8 5.25L11.2 5.25C11.7 5.25 12.09 5.54 12.24 6.01L12.76 7.74C12.91 8.21 12.85 8.76 12.6 9.19L11.4 11.31C11.15 11.74 10.7 12 10.2 12L5.8 12C5.3 12 4.85 11.74 4.6 11.31L3.4 9.19C3.15 8.76 3.09 8.21 3.24 7.74Z\", low: true },\n  { part: \"flame\", as: \"body\", d: \"M8 6.9C8.9 7.75 9.25 8.4 9.25 9C9.25 9.8 8.75 10.25 8 10.25C7.25 10.25 6.75 9.8 6.75 9C6.75 8.4 7.1 7.75 8 6.9Z\", cut: true },\n  { part: \"base\", as: \"line\", d: \"M5.25 14.25h5.5M8 12v2.25\" },\n]\n\n/* It swings and glows. */\nconst motion: IconMotion = {\n  ring: swing(7, \"8px 1px\"),\n  dome: swing(7, \"8px 1px\"),\n  glass: swing(7, \"8px 1px\"),\n  flame: swing(7, \"8px 1px\"),\n  base: swing(7, \"8px 1px\"),\n}\n\nfunction RamadanLanternIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RamadanLanternIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ramadan-lantern.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

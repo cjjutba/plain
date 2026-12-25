@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-boarding-pass",
+  "title": "Boarding pass icon",
+  "description": "The stub is torn off.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/boarding-pass.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pass\", as: \"body\", d: \"M3.5 3.25h9c1.24 0 2 .76 2 2v5.5c0 1.24-.76 2-2 2h-9c-1.24 0-2-.76-2-2v-5.5c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"tear\", as: \"line\", d: \"M10.5 5v1M10.5 7.5v1M10.5 10v1\", cut: true },\n  { part: \"plane\", as: \"line\", d: \"M4 8h4M6.25 5.75L8 8l-1.75 2.25\", cut: true, stone: true },\n]\n\n/* The stub is torn off. */\nconst motion: IconMotion = {\n  pass: settle(0.3),\n  tear: settle(0.3),\n  plane: nudge(0.9, 0),\n}\n\nfunction BoardingPassIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BoardingPassIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/boarding-pass.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
