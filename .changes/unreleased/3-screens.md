@@ -2,4 +2,4 @@
 type: new
 ---
 
-[Screens](/screens) are whole pages built from the blocks, such as settings, a choice of plans, an AI chat, and the not found and error pages. Installing one brings every part it uses.
+[Screens](/screens) are whole pages and whole flows, such as signing in, setting up a workspace, an issue tracker, a calendar and a mailbox. Each has a look of its own. Installing one brings every part it uses.

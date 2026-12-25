@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-slot-machine",
+  "title": "Slot machine icon",
+  "description": "The lever is pulled.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/slot-machine.tsx",
+      "content": "import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"machine\", as: \"body\", d: \"M3.5 2.5h6.5c1.24 0 2 .76 2 2v7c0 1.24-.76 2-2 2h-6.5c-1.24 0-2-.76-2-2v-7c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"reels\", as: \"line\", d: \"M1.75 5.5h10M1.75 10.5h10M5 5.75v4.5M8.5 5.75v4.5\", cut: true },\n  { part: \"lever\", as: \"line\", d: \"M12 9h.75c.65 0 1-.35 1-1V5.25\" },\n  { part: \"knob\", as: \"body\", d: \"M15 4a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0Z\", stone: true },\n]\n\n/* The lever is pulled. */\nconst motion: IconMotion = {\n  machine: settle(0.3, { delay: 160 }),\n  reels: settle(0.3, { delay: 160 }),\n  lever: stretchY(0.6, \"13px 9px\"),\n  knob: nudge(0, 1.2),\n}\n\nfunction SlotMachineIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SlotMachineIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/slot-machine.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

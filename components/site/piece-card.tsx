@@ -10,13 +10,13 @@ const SIZES = "(min-width: 1200px) 352px, (min-width: 1024px) 30vw, (min-width: 
 export function PieceCard({ href, title, pictures, part = false }: { href: string; title: string; pictures: Pictures; /** A component or a block, which has a picture of any shape. */ part?: boolean }) {
   return (
     /* It opens in a dialog, so its page is not fetched ahead. */
-    <Link href={href} prefetch={false} className="group block min-w-0 rounded-[14px] focus-ring sm:rounded-card">
+    <Link href={href} prefetch={false} className="block min-w-0 rounded-[14px] focus-ring sm:rounded-card">
       {part ? (
         <PartPicture pictures={pictures} sizes={SIZES} alt="" className="aspect-[16/10] rounded-[14px] p-4 sm:rounded-card" imageClassName="max-h-full" />
       ) : (
         <PagePicture pictures={pictures} sizes={SIZES} />
       )}
-      <span className="mt-2.5 block truncate text-[13.5px] leading-5 text-ink-2 transition-colors group-hover:text-ink group-focus-visible:text-ink">{title}</span>
+      <span className="mt-2.5 block truncate text-[13.5px] leading-5 text-ink-2">{title}</span>
     </Link>
   );
 }

@@ -3296,7 +3296,11 @@ function Tags({ items }: { items: StoneFilesItem[] }) {
     setValue("")
     if (!tag || shared.includes(tag)) return
     /* Files that had other tags keep them, so each group of files gets its own list. */
-    const groups = Map.groupBy ? Map.groupBy(items, (item) => (item.tags ?? []).join()) : new Map(items.map((item) => [item.id, [item]]))
+    const groups = new Map<string, typeof items>()
+    for (const item of items) {
+      const tags = (item.tags ?? []).join()
+      groups.set(tags, [...(groups.get(tags) ?? []), item])
+    }
     for (const group of groups.values()) void acts.update(group.map((item) => item.id), { tags: [...(group[0].tags ?? []).filter((one) => one !== tag), tag] }, `Added #${tag}`)
   }
   return (

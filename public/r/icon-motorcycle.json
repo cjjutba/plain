@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-motorcycle",
+  "title": "Motorcycle icon",
+  "description": "It revs up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/motorcycle.tsx",
+      "content": "import { Icon, jiggle, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"wheels\", as: \"body\", d: \"M5.95 11a2.35 2.35 0 1 1 -4.7 0a2.35 2.35 0 1 1 4.7 0Z\", low: true },\n  { part: \"wheels\", as: \"body\", d: \"M14.75 11a2.35 2.35 0 1 1 -4.7 0a2.35 2.35 0 1 1 4.7 0Z\", low: true },\n  { part: \"body\", as: \"body\", d: \"M4.25 7.5c1.35-.6 2.6-.4 3.75.35.9-1.5 2.2-2.1 3.6-1.75l.4 1.35C10.6 8.5 9.9 9.6 9.75 11h-3.5C6.1 9.4 5.4 8.2 4.25 7.5Z\", stone: true },\n  { part: \"bar\", as: \"line\", d: \"M12.4 11l-1.75-7H9\" },\n]\n\n/* It revs up. */\nconst motion: IconMotion = {\n  wheels: settle(0.2),\n  body: jiggle(3, \"3.6px 11px\"),\n  bar: jiggle(3, \"3.6px 11px\"),\n}\n\nfunction MotorcycleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MotorcycleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/motorcycle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

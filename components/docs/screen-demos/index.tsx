@@ -20,13 +20,6 @@ const DEMOS: Record<string, ComponentType> = {
   "lattice-auth-screen": dynamic(() => import("./lattice-auth-screen")),
   "dialog-auth-screen": dynamic(() => import("./dialog-auth-screen")),
   "lilac-auth-screen": dynamic(() => import("./lilac-auth-screen")),
-  "calendar-screen": dynamic(() => import("./calendar-screen")),
-  "projects-screen": dynamic(() => import("./projects-screen")),
-  "board-screen": dynamic(() => import("./board-screen")),
-  "issue-detail-screen": dynamic(() => import("./issue-detail-screen")),
-  "issues-screen": dynamic(() => import("./issues-screen")),
-  "inbox-screen": dynamic(() => import("./inbox-screen")),
-  "overview-screen": dynamic(() => import("./overview-screen")),
   "focus-issues-screen": dynamic(() => import("./focus-issues-screen")),
   "thread-issue-screen": dynamic(() => import("./thread-issue-screen")),
   "wallpaper-board-screen": dynamic(() => import("./wallpaper-board-screen")),
@@ -43,9 +36,6 @@ const DEMOS: Record<string, ComponentType> = {
   "apricot-table-screen": dynamic(() => import("./apricot-table-screen")),
   "counter-orders-screen": dynamic(() => import("./counter-orders-screen")),
   "meadow-home-screen": dynamic(() => import("./meadow-home-screen")),
-  "settings-screen": dynamic(() => import("./settings-screen")),
-  "ask-screen": dynamic(() => import("./ask-screen")),
-  "chat-screen": dynamic(() => import("./chat-screen")),
   "preview-onboarding-screen": dynamic(() => import("./preview-onboarding-screen")),
   "focus-onboarding-screen": dynamic(() => import("./focus-onboarding-screen")),
   "paper-onboarding-screen": dynamic(() => import("./paper-onboarding-screen")),
@@ -61,9 +51,6 @@ const DEMOS: Record<string, ComponentType> = {
   "coral-onboarding-screen": dynamic(() => import("./coral-onboarding-screen")),
   "neon-onboarding-screen": dynamic(() => import("./neon-onboarding-screen")),
   "midnight-onboarding-screen": dynamic(() => import("./midnight-onboarding-screen")),
-  "onboarding-screen": dynamic(() => import("./onboarding-screen")),
-  "plans-screen": dynamic(() => import("./plans-screen")),
-  "status-screen": dynamic(() => import("./status-screen")),
 };
 
 /** The live screen, for /view/<name>, by registry name. */

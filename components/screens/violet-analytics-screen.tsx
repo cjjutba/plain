@@ -1172,7 +1172,7 @@ function FunnelChart({ bars, steps, tall, label }: { bars: FunnelBar[]; steps: s
               <text key={t} x={28} y={foot - tall * t + 4} textAnchor="end" className={cn(mono, "fill-ink-2 text-[11px]")}>{t * 100}%</text>
             ))}
             <line x1={start} x2={wide - 5} y1={foot + 0.5} y2={foot + 0.5} stroke="var(--line-strong)" shapeRendering="crispEdges" />
-            {steps.map((name, s) => (
+            {steps.map((_, s) => (
               <g key={s}>
                 {bars.map((b, k) => {
                   const now = rate(b, s) * tall

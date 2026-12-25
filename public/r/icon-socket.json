@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-socket",
+  "title": "Socket icon",
+  "description": "It is ready for the plug.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/socket.tsx",
+      "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"plate\", as: \"body\", d: \"M4.5 1.5h7c1.86 0 3 1.14 3 3v7c0 1.86-1.14 3-3 3h-7c-1.86 0-3-1.14-3-3v-7c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"hole\", as: \"body\", d: \"M12 8a4 4 0 1 1 -8 0a4 4 0 1 1 8 0Z\", cut: true, lined: true },\n  { part: \"pins\", as: \"line\", d: \"M6.5 7.5v1M9.5 7.5v1\", cut: true, stone: true },\n]\n\n/* It is ready for the plug. */\nconst motion: IconMotion = {\n  plate: settle(0.3),\n  hole: settle(0.3),\n  pins: stretchY(1.5),\n}\n\nfunction SocketIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SocketIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/socket.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
