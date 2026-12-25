@@ -65,7 +65,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
+import { DAY, dayOf, HOUR, MINUTE, toDay as dayText, toTime as timeText } from "@/lib/event-time"
 import { addItem, dropItems, emptied, patchItems, restoreItems, useSavedList, type Created, type Failed } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
@@ -244,9 +246,6 @@ type PastelActions = {
  * as if that clock were UTC. So the server and the browser agree, and no hour
  * is lost when the clocks change.
  */
-const MINUTE = 60_000
-const HOUR = 60 * MINUTE
-const DAY = 24 * HOUR
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
@@ -257,11 +256,8 @@ function toMs(text: string) {
   return Date.UTC(year, month - 1, date, hour, minute)
 }
 const two = (n: number) => String(n).padStart(2, "0")
-const dayText = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-const timeText = (ms: number) => new Date(ms).toISOString().slice(0, 16)
 const toText = (ms: number, whole: boolean) => (whole ? dayText(ms) : timeText(ms))
 const isDay = (text: string) => !text.includes("T")
-const dayOf = (ms: number) => Math.floor(ms / DAY) * DAY
 const weekday = (ms: number) => new Date(ms).getUTCDay()
 const isWeekend = (ms: number) => weekday(ms) % 6 === 0
 const monthName = (ms: number) => MONTHS[new Date(ms).getUTCMonth()]
@@ -630,15 +626,6 @@ function readWords(text: string, { now, minutes, people, lists, calendars, as }:
   words.title = title && title[0].toUpperCase() + title.slice(1)
   marks.sort((a, b) => a[0] - b[0])
   return words
-}
-
-/** The same function on every render, that always runs the newest one. */
-function useLatest<A extends unknown[], R>(run: (...args: A) => R) {
-  const latest = React.useRef(run)
-  React.useLayoutEffect(() => {
-    latest.current = run
-  })
-  return React.useCallback((...args: A) => latest.current(...args), [])
 }
 
 const PHONE = "(max-width: 767px)"
@@ -1745,12 +1732,13 @@ type Bunch = { key: string; name: string; tone?: PastelTone; inbox?: boolean; to
 
 const SORTS: Record<SortBy, string> = { added: "Order added", title: "Title", due: "Deadline", soonest: "Scheduled, earliest", latest: "Scheduled, latest" }
 const GROUPS: Record<GroupBy, string> = { list: "List", date: "Date", none: "Nothing" }
+const groupedBy = (tab: Tab, group: GroupBy | null) => group ?? (tab === "all" ? "list" : tab === "today" ? "none" : "date")
 const inTab = (todo: PastelTodo, tab: Tab, today: number) =>
   tab === "all" ||
   (tab === "inbox" ? !todo.list : tab === "today" ? !!(todo.start && dayOf(toMs(todo.start)) <= today) || !!(todo.due && toMs(todo.due) <= today) : todo.list === tab)
 
 function bunches(todos: PastelTodo[], tab: Tab, { group, sort, done }: Display, lists: PastelList[], today: number): Bunch[] {
-  const by = group ?? (tab === "all" ? "list" : tab === "today" ? "none" : "date")
+  const by = groupedBy(tab, group)
   const mine = todos.filter((todo) => inTab(todo, tab, today))
   const value = (todo: PastelTodo) => (sort === "title" ? todo.title.toLowerCase() : sort === "due" ? (todo.due ?? "9") : sort === "soonest" ? (todo.start ?? "9") : (todo.start ?? "0"))
   if (sort !== "added") mine.sort((a, b) => (value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0) * (sort === "latest" ? -1 : 1))
@@ -2155,9 +2143,9 @@ const TodoPanel = React.memo(function TodoPanel({ todos, lists, now, tab, onTab,
             </DropdownMenuTrigger>
             <DropdownMenuContent {...menuProps} align="end" className={cn(menu, "w-[212px]")}>
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger className={row}>Group by <span className="ms-auto text-ink-3">{GROUPS[display.group ?? (tab === "all" ? "list" : tab === "today" ? "none" : "date")]}</span></DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger className={row}>Group by <span className="ms-auto text-ink-3">{GROUPS[groupedBy(tab, display.group)]}</span></DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className={menu} data-density="compact">
-                  <DropdownMenuRadioGroup value={display.group ?? (tab === "all" ? "list" : tab === "today" ? "none" : "date")} onValueChange={(group) => onDisplay({ ...display, group: group as GroupBy })}>
+                  <DropdownMenuRadioGroup value={groupedBy(tab, display.group)} onValueChange={(group) => onDisplay({ ...display, group: group as GroupBy })}>
                     {Object.entries(GROUPS).map(([value, name]) => <DropdownMenuRadioItem key={value} value={value} className={row}>{name}</DropdownMenuRadioItem>)}
                   </DropdownMenuRadioGroup>
                 </DropdownMenuSubContent>
@@ -3418,14 +3406,15 @@ function PastelCalendarScreen({
     if (openKey && !draft && root.current?.querySelector("[data-card]")?.contains(document.activeElement)) focusEntry(openKey)
     setOpened(null)
   }
+  /** Where a new event goes. */
+  const firstCalendar = () => calendars.items.find((item) => !item.readOnly && !item.hidden) ?? calendars.items.find((item) => !item.readOnly)!
   function startDraft(span: Span, title = "") {
     if (!canEvent) return
     if (draft) closeCard()
-    const calendar = calendars.items.find((item) => !item.readOnly && !item.hidden) ?? calendars.items.find((item) => !item.readOnly)!
     setSelected(NO_IDS)
     setEditing(null)
     setPage("calendar")
-    setDraft({ id: DRAFT, title, calendar: calendar.id, ...spanText(span) })
+    setDraft({ id: DRAFT, title, calendar: firstCalendar().id, ...spanText(span) })
     setOpened({ kind: "event", id: DRAFT, day: dayText(span.start) })
   }
   function saveDraft(as: "event" | "todo") {
@@ -3589,7 +3578,7 @@ function PastelCalendarScreen({
     const event: PastelEvent = {
       id: newId("event"),
       title: words.title,
-      calendar: words.calendar ?? (calendars.items.find((item) => !item.readOnly && !item.hidden) ?? calendars.items.find((item) => !item.readOnly)!).id,
+      calendar: words.calendar ?? firstCalendar().id,
       ...spanText(span),
       where: words.where,
       repeat: words.repeat,

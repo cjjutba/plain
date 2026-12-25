@@ -4,6 +4,7 @@ import "@fontsource-variable/inter/opsz.css"
 
 import * as React from "react"
 
+import { useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
 import { addItem, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
@@ -326,6 +327,8 @@ type Book = {
 }
 type Draft = { kind: "reply" | "note"; text: string; files: SupportFile[]; actions: SupportAction[]; macro?: string }
 type Notice = { id: number; text: string; bad?: boolean; undo?: () => void }
+/** The windows that can be open from the start. */
+const OPENS: string[] = ["commands", "macros", "snooze", "assign", "tag", "shortcuts"]
 type WindowKind = "commands" | "macros" | "snooze" | "send-snooze" | "assign" | "team" | "tag" | "go" | "shortcuts"
 type Then = { close?: boolean; until?: number }
 type Command = { id: string; name: string; icon: Sign; keys?: string; group: "This conversation" | "Write" | "Go" | "Screen"; run: () => void; off?: boolean; quiet?: boolean }
@@ -413,7 +416,8 @@ export function LinenSupportScreen({
   const [tab, setTab] = React.useState(defaultTab)
   const [away, setAway] = React.useState(!!me?.away)
   const [folded, setFolded] = React.useState<Record<string, boolean>>({ "nav:teams": true, "nav:people": true, data: true, recent: true, notes: true, "user-tags": true, tags: true })
-  const [win, setWin] = React.useState<{ kind: WindowKind; open: boolean; from?: WindowKind }>({ kind: startWindow(defaultOpen), open: ["commands", "macros", "snooze", "assign", "tag", "shortcuts"].includes(defaultOpen ?? "") })
+  const [win, setWin] = React.useState<{ kind: WindowKind; open: boolean; from?: WindowKind }>({ kind: startWindow(defaultOpen), open: OPENS.includes(defaultOpen ?? "") })
+  /* These two are kept under the first id a conversation had, so a new one keeps them when the server gives it its id. */
   const [drafts, setDrafts] = React.useState<Record<string, Draft>>(() =>
     defaultOpenId && (defaultDraft || defaultOpen === "note") ? { [defaultOpenId]: { ...EMPTY_DRAFT, kind: defaultOpen === "note" ? "note" : "reply", text: defaultDraft ?? "" } } : {}
   )
@@ -608,9 +612,9 @@ export function LinenSupportScreen({
     say(`${draft.kind === "note" ? "The note was not kept" : `Your answer to ${book.customers.get(one.customer)?.name ?? "the customer"} was not sent`}. ${failed.error}`, { bad: true })
   }
   /** Nothing that was written is lost: it is back in the composer, above what was written since. */
-  const restore = useStable((id: string, draft: Draft) => {
+  const restore = useLatest((id: string, draft: Draft) => {
     if (open?.id === list.currentId(id) && pen.current) pen.current.restore(draft)
-    else setDrafts((old) => ({ ...old, [id]: joined(draft, old[id]) }))
+    else setDrafts((old) => ({ ...old, [list.keyOf(id)]: joined(draft, old[list.keyOf(id)]) }))
   })
   async function start(conversation: SupportConversation) {
     setPage("inbox")
@@ -644,29 +648,32 @@ export function LinenSupportScreen({
       say(`That was not saved. ${answer.message}`, { bad: true })
     }
   }
-  const addLate = useStable((id: string, file: Draft["files"][number]) => {
+  const addLate = useLatest((id: string, file: Draft["files"][number]) => {
     if (open?.id === list.currentId(id) && pen.current) return pen.current.add(file)
-    setDrafts((old) => ({ ...old, [id]: { ...(old[id] ?? EMPTY_DRAFT), files: [...(old[id]?.files ?? NONE), file] } }))
+    const key = list.keyOf(id)
+    setDrafts((old) => ({ ...old, [key]: { ...(old[key] ?? EMPTY_DRAFT), files: [...(old[key]?.files ?? NONE), file] } }))
   })
   function keepDraft(id: string, draft: Draft | undefined) {
+    const key = list.keyOf(id)
     setDrafts((old) => {
-      const { [id]: before, ...rest } = old
+      const { [key]: before, ...rest } = old
       const empty = !draft || (!draft.text.trim() && !draft.files.length && !draft.actions.length)
-      return empty ? (before ? rest : old) : { ...rest, [id]: draft }
+      return empty ? (before ? rest : old) : { ...rest, [key]: draft }
     })
   }
   async function ask(id: string, question: string) {
     const about = conversations.find((one) => one.id === id)
     if (!about || !onAsk) return
     const key = newId("question")
-    const write = (answer: Partial<Question>) => setAsked((old) => ({ ...old, [id]: (old[id] ?? NONE).map((one) => (one.id === key ? { ...one, ...answer } : one)) }))
-    setAsked((old) => ({ ...old, [id]: [...(old[id] ?? NONE), { id: key, question }] }))
+    const kept = list.keyOf(id)
+    const write = (answer: Partial<Question>) => setAsked((old) => ({ ...old, [kept]: (old[kept] ?? NONE).map((one) => (one.id === key ? { ...one, ...answer } : one)) }))
+    setAsked((old) => ({ ...old, [kept]: [...(old[kept] ?? NONE), { id: key, question }] }))
     const answer = await attempt(() => onAsk(question, about), "The assistant did not answer.")
     write(answer.ok ? { answer: answer.value } : { error: answer.message })
   }
   /* The question a view starts with. */
-  const askFirst = useStable(() => {
-    if (defaultQuestion && open && !asked[open.id]) void ask(open.id, defaultQuestion)
+  const askFirst = useLatest(() => {
+    if (defaultQuestion && open && !asked[list.keyOf(open.id)]) void ask(open.id, defaultQuestion)
   })
   React.useEffect(() => {
     const wait = window.setTimeout(askFirst)
@@ -788,7 +795,7 @@ export function LinenSupportScreen({
     else if (page !== "inbox") goPage("inbox")
   }
 
-  const onKey = useStable((event: KeyboardEvent) => {
+  const onKey = useLatest((event: KeyboardEvent) => {
     const at = event.target
     const inside = at === document.body || (at instanceof Node && !!root.current?.contains(at))
     if (!inside || event.defaultPrevented || event.isComposing) return
@@ -820,10 +827,10 @@ export function LinenSupportScreen({
     if (openId) root.current?.querySelector(`[data-row="${CSS.escape(openId)}"]`)?.scrollIntoView({ block: "nearest" })
   }, [openId])
 
-  const openRow = useStable((id: string) => show(id))
-  const pickRow = useStable((id: string, range: boolean) => pick(id, range))
-  const closeRow = useStable((id: string) => (list.current().find((one) => one.id === id)?.status === "closed" ? reopen([id]) : close([id])))
-  const menuRow = useStable((id: string, what: string) => {
+  const openRow = useLatest((id: string) => show(id))
+  const pickRow = useLatest((id: string, range: boolean) => pick(id, range))
+  const closeRow = useLatest((id: string) => (list.current().find((one) => one.id === id)?.status === "closed" ? reopen([id]) : close([id])))
+  const menuRow = useLatest((id: string, what: string) => {
     if (what === "priority") star([id])
     else if (what === "unread") act([id], (one) => ({ unread: !one.unread }))
     else if (what === "mine") assign([id], mine)
@@ -871,7 +878,7 @@ export function LinenSupportScreen({
   )
   const detailsAt = open && (
     <Details
-      key={open.id}
+      key={list.keyOf(open.id)}
       conversation={open}
       customer={customer}
       others={conversations.filter((one) => one.customer === open.customer && one.id !== open.id)}
@@ -883,7 +890,7 @@ export function LinenSupportScreen({
       now={now}
       tab={onAsk ? tab : "details"}
       hasAssistant={!!onAsk}
-      questions={asked[open.id] ?? NONE}
+      questions={asked[list.keyOf(open.id)] ?? NONE}
       folded={folded}
       onFold={(id) => setFolded((old) => ({ ...old, [id]: !old[id] }))}
       onTab={setTab}
@@ -915,11 +922,11 @@ export function LinenSupportScreen({
         onRun={run}
         onLink={(kind, words) => act([open.id], { links: [...(open.links ?? []), { id: newId("link"), kind, title: words, status: "Submitted" }] }, "Ticket added")}
       />
-      <Timeline key={open.id} conversation={open} customer={customer} book={book} now={now} events={events} onDeleteNote={onDeleteNote ? (partId) => void deleteNote(open.id, partId) : undefined} onNavigate={onNavigate} onSay={setSaid} />
+      <Timeline key={list.keyOf(open.id)} conversation={open} customer={customer} book={book} now={now} events={events} onDeleteNote={onDeleteNote ? (partId) => void deleteNote(open.id, partId) : undefined} onNavigate={onNavigate} onSay={setSaid} />
       {waitsFor && <Replying name={waitsFor.name} id={waitsFor.id} />}
       {onSend ? (
         <Composer
-          key={`pen:${open.id}`}
+          key={`pen:${list.keyOf(open.id)}`}
           ref={pen}
           channel={open.channel}
           name={customer?.name ?? "the customer"}
@@ -929,7 +936,7 @@ export function LinenSupportScreen({
           nowWall={nowWall}
           mac={mac}
           startOpen={defaultOpen === "send-menu"}
-          draft={drafts[open.id] ?? EMPTY_DRAFT}
+          draft={drafts[list.keyOf(open.id)] ?? EMPTY_DRAFT}
           onDraft={(draft) => keepDraft(open.id, draft)}
           onAttach={onAttach}
           onLate={(file) => addLate(open.id, file)}
@@ -1020,7 +1027,7 @@ export function LinenSupportScreen({
                     counts={statuses}
                     sort={sort}
                     down={down}
-                    drafts={drafts}
+                    draftOf={(id) => drafts[list.keyOf(id)]}
                     replying={replying}
                     loading={loading}
                     error={error}
@@ -1134,15 +1141,6 @@ const field = "h-9 w-full rounded-lg border border-(--edge) bg-field px-2.5 text
 const darkButton = "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-brand px-3.5 font-semibold text-brand-ink transition-opacity duration-150 hover:opacity-85 focus-ring disabled:opacity-40 max-md:h-10 max-md:px-4"
 const softButton = "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-fill px-3.5 font-semibold text-ink transition-colors duration-150 hover:bg-hover focus-ring max-md:h-10 max-md:px-4"
 
-/** Keeps one function for good that always runs the newest code, so rows that did not change are not drawn again. */
-function useStable<Args extends unknown[], Answer>(newest: (...args: Args) => Answer) {
-  const latest = React.useRef(newest)
-  React.useLayoutEffect(() => {
-    latest.current = newest
-  })
-  return React.useCallback((...args: Args) => latest.current(...args), [])
-}
-
 function IconButton({
   label,
   icon: Icon,
@@ -1208,10 +1206,15 @@ function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemo
   )
 }
 
+/** Text for a pattern, where no sign means anything but itself. */
+const plainly = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+/** The names of the people for a pattern, the longest first. */
+const namesOf = (book: Book) => [...book.people.values()].map((one) => plainly(one.name)).sort((a, b) => b.length - a.length)
+
 /** Words with the ones that were searched for marked. */
 function Marked({ text, words }: { text: string; words: string[] }) {
   if (!words.length) return text
-  const parts = text.split(new RegExp(`(${words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi"))
+  const parts = text.split(new RegExp(`(${words.map(plainly).join("|")})`, "gi"))
   return parts.map((part, n) =>
     n % 2 ? (
       <mark key={n} className="rounded-[3px] bg-(--found) text-ink">
@@ -1661,7 +1664,7 @@ function Queue({
   counts,
   sort,
   down,
-  drafts,
+  draftOf,
   replying,
   loading,
   error,
@@ -1694,7 +1697,7 @@ function Queue({
   counts?: Record<Shown, number>
   sort: Sort
   down: boolean
-  drafts: Record<string, Draft>
+  draftOf: (id: string) => Draft | undefined
   replying?: Record<string, string>
   loading: boolean
   error?: string
@@ -1771,7 +1774,7 @@ function Queue({
               gone={gone}
               picked={selected.includes(conversation.id)}
               canEdit={canEdit}
-              draft={drafts[conversation.id]}
+              draft={draftOf(conversation.id)}
               replying={replying?.[conversation.id]}
               onOpen={onOpen}
               onPick={onPick}
@@ -2643,7 +2646,7 @@ function FileTile({ file, onRemove, onNavigate }: { file: SupportFile; onRemove?
 
 /** Draws the few signs people type: **bold**, _italic_, links, lists and names. Never HTML. */
 function Rich({ text, book, onNavigate }: { text: string; book: Book; onNavigate?: (href: string) => void }) {
-  const names = React.useMemo(() => [...book.people.values()].map((one) => one.name).sort((a, b) => b.length - a.length), [book.people])
+  const names = React.useMemo(() => namesOf(book), [book])
   const blocks: { kind: "p" | "ol" | "ul"; lines: string[] }[] = []
   for (const line of text.split("\n")) {
     const kind = /^\d+[.)] /.test(line) ? "ol" : /^[-*•] /.test(line) ? "ul" : "p"
@@ -2660,7 +2663,7 @@ function Rich({ text, book, onNavigate }: { text: string; book: Book; onNavigate
     ) : (
       words
     )
-  const test = new RegExp(`(\\*\\*[^*\\n]+\\*\\*|\\b_[^_\\n]+_\\b|\\[[^\\]\\n]+\\]\\([^)\\s]+\\)|https?:\\/\\/[^\\s<]*[^\\s<.,;:!?)\\]]${names.length ? `|@(?:${names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})` : ""})`)
+  const test = new RegExp(`(\\*\\*[^*\\n]+\\*\\*|\\b_[^_\\n]+_\\b|\\[[^\\]\\n]+\\]\\([^)\\s]+\\)|https?:\\/\\/[^\\s<]*[^\\s<.,;:!?)\\]]${names.length ? `|@(?:${names.join("|")})` : ""})`)
   const inline = (line: string) =>
     line.split(test).map((bit, n) => {
       if (n % 2 === 0) return bit
@@ -2775,7 +2778,7 @@ function Composer({
 
   /* The draft is kept a moment after the last key, and when you walk away. */
   const dirty = React.useRef<Draft | null>(null)
-  const keep = useStable(() => {
+  const keep = useLatest(() => {
     if (dirty.current) onDraft(dirty.current)
     dirty.current = null
   })
@@ -3081,7 +3084,7 @@ const quietUntilUsed = "transition-opacity duration-150 md:opacity-0 md:group-fo
 
 function Names({ text, book, on }: { text: string; book: Book; on: boolean }) {
   if (!on || !text.includes("@")) return text
-  const names = [...book.people.values()].map((one) => one.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length)
+  const names = namesOf(book)
   return text.split(new RegExp(`(@(?:${names.join("|")}))`)).map((bit, n) =>
     n % 2 ? (
       <mark key={n} className="rounded-[4px] bg-(--at) text-transparent">
@@ -4526,7 +4529,7 @@ function Shortcuts({ commands, mac }: { commands: Command[]; mac: boolean }) {
 /** One line at the bottom that goes by itself, unless the pointer or the focus is on it. */
 function NoticeBar({ notice, keys, onClose }: { notice: Notice; keys: string[]; onClose: () => void }) {
   const [held, setHeld] = React.useState(false)
-  const close = useStable(onClose)
+  const close = useLatest(onClose)
   React.useEffect(() => {
     if (held) return
     const wait = window.setTimeout(close, notice.bad ? 9000 : notice.undo ? 6500 : 2600)
@@ -4656,7 +4659,7 @@ function placeName(place: SupportPlace, book: Book, views: SupportView[]) {
   return names[kind] ?? "Inbox"
 }
 const firstStatus = (place: SupportPlace): Shown => (place.startsWith("agent:") || place === "spam" ? "any" : "open")
-const startWindow = (open?: LinenSupportOpen): WindowKind => (open && ["commands", "macros", "snooze", "assign", "tag", "shortcuts"].includes(open) ? (open as WindowKind) : "commands")
+const startWindow = (open?: LinenSupportOpen): WindowKind => (open && OPENS.includes(open) ? (open as WindowKind) : "commands")
 
 /* Finding them. */
 

@@ -85,6 +85,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useFollowed, useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, formatDate, initials, newId, type SaveAnswer } from "@/lib/block-utils"
 import { addItem, dropItems, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
@@ -312,6 +313,9 @@ type Kit = {
   acts: Acts
   phone: boolean
 }
+/** Whether nobody else can open it. */
+const isOnly = (me: string | undefined, access: StoneFilesAccess[]) => access.length < 2 && (!access[0] || access[0].person === me)
+
 type Acts = {
   open: (id: string) => void
   go: (place: Place) => void
@@ -396,8 +400,8 @@ export function StoneFilesScreen({
   const phone = useMedia("(max-width: 767px)")
   const list = useSavedList<StoneFilesItem>({ defaultItems: items, onChange: onItemsChange })
   const talk = useSavedList<StoneFilesComment>({ defaultItems: comments })
-  const [sections, setSections] = useKept(givenSections)
-  const [activity, setActivity] = useKept(givenActivity)
+  const [sections, setSections] = useFollowed(givenSections)
+  const [activity, setActivity] = useFollowed(givenActivity)
 
   const [place, setPlace] = React.useState<Place>({ view: defaultView, folder: defaultFolder })
   const [file, setFile] = React.useState<string | null>(defaultFile ?? null)
@@ -716,7 +720,7 @@ export function StoneFilesScreen({
     })
   }
 
-  const acts = useLatest<Acts>({
+  const acts = useStable<Acts>({
     open: openItem,
     go,
     star: (ids, on) => void update(ids, { starred: on }, on ? `Added ${nameOf(ids)} to starred` : `Took ${nameOf(ids)} out of starred`),
@@ -878,15 +882,11 @@ export function StoneFilesScreen({
       if (next !== undefined) goTo(next)
     }
   }
-  const latestKey = React.useRef(onKey)
-  React.useLayoutEffect(() => {
-    latestKey.current = onKey
-  })
+  const down = useLatest(onKey)
   React.useEffect(() => {
-    const down = (event: KeyboardEvent) => latestKey.current(event)
     document.addEventListener("keydown", down)
     return () => document.removeEventListener("keydown", down)
-  }, [])
+  }, [down])
 
   /* After a move to another folder the keyboard starts in it. */
   React.useEffect(() => {
@@ -2162,10 +2162,7 @@ function Heading({
               aria-label={`More for ${folder.name}`}
               aria-haspopup="menu"
               className={cn(icon, "-ms-0.5")}
-              onClick={(event) => {
-                const box = event.currentTarget.getBoundingClientRect()
-                acts.menu([folder.id], { x: box.left, y: box.bottom + 4, from: event.currentTarget })
-              }}
+              onClick={(event) => menuUnder(acts, [folder.id], event.currentTarget)}
             >
               <SettingsIcon size={17} />
             </button>
@@ -2392,10 +2389,7 @@ function Tools({
                 aria-label={`More for ${chosen.length} picked`}
                 aria-haspopup="menu"
                 className={cn(quiet, "w-8 px-0 max-md:w-10")}
-                onClick={(event) => {
-                  const box = event.currentTarget.getBoundingClientRect()
-                  acts.menu(chosen, { x: box.left, y: box.bottom + 4, from: event.currentTarget })
-                }}
+                onClick={(event) => menuUnder(acts, chosen, event.currentTarget)}
               >
                 <MoreIcon size={17} />
               </button>
@@ -2706,10 +2700,7 @@ function Dots({ item, className }: { item: StoneFilesItem; className?: string })
       data-dots=""
       aria-label={`More for ${item.name}`}
       aria-haspopup="menu"
-      onClick={(event) => {
-        const box = event.currentTarget.getBoundingClientRect()
-        acts.menu([item.id], { x: box.left - 32, y: box.bottom + 4, from: event.currentTarget.closest<HTMLElement>("[data-id]") })
-      }}
+      onClick={(event) => menuUnder(acts, [item.id], event.currentTarget, 32, event.currentTarget.closest<HTMLElement>("[data-id]"))}
       className={className}
     >
       <MoreIcon size={16} className="rotate-90" />
@@ -2790,7 +2781,7 @@ const ListRow = React.memo(function ListRow(props: RowProps) {
     type: KINDS[item.kind],
     ending: ending(item),
     size: item.kind === "folder" ? `${inside(item.id).length} items` : sizeOf(item.size ?? 0),
-    access: access.length > 1 ? `${access.length} members` : access[0] && access[0].person !== me ? "1 member" : "Only you",
+    access: isOnly(me, access) ? "Only you" : access.length > 1 ? `${access.length} members` : "1 member",
   }
   const name = naming ? (
     <NameField name={item.name} label={`Name of ${item.name}`} taken={siblings(item, kit)} ending={item.kind !== "folder"} onDone={(next) => acts.saveName(item.id, next ?? "")} className="-ms-1.5 h-8" />
@@ -3270,7 +3261,7 @@ function Details({ ids, tab, onTab, activity }: { ids: string[]; tab: "info" | "
                   <span className="block text-ink-2">by {who(one.by).replace("You", "you")}</span>
                 </dd>
                 <dt>Who can open it</dt>
-                <dd>{accessOf(one).length > 1 ? accessOf(one).map((access) => who(access.person)).join(", ") : "Only you"}</dd>
+                <dd>{isOnly(me, accessOf(one)) ? "Only you" : accessOf(one).map((access) => who(access.person)).join(", ")}</dd>
               </>
             )}
           </dl>
@@ -3399,30 +3390,26 @@ function FilePage({
   const go = (way: 1 | -1) => list[at + way] && onItem(list[at + way].id)
   const bigger = (way: 1 | -1) => setZoom((was) => STEPS[Math.max(0, Math.min(STEPS.length - 1, STEPS.indexOf(was) + way))])
 
-  const key = React.useRef<(event: KeyboardEvent) => void>(() => {})
-  React.useLayoutEffect(() => {
-    key.current = (event) => {
-      const target = event.target as HTMLElement
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || target.closest("input,textarea,[role=dialog],[role=menu]")) return
-      if (event.key === "Escape") return onClose()
-      if (event.key === "?") return acts.window({ name: "keys" })
-      const rtl = page.current && getComputedStyle(page.current).direction === "rtl" ? -1 : 1
-      if (event.key === "ArrowRight") return go(rtl as 1 | -1)
-      if (event.key === "ArrowLeft") return go(-rtl as 1 | -1)
-      if (sized && (event.key === "+" || event.key === "=")) return bigger(1)
-      if (sized && event.key === "-") return bigger(-1)
-      if (event.key === "c" && can.comment) {
-        event.preventDefault()
-        onTab(tab === "comments" ? null : "comments")
-      }
+  const down = useLatest((event: KeyboardEvent) => {
+    const target = event.target as HTMLElement
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || target.closest("input,textarea,[role=dialog],[role=menu]")) return
+    if (event.key === "Escape") return onClose()
+    if (event.key === "?") return acts.window({ name: "keys" })
+    const rtl = page.current && getComputedStyle(page.current).direction === "rtl" ? -1 : 1
+    if (event.key === "ArrowRight") return go(rtl as 1 | -1)
+    if (event.key === "ArrowLeft") return go(-rtl as 1 | -1)
+    if (sized && (event.key === "+" || event.key === "=")) return bigger(1)
+    if (sized && event.key === "-") return bigger(-1)
+    if (event.key === "c" && can.comment) {
+      event.preventDefault()
+      onTab(tab === "comments" ? null : "comments")
     }
   })
   React.useEffect(() => {
-    const down = (event: KeyboardEvent) => key.current(event)
     document.addEventListener("keydown", down)
     page.current?.focus({ preventScroll: true })
     return () => document.removeEventListener("keydown", down)
-  }, [])
+  }, [down])
 
   const tool = cn(press, "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2 hover:bg-hover focus-ring aria-expanded:bg-hover disabled:pointer-events-none disabled:text-ink-3 disabled:opacity-60")
   const shut = (
@@ -3438,10 +3425,7 @@ function FilePage({
       aria-label={`More for ${item.name}`}
       aria-haspopup="menu"
       className={icon}
-      onClick={(event) => {
-        const box = event.currentTarget.getBoundingClientRect()
-        acts.menu([item.id], { x: box.left - 32, y: box.bottom + 4, from: event.currentTarget })
-      }}
+      onClick={(event) => menuUnder(acts, [item.id], event.currentTarget, 32)}
     >
       <MoreIcon size={18} />
     </button>
@@ -3490,10 +3474,7 @@ function FilePage({
                 type="button"
                 aria-haspopup="menu"
                 className={cn(tool, "h-7 px-2.5")}
-                onClick={(event) => {
-                  const box = event.currentTarget.getBoundingClientRect()
-                  acts.menu([item.id], { x: box.left, y: box.bottom + 4, from: event.currentTarget })
-                }}
+                onClick={(event) => menuUnder(acts, [item.id], event.currentTarget)}
               >
                 File
               </button>
@@ -4135,7 +4116,7 @@ function Tray({
   const jobs = React.useRef(new Map<string, AbortController>())
   const started = React.useRef(0)
   const [left, setLeft] = React.useState<number | null>(null)
-  const latest = useLatest({ send: onUpload, done: onDone })
+  const latest = useStable({ send: onUpload, done: onDone })
 
   /* These only use what stays the same between two drawings, so an upload can call an older one. */
   function write(next: Sending[]) {
@@ -4355,7 +4336,7 @@ function Tray({
 
 function Snack({ note, onClose }: { note: (Note & { n: number }) | null; onClose: () => void }) {
   const [held, setHeld] = React.useState(false)
-  const close = useLatest({ now: onClose })
+  const close = useStable({ now: onClose })
   React.useEffect(() => {
     if (!note || held) return
     const timer = setTimeout(close.now, note.undo || note.bad ? 8000 : 4000)
@@ -5171,7 +5152,7 @@ function PlaceWindow({ mode, ids, title, start, onPick, onClose, onCreate, time 
   }
   const who = (item: StoneFilesItem) => {
     const access = accessOf(item)
-    return access.length > 1 ? (access.length === people.size ? "Everyone" : `${access.length} people`) : access[0] && access[0].person !== me ? "1 person" : "Only you"
+    return isOnly(me, access) ? "Only you" : access.length === 1 ? "1 person" : access.length === people.size ? "Everyone" : `${access.length} people`
   }
   return (
     <div className="flex h-[min(511px,calc(100svh-180px))] flex-col">
@@ -5335,7 +5316,7 @@ const KeysWindow = () => (
 /* Hooks */
 
 /** One object whose functions always run the newest version, so what gets it need not draw again. */
-function useLatest<T extends object>(value: T): T {
+function useStable<T extends object>(value: T): T {
   const [box] = React.useState(() => latestOf(value))
   React.useLayoutEffect(() => box.set(value))
   return box.stable
@@ -5345,6 +5326,12 @@ function latestOf<T extends object>(first: T) {
   let now = first as Record<string, (...args: unknown[]) => unknown>
   const stable = Object.fromEntries(Object.keys(first).map((key) => [key, (...args: unknown[]) => now[key](...args)])) as T
   return { stable, set: (next: T) => void (now = next as typeof now) }
+}
+
+/** Opens the menu of some files just under a button. */
+function menuUnder(acts: Acts, ids: string[], button: HTMLElement, inset = 0, from: HTMLElement | null = button) {
+  const box = button.getBoundingClientRect()
+  acts.menu(ids, { x: box.left - inset, y: box.bottom + 4, from })
 }
 
 /** Puts the focus on a window itself. Its first button would open a tooltip, and Escape would then close only that. */
@@ -5365,13 +5352,6 @@ function useAfter() {
       next.current = undefined
     },
   }
-}
-
-/** Keeps what the app gave until the app gives something else. */
-function useKept<T>(given: T) {
-  const [state, setState] = React.useState({ given, value: given })
-  if (state.given !== given) setState({ given, value: JSON.stringify(state.given) === JSON.stringify(given) ? state.value : given })
-  return [state.value, React.useCallback((value: T) => setState((was) => ({ ...was, value })), [])] as const
 }
 
 function useMedia(query: string) {

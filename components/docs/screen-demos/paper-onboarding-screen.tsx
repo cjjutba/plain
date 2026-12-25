@@ -5,7 +5,7 @@ import { useState } from "react";
 import { PaperOnboardingScreen, type PaperOnboardingStep } from "@/components/screens/paper-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: PaperOnboardingStep; label: string }[] = [
   { value: "profile", label: "Profile" },
@@ -25,7 +25,7 @@ const LANGUAGES = [
   { label: "Filipino", value: "fil" },
 ];
 
-function PaperOnboardingDemo() {
+export default function PaperOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "Your workspace is ready", "max-sm:absolute lg:left-48");
   const [language, setLanguage] = useState("en");
 
@@ -67,13 +67,5 @@ function PaperOnboardingDemo() {
       {/* Someone stands in the left corner, so the menu stands beside them on a wide window. On a phone it lies in the space under the step. */}
       {picker}
     </div>
-  );
-}
-
-export default function PaperOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <PaperOnboardingDemo />
-    </Asked>
   );
 }

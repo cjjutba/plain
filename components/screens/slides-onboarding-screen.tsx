@@ -1566,10 +1566,8 @@ function SetupStep({ answers, save, focus, back, name, lines, onStop, onSetup }:
   const [at, setAt] = React.useState(0)
   const [problem, setProblem] = React.useState("")
   const [tries, setTries] = React.useState(0)
-  const work = React.useRef({ save, run: () => onSetup?.(answers) as SaveAnswer })
-  React.useEffect(() => {
-    work.current = { save, run: () => onSetup?.(answers) as SaveAnswer }
-  })
+  const finish = useLatest(save)
+  const run = useLatest(() => onSetup?.(answers))
 
   /* The setup that runs. Coming back to the page waits for it, and does not start another. */
   const making = React.useRef<ReturnType<typeof attempt>>(undefined)
@@ -1580,7 +1578,7 @@ function SetupStep({ answers, save, focus, back, name, lines, onStop, onSetup }:
     if (failed()) return
     let live = true
     const begin = setTimeout(async () => {
-      const saved = (making.current ??= attempt(work.current.run, "We could not finish setting up. Your answers are still here."))
+      const saved = (making.current ??= attempt(run, "We could not finish setting up. Your answers are still here."))
       for (let n = 0; n < lines.length; n++) {
         if (!live) return
         setAt(n)
@@ -1590,7 +1588,7 @@ function SetupStep({ answers, save, focus, back, name, lines, onStop, onSetup }:
       }
       const answer = await saved
       if (!live) return
-      if (answer.ok) work.current.save({})
+      if (answer.ok) finish({})
       else {
         making.current = undefined
         setProblem(answer.message)
@@ -1601,7 +1599,7 @@ function SetupStep({ answers, save, focus, back, name, lines, onStop, onSetup }:
       live = false
       clearTimeout(begin)
     }
-  }, [tries, lines.length, onStop, failed])
+  }, [tries, lines.length, onStop, failed, finish, run])
 
   const again = () => {
     onStop(false)

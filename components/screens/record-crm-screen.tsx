@@ -3,7 +3,9 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
+import { useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, formatDate, initials, localDay, minorUnits, money, newId } from "@/lib/block-utils"
+import { readNumberWithUnit, writeNumber } from "@/lib/read-number"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
@@ -796,7 +798,7 @@ function RecordCrmScreen({
 
   /* One key each, and only when nobody is typing and no window is open. */
   const goKey = React.useRef(0)
-  const onKey = useStable((event: KeyboardEvent) => {
+  const onKey = useLatest((event: KeyboardEvent) => {
     const command = event.metaKey || event.ctrlKey
     const active = document.activeElement
     if (event.defaultPrevented || !root.current || (active && active !== document.body && !root.current.contains(active))) return
@@ -1953,7 +1955,7 @@ function Grid({
       if (name) update(object, [id], { name })
     } else update(object, [id], { values: { [f.id]: value } })
   }
-  const done = useStable((id: string, col: number, value?: CrmValue, go?: "down" | "next" | "before") => {
+  const done = useLatest((id: string, col: number, value?: CrmValue, go?: "down" | "next" | "before") => {
     if (value !== undefined) put(id, every[col].field, value)
     if (go) move(go === "down" ? 1 : 0, go === "next" ? 1 : go === "before" ? -1 : 0, { row: id, col })
     else focus({ row: id, col })
@@ -2777,9 +2779,13 @@ function Editor({ field: f, value, seed, onDone, className }: { field: CrmField;
   }
   if (typed) {
     const keep = (move?: "down" | "next" | "before") => {
+      if (over.current) return
       if (text === first) return finish(undefined, move)
       const next = parse(text, f, book)
-      if (next === undefined) return move ? setBad(true) : finish(undefined)
+      if (next === undefined) {
+        toast(`"${text.slice(0, 40)}" does not fit in ${f.name}.`, { id: "crm-unread" })
+        return move ? setBad(true) : finish(undefined)
+      }
       finish(JSON.stringify(next) === JSON.stringify(value) ? undefined : next, move)
     }
     return (
@@ -5071,7 +5077,7 @@ function say(value: CrmValue, f: CrmField, book: Book, format: CrmFormat | undef
     case "money":
       return money(Number(value), book.currency, format === "short" ? { notation: "compact", maximumFractionDigits: 1 } : { minimumFractionDigits: 0 })
     case "number":
-      return (format === "full" ? EXACT : COUNT).format(Number(value))
+      return format === "full" ? writeNumber(EXACT.format(Number(value))) : COUNT.format(Number(value))
     case "date":
       return format === "ago" ? ago(String(value), book.now) : formatDate(fromDay(String(value)), DAY)
     case "link":
@@ -5089,9 +5095,11 @@ function parse(text: string, f: CrmField, book: Book): CrmValue | undefined {
   switch (f.type) {
     case "number":
     case "money": {
-      const [, digits, unit = ""] = /^[^\d-]*(-?[\d,.\s]+)\s*([km]?)[^\d]*$/i.exec(words) ?? []
-      const number = digits ? Number(digits.replace(/[,\s]/g, "")) * ({ k: 1e3, m: 1e6 }[unit.toLowerCase()] ?? 1) : NaN
-      return Number.isNaN(number) ? undefined : f.type === "money" ? Math.round(number * minorUnits(book.currency)) : number
+      const [, digits = words, size = "", rest = ""] = /^(.*\d[.,]?)\s*([km])(?!\p{L})(\D*)$/iu.exec(words) ?? []
+      const unit = f.type === "money" ? minorUnits(book.currency) : 1
+      /* "1.250m" is a bit more than a million. */
+      const number = readNumberWithUnit(digits + rest, size ? 3 : Math.round(Math.log10(unit))) * ({ k: 1e3, m: 1e6 }[size.toLowerCase()] ?? 1)
+      return Number.isNaN(number) ? undefined : f.type === "money" ? Math.round(number * unit) : number
     }
     case "date": {
       const day = new Date(/^\d{4}-\d\d-\d\d$/.test(words) ? `${words}T00:00:00` : words)
@@ -5296,15 +5304,6 @@ const minuteNow = () => Math.floor(Date.now() / 60000) * 60000
 /** The time in milliseconds, or null until the page runs: the server has another clock. */
 function useClock(given?: string) {
   return React.useSyncExternalStore(given ? never : everyMinute, given ? () => Date.parse(given) : minuteNow, given ? () => Date.parse(given) : () => null)
-}
-
-/** The same function every time, that runs the newest code. */
-function useStable<Args extends unknown[], Out>(run: (...args: Args) => Out) {
-  const latest = React.useRef(run)
-  React.useLayoutEffect(() => {
-    latest.current = run
-  })
-  return React.useCallback((...args: Args) => latest.current(...args), [])
 }
 
 export {

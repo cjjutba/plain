@@ -60,6 +60,7 @@ const soft = cn(
   ease,
   ring
 )
+const trigger = "w-full rounded-[12px]! text-base data-[size=default]:h-10! outline-(--halo) focus-visible:outline-2 focus-visible:outline-offset-1 sm:text-[14px]"
 const textLink = cn("cursor-pointer rounded-[6px] aria-disabled:cursor-default aria-disabled:no-underline", ring)
 
 /** The shortest password that is accepted. Your server has to check it too. */
@@ -345,6 +346,16 @@ function DialogAuthScreen({
     )
   }
 
+  function under(text: string, to: DialogAuthStep, className = "mt-2") {
+    return (
+      <p className={cn(className, "text-center leading-6")}>
+        <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go(to)}>
+          {text}
+        </button>
+      </p>
+    )
+  }
+
   function sheet() {
     if (step === "password") {
       return (
@@ -437,22 +448,8 @@ function DialogAuthScreen({
               done()
             }}
           />
-          {by === "app" ? (
-            <p className="mt-6 text-center leading-6">
-              <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go("method")}>
-                Choose another method
-              </button>
-            </p>
-          ) : (
-            <>
-              <Resend justSent={moved} onResend={() => actions.onSendCode(email, by)} />
-              <p className="mt-2 text-center leading-6">
-                <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go("method")}>
-                  Choose another method
-                </button>
-              </p>
-            </>
-          )}
+          {by !== "app" && <Resend justSent={moved} onResend={() => actions.onSendCode(email, by)} />}
+          {under("Choose another method", "method", by === "app" ? "mt-6" : "mt-2")}
         </>
       )
     }
@@ -472,11 +469,7 @@ function DialogAuthScreen({
             }}
           />
           <Resend justSent={moved} onResend={() => actions.onSignUp({ ...details, email })} />
-          <p className="mt-2 text-center leading-6">
-            <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go("sign-up")}>
-              Use another email
-            </button>
-          </p>
+          {under("Use another email", "sign-up")}
         </>
       )
     }
@@ -512,11 +505,7 @@ function DialogAuthScreen({
             }}
           />
           <Resend justSent={moved} onResend={() => actions.onSendReset(email)} />
-          <p className="mt-2 text-center leading-6">
-            <button type="button" className={cn(textLink, "font-medium text-(--link) hover:underline")} onClick={() => go("password")}>
-              Back to password
-            </button>
-          </p>
+          {under("Back to password", "password")}
         </>
       )
     }
@@ -767,19 +756,10 @@ function SignUpForm({
           Country
         </label>
         <Select value={value.country} onValueChange={(next) => set("country", next)}>
-          <SelectTrigger
-            id={countryId}
-            className="mt-1 w-full rounded-[12px]! text-base data-[size=default]:h-10! outline-(--halo) focus-visible:outline-2 focus-visible:outline-offset-1 sm:text-[14px]"
-          >
+          <SelectTrigger id={countryId} className={cn(trigger, "mt-1")}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
-            {countries.map((country) => (
-              <SelectItem key={country.value} value={country.value}>
-                {country.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
+          <Options list={countries} />
         </Select>
       </div>
       <div>
@@ -818,6 +798,18 @@ function SignUpForm({
   )
 }
 
+function Options({ list }: { list: Option[] }) {
+  return (
+    <SelectContent>
+      {list.map((option) => (
+        <SelectItem key={option.value} value={option.value}>
+          {option.label}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  )
+}
+
 function ProfileForm({
   focus,
   fields,
@@ -844,9 +836,6 @@ function ProfileForm({
     setWrong((current) => ({ ...current, [key]: undefined }))
     form.setError("")
   }
-
-  const trigger =
-    "mt-1.5 w-full rounded-[12px]! text-base data-[size=default]:h-10! outline-(--halo) focus-visible:outline-2 focus-visible:outline-offset-1 sm:text-[14px]"
 
   return (
     <form
@@ -893,17 +882,11 @@ function ProfileForm({
             aria-required
             aria-invalid={wrong.field ? true : undefined}
             aria-describedby={wrong.field ? `${fieldId}-error` : undefined}
-            className={trigger}
+            className={cn(trigger, "mt-1.5")}
           >
             <SelectValue placeholder="Select a kind of work" />
           </SelectTrigger>
-          <SelectContent>
-            {fields.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
+          <Options list={fields} />
         </Select>
         <Problem id={`${fieldId}-error`} className="mt-1">
           {wrong.field}
@@ -933,16 +916,10 @@ function ProfileForm({
           What is your role there?
         </label>
         <Select value={value.role} onValueChange={(next) => set("role", next)}>
-          <SelectTrigger id={roleId} className={trigger}>
+          <SelectTrigger id={roleId} className={cn(trigger, "mt-1.5")}>
             <SelectValue placeholder="Please select" />
           </SelectTrigger>
-          <SelectContent>
-            {roles.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
+          <Options list={roles} />
         </Select>
       </div>
       <Problem>{form.error}</Problem>

@@ -1774,18 +1774,13 @@ function MonthlyStep({ goals, priorities, onChange, onNext }: { goals: CoralGoal
 
 function Building({ lines, onBuild, onBuilt }: { lines: string[]; onBuild: () => ReturnType<typeof attempt>; onBuilt: () => void }) {
   const [state, setState] = React.useState<{ error?: string; ready?: boolean }>({})
-  /* The build that runs. Coming back to the page waits for it, and does not start another. */
-  const work = React.useRef<ReturnType<typeof onBuild>>(undefined)
   const visit = useVisit()
 
   async function build() {
     const isHere = visit()
-    const answer = await (work.current ??= onBuild())
+    const answer = await onBuild()
     if (!isHere()) return
-    if (!answer.ok) {
-      work.current = undefined
-      return setState({ error: answer.message })
-    }
+    if (!answer.ok) return setState({ error: answer.message })
     /* Every line gets its tick before the page changes. */
     setState({ ready: true })
     setTimeout(() => isHere() && onBuilt(), 700)

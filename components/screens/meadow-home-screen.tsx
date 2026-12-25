@@ -3307,7 +3307,7 @@ function Lines({ on, empty, narrow }: { on: string; empty: string; narrow?: bool
 }
 
 function SchedulePage({ project }: { project: HomeProject }) {
-  const { events, in: inside, clock, can, person, caps } = useHome()
+  const { events, in: inside, clock, can, caps } = useHome()
   const all = inside(events, project.id)
   const [day, setDay] = React.useState(clock.today)
   const [adding, setAdding] = React.useState(false)
@@ -3356,7 +3356,6 @@ function SchedulePage({ project }: { project: HomeProject }) {
                           <p className="flex flex-wrap items-center gap-2 text-[15px] leading-6 text-ink-2">
                             {timeOf(e, clock)}
                             <Faces ids={e.people ?? NONE} max={5} size="size-5 text-[8px]" />
-                            <span className="sr-only">{(e.people ?? NONE).map((id) => person(id).name).join(", ")}</span>
                           </p>
                         </li>
                       ))}
