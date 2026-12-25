@@ -49,6 +49,7 @@ const COLUMNS: Column[] = [
  * element that changes with `member:` and `visitor:`, so the page has it once.
  */
 export function LibraryHome({ className }: { className?: string }) {
+  const latest = latestCards(library());
   return (
     <section
       aria-label="The library"
@@ -86,7 +87,7 @@ export function LibraryHome({ className }: { className?: string }) {
         ))}
       </nav>
       <div className="sm:mt-12 visitor:mt-10">
-        <LibraryGrid first={latestCards(library()).slice(0, FIRST)} />
+        <LibraryGrid first={latest.slice(0, FIRST)} total={latest.length} />
       </div>
     </section>
   );

@@ -137,7 +137,10 @@ when a task leaves you a choice.
   the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
 - `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
   pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order
-  of "Latest" and what the other tabs show, and `BY_DATE` is for the New tab of the screens page. Add a new set of screens to both.
+  of "Latest" and what the other tabs show, and `BY_DATE` is for the New tab of the screens page. Add a new set of
+  screens to both. The page carries the first
+  cards, and `lib/cards.ts` cuts the rest into small files that `lib/use-cards.ts` asks for.
+- `components/site/more-on-scroll.tsx`: the end of a list that grows while someone scrolls. Use it for every such list.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
   (`home-swap`), a search that types itself over a row of screens (`home-search`), a tile for each
   kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the

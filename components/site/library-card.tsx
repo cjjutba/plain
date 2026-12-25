@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import Link from "next/link";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,8 +30,8 @@ function CardPicture({ card: { kind, pictures, thumb, mode }, eager }: { card: L
 /** What moves in the box of a picture until the picture is there. */
 export const CARD_LOADING = <Skeleton className="absolute inset-0 rounded-[14px] bg-hover sm:rounded-card" />;
 
-/** A picture with its name under it. It is the card of the library home and of the pages with every screen or block. */
-export function LibraryCardItem({ card, eager, late, tryIt }: { card: LibraryCard; eager?: boolean; /** It came after the page did, so its picture is still on its way. */ late?: boolean; /** A free screen has a button that opens it live. */ tryIt?: boolean }) {
+/** A picture with its name under it. It is the card of the library home and of the pages with every screen or block. Kept as it is while more come after it, or a long list would draw every card again. */
+export const LibraryCardItem = memo(function LibraryCardItem({ card, eager, late, tryIt }: { card: LibraryCard; eager?: boolean; /** It came after the page did, so its picture is still on its way. */ late?: boolean; /** A free screen has a button that opens it live. */ tryIt?: boolean }) {
   const [waits, setWaits] = useState(late && !!(card.pictures ?? card.thumb));
   return (
     /* What has no picture at phone size takes the whole row on a phone. */
@@ -50,4 +50,4 @@ export function LibraryCardItem({ card, eager, late, tryIt }: { card: LibraryCar
       </p>
     </li>
   );
-}
+});

@@ -19,7 +19,7 @@ type Group<T extends string> = {
 export const PILL =
   "inline-flex h-9 shrink-0 items-center rounded-pill px-3 sm:px-3.5 text-[14px] font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-pressed:bg-fill aria-pressed:text-ink aria-selected:bg-fill aria-selected:text-ink aria-[current]:bg-fill aria-[current]:text-ink";
 
-function Choices<T extends string>({ group: { label, choices, picked, onPick }, className, onNear }: { group: Group<T>; className?: string; onNear?: () => void }) {
+function Choices<T extends string>({ group: { label, choices, picked, onPick }, className }: { group: Group<T>; className?: string }) {
   return (
     <div role="group" aria-label={label} className={cn("flex max-w-full min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]", className)}>
       {choices.map((choice) =>
@@ -41,7 +41,7 @@ function Choices<T extends string>({ group: { label, choices, picked, onPick }, 
             {choice.label}
           </Link>
         ) : (
-          <button key={choice.id} type="button" aria-pressed={choice.id === picked} onPointerEnter={onNear} onClick={() => onPick?.(choice.id)} className={cn(PILL, choice.className)}>
+          <button key={choice.id} type="button" aria-pressed={choice.id === picked} onClick={() => onPick?.(choice.id)} className={cn(PILL, choice.className)}>
             {choice.label}
           </button>
         ),
@@ -65,21 +65,18 @@ export function FilterRow<A extends string, B extends string>({
   show,
   also,
   after,
-  onNear,
   stays = false,
 }: {
   before?: React.ReactNode;
   show?: Group<A>;
   also?: Group<B>;
   after?: React.ReactNode;
-  /** Someone is about to press one. */
-  onNear?: () => void;
   stays?: boolean;
 }) {
   const left = (
     <>
       {before}
-      {show && <Choices group={show} onNear={onNear} />}
+      {show && <Choices group={show} />}
     </>
   );
   if (stays && !also)
@@ -94,7 +91,7 @@ export function FilterRow<A extends string, B extends string>({
       <div className={cn("contents sm:flex sm:items-center sm:justify-between sm:gap-6 sm:py-2.5", STUCK, GUTTER)}>
         <div className={cn("flex min-w-0 items-center gap-1 max-sm:px-5 max-sm:py-2 sm:gap-2", STUCK, "sm:static sm:bg-transparent sm:backdrop-blur-none")}>{left}</div>
         <div className="flex shrink-0 items-center justify-between gap-1 max-sm:px-5 max-sm:pt-1 sm:gap-2">
-          {also && <Choices group={also} onNear={onNear} />}
+          {also && <Choices group={also} />}
           {after}
         </div>
       </div>
@@ -102,7 +99,7 @@ export function FilterRow<A extends string, B extends string>({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-3">
       <div className="flex max-w-full min-w-0 items-center gap-1 sm:gap-2">{left}</div>
-      {also && <Choices group={also} onNear={onNear} />}
+      {also && <Choices group={also} />}
       {after}
     </div>
   );
