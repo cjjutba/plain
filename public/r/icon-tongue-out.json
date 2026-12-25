@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tongue-out",
+  "title": "Playful face icon",
+  "description": "It sticks out its tongue.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tongue-out.tsx",
+      "content": "import { Icon, jiggle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"face\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M5.75 6v.9M10.25 6v.9\", cut: true },\n  { part: \"mouth\", as: \"line\", d: \"M5 9.5h6\", cut: true },\n  { part: \"tongue\", as: \"line\", d: \"M7.5 9.75v1.1a1.25 1.25 0 0 0 2.5 0v-1.1\", cut: true, stone: true },\n]\n\n/* It sticks out its tongue. */\nconst motion: IconMotion = {\n  face: jiggle(6),\n  eyes: jiggle(6),\n  mouth: jiggle(6),\n  tongue: stretchY(0.4, \"8.75px 9.5px\"),\n}\n\nfunction TongueOutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TongueOutIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tongue-out.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

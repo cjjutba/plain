@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-video-sparkle",
+  "title": "Video sparkle icon",
+  "description": "It makes the video.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/video-sparkle.tsx",
+      "content": "import { Icon, nudge, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"camera\", as: \"body\", d: \"M4 3.5h4c1.55 0 2.5 .95 2.5 2.5v4c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-4c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"lens\", as: \"body\", d: \"M12.25 7l1.45-1.05c.45-.35.8-.15.8.4v3.3c0 .55-.35.75-.8.4L12.25 9Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M6 5.25C6.44 7.16 6.84 7.56 8.75 8C6.84 8.44 6.44 8.84 6 10.75C5.56 8.84 5.16 8.44 3.25 8C5.16 7.56 5.56 7.16 6 5.25Z\", cut: true, stone: true },\n]\n\n/* It makes the video. */\nconst motion: IconMotion = {\n  camera: settle(0.3),\n  lens: nudge(0.7, 0),\n  mark: turn(90, \"6px 8px\"),\n}\n\nfunction VideoSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VideoSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/video-sparkle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

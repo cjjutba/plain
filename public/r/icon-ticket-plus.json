@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ticket-plus",
+  "title": "New ticket icon",
+  "description": "A new ticket opens.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ticket-plus.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ticket\", as: \"body\", d: \"M4 3.5h8c1.65 0 2.5.85 2.5 2.5v.35a1.75 1.75 0 0 0 0 3.3V10c0 1.65-.85 2.5-2.5 2.5H4c-1.65 0-2.5-.85-2.5-2.5v-.35a1.75 1.75 0 0 0 0-3.3V6C1.5 4.35 2.35 3.5 4 3.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 6v4M6 8h4\", cut: true, stone: true },\n]\n\n/* A new ticket opens. */\nconst motion: IconMotion = {\n  ticket: settle(0.4),\n  mark: turn(90),\n}\n\nfunction TicketPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TicketPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ticket-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

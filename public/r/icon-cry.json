@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-cry",
+  "title": "Crying face icon",
+  "description": "A tear falls.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/cry.tsx",
+      "content": "import { Icon, jiggle, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"face\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M4.75 6.75c.3.4.65.6 1.1.6s.8-.2 1.1-.6M9.05 6.75c.3.4.65.6 1.1.6s.8-.2 1.1-.6\", cut: true },\n  { part: \"mouth\", as: \"line\", d: \"M6 11.6c.5-.75 1.15-1.1 2-1.1s1.5.35 2 1.1\", cut: true },\n  { part: \"tear\", as: \"dot\", d: \"M11.1 8.6c.65.8 1 1.35 1 1.85a1 1 0 0 1-2 0c0-.5.35-1.05 1-1.85Z\", cut: true, stone: true },\n]\n\n/* A tear falls. */\nconst motion: IconMotion = {\n  face: jiggle(6),\n  eyes: jiggle(6),\n  mouth: jiggle(6),\n  tear: nudge(0, 1.2),\n}\n\nfunction CryIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CryIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/cry.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-more",
   "title": "More icon",
-  "description": "The dots hop in turn.",
+  "description": "The dots rise and sink one after another.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/more.tsx",
-      "content": "import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"first\", as: \"dot\", d: \"M4.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\" },\n  { part: \"second\", as: \"dot\", d: \"M9.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", stone: true },\n  { part: \"third\", as: \"dot\", d: \"M14.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\" },\n]\n\n/* The dots hop in turn. */\nconst motion: IconMotion = {\n  first: hop(2, \"3.25px 9.3px\"),\n  second: hop(2, \"8px 9.3px\", { delay: 70 }),\n  third: hop(2, \"12.75px 9.3px\", { delay: 140 }),\n}\n\nfunction MoreIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoreIcon }\n",
+      "content": "import { Icon, wave, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"first\", as: \"dot\", d: \"M4.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\" },\n  { part: \"second\", as: \"dot\", d: \"M9.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", stone: true },\n  { part: \"third\", as: \"dot\", d: \"M14.1 8a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\" },\n]\n\n/* The dots rise and sink one after another. */\nconst motion: IconMotion = {\n  first: wave(2),\n  second: wave(2, { delay: 90 }),\n  third: wave(2, { delay: 180 }),\n}\n\nfunction MoreIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoreIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/more.tsx"
     }

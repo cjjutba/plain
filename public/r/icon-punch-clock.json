@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-punch-clock",
+  "title": "Punch clock icon",
+  "description": "The card goes in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/punch-clock.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"card\", as: \"line\", d: \"M5.25 10.5v2.25c0 1.15.6 1.75 1.75 1.75h2c1.15 0 1.75-.6 1.75-1.75V10.5\", stone: true },\n  { part: \"case\", as: \"body\", d: \"M5 1.5h6c1.55 0 2.5 .95 2.5 2.5v4c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-4c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"dial\", as: \"line\", d: \"M10.5 6a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 1 1 5 0ZM8 4.75V6l.9.6\", cut: true },\n]\n\n/* The card goes in. */\nconst motion: IconMotion = {\n  card: nudge(0, -1),\n  case: settle(0.2),\n  dial: settle(0.2),\n}\n\nfunction PunchClockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PunchClockIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/punch-clock.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

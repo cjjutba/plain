@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* It is kept out. */
 const motion: IconMotion = {
   shield: settle(0.4),
-  mark: turn(90, "8px 7.75px"),
+  mark: turn(180, "8px 7.75px"),
 }
 
 function ShieldBanIcon(props: IconProps) {

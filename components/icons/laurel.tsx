@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   stems: settle(0.2),
   leaves: pop(1.05, "8px 9px"),
-  mark: turn(72, "8px 6.3px"),
+  mark: turn(72, "8px 6.4px"),
 }
 
 function LaurelIcon(props: IconProps) {

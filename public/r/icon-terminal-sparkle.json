@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-terminal-sparkle",
+  "title": "Terminal sparkle icon",
+  "description": "It runs the command.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/terminal-sparkle.tsx",
+      "content": "import { Icon, draw, nudge, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"prompt\", as: \"line\", d: \"M2 4.5L5.05 7.55Q5.5 8 5.05 8.45L2 11.5\" },\n  { part: \"line\", as: \"line\", d: \"M7.5 12.5h6.5\" },\n  { part: \"mark\", as: \"body\", d: \"M11 1.8C11.51 4.03 11.97 4.49 14.2 5C11.97 5.51 11.51 5.97 11 8.2C10.49 5.97 10.03 5.51 7.8 5C10.03 4.49 10.49 4.03 11 1.8Z\", stone: true },\n]\n\n/* It runs the command. */\nconst motion: IconMotion = {\n  prompt: nudge(0.9, 0),\n  line: draw(),\n  mark: turn(90, \"11px 5px\"),\n}\n\nfunction TerminalSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TerminalSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/terminal-sparkle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

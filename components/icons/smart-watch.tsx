@@ -6,11 +6,11 @@ const drawing: IconDrawing = [
   { part: "mark", as: "line", d: "M8 5.75A2.25 2.25 0 1 1 5.75 8", cut: true, stone: true },
 ]
 
-/* The ring fills up. */
+/* The ring runs round. */
 const motion: IconMotion = {
   strap: settle(0.1),
   case: settle(0.3),
-  mark: turn(180, "8px 8px"),
+  mark: turn(360, "8px 8px", { duration: 900 }),
 }
 
 function SmartWatchIcon(props: IconProps) {
