@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* You earned a star. */
 const motion: IconMotion = {
   card: settle(0.4),
-  mark: turn(72),
+  mark: turn(72, "8px 8.15px"),
 }
 
 function CardStarIcon(props: IconProps) {

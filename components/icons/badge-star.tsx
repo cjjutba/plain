@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The star twinkles. */
 const motion: IconMotion = {
   seal: turn(45),
-  mark: turn(72, "8px 8px"),
+  mark: turn(72, "8px 8.2px"),
 }
 
 function BadgeStarIcon(props: IconProps) {

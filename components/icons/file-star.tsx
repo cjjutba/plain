@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 /* It is a favourite. */
 const motion: IconMotion = {
   page: settle(0.4),
-  mark: turn(72, "8px 10px"),
+  mark: turn(72, "8px 10.1px"),
 }
 
 function FileStarIcon(props: IconProps) {

@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* It goes round. */
 const motion: IconMotion = {
-  mark: turn(120, "8px 8.4px"),
+  mark: turn(360, "8px 8.4px", { duration: 900 }),
 }
 
 function CycleIcon(props: IconProps) {

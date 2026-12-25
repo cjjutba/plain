@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* It has stopped. */
 const motion: IconMotion = {
-  dashes: turn(180),
+  dashes: turn(360, "8px 8px", { duration: 900 }),
   mark: jiggle(10),
 }
 

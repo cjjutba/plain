@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The person nods as the plus takes a quarter turn. */
 const motion: IconMotion = {
   head: shift(0, 1.1),
-  plus: turn(90, "12.75px 5px"),
+  plus: turn(90, "12.5px 5.5px"),
   shoulders: settle(0.5, { delay: 80 }),
 }
 
