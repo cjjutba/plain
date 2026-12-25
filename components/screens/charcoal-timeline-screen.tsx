@@ -47,7 +47,7 @@ import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { attempt, followLink, initials, localDay, newId, type SaveAnswer } from "@/lib/block-utils"
-import { addItem, dropItems, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
 /*
@@ -141,7 +141,9 @@ export type TimelinePerson = {
   /** Behind their initials. Left out, it is picked from the id. */
   color?: PaintName
 }
-export type TimelineSection = { id: string; title: string; color?: PaintName }
+export type TimelineSection = { id: string; title: string; color?: PaintName | null }
+type DaySpan = Pick<TimelineTask, "start" | "due">
+
 /** A comment, or with `event` a line about what somebody did: "completed this task". Times are local, as "2026-09-24T10:05". */
 export type TaskNote = { id: string; who: string; at: string; text: string; event?: boolean }
 
@@ -152,22 +154,22 @@ export type TimelineTask = {
   parentId?: string
   name: string
   /** Days, as "2026-09-25". A task with only `due` takes one day. With neither it waits in the tray for tasks with no date. */
-  start?: string
-  due?: string
-  done?: boolean
+  start?: string | null
+  due?: string | null
+  done?: boolean | null
   /** A point in time, drawn as a diamond on its due day. */
-  milestone?: boolean
-  assigneeId?: string
-  priority?: Priority
+  milestone?: boolean | null
+  assigneeId?: string | null
+  priority?: Priority | null
   /** Ids of the tasks that have to be done first. */
-  after?: string[]
-  description?: string
+  after?: string[] | null
+  description?: string | null
   /** Comments and what happened, the oldest first. */
   notes?: TaskNote[]
   /** Who follows it. */
-  memberIds?: string[]
+  memberIds?: string[] | null
   /** Who liked it. */
-  likes?: string[]
+  likes?: string[] | null
 }
 
 export type ProjectStatus = {
@@ -236,7 +238,7 @@ export type CharcoalTimelineScreenProps = {
 
   /** Save a new task. Answer the saved one, and its id takes the place of the temporary one. */
   onTaskCreate?: (task: TimelineTask, before: string | null) => Created<TimelineTask>
-  /** Save new values of one task: dates, words, a person, what it waits for, done, comments. If it fails they go back. */
+  /** Save new values of one task: dates, words, a person, what it waits for, done, comments. A value that was taken away is null. If it fails they go back. */
   onTaskUpdate?: (id: string, values: Partial<TimelineTask>) => SaveAnswer
   /** Save where it is in the list now. If it fails the task goes back. */
   onTaskMove?: (id: string, place: TaskPlace) => SaveAnswer
@@ -309,7 +311,7 @@ type Acts = {
   /** Several tasks at once, undone in one go. */
   patchAll: (changes: { id: string; values: Values }[], name: string, event?: string) => Step | undefined
   /** New dates, and what waits moves too if the project says so. */
-  dates: (changes: { id: string; start?: string; due?: string; sectionId?: string }[]) => void
+  dates: (changes: ({ id: string; sectionId?: string } & DaySpan)[]) => void
   done: (ids: string[]) => void
   create: (values: Values & { name: string }, before?: string | null) => string | undefined
   copy: (id: string) => void
@@ -320,7 +322,7 @@ type Acts = {
   note: (id: string, text: string) => Promise<boolean>
   unfold: (id: string) => void
   fold: (id: string) => void
-  addSection: (title: string) => void
+  addSection: (title: string) => string | undefined
   patchSection: (id: string, values: Partial<TimelineSection>) => void
   removeSection: (id: string) => void
   say: (text: string) => void
@@ -329,7 +331,7 @@ type Kit = {
   acts: React.RefObject<Acts>
   can: Can
   people: TimelinePerson[]
-  person: (id?: string) => TimelinePerson | undefined
+  person: (id?: string | null) => TimelinePerson | undefined
   me?: string
   /** A day number, or null before the browser has said. */
   today: number | null
@@ -443,24 +445,27 @@ function Screen({
   const search = React.useRef<HTMLInputElement>(null)
   const steps = React.useRef<{ past: Step[]; future: Step[] }>({ past: [], future: [] })
   /* A task can be made in a section that is still being saved, so it waits for the section. */
-  const sectionSaves = React.useRef(new Map<string, Promise<unknown>>())
+  const sectionSaves = React.useRef(new Map<string, Promise<boolean>>())
 
   const all = !!onTasksChange
   const allSections = !!onSectionsChange
+  const addSections = allSections || !!onSectionCreate
+  /* A task needs a section. The first one is made with the first task. */
+  const hasSection = sections.items.length > 0 || addSections
   const can = React.useMemo<Can>(
     () => ({
-      create: all || !!onTaskCreate,
+      create: hasSection && (all || !!onTaskCreate),
       edit: all || !!onTaskUpdate,
       move: all || !!onTaskMove,
       remove: all || !!onTaskDelete,
-      addSection: allSections || !!onSectionCreate,
+      addSection: addSections,
       editSection: allSections || !!onSectionUpdate,
       dropSection: allSections || !!onSectionDelete,
       project: !!onProjectUpdate,
       status: !!onStatusPost,
       invite: !!onInvite,
     }),
-    [all, allSections, onTaskCreate, onTaskUpdate, onTaskMove, onTaskDelete, onSectionCreate, onSectionUpdate, onSectionDelete, onProjectUpdate, onStatusPost, onInvite]
+    [all, allSections, addSections, hasSection, onTaskCreate, onTaskUpdate, onTaskMove, onTaskDelete, onSectionUpdate, onSectionDelete, onProjectUpdate, onStatusPost, onInvite]
   )
 
   /* ---- Saving ---- */
@@ -525,7 +530,7 @@ function Screen({
       queues: values.sectionId ? queuesOf(placeOf(id).sectionId, values.sectionId) : undefined,
       apply: (list, idNow) => withEvent(event, id)(patchItems<TimelineTask>([id], values)(list, idNow), idNow),
       save: async (idNow) =>
-        onTaskUpdate?.(idNow(id), { ...values, ...(values.after && { after: values.after.map(idNow) }), ...(values.sectionId && { sectionId: await sectionNow(values.sectionId) }) }),
+        onTaskUpdate?.(idNow(id), { ...emptied(values), ...(values.after && { after: values.after.map(idNow) }), ...(values.sectionId && { sectionId: await sectionNow(values.sectionId) }) }),
     })
     return fail("The change was not saved, so it went back", failed)
   }
@@ -543,7 +548,7 @@ function Screen({
   }
   const patch = (id: string, values: Values, name: string, event?: string) => void patchAll([{ id, values }], name, event)
 
-  function dates(changes: { id: string; start?: string; due?: string; sectionId?: string }[]) {
+  function dates(changes: ({ id: string; sectionId?: string } & DaySpan)[]) {
     const list = tasks.current()
     const byId = new Map(list.map((task) => [task.id, task]))
     const next = new Map<string, Values>()
@@ -611,6 +616,7 @@ function Screen({
       queues: queuesOf(task.sectionId),
       apply: insertItem(task, spot),
       save: async (idNow, made) => {
+        if ((await sectionSaves.current.get(task.sectionId)) === false) return { error: "Its section was not added." }
         const sectionId = await sectionNow(task.sectionId)
         return sent.current.onTaskCreate?.({ ...task, sectionId, ...(task.parentId && { parentId: idNow(task.parentId) }) }, spot(made(), idNow))
       },
@@ -626,8 +632,9 @@ function Screen({
   }
   function create(values: Values & { name: string }, before: string | null = null) {
     const name = values.name.trim()
-    const sectionId = values.sectionId ?? sections.current()[0]?.id
-    if (!name || !sectionId || !can.create) return
+    if (!name || !can.create) return
+    const sectionId = values.sectionId ?? sections.current()[0]?.id ?? addSection("To do")
+    if (!sectionId) return
     const event = eventNow("created this task")
     const task: TimelineTask = { ...values, ...tidy(values), id: newId("task"), name, sectionId, ...(event && { notes: [event] }) }
     const step: Step = { name: "Add task", undo: () => void dropTasks([task.id]), redo: () => void addTask(task, before) }
@@ -729,16 +736,18 @@ function Screen({
     if (!title.trim() || !can.addSection) return
     const section: TimelineSection = { id: newId("section"), title: title.trim(), color: PAINTS[(sections.current().length * 5 + 9) % 11] }
     const saving = sections.change({ ids: [section.id], creates: true, apply: addItem(section, true), save: () => onSectionCreate?.(section) }).then((failed) => {
-      fail("The section was not added", failed)
+      const ok = fail("The section was not added", failed)
       const real = sections.currentId(section.id)
       if (real !== section.id && tasks.current().some((task) => task.sectionId === section.id))
         void tasks.change({ ids: [], apply: (list) => list.map((task) => (task.sectionId === section.id ? { ...task, sectionId: real } : task)) })
+      return ok
     })
     sectionSaves.current.set(section.id, saving)
     say(`Added the section ${section.title}`)
+    return section.id
   }
   const saveSection = async (id: string, values: Partial<TimelineSection>) =>
-    fail("The section was not saved", await sections.change({ ids: [id], apply: patchItems<TimelineSection>([id], values), save: (idNow) => onSectionUpdate?.(idNow(id), values) }))
+    fail("The section was not saved", await sections.change({ ids: [id], apply: patchItems<TimelineSection>([id], values), save: (idNow) => onSectionUpdate?.(idNow(id), emptied(values)) }))
   function patchSection(id: string, values: Partial<TimelineSection>) {
     const before = sections.current().find((one) => one.id === sections.currentId(id))
     if (!before || !can.editSection) return
@@ -1102,7 +1111,7 @@ function Screen({
               {pane}
             </main>
           </div>
-          {draft && <NewTask start={draft} onClose={() => setDraft(null)} projectName={shownProject?.name} />}
+          {draft && can.create && <NewTask start={draft} onClose={() => setDraft(null)} projectName={shownProject?.name} />}
           {post && (
             <StatusWindow
               key={post.project}
@@ -4908,27 +4917,31 @@ function NewTask({ start, onClose, projectName }: { start: Values; onClose: () =
                   {person(task.assigneeId)?.name ?? "Nobody"}
                 </button>
               </PersonPicker>
-              in
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button type="button" className={cn(pill, "max-w-56")}>
-                    <span className="truncate">
-                      {projectName && <span className="max-md:hidden">{projectName}, </span>}
-                      {sections.find((one) => one.id === task.sectionId)?.title}
-                    </span>
-                    <ChevronDownIcon play="none" />
-                  </button>
-                </DropdownMenuTrigger>
-                <Menu className="w-52">
-                  <DropdownMenuRadioGroup value={task.sectionId} onValueChange={(sectionId) => set({ sectionId })}>
-                    {sections.map((one) => (
-                      <RadioItem key={one.id} value={one.id}>
-                        {one.title}
-                      </RadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </Menu>
-              </DropdownMenu>
+              {sections.length > 0 && (
+                <>
+                  in
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button type="button" className={cn(pill, "max-w-56")}>
+                        <span className="truncate">
+                          {projectName && <span className="max-md:hidden">{projectName}, </span>}
+                          {sections.find((one) => one.id === task.sectionId)?.title}
+                        </span>
+                        <ChevronDownIcon play="none" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <Menu className="w-52">
+                      <DropdownMenuRadioGroup value={task.sectionId} onValueChange={(sectionId) => set({ sectionId })}>
+                        {sections.map((one) => (
+                          <RadioItem key={one.id} value={one.id}>
+                            {one.title}
+                          </RadioItem>
+                        ))}
+                      </DropdownMenuRadioGroup>
+                    </Menu>
+                  </DropdownMenu>
+                </>
+              )}
             </div>
             <div className="flex min-h-12 items-center">
               <span className="w-20 text-ink-2">Dates</span>
@@ -4964,7 +4977,7 @@ function NewTask({ start, onClose, projectName }: { start: Values; onClose: () =
 /* Pickers                                                             */
 /* ------------------------------------------------------------------ */
 
-function PersonPicker({ value, onPick, children }: { value?: string; onPick: (id: string | undefined) => void; children: React.ReactElement }) {
+function PersonPicker({ value, onPick, children }: { value?: string | null; onPick: (id: string | undefined) => void; children: React.ReactElement }) {
   const { people, me } = useKit()
   const [open, setOpen] = React.useState(false)
   const [words, setWords] = React.useState("")
@@ -5121,7 +5134,7 @@ function Option({ on, picked, children, ...props }: { on: boolean; picked?: bool
   )
 }
 
-function PriorityPicker({ value, onPick, children }: { value?: Priority; onPick: (value: Priority | undefined) => void; children: React.ReactElement }) {
+function PriorityPicker({ value, onPick, children }: { value?: Priority | null; onPick: (value: Priority | undefined) => void; children: React.ReactElement }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
@@ -5140,9 +5153,9 @@ function PriorityPicker({ value, onPick, children }: { value?: Priority; onPick:
 }
 
 /** Two days, typed or picked. It saves once, when it closes. */
-function DatePicker({ start, due, single, onPick, children }: { start?: string; due?: string; single?: boolean; onPick: (days: { start?: string; due?: string }) => void; children: React.ReactElement }) {
+function DatePicker({ start, due, single, onPick, children }: { start?: string | null; due?: string | null; single?: boolean | null; onPick: (days: DaySpan) => void; children: React.ReactElement }) {
   const [open, setOpen] = React.useState(false)
-  const now = React.useRef<{ start?: string; due?: string }>({})
+  const now = React.useRef<DaySpan>({})
   return (
     <Popover
       open={open}
@@ -5178,13 +5191,13 @@ const dayClasses = {
   range_end: "rounded-e-full bg-brand/12",
 }
 
-function Days({ start, due, single, onDays, onDone }: { start?: string; due?: string; single?: boolean; onDays: (days: { start?: string; due?: string }) => void; onDone: () => void }) {
+function Days({ start, due, single, onDays, onDone }: { start?: string | null; due?: string | null; single?: boolean | null; onDays: (days: DaySpan) => void; onDone: () => void }) {
   const { today, weekStart } = useKit()
-  const [days, setDays] = React.useState<{ start?: string; due?: string }>({ start: single ? undefined : start, due })
+  const [days, setDays] = React.useState<DaySpan>({ start: single ? undefined : start, due })
   const [at, setAt] = React.useState<"start" | "due">("due")
   const [month, setMonth] = React.useState(() => toDate(due ? toDay(due) : (today ?? 0)))
   const [typed, setTyped] = React.useState<{ start?: string; due?: string }>({})
-  function put(next: { start?: string; due?: string }) {
+  function put(next: DaySpan) {
     if (next.start && next.due && next.start > next.due) next = at === "start" ? { ...next, due: next.start } : { ...next, start: undefined }
     setDays(next)
     onDays(next)
@@ -5290,7 +5303,7 @@ function Hint({ children }: { children: string }) {
 }
 
 /** The initials of somebody, on their own colour. */
-function Face({ person, size = 24, faded, className }: { person: TimelinePerson; size?: number; faded?: boolean; className?: string }) {
+function Face({ person, size = 24, faded, className }: { person: TimelinePerson; size?: number; faded?: boolean | null; className?: string }) {
   return (
     <span aria-hidden style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }} className={cn("grid shrink-0 place-items-center rounded-full bg-(--paint) leading-none font-medium text-(--on-paint) select-none", PAINT[personPaint(person)].set, faded && "opacity-85", className)}>
       {initials(person.name)}
@@ -5323,7 +5336,7 @@ function Caret({ className }: { className?: string }) {
   )
 }
 /** A ring with a tick in it: grey for a task, green and full once it is done. */
-function Tick({ done, className }: { done?: boolean; className?: string }) {
+function Tick({ done, className }: { done?: boolean | null; className?: string }) {
   return (
     <svg {...glyph} strokeWidth={done ? 1.6 : 1.1} className={cn("size-4 transition-colors duration-150", done ? "text-ok" : "text-(--edge)", className)}>
       <circle cx={8} cy={8} r={7.2} fill={done ? "currentColor" : "none"} />
@@ -5332,7 +5345,7 @@ function Tick({ done, className }: { done?: boolean; className?: string }) {
   )
 }
 /** A milestone. */
-function Gem({ done, className }: { done?: boolean; className?: string }) {
+function Gem({ done, className }: { done?: boolean | null; className?: string }) {
   return (
     <svg {...glyph} strokeWidth={1.3} className={cn("text-ok", className)}>
       <rect x={3.1} y={3.1} width={9.8} height={9.8} rx={1.6} transform="rotate(45 8 8)" fill={done ? "currentColor" : "var(--surface)"} />
@@ -5770,7 +5783,7 @@ function spanOf(task: Pick<TimelineTask, "start" | "due" | "milestone">) {
   return { s: task.milestone || !task.start ? e : Math.min(toDay(task.start), e), e }
 }
 /** A task of one day keeps only its due day. */
-function tidy({ start, due }: { start?: string; due?: string }): { start?: string; due?: string } {
+function tidy({ start, due }: DaySpan): DaySpan {
   if (!due) return { start: undefined, due: start }
   return { start: start && start < due ? start : undefined, due }
 }
@@ -5807,7 +5820,7 @@ function sayProject({ start, due }: TimelineProject, today: number | null) {
   if (!due) return start ? `From ${sayDay(toDay(start), today)}` : ""
   return start ? sayRange({ s: toDay(start), e: toDay(due) }, today) : `Until ${sayDay(toDay(due), today)}`
 }
-function sayBox(box: Box, today: number | null, person: (id?: string) => TimelinePerson | undefined, byId: Map<string, TimelineTask>) {
+function sayBox(box: Box, today: number | null, person: (id?: string | null) => TimelinePerson | undefined, byId: Map<string, TimelineTask>) {
   const waits = (box.task.after ?? []).flatMap((id) => byId.get(id)?.name ?? [])
   return [box.task.name, box.kind === "gem" && "milestone", sayRange(box, today), person(box.task.assigneeId)?.name, box.task.done && "done", waits.length > 0 && `waits for ${waits.join(" and ")}`, clashOf(box.task, byId) && "starts too early"].filter(Boolean).join(", ")
 }

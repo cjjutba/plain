@@ -5,10 +5,10 @@ const drawing: IconDrawing = [
   { part: "mark", as: "body", d: "M8 4.25a3.75 3.75 0 0 1 0 7.5Z", cut: true, stone: true },
 ]
 
-/* It turns from light to dark. */
+/* It turns from light to dark and back. */
 const motion: IconMotion = {
   ring: settle(0.2),
-  mark: turn(180, "8px 8px"),
+  mark: turn(360, "8px 8px", { duration: 900 }),
 }
 
 function ContrastIcon(props: IconProps) {

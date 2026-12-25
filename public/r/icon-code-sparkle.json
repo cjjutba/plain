@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-code-sparkle",
+  "title": "Code sparkle icon",
+  "description": "It writes the code.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/code-sparkle.tsx",
+      "content": "import { Icon, nudge, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M4.75 4.5L1.7 7.5Q1.3 8 1.7 8.5L4.75 11.5\", low: true },\n  { part: \"right\", as: \"line\", d: \"M11.25 4.5l3.05 3Q14.7 8 14.3 8.5l-3.05 3\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 4.9C8.5 7.06 8.94 7.5 11.1 8C8.94 8.5 8.5 8.94 8 11.1C7.5 8.94 7.06 8.5 4.9 8C7.06 7.5 7.5 7.06 8 4.9Z\", stone: true },\n]\n\n/* It writes the code. */\nconst motion: IconMotion = {\n  left: nudge(-0.5, 0),\n  right: nudge(0.5, 0),\n  mark: turn(90),\n}\n\nfunction CodeSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CodeSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/code-sparkle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

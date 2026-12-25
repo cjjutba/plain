@@ -6,7 +6,7 @@ import "@fontsource-variable/instrument-sans"
 import * as React from "react"
 
 import { attempt, followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
-import { addItem, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
+import { addItem, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { BellOffIcon } from "@/components/icons/bell-off"
@@ -165,7 +165,7 @@ export type MailThread = {
   /** Where it is. Left out, it is in the inbox. */
   folder?: "inbox" | "done" | "spam" | "trash"
   /** The id of the inbox tab it belongs to. Without one it goes to the last tab. */
-  split?: string
+  split?: string | null
   unread?: boolean
   starred?: boolean
   muted?: boolean
@@ -467,7 +467,7 @@ export function OrchidMailScreen({
       group.ids.push(id)
       groups.set(key, group)
     }
-    const answers = await Promise.all([...groups.values()].map(({ ids, values }) => list.change({ ids, apply: patchItems(ids, values), save: (now) => onUpdate?.(ids.map(now), values) })))
+    const answers = await Promise.all([...groups.values()].map(({ ids, values }) => list.change({ ids, apply: patchItems(ids, values), save: (now) => onUpdate?.(ids.map(now), emptied(values)) })))
     const failed = answers.find((answer) => answer && !answer.replaced)
     if (failed) say(`That was not saved, so it is back as it was. ${failed.error}`, { bad: true })
     return !failed

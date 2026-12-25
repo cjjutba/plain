@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ethernet-port",
+  "title": "Ethernet port icon",
+  "description": "The lights blink.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ethernet-port.tsx",
+      "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"plate\", as: \"body\", d: \"M4.5 1.5h7c1.86 0 3 1.14 3 3v7c0 1.86-1.14 3-3 3h-7c-1.86 0-3-1.14-3-3v-7c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"hole\", as: \"line\", d: \"M4 10.75V7.5c0-.3.2-.5.5-.5h1.25V5.25c0-.3.2-.5.5-.5h3.5c.3 0 .5.2.5.5V7h1.25c.3 0 .5.2.5.5v3.25c0 .3-.2.5-.5.5h-7c-.3 0-.5-.2-.5-.5Z\", cut: true },\n  { part: \"pins\", as: \"line\", d: \"M6.5 9.25v1.75M9.5 9.25v1.75\", cut: true, stone: true },\n]\n\n/* The lights blink. */\nconst motion: IconMotion = {\n  plate: settle(0.2),\n  hole: settle(0.2),\n  pins: blink(\"8px 10px\"),\n}\n\nfunction EthernetPortIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EthernetPortIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ethernet-port.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
