@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-masonry",
+  "title": "Masonry icon",
+  "description": "The tiles fall into place.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/masonry.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M3 1.5h2.5c.93 0 1.5 .57 1.5 1.5v4.5c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-4.5c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n  { part: \"two\", as: \"body\", d: \"M10.5 1.5h2.5c.93 0 1.5 .57 1.5 1.5v1c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-1c0-.93 .57-1.5 1.5-1.5Z\", stone: true },\n  { part: \"three\", as: \"body\", d: \"M10.5 7.5h2.5c.93 0 1.5 .57 1.5 1.5v4c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-4c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n  { part: \"four\", as: \"body\", d: \"M3 11h2.5c.93 0 1.5 .57 1.5 1.5v.5c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-.5c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n]\n\n/* The tiles fall into place. */\nconst motion: IconMotion = {\n  one: nudge(0, -0.6),\n  two: nudge(0, -0.8),\n  three: nudge(0, 0.6),\n  four: nudge(0, 0.8),\n}\n\nfunction MasonryIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MasonryIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/masonry.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

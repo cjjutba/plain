@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-uppercase",
+  "title": "Uppercase icon",
+  "description": "The letters stand up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/uppercase.tsx",
+      "content": "import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M1.25 12L4.5 4h.5l3.25 8M2.3 9.5h4.9\" },\n  { part: \"two\", as: \"line\", d: \"M10 4v8h2.4a2.1 2.1 0 0 0 .3-4.15A1.9 1.9 0 0 0 12.1 4ZM10 7.85h2.5\", stone: true },\n]\n\n/* The letters stand up. */\nconst motion: IconMotion = {\n  one: hop(0.9, \"4.75px 12px\"),\n  two: hop(0.9, \"12px 12px\", { delay: 70 }),\n}\n\nfunction UppercaseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UppercaseIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/uppercase.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

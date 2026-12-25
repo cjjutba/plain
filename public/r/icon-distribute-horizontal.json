@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-distribute-horizontal",
+  "title": "Distribute horizontally icon",
+  "description": "It finds the middle.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/distribute-horizontal.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edges\", as: \"line\", d: \"M1.75 1.5l0 13M14.25 1.5l0 13\" },\n  { part: \"mark\", as: \"body\", d: \"M7.4 3.5l1.2 0c.87 0 1.4 .53 1.4 1.4l0 6.2c0 .87-.53 1.4-1.4 1.4l-1.2 0c-.87 0-1.4-.53-1.4-1.4l0-6.2c0-.87 .53-1.4 1.4-1.4Z\", stone: true },\n]\n\n/* It finds the middle. */\nconst motion: IconMotion = {\n  edges: settle(0.1),\n  mark: nudge(1.4, 0),\n}\n\nfunction DistributeHorizontalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DistributeHorizontalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/distribute-horizontal.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

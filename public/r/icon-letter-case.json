@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-letter-case",
+  "title": "Letter case icon",
+  "description": "One goes up, one goes down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/letter-case.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M1.25 12L4.1 4h.5l2.85 8M2.2 9.5h4.3\" },\n  { part: \"two\", as: \"line\", d: \"M14.5 9.25a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0ZM14.5 6.5V12\", stone: true },\n]\n\n/* One goes up, one goes down. */\nconst motion: IconMotion = {\n  one: nudge(0, -0.8),\n  two: nudge(0, 0.6),\n}\n\nfunction LetterCaseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LetterCaseIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/letter-case.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
