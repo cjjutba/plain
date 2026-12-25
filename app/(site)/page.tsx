@@ -24,7 +24,6 @@ import { HomeKind } from "@/components/site/home-kinds";
 import { HomeParts } from "@/components/site/home-parts";
 import { HomeSearch, type HomeQuery } from "@/components/site/home-search";
 import { HomeSwap } from "@/components/site/home-swap";
-import { HomeViews } from "@/components/site/home-views";
 import { LibraryHome } from "@/components/site/library-home";
 import { PricingCards } from "@/components/site/pricing";
 import { ProductIcon } from "@/components/site/product-icon";
@@ -196,7 +195,6 @@ function Closing() {
 export default function Home() {
   return (
     <>
-      <HomeViews />
       <div className="member:hidden">
         <Hero />
       </div>
