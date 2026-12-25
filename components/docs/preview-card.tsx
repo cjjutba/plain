@@ -26,7 +26,7 @@ export function PreviewCard({
     <div
       data-slot="preview-card"
       className={cn(
-        "group/card relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-colors hover:border-line-strong",
+        "relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card",
         className,
       )}
     >
@@ -35,12 +35,12 @@ export function PreviewCard({
       </CardStage>
       <Link
         href={`/components/${name}`}
-        className="flex items-center gap-3 border-t border-line px-4 py-3.5 outline-none transition-colors after:absolute after:inset-0 after:rounded-card group-hover/card:bg-hover focus-visible:after:focus-outline-inset"
+        className="flex items-center gap-3 border-t border-line px-4 py-3.5 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline-inset"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[14.5px] font-medium">{title}</span>
         </span>
-        <ArrowUpRightIcon className="size-4 shrink-0 text-ink-3 transition-colors group-hover/card:text-ink" />
+        <ArrowUpRightIcon play="none" className="size-4 shrink-0 text-ink-3" />
       </Link>
     </div>
   );

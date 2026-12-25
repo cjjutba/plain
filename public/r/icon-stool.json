@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-stool",
+  "title": "Stool icon",
+  "description": "It turns.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/stool.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"seat\", as: \"body\", d: \"M4.15 2h7.7c.87 0 1.4 .53 1.4 1.4v.2c0 .87-.53 1.4-1.4 1.4h-7.7c-.87 0-1.4-.53-1.4-1.4v-.2c0-.87 .53-1.4 1.4-1.4Z\", stone: true },\n  { part: \"legs\", as: \"line\", d: \"M5 5l-1.75 9.5M11 5l1.75 9.5M4.1 10.25h7.8\" },\n]\n\n/* It turns. */\nconst motion: IconMotion = {\n  seat: stretch(0.9),\n  legs: settle(0.2),\n}\n\nfunction StoolIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { StoolIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/stool.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

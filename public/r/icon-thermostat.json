@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-thermostat",
+  "title": "Thermostat icon",
+  "description": "The dial is turned up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/thermostat.tsx",
+      "content": "import { Icon, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"scale\", as: \"line\", d: \"M4.6 10.9a4.5 4.5 0 1 1 6.8 0\", cut: true },\n  { part: \"needle\", as: \"line\", d: \"M8 8l1.75-1.75\", cut: true, stone: true },\n]\n\n/* The dial is turned up. */\nconst motion: IconMotion = {\n  case: settle(0.2),\n  scale: settle(0.2),\n  needle: twist(-70),\n}\n\nfunction ThermostatIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ThermostatIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/thermostat.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

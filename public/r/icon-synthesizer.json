@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-synthesizer",
+  "title": "Synthesizer icon",
+  "description": "A key is played.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/synthesizer.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"body\", as: \"body\", d: \"M3 3.25h10c1.09 0 1.75 .67 1.75 1.75v6c0 1.09-.66 1.75-1.75 1.75h-10c-1.08 0-1.75-.66-1.75-1.75v-6c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M1.5 7.25h13\", cut: true },\n  { part: \"knobs\", as: \"line\", d: \"M4 5.25h.1M6.5 5.25h.1M9.5 5.25h2.25\", cut: true, stone: true },\n  { part: \"keys\", as: \"line\", d: \"M4.75 7.5v2.25M8 7.5v2.25M11.25 7.5v2.25\", cut: true },\n]\n\n/* A key is played. */\nconst motion: IconMotion = {\n  body: settle(0.2),\n  line: settle(0.2),\n  knobs: nudge(0.5, 0),\n  keys: nudge(0, 0.6),\n}\n\nfunction SynthesizerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SynthesizerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/synthesizer.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

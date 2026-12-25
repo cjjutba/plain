@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-welding-mask",
+  "title": "Welding mask icon",
+  "description": "The visor drops.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/welding-mask.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mask\", as: \"body\", d: \"M8 1.5C11.6 1.5 13.5 3.4 13.5 6.75L13.5 9.5C13.5 12.6 11.4 14.5 8 14.5C4.6 14.5 2.5 12.6 2.5 9.5L2.5 6.75C2.5 3.4 4.4 1.5 8 1.5Z\", low: true },\n  { part: \"window\", as: \"body\", d: \"M5.5 5.5h5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", cut: true, stone: true },\n  { part: \"vents\", as: \"line\", d: \"M7 12h2\", cut: true },\n]\n\n/* The visor drops. */\nconst motion: IconMotion = {\n  mask: nudge(0, 0.8),\n  window: nudge(0, 0.8),\n  vents: nudge(0, 0.8),\n}\n\nfunction WeldingMaskIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WeldingMaskIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/welding-mask.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

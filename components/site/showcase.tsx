@@ -14,9 +14,9 @@ export function Showcase({ products }: { products: ShowcaseItem[] }) {
     <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12">
       {products.map(({ href, title, pictures }, n) => (
         <li key={href} className="min-w-0">
-          <Link href={href} className="group block rounded-[14px] focus-ring sm:rounded-card">
+          <Link href={href} className="block rounded-[14px] focus-ring sm:rounded-card">
             <PagePicture pictures={pictures} sizes={SIZES} eager={n === 0} />
-            <span className="mt-2.5 block truncate text-[13.5px] leading-5 text-ink-2 transition-colors group-hover:text-ink group-focus-visible:text-ink sm:mt-3">{title}</span>
+            <span className="mt-2.5 block truncate text-[13.5px] leading-5 text-ink-2 sm:mt-3">{title}</span>
           </Link>
         </li>
       ))}

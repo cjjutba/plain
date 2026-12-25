@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-card-plus",
+  "title": "Card plus icon",
+  "description": "A card is added.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/card-plus.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"card\", as: \"body\", d: \"M3.75 2.75h8.5c1.5 0 2.25.75 2.25 2.25v3.25c-.7-.5-1.5-.75-2.4-.75-2.4 0-4.1 1.7-4.1 4 0 .45.05.85.2 1.25H3.75c-1.5 0-2.25-.75-2.25-2.25V5c0-1.5.75-2.25 2.25-2.25Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M1.75 6h12.5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M12 9.75v4M10 11.75h4\", stone: true },\n]\n\n/* A card is added. */\nconst motion: IconMotion = {\n  card: settle(0.3),\n  line: settle(0.3),\n  mark: turn(90, \"12px 11.75px\"),\n}\n\nfunction CardPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CardPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/card-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

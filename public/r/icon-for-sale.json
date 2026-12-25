@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-for-sale",
+  "title": "For sale sign icon",
+  "description": "It swings in the wind.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/for-sale.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"post\", as: \"line\", d: \"M2.75 1.5v13M2.75 3.25H14\" },\n  { part: \"sign\", as: \"body\", d: \"M6.25 5.25h6c.78 0 1.25 .48 1.25 1.25v3.25c0 .78-.47 1.25-1.25 1.25h-6c-.77 0-1.25-.47-1.25-1.25v-3.25c0-.77 .48-1.25 1.25-1.25Z\", low: true },\n  { part: \"chains\", as: \"line\", d: \"M7 3.25v2M11.5 3.25v2\" },\n  { part: \"words\", as: \"line\", d: \"M7.25 8.1h4\", cut: true, stone: true },\n]\n\n/* It swings in the wind. */\nconst motion: IconMotion = {\n  post: settle(0.1),\n  sign: swing(6, \"9.25px 3.25px\"),\n  chains: swing(6, \"9.25px 3.25px\"),\n  words: swing(6, \"9.25px 3.25px\"),\n}\n\nfunction ForSaleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ForSaleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/for-sale.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

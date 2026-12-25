@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-progress-bar",
+  "title": "Progress bar icon",
+  "description": "It fills up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/progress-bar.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"track\", as: \"body\", d: \"M3.95 5.25h8.1c1.67 0 2.7 1.03 2.7 2.7v.1c0 1.67-1.03 2.7-2.7 2.7h-8.1c-1.67 0-2.7-1.03-2.7-2.7v-.1c0-1.67 1.03-2.7 2.7-2.7Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M4.1 8h4.4\", cut: true, stone: true },\n]\n\n/* It fills up. */\nconst motion: IconMotion = {\n  track: settle(0.1),\n  mark: stretch(1.45, \"4.1px 8px\"),\n}\n\nfunction ProgressBarIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ProgressBarIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/progress-bar.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

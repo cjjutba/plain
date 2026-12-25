@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ice-skate",
+  "title": "Ice skate icon",
+  "description": "It glides on the ice.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ice-skate.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"boot\", as: \"body\", d: \"M4 1.5h4c.6 0 .9.3.9.9v2.85c0 1 .6 1.6 1.6 1.75l1.5.25c1.25.2 2 1 2 2.25v1H3.1V2.4c0-.6.3-.9.9-.9Z\", low: true },\n  { part: \"laces\", as: \"line\", d: \"M6.75 4h2M6.75 6.25h2.4\", cut: true },\n  { part: \"blade\", as: \"line\", d: \"M5 10.5v3M11.5 10.5v3M2.25 13.5h10.25c1.1 0 1.75-.5 2-1.4\", stone: true },\n]\n\n/* It glides on the ice. */\nconst motion: IconMotion = {\n  boot: nudge(1, 0),\n  laces: nudge(1, 0),\n  blade: nudge(1, 0),\n}\n\nfunction IceSkateIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { IceSkateIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ice-skate.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

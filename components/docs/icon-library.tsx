@@ -202,7 +202,7 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
                     <IconLink
                       href={pageOf(icon, style)}
                       onClick={dropCategory}
-                      className="flex h-28 flex-col items-center rounded-xl border border-line bg-surface px-1.5 pb-1.5 text-ink shadow-card transition-colors duration-(--motion-fast) hover:border-line-strong hover:bg-hover focus-ring"
+                      className="flex h-28 flex-col items-center rounded-xl border border-line bg-surface px-1.5 pb-1.5 text-ink shadow-card focus-ring"
                     >
                       <span className="grid flex-1 place-items-center">
                         <Drawing name={icon.name} variant={style} size={Number(size)} play={play} />
