@@ -1,16 +1,17 @@
 import { navCounts } from "@/lib/nav-counts";
 
-import type { LibraryPage } from "./library-menu";
+import { BlocksArt, ComponentsArt, IconsArt, ProductsArt, ScreensArt } from "./library-art";
+import type { LibraryPage } from "./main-nav";
 import { ProBadge } from "./pro-badge";
 
-/* What Plain has, for the nav. A layout calls it on the server, so the words, the numbers and the badge cost a page no JavaScript. */
+/* What Plain has, for the nav. A layout calls it on the server, so the drawings, the numbers and the badge cost a page no JavaScript. */
 export function libraryPages(): LibraryPage[] {
   const count = navCounts();
   return [
-    { href: "/products", label: "Products", text: "Whole apps, ready to make yours", count: count["/products"], badge: <ProBadge className="ms-auto" /> },
-    { href: "/screens", label: "Screens", text: "Full pages, with every step", count: count["/screens"] },
-    { href: "/blocks", label: "Blocks", text: "Parts of a page", count: count["/blocks"] },
-    { href: "/components", label: "Components", text: "Buttons, fields, menus and more", count: count["/components"] },
-    { href: "/icons", label: "Icons", text: "Animated, in many styles", count: count["/icons"] },
+    { href: "/products", label: "Products", count: count["/products"], art: <ProductsArt />, badge: <ProBadge /> },
+    { href: "/screens", label: "Screens", count: count["/screens"], art: <ScreensArt /> },
+    { href: "/blocks", label: "Blocks", count: count["/blocks"], art: <BlocksArt /> },
+    { href: "/components", label: "Components", count: count["/components"], art: <ComponentsArt /> },
+    { href: "/icons", label: "Icons", count: count["/icons"], art: <IconsArt /> },
   ];
 }

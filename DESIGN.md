@@ -342,13 +342,18 @@ the same rules, plus a few of its own:
   ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
   buttons, MCP, Copy, a menu with the rest, and the sun and moon pair.
   Below 768px the marks, MCP and Copy fold into the menu.
-- The nav holds Library, Pro, Pricing and Docs in one pill group in the middle of the bar,
-  with the logo on the left and search, the sun and moon pair and Get started
-  on the right. The active page is a `raised` pill, placed from the link's
-  own place in the bar, so it only moves when the page changes. Library opens a
-  list of what Plain has: products, screens, blocks, components and icons, each with
-  how many there are and a few words. It opens with a press, never by pointing at it. The
-  menu on a phone has the same two groups.
+- The nav holds Library, Pro, Pricing and Docs in one bar in the middle, with the logo
+  on the left and search, the sun and moon pair and Get started on the right. The bar and
+  those controls are `surface` with a 1px `line` and a thin light edge on top. The
+  highlight is `fill`: it glides to the link that is pointed at and back to the page you are on.
+- Library opens the bar itself. It grows into the panel as one shape in 480ms and back in
+  340ms, with the same 22px corners, and it can turn around halfway. The links stay where
+  they are and nothing is scaled, so no letter moves or blurs. The panel has five small
+  drawings, the same app from far to near, each with a name and a number. In a drawing one
+  thing is in the accent and moves when it is pointed at. It opens by pointing at it, with a
+  press or with the down arrow. What is beside the bar fades when the panel needs its room.
+- The menu on a phone grows out of its button in the same way, and its close button lies
+  where that button was.
 - The footer rests at the bottom of the window when a page is short. Behind its
   links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
   on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under
@@ -394,7 +399,7 @@ the same rules, plus a few of its own:
   to right all the time, about 45px a second. It has no arrows and no dots. One small
   button stops it, because everything that moves for more than five seconds needs one,
   and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
-  into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
+  into view, and the fan at the end of the home page opens the same way, once. The highlight glides between the nav links, and the bar grows into its panel.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. The light on the drawing in the footer comes up once, in two seconds,
   and then follows the mouse. Nothing bounces, and nothing else moves on a loop.

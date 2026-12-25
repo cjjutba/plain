@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import type { Page } from "@playwright/test";
 
-import { SIZES, expect, open, ready, test } from "./test";
+import { SIZES, expect, open, ready, settled, test } from "./test";
 
 /* What people come to the site for: to find a part and copy its command. */
 
@@ -63,6 +63,24 @@ test.describe("desktop", () => {
     /* The arrows scroll the new page again. */
     await page.keyboard.press("ArrowDown");
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(list).toBeHidden();
+  });
+
+  test("the bar grows into the library under the mouse, and its links stay in place", async ({ page }) => {
+    await open(page, "/pricing");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const list = nav.getByRole("list", { name: "Library" });
+    const docs = nav.getByRole("link", { name: "Docs" });
+    const before = await docs.boundingBox();
+    await nav.getByRole("button", { name: "Library" }).hover();
+    await expect(list).toBeVisible();
+    expect(await docs.boundingBox()).toEqual(before);
+    await settled(page);
+    expect(await docs.boundingBox()).toEqual(before);
+    /* On the way to a tile it stays open, and it closes when the mouse leaves. */
+    await list.getByRole("link", { name: /^Icons/ }).hover();
+    await expect(list).toBeVisible();
+    await page.mouse.move(8, 600);
     await expect(list).toBeHidden();
   });
 
@@ -566,7 +584,13 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 test("the menu on a phone opens a page", async ({ page }) => {
   await page.setViewportSize(SIZES.phone);
   await open(page, "/");
-  await page.getByRole("button", { name: /menu/i }).first().click();
+  const button = page.getByRole("button", { name: "Menu", exact: true });
+  await button.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(button).toBeFocused();
+  await button.click();
   await page.getByRole("dialog").getByRole("list", { name: "Library" }).getByRole("link", { name: /^Components/ }).click();
   await page.waitForURL("**/components");
   await expect(page.getByRole("dialog")).toBeHidden();

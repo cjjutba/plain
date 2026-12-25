@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 
 import { NavAccount } from "./account/nav-account";
 import { FRAME } from "./frame";
-import { LibraryMenu, type LibraryPage } from "./library-menu";
 import { Logo } from "./logo";
 import { ModePair } from "./look";
+import { BAR, MainNav, type LibraryPage } from "./main-nav";
 import { useCallOff, useOnDemand } from "./on-demand";
 import { Search } from "./search";
 
@@ -29,42 +29,12 @@ const PAGES: Page[] = [
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 const isOn = (path: string, page: Page) => under(path, page.href) || (page.also !== undefined && under(path, page.also));
 
-/*
- * The raised pill behind the current link. It is one element, placed from
- * the link's own place inside the bar, so it slides when the page changes
- * and stays still for everything else: scrolling, a new mode, a menu opening.
- * Until it has been measured, the link carries the same look itself.
- */
-function usePill(path: string) {
-  const ref = useRef<HTMLElement>(null);
-  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
-
-  useEffect(() => {
-    const nav = ref.current;
-    if (!nav) return;
-    /* Runs once on observe, and again when a font load or a resize moves the links. */
-    const watch = new ResizeObserver(() => {
-      const on = nav.querySelector<HTMLElement>("[data-pill]");
-      if (!on) return setPill(null);
-      /* Measured against the bar itself, so page scroll never enters into it. */
-      const a = on.getBoundingClientRect();
-      setPill({ left: a.left - nav.getBoundingClientRect().left, width: a.width });
-    });
-    watch.observe(nav);
-    return () => watch.disconnect();
-  }, [path]);
-
-  return [ref, pill] as const;
-}
-
-const LINK = "relative rounded-pill px-3 py-1.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring";
-
 type NavProps = {
   /** What Plain has, from library-pages.tsx. */
   library: LibraryPage[];
   /** Full width with a search field, for the docs and components pages. */
   wide?: boolean;
-  /** The pages of the section you are in, for the phone menu. The library above them then takes two columns. */
+  /** The pages of the section you are in, for the phone menu. The library above them is then a short list. */
   menu?: React.ReactNode;
 };
 
@@ -76,9 +46,14 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
   const close = useCallback(() => setOpen(false), []);
   const [Menu, want] = useOnDemand(loadMenu, close);
   useCallOff(open && !Menu, close);
-  const [links, pill] = usePill(path);
   const library = kinds.map((p) => ({ ...p, on: under(path, p.href) }));
-  const look = (on: boolean) => cn(LINK, on && "text-ink", on && !pill && "bg-raised shadow-raised");
+  const pages = PAGES.map((p) => ({ ...p, on: isOn(path, p) }));
+  const button = useRef<HTMLButtonElement>(null);
+  const [from, setFrom] = useState({ top: 0, right: 0 });
+  /* Where the window has no room for both, what is beside the open bar fades until it closes. */
+  const side = useRef<HTMLDivElement>(null);
+  const [covered, setCovered] = useState(false);
+  const onCover = useCallback((right: number | null) => setCovered(right !== null && side.current!.getBoundingClientRect().left < right + 12), []);
   /* The search shows what was opened last. */
   useEffect(() => addRecent(path), [path]);
   return (
@@ -91,43 +66,27 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
         )}
       >
         <Logo />
-        <nav ref={links} aria-label="Main" className="relative hidden items-center gap-0.5 rounded-pill bg-fill p-1 lg:flex">
-          {pill && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-1 left-0 rounded-pill bg-raised shadow-raised transition-[translate,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{ translate: `${pill.left}px 0`, width: pill.width }}
-            />
+        <MainNav path={path} library={library} pages={pages} onCover={onCover} />
+        <div
+          ref={side}
+          className={cn(
+            "ml-auto flex min-w-0 items-center justify-end gap-2 transition-opacity duration-(--motion-slow) ease-plain [--control:36px] lg:ml-0 lg:justify-self-end",
+            covered && "pointer-events-none opacity-0 has-focus-visible:opacity-100",
           )}
-          <LibraryMenu path={path} pages={library} className={look(library.some((p) => p.on))} />
-          {PAGES.map((p) => {
-            const on = isOn(path, p);
-            return (
-              <Link
-                key={p.href}
-                href={p.href}
-                data-pill={on || undefined}
-                aria-current={on ? "page" : undefined}
-                className={look(on)}
-              >
-                {p.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="ml-auto flex min-w-0 items-center justify-end gap-2 lg:ml-0">
+        >
           <Search field={wide} />
           {/* "Join free" needs the room on a small phone. The menu has the switch then. */}
-          <ModePair className={cn(ACCOUNTS_ON && "max-[400px]:hidden")} />
+          <ModePair className={cn(BAR, "gap-0 p-1", ACCOUNTS_ON && "max-[400px]:hidden")} />
           <NavAccount className={cn("max-sm:hidden", wide ? "lg:max-2xl:hidden" : "lg:max-xl:hidden")}>
             <Button asChild className={cn("hidden sm:inline-flex", !wide && "lg:hidden xl:inline-flex")}>
               <Link href="/docs/installation">Get started</Link>
             </Button>
           </NavAccount>
           <Button
-            variant="secondary"
+            ref={button}
+            variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className={cn(BAR, "lg:hidden")}
             aria-label="Menu"
             aria-haspopup="dialog"
             aria-expanded={open}
@@ -136,6 +95,8 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
             onClick={(e) => {
               /* Safari does not focus a button that is pressed, and closing the menu gives the focus back to it. */
               e.currentTarget.focus();
+              const box = e.currentTarget.getBoundingClientRect();
+              setFrom({ top: box.top, right: document.documentElement.clientWidth - box.right });
               want();
               setOpen(true);
             }}
@@ -143,7 +104,7 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
             <MenuIcon />
           </Button>
           {Menu && (
-            <Menu open={open} onOpenChange={setOpen} library={library} pages={PAGES.map((p) => ({ ...p, on: isOn(path, p) }))}>
+            <Menu open={open} onOpenChange={setOpen} from={from} button={button} library={library} pages={pages}>
               {menu}
             </Menu>
           )}
