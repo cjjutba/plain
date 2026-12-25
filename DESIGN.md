@@ -351,11 +351,12 @@ the same rules, plus a few of its own:
   on the left and search, the sun and moon pair and Get started on the right. The bar and
   those controls are `surface` with a 1px `line` and a thin light edge on top. The
   highlight is `fill`: it glides to the link that is pointed at and back to the page you are on.
-- Library opens the bar itself. It grows into the panel as one shape in 480ms and back in
-  340ms, with the same 22px corners, and it can turn around halfway. The links stay where
+- Library opens the bar itself. It grows into the panel as one shape in `--motion-slow` and
+  back in `--motion-base`, on the curve the icons move on, with the same 22px corners, and it can turn around halfway. The links stay where
   they are and nothing is scaled, so no letter moves or blurs. The panel has five small
-  drawings, the same app from far to near, each with a name and a number. In a drawing one
-  thing is in the accent and moves when it is pointed at. It opens by pointing at it, with a
+  drawings, the same app from far to near, each with a name and a number. A drawing has one
+  thing in the accent. It moves for as long as its tile is pointed at, in rounds as long as
+  a swing of the icons, with their curve, that start and end at rest. It opens by pointing at it, with a
   press or with the down arrow. What is beside the bar fades when the panel needs its room.
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.
@@ -403,9 +404,9 @@ the same rules, plus a few of its own:
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Someone who is signed in opens the library in place of the landing page: five
-  columns of names, tabs, and pictures three in a row with only their name under them. More
+  columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. More
   come by themselves before the end is reached, with skeletons as large as the pictures until they
-  are there. It has no search field of its own, because the bar above has one. A visitor sees the
+  are there. It has no search field of its own, because the search is in the bar above. A visitor sees the
   top of the same library in a window under the headline, with a field, and can use it there.
 - Motion does six jobs. On the landing page a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
