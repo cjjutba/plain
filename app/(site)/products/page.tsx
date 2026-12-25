@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 
+import { GUTTER } from "@/components/site/frame";
 import { PageTop } from "@/components/site/page-top";
 import { ProductList } from "@/components/site/product-list";
 import { UnlockPro } from "@/components/site/unlock-pro";
 import { PRO_PRODUCTS, partsOfKind, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
 import { KINDS, SHOWCASE } from "@/lib/showcase";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -50,8 +52,7 @@ export default function ProductsPage() {
       <PageTop title="Complete apps, ready to make yours" text={`Explore ${PRO_PRODUCTS.length} apps and ${SCREENS} screens, then get the code with Pro.`}>
         <UnlockPro />
       </PageTop>
-      {/* Wider than the column of the site, so a whole page can be read. The site layout clips what goes past the window. */}
-      <div className="relative left-1/2 mt-10 w-screen max-w-[1760px] -translate-x-1/2 px-5 sm:mt-14 sm:px-8 lg:px-10">
+      <div className={cn(GUTTER, "mt-10 sm:mt-14")}>
         <ProductList products={PRODUCTS} kinds={KINDS} />
       </div>
     </section>

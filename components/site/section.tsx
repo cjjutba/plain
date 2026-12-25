@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+import { GUTTER } from "./frame";
 import { Reveal } from "./motion";
 
 /** One part of a marketing page. It fades up as it scrolls in. */
@@ -19,7 +20,7 @@ export function Section({
   first?: boolean;
 }) {
   return (
-    <section id={id} className={cn("relative scroll-mt-4 px-5 py-14 sm:px-10 sm:py-20 lg:px-14", className)}>
+    <section id={id} className={cn(GUTTER, "relative scroll-mt-4 py-14 sm:py-20", className)}>
       {first ? <div className={inner}>{children}</div> : <Reveal className={inner}>{children}</Reveal>}
     </section>
   );

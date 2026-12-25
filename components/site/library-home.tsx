@@ -8,6 +8,7 @@ import { PRO_PRODUCTS, PRO_SETS, partsOfKind } from "@/lib/pro";
 import { SCREEN_CATEGORIES } from "@/lib/screens";
 import { cn } from "@/lib/utils";
 
+import { WIDTH } from "./frame";
 import { LibraryGrid } from "./library-grid";
 import { LibrarySearch } from "./library-search";
 import { PlainMark } from "./logo";
@@ -53,8 +54,8 @@ export function LibraryHome({ className }: { className?: string }) {
     <section
       aria-label="The library"
       className={cn(
-        "member:px-5 member:pt-7 member:pb-24 sm:member:px-10 sm:member:pt-10 lg:member:px-14",
-        "visitor:mx-3 visitor:overflow-hidden visitor:rounded-[24px] visitor:border visitor:border-line visitor:bg-surface visitor:px-5 visitor:pt-5 visitor:pb-7 sm:visitor:mx-8 sm:visitor:px-8 lg:visitor:mx-12",
+        `${WIDTH} member:px-5 member:pt-7 member:pb-24 sm:member:px-8 sm:member:pt-10 lg:member:px-6`,
+        "visitor:w-[calc(100%-24px)] visitor:max-w-[1752px] visitor:overflow-hidden visitor:rounded-[24px] visitor:border visitor:border-line visitor:bg-surface visitor:px-5 visitor:pt-5 visitor:pb-7 sm:visitor:w-[calc(100%-64px)] sm:visitor:px-8 lg:visitor:w-[calc(100%-48px)]",
         className,
       )}
     >

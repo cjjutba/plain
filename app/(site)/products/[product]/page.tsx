@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { HowToGet, inApp, liveOf } from "@/components/docs/pro-page";
 import { ProStage } from "@/components/docs/pro-stage";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
+import { GUTTER } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
@@ -15,6 +16,7 @@ import { ProductTabs } from "@/components/site/product-tabs";
 import { Button } from "@/components/ui/button";
 import { PRO_PRODUCTS, findProduct, flowSlug, partsOfKind, picturesOf, piecesOf, type ProFlow, type ProGroup, type ProProduct } from "@/lib/pro";
 import { SHOWCASE } from "@/lib/showcase";
+import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ product: string }> };
 
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ProductPage(props: Props) {
   return (
-    <div className="px-5 pt-10 pb-20 sm:px-10 sm:pt-14 sm:pb-28 lg:px-14">
+    <div className={cn(GUTTER, "pt-10 pb-20 sm:pt-14 sm:pb-28 lg:pt-6")}>
       <Suspense fallback={<div aria-busy className="min-h-dvh" />}>
         <Content {...props} />
       </Suspense>
@@ -58,7 +60,7 @@ async function Content({ params }: Props) {
         <p className="mt-2.5 text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
       </header>
 
-      <div className="relative mt-6 sm:mt-8">
+      <div className="relative mt-6 sm:mt-8 lg:mt-3">
         {/* In the row of the tabs where there is room for both. */}
         <div className="mb-5 lg:absolute lg:top-2 lg:right-0 lg:mb-0">
           <Button asChild>
@@ -98,8 +100,8 @@ function piecesFor(product: ProProduct): Piece[] {
   }));
 }
 
-/* Three in a row on a computer. On a phone two pages fit beside each other, and a part needs the whole row. */
-const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3";
+/* Three in a row on a computer, and more on a large screen. On a phone two pages fit beside each other, and a part needs the whole row. */
+const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 3xl:grid-cols-4";
 const PAGES = `${GRID} grid-cols-2`;
 
 function Flows({ product }: { product: ProProduct }) {

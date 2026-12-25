@@ -293,7 +293,15 @@ the same rules, plus a few of its own:
 
 - Dark first. The site opens dark, and the visitor's choice of mode and
   density is saved (see `lib/look.ts`).
-- Marketing pages sit in a 1200px column with no rails, rules or grid behind
+- The bar, the lists, the home page, the docs and the footer run across the whole window, with a small
+  gutter at the sides (`GUTTER` in `components/site/frame.tsx`), up to 1800px (`WIDTH`). A larger window,
+  or one that is zoomed out, has empty sides and the page in the middle. At 1800px (`3xl`) a list has
+  one more in a row. Only backgrounds, lines and the moving row of screens go on to the edges.
+  What is read or compared stays in a 1200px column in the middle (`COLUMN`): prices, Pro,
+  the account and the talk with an agent. Docs prose keeps its own width.
+  The preview of a product keeps a steady size, in the middle of a quiet card that runs from side to
+  side like the title and the tabs. The picture never lies alone in the middle under a title at the side.
+- Marketing pages have no rails, rules or grid behind
   them. Sections are set apart by space alone. The only borders on a
   marketing page belong to cards and controls.
 - Docs, design system and component pages are full width: the nav on top, a
@@ -399,9 +407,9 @@ the same rules, plus a few of its own:
   the landing page they are the first column of the library, the first of its pictures and the first
   tile. The products page shows products only: one full picture of a
   page each, with no box around it and only its name and the Pro badge under it. Its title says what they are, with one line that counts them and one button to the prices. Above the pictures is the row the library home has too (`components/site/filter-row.tsx`): a menu for the kind of app and the tabs All and New on the left, and a menu for the order on the right. Three stand in a
-  row on a computer or a tablet and two on a phone, all the same size. A product's own page has no
+  row on a computer or a tablet, four from 1800px and two on a phone, all the same size. A product's own page has no
   sidebar: the name, one line and one button, lined up on the left, then tabs with the preview
-  first. The preview fills its card from edge to edge, with its controls under it and its other
+  first. The preview stands at a steady size on a card from side to side, with its controls under it and its other
   pages as a row of small pictures. A block or a component stands on its own background colour, so
   there is no box inside a box. The pages of its parts have the sidebar. A set of Pro screens is a
   group on the screens page, like the free groups.

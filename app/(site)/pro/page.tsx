@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
-import { Heading } from "@/components/site/frame";
+import { COLUMN, Heading } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { ProJourney } from "@/components/site/pro-journey";
 import { ProPicture } from "@/components/site/pro-picture";
@@ -62,7 +62,7 @@ function Hero() {
   const wide = picturesOf(`${product.name}-flow-pictures`);
   const { phone } = picturesOf(product.cover);
   return (
-    <section className="px-5 pt-10 pb-10 sm:px-10 sm:pt-12 sm:pb-16 lg:px-14">
+    <section className="px-5 pt-10 pb-10 sm:px-8 sm:pt-12 sm:pb-16">
       <div className={cn("text-center", enter)}>
         <p className="mb-4 flex items-center justify-center gap-2 text-[15px] font-medium">
           Plain <ProBadge />
@@ -177,22 +177,22 @@ export default function ProPage() {
     <>
       <Hero />
 
-      <Section id="products">
+      <Section id="products" inner={COLUMN}>
         <Heading title="From sign up to the invoice." className="mb-10" />
         <ProJourney products={journeys} />
       </Section>
 
-      <Section id="hard-parts">
+      <Section id="hard-parts" inner={COLUMN}>
         <Heading title="The hard parts are done too." detail="Tested by keyboard and at phone size." className="max-w-none" />
         <Hard />
       </Section>
 
-      <Section id="screens">
+      <Section id="screens" inner={COLUMN}>
         <Heading title={`${PRO_SCREENS.length} more screens for what comes next.`} />
         <Sets />
       </Section>
 
-      <Section id="parts">
+      <Section id="parts" inner={COLUMN}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
           <Heading title="Or take one part." detail={`${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components.`} />
           <Link href="/blocks" className="inline-flex items-center gap-1.5 rounded-sm text-[15px] font-medium underline-offset-4 hover:underline focus-ring">
@@ -203,7 +203,7 @@ export default function ProPage() {
         <Parts />
       </Section>
 
-      <Section id="skills">
+      <Section id="skills" inner={COLUMN}>
         <Skills />
       </Section>
 

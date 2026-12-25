@@ -1121,3 +1121,43 @@ test("a card stands still under the mouse", async ({ page }) => {
     expect(await look(), `${href} on ${path}`).toEqual(before);
   }
 });
+
+for (const width of [1512, 3024])
+  test(`the bar, the lists and the footer share their sides at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1300 });
+    /* The whole window on a laptop. Zoomed out it is 1800 pixels in the middle. */
+    const side = Math.max(0, (width - 1800) / 2);
+    for (const path of ["/", "/products", "/screens"]) {
+      await open(page, path);
+      const logo = (await page.getByRole("banner").getByRole("link").first().boundingBox())!;
+      const last = (await page.getByRole("contentinfo").getByRole("link", { name: "License" }).boundingBox())!;
+      expect(Math.abs(logo.x - side - 24), path).toBeLessThan(4);
+      expect(last.x + last.width, path).toBeLessThanOrEqual(width - side);
+      expect(last.x + last.width, path).toBeGreaterThan(width - side - 70);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
+
+/* Zooming out makes the window wider for the page, and zooming in makes it narrower. */
+for (const width of [1008, 1512, 3024])
+  test(`the preview of a product keeps its size on a card from side to side at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: Math.round((width * 860) / 1512) });
+    await open(page, "/products/ai-assistant-app");
+    const main = page.getByRole("main");
+    const picture = main.getByRole("tabpanel").getByRole("img").first();
+    const title = (await main.getByRole("heading", { level: 1 }).boundingBox())!;
+    const size = (await picture.boundingBox())!;
+    /* The card is the first thing around the picture with a colour and room inside it. */
+    const card = await picture.evaluate((element) => {
+      let one: Element | null = element;
+      while (one && !(parseFloat(getComputedStyle(one).paddingLeft) > 0)) one = one.parentElement;
+      const { left, right } = one!.getBoundingClientRect();
+      return { left, right, colour: getComputedStyle(one!).backgroundColor };
+    });
+    expect(card.colour).not.toBe("rgba(0, 0, 0, 0)");
+    expect(card.left).toBeCloseTo(title.x, 0);
+    expect(card.right).toBeCloseTo(width - title.x, 0);
+    expect(card.left).toBeCloseTo(Math.max(0, (width - 1800) / 2) + (width < 1024 ? 32 : 24), 0);
+    expect(size.width).toBeCloseTo(width === 1008 ? card.right - card.left - 80 : 1008, 0);
+    expect(size.x + size.width / 2).toBeCloseTo((card.left + card.right) / 2, 0);
+  });

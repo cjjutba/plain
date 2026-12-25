@@ -30,7 +30,7 @@ export function FrameCard({
   return (
     <div className="relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className="relative aspect-[1/0.62] overflow-hidden bg-page">
-        <ProPicture pictures={pictures} mode={mode} sizes="(min-width: 1280px) 560px, calc(100vw - 40px)" alt="" />
+        <ProPicture pictures={pictures} mode={mode} sizes="(min-width: 1800px) 470px, (min-width: 1024px) 39vw, (min-width: 768px) 47vw, calc(100vw - 40px)" alt="" />
         {live && <TryLink name={live} title={title} />}
       </div>
       <Link

@@ -28,7 +28,7 @@ export function ProCard({
   return (
     <div className="relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className={cn("overflow-hidden", part ? "grid h-[300px] place-items-center bg-page p-6" : "aspect-[1/0.62]")}>
-        <ProPicture pictures={pictures} mode={mode} sizes="(min-width: 1280px) 560px, calc(100vw - 40px)" alt="" className={part ? "max-h-[252px] w-auto max-w-full object-contain" : undefined} />
+        <ProPicture pictures={pictures} mode={mode} sizes="(min-width: 1800px) 470px, (min-width: 1024px) 39vw, (min-width: 768px) 47vw, calc(100vw - 40px)" alt="" className={part ? "max-h-[252px] w-auto max-w-full object-contain" : undefined} />
       </div>
       <Link
         href={href}

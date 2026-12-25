@@ -12,6 +12,11 @@
 /* The header knows what to show of someone. */
 @custom-variant faced (html[data-face] &);
 
+@theme {
+  /* From 1800 pixels the site gets no wider, and its lists have one more column. In rem like the others, or Tailwind sorts it wrong. */
+  --breakpoint-3xl: 112.5rem;
+}
+
 @theme inline {
   /* fonts */
   --font-sans: var(--font-instrument), system-ui, sans-serif;

@@ -7,7 +7,7 @@ import { ProBadge } from "@/components/site/pro-badge";
 import { cn } from "@/lib/utils";
 
 import { ListResults } from "./list-results";
-import { GRID, HIDDEN } from "./overview-classes";
+import { GRID, HIDDEN, ROWS } from "./overview-classes";
 
 /*
  * The page that shows every screen or every block, and the page of one group.
@@ -24,7 +24,7 @@ export type OverviewGroup = {
   cards: React.ReactNode[];
 };
 
-const FRAME = "mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12";
+const FRAME = "px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12";
 
 const Count = ({ children }: { children: number }) => <span className="font-mono text-[12px] font-normal text-ink-2 tabular-nums">{children}</span>;
 
@@ -91,7 +91,7 @@ function Groups({ all, groups, current }: { all: { href: string; label: string }
 }
 
 /** Every group with its first cards, and a link to the rest. */
-export function Overview({ title, text, kind, href, groups, first }: { title: string; text: string; kind: "screen" | "block"; href: string; groups: OverviewGroup[]; /** How many cards a group shows here. */ first: number }) {
+export function Overview({ title, text, kind, href, groups, rows }: { title: string; text: string; kind: "screen" | "block"; href: string; groups: OverviewGroup[]; /** How many rows of cards a group shows here. */ rows: 1 | 2 }) {
   const allPro = groups.every((group) => group.pro);
   return (
     <div className={cn("group/overview", FRAME)}>
@@ -110,14 +110,14 @@ export function Overview({ title, text, kind, href, groups, first }: { title: st
               </Link>
             </h2>
             {group.pro && <ProBadge />}
-            {group.cards.length > first && (
+            {group.cards.length > rows * 2 && (
               <Link href={group.href} aria-label={`See all ${group.cards.length} in ${group.label}`} className="group/all ml-auto flex shrink-0 items-center gap-1.5 rounded-sm text-[14px] text-ink-2 transition-colors hover:text-ink focus-ring">
                 See all {group.cards.length}
                 <ArrowRightIcon className="size-4" />
               </Link>
             )}
           </div>
-          <div className={cn("mt-4", GRID)}>{group.cards.slice(0, first)}</div>
+          <div className={cn("mt-4", GRID, ROWS[rows])}>{group.cards.slice(0, rows * 3)}</div>
         </section>
       ))}
       </ListResults>
