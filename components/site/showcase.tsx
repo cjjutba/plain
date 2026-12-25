@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import type { Pictures } from "@/lib/pro";
-import { cn } from "@/lib/utils";
 
 import { PagePicture } from "./page-picture";
 
@@ -9,12 +8,8 @@ export type ShowcaseItem = { href: string; title: string; pictures: Pictures; /*
 
 const SIZES = "(min-width: 1760px) 550px, (min-width: 768px) 31vw, 46vw";
 
-/* How much of the last row is left, by how many products are in it. A full row gives the end a row of its own. */
-const TWO = ["col-span-2", "col-span-1"];
-const THREE = ["md:col-span-3", "md:col-span-2", "md:col-span-1"];
-
-/** The products as whole pages. The picture is the link, with only its name under it. `children` fill what is left of the last row. */
-export function Showcase({ products, children }: { products: ShowcaseItem[]; children?: React.ReactNode }) {
+/** The products as whole pages. The picture is the link, with only its name under it. */
+export function Showcase({ products }: { products: ShowcaseItem[] }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12">
       {products.map(({ href, title, pictures, note }, n) => (
@@ -26,10 +21,6 @@ export function Showcase({ products, children }: { products: ShowcaseItem[]; chi
           </Link>
         </li>
       ))}
-      {children && (
-        /* It ends where the pictures beside it do, above their names. Someone who has Pro doesn't see it. */
-        <li className={cn("mb-7.5 flex flex-col items-center justify-center rounded-[14px] bg-fill px-5 py-8 text-center sm:mb-8 sm:rounded-card [html[data-member=pro]_&]:hidden", TWO[products.length % 2], THREE[products.length % 3])}>{children}</li>
-      )}
     </ul>
   );
 }

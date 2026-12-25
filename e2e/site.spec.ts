@@ -277,7 +277,7 @@ test.describe("desktop", () => {
     await expect(cards).toHaveCount(products.length);
     expect((await cards.allInnerTexts()).sort()).toEqual(products.map((product) => product.title).sort());
     await expect(page.getByRole("main").getByText(`Explore ${products.length} apps`)).toBeVisible();
-    for (const unlock of await page.getByRole("main").getByRole("link", { name: "Unlock Pro" }).all()) await expect(unlock).toHaveAttribute("href", "/pricing");
+    await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
@@ -287,25 +287,34 @@ test.describe("desktop", () => {
     await open(page, "/products");
     const main = page.getByRole("main");
     const cards = main.getByRole("link").filter({ has: page.locator("img") });
-    const show = main.getByRole("group", { name: "Show" });
+    const kind = main.getByRole("button", { name: /^Kind of app/ });
+    const sort = main.getByRole("button", { name: /^Sort/ });
     const all = await cards.count();
-    for (const tab of await show.getByRole("button").all()) {
-      await tab.press("Enter");
-      await expect(tab).toHaveAttribute("aria-pressed", "true");
-      expect(await cards.count()).toBeGreaterThan(1);
-    }
-    await show.getByRole("button", { name: "Money" }).click();
-    await main.getByRole("button", { name: "Most screens" }).click();
+    /* The newest ones, with the newest first. */
+    await main.getByRole("button", { name: "New", exact: true }).press("Enter");
+    await expect(cards).toHaveCount(6);
+    await expect(sort).toHaveText("Newest");
+    await expect(page).toHaveURL(/\/products\?show=new$/);
+    await main.getByRole("button", { name: "All", exact: true }).press("Enter");
+    await expect(sort).toHaveText("Our picks");
+    /* By keyboard, and Escape changes nothing. */
+    await kind.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(kind).toBeFocused();
+    await expect(cards).toHaveCount(all);
+    await kind.press("Enter");
+    await page.getByRole("menuitemradio", { name: "Money" }).press("Enter");
+    await expect(kind).toBeFocused();
+    await sort.click();
+    await page.getByRole("menuitemradio", { name: "Most screens" }).click();
     await expect(page).toHaveURL(/\/products\?for=money&sort=screens$/);
     await expect(cards).toHaveText([/^Payments app/, /^Business account app/]);
     await cards.first().click();
     await page.waitForURL("**/products/payments-app");
     await page.goBack();
     await expect(cards).toHaveText([/^Payments app/, /^Business account app/]);
-    await show.getByRole("button", { name: "All" }).click();
-    await main.getByRole("button", { name: "Our picks" }).click();
-    await expect(page).toHaveURL(/\/products$/);
-    await expect(cards).toHaveCount(all);
+    await expect(kind).toHaveText("Money");
   });
 
   test("the tabs of a product work with the keyboard, and Back comes to the one that was open", async ({ page }) => {
