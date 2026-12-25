@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lock-x",
+  "title": "Lock x icon",
+  "description": "It will not open.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lock-x.tsx",
+      "content": "import { Icon, jiggle, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shackle\", as: \"line\", d: \"M4.75 6.5V4.75a3.25 3.25 0 0 1 6.5 0V6.5\" },\n  { part: \"body\", as: \"body\", d: \"M5 6.5h6c1.55 0 2.5 .95 2.5 2.5v3c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-3c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.6 9.1l2.8 2.8M9.4 9.1l-2.8 2.8\", cut: true, stone: true },\n]\n\n/* It will not open. */\nconst motion: IconMotion = {\n  shackle: nudge(0, 0.5),\n  body: settle(0.3),\n  mark: jiggle(10, \"8px 10.5px\"),\n}\n\nfunction LockXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LockXIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lock-x.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

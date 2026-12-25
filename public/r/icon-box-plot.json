@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-box-plot",
+  "title": "Box plot icon",
+  "description": "The boxes find their range.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/box-plot.tsx",
+      "content": "import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"whiskers\", as: \"line\", d: \"M5 1.5v2.5M5 10v2M11.5 4v2.5M11.5 12v2.5M3.75 1.5h2.5M3.75 12h2.5M10.25 4h2.5M10.25 14.5h2.5\" },\n  { part: \"one\", as: \"body\", d: \"M3.85 4h2.3c.68 0 1.1 .42 1.1 1.1v3.8c0 .68-.42 1.1-1.1 1.1h-2.3c-.68 0-1.1-.42-1.1-1.1v-3.8c0-.68 .42-1.1 1.1-1.1Z\", low: true },\n  { part: \"two\", as: \"body\", d: \"M10.35 6.5h2.3c.68 0 1.1 .42 1.1 1.1v3.3c0 .68-.42 1.1-1.1 1.1h-2.3c-.68 0-1.1-.42-1.1-1.1v-3.3c0-.68 .42-1.1 1.1-1.1Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M3 7.25h4M9.5 9h4\", cut: true, stone: true },\n]\n\n/* The boxes find their range. */\nconst motion: IconMotion = {\n  whiskers: stretchY(0.9, \"8px 8px\"),\n  one: settle(0.3),\n  two: settle(0.3),\n  mark: nudge(0, -0.7),\n}\n\nfunction BoxPlotIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BoxPlotIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/box-plot.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

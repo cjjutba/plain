@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-two-factor",
+  "title": "Two-factor login icon",
+  "description": "The code comes in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/two-factor.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M3.75 1.5h3.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-3.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M4.5 11.75h2\", cut: true },\n  { part: \"mark\", as: \"body\", d: \"M7.65 4h5.45c.87 0 1.4 .53 1.4 1.4v1.2c0 .87-.53 1.4-1.4 1.4h-5.45c-.87 0-1.4-.53-1.4-1.4v-1.2c0-.87 .53-1.4 1.4-1.4Z\", over: true, stone: true },\n  { part: \"dots\", as: \"line\", d: \"M8.6 6h.1M10.35 6h.1M12.1 6h.1\", cut: true },\n]\n\n/* The code comes in. */\nconst motion: IconMotion = {\n  phone: settle(0.3),\n  line: settle(0.3),\n  mark: pop(1.08, \"10.4px 6px\"),\n  dots: pop(1.08, \"10.4px 6px\"),\n}\n\nfunction TwoFactorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TwoFactorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/two-factor.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
