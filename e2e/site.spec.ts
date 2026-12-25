@@ -150,11 +150,13 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Auth" })).toBeVisible();
   });
 
-  test("the products page shows only products, and a card opens its product", async ({ page }) => {
+  test("the products page shows only products, and a picture opens its product", async ({ page }) => {
     await open(page, "/products");
     const cards = page.getByRole("main").getByRole("link");
     const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
-    await expect(cards).toHaveText(products.map((product) => product.title));
+    /* The page has an order of its own, so the pictures beside each other differ. */
+    await expect(cards).toHaveCount(products.length);
+    expect((await cards.allInnerTexts()).sort()).toEqual(products.map((product) => product.title).sort());
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
