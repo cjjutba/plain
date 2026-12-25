@@ -8,13 +8,3 @@ export const BoxTitle = ({ className, ...props }: React.ComponentProps<"h2">) =>
 
 export const LINK = "rounded-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring";
 export const TextButton = ({ className, ...props }: React.ComponentProps<"button">) => <button type="button" className={cn(LINK, className)} {...props} />;
-
-/** Leads to the checkout. It is a form, so it works before the page's code has loaded. */
-export function BuyForm({ plan, className, children }: { plan: "once" | "yearly"; className?: string; children: React.ReactNode }) {
-  return (
-    <form action="/api/buy" method="post" className={className}>
-      <input type="hidden" name="plan" value={plan} />
-      {children}
-    </form>
-  );
-}

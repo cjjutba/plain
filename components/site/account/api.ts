@@ -31,7 +31,8 @@ export const moneyOf = (cents: number, currency: string) => new Intl.NumberForma
  * What someone wanted before they signed in. The link in the email can open in another
  * tab, so it waits in the browser and not in the address.
  */
-export type Wish = { next?: string; news?: boolean; save?: string };
+export type Plan = "once" | "yearly";
+export type Wish = { next?: string; news?: boolean; save?: string; buy?: Plan };
 const WISH = "plain-joining";
 
 export function keepWish(wish: Wish) {
@@ -42,14 +43,28 @@ export function keepWish(wish: Wish) {
   }
 }
 
-function takeWish(): Wish {
+export function readWish(): Wish {
   try {
-    const wish = JSON.parse(localStorage.getItem(WISH) ?? "{}");
-    localStorage.removeItem(WISH);
-    return Date.now() - wish.at < 3_600_000 ? wish : {};
+    const { at, ...wish } = JSON.parse(localStorage.getItem(WISH) ?? "{}");
+    return Date.now() - at < 3_600_000 ? wish : {};
   } catch {
     return {};
   }
+}
+function takeWish(): Wish {
+  const wish = readWish();
+  try {
+    localStorage.removeItem(WISH);
+  } catch {}
+  return wish;
+}
+
+/** The checkout opens for a form of ours, so this sends one. */
+function goPay(plan: Plan) {
+  const form = Object.assign(document.createElement("form"), { method: "post", action: "/api/buy", hidden: true });
+  for (const [name, value] of [["plan", plan], ["needs", "account"]]) form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+  document.body.append(form);
+  form.submit();
 }
 
 /** A page of ours, never another site. */
@@ -63,10 +78,12 @@ export function ownPage(path: string | null | undefined, origin = window.locatio
 
 /** Signed in: does what was wanted, and opens the page someone came from. */
 export async function arrive() {
-  const { next, news, save } = takeWish();
+  const { next, news, save, buy } = takeWish();
   await Promise.all([news && call("account/news", "PUT", { on: true }), save && call(`account/saved/${save}`, "PUT")]);
   /* The answer also leaves the cookie the header reads. */
-  await call("account");
+  const account = await call<Account>("account");
+  /* Someone who has Pro already sees it, and doesn't pay twice. */
+  if (buy) return account.ok && account.data.pro ? window.location.replace("/account") : goPay(buy);
   const to = ownPage(next) ?? "/account";
   /* Joining in a window: the page someone is on already only has to load again. */
   if (new URL(to, window.location.href).href === window.location.href) window.location.reload();

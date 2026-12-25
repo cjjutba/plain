@@ -167,6 +167,28 @@ test("after signing in, only a page of this site opens", async ({ page }) => {
   }
 });
 
+test("someone who wanted to buy goes on to the checkout after signing in, unless they have Pro", async ({ page }) => {
+  const now = await server(page);
+  const paid: (string | null)[] = [];
+  await page.route("**/api/buy", (route) => {
+    paid.push(route.request().postData());
+    return route.fulfill({ contentType: "text/html", body: "<title>Checkout</title>" });
+  });
+  for (const [purchase, lands] of [[undefined, "/api/buy"], [YEARLY, "/account"]] as const) {
+    now.purchase = purchase;
+    now.email = undefined;
+    await open(page, "/signin?google=failed");
+    await page.evaluate(() => localStorage.setItem("plain-joining", JSON.stringify({ buy: "once", at: Date.now() })));
+    await open(page, "/signin?google=failed");
+    await page.getByRole("textbox", { name: "Email" }).fill("mara@example.com");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: "6 digit code" })).toBeFocused();
+    await page.keyboard.type(CODE);
+    await page.waitForURL("**" + lands);
+  }
+  expect(paid).toEqual(["plan=once&needs=account"]);
+});
+
 test("a saved item can be removed and put back, and stays when the server fails", async ({ page }) => {
   const now = await server(page, { email: "mara@example.com", saved: ["screens/pill-auth-screen", "blocks/board"] });
   await open(page, "/account");

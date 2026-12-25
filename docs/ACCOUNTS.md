@@ -10,6 +10,13 @@ them. They are built everywhere else, so tests and previews have them.
 `NEXT_PUBLIC_ACCOUNTS=1` in the build turns them on. It also shows "Join free", the button
 to save a page and the buttons that lead to the checkout, which are off everywhere without it. The switch is in `lib/accounts.ts`.
 
+## Join before buying
+
+A visitor who presses a buy button joins first, in a window over the page, and then goes on to
+the checkout of that plan. `JOIN_BEFORE_BUYING` in `lib/accounts.ts` turns that off: then people
+pay first, and paying makes the account. The plan waits in the browser (`Wish` in
+`components/site/account/api.ts`), so it survives Google and the link in the email.
+
 ## Who answers
 
 This repository has the pages only. A server that is not here keeps the accounts, talks to
