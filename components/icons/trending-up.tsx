@@ -1,35 +1,18 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "line", as: "line", d: "M1.9 11.7l2.85-3.2c.85-.95 1.75-1 2.65-.15l.2.2c.9.85 1.8.8 2.6-.15l3.2-3.8" },
+  { part: "head", as: "line", d: "M9.2 3.6c1.55.5 3.05.55 4.7.25-.35 1.65-.35 3.15 0 4.75", stone: true },
+]
 
 /* The line is drawn again and the tip shoots up. */
 const motion: IconMotion = {
-  line: { draw: 18, duration: 420 },
-  tip: {
-    duration: 600,
-    frames: [
-      { transform: "translate(0px, 0px)" },
-      { transform: "translate(0px, 0px)", offset: 0.45, easing: EASE_OUT },
-      { transform: "translate(1.25px, -1.25px)", offset: 0.68, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  line: draw(16),
+  head: nudge(1.1, -1.1, { delay: 120 }),
 }
 
-function TrendingUpIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="line" d="M1.75 11.25l3.8-3.8a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 0 1.4 0l4.3-4.3" strokeWidth={2.25} />
-          <path data-part="tip" d="M10.5 4.75h3.75V8.5" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="line" d="M1.75 11.25l3.8-3.8a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 0 1.4 0l4.3-4.3" />
-          <path data-part="tip" d="M10.5 4.75h3.75V8.5" />
-        </>
-      )}
-    </Icon>
-  )
+function TrendingUpIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { TrendingUpIcon }

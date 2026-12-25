@@ -10,7 +10,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import { Example } from "@/components/docs/example";
 import { IconLibrary } from "@/components/docs/icon-library";
-import { OUTLINES, SELECTED } from "@/components/docs/icon-outlines";
+import { OUTLINES } from "@/components/docs/icon-outlines";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { PreviewCard } from "@/components/docs/preview-card";
@@ -131,7 +131,7 @@ test("the icon list links to a page for every icon, in the style that is picked"
   window.history.replaceState(null, "", "/icons");
   render(
     <TooltipProvider>
-      <IconLibrary outlines={OUTLINES} selected={SELECTED} />
+      <IconLibrary outlines={OUTLINES} />
     </TooltipProvider>,
   );
   const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
@@ -149,6 +149,19 @@ test("every icon has a drawing of its own in every style, and a file for each", 
     const files = ICON_STYLES.map((style) => iconSvg(name, style.id));
     for (const svg of files) expect(svg, name).toMatch(/^<svg [^>]*viewBox="0 0 16 16"[^>]*>[\s\S]*<(path|circle|rect|line|g)\b[\s\S]*<\/svg>\s*$/);
     expect(new Set(files).size, name).toBe(files.length);
+  }
+});
+
+test("every icon marks its stone, moves only parts it has, and rests again within a second", () => {
+  for (const { name } of ICONS) {
+    const { drawing, motion } = OUTLINES[name];
+    expect(drawing.some((shape) => shape.stone), `${name} has no stone`).toBe(true);
+    const parts = new Set(drawing.map((shape) => shape.part));
+    for (const [part, { frames, draw, duration = 500, delay = 0 }] of Object.entries(motion)) {
+      expect(parts, `${name} moves ${part}`).toContain(part);
+      expect(duration + delay, `${name} ${part}`).toBeLessThanOrEqual(1000);
+      if (!draw) expect(frames!.length, `${name} ${part}`).toBeGreaterThan(1);
+    }
   }
 });
 
@@ -179,7 +192,7 @@ test("a press somewhere else calls off a search that has not loaded yet", async 
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("the file icons take their values from is not a client one, or a solid part loses its fill on the server", () => {
+test("the file icons take their values from is not a client one, or an icon loses its moves on the server", () => {
   expect(readFileSync("components/icons/icon.tsx", "utf8")).not.toMatch(/^["']use client["']/m);
 });
 

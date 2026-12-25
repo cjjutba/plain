@@ -1,31 +1,18 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "shaft", as: "line", d: "M13.5 8h-10.7" },
+  { part: "head", as: "line", d: "M6.9 12.5C6.2 10.3 4.8 8.8 2.4 8C4.8 7.2 6.2 5.7 6.9 3.5", stone: true },
+]
 
 /* It draws back, darts the way it points and springs home. */
 const motion: IconMotion = {
-  arrow: {
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(0.75px, 0px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translate(-2.25px, 0px)", offset: 0.48, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  shaft: nudge(-1.6, 0),
+  head: nudge(-2, 0),
 }
 
-function ArrowLeftIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="arrow" d="M13.25 8H2.75M7 3.75 2.75 8 7 12.25" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="arrow" d="M13.25 8H2.75M7 3.75 2.75 8 7 12.25" />
-        </>
-      )}
-    </Icon>
-  )
+function ArrowLeftIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ArrowLeftIcon }

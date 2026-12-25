@@ -1,24 +1,18 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The tick is wiped away and drawn again, the way a hand draws it. */
+const drawing: IconDrawing = [
+  { part: "dip", as: "line", d: "M2.75 8.6c1.6.7 2.8 1.9 3.5 3.65" },
+  { part: "flick", as: "line", d: "M6.25 12.25c1.3-3.6 3.6-6.4 7-8.5", stone: true },
+]
+
+/* The short stroke goes down and the long one flicks up, the way a hand draws a tick. */
 const motion: IconMotion = {
-  tick: { draw: 15, duration: 460 },
+  dip: draw(5, { duration: 340 }),
+  flick: draw(12, { duration: 520, delay: 60 }),
 }
 
-function CheckIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="tick" d="M3 8.5l3.25 3.25L13 4.5" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="tick" d="M3 8.5l3.25 3.25L13 4.5" />
-        </>
-      )}
-    </Icon>
-  )
+function CheckIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { CheckIcon }

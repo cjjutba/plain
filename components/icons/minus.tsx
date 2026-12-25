@@ -1,30 +1,16 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "line", as: "line", d: "M3 8h10", stone: true },
+]
 
 /* The line draws in to its middle and springs back out. */
 const motion: IconMotion = {
-  line: {
-    frames: [
-      { transform: "scaleX(1)", easing: EASE_OUT },
-      { transform: "scaleX(0.45)", offset: 0.32, easing: SPRING },
-      { transform: "scaleX(1)" },
-    ],
-  },
+  line: stretch(0.5),
 }
 
-function MinusIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="line" d="M3 8h10" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="line" d="M3 8h10" />
-        </>
-      )}
-    </Icon>
-  )
+function MinusIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { MinusIcon }

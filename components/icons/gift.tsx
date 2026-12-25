@@ -1,44 +1,22 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, settle, tip, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "box", as: "body", d: "M2.9 8.4h10.2v1.4c0 2.95-1.5 4.45-4.45 4.45h-1.3c-2.95 0-4.45-1.5-4.45-4.45Z" },
+  { part: "ribbon", as: "line", d: "M8 8.9v4.9", cut: true },
+  { part: "lid", as: "body", d: "M3.15 4.9h9.7c.84 0 1.4 .56 1.4 1.4v.5c0 .88-.52 1.4-1.4 1.4h-9.7c-.88 0-1.4-.52-1.4-1.4v-.5c0-.84 .56-1.4 1.4-1.4Z" },
+  { part: "bow", as: "line", d: "M8 4.6C6.9 4.7 4.6 4.5 4.6 3c0-.85.55-1.4 1.35-1.4C7.3 1.6 7.9 3.3 8 4.6c.1-1.3.7-3 2.05-3 .8 0 1.35.55 1.35 1.4 0 1.5-2.3 1.7-3.4 1.6Z", stone: true },
+]
 
 /* The lid pops off the box, tips and drops back on. */
 const motion: IconMotion = {
-  lid: {
-    origin: "8px 6px",
-    frames: [
-      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
-      { transform: "translateY(-1.4px) rotate(-7deg)", offset: 0.36, easing: EASE_IN },
-      { transform: "translateY(0px) rotate(0deg)", offset: 0.64, easing: EASE_OUT },
-      { transform: "translateY(-0.4px) rotate(2deg)", offset: 0.8, easing: EASE_IN },
-      { transform: "translateY(0px) rotate(0deg)" },
-    ],
-  },
-  box: {
-    frames: [
-      { transform: "translateY(0px)" },
-      { transform: "translateY(0px)", offset: 0.62, easing: EASE_OUT },
-      { transform: "translateY(0.5px)", offset: 0.76, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  lid: tip(-9, "2.4px 8px"),
+  bow: tip(-9, "2.4px 8px"),
+  box: settle(0.5, { delay: 330 }),
+  ribbon: settle(0.5, { delay: 330 }),
 }
 
-function GiftIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="lid" d="M7.6 3.75H4.9a1.45 1.45 0 0 1 0-2.9c1.2 0 2.2 1.1 2.7 2.9ZM8.4 3.75h2.7a1.45 1.45 0 0 0 0-2.9c-1.2 0-2.2 1.1-2.7 2.9Z" {...SOLID} />
-          <path data-part="lid" d="M2.5 4.6h11A1.5 1.5 0 0 1 15 6.1v.65a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 6.75V6.1a1.5 1.5 0 0 1 1.5-1.5Z" {...SOLID} />
-          <path data-part="box" d="M2.25 9.5h5.1V15H5a2.75 2.75 0 0 1-2.75-2.75ZM8.65 9.5h5.1v2.75A2.75 2.75 0 0 1 11 15H8.65Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="lid" d="M2.75 5h10.5a1 1 0 0 1 1 1v.75a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 5C7 2.7 5.9 1.9 4.9 1.9A1.55 1.55 0 0 0 4.9 5M8 5c1-2.3 2.1-3.1 3.1-3.1a1.55 1.55 0 0 1 0 3.1" />
-          <path data-part="box" d="M3 10v2.25a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V10M8 10v4.25" />
-        </>
-      )}
-    </Icon>
-  )
+function GiftIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { GiftIcon }

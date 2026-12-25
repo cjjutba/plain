@@ -1,31 +1,18 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, jiggle, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "phone", as: "body", d: "M4.75 2.6c.95-.35 1.8 0 2.2.9l.6 1.35c.3.7.15 1.35-.4 1.9-.5.45-.55.95-.2 1.5.55.85 1.2 1.5 2.05 2.05.55.35 1.05.3 1.5-.2.55-.55 1.2-.7 1.9-.4l1.35.6c.9.4 1.25 1.25.9 2.2-.5 1.35-1.7 1.9-3.3 1.6C6.6 13.2 3.05 9.65 2.15 4.9c0-1.1 1.25-1.8 2.6-2.3Z" },
+  { part: "ring", as: "line", d: "M10 2c2.25.3 3.7 1.75 4 4", stone: true },
+]
 
 /* It jumps as it rings and shakes, less each time. */
 const motion: IconMotion = {
-  phone: {
-    duration: 600,
-    frames: [
-      { transform: "translateY(0px) rotate(0deg)" },
-      { transform: "translateY(-1px) rotate(-14deg)", offset: 0.14 },
-      { transform: "translateY(-1px) rotate(12deg)", offset: 0.3 },
-      { transform: "translateY(-0.6px) rotate(-9deg)", offset: 0.46 },
-      { transform: "translateY(-0.3px) rotate(6deg)", offset: 0.62 },
-      { transform: "translateY(0px) rotate(-3deg)", offset: 0.8 },
-      { transform: "translateY(0px) rotate(0deg)" },
-    ],
-  },
+  phone: jiggle(9),
+  ring: nudge(0.7, -0.7),
 }
 
-function PhoneIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <path data-part="phone" d="M1 3.5A2.5 2.5 0 0 1 3.5 1L4.96 1A1.8 1.8 0 0 1 6.61 2.09L7.62 4.45A1.8 1.8 0 0 1 7.03 6.6L6.08 7.31A0.01 0.01 0 0 0 6.08 7.32L6.66 8.38A2.45 2.45 0 0 0 7.62 9.34L8.68 9.92A0.01 0.01 0 0 0 8.69 9.92L9.4 8.97A1.8 1.8 0 0 1 11.55 8.38L13.91 9.39A1.8 1.8 0 0 1 15 11.04L15 12.5A2.5 2.5 0 0 1 12.5 15L12.45 15A11.45 11.45 0 0 1 1 3.55Z" {...SOLID} />
-      ) : (
-        <path data-part="phone" d="M1.75 3.5A1.75 1.75 0 0 1 3.5 1.75L4.96 1.75A1.05 1.05 0 0 1 5.92 2.39L6.93 4.74A1.05 1.05 0 0 1 6.59 5.99L5.45 6.84A0.5 0.5 0 0 0 5.31 7.48L6 8.74A3.2 3.2 0 0 0 7.26 10L8.52 10.69A0.5 0.5 0 0 0 9.16 10.55L10.01 9.41A1.05 1.05 0 0 1 11.26 9.07L13.61 10.08A1.05 1.05 0 0 1 14.25 11.04L14.25 12.5A1.75 1.75 0 0 1 12.5 14.25L12.45 14.25A10.7 10.7 0 0 1 1.75 3.55Z" />
-      )}
-    </Icon>
-  )
+function PhoneIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { PhoneIcon }

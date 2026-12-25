@@ -1,44 +1,22 @@
-import { EASE_IN, EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "head", as: "body", d: "M4 7.5v2.6c0 1.7 1.45 2.75 4 2.75s4-1.05 4-2.75V7.5" },
+  { part: "cap", as: "body", d: "M6.5 2.9c1-.45 2-.45 3 0l4.3 1.95c1 .45 1 1.7 0 2.15L9.5 8.95c-1 .45-2 .45-3 0L2.2 7c-1-.45-1-1.7 0-2.15Z", over: true },
+  { part: "tassel", as: "line", d: "M14.3 6.2v3.3" },
+  { part: "bead", as: "dot", d: "M13.2 11.1a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z", stone: true },
+]
 
 /* The cap is thrown up and lands, and the tassel swings on after it. */
 const motion: IconMotion = {
-  hat: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.75px)", offset: 0.36, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.68, easing: EASE_OUT },
-      { transform: "translateY(-0.4px)", offset: 0.84, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  tassel: {
-    origin: "14px 6.25px",
-    duration: 600,
-    easing: EASE_IN_OUT,
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-24deg)", offset: 0.28 },
-      { transform: "rotate(16deg)", offset: 0.56 },
-      { transform: "rotate(-7deg)", offset: 0.8 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
+  cap: hop(1.4, "8px 9px"),
+  head: hop(1.1, "8px 13px"),
+  tassel: hop(1.4, "8px 9px"),
+  bead: swing(16, "14.3px 6px", { delay: 60 }),
 }
 
-function GraduationCapIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      <g data-part="hat">
-        {variant === "solid" ? (
-          <path d="M7.35 2.65a1.6 1.6 0 0 1 1.3 0l5.6 2.65c.75.35.75 1.25 0 1.6l-5.6 2.65a1.6 1.6 0 0 1-1.3 0L1.75 6.9c-.75-.35-.75-1.25 0-1.6Z" {...SOLID} />
-        ) : (
-          <path d="M7.6 3.05a.95.95 0 0 1 .8 0L14 6.1 8.4 8.75a.95.95 0 0 1-.8 0L2 6.1Z" />
-        )}
-        <path d="M4 9.5v2c0 .9 1.8 1.75 4 1.75s4-.85 4-1.75v-2" />
-        <path data-part="tassel" d="M14 6.25v4.25" />
-      </g>
-    </Icon>
-  )
+function GraduationCapIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { GraduationCapIcon }

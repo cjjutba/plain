@@ -1,41 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "shackle", as: "line", d: "M5 6.75V5c0-1.9 1.1-3.25 3-3.25 1.45 0 2.4.75 2.8 1.95" },
+  { part: "body", as: "body", d: "M5 6.75h6c1.5 0 2.5 1 2.5 2.5v.5c0 2.84-1.66 4.5-4.5 4.5h-2c-2.83 0-4.5-1.66-4.5-4.5v-.5c0-1.5 1-2.5 2.5-2.5Z" },
+  { part: "hole", as: "dot", d: "M6.56 10.4a1.44 1.44 0 1 0 2.88 0a1.44 1.44 0 1 0 -2.87 0Z", cut: true, stone: true },
+]
 
 /* The shackle swings open and falls back. */
 const motion: IconMotion = {
-  shackle: {
-    origin: "5px 7px",
-    frames: [
-      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
-      { transform: "translateY(-0.9px) rotate(-12deg)", offset: 0.32, easing: SPRING },
-      { transform: "translateY(0px) rotate(0deg)" },
-    ],
-  },
-  body: {
-    frames: [
-      { transform: "translateY(0px)" },
-      { transform: "translateY(0px)", offset: 0.4, easing: EASE_OUT },
-      { transform: "translateY(0.5px)", offset: 0.56, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  shackle: swing(-13, "5px 6.75px"),
+  body: settle(0.35, { delay: 80 }),
+  hole: settle(0.35, { delay: 80 }),
 }
 
-function LockOpenIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="shackle" d="M5 5.4v-.65a3 3 0 0 1 5.8-1.08" />
-          <path data-part="body" d="M4.75 6.25h6.5A2.75 2.75 0 0 1 14 9v2.25A2.75 2.75 0 0 1 11.25 14h-6.5A2.75 2.75 0 0 1 2 11.25V9a2.75 2.75 0 0 1 2.75-2.75ZM8 8.75a.75.75 0 0 0-.75.75V11a.75.75 0 0 0 1.5 0V9.5A.75.75 0 0 0 8 8.75Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="shackle" d="M5 7V4.75a3 3 0 0 1 5.8-1.08" />
-          <path data-part="body" d="M4.75 7h6.5a2 2 0 0 1 2 2v2.25a2 2 0 0 1-2 2h-6.5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 9.7v.85" />
-        </>
-      )}
-    </Icon>
-  )
+function LockOpenIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { LockOpenIcon }

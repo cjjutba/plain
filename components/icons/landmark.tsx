@@ -1,39 +1,21 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "roof", as: "body", d: "M6.7 2.15c.9-.5 1.7-.5 2.6 0l3.9 2.2c.65.35 1 .85 1 1.4 0 .65-.45 1-1.25 1h-9.9c-.8 0-1.25-.35-1.25-1 0-.55.35-1.05 1-1.4Z" },
+  { part: "stone", as: "dot", d: "M6.97 4.55a1.03 1.03 0 1 0 2.07 0a1.03 1.03 0 1 0 -2.07 0Z", cut: true, stone: true },
+  { part: "columns", as: "line", d: "M4.25 8.75v2.5M8 8.75v2.5M11.75 8.75v2.5" },
+  { part: "step", as: "line", d: "M2.2 13.75c3.9.35 7.7.35 11.6 0" },
+]
 
 /* The roof is lifted off its columns and drops back, and the columns give a little. */
 const motion: IconMotion = {
-  roof: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.25px)", offset: 0.36, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.66, easing: EASE_OUT },
-      { transform: "translateY(-0.35px)", offset: 0.83, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  columns: {
-    origin: "8px 13.75px",
-    frames: [
-      { transform: "scaleY(1)" },
-      { transform: "scaleY(1)", offset: 0.64, easing: EASE_OUT },
-      { transform: "scaleY(0.92)", offset: 0.74, easing: SPRING },
-      { transform: "scaleY(1)" },
-    ],
-  },
+  roof: hop(1.2, "8px 6.75px"),
+  stone: hop(1.2, "8px 6.75px"),
+  columns: settle(0.35, { delay: 260 }),
 }
 
-function LandmarkIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <path data-part="roof" d="M7.4 1.18a1.3 1.3 0 0 1 1.2 0l5.7 2.9a.98.98 0 0 1-.44 1.85H2.14a.98.98 0 0 1-.44-1.85l5.7-2.9Z" {...SOLID} />
-      ) : (
-        <path data-part="roof" d="M7.72 1.97a.62.62 0 0 1 .56 0l5.35 2.73a.28.28 0 0 1-.13.53h-11a.28.28 0 0 1-.13-.53l5.35-2.73Z" />
-      )}
-      <path data-part="columns" d="M3.75 7.75v3M8 7.75v3M12.25 7.75v3" strokeWidth={variant === "solid" ? 2.25 : undefined} />
-      <path d="M2 13.75h12" strokeWidth={variant === "solid" ? 2.25 : undefined} />
-    </Icon>
-  )
+function LandmarkIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { LandmarkIcon }

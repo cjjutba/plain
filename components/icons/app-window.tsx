@@ -1,41 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, pop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "window", as: "body", d: "M5 2.25h6c1.95 0 3.25 1.3 3.25 3.25v3.75c0 2.84-1.66 4.5-4.5 4.5h-3.5c-2.83 0-4.5-1.66-4.5-4.5v-3.75c0-1.95 1.3-3.25 3.25-3.25Z" },
+  { part: "dot", as: "dot", d: "M3.69 5.4a1.21 1.21 0 1 0 2.42 0a1.21 1.21 0 1 0 -2.41 0Z", cut: true, stone: true },
+  { part: "address", as: "line", d: "M7.75 5.4h3.4", cut: true },
+]
 
 /* The page loads. The dot blinks and the address is typed in. */
 const motion: IconMotion = {
-  dot: {
-    origin: "4.9px 6px",
-    frames: [
-      { transform: "scale(1)", easing: EASE_OUT },
-      { transform: "scale(0.3)", offset: 0.28, easing: SPRING },
-      { transform: "scale(1)" },
-    ],
-  },
-  bar: { draw: 4, delay: 100, duration: 400 },
-  whole: {
-    frames: [
-      { transform: "scale(1)", easing: EASE_OUT },
-      { transform: "scale(0.9)", offset: 0.3, easing: SPRING },
-      { transform: "scale(1)" },
-    ],
-  },
+  dot: pop(0.2, "4.9px 5.4px"),
+  address: draw(5, { delay: 80 }),
+  window: settle(0.3),
 }
 
-function AppWindowIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="whole" d="M4 2h8a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3ZM4.9 5.05a0.95 0.95 0 1 0 0 1.9 0.95 0.95 0 0 0 0 -1.9ZM6.85 6c0-0.41 0.34-0.75 0.75-0.75h3.6c0.41 0 0.75 0.34 0.75 0.75c0 0.41-0.34 0.75-0.75 0.75h-3.6c-0.41 0-0.75-0.34-0.75-0.75Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="frame" d="M4 2.75h8a2.25 2.25 0 0 1 2.25 2.25v6a2.25 2.25 0 0 1 -2.25 2.25h-8a2.25 2.25 0 0 1 -2.25 -2.25v-6a2.25 2.25 0 0 1 2.25 -2.25Z" />
-          <path data-part="dot" d="M4.9 5.05a0.95 0.95 0 1 0 0 1.9 0.95 0.95 0 0 0 0 -1.9Z" {...SOLID} />
-          <path data-part="bar" d="M7.6 6h3.6" />
-        </>
-      )}
-    </Icon>
-  )
+function AppWindowIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { AppWindowIcon }

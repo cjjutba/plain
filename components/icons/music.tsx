@@ -1,33 +1,20 @@
-import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "notes", as: "line", d: "M6.1 11.7V5c0-1 .5-1.6 1.45-1.85l4.4-1.1c1.1-.25 1.8.3 1.8 1.4v6.5" },
+  { part: "low", as: "body", d: "M4.1 9.7c-1.23 0-2.1 .87-2.1 2.1s.87 2.1 2.1 2.1 2.1-.87 2.1-2.1-.87-2.1-2.1-2.1Z", stone: true },
+  { part: "high", as: "body", d: "M11.75 7.9c-1.23 0-2.1 .87-2.1 2.1s.87 2.1 2.1 2.1 2.1-.87 2.1-2.1-.87-2.1-2.1-2.1Z", stone: true },
+]
 
 /* It hops and sways to the beat. */
 const motion: IconMotion = {
-  note: {
-    duration: 600,
-    frames: [
-      { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
-      { transform: "translateY(-1.1px) rotate(-9deg)", offset: 0.24, easing: EASE_IN_OUT },
-      { transform: "translateY(0px) rotate(7deg)", offset: 0.52, easing: EASE_IN_OUT },
-      { transform: "translateY(-0.4px) rotate(-3deg)", offset: 0.78, easing: EASE_IN_OUT },
-      { transform: "translateY(0px) rotate(0deg)" },
-    ],
-  },
+  notes: hop(1.3, "8px 14px"),
+  low: hop(1.3, "8px 14px"),
+  high: hop(1.3, "8px 14px", { delay: 50 }),
 }
 
-function MusicIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="note" d="M6.5 11.9a2.5 2.5 0 1 1-1.5-2.29V3.9a1.75 1.75 0 0 1 1.4-1.72l5.75-1.15a1.75 1.75 0 0 1 2.1 1.72v7.5a2.5 2.5 0 1 1-1.5-2.29V5.3L6.5 6.55Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="note" d="M6 11.75V4.1a1 1 0 0 1 .8-.98l5.5-1.1a1 1 0 0 1 1.2.98v7.25M6 6.6l7.5-1.5M4.1 9.85a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM11.6 8.35a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8Z" />
-        </>
-      )}
-    </Icon>
-  )
+function MusicIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { MusicIcon }

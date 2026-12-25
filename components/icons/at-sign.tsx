@@ -1,41 +1,18 @@
-import { EASE_IN_OUT, EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "tail", as: "line", d: "M10.7 5.1v3.8c0 1.2.6 1.9 1.6 1.9 1.2 0 1.95-1 1.95-2.8C14.25 4.1 12 1.75 8 1.75S1.75 4.1 1.75 8 4 14.25 8 14.25c1.25 0 2.35-.25 3.25-.75" },
+  { part: "letter", as: "line", d: "M7.9 5.25c-1.61 0-2.75 1.14-2.75 2.75s1.14 2.75 2.75 2.75 2.75-1.14 2.75-2.75-1.14-2.75-2.75-2.75Z", stone: true },
+]
 
 /* The tail winds back and whips once round the letter, which ducks out of its way. */
 const motion: IconMotion = {
-  tail: {
-    duration: 600,
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: "rotate(22deg)", offset: 0.2, easing: EASE_IN_OUT },
-      { transform: "rotate(-360deg)" },
-    ],
-  },
-  letter: {
-    duration: 600,
-    frames: [
-      { transform: "scale(1)", easing: EASE_OUT },
-      { transform: "scale(0.7)", offset: 0.4, easing: SPRING },
-      { transform: "scale(1)" },
-    ],
-  },
+  tail: turn(360, "8px 8px", { duration: 800 }),
+  letter: pop(0.7),
 }
 
-function AtSignIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="letter" d="M8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0 -4.8Z" strokeWidth={2.1} />
-          <path data-part="tail" d="M10.4 5.4v3.35a1.8 1.8 0 0 0 3.6 0V8a6 6 0 1 0-2.5 4.87" strokeWidth={2.1} />
-        </>
-      ) : (
-        <>
-          <path data-part="letter" d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0 -5Z" />
-          <path data-part="tail" d="M10.5 5.5v3.25a1.88 1.88 0 0 0 3.75 0V8a6.25 6.25 0 1 0-2.6 5.07" />
-        </>
-      )}
-    </Icon>
-  )
+function AtSignIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { AtSignIcon }

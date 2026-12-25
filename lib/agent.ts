@@ -410,7 +410,7 @@ export function iconsMarkdown(icons: readonly IconItem[], title = "Plain icons")
 export const ICON_PROPS: [string, string, string, string][] = [
   ["variant", ICON_STYLES.map((s) => `"${s.id}"`).join(" | "), `"${ICON_STYLES[0].id}"`, ICON_STYLES.map((s) => `${s.label}: ${s.text[0].toLowerCase()}${s.text.slice(1)}`).join(" ")],
   ["play", '"hover" | "click" | "mount" | "none"', '"hover"', "When it moves. Hover covers a pointer, a tap and keyboard focus."],
-  ["size", "number | string", "16", "The width and height. A size class wins over it. From 20 the line thins to 1.25."],
+  ["size", "number | string", "16", "The width and height. A size class wins over it."],
   ["ref", "Ref<IconHandle>", "", "The svg element, with a play() method that runs the motion."],
   ["className, aria-label", "SVG props", "", "Everything an svg takes. Without a label, screen readers skip the icon."],
 ];
@@ -433,7 +433,7 @@ export function iconMarkdown(name: string, { source = true }: { source?: boolean
     ]),
     "## Install",
     fence("bash", installCommand([info.item])),
-    `The command writes \`${info.file}\` and the two files every icon shares, \`components/icons/icon.tsx\` and \`components/icons/icon-frame.tsx\`. It installs no packages.`,
+    `The command writes \`${info.file}\` and the files every icon shares: \`icon.tsx\` and the three beside it whose names start with \`icon-\`. It installs no packages.`,
     "## Usage",
     ...ICON_STYLES.flatMap((s) => [`${s.label}. ${s.text}`, fence("tsx", iconUsage(icon.name, s.id))]),
     "## Props",
@@ -459,7 +459,7 @@ export function iconPrompt(icon: IconItem) {
     "",
     "1. Install it with the shadcn CLI, from the project root:",
     `   ${installCommand([info.item])}`,
-    `   This writes ${info.file} and the two files every icon shares. It installs no packages.`,
+    `   This writes ${info.file} and the files every icon shares. It installs no packages.`,
     `   If components.json has no "@plain" registry yet, run this first: ${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}`,
     "",
     "2. Use it like this:",

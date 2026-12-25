@@ -1,35 +1,19 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "book", as: "body", d: "M5.75 1.75h4.5c1.95 0 3.25 1.3 3.25 3.25v6c0 2.05-1.2 3.25-3.25 3.25h-4.5c-2.05 0-3.25-1.2-3.25-3.25v-6c0-1.95 1.3-3.25 3.25-3.25Z" },
+  { part: "book", as: "line", d: "M2.9 11.25h10.2", cut: true },
+  { part: "title", as: "line", d: "M6 5.25h4", cut: true, stone: true },
+]
 
 /* It tips off the shelf and back, and the title is written in again. */
 const motion: IconMotion = {
-  book: {
-    origin: "3px 14px",
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: "rotate(-10deg)", offset: 0.3, easing: SPRING },
-      { transform: "rotate(0deg)" },
-    ],
-  },
-  title: { draw: 4, delay: 100, duration: 480 },
+  book: swing(-7, "3px 14px"),
+  title: swing(-7, "3px 14px"),
 }
 
-function BookIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="book" d="M4.75 1H12a1.5 1.5 0 0 1 1.5 1.5v7.6H4.75c-1.05 0-2 .4-2.75 1.1V3.75A2.75 2.75 0 0 1 4.75 1ZM6 4.25a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5ZM4.75 11.35h8.75v2.15A1.5 1.5 0 0 1 12 15H4.75a1.83 1.83 0 0 1 0-3.65Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <g data-part="book">
-            <path d="M4.75 1.75h7a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1h-7a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2ZM2.75 12.25a1.75 1.75 0 0 1 1.75-1.75h8.25" />
-            <path data-part="title" d="M6.25 5h3.25" />
-          </g>
-        </>
-      )}
-    </Icon>
-  )
+function BookIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { BookIcon }

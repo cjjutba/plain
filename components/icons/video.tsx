@@ -1,39 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, pop, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "body", as: "body", d: "M4.4 3.1h2.9c1.8 0 3 1.2 3 3v2.7c0 2.58-1.52 4.1-4.1 4.1h-.7c-2.58 0-4.1-1.52-4.1-4.1v-2.7c0-1.8 1.2-3 3-3Z" },
+  { part: "lens", as: "dot", d: "M11.9 7.1l1.8-1.5c.65-.5 1.25-.25 1.25.55v3.7c0 .8-.6 1.05-1.25.55l-1.8-1.5c-.7-.55-.7-1.25 0-1.8Z", stone: true },
+  { part: "rec", as: "dot", d: "M3.65 6.5a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0Z", cut: true },
+]
 
 /* The lens slides out to focus as the body gives, and both spring back. */
 const motion: IconMotion = {
-  lens: {
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
-  body: {
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(-0.6px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
+  lens: shift(0.9, 0),
+  body: shift(-0.5, 0),
+  rec: pop(0.3, "4.7px 6.5px"),
 }
 
-function VideoIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="body" d="M3.8 2.75h4.2a2.9 2.9 0 0 1 2.9 2.9v4.7a2.9 2.9 0 0 1 -2.9 2.9h-4.2a2.9 2.9 0 0 1 -2.9 -2.9v-4.7a2.9 2.9 0 0 1 2.9 -2.9Z" {...SOLID} />
-          <path data-part="lens" d="M11.9 6.5A0.4 0.4 0 0 1 12.06 6.18L13.98 4.74A0.7 0.7 0 0 1 15.1 5.3L15.1 10.7A0.7 0.7 0 0 1 13.98 11.26L12.06 9.82A0.4 0.4 0 0 1 11.9 9.5Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="body" d="M3.75 3.5h4.25a2.25 2.25 0 0 1 2.25 2.25v4.5a2.25 2.25 0 0 1 -2.25 2.25h-4.25a2.25 2.25 0 0 1 -2.25 -2.25v-4.5a2.25 2.25 0 0 1 2.25 -2.25Z" />
-          <path data-part="lens" d="M10.25 6.7L13.5 4.82A0.6 0.6 0 0 1 14.4 5.34L14.4 10.66A0.6 0.6 0 0 1 13.5 11.18L10.25 9.3" />
-        </>
-      )}
-    </Icon>
-  )
+function VideoIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { VideoIcon }

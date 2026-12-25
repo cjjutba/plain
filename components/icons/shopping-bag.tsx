@@ -1,35 +1,20 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "bag", as: "body", d: "M4.9 4.9h6.2c1.2 0 1.95.65 2.1 1.85l.4 3.1c.4 2.85-1.05 4.4-3.9 4.4H6.3c-2.85 0-4.3-1.55-3.9-4.4l.4-3.1c.15-1.2.9-1.85 2.1-1.85Z" },
+  { part: "handle", as: "line", d: "M5.4 4.9c0-2 .95-3.2 2.6-3.2s2.6 1.2 2.6 3.2" },
+  { part: "smile", as: "line", d: "M5.6 8c.6 1.3 1.4 1.9 2.4 1.9s1.8-.6 2.4-1.9", cut: true, stone: true },
+]
 
 /* It swings from its handle and dies down. */
 const motion: IconMotion = {
-  bag: {
-    origin: "8px 2px",
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-10deg)", offset: 0.18 },
-      { transform: "rotate(8deg)", offset: 0.4 },
-      { transform: "rotate(-5deg)", offset: 0.62 },
-      { transform: "rotate(2deg)", offset: 0.82 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
+  bag: swing(9, "8px 1.75px"),
+  handle: swing(9, "8px 1.75px"),
+  smile: swing(9, "8px 1.75px", { delay: 40 }),
 }
 
-function ShoppingBagIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="bag" d="M5.5 4.1a2.5 2.5 0 0 1 5 0" />
-          <path data-part="bag" d="M4.3 5h7.4a2 2 0 0 1 1.99 1.79l.55 5.2A2.75 2.75 0 0 1 11.5 15h-7a2.75 2.75 0 0 1-2.74-3.01l.55-5.2A2 2 0 0 1 4.3 5ZM5.5 7a0.75 0.75 0 1 0 0 1.5 0.75 0.75 0 0 0 0-1.5ZM10.5 7a0.75 0.75 0 1 0 0 1.5 0.75 0.75 0 0 0 0-1.5Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="bag" d="M4.4 5h7.2a1.5 1.5 0 0 1 1.49 1.33l.6 5.45a2.2 2.2 0 0 1-2.19 2.45h-7a2.2 2.2 0 0 1-2.19-2.45l.6-5.45A1.5 1.5 0 0 1 4.4 5ZM5.5 7.5V4.25a2.5 2.5 0 0 1 5 0V7.5" />
-        </>
-      )}
-    </Icon>
-  )
+function ShoppingBagIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ShoppingBagIcon }

@@ -1,41 +1,18 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "in", as: "line", d: "M6.6 13.6c-.35-1.45-.35-2.8 0-4.2-1.45.35-2.8.35-4.2 0M6.1 9.9l-3.7 3.7" },
+  { part: "out", as: "line", d: "M9.4 2.4c.35 1.45.35 2.8 0 4.2 1.45-.35 2.8-.35 4.2 0M9.9 6.1l3.7-3.7", stone: true },
+]
 
 /* The corners pull apart, then pinch in. */
 const motion: IconMotion = {
-  top: {
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(0.6px, -0.6px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translate(-1.1px, 1.1px)", offset: 0.46, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
-  bottom: {
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(-0.6px, 0.6px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translate(1.1px, -1.1px)", offset: 0.46, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  in: nudge(1, -1),
+  out: nudge(-1, 1),
 }
 
-function ShrinkIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="top" d="M13.25 6.75H9.5V3M9.5 6.75l3.75-3.75" strokeWidth={2.1} />
-          <path data-part="bottom" d="M2.75 9.25H6.5V13M6.5 9.25 2.75 13" strokeWidth={2.1} />
-        </>
-      ) : (
-        <>
-          <path data-part="top" d="M13.25 6.75H9.5V3M9.5 6.75l3.75-3.75" />
-          <path data-part="bottom" d="M2.75 9.25H6.5V13M6.5 9.25 2.75 13" />
-        </>
-      )}
-    </Icon>
-  )
+function ShrinkIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ShrinkIcon }

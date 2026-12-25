@@ -1,33 +1,18 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, lean, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "folder", as: "body", d: "M4.5 2.75h1.4c.7 0 1.2.25 1.65.8l.5.65c.3.4.65.55 1.15.55h2.05c1.8 0 3 1.2 3 3v1c0 3-1.75 4.75-4.75 4.75h-3c-3 0-4.75-1.75-4.75-4.75v-3c0-1.8 1.2-3 2.75-3Z" },
+  { part: "plus", as: "line", d: "M8 6.9v4M6 8.9h4", cut: true, stone: true },
+]
 
 /* It leans open with the plus on its front and springs shut. */
 const motion: IconMotion = {
-  front: {
-    origin: "8px 13.25px",
-    frames: [
-      { transform: "skewX(0deg) scaleY(1)", easing: EASE_OUT },
-      { transform: "skewX(-11deg) scaleY(0.82)", offset: 0.34, easing: SPRING },
-      { transform: "skewX(0deg) scaleY(1)" },
-    ],
-  },
+  folder: lean(-7, "2px 13.5px"),
+  plus: turn(90, "8px 8.9px"),
 }
 
-function FolderPlusIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="back" d="M4 1.75h1.75c.69 0 1.35.26 1.85.73l1.1 1.02H12c.98 0 1.85.52 2.34 1.3.2.32-.05.7-.42.7H1.75a.5.5 0 0 1-.5-.5v-.5A2.75 2.75 0 0 1 4 1.75Z" {...SOLID} />
-          <path data-part="front" d="M4 6.5h8a2.75 2.75 0 0 1 2.75 2.75v2A2.75 2.75 0 0 1 12 14H4a2.75 2.75 0 0 1-2.75-2.75v-2A2.75 2.75 0 0 1 4 6.5ZM8.75 9.5L9.75 9.5A0.75 0.75 0 0 1 9.75 11L8.75 11L8.75 12A0.75 0.75 0 0 1 7.25 12L7.25 11L6.25 11A0.75 0.75 0 0 1 6.25 9.5L7.25 9.5L7.25 8.5A0.75 0.75 0 0 1 8.75 8.5L8.75 9.5Z" {...SOLID} />
-        </>
-      ) : (
-        <g data-part="front">
-          <path d="M14 9v2.25a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2h1.75c.5 0 .97.19 1.33.52L8.4 4.25H12a2 2 0 0 1 2 2" />
-          <path d="M8 7v3.5M6.25 8.75h3.5" />
-        </g>
-      )}
-    </Icon>
-  )
+function FolderPlusIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { FolderPlusIcon }

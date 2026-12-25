@@ -1,31 +1,18 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "line", as: "line", d: "M2.1 12.9c.3-4.2 2.5-6.4 6.6-6.4h4.3" },
+  { part: "head", as: "line", d: "M10 2.6C10.61 4.51 11.82 5.81 13.9 6.5C11.82 7.19 10.61 8.49 10 10.4", stone: true },
+]
 
 /* It draws back, pushes on to the next person and springs home. */
 const motion: IconMotion = {
-  arrow: {
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(-0.6px, 0px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translate(2px, 0px)", offset: 0.48, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  line: nudge(1.2, 0),
+  head: nudge(1.6, 0),
 }
 
-function ForwardIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="arrow" d="M2.5 12.75v-1.25c0-2.21 1.79-4 4-4h7M9.75 3.75l3.75 3.75l-3.75 3.75" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="arrow" d="M2.5 12.75v-1.25c0-2.21 1.79-4 4-4h7M9.75 3.75l3.75 3.75l-3.75 3.75" />
-        </>
-      )}
-    </Icon>
-  )
+function ForwardIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ForwardIcon }

@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-command",
   "title": "Command icon",
-  "description": "The four loops turn by one, go a little too far and settle.",
+  "description": "The four loops turn once round, go a little too far and settle.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/command.tsx",
-      "content": "import { EASE_IN_OUT, Icon, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The four loops turn by one, go a little too far and settle. */\nconst motion: IconMotion = {\n  loops: {\n    duration: 600,\n    frames: [\n      { transform: \"rotate(0deg)\", easing: EASE_IN_OUT },\n      { transform: \"rotate(102deg)\", offset: 0.55, easing: EASE_IN_OUT },\n      { transform: \"rotate(87deg)\", offset: 0.8, easing: EASE_IN_OUT },\n      { transform: \"rotate(90deg)\" },\n    ],\n  },\n}\n\nconst LOOPS =\n  \"M5.75 4v8a1.75 1.75 0 1 1 -1.75 -1.75h8a1.75 1.75 0 1 1 -1.75 1.75v-8a1.75 1.75 0 1 1 1.75 1.75h-8A1.75 1.75 0 1 1 5.75 4Z\"\n\nfunction CommandIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? <path data-part=\"loops\" d={LOOPS} strokeWidth={2.25} /> : <path data-part=\"loops\" d={LOOPS} />}\n    </Icon>\n  )\n}\n\nexport { CommandIcon }\n",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"knot\", as: \"line\", d: \"M5.9 5.9h4.2v4.2H5.9Z\" },\n  { part: \"knot\", as: \"line\", d: \"M5.9 5.9H4.1c-1.4 0-2.25-.8-2.25-2.05S2.7 1.85 3.9 1.85s2 .85 2 2.25ZM10.1 5.9h1.8c1.4 0 2.25-.8 2.25-2.05s-.85-2-2.05-2-2 .85-2 2.25ZM5.9 10.1H4.1c-1.4 0-2.25.8-2.25 2.05s.85 2 2.05 2 2-.85 2-2.25Z\" },\n  { part: \"knot\", as: \"line\", d: \"M10.1 10.1h1.8c1.4 0 2.25.8 2.25 2.05s-.85 2-2.05 2-2-.85-2-2.25Z\", stone: true },\n]\n\n/* The four loops turn once round, go a little too far and settle. */\nconst motion: IconMotion = {\n  knot: turn(360, \"8px 8px\", { duration: 850 }),\n}\n\nfunction CommandIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CommandIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/command.tsx"
     }

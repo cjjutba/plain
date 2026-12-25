@@ -2,7 +2,9 @@
 
 import * as React from "react"
 
-import { EASE_IN, EASE_OUT, SPRING, type IconHandle, type IconMotion, type IconProps } from "@/components/icons/icon"
+import type { IconDrawing, IconHandle, IconMotion, IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, SPRING } from "@/components/icons/icon-motion"
+import { paintIcon } from "@/components/icons/icon-styles"
 
 /*
  * The svg every Plain icon sits in, and the code that plays its motion. Import
@@ -11,8 +13,7 @@ import { EASE_IN, EASE_OUT, SPRING, type IconHandle, type IconMotion, type IconP
  * Motion runs on the browser's own animation API. It moves the parts marked
  * with data-part, plays once, and stays still when the visitor asks for less
  * motion. A play that has started always finishes, so leaving the button
- * early never snaps the icon back. A part can sit inside a <g> that is a part
- * too, so the whole thing moves while its details do something of their own.
+ * early never snaps the icon back.
  */
 
 /* The control the icon belongs to. The whole control sets it off. */
@@ -50,16 +51,25 @@ function line(length: number, appeared: boolean): Keyframe[] {
 }
 
 function Icon({
+  drawing,
+  variant = "outline",
   motion,
   play = "hover",
   size = 16,
-  /* Past 20px the same line looks heavy, so it thins a little. */
-  strokeWidth = typeof size === "number" && size >= 20 ? 1.25 : 1.5,
+  strokeWidth = 1.5,
   ref,
   children,
   style,
   ...props
-}: Omit<IconProps, "variant"> & { motion: IconMotion; children: React.ReactNode }) {
+}: IconProps & {
+  motion: IconMotion
+  /** The shapes, painted in the style that is asked for. */
+  drawing?: IconDrawing
+  /** For an icon of your own that has only one style, in place of a drawing. */
+  children?: React.ReactNode
+}) {
+  /* Letters and digits alone, so it can stand in a url(). */
+  const id = `icon${React.useId().replace(/\W/g, "")}`
   const svg = React.useRef<SVGSVGElement>(null)
   const running = React.useRef<Animation[]>([])
 
@@ -128,7 +138,7 @@ function Icon({
       style={{ overflow: "visible", ...style }}
       {...props}
     >
-      {children}
+      {drawing ? paintIcon(drawing, variant, Number(strokeWidth), id) : children}
     </svg>
   )
 }

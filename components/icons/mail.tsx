@@ -1,43 +1,18 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "envelope", as: "body", d: "M4.75 3h6.5c1.8 0 3 1.2 3 3v2.5c0 2.99-1.76 4.75-4.75 4.75h-3c-2.99 0-4.75-1.76-4.75-4.75v-2.5c0-1.8 1.2-3 3-3Z" },
+  { part: "flap", as: "line", d: "M4.75 6.25c1.9 2.3 4.6 2.3 6.5 0", cut: true, stone: true },
+]
 
 /* The envelope hops and its flap lifts and snaps shut. */
 const motion: IconMotion = {
-  whole: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.4px)", offset: 0.3, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.58, easing: EASE_OUT },
-      { transform: "translateY(-0.45px)", offset: 0.78, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  flap: {
-    origin: "8px 6.3px",
-    frames: [
-      { transform: "scaleY(1)", easing: EASE_OUT },
-      { transform: "scaleY(0.3)", offset: 0.32, easing: SPRING },
-      { transform: "scaleY(1)" },
-    ],
-  },
+  envelope: hop(1.2, "8px 13.25px"),
+  flap: hop(1.9, "8px 13.25px"),
 }
 
-function MailIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="whole" d="M4 2.5h8a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-5a3 3 0 0 1 3 -3ZM4 5.84c0.25-0.33 0.72-0.39 1.05-0.14l2.34 1.8c0.2 0.18 0.34 0.2 0.6 0.2c0.26 0 0.39-0.02 0.59-0.2l2.35-1.8c0.33-0.25 0.8-0.19 1.05 0.14c0.25 0.33 0.19 0.8-0.14 1.05l-2.35 1.8c-0.42 0.29-1.02 0.5-1.51 0.5c-0.48 0-1.08-0.21-1.5-0.5l-2.36-1.8c-0.33-0.25-0.39-0.72-0.14-1.05Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <g data-part="whole">
-            <path data-part="envelope" d="M4 3.25h8a2.25 2.25 0 0 1 2.25 2.25v5a2.25 2.25 0 0 1 -2.25 2.25h-8a2.25 2.25 0 0 1 -2.25 -2.25v-5a2.25 2.25 0 0 1 2.25 -2.25Z" />
-            <path data-part="flap" d="M4.6 6.3 6.95 8.1a1.75 1.75 0 0 0 2.1 0l2.35-1.8" />
-          </g>
-        </>
-      )}
-    </Icon>
-  )
+function MailIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { MailIcon }

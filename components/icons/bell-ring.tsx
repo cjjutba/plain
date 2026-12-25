@@ -1,51 +1,22 @@
-import { EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "bell", as: "body", d: "M8 2.33c-2.32 0-3.78 1.63-3.87 3.87c-.04 1.29-.43 2.06-.95 2.84c-.69 1.03-.17 1.89 1.03 1.89l7.57 0c1.2 0 1.72-.86 1.03-1.89c-.52-.77-.9-1.55-.95-2.84c-.09-2.24-1.55-3.87-3.87-3.87Z" },
+  { part: "clapper", as: "dot", d: "M7.35 13.5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z" },
+  { part: "left", as: "line", d: "M1.6 6.6c.1-1.9.9-3.5 2.3-4.6", stone: true },
+  { part: "right", as: "line", d: "M14.4 6.6c-.1-1.9-.9-3.5-2.3-4.6", stone: true },
+]
 
 /* The bell swings and the sound pulses out with each stroke. */
 const motion: IconMotion = {
-  bell: {
-    origin: "8px 2px",
-    duration: 600,
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(14deg)", offset: 0.16 },
-      { transform: "rotate(-11deg)", offset: 0.4 },
-      { transform: "rotate(7deg)", offset: 0.62 },
-      { transform: "rotate(-3deg)", offset: 0.82 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
-  waves: {
-    origin: "8px 6px",
-    duration: 600,
-    frames: [
-      { transform: "scale(1)", opacity: 1, easing: EASE_OUT },
-      { transform: "scale(0.86)", opacity: 0.25, offset: 0.16, easing: EASE_OUT },
-      { transform: "scale(1.16)", opacity: 1, offset: 0.42 },
-      { transform: "scale(0.96)", opacity: 0.6, offset: 0.64, easing: EASE_OUT },
-      { transform: "scale(1.08)", opacity: 1, offset: 0.82 },
-      { transform: "scale(1)", opacity: 1 },
-    ],
-  },
+  bell: swing(13, "8px 3px"),
+  clapper: swing(20, "8px 3px", { delay: 60 }),
+  left: nudge(-0.8, -0.5),
+  right: nudge(0.8, -0.5, { delay: 90 }),
 }
 
-function BellRingIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="bell" d="M12.1 5.9c0 1.82 0.38 2.61 1 3.47c0.25 0.47 0.3 1.13 0.1 1.53c-0.2 0.4-0.78 0.75-1.31 0.8h-7.76c-0.53-0.06-1.11-0.4-1.31-0.8c-0.2-0.4-0.14-1.08 0.11-1.55c0.62-0.85 0.99-1.63 0.99-3.45c0-1.09 0.49-2.19 1.2-2.9c0.71-0.71 1.81-1.2 2.9-1.2c1.09 0 2.19 0.49 2.9 1.2c0.71 0.71 1.2 1.81 1.2 2.9Z" {...SOLID} />
-          <path data-part="bell" d="M6.75 13.95c.75.55 1.75.55 2.5 0" />
-          <path data-part="waves" d="M1.4 5.6c.15-1.35.7-2.5 1.6-3.45M14.6 5.6c-.15-1.35-.7-2.5-1.6-3.45" />
-        </>
-      ) : (
-        <>
-          <path data-part="bell" d="M8 2.4a3.5 3.5 0 0 0-3.5 3.5c0 1.95-.45 2.9-1.1 3.8-.4.6 0 1.4.72 1.4h7.76c.72 0 1.12-.8.72-1.4-.65-.9-1.1-1.85-1.1-3.8A3.5 3.5 0 0 0 8 2.4Z" />
-          <path data-part="bell" d="M6.75 13.85c.75.55 1.75.55 2.5 0" />
-          <path data-part="waves" d="M1.4 5.6c.15-1.35.7-2.5 1.6-3.45M14.6 5.6c-.15-1.35-.7-2.5-1.6-3.45" />
-        </>
-      )}
-    </Icon>
-  )
+function BellRingIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { BellRingIcon }

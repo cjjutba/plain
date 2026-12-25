@@ -1,45 +1,19 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, pop, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "ring", as: "body", d: "M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z" },
+  { part: "mark", as: "line", d: "M8 4.5v3.9", cut: true },
+  { part: "dot", as: "dot", d: "M6.79 11.15a1.21 1.21 0 1 0 2.42 0a1.21 1.21 0 1 0 -2.41 0Z", cut: true, stone: true },
+]
 
 /* The mark shakes its head, less each time. */
 const motion: IconMotion = {
-  mark: {
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-17deg)", offset: 0.18 },
-      { transform: "rotate(14deg)", offset: 0.4 },
-      { transform: "rotate(-9deg)", offset: 0.62 },
-      { transform: "rotate(4deg)", offset: 0.82 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
-  whole: {
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-17deg)", offset: 0.18 },
-      { transform: "rotate(14deg)", offset: 0.4 },
-      { transform: "rotate(-9deg)", offset: 0.62 },
-      { transform: "rotate(4deg)", offset: 0.82 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
+  mark: swing(13, "8px 11px"),
+  dot: pop(0.6, "8px 11.15px"),
 }
 
-function CircleAlertIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="whole" d="M8 1a7 7 0 1 0 0 14 7 7 0 0 0 0 -14ZM8 4c0.41 0 0.75 0.34 0.75 0.75v3.65c0 0.41-0.34 0.75-0.75 0.75c-0.41 0-0.75-0.34-0.75-0.75v-3.65c0-0.41 0.34-0.75 0.75-0.75ZM8 10.15a0.95 0.95 0 1 0 0 1.9 0.95 0.95 0 0 0 0 -1.9Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="ring" d="M8 1.75a6.25 6.25 0 1 0 0 12.5 6.25 6.25 0 0 0 0 -12.5Z" />
-          <path data-part="mark" d="M8 4.75V8.4" />
-          <path data-part="mark" d="M8 10.15a0.95 0.95 0 1 0 0 1.9 0.95 0.95 0 0 0 0 -1.9Z" {...SOLID} />
-        </>
-      )}
-    </Icon>
-  )
+function CircleAlertIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { CircleAlertIcon }

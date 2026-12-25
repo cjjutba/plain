@@ -1,43 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "top", as: "line", d: "M1.9 4.75h5.35M12.4 4.75h1.7" },
+  { part: "one", as: "dot", d: "M7.6 4.75a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0Z", stone: true },
+  { part: "bottom", as: "line", d: "M1.9 11.25h1.7M8.75 11.25h5.35" },
+  { part: "two", as: "dot", d: "M4.1 11.25a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0Z", stone: true },
+]
 
 /* The two knobs slide past each other and spring back. */
 const motion: IconMotion = {
-  top: {
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(-2.25px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
-  bottom: {
-    delay: 60,
-    duration: 440,
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(2.25px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
+  one: shift(-2, 0),
+  two: shift(2, 0, { delay: 50 }),
 }
 
-function SlidersIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="rail" d="M2 4.75h4M10 11.25h4" />
-          <path data-part="top" d="M10.75 2a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0 -5.5Z" {...SOLID} />
-          <path data-part="bottom" d="M5.25 8.5a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0 -5.5Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="rail" d="M2 4.75h4M10 11.25h4" />
-          <path data-part="top" d="M10.75 2.75a2 2 0 1 0 0 4 2 2 0 0 0 0 -4Z" />
-          <path data-part="bottom" d="M5.25 9.25a2 2 0 1 0 0 4 2 2 0 0 0 0 -4Z" />
-        </>
-      )}
-    </Icon>
-  )
+function SlidersIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { SlidersIcon }

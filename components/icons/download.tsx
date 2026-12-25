@@ -1,41 +1,19 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "tray", as: "line", d: "M2 10.5c.2 2.4 1.65 3.65 4.2 3.65h3.6c2.55 0 4-1.25 4.2-3.65" },
+  { part: "arrow", as: "line", d: "M8 1.9v8.35", stone: true },
+  { part: "arrow", as: "line", d: "M11.6 7.1C9.84 7.63 8.64 8.69 8 10.5C7.36 8.69 6.16 7.63 4.4 7.1", stone: true },
+]
 
 /* The arrow winds up and drops. The tray gives under it and both spring back. */
 const motion: IconMotion = {
-  arrow: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.25px)", offset: 0.22, easing: EASE_IN },
-      { transform: "translateY(1.75px)", offset: 0.48, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  tray: {
-    frames: [
-      { transform: "translateY(0px)" },
-      { transform: "translateY(0px)", offset: 0.42, easing: EASE_OUT },
-      { transform: "translateY(1px)", offset: 0.58, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  arrow: nudge(0, 1.6),
+  tray: settle(0.8, { delay: 170 }),
 }
 
-function DownloadIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="arrow" d="M8 1.75V8M5 5l3 3 3-3" />
-          <path data-part="tray" d="M2.25 7.5h2c.28 0 .55.11.75.3l1.94 1.94a1.5 1.5 0 0 0 2.12 0L11 7.8c.2-.19.47-.3.75-.3h2a1 1 0 0 1 1 1v2.75A2.75 2.75 0 0 1 12 14H4a2.75 2.75 0 0 1-2.75-2.75V8.5a1 1 0 0 1 1-1Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="arrow" d="M8 2v7.5M4.75 6.25 8 9.5l3.25-3.25" />
-          <path data-part="tray" d="M2.25 11.25a2 2 0 0 0 2 2h7.5a2 2 0 0 0 2-2" />
-        </>
-      )}
-    </Icon>
-  )
+function DownloadIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { DownloadIcon }

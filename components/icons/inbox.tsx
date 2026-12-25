@@ -1,41 +1,20 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "tray", as: "body", d: "M5.25 2.25h5.5c2.1 0 3.5 1.4 3.5 3.5v3.5c0 2.99-1.76 4.75-4.75 4.75h-3c-2.99 0-4.75-1.76-4.75-4.75v-3.5c0-2.1 1.4-3.5 3.5-3.5Z" },
+  { part: "slot", as: "line", d: "M2.2 8.6h1.6c.65 0 1.1.25 1.45.8.65 1.05 1.55 1.55 2.75 1.55s2.1-.5 2.75-1.55c.35-.55.8-.8 1.45-.8h1.6", cut: true },
+  { part: "mail", as: "dot", d: "M6.56 5.9a1.44 1.44 0 1 0 2.88 0a1.44 1.44 0 1 0 -2.87 0Z", cut: true, stone: true },
+]
 
 /* What came in lifts and drops into the tray, which gives under it. */
 const motion: IconMotion = {
-  mail: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.25px)", offset: 0.24, easing: EASE_IN },
-      { transform: "translateY(1px)", offset: 0.5, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  tray: {
-    frames: [
-      { transform: "translateY(0px)" },
-      { transform: "translateY(0px)", offset: 0.44, easing: EASE_OUT },
-      { transform: "translateY(0.8px)", offset: 0.6, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  mail: hop(1.6, "8px 7.1px"),
+  tray: settle(0.6, { delay: 260 }),
+  slot: settle(0.6, { delay: 260 }),
 }
 
-function InboxIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="mail" d="M3.4 6.1 4 4.2a2 2 0 0 1 1.9-1.45h4.2A2 2 0 0 1 12 4.2l.6 1.9" />
-          <path data-part="tray" d="M2.25 8h2.4c.52 0 1 .28 1.23.74l.3.6c.13.25.38.41.66.41h2.32c.28 0 .53-.16.66-.41l.3-.6c.23-.46.71-.74 1.23-.74h2.4a1 1 0 0 1 1 1v2.25A2.75 2.75 0 0 1 12 14H4a2.75 2.75 0 0 1-2.75-2.75V9a1 1 0 0 1 1-1Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="mail" d="M3.4 6.1 4 4.2a2 2 0 0 1 1.9-1.45h4.2A2 2 0 0 1 12 4.2l.6 1.9" />
-          <path data-part="tray" d="M2 8.75h2.65c.38 0 .72.2.9.53l.35.64c.18.33.52.53.9.53h2.4c.38 0 .72-.2.9-.53l.35-.64c.18-.33.52-.53.9-.53H14v2.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2.5Z" />
-        </>
-      )}
-    </Icon>
-  )
+function InboxIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { InboxIcon }

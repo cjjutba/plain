@@ -1,32 +1,18 @@
-import { EASE_IN_OUT, EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "line", as: "line", d: "M6.1 13.6h3.5c2.9 0 4.5-1.6 4.5-4.3S12.5 5 9.6 5H2.9" },
+  { part: "head", as: "line", d: "M5.7 8.5C5.14 6.79 4.02 5.62 2.1 5C4.02 4.38 5.14 3.21 5.7 1.5", stone: true },
+]
 
 /* It winds forward and takes a step back round the bend. */
 const motion: IconMotion = {
-  arrow: {
-    origin: "9.5px 9.5px",
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: "rotate(12deg)", offset: 0.2, easing: EASE_IN_OUT },
-      { transform: "rotate(-24deg)", offset: 0.5, easing: SPRING },
-      { transform: "rotate(0deg)" },
-    ],
-  },
+  line: nudge(-1.1, 0),
+  head: nudge(-1.5, 0),
 }
 
-function UndoIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="arrow" d="M2.5 5.75h7a3.75 3.75 0 0 1 0 7.5H5.75M5.75 2.5 2.5 5.75 5.75 9" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="arrow" d="M2.5 5.75h7a3.75 3.75 0 0 1 0 7.5H5.75M5.75 2.5 2.5 5.75 5.75 9" />
-        </>
-      )}
-    </Icon>
-  )
+function UndoIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { UndoIcon }

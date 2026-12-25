@@ -20,7 +20,7 @@ export const ICON_SECTIONS: DocSection[] = [
       <>
         <p>
           Plain has its own <A href="/icons">{ICONS.length} icons</A>, and nothing in the kit uses another set. They are drawn on a 16 grid with a
-          1.5 line and round ends, because 16px is the size an app shows them at. A small gap marks the part that moves.
+          1.5 line and round ends, because 16px is the size an app shows them at. Each one is a soft shape that holds one small stone, like the Plain mark.
         </p>
         <div className="flex flex-wrap items-center gap-6 rounded-xl border border-line bg-surface p-5 text-ink-2 shadow-card">
           <SearchIcon className="size-4" />
@@ -89,7 +89,7 @@ export const ICON_SECTIONS: DocSection[] = [
       <>
         <p>
           An icon acts out what its button does. The bell swings, the lid of the bin tips open, the download arrow drops into its tray. It plays once
-          when the control is hovered, tapped or focused, in about half a second. It starts at rest and springs back to rest, so nothing jumps.
+          when the control is hovered, tapped or focused, in under a second. It starts at rest and springs back to rest, so nothing jumps.
         </p>
         <List
           items={[

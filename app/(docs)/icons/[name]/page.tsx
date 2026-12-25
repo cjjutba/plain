@@ -81,7 +81,7 @@ async function Content({ params }: Props) {
         <>
           <InstallCommand items={`@plain/${info.item}`} />
           <p>
-            It writes <Code>{info.file}</Code> and the two files every icon shares. New to Plain?{" "}
+            It writes <Code>{info.file}</Code> and the files every icon shares. New to Plain?{" "}
             <A href="/docs/installation">Add the registry first</A>.
           </p>
         </>
@@ -267,9 +267,10 @@ async function Content({ params }: Props) {
         <IconStage
           name={name}
           title={title}
+          drawing={drawingOf(name)}
           styles={ICON_STYLES.map((s) => {
             const usage = iconUsage(name, s.id);
-            return { id: s.id, label: s.label, drawing: drawingOf(name, s.id), usage, code: <Snippet code={usage} /> };
+            return { id: s.id, label: s.label, usage, code: <Snippet code={usage} /> };
           })}
           agent={{
             title: `the ${title} icon`,

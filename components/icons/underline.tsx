@@ -1,33 +1,18 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "letter", as: "line", d: "M4 2.1v4.6c0 2.6 1.4 4.1 4 4.1s4-1.5 4-4.1V2.1" },
+  { part: "line", as: "line", d: "M3.25 14c3.15.25 6.35.25 9.5 0", stone: true },
+]
 
 /* The letter hops and the line is drawn under it again. */
 const motion: IconMotion = {
-  letter: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1px)", offset: 0.3, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  line: { draw: 9, duration: 460 },
+  letter: hop(1.2, "8px 10.8px"),
+  line: draw(11, { delay: 60 }),
 }
 
-function UnderlineIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="letter" d="M4.5 2.75v4.25a3.5 3.5 0 0 0 7 0V2.75" strokeWidth={2.25} />
-          <path data-part="line" d="M3.75 13.75h8.5" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="letter" d="M4.5 2.5v4.75a3.5 3.5 0 0 0 7 0V2.5" />
-          <path data-part="line" d="M3.75 13.75h8.5" />
-        </>
-      )}
-    </Icon>
-  )
+function UnderlineIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { UnderlineIcon }

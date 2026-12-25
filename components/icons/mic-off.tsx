@@ -1,35 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line is wiped and drawn across again, and it drags the mic along a little. */
+const drawing: IconDrawing = [
+  { part: "head", as: "body", d: "M7.85 1.6h.3c1.56 0 2.6 1.04 2.6 2.6v3.1c0 1.7-1 2.7-2.7 2.7h-.1c-1.7 0-2.7-1-2.7-2.7v-3.1c0-1.56 1.04-2.6 2.6-2.6Z" },
+  { part: "stand", as: "line", d: "M2.9 8.1c.3 2.75 2.1 4.3 5.1 4.3s4.8-1.55 5.1-4.3M8 12.6v1.7" },
+  { part: "slash", as: "line", d: "M2.4 2.6c3.4 4 6.9 7.5 11.2 10.8", over: true, stone: true },
+]
+
+/* The line is drawn across again, and it drags the mic along a little. */
 const motion: IconMotion = {
-  slash: { draw: 15 },
-  mic: {
-    frames: [
-      { transform: "translate(0px, 0px)" },
-      { transform: "translate(0px, 0px)", offset: 0.3, easing: EASE_OUT },
-      { transform: "translate(0.8px, 0.8px)", offset: 0.52, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  slash: draw(16),
+  head: swing(5, "8px 12px", { delay: 120 }),
+  stand: swing(3, "8px 14px", { delay: 120 }),
 }
 
-function MicOffIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="mic" d="M5.15 2.8A3.15 3.15 0 0 1 11.15 4.15v3.1c0 .42-.08.82-.23 1.18ZM4.85 6.25v1a3.15 3.15 0 0 0 4.7 2.75Z" {...SOLID} />
-          <path data-part="mic" d="M2.4 7.25a5.6 5.6 0 0 0 8.35 4.85M13.6 7.25c0 .85-.19 1.66-.53 2.38M8 12.85v1.4" />
-          <path data-part="slash" d="M2.75 2.75l10.5 10.5" />
-        </>
-      ) : (
-        <>
-          <path data-part="mic" d="M5.75 3.3A2.4 2.4 0 0 1 10.4 4.15v3.1c0 .2-.02.4-.07.58M5.6 6.7v.55a2.4 2.4 0 0 0 3.2 2.26M2.95 7.25a5.05 5.05 0 0 0 7.7 4.3M13.05 7.25c0 .75-.17 1.47-.46 2.1M8 12.3v1.95" />
-          <path data-part="slash" d="M2.75 2.75l10.5 10.5" />
-        </>
-      )}
-    </Icon>
-  )
+function MicOffIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { MicOffIcon }

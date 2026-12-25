@@ -1,34 +1,20 @@
-import { Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, jiggle, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* It rattles and stays shut. The shackle touches the body, because a gap there reads as unlocked. */
+const drawing: IconDrawing = [
+  { part: "shackle", as: "line", d: "M5 6.75V5c0-1.9 1.1-3.25 3-3.25S11 3.1 11 5v1.75" },
+  { part: "body", as: "body", d: "M5 6.75h6c1.5 0 2.5 1 2.5 2.5v.5c0 2.84-1.66 4.5-4.5 4.5h-2c-2.83 0-4.5-1.66-4.5-4.5v-.5c0-1.5 1-2.5 2.5-2.5Z" },
+  { part: "hole", as: "dot", d: "M6.56 10.4a1.44 1.44 0 1 0 2.88 0a1.44 1.44 0 1 0 -2.87 0Z", cut: true, stone: true },
+]
+
+/* It rattles and stays shut. */
 const motion: IconMotion = {
-  lock: {
-    origin: "8px 3px",
-    frames: [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-11deg)", offset: 0.18 },
-      { transform: "rotate(9deg)", offset: 0.4 },
-      { transform: "rotate(-6deg)", offset: 0.62 },
-      { transform: "rotate(3deg)", offset: 0.82 },
-      { transform: "rotate(0deg)" },
-    ],
-  },
+  shackle: nudge(0, -0.9),
+  body: jiggle(5),
+  hole: jiggle(5),
 }
 
-function LockIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="lock" d="M8 1a3.75 3.75 0 0 0-3.75 3.75V6.3A2.75 2.75 0 0 0 2 9v2.25A2.75 2.75 0 0 0 4.75 14h6.5A2.75 2.75 0 0 0 14 11.25V9a2.75 2.75 0 0 0-2.25-2.7V4.75A3.75 3.75 0 0 0 8 1ZM5.75 6.25v-1.5a2.25 2.25 0 0 1 4.5 0v1.5h-4.5ZM8 8.75a.75.75 0 0 0-.75.75V11a.75.75 0 0 0 1.5 0V9.5A.75.75 0 0 0 8 8.75Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="lock" d="M5 7V4.75a3 3 0 0 1 6 0V7M4.75 7h6.5a2 2 0 0 1 2 2v2.25a2 2 0 0 1-2 2h-6.5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 9.7v.85" />
-        </>
-      )}
-    </Icon>
-  )
+function LockIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { LockIcon }
