@@ -22,7 +22,7 @@ test("money keeps each language, currency and set of options apart", () => {
     expect(money(150050, "EUR")).toBe("€1,500.50");
     expect(money(150050, "EUR", { locale: "de-DE" })).toBe("1.500,50\u00a0€");
     expect(money(150050, "USD", { maximumFractionDigits: 0 })).toBe("$1,501");
-    expect(money(150050, "USD", { notation: "compact" })).toBe("$1.5K");
+    expect(money(150050, "USD", { notation: "compact", maximumFractionDigits: 1 })).toBe("$1.5K");
     expect(money(150000, "USD", { minimumFractionDigits: 0 })).toBe("$1,500");
     expect(() => money(100, "not a currency")).toThrow(RangeError);
     expect(() => minorUnits("not a currency")).toThrow(RangeError);
