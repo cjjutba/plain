@@ -98,6 +98,8 @@ when a task leaves you a choice.
   grows into. A new kind of thing is a line in `library-pages.tsx`, a drawing in
   `library-art.tsx` and its number in `lib/nav-counts.ts`. Those three run on the server,
   so they add no JavaScript. `phone-menu.tsx` shows the same.
+- `components/site/bar-away.ts`: hides the bar on the way down a page and brings it back on the way up.
+  Where a sidebar is on screen it stays.
 - `components/site/page-picture.tsx`: the picture of a whole page, from edge to edge, on
   the products page and for the flows and screens of a product. `PartPicture` in
   `pro-picture.tsx` is the one for a block or a component.

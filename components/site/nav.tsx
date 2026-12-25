@@ -11,6 +11,7 @@ import { addRecent } from "@/lib/recent";
 import { cn } from "@/lib/utils";
 
 import { NavAccount } from "./account/nav-account";
+import { useBarAway } from "./bar-away";
 import { FRAME } from "./frame";
 import { Logo } from "./logo";
 import { ModePair } from "./look";
@@ -54,10 +55,12 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
   const side = useRef<HTMLDivElement>(null);
   const [covered, setCovered] = useState(false);
   const onCover = useCallback((right: number | null) => setCovered(right !== null && side.current!.getBoundingClientRect().left < right + 12), []);
+  const bar = useRef<HTMLElement>(null);
+  useBarAway(bar);
   /* The search shows what was opened last. */
   useEffect(() => addRecent(path), [path]);
   return (
-    <header data-site-bar className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
+    <header data-site-bar ref={bar} className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
       {/* Three columns from lg up, so the links sit in the middle whatever is on either side. */}
       <div
         className={cn(
