@@ -572,16 +572,20 @@ test("the home page shows a product, parts that follow the tokens and the line t
   /* Every finished app is one link, with a picture that fills its tile. */
   const apps = page.locator("#products").getByRole("link");
   await expect(page.locator("#products").getByRole("link", { name: "Clinic notes" })).toHaveAttribute("href", "/products/clinic-notes-app");
-  for (const app of await apps.all()) {
-    await app.scrollIntoViewIfNeeded();
-    const img = app.locator("img:visible");
-    await expect.poll(() => img.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0)).toBe(true);
-    const short = await app.evaluate((link) => {
-      const tile = link.firstElementChild!.getBoundingClientRect();
-      const picture = [...link.querySelectorAll("img")].find((one) => one.offsetWidth)!.getBoundingClientRect();
-      return Math.max(tile.bottom - picture.bottom, tile.right - picture.right, picture.left - tile.left, picture.top - tile.top);
-    });
-    expect(short, await app.innerText()).toBeLessThanOrEqual(1);
+  const before = page.viewportSize()!;
+  for (const width of [390, 640, before.width]) {
+    await page.setViewportSize({ width, height: before.height });
+    for (const app of await apps.all()) {
+      await app.scrollIntoViewIfNeeded();
+      const img = app.locator("img:visible");
+      await expect.poll(() => img.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0)).toBe(true);
+      const short = await app.evaluate((link) => {
+        const tile = link.firstElementChild!.getBoundingClientRect();
+        const picture = [...link.querySelectorAll("img")].find((one) => one.offsetWidth)!.getBoundingClientRect();
+        return Math.max(tile.bottom - picture.bottom, tile.right - picture.right, picture.left - tile.left, picture.top - tile.top);
+      });
+      expect(short, `${await app.innerText()} at ${width}px`).toBeLessThanOrEqual(1);
+    }
   }
 
   await expect(page.locator("#screens").getByRole("link", { name: /^Booking/ })).toHaveAttribute("href", "/screens/booking");

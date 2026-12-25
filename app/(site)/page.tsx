@@ -85,12 +85,12 @@ const PRO_GROUPS = PRO_SETS.map((set) => ({ id: set.id, title: SHORT[set.id] ?? 
 /* The tile of each product, in the order of the grid: its size, and the part of a page that says most about the product. The page is the one on its card, or the one named here. Any other product comes after them as a small tile. */
 const TILES: Record<string, Pick<HomeProduct, "size" | "crop" | "row"> & { page?: string }> = {
   "ai-assistant-app": { size: "large", row: true, crop: { x: 262, y: 24, width: 1178, phone: 140 } },
-  "payments-app": { size: "small", crop: { x: 82, y: 148, width: 560 } },
-  "inspiration-gallery": { size: "tall", crop: { x: 14, y: 128, width: 512 } },
+  "payments-app": { size: "small", crop: { x: 82, y: 156, width: 560, phone: 118 } },
+  "inspiration-gallery": { size: "tall", crop: { x: 14, y: 124, width: 500 } },
   "developer-cloud": { size: "small", crop: { x: 255, y: 64, width: 640 } },
   "user-accounts-app": { size: "small", crop: { x: 332, y: 290, width: 680, phone: 372 } },
-  "business-account-app": { size: "tall", row: true, crop: { x: 160, y: 60, width: 560 } },
-  "product-analytics-app": { size: "large", crop: { x: 224, y: 22, width: 1186 } },
+  "business-account-app": { size: "tall", row: true, crop: { x: 160, y: 60, width: 545 } },
+  "product-analytics-app": { size: "large", crop: { x: 229, y: 22, width: 1183, phone: 56 } },
   "code-review-app": { size: "small", crop: { x: 246, y: 10, width: 700 } },
   "clinic-notes-app": { size: "small", crop: { x: 235, y: 60, width: 640 } },
   "forms-and-surveys-app": { size: "small", crop: { x: 280, y: 166, width: 860 }, page: "build" },

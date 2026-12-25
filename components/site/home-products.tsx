@@ -27,7 +27,7 @@ function Tile({ product: { name, href, pictures, crop, size, row } }: { product:
   return (
     <li className={cn("min-w-0", TILES[size].tile, row && "max-sm:col-span-2")}>
       <Link href={href} className="group flex h-full flex-col rounded-card focus-ring">
-        <span className={cn("block min-h-0 overflow-hidden rounded-card border border-line bg-fill sm:flex-1", row ? "max-sm:aspect-[7/6]" : "max-sm:aspect-[4/5]")}>
+        <span className={cn("block min-h-0 overflow-hidden rounded-card border border-line bg-fill sm:flex-1", row ? "max-sm:aspect-[7/6]" : "max-sm:aspect-square")}>
           <span
             className="block origin-center transition-[scale] duration-(--motion-slow) ease-plain group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             style={{ "--w": percent(zoom), "--x": percent(-crop.x / crop.width), "--y": percent(-crop.y / crop.width), "--p": percent(-(crop.phone ?? 0) / (phone?.width ?? 390)) } as React.CSSProperties}
