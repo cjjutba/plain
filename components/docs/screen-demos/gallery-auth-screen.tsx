@@ -2,7 +2,7 @@
 
 import { GalleryAuthScreen, type GalleryAuthStep } from "@/components/screens/gallery-auth-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: GalleryAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -19,7 +19,7 @@ const STEPS: { value: GalleryAuthStep; label: string }[] = [
 ];
 
 /* A password under eight characters is the wrong one here, to show what that looks like. */
-function GalleryAuthDemo() {
+export default function GalleryAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true);
   return (
     <>
@@ -44,13 +44,5 @@ function GalleryAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function GalleryAuthScreenPreview() {
-  return (
-    <Asked>
-      <GalleryAuthDemo />
-    </Asked>
   );
 }

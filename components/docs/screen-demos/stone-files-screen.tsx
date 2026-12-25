@@ -9,7 +9,7 @@ import { SendIcon } from "@/components/icons/send";
 import { toast } from "@/components/ui/toast";
 import { ACTIVITY, ARRIVED, COMMENTS, drawing, ITEMS, ME, NOW, PEOPLE, SECTIONS, SUGGESTED, UPLOADS } from "@/components/docs/samples/stone-files-screen";
 
-import { Asked, Fresh, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "All files" },
@@ -68,7 +68,7 @@ const upload: NonNullable<StoneFilesScreenProps["onUpload"]> = async (file, { pr
   return ARRIVED[file.id];
 };
 
-function StoneFiles() {
+export default function StoneFilesScreenPreview() {
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom");
   return (
@@ -131,15 +131,5 @@ function StoneFiles() {
       />
       {picker}
     </>
-  );
-}
-
-export default function StoneFilesScreenPreview() {
-  return (
-    <Asked>
-      <Fresh>
-        <StoneFiles />
-      </Fresh>
-    </Asked>
   );
 }

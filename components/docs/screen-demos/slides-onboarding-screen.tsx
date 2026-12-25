@@ -2,7 +2,7 @@
 
 import { SlidesOnboardingScreen, type SlidesOnboardingStep } from "@/components/screens/slides-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: SlidesOnboardingStep; label: string }[] = [
   { value: "workspace", label: "Workspace" },
@@ -22,7 +22,7 @@ const mark = (
   </svg>
 );
 
-function SlidesOnboardingDemo() {
+export default function SlidesOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "Acme is ready", "left-auto right-4");
 
   return (
@@ -47,13 +47,5 @@ function SlidesOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function SlidesOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <SlidesOnboardingDemo />
-    </Asked>
   );
 }

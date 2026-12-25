@@ -1551,23 +1551,18 @@ function AddPasskey({ focus, passkeyHelpHref, onAdd, onSkip }: { focus: boolean;
 
 /** The heading of a card. With `focus` it takes focus, on a step with no field to start in. */
 function Title({ children, under, focus = false }: { children: string; under?: React.ReactNode; focus?: boolean }) {
-  const heading = React.useRef<HTMLHeadingElement>(null)
-  React.useEffect(() => {
-    if (focus) heading.current?.focus()
-  }, [focus])
-
   return (
     <div className="mb-8">
-      <h1 ref={heading} tabIndex={-1} className="text-[19px] leading-7 text-balance text-ink outline-none">
+      <Heading focus={focus} className="text-[19px] leading-7">
         {children}
-      </h1>
+      </Heading>
       {under && <p className="mt-2 text-[14px] leading-5 tracking-[0.06px] text-ink-3">{under}</p>}
     </div>
   )
 }
 
-/** The larger heading of the steps that fill the page. */
-function Heading({ children, focus }: { children: string; focus: boolean }) {
+/** The heading alone, larger on the steps that fill the page. */
+function Heading({ children, focus, className = "text-[28px] leading-9" }: { children: string; focus: boolean; className?: string }) {
   const heading = React.useRef<HTMLHeadingElement>(null)
   React.useEffect(() => {
     /* A step with a field of its own has already put focus there. */
@@ -1575,7 +1570,7 @@ function Heading({ children, focus }: { children: string; focus: boolean }) {
   }, [focus])
 
   return (
-    <h1 ref={heading} tabIndex={-1} className="text-[28px] leading-9 text-balance text-ink outline-none">
+    <h1 ref={heading} tabIndex={-1} className={cn("text-balance text-ink outline-none", className)}>
       {children}
     </h1>
   )

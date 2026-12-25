@@ -204,11 +204,7 @@ function WaveAuthScreen({
       <CodeForm
         focus={moved}
         method={method}
-        onCode={async (typed) => {
-          const message = problemIn(await actions.onCode({ code: typed, method }))
-          if (message) return message
-          done()
-        }}
+        onCode={async (typed) => after(actions.onCode({ code: typed, method }), done)}
       />
       {method === "text" && actions.onSendCode && <Resend label="Send another code" justSent={moved} onResend={actions.onSendCode} plain />}
       {back("Sign in another way", "another-way", "mt-[26px]")}
@@ -250,11 +246,7 @@ function WaveAuthScreen({
           <Lead>Enter one of the codes you saved when you set up two step sign in. Each one works once.</Lead>
           <BackupForm
             focus={moved}
-            onCode={async (typed) => {
-              const message = problemIn(await actions.onCode({ code: typed, method: "backup" }))
-              if (message) return message
-              done()
-            }}
+            onCode={async (typed) => after(actions.onCode({ code: typed, method: "backup" }), done)}
           />
           {back("Sign in another way", "another-way")}
         </>
@@ -273,11 +265,7 @@ function WaveAuthScreen({
                     {
                       label: "Text message",
                       icon: <MessageTextIcon />,
-                      run: async () => {
-                        const message = problemIn(await actions.onSendCode?.())
-                        if (message) return message
-                        go("text-code")
-                      },
+                      run: async () => after(actions.onSendCode?.(), () => go("text-code")),
                     },
                   ]
                 : []),
@@ -286,11 +274,7 @@ function WaveAuthScreen({
                     {
                       label: "Passkey",
                       icon: <KeyIcon />,
-                      run: async () => {
-                        const message = problemIn(await actions.onProvider?.("passkey"))
-                        if (message) return message
-                        done()
-                      },
+                      run: async () => after(actions.onProvider?.("passkey"), done),
                     },
                   ]
                 : []),
@@ -315,18 +299,12 @@ function WaveAuthScreen({
           }}
           onProvider={
             actions.onProvider &&
-            (async (provider) => {
-              const message = problemIn(await actions.onProvider?.(provider))
-              if (message) return message
-              done()
-            })
+            (async (provider) => after(actions.onProvider?.(provider), done))
           }
-          onSignUp={async (account) => {
-            const message = problemIn(await actions.onSignUp(account))
-            if (message) return message
+          onSignUp={async (account) => after(actions.onSignUp(account), () => {
             setEmail(account.email)
             go("verify")
-          }}
+          })}
         />
       ),
       foot: signInLine,
@@ -389,12 +367,10 @@ function WaveAuthScreen({
             onTyped={setEmail}
             backupEmail={backupEmail}
             onBackupEmail={setBackupEmail}
-            onReset={async (typed, backup) => {
-              const message = problemIn(await actions.onSendLink(typed, "reset", backup))
-              if (message) return message
+            onReset={async (typed, backup) => after(actions.onSendLink(typed, "reset", backup), () => {
               setEmail(typed)
               go("sent")
-            }}
+            })}
           />
           {back("Back to sign in", "log-in")}
         </>
@@ -419,11 +395,7 @@ function WaveAuthScreen({
           <NewPasswordForm
             focus={moved}
             email={email}
-            onPassword={async (password) => {
-              const message = problemIn(await actions.onNewPassword(password))
-              if (message) return message
-              go("changed", "close")
-            }}
+            onPassword={async (password) => after(actions.onNewPassword(password), () => go("changed", "close"))}
           />
         </>
       ),
@@ -540,6 +512,13 @@ function WaveAuthScreen({
 }
 
 /* ---- The steps with a form ---- */
+
+/** Goes on when it worked. If not, it gives the message to show. */
+async function after(answer: Answer | undefined, next: () => void) {
+  const message = problemIn(await answer)
+  if (message) return message
+  next()
+}
 
 /** Trims the email in place. Answers what is wrong with it. */
 function checkEmail(field: HTMLInputElement) {
@@ -721,9 +700,7 @@ function LogIn({
                 setEmailError("")
                 if (provider === "sso") return onMode(true)
                 if (provider === "email") return onMode(false)
-                const message = problemIn(await actions.onProvider?.(provider))
-                if (message) return message
-                onDone()
+                return after(actions.onProvider?.(provider), onDone)
               }}
             />
           </Glow>
