@@ -13,10 +13,17 @@ test.describe("desktop", () => {
     await open(page, "/");
     const nav = page.getByRole("navigation", { name: "Main" });
     const library = nav.getByRole("button", { name: "Library" });
-    for (const name of [/^Products/, /^Screens/, /^Blocks/, /^Components/, /^Icons/, "Pro", "Pricing", "Docs"]) {
-      const listed = typeof name !== "string";
+    const names = { listed: ["Products", "Screens", "Blocks", "Components", "Icons"], bar: ["Pro", "Pricing", "Docs"] };
+    /* A link in the library has its count after its name. */
+    const linkTo = (name: string) => nav.getByRole("link", names.bar.includes(name) ? { name, exact: true } : { name: new RegExp(`^${name}`) });
+    await library.click();
+    for (const name of [...names.listed, ...names.bar]) await expect(linkTo(name)).toHaveAttribute("href", `/${name.toLowerCase()}`);
+    /* open.spec.ts opens the page of each. */
+    await page.keyboard.press("Escape");
+    for (const name of ["Components", "Pricing", "Docs"]) {
+      const listed = names.listed.includes(name);
       if (listed) await library.click();
-      const link = nav.getByRole("link", { name, exact: true });
+      const link = linkTo(name);
       const href = (await link.getAttribute("href"))!;
       await link.click();
       await page.waitForURL(`**${href}`);
@@ -850,6 +857,16 @@ async function settledRings(page: Page) {
   return last;
 }
 
+/** Moves the mouse beside the headline until the rings follow it. The press on the button can scroll the page late in Safari's engine, and the page skips a move that comes before the rings are back in view. */
+async function stir(page: Page, before: string) {
+  let x = 20;
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(x++, (await page.locator("[data-words]").boundingBox())!.y + 80);
+    return rings(page);
+  }).not.toBe(before);
+}
+
 test("the rings behind the headline move, stop with the button of the row, and follow the mouse and the mode", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize(SIZES.desktop);
@@ -860,11 +877,8 @@ test("the rings behind the headline move, stop with the button of the row, and f
 
   await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
   const stopped = await settledRings(page);
-  await page.evaluate(() => window.scrollTo(0, 0));
   /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
-  const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(stopped);
+  await stir(page, stopped);
   await page.mouse.move(120, SIZES.desktop.height - 20);
   const rested = await settledRings(page);
   await page.keyboard.press("d");
@@ -906,13 +920,10 @@ test("the rings behind the headline let go of the mouse when less motion is turn
   await expect.poll(() => rings(page)).not.toBe(first);
   /* Stopped, so only the mouse can change the picture. */
   await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
-  await page.evaluate(() => window.scrollTo(0, 0));
   await page.emulateMedia({ reducedMotion: "reduce" });
   const still = await settledRings(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(still);
+  await stir(page, still);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => rings(page)).toBe(still);
 });
@@ -936,8 +947,9 @@ async function hill(page: Page) {
 test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
   const { x, y } = await hill(page);
   const rest = await drawing(page);
-  await page.mouse.move(x, y);
-  await expect.poll(() => drawing(page)).not.toBe(rest);
+  /* The page skips a move that comes before it knows that the drawing is in view. */
+  let step = 0;
+  await expect.poll(async () => { await page.mouse.move(x + step++, y); return drawing(page); }).not.toBe(rest);
   await page.mouse.move(x, 10);
   await expect.poll(() => drawing(page)).toBe(rest);
   await page.keyboard.press("d");

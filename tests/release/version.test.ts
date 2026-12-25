@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 
 import { parseRelease } from "@/lib/releases";
 
-import { TOKENS, commit, git, item, note, proposed, read, release, root, ship, write } from "./repo";
+import { TOKENS, commit, firstOut, git, item, note, proposed, read, release, root, ship, write } from "./repo";
 
 describe("the next version", () => {
   test("the first release is 1.0.0", () => {
@@ -37,7 +37,7 @@ describe("the next version", () => {
   });
 
   test("the notes decide it", () => {
-    ship("1.0.0");
+    firstOut();
     expect(release(["plan"]).out).toContain("nothing to release");
     note("inside", "internal");
     commit("Inside (#2)");
@@ -65,7 +65,7 @@ describe("the next version", () => {
   });
 
   test("the registry can ask for more than the notes", () => {
-    ship("1.0.0");
+    firstOut();
     note("a", "fixed");
     item("button", "button 2");
     item("badge", "badge 1", undefined, "Only the description changed");
@@ -88,7 +88,7 @@ describe("the next version", () => {
   });
 
   test("many breaking notes come out as one list", () => {
-    ship("1.0.0");
+    firstOut();
     const names = Array.from({ length: 12 }, (_, n) => `rename-${String.fromCharCode(97 + n)}`);
     for (const name of names) note(name, "breaking", `\`${name}\` has a new name.\nUse \`new-${name}\`.`);
     commit("Rename (#2)");
@@ -99,7 +99,7 @@ describe("the next version", () => {
   });
 
   test("a moved file is a major", () => {
-    ship("1.0.0");
+    firstOut();
     note("a", "improved");
     item("button", "button 1", "components/button.tsx");
     commit("Move (#2)");
@@ -112,7 +112,7 @@ describe("the next version", () => {
     ["a removed token", TOKENS.replace("--line: #eee;", ""), "2.0.0", "the token --line was removed"],
     ["a comment", `/* --old: 1px; */ ${TOKENS}`, "1.0.1", "1 improved note"],
   ])("tokens: %s", (_name, css, version, reason) => {
-    ship("1.0.0");
+    firstOut();
     note("a", "improved");
     item("tokens", css, "~/styles/plain.css");
     commit("Tokens (#2)");
@@ -121,7 +121,7 @@ describe("the next version", () => {
   });
 
   test("a release that was turned down is taken over", () => {
-    ship("1.0.0");
+    firstOut();
     note("a", "new");
     commit("A (#2)");
     expect(release(["write", "1.1.0", "First try"]).ok).toBe(true);
