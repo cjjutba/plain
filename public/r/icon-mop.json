@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-mop",
+  "title": "Mop icon",
+  "description": "It sweeps from side to side.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/mop.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pole\", as: \"line\", d: \"M8 1.25v6.25\" },\n  { part: \"clamp\", as: \"body\", d: \"M5.95 7.5h4.1c.43 0 .7 .27 .7 .7v.6c0 .43-.27 .7-.7 .7h-4.1c-.43 0-.7-.27-.7-.7v-.6c0-.43 .27-.7 .7-.7Z\", stone: true },\n  { part: \"mop\", as: \"body\", d: \"M5.25 9.5h5.5l2.2 3.6c.45.75.1 1.4-.75 1.4h-8.4c-.85 0-1.2-.65-.75-1.4Z\", low: true },\n  { part: \"strings\", as: \"line\", d: \"M6.6 12v2.25M9.4 12v2.25\", cut: true },\n]\n\n/* It sweeps from side to side. */\nconst motion: IconMotion = {\n  pole: swing(9, \"8px 1.5px\"),\n  clamp: swing(9, \"8px 1.5px\"),\n  mop: swing(9, \"8px 1.5px\"),\n  strings: swing(9, \"8px 1.5px\"),\n}\n\nfunction MopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MopIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mop.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-airport",
+  "title": "Control tower icon",
+  "description": "It keeps a lookout.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/airport.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mast\", as: \"line\", d: \"M8 1v2\" },\n  { part: \"cabin\", as: \"body\", d: \"M3.28 3.85C3.11 3.32 3.34 3 3.9 3L12.1 3C12.66 3 12.89 3.32 12.72 3.85L11.75 6.74C11.6 7.21 11.2 7.5 10.7 7.5L5.3 7.5C4.8 7.5 4.4 7.21 4.25 6.74Z\", stone: true },\n  { part: \"glass\", as: \"line\", d: \"M6.6 3.25l.4 4M9.4 3.25l-.4 4\", cut: true },\n  { part: \"tower\", as: \"body\", d: \"M6 7.5h4l.75 7h-5.5Z\", low: true },\n]\n\n/* It keeps a lookout. */\nconst motion: IconMotion = {\n  mast: settle(-0.4),\n  cabin: stretch(0.94),\n  glass: stretch(0.94),\n  tower: settle(0.1),\n}\n\nfunction AirportIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AirportIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/airport.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

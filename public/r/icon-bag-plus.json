@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bag-plus",
+  "title": "Bag plus icon",
+  "description": "One more goes in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bag-plus.tsx",
+      "content": "import { Icon, settle, stretchY, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"line\", d: \"M5.5 4.75V4c0-1.6.95-2.5 2.5-2.5s2.5.9 2.5 2.5v.75\" },\n  { part: \"bag\", as: \"body\", d: \"M4.4 4.75h7.2c.9 0 1.4.45 1.5 1.35l.7 5.9c.2 1.6-.6 2.5-2.2 2.5H4.4c-1.6 0-2.4-.9-2.2-2.5l.7-5.9c.1-.9.6-1.35 1.5-1.35Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 7.7v3.8M6.1 9.6h3.8\", cut: true, stone: true },\n]\n\n/* One more goes in. */\nconst motion: IconMotion = {\n  handle: stretchY(1.12, \"8px 4.75px\"),\n  bag: settle(0.4),\n  mark: turn(90, \"8px 9.6px\"),\n}\n\nfunction BagPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BagPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bag-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
