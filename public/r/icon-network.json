@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-network",
+  "title": "Network icon",
+  "description": "The signal goes down to the others.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/network.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M8 6v2M3.75 10V9c0-.65.35-1 1-1h6.5c.65 0 1 .35 1 1v1\" },\n  { part: \"top\", as: \"body\", d: \"M7 1.5h2c.78 0 1.25 .48 1.25 1.25v2c0 .78-.47 1.25-1.25 1.25h-2c-.77 0-1.25-.47-1.25-1.25v-2c0-.77 .48-1.25 1.25-1.25Z\", stone: true },\n  { part: \"low\", as: \"body\", d: \"M2.75 10h2c.78 0 1.25 .48 1.25 1.25v2c0 .78-.47 1.25-1.25 1.25h-2c-.77 0-1.25-.47-1.25-1.25v-2c0-.77 .48-1.25 1.25-1.25Z\", low: true },\n  { part: \"low\", as: \"body\", d: \"M11.25 10h2c.78 0 1.25 .48 1.25 1.25v2c0 .78-.47 1.25-1.25 1.25h-2c-.77 0-1.25-.47-1.25-1.25v-2c0-.77 .48-1.25 1.25-1.25Z\", low: true },\n]\n\n/* The signal goes down to the others. */\nconst motion: IconMotion = {\n  lines: draw({ delay: 60 }),\n  top: settle(0.6),\n  low: settle(0.6, { delay: 160 }),\n}\n\nfunction NetworkIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { NetworkIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/network.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-play",
+  "title": "Circle play icon",
+  "description": "The arrow darts forward in its ring.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-play.tsx",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"play\", as: \"body\", d: \"M6 5.5C6 4.82 6.36 4.62 6.94 4.97L11.06 7.43C11.64 7.78 11.64 8.22 11.06 8.57L6.94 11.03C6.36 11.38 6 11.18 6 10.5Z\", cut: true, stone: true },\n]\n\n/* The arrow darts forward in its ring. */\nconst motion: IconMotion = {\n  ring: pop(0.95),\n  play: nudge(1.1, 0),\n}\n\nfunction CirclePlayIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CirclePlayIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-play.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

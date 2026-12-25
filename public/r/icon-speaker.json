@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-speaker",
+  "title": "Speaker icon",
+  "description": "The cone beats with the music.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/speaker.tsx",
+      "content": "import { Icon, beat, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M6 1.5h4c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"tweeter\", as: \"dot\", d: \"M8.9 4.5a.9 .9 0 1 1 -1.8 0a.9 .9 0 1 1 1.8 0Z\", cut: true },\n  { part: \"cone\", as: \"body\", d: \"M10.4 9.75a2.4 2.4 0 1 1 -4.8 0a2.4 2.4 0 1 1 4.8 0Z\", cut: true, stone: true },\n]\n\n/* The cone beats with the music. */\nconst motion: IconMotion = {\n  case: pop(1.03),\n  tweeter: pop(1.4, \"8px 4.5px\"),\n  cone: beat(\"8px 9.75px\"),\n}\n\nfunction SpeakerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SpeakerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/speaker.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

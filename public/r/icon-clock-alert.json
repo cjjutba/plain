@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-clock-alert",
+  "title": "Clock alert icon",
+  "description": "The hands tick on and the mark jumps.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/clock-alert.tsx",
+      "content": "import { Icon, hop, pop, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"line\", d: \"M11.4 13.55A6.5 6.5 0 1 1 13.9 5.25\" },\n  { part: \"hands\", as: \"line\", d: \"M8 4.5V8l2 1.25\" },\n  { part: \"mark\", as: \"line\", d: \"M14 8.25v2.5\", stone: true },\n  { part: \"mark\", as: \"dot\", d: \"M14.75 13.25a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", stone: true },\n]\n\n/* The hands tick on and the mark jumps. */\nconst motion: IconMotion = {\n  ring: pop(0.95),\n  hands: twist(24),\n  mark: hop(1.1, \"14px 14px\"),\n}\n\nfunction ClockAlertIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClockAlertIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/clock-alert.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

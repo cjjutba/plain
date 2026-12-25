@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ear",
+  "title": "Ear icon",
+  "description": "It leans in to listen.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ear.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ear\", as: \"line\", d: \"M3.5 7.25V6a4.5 4.5 0 0 1 9 0c0 3-2.75 3.75-2.75 6a2.5 2.5 0 0 1-4.65 1.25\" },\n  { part: \"inner\", as: \"line\", d: \"M6 6.5V6a2 2 0 0 1 4 0c0 1.7-2.25 2-2.25 3.75\", stone: true },\n]\n\n/* It leans in to listen. */\nconst motion: IconMotion = {\n  ear: swing(7, \"8px 14px\"),\n  inner: swing(7, \"8px 14px\", { delay: 40 }),\n}\n\nfunction EarIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EarIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ear.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

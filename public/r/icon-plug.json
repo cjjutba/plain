@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-plug",
+  "title": "Plug icon",
+  "description": "It is pushed into the socket.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/plug.tsx",
+      "content": "import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pins\", as: \"line\", d: \"M5.5 1.5v3.25M10.5 1.5v3.25\", low: true },\n  { part: \"plug\", as: \"body\", d: \"M4 4.75h8c.65 0 1 .35 1 1V7c0 2.75-1.85 4.5-5 4.5S3 9.75 3 7V5.75c0-.65.35-1 1-1Z\" },\n  { part: \"cable\", as: \"line\", d: \"M8 11.5v3\", stone: true },\n]\n\n/* It is pushed into the socket. */\nconst motion: IconMotion = {\n  pins: nudge(0, -1.2),\n  plug: nudge(0, -1.2),\n  cable: stretchY(1.3, \"8px 14.5px\"),\n}\n\nfunction PlugIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PlugIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/plug.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

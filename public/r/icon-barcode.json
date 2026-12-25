@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-barcode",
+  "title": "Barcode icon",
+  "description": "The bars are read from left to right.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/barcode.tsx",
+      "content": "import { Icon, stretch, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M2 3.5v9M4.75 3.5v9\" },\n  { part: \"two\", as: \"line\", d: \"M7.5 3.5v6.25M10 3.5v6.25\", stone: true },\n  { part: \"three\", as: \"line\", d: \"M12.25 3.5v6.25M14 3.5v9\" },\n  { part: \"foot\", as: \"line\", d: \"M7.5 12.5h4.25\" },\n]\n\n/* The bars are read from left to right. */\nconst motion: IconMotion = {\n  one: stretchY(0.8),\n  two: stretchY(0.8, \"8px 8px\", { delay: 70 }),\n  three: stretchY(0.8, \"8px 8px\", { delay: 140 }),\n  foot: stretch(0.6, \"9.5px 12.5px\", { delay: 100 }),\n}\n\nfunction BarcodeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BarcodeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/barcode.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

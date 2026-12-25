@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-notebook",
+  "title": "Notebook icon",
+  "description": "The book shuts and its rings tap.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/notebook.tsx",
+      "content": "import { Icon, shift, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"book\", as: \"body\", d: \"M6 1.5h5c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-5c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"title\", as: \"line\", d: \"M7.5 5.25h3M7.5 7.75h1.5\", cut: true },\n  { part: \"rings\", as: \"line\", d: \"M2 5h2.75M2 11h2.75\", over: true, stone: true },\n]\n\n/* The book shuts and its rings tap. */\nconst motion: IconMotion = {\n  book: stretch(0.92, \"3.5px 8px\"),\n  title: stretch(0.6, \"7.5px 6px\", { delay: 80 }),\n  rings: shift(-0.6, 0),\n}\n\nfunction NotebookIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { NotebookIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/notebook.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

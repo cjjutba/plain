@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bathroom-scale",
+  "title": "Bathroom scale icon",
+  "description": "The needle swings and settles.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bathroom-scale.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"scale\", as: \"body\", d: \"M4.75 1.5h6.5c2.02 0 3.25 1.24 3.25 3.25v6.5c0 2.02-1.24 3.25-3.25 3.25h-6.5c-2.01 0-3.25-1.24-3.25-3.25v-6.5c0-2.01 1.24-3.25 3.25-3.25Z\", low: true },\n  { part: \"dial\", as: \"line\", d: \"M4.6 7.75a3.5 3.5 0 0 1 6.8 0Z\", cut: true },\n  { part: \"needle\", as: \"line\", d: \"M8 7.5l.9-1.5\", cut: true, stone: true },\n]\n\n/* The needle swings and settles. */\nconst motion: IconMotion = {\n  scale: settle(0.5),\n  dial: settle(0.5),\n  needle: swing(28, \"8px 7.5px\"),\n}\n\nfunction BathroomScaleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BathroomScaleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bathroom-scale.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-divide",
+  "title": "Divide icon",
+  "description": "The dots jump apart.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/divide.tsx",
+      "content": "import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2.5 8h11\" },\n  { part: \"one\", as: \"dot\", d: \"M9 3.75a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\", stone: true },\n  { part: \"two\", as: \"dot\", d: \"M9 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\", stone: true },\n]\n\n/* The dots jump apart. */\nconst motion: IconMotion = {\n  line: stretch(0.7),\n  one: nudge(0, -0.9),\n  two: nudge(0, 0.9),\n}\n\nfunction DivideIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DivideIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/divide.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

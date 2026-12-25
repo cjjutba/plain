@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-wind",
+  "title": "Wind icon",
+  "description": "The wind rushes past.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/wind.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M2.5 5.5h6.75a2 2 0 1 0-2-2\" },\n  { part: \"middle\", as: \"line\", d: \"M1.5 8.25h11a2 2 0 1 1-2 2\", stone: true },\n  { part: \"low\", as: \"line\", d: \"M3 11h3.75a1.75 1.75 0 1 1-1.75 1.75\" },\n]\n\n/* The wind rushes past. */\nconst motion: IconMotion = {\n  top: nudge(1.2, 0),\n  middle: nudge(1.2, 0, { delay: 50 }),\n  low: nudge(1.2, 0, { delay: 100 }),\n}\n\nfunction WindIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WindIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wind.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

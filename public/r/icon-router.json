@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-router",
+  "title": "Router icon",
+  "description": "The signal goes out from the aerial.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/router.tsx",
+      "content": "import { Icon, blink, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"aerial\", as: \"line\", d: \"M11.5 9.5V7.25\" },\n  { part: \"box\", as: \"body\", d: \"M3.25 9.5h9.5c1.09 0 1.75 .67 1.75 1.75v1c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"lights\", as: \"line\", d: \"M4.5 11.75h.1M6.75 11.75h.1\", cut: true },\n  { part: \"near\", as: \"line\", d: \"M9.75 5.6a2.5 2.5 0 0 1 3.5 0\", stone: true },\n  { part: \"far\", as: \"line\", d: \"M8.25 3.55a4.6 4.6 0 0 1 6.5 0\", stone: true },\n]\n\n/* The signal goes out from the aerial. */\nconst motion: IconMotion = {\n  aerial: settle(0.3),\n  box: settle(0.3),\n  lights: blink(\"5.5px 11.75px\"),\n  near: nudge(0, -0.6),\n  far: nudge(0, -0.9, { delay: 80 }),\n}\n\nfunction RouterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RouterIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/router.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

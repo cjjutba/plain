@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle",
+  "title": "Circle icon",
+  "description": "It swells and settles.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle.tsx",
+      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shape\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", stone: true },\n]\n\n/* It swells and settles. */\nconst motion: IconMotion = {\n  shape: pop(0.88),\n}\n\nfunction CircleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

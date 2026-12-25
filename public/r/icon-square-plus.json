@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-square-plus",
+  "title": "Square plus icon",
+  "description": "The plus makes a half turn in its box.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/square-plus.tsx",
+      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"box\", as: \"body\", d: \"M5.5 2.5h5c1.86 0 3 1.14 3 3v5c0 1.86-1.14 3-3 3h-5c-1.86 0-3-1.14-3-3v-5c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 5.5v5M5.5 8h5\", cut: true, stone: true },\n]\n\n/* The plus makes a half turn in its box. */\nconst motion: IconMotion = {\n  box: pop(0.94),\n  mark: turn(180),\n}\n\nfunction SquarePlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SquarePlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/square-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

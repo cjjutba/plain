@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-saucepan",
+  "title": "Saucepan icon",
+  "description": "A flick of the pan.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/saucepan.tsx",
+      "content": "import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"steam\", as: \"line\", d: \"M4 2.25c-.75.95.75 1.75 0 3M7.5 2.25c-.75.95.75 1.75 0 3\", stone: true },\n  { part: \"handle\", as: \"line\", d: \"M10.25 8.6l4.25-1.35\" },\n  { part: \"pan\", as: \"body\", d: \"M1.75 7.75h8.5v1.75c0 2.65-1.35 4-4 4h-.75c-2.65 0-4-1.35-4-4V8c0-.15.1-.25.25-.25Z\", low: true },\n  { part: \"shine\", as: \"line\", d: \"M4 9.75c.1.8.45 1.25 1.1 1.45\", cut: true },\n]\n\n/* A flick of the pan. */\nconst motion: IconMotion = {\n  steam: nudge(0, -0.9),\n  handle: swing(-9, \"14.5px 7px\"),\n  pan: swing(-9, \"14.5px 7px\"),\n  shine: swing(-9, \"14.5px 7px\"),\n}\n\nfunction SaucepanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SaucepanIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/saucepan.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

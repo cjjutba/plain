@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-droplet",
+  "title": "Drop icon",
+  "description": "It drips and wobbles.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/droplet.tsx",
+      "content": "import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"drop\", as: \"body\", d: \"M8 1.4C8.3 1.4 8.55 1.55 8.8 1.85C11.4 5 13 7.35 13 9.6C13 12.5 10.9 14.5 8 14.5C5.1 14.5 3 12.5 3 9.6C3 7.35 4.6 5 7.2 1.85C7.45 1.55 7.7 1.4 8 1.4Z\", low: true },\n  { part: \"shine\", as: \"line\", d: \"M5.5 9.75c0 1.4.85 2.3 2.1 2.4\", cut: true, stone: true },\n]\n\n/* It drips and wobbles. */\nconst motion: IconMotion = {\n  drop: stretchY(1.12, \"8px 14.5px\"),\n  shine: stretchY(1.12, \"8px 14.5px\"),\n}\n\nfunction DropletIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DropletIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/droplet.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

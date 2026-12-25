@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-superscript",
+  "title": "Superscript icon",
+  "description": "The small number hops up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/superscript.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"x\", as: \"line\", d: \"M2.5 5l6 8.5M8.5 5l-6 8.5\" },\n  { part: \"two\", as: \"line\", d: \"M11 3.2c.15-.85.75-1.35 1.6-1.35.95 0 1.6.6 1.6 1.4 0 1.35-2.15 1.75-3.2 3.5h3.4\", stone: true },\n]\n\n/* The small number hops up. */\nconst motion: IconMotion = {\n  x: settle(0.3),\n  two: nudge(0, -0.9),\n}\n\nfunction SuperscriptIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SuperscriptIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/superscript.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

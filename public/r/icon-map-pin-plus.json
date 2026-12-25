@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-map-pin-plus",
+  "title": "Map pin plus icon",
+  "description": "The plus makes a half turn on the pin.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/map-pin-plus.tsx",
+      "content": "import { Icon, hop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pin\", as: \"body\", d: \"M8 1.5c-3.2 0-5.5 2.2-5.5 5.4 0 2.6 1.6 4.6 4.1 6.95.85.8 1.95.8 2.8 0 2.5-2.35 4.1-4.35 4.1-6.95 0-3.2-2.3-5.4-5.5-5.4Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 4.6v3.8M6.1 6.5h3.8\", cut: true, stone: true },\n]\n\n/* The plus makes a half turn on the pin. */\nconst motion: IconMotion = {\n  pin: hop(0.9, \"8px 14.5px\"),\n  mark: turn(180, \"8px 6.5px\"),\n}\n\nfunction MapPinPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MapPinPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/map-pin-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

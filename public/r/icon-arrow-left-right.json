@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-left-right",
+  "title": "Arrow left right icon",
+  "description": "The two arrows pass each other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-left-right.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M13.5 4.5h-11\" },\n  { part: \"left\", as: \"line\", d: \"M5 7.25L2.7 4.95Q2.09 4.5 2.7 4.05L5 1.75\" },\n  { part: \"right\", as: \"line\", d: \"M2.5 11.5h11\", stone: true },\n  { part: \"right\", as: \"line\", d: \"M11 8.75L13.3 11.05Q13.91 11.5 13.3 11.95L11 14.25\", stone: true },\n]\n\n/* The two arrows pass each other. */\nconst motion: IconMotion = {\n  left: nudge(-1.4, 0),\n  right: nudge(1.4, 0, { delay: 50 }),\n}\n\nfunction ArrowLeftRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowLeftRightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-left-right.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

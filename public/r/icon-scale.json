@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-scale",
+  "title": "Scales icon",
+  "description": "The scales tip and find their balance.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/scale.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"stand\", as: \"line\", d: \"M8 1.5v13M5 14.5h6\" },\n  { part: \"beam\", as: \"line\", d: \"M3 4.25c1.9 0 3.1-.9 5-.9s3.1.9 5 .9\" },\n  { part: \"pans\", as: \"body\", d: \"M3.5 5L1.4 9.75a2.35 2.35 0 0 0 4.2 0Z\", stone: true },\n  { part: \"pans\", as: \"body\", d: \"M12.5 5l-2.1 4.75a2.35 2.35 0 0 0 4.2 0Z\", stone: true },\n]\n\n/* The scales tip and find their balance. */\nconst motion: IconMotion = {\n  stand: settle(0.1),\n  beam: swing(8, \"8px 3.5px\"),\n  pans: swing(8, \"8px 3.5px\"),\n}\n\nfunction ScaleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ScaleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/scale.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

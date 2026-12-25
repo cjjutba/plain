@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-cookie",
+  "title": "Cookie icon",
+  "description": "A bite is taken and it bounces back.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/cookie.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cookie\", as: \"body\", d: \"M8.6 1.5a6.5 6.5 0 1 0 5.85 6.2c-1.4.45-2.75-.3-3-1.7-1.6.35-3-.75-2.7-2.3-.6-.55-.65-1.55-.15-2.2Z\", low: true },\n  { part: \"chips\", as: \"line\", d: \"M5.25 6.5h.1M7.75 8.25h.1M5.5 10.5h.1M9.75 11h.1\", cut: true, stone: true },\n]\n\n/* A bite is taken and it bounces back. */\nconst motion: IconMotion = {\n  cookie: swing(-10),\n  chips: swing(-10),\n}\n\nfunction CookieIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CookieIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/cookie.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

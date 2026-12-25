@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-test-tube",
+  "title": "Test tube icon",
+  "description": "It is tilted and set upright.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/test-tube.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M8.93 1.3l4.51 3.15l-6.17 8.81a2.75 2.75 0 0 1 -4.51-3.15Z\", low: true },\n  { part: \"rim\", as: \"line\", d: \"M7.85 .24l6.96 4.88\" },\n  { part: \"level\", as: \"line\", d: \"M5.41 6.77l4.1 2.87\", cut: true, stone: true },\n]\n\n/* It is tilted and set upright. */\nconst motion: IconMotion = {\n  glass: swing(-14),\n  rim: swing(-14),\n  level: swing(-14),\n}\n\nfunction TestTubeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TestTubeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/test-tube.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

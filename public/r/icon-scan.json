@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-scan",
+  "title": "Scan icon",
+  "description": "The line sweeps down and back between the corners.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/scan.tsx",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"corners\", as: \"line\", d: \"M2.5 5.5V5c0-1.65.85-2.5 2.5-2.5h.5M10.5 2.5h.5c1.65 0 2.5.85 2.5 2.5v.5M13.5 10.5v.5c0 1.65-.85 2.5-2.5 2.5h-.5M5.5 13.5H5c-1.65 0-2.5-.85-2.5-2.5v-.5\" },\n  { part: \"beam\", as: \"line\", d: \"M4.5 8h7\", stone: true },\n]\n\n/* The line sweeps down and back between the corners. */\nconst motion: IconMotion = {\n  corners: pop(1.05),\n  beam: nudge(0, 2.4),\n}\n\nfunction ScanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ScanIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/scan.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

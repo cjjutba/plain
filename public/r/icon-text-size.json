@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-text-size",
+  "title": "Text size icon",
+  "description": "The big letter grows, the small one shrinks.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/text-size.tsx",
+      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"small\", as: \"line\", d: \"M1.5 13l2.15-6h.45l2.15 6M2.25 11h3.25\" },\n  { part: \"big\", as: \"line\", d: \"M7.75 13l3.05-10h.65l3.05 10M8.9 9.5h4.45\", stone: true },\n]\n\n/* The big letter grows, the small one shrinks. */\nconst motion: IconMotion = {\n  small: pop(0.85, \"4.5px 13px\"),\n  big: pop(1.08, \"11px 13px\"),\n}\n\nfunction TextSizeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TextSizeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/text-size.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

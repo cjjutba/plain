@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-flower",
+  "title": "Flower icon",
+  "description": "It turns to the sun.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/flower.tsx",
+      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"petals\", as: \"body\", d: \"M5.55 3.76A2.6 2.6 0 0 1 10.45 3.76A2.6 2.6 0 0 1 12.90 8.00A2.6 2.6 0 0 1 10.45 12.24A2.6 2.6 0 0 1 5.55 12.24A2.6 2.6 0 0 1 3.10 8.00A2.6 2.6 0 0 1 5.55 3.76Z\", low: true },\n  { part: \"heart\", as: \"body\", d: \"M9.9 8a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0Z\", cut: true, stone: true },\n]\n\n/* It turns to the sun. */\nconst motion: IconMotion = {\n  petals: turn(60),\n  heart: pop(1.15),\n}\n\nfunction FlowerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FlowerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/flower.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

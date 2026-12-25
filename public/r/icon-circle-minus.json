@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-minus",
+  "title": "Circle minus icon",
+  "description": "The minus draws in and springs back.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-minus.tsx",
+      "content": "import { Icon, pop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.5 8h5\", cut: true, stone: true },\n]\n\n/* The minus draws in and springs back. */\nconst motion: IconMotion = {\n  ring: pop(0.94),\n  mark: stretch(0.4),\n}\n\nfunction CircleMinusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleMinusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-minus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

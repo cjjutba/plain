@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-shuffle",
+  "title": "Shuffle icon",
+  "description": "The two lines swap sides.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/shuffle.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"up\", as: \"line\", d: \"M1.5 11.5h1.4c1.1 0 1.95-.45 2.6-1.35l3-4.3c.65-.9 1.5-1.35 2.6-1.35H14\" },\n  { part: \"up\", as: \"line\", d: \"M12.15 2.25L13.95 4.05Q14.56 4.5 13.95 4.95L12.15 6.75\" },\n  { part: \"down\", as: \"line\", d: \"M1.5 4.5h1.4c1.1 0 1.95.45 2.6 1.35l.4.55M8.1 9.6l.4.55c.65.9 1.5 1.35 2.6 1.35H14\", stone: true },\n  { part: \"down\", as: \"line\", d: \"M12.15 9.25L13.95 11.05Q14.56 11.5 13.95 11.95L12.15 13.75\", stone: true },\n]\n\n/* The two lines swap sides. */\nconst motion: IconMotion = {\n  up: nudge(1.4, 0),\n  down: nudge(1.4, 0, { delay: 70 }),\n}\n\nfunction ShuffleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ShuffleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/shuffle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-webhook",
+  "title": "Webhook icon",
+  "description": "The event is passed on from one to the next.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/webhook.tsx",
+      "content": "import { Icon, draw, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M7 5.75L4.4 10.1M9 5.75l2.6 4.35M6 12h4\" },\n  { part: \"one\", as: \"body\", d: \"M10.25 3.75a2.25 2.25 0 1 1 -4.5 0a2.25 2.25 0 1 1 4.5 0Z\", stone: true },\n  { part: \"two\", as: \"body\", d: \"M6 12a2.25 2.25 0 1 1 -4.5 0a2.25 2.25 0 1 1 4.5 0Z\" },\n  { part: \"three\", as: \"body\", d: \"M14.5 12a2.25 2.25 0 1 1 -4.5 0a2.25 2.25 0 1 1 4.5 0Z\" },\n]\n\n/* The event is passed on from one to the next. */\nconst motion: IconMotion = {\n  lines: draw({ delay: 60 }),\n  one: pop(1.15, \"8px 3.75px\"),\n  two: pop(1.15, \"3.75px 12px\", { delay: 160 }),\n  three: pop(1.15, \"12.25px 12px\", { delay: 240 }),\n}\n\nfunction WebhookIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WebhookIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/webhook.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

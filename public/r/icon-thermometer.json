@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-thermometer",
+  "title": "Thermometer icon",
+  "description": "The line climbs up the glass.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/thermometer.tsx",
+      "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M6 8.7V3.5a2 2 0 0 1 4 0v5.2a3.25 3.25 0 1 1-4 0Z\", low: true },\n  { part: \"level\", as: \"line\", d: \"M8 5v6.25\", cut: true, stone: true },\n]\n\n/* The line climbs up the glass. */\nconst motion: IconMotion = {\n  glass: settle(0.3),\n  level: stretchY(0.45, \"8px 11.25px\"),\n}\n\nfunction ThermometerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ThermometerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/thermometer.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
