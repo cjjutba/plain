@@ -116,7 +116,7 @@ export function Overview({ title, text, kind, href, groups, rows }: { title: str
               </Link>
             )}
           </div>
-          <div className={cn("mt-4", GRID, ROWS[rows])}>{group.cards.slice(0, rows * 4)}</div>
+          <div className={cn("mt-4", GRID, ROWS[rows])}>{group.cards.slice(0, rows * 3)}</div>
         </section>
       ))}
       </ListResults>

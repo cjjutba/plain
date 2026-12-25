@@ -38,7 +38,7 @@ const shownPictures = (pictures: Pictures, mode: LibraryCard["mode"]): Pictures 
 
 const WIDE = "aspect-[1/0.62]";
 /* A visitor sees the first row, which the window cuts. */
-const GRID = cn(PICTURES, "mt-6 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:max-3xl:[&>li:nth-child(n+4)]:hidden visitor:3xl:max-4xl:[&>li:nth-child(n+5)]:hidden visitor:4xl:[&>li:nth-child(n+7)]:hidden");
+const GRID = cn(PICTURES, "mt-6 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:max-3xl:[&>li:nth-child(n+4)]:hidden visitor:3xl:[&>li:nth-child(n+5)]:hidden");
 
 function CardPicture({ card: { kind, pictures, thumb, mode }, eager }: { card: LibraryCard; eager?: boolean }) {
   if (pictures && kind === "block") return <PartPicture pictures={pictures} alt="" eager={eager} sizes={PICTURE_SIZES} className={cn(WIDE, "rounded-card p-5")} imageClassName="max-h-full" />;

@@ -101,7 +101,7 @@ function piecesFor(product: ProProduct): Piece[] {
 }
 
 /* Three in a row on a computer, and more on a large screen. On a phone two pages fit beside each other, and a part needs the whole row. */
-const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-6";
+const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 3xl:grid-cols-4";
 const PAGES = `${GRID} grid-cols-2`;
 
 function Flows({ product }: { product: ProProduct }) {

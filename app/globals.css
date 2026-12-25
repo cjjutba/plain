@@ -13,9 +13,8 @@
 @custom-variant faced (html[data-face] &);
 
 @theme {
-  /* Large desktop screens, 1800 and 2400 pixels, where the lists of the site get more columns. In rem like the others, or Tailwind sorts them wrong. */
+  /* From 1800 pixels the site gets no wider, and its lists have one more column. In rem like the others, or Tailwind sorts it wrong. */
   --breakpoint-3xl: 112.5rem;
-  --breakpoint-4xl: 150rem;
 }
 
 @theme inline {

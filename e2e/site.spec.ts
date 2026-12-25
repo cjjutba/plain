@@ -1034,22 +1034,21 @@ test("a card stands still under the mouse", async ({ page }) => {
   }
 });
 
-test("the lists and the footer run across a wide window", async ({ page }) => {
-  await page.setViewportSize({ width: 2560, height: 1300 });
-  for (const path of ["/", "/products", "/screens"]) {
-    await open(page, path);
-    /* The logo and the last link of the footer are as near to the sides as on a laptop. */
-    const logo = await page.getByRole("banner").getByRole("link").first().boundingBox();
-    const last = await page.getByRole("contentinfo").getByRole("link", { name: "License" }).boundingBox();
-    expect(logo!.x, path).toBeLessThan(40);
-    expect(last!.x + last!.width, path).toBeGreaterThan(2560 - 70);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
-  }
-  await open(page, "/products");
-  /* All ten in two rows, so none of them is huge. */
-  const tops = await page.getByRole("main").getByRole("listitem").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(2);
-});
+for (const width of [1512, 3024])
+  test(`the bar, the lists and the footer share their sides at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1300 });
+    /* The whole window on a laptop. Zoomed out it is 1800 pixels in the middle. */
+    const side = Math.max(0, (width - 1800) / 2);
+    for (const path of ["/", "/products", "/screens"]) {
+      await open(page, path);
+      const logo = (await page.getByRole("banner").getByRole("link").first().boundingBox())!;
+      const last = (await page.getByRole("contentinfo").getByRole("link", { name: "License" }).boundingBox())!;
+      expect(Math.abs(logo.x - side - 24), path).toBeLessThan(4);
+      expect(last.x + last.width, path).toBeLessThanOrEqual(width - side);
+      expect(last.x + last.width, path).toBeGreaterThan(width - side - 70);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
 
 /* Zooming out makes the window wider for the page, and zooming in makes it narrower. */
 for (const width of [1008, 1512, 3024])
@@ -1070,7 +1069,7 @@ for (const width of [1008, 1512, 3024])
     expect(card.colour).not.toBe("rgba(0, 0, 0, 0)");
     expect(card.left).toBeCloseTo(title.x, 0);
     expect(card.right).toBeCloseTo(width - title.x, 0);
-    expect(card.left).toBeLessThan(40);
+    expect(card.left).toBeCloseTo(Math.max(0, (width - 1800) / 2) + (width < 1024 ? 32 : 24), 0);
     expect(size.width).toBeCloseTo(width === 1008 ? card.right - card.left - 80 : 1008, 0);
     expect(size.x + size.width / 2).toBeCloseTo((card.left + card.right) / 2, 0);
   });

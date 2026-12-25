@@ -40,7 +40,7 @@ export default function ComponentsPage() {
           <h2 id={c.id} className="scroll-mt-8 text-[19px] font-semibold tracking-[-0.015em]">
             {c.label}
           </h2>
-          <div className="mt-5 grid gap-4 md:grid-cols-2 min-[90rem]:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5">
+          <div className="mt-5 grid gap-4 md:grid-cols-2 min-[90rem]:grid-cols-3 3xl:grid-cols-4">
             {byCategory(c.id).map((item, n) => (
               <PreviewCard key={item.name} now={group === 0 && n < 3} name={item.name} title={item.title} />
             ))}
