@@ -122,7 +122,7 @@ when a task leaves you a choice.
   working parts (`home-theme`) and the ways to install
   (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
-  read with `lib/shots.ts`. A new product in Plain Pro shows up by itself. In the grid
+  read with `lib/shots.ts`. `home-fan` is the fan of free screens at the end. A new product in Plain Pro shows up by itself. In the grid
   of products it is a small tile at the end, until `TILES` in that file has a place and a crop for it.
 - `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run

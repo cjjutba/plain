@@ -62,8 +62,12 @@ jobs:
           key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
+      # For a pull request the long lists of icons and product parts are not made
+      # ahead (lib/ahead.ts). The CI workflow makes every page of the same change.
       - run: pnpm build
         if: steps.plan.outputs.browsers != '[]'
+        env:
+          PLAIN_QUICK_BUILD: ${{ env.E2E_STEPS == 'changed' && '1' || '' }}
 
       # gzip, because the image below has no zstd.
       - run: tar --exclude=.next/cache -c .next | gzip -1 > site.tar.gz

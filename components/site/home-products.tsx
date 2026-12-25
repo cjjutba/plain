@@ -26,10 +26,10 @@ function Tile({ product: { name, href, pictures, crop, size, row } }: { product:
   );
   return (
     <li className={cn("min-w-0", TILES[size].tile, row && "max-sm:col-span-2")}>
-      <Link href={href} className="group relative block rounded-card focus-ring sm:h-full">
+      <Link href={href} className="relative block rounded-card focus-ring sm:h-full">
         <span className={cn("block overflow-hidden rounded-card border border-line bg-fill sm:h-full", row ? "max-sm:aspect-[7/6]" : "max-sm:aspect-square")}>
           <span
-            className="block origin-center transition-[scale] duration-(--motion-slow) ease-plain group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="block"
             style={{ "--w": percent(zoom), "--x": percent(-crop.x / crop.width), "--y": percent(-crop.y / crop.width), "--p": percent(-(crop.phone ?? 0) / (phone?.width ?? 390)) } as React.CSSProperties}
           >
             {light && dark ? (

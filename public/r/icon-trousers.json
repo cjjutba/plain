@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-trousers",
+  "title": "Trousers icon",
+  "description": "They are given a shake.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/trousers.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"trousers\", as: \"body\", d: \"M4.5 1.5h7c.55 0 .85.25.9.8l1.1 11.1c.05.7-.3 1.1-1 1.1h-1.75c-.6 0-.9-.3-1-.85L8 6.5l-1.75 7.15c-.1.55-.4.85-1 .85H3.5c-.7 0-1.05-.4-1-1.1L3.6 2.3c.05-.55.35-.8.9-.8Z\", low: true },\n  { part: \"belt\", as: \"line\", d: \"M3.6 4.25h8.8\", cut: true, stone: true },\n]\n\n/* They are given a shake. */\nconst motion: IconMotion = {\n  trousers: swing(4, \"8px 1.5px\"),\n  belt: swing(4, \"8px 1.5px\"),\n}\n\nfunction TrousersIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TrousersIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/trousers.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

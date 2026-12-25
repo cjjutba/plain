@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-sleep",
+  "title": "Sleep icon",
+  "description": "The letters float up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/sleep.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"big\", as: \"line\", d: \"M2 6.5h6L2 14h6.25\" },\n  { part: \"small\", as: \"line\", d: \"M10.25 2h3.75l-3.75 4.75H14\", stone: true },\n]\n\n/* The letters float up. */\nconst motion: IconMotion = {\n  big: nudge(0.5, -0.8),\n  small: nudge(0.5, -0.8, { delay: 90 }),\n}\n\nfunction SleepIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SleepIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/sleep.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

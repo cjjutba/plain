@@ -16,6 +16,10 @@ rules. A bug that shows only in Safari's engine or Firefox can wait until the ni
 so fix what the night finds first. A change that no browser can show, such as one to the docs in
 `docs/`, opens nothing.
 
+For a pull request GitHub builds the site without every icon page, product part and share picture
+made ahead (`PLAIN_QUICK_BUILD=1`, `lib/ahead.ts`). The server makes one when a test opens it. The Build
+job of the CI workflow makes them all, and so does the night.
+
 To run everything by hand, open **Actions, Browsers, Run workflow** on GitHub. Pick the branch,
 or leave it on `main`.
 
