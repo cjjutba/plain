@@ -971,8 +971,6 @@ function OwnerForm({ start, owners, minShare, onSave, onRemove, onClose }: Omit<
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault()
-        /* The page under the dialog is a form too, and React would hand this on to it. */
-        event.stopPropagation()
         save(false)
       }}
     >

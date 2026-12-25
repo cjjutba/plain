@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { PlusIcon } from "@/components/icons/plus";
-import { ClaudeCodeIcon, CodexIcon, CursorIcon, GeminiIcon, VSCodeIcon } from "@/components/site/brand-icons";
+import { AGENT_LOGOS } from "@/components/site/brand-icons";
 import { ProBadge } from "@/components/site/pro-badge";
 import { ProPicture } from "@/components/site/pro-picture";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -13,10 +13,8 @@ import { Slider } from "@/components/ui/slider";
 import { StatValue } from "@/components/ui/stat";
 import { Switch } from "@/components/ui/switch";
 import type { Pictures } from "@/lib/pro";
-import type { tourOf } from "@/lib/tour";
+import type { Stop } from "@/lib/tour";
 import { cn } from "@/lib/utils";
-
-type Stop = ReturnType<typeof tourOf>[number];
 
 function Card({ title, text, href, pro, className, children }: { title: string; text: string; href: string; pro?: boolean; className?: string; children: React.ReactNode }) {
   return (
@@ -69,8 +67,6 @@ function Products({ stops, title, text, href }: { stops: Stop[]; title: string; 
   );
 }
 
-const LOGOS: Record<string, React.ComponentType<React.ComponentProps<"svg">>> = { "claude-code": ClaudeCodeIcon, "grok-build": CursorIcon, vscode: VSCodeIcon, codex: CodexIcon, gemini: GeminiIcon };
-
 export type Client = { id: string; label: string; code: string };
 
 function Agents({ clients }: { clients: Client[] }) {
@@ -81,7 +77,7 @@ function Agents({ clients }: { clients: Client[] }) {
       <div className="flex flex-1 flex-col justify-end gap-6 p-7">
         <div role="group" aria-label="Agent" className="grid grid-cols-3 gap-2 sm:max-lg:grid-cols-6">
           {clients.map((one, n) => {
-            const Logo = LOGOS[one.id];
+            const Logo = AGENT_LOGOS[one.id];
             return (
               <button key={one.id} type="button" aria-pressed={n === at} aria-label={one.label} onClick={() => setAt(n)} className={cn("grid aspect-square place-items-center rounded-card border border-line transition-colors hover:bg-hover focus-ring", n === at && "border-ink bg-fill")}>
                 {Logo && <Logo className="size-7" />}

@@ -661,7 +661,7 @@ function LogIn({
               autoComplete="current-password"
               readOnly={pending}
               invalid={!sso && !!error}
-              describedBy={!sso && error ? `${id}-problem` : undefined}
+              aria-describedby={!sso && error ? `${id}-problem` : undefined}
               aside={
                 <button type="button" className={link} onClick={onForgot}>
                   Forgot your password?
@@ -1004,22 +1004,6 @@ function SignUp({
   const country = React.useRef<HTMLSelectElement>(null)
   const id = React.useId()
 
-  const google = onProvider && (
-    <>
-      <Glow>
-        <ProviderButtons
-          layout="row"
-          providers={["google"]}
-          onProvider={onProvider}
-          disabled={pending}
-          onPendingChange={setAway}
-          className="[&>div:first-child]:grid-cols-1"
-          buttonClassName={cn(secondary, glow, "col-span-1! [&>svg]:size-4")}
-        />
-      </Glow>
-    </>
-  )
-
   return (
     <>
       <Title className="min-[1025px]:text-[26px] min-[1025px]:font-semibold">Create your {appName} account</Title>
@@ -1128,10 +1112,20 @@ function SignUp({
           Create account
         </Submit>
       </form>
-      {google && (
+      {onProvider && (
         <>
           <OrDivider className="mt-[18px] mb-[18px] gap-[9px] text-[12px] leading-3 tracking-[-0.15px] text-(--label)">Or sign up with</OrDivider>
-          {google}
+          <Glow>
+            <ProviderButtons
+              layout="row"
+              providers={["google"]}
+              onProvider={onProvider}
+              disabled={pending}
+              onPendingChange={setAway}
+              className="[&>div:first-child]:grid-cols-1"
+              buttonClassName={cn(secondary, glow, "col-span-1! [&>svg]:size-4")}
+            />
+          </Glow>
         </>
       )}
     </>
@@ -1354,7 +1348,6 @@ function Field({
   aside,
   error,
   invalid,
-  describedBy,
   end,
   tight = false,
   className,
@@ -1366,7 +1359,6 @@ function Field({
   error?: string
   /** Wrong, with the message somewhere else. */
   invalid?: boolean
-  describedBy?: string
   /** A button inside the field, at the end. */
   end?: React.ReactNode
   /** Closer to its label and a little taller, as the sign up has them. */
@@ -1388,7 +1380,7 @@ function Field({
           aria-invalid={error || invalid ? true : undefined}
           className={cn(fieldClass, tight ? "h-[46px]" : "max-lg:h-[46px]", end && "pe-12", className)}
           {...props}
-          aria-describedby={error ? `${id}-error` : (describedBy ?? props["aria-describedby"])}
+          aria-describedby={error ? `${id}-error` : props["aria-describedby"]}
         />
         {end}
       </div>

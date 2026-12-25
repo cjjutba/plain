@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "core", as: "line", d: "M8 8c0 2.2-.45 4.3-1.4 6.25", stone: true },
 ]
 
-/* The ridges are drawn from the inside out. */
+/* The ridges pulse, and the one in the middle is drawn again. */
 const motion: IconMotion = {
   outer: pop(1.06),
   middle: pop(0.94),
