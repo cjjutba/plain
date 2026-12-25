@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-iron-tower",
+  "title": "Iron tower icon",
+  "description": "It stands tall.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/iron-tower.tsx",
+      "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tip\", as: \"line\", d: \"M8 1.25V3\" },\n  { part: \"legs\", as: \"line\", d: \"M7.3 3C7.1 7.75 5.5 11.5 3 14.5M8.7 3c.2 4.75 1.8 8.5 4.3 11.5M5.75 14.5a2.3 2.3 0 0 1 4.5 0\" },\n  { part: \"deck\", as: \"line\", d: \"M6.25 6.5h3.5M4.75 10.25h6.5\", stone: true },\n]\n\n/* It stands tall. */\nconst motion: IconMotion = {\n  tip: stretchY(1.4, \"8px 3px\"),\n  legs: settle(0.2),\n  deck: settle(0.3),\n}\n\nfunction IronTowerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { IronTowerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/iron-tower.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
