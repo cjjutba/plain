@@ -109,7 +109,8 @@ when a task leaves you a choice.
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.
 - `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
-  screens that moves by itself (`home-row`), the products (`home-products`), the screens
+  screens that moves by itself (`home-row`), the products by name with one large
+  picture (`home-products`), the screens
   for each step (`home-steps`), the tokens to change (`home-theme`) and the ways to install
   (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,

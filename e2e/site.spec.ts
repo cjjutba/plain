@@ -569,16 +569,20 @@ test("the screens at the top stay still for less motion, and the keyboard and th
 test("the home page shows a product, parts that follow the tokens and the line to install, by keyboard", async ({ page }) => {
   await open(page, "/");
 
-  /* The product with the focus shows its pages, and the link opens it. */
+  /* The product that is picked shows its page, and the link under it opens the product. */
   const products = page.locator("#products");
-  const clinic = products.getByRole("link", { name: /^Clinic notes app/ });
-  await clinic.focus();
-  await expect(products.getByText("Check the note").filter({ visible: true })).toHaveCount(1);
-  await expect(clinic).toHaveAttribute("href", "/products/clinic-notes-app");
-  /* So does the one the mouse rests on. */
-  await products.getByRole("link", { name: /^Payments app/ }).hover();
-  await expect(products.getByText("Send an invoice").filter({ visible: true })).toHaveCount(1);
-  await expect(products.getByText("Check the note").filter({ visible: true })).toHaveCount(0);
+  const link = products.getByRole("link");
+  await expect(link).toHaveCount(1);
+  await products.getByRole("tab", { name: "Clinic notes" }).click();
+  await expect(link).toHaveAttribute("href", "/products/clinic-notes-app");
+  await expect.poll(() => link.locator("img:visible").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  /* So do the arrow keys, and Tab goes on to the link. */
+  await products.getByRole("tab", { name: "Clinic notes" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(products.getByRole("tab", { name: "Payments" })).toHaveAttribute("aria-selected", "true");
+  await expect(link).toHaveAttribute("href", "/products/payments-app");
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
 
   await expect(page.locator("#screens").getByRole("link", { name: /^Booking/ })).toHaveAttribute("href", "/screens/booking");
 

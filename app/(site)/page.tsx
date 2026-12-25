@@ -8,7 +8,6 @@ import { Start } from "@/components/site/home-start";
 import { HomeGroups, HomeSteps, type HomeStep } from "@/components/site/home-steps";
 import { HomeTheme } from "@/components/site/home-theme";
 import { ProBadge } from "@/components/site/pro-badge";
-import { ProductIcon } from "@/components/site/product-icon";
 import { Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { BLOCK_COUNT } from "@/lib/blocks";
@@ -16,12 +15,11 @@ import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf, type ProProduct } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf } from "@/lib/pro";
 import { filesOf, kindOf, landing, packageName, packagesOf, type Kind } from "@/lib/registry";
 import { SCREEN_COUNT, findScreen, screensIn, type ScreenCategory } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
-import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
   title: { absolute: "Plain: real product screens for React, with the code" },
@@ -84,28 +82,15 @@ const FREE_GROUPS = [
 const SHORT: Record<string, string> = { billing: "Billing", studio: "AI studio", console: "Console" };
 const PRO_GROUPS = PRO_SETS.map((set) => ({ id: set.id, title: SHORT[set.id] ?? set.label, count: set.screens.length, href: `/screens/${set.id}` }));
 
-/* Two pages of each product to show under its cover. Any other product shows the first ones it has. */
-const PAGES: Record<string, [string, string]> = {
-  "ai-assistant-app": ["ask", "upgrade"],
-  "product-analytics-app": ["dashboards", "replays"],
-  "user-accounts-app": ["users", "look"],
-  "inspiration-gallery": ["picture", "your-page"],
-  "code-review-app": ["problems", "insights"],
-  "developer-cloud": ["projects", "watch"],
-  "payments-app": ["invoice", "report"],
-  "business-account-app": ["send", "cards"],
-  "forms-and-surveys-app": ["build", "answers"],
-  "clinic-notes-app": ["today", "record"],
-};
-const pagesOf = (product: ProProduct) => [...new Set([SHOWCASE[product.slug].cover, ...(PAGES[product.slug] ?? product.flows.map((flow) => flow.id))])].slice(0, 3);
+/* The page to show here when the one on its card is too empty to be this large. */
+const PAGES: Record<string, string> = { "forms-and-surveys-app": "build" };
 
 const PRODUCTS = PRO_PRODUCTS.map((product) => ({
   slug: product.slug,
   title: product.title,
   line: SHOWCASE[product.slug].line,
   href: `/products/${product.slug}`,
-  icon: <ProductIcon slug={product.slug} />,
-  pages: tourOf(product, pagesOf(product)).map(({ id, title, pictures }) => ({ id, title, pictures })),
+  pictures: picturesOf(`${product.name}-flow-${PAGES[product.slug] ?? SHOWCASE[product.slug].cover}`),
 }));
 
 const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];

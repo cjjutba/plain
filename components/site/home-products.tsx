@@ -1,80 +1,73 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { Tabs } from "radix-ui";
 
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import type { Pictures } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
-import { ProPicture } from "./pro-picture";
+import { ScreenPicture } from "./screen-picture";
 
-export type HomeProduct = { slug: string; title: string; line: string; href: string; icon: React.ReactNode; /** The page that stands for it, then two more. */ pages: { id: string; title: string; pictures: Pictures }[] };
+export type HomeProduct = { slug: string; title: string; line: string; href: string; pictures: Pictures };
 
-const follow = ({ light, dark }: Pictures) => ({ light, dark });
+const SIZES = "(min-width: 1200px) 1088px, 94vw";
 
-/**
- * Every finished product as a list. The one under the mouse or the focus shows its page beside
- * the list, with two more of its pages. On a small screen each has its own small picture.
- */
+function Page({ pictures: { light, dark, phone } }: { pictures: Pictures }) {
+  if (!light || !dark) return <ScreenPicture wide={(light ?? dark)!} phone={phone} sizes={SIZES} className="block" />;
+  return (
+    <>
+      <ScreenPicture wide={light} phone={phone} sizes={SIZES} className="block dark:hidden" />
+      <ScreenPicture wide={dark} phone={phone} sizes={SIZES} className="hidden dark:block" />
+    </>
+  );
+}
+
+/** The names of the finished products as large text, and one large picture of the one that is picked. */
 export function HomeProducts({ products }: { products: HomeProduct[] }) {
-  const [at, setAt] = useState(0);
-  /* The pictures of the others wait until somebody comes to the list. From then on the next one shows at once. */
+  const [open, setOpen] = useState(products[0].slug);
+  /* The pictures of the others wait until somebody comes to the names. From then on the next one shows at once. */
   const [used, setUsed] = useState(false);
-  /* A mouse on its way to the picture crosses other names, and those stay as they are. */
-  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(wait.current), []);
 
   return (
-    <div className="grid gap-x-14 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
-      <ul className="-mx-3 grid sm:max-lg:grid-cols-2" onPointerEnter={() => setUsed(true)} onPointerLeave={() => clearTimeout(wait.current)}>
-        {products.map((product, n) => (
-          <li key={product.slug}>
-            <Link
-              href={product.href}
-              onFocus={() => {
-                setUsed(true);
-                setAt(n);
-              }}
-              onPointerEnter={(event) => {
-                if (event.pointerType !== "mouse") return;
-                clearTimeout(wait.current);
-                wait.current = setTimeout(() => setAt(n), 70);
-              }}
-              className={cn("group flex items-center gap-4 rounded-[16px] p-3 transition-colors focus-ring-inset", n === at && "lg:bg-fill")}
-            >
-              {product.icon}
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15.5px] leading-snug font-medium">{product.title}</span>
-                <span className="mt-0.5 block text-[14px] leading-snug text-pretty text-ink-2">{product.line}</span>
-              </span>
-              <ArrowRightIcon className={cn("size-4 text-ink-3 opacity-0 max-lg:hidden", n === at && "opacity-100")} />
-              <span className="w-24 shrink-0 overflow-hidden rounded-[8px] border border-line bg-fill lg:hidden">
-                <ProPicture pictures={follow(product.pages[0].pictures)} alt="" sizes="96px" />
-              </span>
-            </Link>
-          </li>
+    <Tabs.Root value={open} onValueChange={setOpen}>
+      {/* Radix focuses a tab by script on a press, and the browser then draws the outline that is for the keyboard. So a press picks the tab here, and the browser moves the focus. */}
+      <Tabs.List onMouseDownCapture={(event) => event.stopPropagation()} aria-label="Finished apps" onPointerEnter={() => setUsed(true)} onFocus={() => setUsed(true)} className="-mx-1.5 flex flex-wrap gap-x-2.5 sm:gap-x-4">
+        {products.map((product) => (
+          <Tabs.Trigger
+            key={product.slug}
+            value={product.slug}
+            onClick={() => setOpen(product.slug)}
+            className="rounded-[8px] px-1.5 py-1.5 text-[19px] leading-snug tracking-[-0.02em] text-ink-3 transition-colors hover:text-ink focus-ring data-[state=active]:text-ink sm:py-1 sm:text-[26px] sm:tracking-[-0.025em]"
+          >
+            {product.title.replace(/ app$/, "")}
+          </Tabs.Trigger>
         ))}
-      </ul>
-      <div className="max-lg:hidden">
-        <div className="sticky top-24 grid">
-          {products.map(
-            (product, n) =>
-              (n === at || used) && (
-                <Link key={product.slug} href={product.href} tabIndex={-1} aria-hidden className={cn("col-start-1 row-start-1 grid grid-cols-2 content-start gap-x-5 gap-y-6", n !== at && "invisible")}>
-                  {product.pages.map((page, m) => (
-                    <span key={page.id} className={cn(m === 0 && "col-span-2")}>
-                      <span className="block aspect-[1440/900] overflow-hidden rounded-card border border-line bg-fill">
-                        <ProPicture pictures={follow(page.pictures)} alt="" sizes={m === 0 ? "632px" : "306px"} />
-                      </span>
-                      <span className="mt-2.5 block text-[14px] text-ink-2">{page.title}</span>
+      </Tabs.List>
+      <div className="mt-7 grid sm:mt-10">
+        {products.map((product) => {
+          const on = product.slug === open;
+          return (
+            <Tabs.Content key={product.slug} value={product.slug} forceMount tabIndex={-1} className={cn("col-start-1 row-start-1 min-w-0", !on && "invisible")}>
+              {(on || used) && (
+                <Link href={product.href} className="group block rounded-card focus-ring">
+                  <span className="block aspect-[4/5] overflow-hidden rounded-card border border-line bg-fill sm:aspect-[1440/900]">
+                    <Page pictures={product.pictures} />
+                  </span>
+                  <span className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1.5 text-[16px] sm:mt-5 sm:text-[17px]">
+                    <span className="text-ink-2">{product.line}</span>
+                    <span className="flex items-center gap-1.5 font-medium">
+                      See the {product.title.replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase())}
+                      <ArrowRightIcon className="size-4" />
                     </span>
-                  ))}
+                  </span>
                 </Link>
-              ),
-          )}
-        </div>
+              )}
+            </Tabs.Content>
+          );
+        })}
       </div>
-    </div>
+    </Tabs.Root>
   );
 }
