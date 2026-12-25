@@ -60,6 +60,10 @@ test.describe("desktop", () => {
     await page.keyboard.press("Enter");
     await page.waitForURL("**/screens");
     await expect(list).toBeHidden();
+    /* The arrows scroll the new page again. */
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(list).toBeHidden();
   });
 
   test("the library closes with a press beside it and when the page changes", async ({ page }) => {
@@ -79,6 +83,10 @@ test.describe("desktop", () => {
     await page.goBack();
     await page.waitForURL("**/pricing");
     await expect(list).toBeHidden();
+    /* It stays closed on the page it was open on. */
+    await page.goForward();
+    await page.waitForURL("**/docs");
+    await expect(library).toHaveAttribute("aria-expanded", "false");
     await library.click();
     await library.click();
     await expect(list).toBeHidden();

@@ -14,9 +14,13 @@ export type LibraryPage = { href: string; label: string; text: string; count: nu
  * loaded on demand, because it is smaller than the code that would ask for it.
  */
 export function LibraryMenu({ path, pages, className }: { path: string; pages: (LibraryPage & { /** The page you are on. */ on: boolean })[]; className?: string }) {
-  /* The page it was opened on, so it is closed on every other one, however someone got there. */
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn === path;
+  const [open, setOpen] = useState(false);
+  /* Another page closes it, however someone got there. */
+  const [last, setLast] = useState(path);
+  if (last !== path) {
+    setLast(path);
+    setOpen(false);
+  }
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -24,7 +28,7 @@ export function LibraryMenu({ path, pages, className }: { path: string; pages: (
 
   useEffect(() => {
     if (!open) return;
-    const close = () => setOpenOn(null);
+    const close = () => setOpen(false);
     const onPress = (e: PointerEvent) => !root.current?.contains(e.target as Node) && close();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -47,13 +51,13 @@ export function LibraryMenu({ path, pages, className }: { path: string; pages: (
       ref={root}
       onBlur={(e) => {
         /* Nothing takes the focus when the empty part of the list is pressed, and then it stays open. */
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpenOn(null);
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
       onKeyDown={(e) => {
         const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
         if (!step || (!open && step < 0)) return;
         e.preventDefault();
-        setOpenOn(path);
+        setOpen(true);
         const links = [...e.currentTarget.querySelectorAll("a")];
         const at = links.indexOf(document.activeElement as HTMLAnchorElement);
         const next = at < 0 ? (step > 0 ? 0 : links.length - 1) : (at + step + links.length) % links.length;
@@ -71,7 +75,7 @@ export function LibraryMenu({ path, pages, className }: { path: string; pages: (
         onClick={(e) => {
           /* Safari does not focus a button that is pressed. */
           e.currentTarget.focus();
-          setOpenOn(open ? null : path);
+          setOpen(!open);
         }}
         className={cn(className, "flex items-center gap-1", open && "text-ink")}
       >
@@ -92,9 +96,10 @@ export function LibraryMenu({ path, pages, className }: { path: string; pages: (
             <Link
               href={p.href}
               aria-current={p.on ? "page" : undefined}
-              onClick={() => {
-                setOpenOn(null);
-                button.current?.focus();
+              onClick={(e) => {
+                setOpen(false);
+                /* Not back to the button: there the arrow that scrolls the new page would open the list again. */
+                e.currentTarget.blur();
               }}
               className={cn("block rounded-lg px-3 py-2 transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset", p.on && "bg-fill")}
             >
