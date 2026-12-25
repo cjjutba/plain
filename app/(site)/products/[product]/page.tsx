@@ -98,7 +98,8 @@ async function Content({ params }: Props) {
         <h2 id="more" className="mb-5 text-[22px] font-medium tracking-[-0.025em] sm:mb-6">
           More products
         </h2>
-        <Showcase products={moreLike(slug)} />
+        {/* There are six, so every row is full. */}
+        <Showcase products={moreLike(slug)} className="3xl:grid-cols-3 4xl:grid-cols-6" />
       </section>
     </>
   );

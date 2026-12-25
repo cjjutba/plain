@@ -110,7 +110,7 @@ export function ProductDialog({
             <SaveButton key={piece.slug} title={piece.title} />
             <Button asChild>
               <Link href="/pricing">
-                See the price
+                Unlock Pro
                 <ArrowRightIcon />
               </Link>
             </Button>
