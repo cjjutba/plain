@@ -32,13 +32,24 @@ function Drawing({ name, ...props }: IconProps & { name: IconName }) {
 /* What was asked for, by category. It outlives the page, so coming back asks for nothing again. */
 const asking = new Map<string, Promise<Drawings>>();
 
+/* A connection that drops is tried twice more, a little later each time. */
+async function load(category: string, waits = [1000, 4000]): Promise<Drawings> {
+  try {
+    const response = await fetch(`/api/icons/${category}`);
+    if (!response.ok) throw new Error(`The icons of ${category} did not load`);
+    return await response.json();
+  } catch (error) {
+    const [wait, ...rest] = waits;
+    if (!wait) throw error;
+    await new Promise((done) => setTimeout(done, wait));
+    return load(category, rest);
+  }
+}
+
 function ask(category: string) {
   const known = asking.get(category);
   if (known) return known;
-  const answer = fetch(`/api/icons/${category}`).then((response) => {
-    if (!response.ok) throw new Error(`The icons of ${category} did not load`);
-    return response.json() as Promise<Drawings>;
-  });
+  const answer = load(category);
   asking.set(category, answer);
   /* One that failed is asked for again the next time it is needed. */
   answer.catch(() => asking.delete(category));
