@@ -53,10 +53,12 @@ async function server(page: Page, start: { email?: string; name?: string; pictur
 
 /*
  * An answer that says no is part of these tests, and a browser logs each one as an error.
- * Safari's engine also reports a question that was still open when the page was left.
+ * Safari's engine also reports a question that was still open when the page was left. Firefox
+ * says it about a picture that a test takes away.
  */
+const GONE = "https://lh3.googleusercontent.com/a/gone";
 test.afterEach(({ problems }) => {
-  const rest = problems.filter((one) => !/^(\d{3} for \S+\/api\/|The console says: Failed to load resource|The page threw: \S+\/api\/\S+ due to access control checks\.$)/.test(one));
+  const rest = problems.filter((one) => !one.includes(GONE) && !/^(\d{3} for \S+\/api\/|The console says: Failed to load resource|The page threw: \S+\/api\/\S+ due to access control checks\.$)/.test(one));
   problems.splice(0, problems.length, ...rest);
 });
 
@@ -605,7 +607,7 @@ test("without a picture, or with one that doesn't load, the header shows letters
   const button = page.getByRole("button", { name: "Your account" });
   await expect.poll(async () => (await drawn(page)).letters).toBe('"M"');
   await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
-  Object.assign(now, { name: "Mara Lee Stone", picture: "https://lh3.googleusercontent.com/a/gone" });
+  Object.assign(now, { name: "Mara Lee Stone", picture: GONE });
   await open(page, "/account");
   await expect(button).toHaveText("MS");
   await expect(button.locator("img")).toHaveCount(0);
