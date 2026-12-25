@@ -7,7 +7,6 @@ import { ProBadge } from "./pro-badge";
 
 export type ShowcaseItem = { href: string; title: string; pictures: Pictures; /** A few words under its name. */ note?: string };
 
-/* Ten of them, so the widest window has two full rows. */
 const SIZES = "(min-width: 1800px) 424px, (min-width: 768px) 32vw, 46vw";
 
 /** The products as whole pages. The picture is the link, with only its name under it. */
