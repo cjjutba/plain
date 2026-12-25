@@ -22,6 +22,7 @@ import { build } from "esbuild";
 import { drawingsOf } from "../components/docs/icon-outlines";
 import nextConfig from "../next.config";
 import { componentMarkdown, iconMarkdown, llmsText, screenMarkdown } from "../lib/agent";
+import { cardFiles } from "../lib/cards";
 import { COMPONENTS } from "../lib/catalog";
 import { packOf, writePack } from "../lib/icon-packs";
 import { ICONS, ICON_CATEGORIES } from "../lib/icons";
@@ -165,6 +166,7 @@ function headers(files: string[], everywhere: Header[]) {
     ...["pro", "shots", "people"].map((folder) => lines(`/${folder}/*`, [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }])),
     ...["components", "screens"].map((section) => lines(`/${section}/:name.md`, [...type(TYPES.md), canonical(section, ":name")])),
     lines("/api/library", type("application/json")),
+    lines("/api/cards/*", type("application/json")),
     lines("/api/icons/*", type("application/json")),
     ...[...pictures].map((path) => lines(path, type("image/png"))),
   ].join("\n\n");
@@ -203,6 +205,7 @@ async function main() {
   if (!IS_PREVIEW && process.env.NEXT_PUBLIC_ACCOUNTS !== "1") for (const page of ["account", "signin", "welcome"]) for (const file of [page, `${page}.html`, `${page}.txt`]) rmSync(join(OUT, file), { recursive: true, force: true });
   markdown();
   write("api/library", JSON.stringify(library()));
+  for (const [name, file] of cardFiles(library())) write(`api/cards/${name}`, JSON.stringify(file));
   for (const { id } of ICON_CATEGORIES) write(`api/icons/${id}`, JSON.stringify(drawingsOf(id)));
   write("llms.txt", llmsText());
   write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);

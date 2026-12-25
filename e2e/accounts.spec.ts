@@ -658,6 +658,8 @@ test("someone who is signed in opens the library in place of the landing page, a
   await expect(cards).toHaveCount(12);
   /* The bar above has the search. */
   await expect(library.getByRole("button", { name: "Search the library" })).toBeHidden();
+  /* Whoever goes on with the keyboard gets a button for more. */
+  await page.keyboard.press("Tab");
   await library.getByRole("button", { name: "Show more" }).press("Enter");
   await expect(cards.nth(23)).toBeAttached();
   /* What is saved, the newest first. */
@@ -675,13 +677,13 @@ test("someone who is signed in opens the library in place of the landing page, a
   await expect(library.getByRole("button", { name: "Latest" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the library adds pictures while someone scrolls, and going back keeps the place", async ({ page, context, baseURL }) => {
+test("the library adds pictures when someone reaches its end, and going back keeps the place", async ({ page, context, baseURL }) => {
   await server(page, { email: "mara@example.com" });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
-  /* The list comes when the test says so, and until then the skeletons stand in for it. */
+  /* The next ones come when the test says so, and until then the end of the list says that they load. */
   let send = () => {};
   const asked = new Promise<void>((resolve) => (send = resolve));
-  await page.route("**/api/library", async (route) => {
+  await page.route("**/api/cards/latest-all-0", async (route) => {
     await asked;
     await route.continue();
   });
@@ -690,22 +692,22 @@ test("the library adds pictures while someone scrolls, and going back keeps the 
   await settled(page);
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
-  const waiting = library.locator("li[aria-hidden]");
+  const loading = library.getByText("Loading more");
 
   /* End goes past the list to the footer, and nothing is added. */
   const footer = page.getByRole("contentinfo");
   await page.keyboard.press("End");
   await expect(footer.getByRole("link", { name: "Screens", exact: true })).toBeInViewport();
-  await expect(waiting).toHaveCount(0);
+  await expect(library.getByRole("button", { name: "Show more" })).toBeAttached();
+  await expect(library.getByText("12 of ")).toBeAttached();
 
   await page.mouse.move(400, 400);
   await expect(async () => {
     await page.mouse.wheel(0, -100);
-    await expect(waiting).toHaveCount(12, { timeout: 100 });
+    await expect(loading).toBeInViewport({ timeout: 100 });
   }).toPass();
   await expect(cards).toHaveCount(12);
   send();
-  await expect(waiting).toHaveCount(0);
   await expect(cards.nth(23)).toBeAttached();
 
   const link = cards.nth(20).getByRole("link");
@@ -716,18 +718,45 @@ test("the library adds pictures while someone scrolls, and going back keeps the 
   await expect(link).toBeInViewport();
 });
 
-test("the library keeps its pictures when the rest does not load, and tries again", async ({ page, context, baseURL }) => {
+test("the library gets to its end, and says so", async ({ page, context, baseURL }) => {
   await server(page, { email: "mara@example.com" });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
-  await page.route("**/api/library", (route) => route.abort());
+  /* The site was published again between two files: a card comes twice, and the last file has nothing left. */
+  await page.route("**/api/cards/latest-all-1", async (route) => {
+    const [first, second] = await Promise.all(["0", "1"].map(async (n) => (await route.fetch({ url: `${baseURL}/api/cards/latest-all-${n}` })).json()));
+    await route.fulfill({ json: { ...second, cards: [first.cards.at(-1), ...second.cards.slice(1)] } });
+  });
+  await page.route("**/api/cards/latest-all-2", (route) => route.fulfill({ json: { total: 95, cards: [] } }));
   await open(page, "/");
   await settled(page);
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
-  await library.getByRole("button", { name: "Show more" }).press("Enter");
-  await expect(library.getByText("The library did not load.")).toBeVisible();
+  const end = library.getByText(/^That is all/);
+  await library.getByRole("button", { name: "Latest" }).focus();
+  await page.keyboard.press("Tab");
+  const more = library.getByRole("button", { name: "Show more" });
+  await expect(async () => {
+    if (await more.isVisible()) await more.press("Enter");
+    await expect(end).toBeVisible({ timeout: 100 });
+  }).toPass();
+  await expect(end).toHaveText("That is all 95.");
+  await expect(cards).toHaveCount(95);
+  await expect(more).toHaveCount(0);
+  /* The button is gone, and the keyboard goes on from the same place. */
+  await expect(end.locator("..")).toBeFocused();
+});
+
+test("the library keeps its pictures when the rest does not load, and tries again", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await page.route("**/api/cards/**", (route) => route.abort());
+  await open(page, "/");
+  await settled(page);
+  const library = page.getByRole("region", { name: "The library" });
+  const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
+  await expect(library.getByText("The next ones did not load.")).toBeVisible();
   await expect(cards).toHaveCount(12);
-  await page.unroute("**/api/library");
+  await page.unroute("**/api/cards/**");
   await library.getByRole("button", { name: "Try again" }).press("Enter");
   await expect(cards.nth(23)).toBeAttached();
 });
