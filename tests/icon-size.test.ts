@@ -1,4 +1,3 @@
-// @vitest-environment node
 import sharp from "sharp";
 import { expect, test } from "vitest";
 
@@ -14,8 +13,9 @@ const SIZE = (16 + 2 * ROOM) * SCALE;
 async function edges(svg: string) {
   const large = svg
     .replace('width="24" height="24" viewBox="0 0 16 16"', `width="${SIZE}" height="${SIZE}" viewBox="${-ROOM} ${-ROOM} ${16 + 2 * ROOM} ${16 + 2 * ROOM}"`)
-    /* The soft shadow under glass falls outside the icon, as it should. */
-    .replace(/(<g mask="url\(#[^"]*-around\)")/, '$1 opacity="0"');
+    /* The soft shadow under glass falls outside the icon, as it should. The other blurs stay inside its edge, and take longer to draw than the rest together. */
+    .replace(/(<g mask="url\(#[^"]*-around\)")/, '$1 opacity="0"')
+    .replace(/ filter="[^"]*"/g, "");
   const pixels = await sharp(Buffer.from(large)).ensureAlpha().raw().toBuffer();
   let left = SIZE;
   let top = SIZE;

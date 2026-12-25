@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { everything } from "./changed";
@@ -5,8 +6,10 @@ import { COMPONENT_PAGES, SCREEN_VIEWS, SITE, type Opened } from "./pages";
 import { SIZES, expect, open, pick, settled, test } from "./test";
 
 /*
- * Opens everything at two sizes in both modes. Each has to load without an
- * error, show words and pictures, and never scroll sideways.
+ * Opens everything on a desktop in light and on a phone in dark. The nightly run
+ * does both sizes in both modes. Each has to load without an error, show words
+ * and pictures, and never scroll sideways. On a desktop in Chromium a scan reads
+ * the page too.
  */
 
 /** What is wrong with the page as it stands. */
@@ -53,21 +56,70 @@ function faults(page: Page, path: string) {
   }, path.includes("loading") ? 1 : 12);
 }
 
+/*
+ * The scan looks for what a machine can see: roles, names, labels and contrast,
+ * against WCAG 2.2 A and AA. It can't tell if a page makes sense to someone who
+ * only hears it. It reads the page and not the browser, so Chromium does it for
+ * all three.
+ */
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** All that dark mode can change. */
+const COLOURS = ["color-contrast", "link-in-text-block"];
+
+/*
+ * Left out everywhere. The first is still an experiment in axe, and takes the
+ * initials in an avatar for a label. The second asks 24px of every small part
+ * of a dense calendar or board, and can't see that the same thing has a larger
+ * control next to it.
+ */
+const LEFT_OUT = ["label-content-name-mismatch", "target-size"];
+
+/** What we know about and have not fixed. The test fails when an entry is no longer needed, so the list only gets shorter. */
+const KNOWN: Record<string, string[]> = {
+  /* Links by colour alone, which is part of the look. */
+  "plum-chat-screen": ["link-in-text-block"],
+  "midnight-onboarding-screen": ["link-in-text-block"],
+};
+
+/** What the scan finds on the page, or only in its colours. */
+async function violations(page: Page, name: string, rules?: string[]) {
+  /* What is in a frame has a page of its own, and is scanned there. */
+  const scan = new AxeBuilder({ page }).exclude("iframe");
+  const { violations } = await (rules ? scan.withRules(rules) : scan.withTags(TAGS).disableRules(LEFT_OUT)).analyze();
+  const known = (KNOWN[name.split("?")[0]] ?? []).filter((id) => !rules || rules.includes(id));
+  return [
+    ...violations
+      .filter(({ id }) => !known.includes(id))
+      .flatMap(({ id, help, nodes }) => nodes.map((node) => `${id}: ${help}. ${node.target.join(" ")} ${node.any[0]?.message ?? node.all[0]?.message ?? node.none[0]?.message ?? ""}`)),
+    ...known.filter((id) => !violations.some((one) => one.id === id)).map((id) => `${id} is fixed, so take it out of KNOWN`),
+  ];
+}
+
 function opens(what: string, list: Opened[], address: (path: string, mode: string) => string) {
-  /* The nightly run does all four. */
-  const runs = ({ later }: Opened, size: string, mode: string) => everything || !later || (size === "desktop") === (mode === "light");
   for (const [size, viewport] of Object.entries(SIZES)) {
     for (const mode of ["light", "dark"]) {
+      if (!everything && (size === "desktop") !== (mode === "light")) continue;
       test.describe(`${what}, ${size}, ${mode}`, () => {
         test.use({ viewport, hasTouch: size === "phone", contextOptions: { reducedMotion: "reduce" } });
-        for (const { name, path } of list.filter((one) => runs(one, size, mode))) {
-          test(name, async ({ page }) => {
+        for (const { name, path, later } of list) {
+          test(name, async ({ page, browserName }) => {
             await pick(page, mode);
             await open(page, address(path, mode));
             await settled(page);
             expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(mode === "dark");
             /* A panel or a list may still be on its way in. What is wrong for good stays wrong. */
             await expect.poll(() => faults(page, path)).toEqual([]);
+            if (browserName !== "chromium" || size !== "desktop" || later) return;
+            expect(await violations(page, name)).toEqual([]);
+            if (mode === "dark" || everything) return;
+            /* The page is not opened again for the colours of dark, only at night. */
+            await page.evaluate(() => {
+              document.documentElement.classList.add("dark");
+              document.documentElement.style.colorScheme = "dark";
+            });
+            await settled(page);
+            expect(await violations(page, name, COLOURS), "In dark").toEqual([]);
           });
         }
       });

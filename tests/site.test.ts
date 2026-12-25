@@ -6,6 +6,10 @@ import { readFileSync, readdirSync } from "node:fs";
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+/* Loaded here first, so the first test doesn't spend its five seconds on reading the whole library. */
+import "@/app/robots";
+import "@/lib/agent";
+
 const PRODUCTION = "https://plain.cjjutba.dev";
 const BRANCH_HOST = "plain-git-preview-example.vercel.app";
 const MAIN_HOST = "plain-git-main-christianjeraldjutbas-projects.vercel.app";
