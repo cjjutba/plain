@@ -70,11 +70,16 @@ function useLinks(product: string | undefined) {
   return links;
 }
 
-/* The picture is the card: it takes the whole width, with nothing around it. A phone is as tall as the wide page, in the middle. */
+/* The picture takes the whole width of its place. A phone is as tall as the wide page, in the middle. */
 const PAGE = "relative w-full overflow-hidden bg-page after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line";
 const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
-const SIZES = "(min-width: 1200px) 1088px, 100vw";
+const SIZES = "(min-width: 1200px) 1152px, 100vw";
+/*
+ * On the page of a product the picture lies on a card that runs from side to side. It keeps the size it is sharp at,
+ * half of its 2016 pixels, in any window with room for it. In the dark the card is darker than most apps, so their edge shows.
+ */
+const CARD = "rounded-[20px] bg-fill p-4 sm:rounded-[24px] sm:p-10 lg:p-16 dark:bg-surface";
 
 /** The views of a product as small pictures in one row. The one that shows is marked, and stays in sight. */
 function Strip({ label, views, at, onPick }: { label: string; views: ProView[]; at: string; onPick: (id: string) => void }) {
@@ -205,49 +210,51 @@ export function ProStage({
         </Suspense>
       )}
       <div ref={stage} className="scroll-mt-20">
-        <div className="relative grid justify-items-center">
-          {running ? (
-            <BlockFrame
-              key={src}
-              src={src}
-              title={`${title}, ${view.label}`}
-              width={phone ? 390 : 1280}
-              height={phone ? 780 : 800}
-              className={cn(PAGE, phone ? NARROW : WIDE)}
-            />
-          ) : part ? (
-            <PartPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} eager className={cn("min-h-[min(420px,50dvh)] w-full p-4 sm:p-8", WIDE)} imageClassName="max-h-[max(260px,calc(100dvh-380px))]" />
-          ) : (
-            <>
-              {(follows || !phone) && (
-                <div className={cn(PAGE, WIDE, follows && "max-sm:hidden")}>
-                  <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} sizes={SIZES} eager={!follows} />
-                  {layer("wide")}
-                </div>
-              )}
-              {(follows || phone) && (
-                <div className={cn(PAGE, NARROW, follows && "sm:hidden")}>
-                  <ProPicture pictures={{ light: pictures.phone }} alt={`${title}, ${view.label}, on a phone`} eager={!follows} />
-                  {layer("phone")}
-                </div>
-              )}
-            </>
-          )}
-          {open && !running && (
-            <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-              <Button size="lg" className="pointer-events-auto shadow-pop max-sm:hidden" onClick={() => setTried(view.id)}>
-                <PlayIcon />
-                Try it
-              </Button>
-              {/* There is no room for an app inside a page on a phone. */}
-              <Button asChild size="lg" className="pointer-events-auto shadow-pop sm:hidden">
-                <a href={src} target="_blank" rel="noreferrer">
+        <div className={cn(product && CARD)}>
+          <div className={cn("relative grid justify-items-center", product && "mx-auto max-w-[1008px]")}>
+            {running ? (
+              <BlockFrame
+                key={src}
+                src={src}
+                title={`${title}, ${view.label}`}
+                width={phone ? 390 : 1280}
+                height={phone ? 780 : 800}
+                className={cn(PAGE, phone ? NARROW : WIDE)}
+              />
+            ) : part ? (
+              <PartPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} eager className={cn("min-h-[min(420px,50dvh)] w-full p-4 sm:p-8", WIDE)} imageClassName="max-h-[max(260px,calc(100dvh-380px))]" />
+            ) : (
+              <>
+                {(follows || !phone) && (
+                  <div className={cn(PAGE, WIDE, follows && "max-sm:hidden")}>
+                    <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} sizes={SIZES} eager={!follows} />
+                    {layer("wide")}
+                  </div>
+                )}
+                {(follows || phone) && (
+                  <div className={cn(PAGE, NARROW, follows && "sm:hidden")}>
+                    <ProPicture pictures={{ light: pictures.phone }} alt={`${title}, ${view.label}, on a phone`} eager={!follows} />
+                    {layer("phone")}
+                  </div>
+                )}
+              </>
+            )}
+            {open && !running && (
+              <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
+                <Button size="lg" className="pointer-events-auto shadow-pop max-sm:hidden" onClick={() => setTried(view.id)}>
                   <PlayIcon />
                   Try it
-                </a>
-              </Button>
-            </div>
-          )}
+                </Button>
+                {/* There is no room for an app inside a page on a phone. */}
+                <Button asChild size="lg" className="pointer-events-auto shadow-pop sm:hidden">
+                  <a href={src} target="_blank" rel="noreferrer">
+                    <PlayIcon />
+                    Try it
+                  </a>
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="mt-3 flex min-h-9 items-center gap-1.5">

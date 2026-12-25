@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { NavAccount } from "./account/nav-account";
 import { useBarAway } from "./bar-away";
-import { FRAME } from "./frame";
+import { GUTTER } from "./frame";
 import { Logo } from "./logo";
 import { ModePair } from "./look";
 import { BAR, MainNav, type LibraryPage } from "./main-nav";
@@ -65,7 +65,7 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
       <div
         className={cn(
           "flex h-16 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-          wide ? "px-5 sm:px-8 lg:px-6" : cn(FRAME, "px-5 sm:px-10 lg:px-14"),
+          GUTTER,
         )}
       >
         <Logo />
