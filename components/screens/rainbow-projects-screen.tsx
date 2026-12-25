@@ -67,8 +67,9 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/compon
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "@/components/ui/toast"
-import { useLatest } from "@/lib/block-hooks"
+import { useClock, useLatest } from "@/lib/block-hooks"
 import { followLink, initials, localDay, newId } from "@/lib/block-utils"
+import { readNumberWithUnit, writeNumber } from "@/lib/read-number"
 import { addItem, dropItems, emptied, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
@@ -2103,7 +2104,7 @@ function TableView({
     const words = text.trim().toLowerCase()
     if (copied.current?.text === text && copied.current.kind === col.kind) return copied.current.value
     if (col.kind === "text") return text.trim().slice(0, 500)
-    if (col.kind === "number") return Number.isFinite(numberIn(text)) ? numberIn(text) : undefined
+    if (col.kind === "number") return Number.isNaN(numberIn(text, col)) ? undefined : numberIn(text, col)
     if (col.kind === "status") return col.labels?.find((label) => label.name.toLowerCase() === words)?.id
     if (col.kind === "people") return people.filter((one) => words.includes(one.name.toLowerCase())).map((one) => one.id)
     if (col.kind === "date" && /^\d{4}-\d\d-\d\d$/.test(words)) return words
@@ -2916,11 +2917,11 @@ const Row = React.memo(function Row({ item, cols, active, selected, editing, hot
               <Field
                 autoFocus
                 label={`${col.name} of ${item.name}`}
-                value={editing.text ?? String(value ?? "")}
+                value={editing.text ?? fieldText(value)}
                 fresh={editing.text !== undefined}
                 inputMode={col.kind === "number" ? "decimal" : undefined}
                 onDone={done(col.id, (text) => {
-                  const next = col.kind === "number" ? (text.trim() ? numberIn(text) : null) : text.trim() || null
+                  const next = col.kind === "number" ? (text.trim() ? numberIn(text, col) : null) : text.trim() || null
                   if (typeof next === "number" && !Number.isFinite(next)) toast(`"${text}" is not a number.`)
                   else if (next !== value) act.set(item.id, col.id, next)
                 })}
@@ -4164,13 +4165,13 @@ function FieldRow({ item, col, wide }: { item: RainbowItem; col: Col; wide?: boo
           <Field
             autoFocus
             label={`${col.name} of ${item.name}`}
-            value={String(value ?? "")}
+            value={fieldText(value)}
             inputMode={col.kind === "number" ? "decimal" : undefined}
             onDone={(text, key) => {
               setTyping(false)
               setBack(!!key)
               if (text === null) return
-              const next = col.kind === "number" ? (text.trim() ? numberIn(text) : null) : text.trim() || null
+              const next = col.kind === "number" ? (text.trim() ? numberIn(text, col) : null) : text.trim() || null
               if (typeof next === "number" && !Number.isFinite(next)) toast(`"${text}" is not a number.`)
               else if (next !== value) act.set(item.id, col.id, next)
             }}
@@ -5511,22 +5512,6 @@ function useMedia(query: string) {
   )
 }
 
-/** The clock of the browser, once a minute. The server has none, so nothing depends on it there. */
-function useClock(now?: string) {
-  const [clock, setClock] = React.useState<number | null>(null)
-  React.useEffect(() => {
-    if (now) return
-    const tick = () => setClock(Date.now())
-    const first = setTimeout(tick)
-    const each = setInterval(tick, 60000)
-    return () => {
-      clearTimeout(first)
-      clearInterval(each)
-    }
-  }, [now])
-  return now ? Date.parse(now) : clock
-}
-
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 const an = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`
 const spaced = (color: string) => color.replace("-", " ")
@@ -5649,7 +5634,9 @@ function periods(unit: string, first: number, last: number) {
   return list
 }
 
-const numberIn = (text: string) => (/\d/.test(text) ? Number(text.replace(/[^\d.-]/g, "")) : NaN)
+const numberIn = (text: string, col: Col) => readNumberWithUnit(col.unit ? text.replace(col.unit.text.trim(), "") : text)
+/** What a field starts with. */
+const fieldText = (value: RainbowValue) => (typeof value === "number" ? writeNumber(value) : String(value ?? ""))
 const plainNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 })
 const numberText = (n: number, col: Col) => (col.unit ? (col.unit.after ? `${plainNumber.format(n)}${col.unit.text}` : `${col.unit.text}${plainNumber.format(n)}`) : plainNumber.format(n))
 function totalOf(values: RainbowValue[], kind: RainbowSummary) {
