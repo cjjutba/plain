@@ -868,8 +868,9 @@ test("the rings behind the headline move, stop with the button of the row, and f
   await page.evaluate(() => window.scrollTo(0, 0));
   /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
   const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(stopped);
+  /* A mouse goes on moving. The page learns a moment after the scroll that the rings are in view. */
+  let x = 20;
+  await expect.poll(async () => { await page.mouse.move(x++, words.y + 80); return rings(page); }).not.toBe(stopped);
   await page.mouse.move(120, SIZES.desktop.height - 20);
   const rested = await settledRings(page);
   await page.keyboard.press("d");

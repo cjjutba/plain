@@ -1,16 +1,20 @@
+import { swing } from "@/components/icons/icon-motion";
+
 /*
  * Small drawings for the library: the same app from far to near. A product is a
  * set of pages, a screen is one of them, a block is a part of it, a component is
  * a piece of that, and an icon is the smallest. Lines in grey, one thing in the
  * accent. Drawn on the server. The `art-` classes are the moves, in app/site.css:
  * each starts and ends where the drawing rests, so it can go round without a jump.
+ * A round takes as long as the bell of the icons swings, so the two keep one pace.
  */
+const ROUND = { "--art-round": `${swing(0).duration}ms` } as React.CSSProperties;
 const PAPER = "fill-surface stroke-ink-3/55";
 const TEXT = "fill-ink-3/45";
 
 function Art({ children }: { children: React.ReactNode }) {
   return (
-    <svg viewBox="0 0 92 64" strokeWidth="0.85" aria-hidden className="block h-auto w-full shrink-0 overflow-visible in-data-phone:w-[63px]">
+    <svg viewBox="0 0 92 64" strokeWidth="0.85" aria-hidden style={ROUND} className="block h-auto w-full shrink-0 overflow-visible in-data-phone:w-[63px]">
       {children}
     </svg>
   );

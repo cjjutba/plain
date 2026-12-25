@@ -350,12 +350,12 @@ the same rules, plus a few of its own:
   on the left and search, the sun and moon pair and Get started on the right. The bar and
   those controls are `surface` with a 1px `line` and a thin light edge on top. The
   highlight is `fill`: it glides to the link that is pointed at and back to the page you are on.
-- Library opens the bar itself. It grows into the panel as one shape in 480ms and back in
-  340ms, with the same 22px corners, and it can turn around halfway. The links stay where
+- Library opens the bar itself. It grows into the panel as one shape in `--motion-slow` and
+  back in `--motion-base`, on the curve the icons move on, with the same 22px corners, and it can turn around halfway. The links stay where
   they are and nothing is scaled, so no letter moves or blurs. The panel has five small
   drawings, the same app from far to near, each with a name and a number. A drawing has one
-  thing in the accent. It moves for as long as its tile is pointed at, in rounds of 2400ms that
-  start and end at rest, and then ends its round a little faster. It opens by pointing at it, with a
+  thing in the accent. It moves for as long as its tile is pointed at, in rounds as long as
+  a swing of the icons, with their curve, that start and end at rest. It opens by pointing at it, with a
   press or with the down arrow. What is beside the bar fades when the panel needs its room.
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.
@@ -387,8 +387,10 @@ the same rules, plus a few of its own:
 - One card on the site is filled with the accent: the one-time price of Pro. It wears
   the `light` class, so its blue is the deep one in both modes, and its words, its
   button and its focus outline are white. No other card or button gets this.
-- What comes with Pro has the Pro badge, a small pill in the accent, beside its
-  name: on cards, in the sidebar, in the search and on its own page. A page or a
+- What comes with Pro has the Pro badge beside its name: the mark and "Pro" in a soft
+  blue pill with a thin bright edge and a little glow. It goes on titles, headings and
+  pictures. Where it repeats, in the sidebar, the search, cards and lists of names, it is
+  only the mark in a circle (`small`), with no glow. A page or a
   list that is all Pro has it once, beside its title. Nothing has a
   "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on

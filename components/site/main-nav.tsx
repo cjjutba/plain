@@ -86,14 +86,11 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
     [],
   );
 
-  /* A drawing moves for as long as its tile is pointed at. After that it ends its round, a little faster, so it never stops halfway. */
+  /* A drawing moves for as long as its tile is pointed at. After that it ends its round, so it never stops halfway. */
   useEffect(() => {
     const at = tile !== null && list.current?.querySelectorAll<HTMLElement>("[data-tile]")[tile];
     if (!at) return;
-    const pace = (rate: number) => at.getAnimations({ subtree: true }).forEach((a) => a.updatePlaybackRate(rate));
     at.dataset.play = "";
-    pace(1);
-    return () => pace(1.6);
   }, [tile]);
 
   useEffect(() => {
@@ -152,7 +149,7 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
         aria-current={here === LIBRARY || undefined}
         aria-expanded={Boolean(open)}
         aria-controls={id}
-        onPointerEnter={(e) => e.pointerType === "mouse" && !open && soon("over", 90)}
+        onPointerEnter={(e) => e.pointerType === "mouse" && !open && soon("over", 50)}
         onPointerLeave={() => !open && clearTimeout(timer.current)}
         onClick={(e) => {
           /* Safari does not focus a button that is pressed. */
@@ -179,8 +176,8 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
         data-panel
         className={cn(
           BAR,
-          "absolute z-0 overflow-hidden rounded-[22px] ease-[cubic-bezier(0.32,0.72,0,1)] transition-[inset,box-shadow] motion-reduce:transition-none",
-          open ? "top-0 right-(--side) bottom-[-164px] xl:bottom-[-176px] left-(--side) shadow-pop duration-[480ms]" : "inset-0 duration-[340ms]",
+          "absolute z-0 overflow-hidden rounded-[22px] ease-plain transition-[inset,box-shadow] motion-reduce:transition-none",
+          open ? "top-0 right-(--side) bottom-[-164px] xl:bottom-[-176px] left-(--side) shadow-pop duration-(--motion-slow)" : "inset-0 duration-(--motion-base)",
         )}
       >
         <ul
@@ -212,8 +209,8 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
             <li
               key={p.href}
               data-tile={n}
-              className={cn("w-(--tile) transition-opacity ease-plain", open ? "duration-(--motion-slow)" : "opacity-0 duration-[90ms]")}
-              style={open ? { transitionDelay: `${110 + Math.abs(n - 2) * 45}ms` } : undefined}
+              className={cn("w-(--tile) transition-opacity ease-plain", open ? "duration-(--motion-base)" : "opacity-0 duration-(--motion-fast)")}
+              style={open ? { transitionDelay: `${30 + Math.abs(n - 2) * 20}ms` } : undefined}
             >
               <Link
                 href={p.href}
@@ -229,7 +226,7 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
                 className="group/tile relative block rounded-[14px] p-3 focus-ring-inset"
               >
                 {p.art}
-                <span className="mt-2.5 flex h-6 items-center justify-between text-[14px] font-medium xl:text-[15px] text-ink">
+                <span className="mt-2.5 flex h-6 items-center gap-2 text-[14px] font-medium xl:text-[15px] text-ink">
                   {p.label} {p.badge}
                 </span>{" "}
                 <span className="block text-[13.5px] text-ink-2 tabular-nums">{p.count}</span>
