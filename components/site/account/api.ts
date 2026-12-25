@@ -1,3 +1,5 @@
+import { keepFace } from "./face";
+
 /** What the account server answers. It never throws: a failure has `error`, with words to show. */
 export type Answer<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: string };
 
@@ -12,7 +14,7 @@ export async function call<T = unknown>(path: string, method = "GET", body?: unk
   }
 }
 
-export type Account = { email: string; news: boolean; pro: boolean; bought: boolean; saved: string[] };
+export type Account = { email: string; /** Both come from Google. */ name?: string; picture?: string; news: boolean; pro: boolean; bought: boolean; saved: string[] };
 export type Purchase = {
   email: string;
   pro: boolean;
@@ -82,6 +84,7 @@ export async function arrive() {
   await Promise.all([news && call("account/news", "PUT", { on: true }), save && call(`account/saved/${save}`, "PUT")]);
   /* The answer also leaves the cookie the header reads. */
   const account = await call<Account>("account");
+  if (account.ok) keepFace(account.data);
   /* Someone who has Pro already sees it, and doesn't pay twice. */
   if (buy) return account.ok && account.data.pro ? window.location.replace("/account") : goPay(buy);
   const to = ownPage(next) ?? "/account";

@@ -14,8 +14,8 @@ type Purchase = { pro: boolean; key?: string; plan: "once" | "yearly"; renewal?:
 const RECEIPT = { id: "order-1", date: "2026-12-24T09:00:00Z", amount: 7900, currency: "usd", refunded: false };
 const YEARLY: Purchase = { pro: true, key: KEY, plan: "yearly", renewal: { state: "on", until: "2027-12-24T09:00:00Z" }, receipts: [RECEIPT] };
 
-async function server(page: Page, start: { email?: string; saved?: string[]; purchase?: Purchase } = {}) {
-  const now = { email: start.email, news: false, saved: start.saved ?? [], purchase: start.purchase && { ...start.purchase }, down: false, bought: [] as unknown[], asked: [] as string[] };
+async function server(page: Page, start: { email?: string; name?: string; picture?: string; saved?: string[]; purchase?: Purchase } = {}) {
+  const now = { email: start.email, name: start.name, picture: start.picture, news: false, saved: start.saved ?? [], purchase: start.purchase && { ...start.purchase }, down: false, bought: [] as unknown[], asked: [] as string[] };
   await page.route(/\/api\/(account|auth|code|bought)\b/, async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -38,7 +38,7 @@ async function server(page: Page, start: { email?: string; saved?: string[]; pur
     if (!now.email) return answer({ error: "Sign in first." }, 401);
     const what = `${request.method()} ${pathname.slice("/api/account".length)}`;
     const name = /\/saved\/(.+)$/.exec(pathname)?.[1];
-    if (what === "GET ") return answer({ email: now.email, news: now.news, saved: now.saved, pro: !!now.purchase?.pro, bought: !!now.purchase });
+    if (what === "GET ") return answer({ email: now.email, name: now.name, picture: now.picture, news: now.news, saved: now.saved, pro: !!now.purchase?.pro, bought: !!now.purchase });
     if (what === "GET /pro") return answer({ purchase: now.purchase && { email: now.email, ...now.purchase } });
     if (what === "PUT /news") now.news = body.on;
     if (what === "POST /key") return answer({ key: (now.purchase!.key = "PLAIN-SAMPLE-NEW1") });
@@ -155,6 +155,12 @@ test("Google that didn't work comes back to the same choices", async ({ page }) 
   await expect(page.getByText("Google didn't sign you in. Try again, or use your email.")).toBeVisible();
 });
 
+test("cancelling at Google says so", async ({ page }) => {
+  await server(page);
+  await open(page, "/signin?google=failed&error=access_denied");
+  await expect(page.getByText("You cancelled at Google. Try again, or use your email.")).toBeVisible();
+});
+
 test("after signing in, only a page of this site opens", async ({ page }) => {
   await server(page);
   for (const [next, lands] of [["https://example.com/", "/account"], ["//example.com", "/account"], ["/\\example.com", "/account"], ["/pricing", "/pricing"]]) {
@@ -216,7 +222,10 @@ test("paid with another email: the link brings Pro here, and a key of someone el
   await find.getByRole("tab", { name: "I know the email" }).click();
   await find.getByRole("textbox", { name: "Email you paid with" }).fill("work@example.com");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Check that inbox" })).toBeVisible();
+  await page.getByRole("dialog", { name: "Check that inbox" }).getByRole("button", { name: "Done" }).click();
+  /* It asks again the next time, not what it said before. */
+  await page.getByRole("button", { name: "Find your purchase" }).click();
+  await expect(find.getByRole("textbox", { name: "Email you paid with" })).toBeVisible();
   await page.goto("about:blank");
   await open(page, "/account#claim=secret");
   await expect(page.getByText("Pro is on this account now")).toBeVisible();
@@ -288,6 +297,98 @@ test("someone who is signed in has a menu in the header, and saves a page", asyn
   await page.getByRole("menuitem", { name: "Saved" }).click();
   await page.waitForURL("**/account#saved");
   await expect(page.getByRole("link", { name: "Pill auth" })).toBeVisible();
+});
+
+test("the picture from Google is in the header, the menu and the account, and goes after signing out", async ({ page, context, baseURL }) => {
+  const picture = "https://lh3.googleusercontent.com/a/mara=s96-c";
+  await page.route(picture, (route) => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="teal"/></svg>' }));
+  const now = await server(page, { email: "mara@example.com", name: "Mara Stone", picture });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await open(page, "/pricing");
+  const button = page.getByRole("button", { name: "Your account" });
+  await expect(button.locator("img")).toHaveAttribute("src", picture);
+  await button.click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByText("Mara Stone")).toBeVisible();
+  await expect(menu.getByText("mara@example.com")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  /* The next page has it without a question. */
+  now.asked.length = 0;
+  await open(page, "/docs");
+  await expect(button.locator("img")).toHaveAttribute("src", picture);
+  expect(now.asked).toEqual([]);
+
+  await open(page, "/account");
+  await expect(page.getByRole("heading", { name: "Mara Stone" })).toBeVisible();
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  expect(await page.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
+});
+
+test("the menu opens each part of the account, from the account itself, from another page and with Back", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
+  await server(page, { email: "mara@example.com", purchase: YEARLY });
+  const button = page.getByRole("button", { name: "Your account" });
+  const tab = (name: string) => expect(page.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+  const PARTS = [["Saved", "Saved"], ["Settings", "Settings"], ["License key", "Pro"]] as const;
+  await open(page, "/account");
+  await tab("Pro");
+  /* The menu loads on hover, and takes the place of the button. A press that is held meanwhile still counts. */
+  await button.hover();
+  await page.mouse.down();
+  await expect(page.getByRole("menuitem", { name: "Saved" })).toBeVisible();
+  await page.mouse.up();
+  await expect(page.getByRole("menuitem", { name: "Saved" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  for (const [item, name] of PARTS) {
+    await button.click();
+    await page.getByRole("menuitem", { name: item }).click();
+    await tab(name);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  }
+  /* A tab pressed by hand, and then the menu back to where it was. */
+  await page.getByRole("tab", { name: "Saved" }).click();
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "License key" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await tab("Pro");
+  await page.goBack();
+  await tab("Saved");
+  await page.goForward();
+  await tab("Pro");
+  /* Back from another page finds the part that was open. */
+  await page.getByRole("contentinfo").getByRole("link", { name: "Pricing" }).click();
+  await page.waitForURL("**/pricing");
+  await expect(page.getByRole("tab", { name: "Pro" })).toHaveCount(0);
+  await page.goBack();
+  await tab("Pro");
+  for (const [item, name] of PARTS) {
+    await open(page, "/pricing");
+    await button.click();
+    await page.getByRole("menuitem", { name: item }).click();
+    await page.waitForURL("**/account#*");
+    await tab(name);
+    await page.reload();
+    await tab(name);
+  }
+});
+
+test("without a picture, or with one that doesn't load, the header shows letters", async ({ page, context, baseURL }) => {
+  await page.route("https://lh3.googleusercontent.com/**", (route) => route.abort());
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  const now = await server(page, { email: "mara@example.com" });
+  await open(page, "/account");
+  const button = page.getByRole("button", { name: "Your account" });
+  await expect(button).toHaveText("M");
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  Object.assign(now, { name: "Mara Lee Stone", picture: "https://lh3.googleusercontent.com/a/gone" });
+  await open(page, "/account");
+  await expect(button).toHaveText("MS");
+  await expect(button.locator("img")).toHaveCount(0);
 });
 
 test("a visitor sees nothing about accounts while they are off", async ({ page }) => {

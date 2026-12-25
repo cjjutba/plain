@@ -22,6 +22,7 @@ import type { Pictures } from "@/lib/pro";
 import { call, type Account as Person } from "./api";
 import { Box, PAGE, TextButton } from "./box";
 import type { Product } from "./pro";
+import { faceOf, FacePicture, keepFace } from "./face";
 import { forgetWho, signOut } from "./who";
 
 /* Most visits need none of these. */
@@ -56,6 +57,7 @@ export function Account({ products }: { products: Product[] }) {
     if (answer.status === 401) return toSignIn();
     if (!answer.ok) return setNow({ error: answer.error });
     setNow({ person: answer.data });
+    keepFace(answer.data);
     /* The header can have been drawn before the server said who this is. */
     forgetWho();
     if (claimed?.ok) toast.success("Pro is on this account now", { id: "claim" });
@@ -75,14 +77,19 @@ export function Account({ products }: { products: Product[] }) {
     return (
       <div role="status" aria-label="Opening your account" className={PAGE}>
         <h1 className="sr-only">Your account</h1>
-        <Skeleton className="h-10 w-60" />
-        <Skeleton className="mt-3 h-5 w-44" />
+        <div className="flex items-center gap-4 sm:gap-5">
+          <Skeleton className="size-14 rounded-full sm:size-16" />
+          <div>
+            <Skeleton className="h-9 w-52" />
+            <Skeleton className="mt-2 h-5 w-40" />
+          </div>
+        </div>
         <Skeleton className="mt-9 h-64 rounded-card" />
       </div>
     );
   if (now === "deleted")
     return (
-      <Middle title="Your account is deleted" text="Your email and what you saved are gone. The free kit still works, with no account.">
+      <Middle title="Your account is deleted" text="Your name, email and what you saved are gone. The free kit still works, with no account.">
         <Button asChild size="lg">
           <Link href="/">Back to Plain</Link>
         </Button>
@@ -109,8 +116,13 @@ export function Account({ products }: { products: Product[] }) {
   const on = tab === null || (tab === "pro" && !person.bought) ? first : tab;
   return (
     <div className={PAGE}>
-      <h1 className="text-[clamp(28px,3.4vw,38px)] leading-tight font-semibold tracking-[-0.03em]">Your account</h1>
-      <p className="mt-1.5 text-[15px] wrap-anywhere text-ink-2">{person.email}</p>
+      <div className="flex items-center gap-4 sm:gap-5">
+        <FacePicture face={faceOf(person)} className="size-14 text-[20px] sm:size-16" />
+        <div className="min-w-0">
+          <h1 className="text-[clamp(26px,3.4vw,38px)] leading-tight font-semibold tracking-[-0.03em] wrap-anywhere">{person.name ?? "Your account"}</h1>
+          <p className="mt-1 text-[15px] wrap-anywhere text-ink-2">{person.email}</p>
+        </div>
+      </div>
       <Tabs
         value={on}
         onValueChange={(to) => {
@@ -141,6 +153,7 @@ export function Account({ products }: { products: Product[] }) {
         </TabsContent>
         <TabsContent value="settings">
           <Settings person={person} onNews={(news) => change({ news })} onDeleted={() => {
+              keepFace(null);
               forgetWho();
               setNow("deleted");
             }} />

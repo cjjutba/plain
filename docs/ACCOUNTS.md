@@ -36,6 +36,9 @@ A new address goes in `FORWARDED` and in `run_worker_first` in `wrangler.jsonc`.
 - A key is only in the answers of that server. Never in an address, a log or a saved page.
 - `/welcome` shows a key only in the browser that paid. Anywhere else it asks to sign in.
 - The code in an email link is after the `#`, so no server sees it, and it waits for a press.
+- The picture and name come from Google, and only for someone who used it. The header keeps the
+  picture's address and the first letters in the browser (`components/site/account/face.tsx`), and
+  forgets them after signing out.
 - After signing in only a page of this site opens (`ownPage` in `components/site/account/api.ts`).
 
 ## Tests

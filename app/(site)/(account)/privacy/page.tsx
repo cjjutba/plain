@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Privacy", description: "What Plain keeps about you, who helps us, and how to leave." };
 
 const PARTS: [title: string, text: string][] = [
-  ["What we keep", "Your email, what you saved, and whether you want news. If you buy Pro, also that you did. We don't keep your name, your picture, your address or which browser you use."],
+  ["What we keep", "Your email, what you saved, and whether you want news. If you sign in with Google, also your name and where your picture is. If you buy Pro, also that you did. We don't keep your address or which browser you use."],
   ["What we send", "The emails you need to sign in or use Pro. News only if you ticked the box, and each one has a link to stop."],
-  ["Who helps us", "Polar takes payments, makes license keys and keeps receipts. Google signs you in if you choose it. Resend sends our emails. Cloudflare runs the server."],
-  ["Cookies", "One keeps you signed in, one tells the page that you are, and one lets the browser that paid see its key. None of them follow you to other sites."],
+  ["Who helps us", "Polar takes payments, makes license keys and keeps receipts. Google signs you in if you choose it, and your picture loads from there. Resend sends our emails. Cloudflare runs the server."],
+  ["Cookies", "One keeps you signed in, one tells the page that you are, and one lets the browser that paid see its key. None of them follow you to other sites. Your browser also remembers your picture for the header until you sign out."],
   ["What we don't do", "We don't sell your email or show ads. We never see your card."],
-  ["How to leave", "Delete your account in its settings. Your email and what you saved go at once. Polar keeps the receipts of what you bought."],
+  ["How to leave", "Delete your account in its settings. Your email, your name and what you saved go at once. Polar keeps the receipts of what you bought."],
 ];
 
 export default function PrivacyPage() {
