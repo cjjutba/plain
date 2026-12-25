@@ -1721,7 +1721,7 @@ export function SetupPage() {
     <CoralOnboardingScreen
       appName="Acme"
       onSave={(answers) => post("/api/onboarding", answers, "Your answers were not saved. Try again.")}
-      onStartTrial={(plan) => post("/api/trial", { plan: plan.id }, "The trial could not be started. Nothing was charged.")}
+      onStartTrial={(plan, key) => post("/api/trial", { plan: plan.id, key }, "The trial could not be started. Nothing was charged.")}
       onSearchBanks={async (query) => {
         const response = await fetch("/api/banks?" + new URLSearchParams({ query }))
         if (!response.ok) throw new Error("No answer")
@@ -1759,7 +1759,7 @@ export function SetupPage() {
       ["onSearchBanks", "(query: string) => Promise<CoralBank[]> | CoralBank[]", "", "Look for a bank while they type. Leave it out to look through banks."],
       ["onAddAccount", "(account: CoralAccount) => SaveAnswer", "", "Save an account they typed in. May answer the saved one, so your id is used."],
       ["onRemoveAccount", "(account: CoralAccount) => SaveAnswer", "", "Take an account away. Leave it out to hide the cross on each account."],
-      ["onStartTrial", "(plan: CoralPlan) => SaveAnswer", "", "Start the trial. Open your checkout here. It runs again only when they pick another plan."],
+      ["onStartTrial", "(plan: CoralPlan, key: string) => SaveAnswer", "", "Start the trial. Open your checkout here. It runs again only when they pick another plan. Throw when nobody knows if it started: the next try has the same key."],
       ["onSave", "(answers: CoralOnboardingAnswers, step: CoralOnboardingStep) => SaveAnswer", "", "Save as they go. Called with all the answers so far when a step is done."],
       ["onBuild", "(answers: CoralOnboardingAnswers) => SaveAnswer", "", "Prepare the app. A list of what is going on shows until it answers. Leave it out to skip that wait."],
       ["onDone", "(answers: CoralOnboardingAnswers) => void", "", "The button on the last page. Go to the app."],
