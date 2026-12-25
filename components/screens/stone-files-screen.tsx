@@ -85,7 +85,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Switch } from "@/components/ui/switch"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { attempt, followLink, formatDate, initials, newId, type SaveAnswer } from "@/lib/block-utils"
-import { addItem, dropItems, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
 /*
@@ -174,11 +174,11 @@ export type StoneFilesItem = {
   thumbnail?: string
   modified: string
   by?: string
-  starred?: boolean
+  starred?: boolean | null
   /** Leave it out and it has the access of the folder it is in. */
-  access?: StoneFilesAccess[]
-  link?: StoneFilesLink
-  tags?: string[]
+  access?: StoneFilesAccess[] | null
+  link?: StoneFilesLink | null
+  tags?: string[] | null
   deleted?: { at: string; by?: string }
   /** The id of the file this one was copied from. */
   copyOf?: string
@@ -245,7 +245,7 @@ export type StoneFilesScreenProps = {
   /** The list after each saved change. */
   onItemsChange?: (items: StoneFilesItem[]) => void
   onCreate?: (items: StoneFilesItem[]) => Created<StoneFilesItem> | Promise<StoneFilesItem[]> | StoneFilesItem[]
-  /** A new name, a star, tags, who has access, the link. */
+  /** A new name, a star, tags, who has access, the link. A value that was taken away is null. */
   onUpdate?: (ids: string[], values: Values) => Save
   onMove?: (ids: string[], folder: string | undefined) => Save
   onDelete?: (ids: string[]) => Save
@@ -579,9 +579,9 @@ export function StoneFilesScreen({
     /* The words of a password go to the app and are not kept here. */
     const shown = values.link?.password ? { ...values, link: { ...values.link, password: undefined } } : values
     const undo = () => {
-      for (const [id, was] of before) void change({ ids: [id], apply: patchItems<StoneFilesItem>([id], was), save: (now) => onUpdate?.([now(id)], was) }, "It could not be changed back.", { text: "Undone" })
+      for (const [id, was] of before) void change({ ids: [id], apply: patchItems<StoneFilesItem>([id], was), save: (now) => onUpdate?.([now(id)], emptied(was)) }, "It could not be changed back.", { text: "Undone" })
     }
-    return change({ ids, apply: patchItems<StoneFilesItem>(ids, shown), save: (id) => onUpdate?.(ids.map(id), values) }, "That was not saved.", { text, undo })
+    return change({ ids, apply: patchItems<StoneFilesItem>(ids, shown), save: (id) => onUpdate?.(ids.map(id), emptied(values)) }, "That was not saved.", { text, undo })
   }
 
   function copyTo(ids: string[], to?: string) {

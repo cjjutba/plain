@@ -6,7 +6,7 @@ import "@fontsource-variable/fira-code"
 import * as React from "react"
 
 import { attempt, followLink, initials, newId } from "@/lib/block-utils"
-import { addItem, dropItems, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -187,9 +187,9 @@ export type AnalyticsReport = {
   updated?: string
 }
 export type BoardCard = { id: string; /** The id of a report. */ report?: string; /** Words, when it has no report. */ text?: string; /** Of 12 columns. */ wide: number; /** Of the chart, in px. */ tall: number }
-export type AnalyticsBoard = { id: string; name: string; description?: string; cards: BoardCard[]; pinned?: boolean; starred?: boolean; by?: string; updated?: string }
+export type AnalyticsBoard = { id: string; name: string; description?: string | null; cards: BoardCard[]; pinned?: boolean; starred?: boolean; by?: string; updated?: string }
 /** Something that happened, on the day it did. It shows under the chart. */
-export type AnalyticsNote = { id: string; date: string; text: string; tag?: string; by?: string }
+export type AnalyticsNote = { id: string; date: string; text: string; tag?: string | null; by?: string }
 export type AnalyticsPerson = { id: string; name: string }
 
 export type AnalyticsSeries = {
@@ -2216,7 +2216,7 @@ function ChartTab({ report, edit, lines }: { report: AnalyticsReport; edit: Edit
 }
 
 /** The form for a note: the day, the words and a tag. */
-function NoteForm({ note, tags, onSave, onCancel }: { note: { date: string; text?: string; tag?: string }; tags: string[]; onSave: (note: { date: string; text: string; tag?: string }) => Promise<string | void>; onCancel: () => void }) {
+function NoteForm({ note, tags, onSave, onCancel }: { note: { date: string; text?: string; tag?: string | null }; tags: string[]; onSave: (note: { date: string; text: string; tag?: string }) => Promise<string | void>; onCancel: () => void }) {
   const [date, setDate] = React.useState(note.date)
   const [text, setText] = React.useState(note.text ?? "")
   const [tag, setTag] = React.useState(note.tag ?? "")
@@ -4508,7 +4508,7 @@ export function VioletAnalyticsScreen({
     const before = boards.items.find((b) => b.id === id)
     if (keep && before) setSteps((list) => [...list.slice(-40), { id, cards: before.cards }])
     const next = { ...change, updated: stamp }
-    void boards.change({ ids: [id], apply: patchItems<AnalyticsBoard>([id], next), save: (idNow) => onUpdateBoard?.(idNow(id), next), fallback: "The board was not saved." }).then((failed) => failed && !failed.replaced && toast.error(failed.error))
+    void boards.change({ ids: [id], apply: patchItems<AnalyticsBoard>([id], next), save: (idNow) => onUpdateBoard?.(idNow(id), emptied(next)), fallback: "The board was not saved." }).then((failed) => failed && !failed.replaced && toast.error(failed.error))
   }
   const lastStep = board && steps.findLast((s) => s.id === board.id)
   const undoBoard = () => {
@@ -4535,7 +4535,7 @@ export function VioletAnalyticsScreen({
       const failed = await notes.change({ ids: [next.id], apply: addItem<AnalyticsNote>(next, true), save: () => onCreateNote(next), fallback: "The note was not saved.", creates: true })
       return failed?.error
     }),
-    change: onUpdateNote && (async (id, change) => (await notes.change({ ids: [id], apply: patchItems([id], change), save: (idNow) => onUpdateNote(idNow(id), change), fallback: "The note was not saved." }))?.error),
+    change: onUpdateNote && (async (id, change) => (await notes.change({ ids: [id], apply: patchItems([id], change), save: (idNow) => onUpdateNote(idNow(id), emptied(change)), fallback: "The note was not saved." }))?.error),
     remove: onDeleteNote && ((id) => void notes.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteNote(idNow(id)), fallback: "The note was not deleted." }).then((failed) => failed && toast.error(failed.error))),
   }
   const copyLink = linkTo && (() => void navigator.clipboard.writeText(new URL(linkTo(page), window.location.href).href).then(() => toast("The link is copied"), () => toast.error("The link was not copied")))
@@ -4808,7 +4808,7 @@ function SearchDialog({ open, onOpenChange, reports, boards, go, onNew, onUser, 
   const scope = useScope()
   const [words, setWords] = React.useState("")
   const text = words.trim().toLowerCase()
-  const hit = (...list: (string | undefined)[]) => !text || list.join(" ").toLowerCase().includes(text)
+  const hit = (...list: (string | null | undefined)[]) => !text || list.join(" ").toLowerCase().includes(text)
   const run = (what: () => void) => {
     onOpenChange(false)
     setWords("")
