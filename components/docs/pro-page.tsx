@@ -3,7 +3,8 @@ import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { flowSlug, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
+import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
+import { SHOWCASE } from "@/lib/showcase";
 
 /** What a page says in the place where a free one has its install command. */
 export function HowToGet() {
@@ -18,6 +19,18 @@ export function HowToGet() {
 export const inApp = (href: string) => `/preview?to=${encodeURIComponent(href)}`;
 
 export const liveOf = (piece: ProPiece) => (piece.kind === "flow" ? inApp(piece.flow.href) : `/view/${piece.part.name}`);
+
+/** The preview of a whole product: its first page, where each flow starts, and the screens only a link leads to. */
+export function stageOf(product: ProProduct) {
+  const { start } = SHOWCASE[product.slug];
+  const cover = { id: "cover", label: "The app", live: inApp(product.href), pictures: picturesOf(product.cover), name: product.cover };
+  const flows = product.flows.map((flow) => {
+    const name = `${product.name}-flow-${flow.id}`;
+    return { id: flow.id, label: flow.title, live: inApp(flow.href), pictures: picturesOf(name), name };
+  });
+  const screens = partsOfKind(product, "screen").filter((part) => start || part.name !== product.cover).map((part) => ({ id: part.slug, label: part.title, live: `/view/${part.name}`, pictures: picturesOf(part.name), name: part.name, unlisted: true }));
+  return { title: product.title, product: product.name, start, views: [...(start ? [] : [cover]), ...flows, ...screens] };
+}
 
 /** The address of every view a screen has in Plain Pro, the pictured ones with their picture. */
 export function viewsOf(screen: ProScreen): ProView[] {

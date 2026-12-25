@@ -9,7 +9,7 @@ import { ListChecksIcon } from "@/components/icons/list-checks";
 import { MessageIcon } from "@/components/icons/message";
 import { ReceiptIcon } from "@/components/icons/receipt";
 import { WalletIcon } from "@/components/icons/wallet";
-import { PRO_PRODUCTS, type ProFlow, type ProProduct } from "@/lib/pro";
+import { PRO_PRODUCTS, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
 import type { Screen } from "@/lib/screens";
 
 /*
@@ -26,26 +26,71 @@ type Show = {
   icon: typeof AppWindowIcon;
   /** What it does, in at most eight words. */
   line: string;
+  /** What it is about. "More products" on a page shows the ones that share the most of these first. */
+  about: ("ai" | "content" | "data" | "developers" | "money")[];
   /** The flow whose picture stands for it in the search, and where no other page is picked. Pick one that is easy to read when it is small. */
   cover: ProFlow["id"];
   /** The flow its preview opens on, when the page that stands for the product has no links to go on with. */
   start?: ProFlow["id"];
   /** The free screen it starts from, which has the same look. The page of that screen links to the product. */
   signIn?: Screen["name"];
+  /**
+   * It has a video, which its Preview tab shows in place of the pictures. It is four files in public/pro/, each 1920 by 1200:
+   * <name>-video-light.mp4 and -dark.mp4, and a still of each that ends in .avif. The name is the one in Plain Pro, such as loft.
+   */
+  video?: boolean;
 };
 
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
-  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures", signIn: "pill-auth-screen" },
-  "developer-cloud": { icon: CloudIcon, line: "Put apps online from their code.", cover: "deploy", signIn: "grid-auth-screen" },
-  "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", cover: "answer", start: "forms", signIn: "panel-auth-screen" },
-  "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", cover: "home", signIn: "sky-auth-screen" },
-  "business-account-app": { icon: WalletIcon, line: "A complete money app for a small business.", cover: "overview", signIn: "lilac-auth-screen" },
-  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview", signIn: "circuit-auth-screen" },
-  "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", cover: "look-around", signIn: "gallery-auth-screen" },
-  "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", cover: "overview", signIn: "lattice-auth-screen" },
-  "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", cover: "check", signIn: "dialog-auth-screen" },
-  "payments-app": { icon: ReceiptIcon, line: "Take payments, send invoices, get paid out.", cover: "take", signIn: "wave-auth-screen" },
+  "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", about: ["ai", "content"], cover: "pictures", signIn: "pill-auth-screen" },
+  "developer-cloud": { icon: CloudIcon, line: "Put apps online from their code.", about: ["developers"], cover: "deploy", signIn: "grid-auth-screen" },
+  "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", about: ["content", "data"], cover: "answer", start: "forms", signIn: "panel-auth-screen" },
+  "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", about: ["data", "developers"], cover: "home", signIn: "sky-auth-screen" },
+  "business-account-app": { icon: WalletIcon, line: "A complete money app for a small business.", about: ["money"], cover: "overview", signIn: "lilac-auth-screen" },
+  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", about: ["developers"], cover: "overview", signIn: "circuit-auth-screen" },
+  "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", about: ["content"], cover: "look-around", signIn: "gallery-auth-screen" },
+  "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", about: ["ai", "developers"], cover: "overview", signIn: "lattice-auth-screen" },
+  "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", about: ["ai"], cover: "check", signIn: "dialog-auth-screen" },
+  "payments-app": { icon: ReceiptIcon, line: "Take payments, send invoices, get paid out.", about: ["money", "developers"], cover: "take", signIn: "wave-auth-screen" },
 };
 
 /** The product that starts from this screen. */
 export const productOf = (screen: Screen["name"]) => PRO_PRODUCTS.find((product) => SHOWCASE[product.slug]?.signIn === screen);
+
+/*
+ * The order on the products page, and the flow whose page says at a glance what the app is. Two that look alike are
+ * never side by side. A product that is not here yet comes last. It has its cover, and so has one whose flow is gone.
+ */
+const ORDER: [product: ProProduct["slug"], flow: ProFlow["id"]][] = [
+  ["ai-assistant-app", "pictures"],
+  ["inspiration-gallery", "look-around"],
+  ["business-account-app", "cards"],
+  ["forms-and-surveys-app", "look"],
+  ["product-analytics-app", "dashboards"],
+  ["user-accounts-app", "look"],
+  ["developer-cloud", "watch"],
+  ["payments-app", "pay"],
+  ["clinic-notes-app", "check"],
+  ["code-review-app", "problems"],
+];
+const placeOf = ({ slug }: ProProduct) => (ORDER.findIndex(([one]) => one === slug) + ORDER.length + 1) % (ORDER.length + 1);
+
+const flowOf = (product: ProProduct) => product.flows.find(({ id }) => id === ORDER[placeOf(product)]?.[1])?.id ?? SHOWCASE[product.slug].cover;
+
+/** Every product as a card, in the order of the products page. */
+export const PRODUCT_CARDS = [...PRO_PRODUCTS]
+  .sort((a, b) => placeOf(a) - placeOf(b))
+  .map((product) => ({
+    slug: product.slug,
+    href: `/products/${product.slug}`,
+    title: product.title,
+    pictures: picturesOf(`${product.name}-flow-${flowOf(product)}`),
+  }));
+
+/** The other products, the ones most like it first. */
+export function moreLike(slug: ProProduct["slug"], count = 6) {
+  const shared = (other: ProProduct["slug"]) => SHOWCASE[other].about.filter((one) => SHOWCASE[slug].about.includes(one)).length;
+  return PRODUCT_CARDS.filter((card) => card.slug !== slug)
+    .sort((a, b) => shared(b.slug) - shared(a.slug))
+    .slice(0, count);
+}

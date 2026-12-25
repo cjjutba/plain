@@ -13,7 +13,7 @@ import { find as search } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf, type ProLinks } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
-import { SHOWCASE } from "@/lib/showcase";
+import { SHOWCASE, moreLike } from "@/lib/showcase";
 import { NextRequest } from "next/server";
 
 const catalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
@@ -59,12 +59,23 @@ test("the links on the pictures of a product stay inside them, and lead to its o
   }
 });
 
-test("only pictures of Pro are public, and no Pro name is in the registry", () => {
+/* A video and its still, light and dark. They are made by hand, so pictures.json does not have them. */
+const IS_VIDEO = /-video-(light|dark)\.(mp4|avif)$/;
+
+test("a product with a video has all four of its files, and no other video is there", () => {
+  const wanted = PRO_PRODUCTS.filter((product) => SHOWCASE[product.slug].video).flatMap(({ name }) => ["dark.avif", "dark.mp4", "light.avif", "light.mp4"].map((end) => `${name}-video-${end}`));
+  const files = readdirSync("public/pro").filter((file) => IS_VIDEO.test(file));
+  expect(files.sort()).toEqual(wanted.sort());
+  /* Everyone who opens the page gets one. */
+  for (const file of files) expect(statSync(`public/pro/${file}`).size, file).toBeLessThan(file.endsWith(".mp4") ? 8_000_000 : 300_000);
+});
+
+test("only pictures and videos of Pro are public, and no Pro name is in the registry", () => {
   const files = readdirSync("public/pro");
   for (const file of files) {
-    expect(file).toMatch(/^[a-z0-9-]+\.avif$/);
-    /* Every AVIF says so in its first bytes. */
-    expect(readFileSync(`public/pro/${file}`).subarray(4, 12).toString()).toBe("ftypavif");
+    expect(file).toMatch(/^[a-z0-9-]+\.avif$|^[a-z]+-video-(light|dark)\.mp4$/);
+    /* Both kinds say so in their first bytes. */
+    expect(readFileSync(`public/pro/${file}`).subarray(4, 12).toString()).toMatch(file.endsWith(".mp4") ? /^ftyp/ : /^ftypavif$/);
   }
   const registry = new Set(readdirSync("public/r").map((file) => file.replace(".json", "")));
   for (const name of [...PRO_SCREENS.map((s) => s.name), ...PRO_PRODUCTS.flatMap((p) => p.groups.flatMap((g) => g.parts.map((part) => part.name)))]) {
@@ -84,8 +95,9 @@ test("everything in the catalogue has its pictures, and no picture is left over"
   for (const screen of PRO_SCREENS) expect(picturesOf(screen.name).phone, screen.name).toBeDefined();
   const small = Object.keys(sizes).filter((file) => hasSmall(file, sizes[file][0])).map((file) => `${file}-small`);
   expect(small.length).toBeGreaterThan(200);
-  expect(readdirSync("public/pro").map((file) => file.replace(".avif", "")).sort()).toEqual([...Object.keys(sizes), ...small].sort());
-  expect(readdirSync("public/pro").filter((file) => statSync(`public/pro/${file}`).size > 200_000)).toEqual([]);
+  const pictures = readdirSync("public/pro").filter((file) => !IS_VIDEO.test(file));
+  expect(pictures.map((file) => file.replace(".avif", "")).sort()).toEqual([...Object.keys(sizes), ...small].sort());
+  expect(pictures.filter((file) => statSync(`public/pro/${file}`).size > 200_000)).toEqual([]);
 });
 
 test("names and addresses are each used once", () => {
@@ -111,8 +123,22 @@ test("every page the search leads to is one the site answers", () => {
     /* The docs have no name to check. */
     if (kind !== "doc") expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
   }
-  for (const wrong of ["/products/nope", "/products/billing", "/products/ai-assistant-app/nope", "/products/billing/till-checkout-screen", "/screens/nope", "/view/till-checkout-screen"])
+  for (const wrong of ["/products/nope", "/products/billing", "/products/ai-assistant-app/nope", "/products/billing/till-checkout-screen", "/screens/nope", "/view/till-checkout-screen", "/try/till-checkout-screen", "/view/ai-assistant-app"])
     expect(proxy(new NextRequest(`http://localhost${wrong}`)).status, wrong).toBe(404);
+});
+
+test("the page of a product ends with six others, the closest ones first", () => {
+  for (const { slug } of PRO_PRODUCTS) {
+    const more = moreLike(slug).map((card) => card.slug);
+    expect(new Set(more).size, slug).toBe(6);
+    expect(more).not.toContain(slug);
+  }
+  expect(moreLike("business-account-app")[0].slug).toBe("payments-app");
+  expect(moreLike("payments-app")[0].slug).toBe("business-account-app");
+});
+
+test("every product has a window for its preview", () => {
+  for (const { slug } of PRO_PRODUCTS) expect(proxy(new NextRequest(`http://localhost/try/${slug}`)).status, slug).toBe(200);
 });
 
 test("the old address of every set goes to its group on the screens page", async () => {

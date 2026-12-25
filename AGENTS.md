@@ -43,7 +43,11 @@ when a task leaves you a choice.
   a component. Each is a `registry:block` item in `registry.json`.
 - `app/view/[name]/` shows a screen alone for the preview frames. `app/try/[name]/` is
   where people use one: that frame as large as the window, under a thin bar
-  (`components/site/try-window.tsx`).
+  (`components/site/try-window.tsx`). `/try/<product>` does the same for a product, and "View preview"
+  on its page opens it (`components/site/product-window.tsx`): the live app where Pro is open, and
+  its pictures to click through everywhere else.
+- `components/site/product-video.tsx`: the video in the Preview tab of a product. `video` in
+  `lib/showcase.ts` turns it on and says which files it needs.
 - `lib/screens.ts`: every screen (category, description, usage, notes, props), with its own
   categories in `SCREEN_CATEGORIES`. The screens page, the sidebar, the search
   and the MCP server group them by it. The live demos are in `components/docs/screen-demos/` and link
@@ -115,8 +119,8 @@ when a task leaves you a choice.
   `public/shots/` or `public/pro/`, or a new component, run `pnpm search:pictures`
   with the site running. A name takes that one again.
 - `lib/showcase.ts`: the icon, the line and the cover of each product. Its first lines
-  say how to add a product. The products page has its own order and pictures, in `ORDER`
-  in `app/(site)/products/page.tsx`. A product that is not there comes last.
+  say how to add a product. `ORDER` in it has the order and the pictures of the products page, and
+  "More products" on the page of a product. A product that is not there comes last.
 - `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.

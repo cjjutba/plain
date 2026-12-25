@@ -16,7 +16,7 @@ const NAMES: Record<string, Set<string>> = {
   screens: new Set([...[...SCREENS, ...PRO_SCREENS].map((s) => s.name), ...[...SCREEN_CATEGORIES, ...PRO_SETS].map((g) => g.id)]),
   icons: new Set(ICONS.map((i) => i.name)),
   products: new Set(PRO_PRODUCTS.flatMap((p) => [p.slug, ...piecesOf(p).map((piece) => `${p.slug}/${piece.slug}`)])),
-  try: new Set(SCREENS.map((s) => s.name)),
+  try: new Set([...SCREENS.map((s) => s.name), ...PRO_PRODUCTS.map((p) => p.slug)]),
   view: new Set(SCREENS.map((s) => s.name)),
 };
 

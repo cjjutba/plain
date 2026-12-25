@@ -8,7 +8,6 @@ import { ExpandIcon } from "@/components/icons/expand";
 import { MonitorIcon } from "@/components/icons/monitor";
 import { PlayIcon } from "@/components/icons/play";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
-import { useKeepInRow } from "@/components/site/keep-in-row";
 import { ModePair, useLook } from "@/components/site/look";
 import { PartPicture, ProPicture } from "@/components/site/pro-picture";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Mode } from "@/lib/look";
 import type { Pictures, ProLinks } from "@/lib/pro";
 import { PRO_URL } from "@/lib/site";
-import { THUMB_SIZE, thumbFile } from "@/lib/thumbs";
 import { cn } from "@/lib/utils";
 
 import { BlockFrame } from "./block-frame";
@@ -51,7 +49,8 @@ const watchPhone = (tell: () => void) => {
   query.addEventListener("change", tell);
   return () => query.removeEventListener("change", tell);
 };
-const useOnPhone = () => useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches, () => false);
+export type Size = "desktop" | "phone";
+export const useOnPhone = () => useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches, () => false);
 
 /** Where the links are on the pictures of a product. They load after the page, because it works without them. */
 function useLinks(product: string | undefined) {
@@ -76,39 +75,14 @@ const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
 const SIZES = "(min-width: 1200px) 1088px, 100vw";
 
-/** The views of a product as small pictures in one row. The one that shows is marked, and stays in sight. */
-function Strip({ label, views, at, onPick }: { label: string; views: ProView[]; at: string; onPick: (id: string) => void }) {
-  const row = useKeepInRow<HTMLUListElement>('[aria-pressed="true"]', at);
-  return (
-    <section aria-label={label}>
-      {/* The room around the row is for the outlines, which a box that scrolls would cut. */}
-      <ul ref={row} className="-mx-5 flex gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-1 sm:px-1 [&::-webkit-scrollbar]:hidden">
-        {views.map((one) => (
-          <li key={one.id} className="w-[128px] shrink-0 sm:w-[160px]">
-            <button type="button" aria-pressed={one.id === at} onClick={() => onPick(one.id)} className="group block w-full rounded-[10px] text-left text-[13px] text-ink-2 transition-colors hover:text-ink focus-ring aria-pressed:text-ink">
-              <span className="relative block aspect-[16/10] overflow-hidden rounded-[10px] bg-fill after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line group-aria-pressed:after:border-2 group-aria-pressed:after:border-brand">
-                {one.name &&
-                  (["light", "dark"] as const).map((mode) =>
-                    one.pictures?.[mode] ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={mode} src={thumbFile(one.name!, mode)} {...THUMB_SIZE} alt="" loading="lazy" decoding="async" className={cn("h-auto w-full", one.pictures.light && one.pictures.dark && (mode === "dark" ? "hidden dark:block" : "dark:hidden"))} />
-                    ) : null,
-                  )}
-              </span>
-              <span className="mt-1.5 block truncate">{one.label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /**
  * The preview of something in Plain Pro. Everyone sees pictures first. The links on the
- * pictures of a product can be pressed, so it can be clicked through like the app.
- * Where Plain Pro is open for this browser (pro-open.ts), Try it puts the real thing in
- * the same place, and Full screen opens it in a tab of its own.
+ * pictures of a product can be pressed, so it can be clicked through like the app. There is
+ * nothing under them: the size comes
+ * from the page (product-preview.tsx), the mode from the site, and the app
+ * itself has a window of its own (components/site/product-window.tsx).
+ * For the rest, where Plain Pro is open for this browser (pro-open.ts), Try it puts the real
+ * thing in the same place, and Full screen opens it in a tab of its own.
  */
 export function ProStage({
   title,
@@ -119,6 +93,7 @@ export function ProStage({
   product,
   start,
   at: given,
+  size,
 }: {
   title: string;
   /** The first one shows first. */
@@ -127,7 +102,7 @@ export function ProStage({
   mode?: Mode;
   /** A component or a block: its picture can have any shape. */
   part?: boolean;
-  /** The name of the list of views. Without it there is no list. */
+  /** The name of the list of views. Without it there is no list. A product has none. */
   list?: string;
   /** The name of the product, to make the links on its pictures work. */
   product?: string;
@@ -135,13 +110,16 @@ export function ProStage({
   start?: string;
   /** The view to show, when something around it picks that. */
   at?: string;
+  /** The size of a product, which is picked outside of this. */
+  size?: Size;
 }) {
-  const open = useProOpen();
+  const open = useProOpen() && !product;
   const look = useLook();
   const onPhone = useOnPhone();
-  const links = useLinks(open ? undefined : product);
+  const links = useLinks(product);
   const [picked, setPicked] = useState<Mode | undefined>(own);
-  const [device, setDevice] = useState<string>();
+  const [chosen, setDevice] = useState<string>();
+  const device = size ?? chosen;
   const [walked, setAt] = useState(start ?? views[0].id);
   /** The pages someone came through, for the back button. */
   const [before, setBefore] = useState<string[]>([]);
@@ -233,6 +211,11 @@ export function ProStage({
               )}
             </>
           )}
+          {product && before.length > 0 && (
+            <Button variant="secondary" size="icon-md" aria-label="Back to the page before" title="Back" onClick={back} className="absolute right-3 bottom-3 z-10 border border-line bg-raised text-ink shadow-float">
+              <ArrowLeftIcon />
+            </Button>
+          )}
           {open && !running && (
             <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
               <Button size="lg" className="pointer-events-auto shadow-pop max-sm:hidden" onClick={() => setTried(view.id)}>
@@ -250,36 +233,42 @@ export function ProStage({
           )}
         </div>
 
-        <div className="mt-3 flex min-h-9 items-center gap-1.5">
-          {before.length > 0 && (
-            <Button variant="ghost" size="icon-sm" aria-label="Back to the page before" onClick={back}>
-              <ArrowLeftIcon />
-            </Button>
-          )}
-          <p aria-live="polite" className="min-w-0 flex-1 truncate text-[14.5px] font-medium">
-            {given === undefined && (views.length > 1 ? view.label : title)}
+        {product && (
+          <p role="status" className="sr-only">
+            {view.label}
           </p>
-          <ToggleGroup type="single" aria-label="Preview width" value={phone ? "phone" : "desktop"} onValueChange={(value) => value && setDevice(value)} className={cn(part && !pictures.phone && !running && "hidden")}>
-            <ToggleGroupItem value="desktop" aria-label="Desktop" title="Desktop" className="px-2">
-              <MonitorIcon />
-            </ToggleGroupItem>
-            <ToggleGroupItem value="phone" aria-label="Phone" title="Phone" className="px-2" disabled={!running && !pictures.phone}>
-              <SmartphoneIcon />
-            </ToggleGroupItem>
-          </ToggleGroup>
-          {modes && <ModePair value={mode} onChange={setPicked} />}
-          {open && (
-            <Button asChild variant="ghost" size="icon-sm" className="max-sm:hidden">
-              <a href={src} target="_blank" rel="noreferrer" aria-label={`Open ${title} full screen, in a new tab`} title="Full screen">
-                <ExpandIcon />
-              </a>
-            </Button>
-          )}
-        </div>
+        )}
+        {!product && (
+          <div className="mt-3 flex min-h-9 items-center gap-1.5">
+            {before.length > 0 && (
+              <Button variant="ghost" size="icon-sm" aria-label="Back to the page before" onClick={back}>
+                <ArrowLeftIcon />
+              </Button>
+            )}
+            <p aria-live="polite" className="min-w-0 flex-1 truncate text-[14.5px] font-medium">
+              {given === undefined && (views.length > 1 ? view.label : title)}
+            </p>
+            <ToggleGroup type="single" aria-label="Preview width" value={phone ? "phone" : "desktop"} onValueChange={(value) => value && setDevice(value)} className={cn(part && !pictures.phone && !running && "hidden")}>
+              <ToggleGroupItem value="desktop" aria-label="Desktop" title="Desktop" className="px-2">
+                <MonitorIcon />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="phone" aria-label="Phone" title="Phone" className="px-2" disabled={!running && !pictures.phone}>
+                <SmartphoneIcon />
+              </ToggleGroupItem>
+            </ToggleGroup>
+            {modes && <ModePair value={mode} onChange={setPicked} />}
+            {open && (
+              <Button asChild variant="ghost" size="icon-sm" className="max-sm:hidden">
+                <a href={src} target="_blank" rel="noreferrer" aria-label={`Open ${title} full screen, in a new tab`} title="Full screen">
+                  <ExpandIcon />
+                </a>
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
-      {list && product && <Strip label={list} views={listed} at={view.id} onPick={go} />}
-      {list && !product && (
+      {list && (
         <section aria-label={list}>
           <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.015em]">
             {list} <span className="font-normal text-ink-2 tabular-nums">{listed.length}</span>

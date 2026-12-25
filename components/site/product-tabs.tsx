@@ -24,6 +24,12 @@ const tabOf = (home: string) => {
   return kept.get(home) ?? "";
 };
 
+/** Opens a tab of the product whose page is open. The first one has the bare address. */
+export function openTab(id?: string) {
+  window.history.replaceState(null, "", `${location.pathname}${location.search}${id ? `#${id}` : ""}`);
+  window.dispatchEvent(new Event(CHANGED));
+}
+
 /**
  * What is in a product, one kind at a time. The open tab is in the address, so it can be
  * linked and the Back button comes back to it. The first tab has the bare address.
@@ -31,10 +37,7 @@ const tabOf = (home: string) => {
 export function ProductTabs({ home, label, tabs }: { /** The address of the product. */ home: string; label: string; tabs: ProductTab[] }) {
   const hash = useSyncExternalStore(subscribe, () => tabOf(home), () => "");
   const open = tabs.find((tab) => tab.id === hash) ?? tabs[0];
-  const show = (id: string) => {
-    window.history.replaceState(null, "", `${location.pathname}${location.search}${id === tabs[0].id ? "" : `#${id}`}`);
-    window.dispatchEvent(new Event(CHANGED));
-  };
+  const show = (id: string) => openTab(id === tabs[0].id ? undefined : id);
 
   /* On a phone the row is wider than the screen. */
   const row = useKeepInRow<HTMLDivElement>('[aria-selected="true"]', open.id);

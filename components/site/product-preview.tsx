@@ -1,0 +1,51 @@
+"use client";
+
+import { createContext, use, useState } from "react";
+
+import { ProStage, useOnPhone, type Size } from "@/components/docs/pro-stage";
+import { MonitorIcon } from "@/components/icons/monitor";
+import { SmartphoneIcon } from "@/components/icons/smartphone";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
+
+import { openTab } from "./product-tabs";
+import { ProductVideo } from "./product-video";
+
+/** The switch between a computer and a phone. */
+export function SizeSwitch({ value, onChange, className }: { value: Size; onChange: (size: Size) => void; className?: string }) {
+  return (
+    <ToggleGroup type="single" aria-label="Preview width" value={value} onValueChange={(to) => to && onChange(to as Size)} className={cn("h-9 items-center rounded-pill *:rounded-pill", className)}>
+      <ToggleGroupItem value="desktop" aria-label="Desktop" title="Desktop" className="px-2">
+        <MonitorIcon />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="phone" aria-label="Phone" title="Phone" className="px-2">
+        <SmartphoneIcon />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+
+const Picked = createContext<{ size?: Size; video?: boolean; pick: (size: Size) => void }>({ pick: () => {} });
+
+/** Around the page of a product, so the switch at the top and the preview in its tab share a size. */
+export function SizeOfPreview({ video, children }: { /** The preview is a video, which is as wide as a computer. */ video?: boolean; children: React.ReactNode }) {
+  const [size, setSize] = useState<Size>();
+  const pick = (to: Size) => {
+    setSize(to);
+    /* The preview can be behind another tab. */
+    openTab();
+  };
+  return <Picked value={{ size, video, pick }}>{children}</Picked>;
+}
+
+export function PreviewSize() {
+  const { size, video, pick } = use(Picked);
+  const onPhone = useOnPhone();
+  return <SizeSwitch value={size ?? (onPhone && !video ? "phone" : "desktop")} onChange={pick} />;
+}
+
+/** The Preview tab: the video of the product, or its pictures to click through. The phone size is always pictures. */
+export function ProductPreview({ video, ...stage }: { video?: boolean } & React.ComponentProps<typeof ProStage>) {
+  const { size } = use(Picked);
+  return video && size !== "phone" ? <ProductVideo name={stage.product!} title={stage.title} /> : <ProStage {...stage} size={size} />;
+}
