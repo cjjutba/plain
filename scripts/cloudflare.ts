@@ -14,7 +14,8 @@ import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { gzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gzip as gzipWithCallback } from "node:zlib";
 
 import { build } from "esbuild";
 
@@ -27,6 +28,9 @@ import { ICONS, ICON_CATEGORIES } from "../lib/icons";
 import { library } from "../lib/library";
 import { SCREENS } from "../lib/screens";
 import { IS_PREVIEW, SITE_URL } from "../lib/site";
+
+/* On several cores at once, because the icons are over a gigabyte. */
+const gzip = promisify(gzipWithCallback);
 
 const OUT = "out";
 const WORKER = ".cloudflare";
@@ -117,8 +121,8 @@ const TYPES = { html: "text/html; charset=utf-8", txt: "text/plain; charset=utf-
 const PICTURE = /(^|\/)opengraph-image[^/.]*$/;
 
 /* Moves the files of the icons into packs. The headers go in with each file, because _headers is only for files that are sent as they are. */
-export function packIcons(out: string, everywhere: Header[]) {
-  const packs = new Map<string, Parameters<typeof writePack>[0]>();
+export async function packIcons(out: string, everywhere: Header[]) {
+  const packs = new Map<string, { path: string; file: string }[]>();
   for (const folder of ["icons", "r"]) {
     for (const entry of readdirSync(join(out, folder), { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
@@ -126,20 +130,26 @@ export function packIcons(out: string, everywhere: Header[]) {
       const path = `/${relative(out, file).replaceAll("\\", "/")}`.replace(/\.html$/, "");
       const pack = packOf(path);
       if (!pack) continue;
-      const bytes = readFileSync(file);
-      const type = PICTURE.test(path) ? "image/png" : TYPES[extname(file).slice(1) as keyof typeof TYPES];
-      if (!type) throw new Error(`packIcons doesn't know what ${file} is`);
-      const headers = Object.fromEntries(everywhere.map(({ key, value }) => [key, value]));
-      Object.assign(headers, { "Content-Type": type, "Cache-Control": "public, max-age=0, must-revalidate", ETag: `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"` });
-      if (path.endsWith(".md")) headers.Link = canonical("icons", path.slice("/icons/".length, -".md".length)).value;
-      const gzip = type !== "image/png";
-      packs.set(pack, [...(packs.get(pack) ?? []), { path, bytes: gzip ? gzipSync(bytes) : bytes, gzip, headers }]);
-      rmSync(file);
+      packs.set(pack, [...(packs.get(pack) ?? []), { path, file }]);
     }
   }
-  for (const [pack, files] of packs) {
+  /* One pack after another, so only the files of one are in memory. */
+  for (const [pack, members] of packs) {
+    const files = await Promise.all(
+      members.map(async ({ path, file }) => {
+        const bytes = readFileSync(file);
+        const type = PICTURE.test(path) ? "image/png" : TYPES[extname(file).slice(1) as keyof typeof TYPES];
+        if (!type) throw new Error(`packIcons doesn't know what ${file} is`);
+        const headers = Object.fromEntries(everywhere.map(({ key, value }) => [key, value]));
+        Object.assign(headers, { "Content-Type": type, "Cache-Control": "public, max-age=0, must-revalidate", ETag: `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"` });
+        if (path.endsWith(".md")) headers.Link = canonical("icons", path.slice("/icons/".length, -".md".length)).value;
+        const zipped = type !== "image/png";
+        return { path, bytes: zipped ? await gzip(bytes) : bytes, gzip: zipped, headers };
+      }),
+    );
     mkdirSync(dirname(join(out, pack)), { recursive: true });
     writeFileSync(join(out, pack), writePack(files));
+    for (const { file } of members) rmSync(file);
   }
 }
 
@@ -197,7 +207,7 @@ async function main() {
   write("llms.txt", llmsText());
   write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);
   const everywhere = await everyHeader();
-  packIcons(OUT, everywhere);
+  await packIcons(OUT, everywhere);
   const entries = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
   const files = entries.map((entry) => join(entry.parentPath, entry.name).slice(OUT.length + 1).replaceAll("\\", "/"));
   write("_headers", `${headers(files, everywhere)}\n`);

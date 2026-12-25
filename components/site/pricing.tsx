@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const FREE = [`${SCREEN_COUNT} screens`, `${COUNT} components`, `${ICONS.length} animated icons`, "MCP server for your agent"];
 
 const PRO = [
-  PRO_PRODUCTS.length === 1 ? `The whole ${PRO_PRODUCTS[0].title}` : `${PRO_PRODUCTS.length} whole products`,
+  `${PRO_PRODUCTS.length} whole products`,
   `${PRO_COUNT.screens} more screens`,
   `${PRO_COUNT.blocks} blocks and ${PRO_COUNT.components} components`,
   "Four skills for your agent",
@@ -59,7 +59,7 @@ function Get({ plan, className, under }: { plan: "once" | "yearly"; className?: 
       {ACCOUNTS_ON ? (
         <BuyForm plan={plan}>
           <Button type="submit" variant="secondary" className={look}>
-            {plan === "once" ? "Get Pro once" : "Get Pro yearly"}
+            {plan === "once" ? "Unlock Pro once" : "Unlock Pro yearly"}
             <ArrowRightIcon />
           </Button>
         </BuyForm>

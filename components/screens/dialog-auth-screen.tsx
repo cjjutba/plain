@@ -349,7 +349,7 @@ function DialogAuthScreen({
     if (step === "password") {
       return (
         <>
-          <Title text={<Who email={address} lead="Enter your password for" onChange={() => go("log-in")} />}>Enter your password</Title>
+          <Title text={<Who email={address} onChange={() => go("log-in")} />}>Enter your password</Title>
           <PasswordForm
             focus={moved}
             email={email}
@@ -460,7 +460,7 @@ function DialogAuthScreen({
     if (step === "verify") {
       return (
         <>
-          <Title text={`To continue, enter the code we just sent to ${mask(address)}.`}>We sent you a code</Title>
+          <Title text={`To continue, enter the code we just sent to ${address}.`}>We sent you a code</Title>
           <CodeForm
             focus={moved}
             label="Code"
@@ -1124,10 +1124,10 @@ function Title({ children, text, focus = false }: { children: string; text: Reac
   )
 }
 
-function Who({ email, lead, onChange }: { email: string; lead: string; onChange: () => void }) {
+function Who({ email, onChange }: { email: string; onChange: () => void }) {
   return (
     <>
-      {lead} {email}.{" "}
+      Enter your password for {email}.{" "}
       <button type="button" className={cn(textLink, "text-(--link) hover:underline")} onClick={onChange}>
         Change
       </button>
@@ -1278,14 +1278,6 @@ function Problem({ children, id, className }: { children?: React.ReactNode; id?:
       {children}
     </p>
   )
-}
-
-/** Keeps the first letter of each part of an address. */
-function mask(email: string) {
-  const [name, host] = email.split("@")
-  if (!host) return email
-  const dot = host.lastIndexOf(".")
-  return `${name[0]}•••••@${host[0]}•••••${dot > 0 ? host.slice(dot) : ""}`
 }
 
 /** The mark when none is given. */

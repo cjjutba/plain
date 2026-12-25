@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-school-locker",
+  "title": "School locker icon",
+  "description": "The door swings.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/school-locker.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M5.25 1.5h5.5c1.09 0 1.75 .67 1.75 1.75v9.5c0 1.09-.66 1.75-1.75 1.75h-5.5c-1.08 0-1.75-.66-1.75-1.75v-9.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"vents\", as: \"line\", d: \"M6.25 4.25h3.5M6.25 6.25h3.5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M10 9v1.75\", cut: true, stone: true },\n]\n\n/* The door swings. */\nconst motion: IconMotion = {\n  case: settle(0.3),\n  vents: settle(0.3),\n  mark: nudge(0, 0.9),\n}\n\nfunction SchoolLockerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SchoolLockerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/school-locker.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

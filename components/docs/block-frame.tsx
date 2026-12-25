@@ -10,16 +10,13 @@ import { cn } from "@/lib/utils";
  * there is less room than that. It never scales up.
  */
 export function BlockFrame({
-  name,
-  src = `/view/${name}`,
+  src,
   title,
   width,
   height,
   className,
 }: {
-  name: string;
-  /** What the frame loads, when it is not a block or a screen. */
-  src?: string;
+  src: string;
   title: string;
   /** Left out, it is a phone where there is little room and a desktop elsewhere. */
   width?: number;

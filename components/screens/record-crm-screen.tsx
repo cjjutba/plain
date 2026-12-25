@@ -415,6 +415,8 @@ const KEYS: { title: string; rows: [keys: string, does: string][] }[] = [
       ["G then P", "People"],
       ["G then D", "Deals"],
       ["G then T", "Tasks"],
+      ["G then N", "Notes"],
+      ["G then E", "Emails"],
       ["⌘ Z", "Undo"],
       ["?", "This list"],
     ],
@@ -1275,10 +1277,6 @@ function ListPage({
                     Import {title.toLowerCase()}
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onSelect={onKeys}>
-                  <CommandIcon />
-                  Keyboard shortcuts
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </>
@@ -1370,7 +1368,6 @@ function ViewMenu({
   const [open, setOpen] = React.useState(panel === "views")
   /* The view that gets a name, or a new one. */
   const [naming, setNaming] = React.useState<{ view?: CrmView; name: string } | null>(null)
-  const icon = (of: CrmView) => <ViewGlyph layout={of.layout} />
   return (
     <Popover
       open={open}
@@ -1380,7 +1377,7 @@ function ViewMenu({
       }}
     >
       <PopoverTrigger className={cn(btn, "min-w-0 shrink gap-2 px-2")}>
-        {icon(view)}
+        <ViewGlyph layout={view.layout} />
         <span className="truncate">{view.name}</span>
         <ChevronDownIcon play="none" size={12} className="ms-0.5 shrink-0 text-ink-2" />
       </PopoverTrigger>
@@ -1428,7 +1425,7 @@ function ViewMenu({
                       }}
                       className={cn("pe-9", of.id === view.id && "text-(--link)")}
                     >
-                      {icon(of)}
+                      <ViewGlyph layout={of.layout} />
                       <span className="truncate">{of.name}</span>
                       {of.id === view.id && <span className="sr-only">, open now</span>}
                     </CommandItem>
@@ -1570,7 +1567,7 @@ function FilterBar({
     then()
     requestAnimationFrame(onStay)
   }
-  const every = [nameField(object), ...fields[object], MADE]
+  const every = [NAME, ...fields[object], MADE]
   const [adding, setAdding] = React.useState(panel === "filter")
   /* The one just added asks for its value at once. */
   const [fresh, setFresh] = React.useState(-1)
@@ -1915,7 +1912,7 @@ function Grid({
   const anchor = React.useRef<string | null>(null)
   const wants = React.useRef(!!before)
 
-  const every = React.useMemo<Column[]>(() => [{ field: nameField(object), name: NAMES[object], width: narrow ? Math.min(view.width ?? 210, 210) : (view.width ?? 250) }, ...columns], [columns, object, narrow, view.width])
+  const every = React.useMemo<Column[]>(() => [{ field: NAME, name: NAMES[object], width: narrow ? Math.min(view.width ?? 210, 210) : (view.width ?? 250) }, ...columns], [columns, object, narrow, view.width])
   const track = every.map((column) => `${column.width}px`).join(" ") + ` minmax(${LAST}px,1fr)`
   const chosen = React.useMemo(() => new Set(selected), [selected])
   const spot = active && (active.row === HEAD || rows.some((row) => row.id === active.row)) ? { row: active.row, col: Math.min(active.col, every.length - 1) } : null
@@ -2239,7 +2236,6 @@ function Grid({
                 />
               )}
               <HeadMenu
-                object={object}
                 column={column}
                 col={col}
                 last={every.length - 1}
@@ -2328,7 +2324,6 @@ const shade =
 
 /** A header is a button: it opens the menu of its column, and it can be dragged. */
 function HeadMenu({
-  object,
   column,
   col,
   last,
@@ -2341,7 +2336,6 @@ function HeadMenu({
   onMove,
   onChange,
 }: {
-  object: CrmObject
   column: Column
   col: number
   last: number
@@ -2408,7 +2402,7 @@ function HeadMenu({
       >
         {col > 0 && iconOf(f)}
         <span className="min-w-0 flex-1 truncate">{column.name}</span>
-        {f.source === "mail" && <LockGlyph />}
+        {f.readOnly && <LockGlyph />}
         {f.source && <SourceGlyph source={f.source} />}
       </DropdownMenuTrigger>
       <DropdownMenuContent sideOffset={4} data-density="comfortable" className={cn(menu, "w-[224px]")} onCloseAutoFocus={(event) => naming && event.preventDefault()}>
@@ -2463,13 +2457,11 @@ function HeadMenu({
             </DropdownMenuItem>
           </>
         )}
-        <DropdownMenuLabel className="sr-only">{WORDS[object][1]}</DropdownMenuLabel>
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-/** One record. It is drawn again only when something about it changes. */
 /** A list this short is in the page whole, so the browser can find any word in it. */
 const FEW = 60
 /** How many rows are ready above and below the ones that show. */
@@ -2563,6 +2555,7 @@ function Rows({
   )
 }
 
+/** One record. It is drawn again only when something about it changes. */
 const Row = React.memo(function Row({
   object,
   record,
@@ -3763,7 +3756,7 @@ function Overview({ object, record, events, notes, tasks, mail, onTab, onCompose
 function Details({ object, record }: { object: CrmObject; record: CrmRecord }) {
   const book = useBook()
   const [all, setAll] = React.useState(false)
-  const fields = [nameField(object), ...book.fields[object]]
+  const fields = [NAME, ...book.fields[object]]
   const shown = all ? [...fields, MADE] : fields.slice(0, 9)
   return (
     <section aria-label="Record details">
@@ -4343,7 +4336,7 @@ function CreateWindow({ preset, onClose, onCreate }: { preset: Preset; onClose: 
               )}
               {twin && (
                 <span role="status" className="text-[13px] text-ink-2">
-                  There is already {word === "company" ? "a company" : `a ${word}`} called {twin.name}.
+                  There is already a {word} called {twin.name}.
                 </span>
               )}
             </label>
@@ -5069,8 +5062,7 @@ const TYPE_ICONS: Record<CrmType, React.ReactNode> = {
 }
 const iconOf = (f: CrmField) => f.icon ?? TYPE_ICONS[f.type]
 const MADE: CrmField = { id: "createdAt", name: "Created", type: "date", icon: <ClockIcon size={14} />, readOnly: true, width: 160 }
-const NAME_FIELDS = Object.fromEntries(OBJECTS.map((object) => [object, { id: "name", name: "Name", type: "text", icon: <TypeIcon size={14} />, width: 250 }])) as Record<CrmObject, CrmField>
-const nameField = (object: CrmObject) => NAME_FIELDS[object]
+const NAME: CrmField = { id: "name", name: "Name", type: "text", icon: <TypeIcon size={14} />, width: 250 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -5269,7 +5261,7 @@ function rank(record: CrmRecord, f: CrmField, book: Book): string | number | nul
 
 /** The rows of a view: what passes its filters, in its order. What has no value comes last, both ways. */
 function arrange(items: CrmRecord[], view: CrmView, fields: CrmField[], book: Book) {
-  const every = new Map([NAME_FIELDS.companies, ...fields, MADE].map((f) => [f.id, f]))
+  const every = new Map([NAME, ...fields, MADE].map((f) => [f.id, f]))
   const kept = items.filter((record) =>
     view.filters.every((filter) => {
       const f = every.get(filter.field)
@@ -5388,8 +5380,7 @@ function everyMinute(onChange: () => void) {
 const minuteNow = () => Math.floor(Date.now() / 60000) * 60000
 /** The time in milliseconds, or null until the page runs: the server has another clock. */
 function useClock(given?: string) {
-  const clock = React.useSyncExternalStore(given ? never : everyMinute, given ? () => Date.parse(given) : minuteNow, given ? () => Date.parse(given) : () => null)
-  return clock
+  return React.useSyncExternalStore(given ? never : everyMinute, given ? () => Date.parse(given) : minuteNow, given ? () => Date.parse(given) : () => null)
 }
 
 /** The same function every time, that runs the newest code. */

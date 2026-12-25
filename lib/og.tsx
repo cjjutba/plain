@@ -7,6 +7,7 @@ import { ImageResponse } from "next/og";
 
 import { colourOf } from "./design-tokens";
 import { MARK } from "./mark";
+import { kept } from "./og-kept";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -43,8 +44,15 @@ async function painted(drawings: string[]) {
   return { width, height, src: `data:image/png;base64,${Buffer.from(await picture.arrayBuffer()).toString("base64")}` };
 }
 
-/** `drawings` are svg files in currentColor, shown above the title. */
-export async function ogImage({ kind, title, text, foot, drawings = [] }: { kind: string; title: string; text: string; foot: string; drawings?: string[] }) {
+/* `drawings` are svg files in currentColor, shown above the title. */
+type Picture = { kind: string; title: string; text: string; foot: string; drawings?: string[] };
+
+/** The picture as an answer. A build paints it once and the next builds take it from there. */
+export function ogImage(picture: Picture) {
+  return kept(picture, () => paint(picture));
+}
+
+async function paint({ kind, title, text, foot, drawings = [] }: Picture) {
   const icons = drawings.length > 0 && (await painted(drawings));
   return new ImageResponse(
     (

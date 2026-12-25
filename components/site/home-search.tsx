@@ -161,7 +161,7 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
                       {/* The one that comes is drawn over the other, which stays under it. */}
                       <Shot key={find.id} picture={find.picture} className={before === undefined ? undefined : "home-come"} style={{ animationDelay: `${n * STEP}ms`, animationDuration: `${COME}ms` }} />
                       <span className="sr-only">{find.title}</span>
-                      {find.pro && <ProBadge className="absolute top-3 left-3 z-10" />}
+                      {find.pro && <ProBadge className="absolute top-3 left-3 z-10 my-0" />}
                     </Link>
                   </li>
                 ))}

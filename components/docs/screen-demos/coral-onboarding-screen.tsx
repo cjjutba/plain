@@ -83,9 +83,7 @@ function CoralOnboardingDemo() {
           if (bank.id === "broken-bank") return { error: "The bank turned the login down. Check that online banking is on for this account, then try again." };
           return accounts(bank.name, bank.id);
         }}
-        onAddAccount={async () => {
-          await later();
-        }}
+        onAddAccount={() => later()}
         onRemoveAccount={() => later(500)}
         onBuild={() => later(4200)}
         onExit={async () => {

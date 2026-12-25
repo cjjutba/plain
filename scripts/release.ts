@@ -43,10 +43,6 @@ const releaseFile = (version: string) => `${RELEASES_DIR}/${version}.md`;
 /* A fork can name its branch anything, so its name counts for nothing. */
 const branchName = () => (env.FORK === "true" ? "" : (env.HEAD_REF ?? git("branch", "--show-current")));
 
-/* ---------------------------------------------------------------- */
-/* The next version                                                   */
-/* ---------------------------------------------------------------- */
-
 const BUMPS = ["patch", "minor", "major"] as const;
 type Level = 0 | 1 | 2;
 type Reason = { level: Level; text: string };
@@ -192,10 +188,6 @@ function printPlan() {
   console.log(out.join("\n"));
 }
 
-/* ---------------------------------------------------------------- */
-/* Writing it                                                         */
-/* ---------------------------------------------------------------- */
-
 function replaceVersion(file: string, pattern: RegExp, version: string) {
   const source = read(file);
   if (!pattern.test(source)) throw new Error(`${file} has no version to change.`);
@@ -221,10 +213,6 @@ function write(version: string | undefined, title: string | undefined) {
   replaceVersion("lib/site.ts", /(KIT_VERSION = ")[^"]+"/, version);
   console.log(`Wrote ${version}:\n\n${git("status", "--short")}\n\n${text}`);
 }
-
-/* ---------------------------------------------------------------- */
-/* Pull requests                                                      */
-/* ---------------------------------------------------------------- */
 
 /* What people get: the site, the registry and the MCP server. */
 const SHIPPED = /^(app|components|lib|public|registry)\/|^(registry\.json|next\.config\.ts|proxy\.ts)$/;
@@ -299,10 +287,6 @@ function withdraw(branch: string, into: string, base: string) {
   return `${version} is withdrawn. The version is ${older} again, and its notes wait for the next release.`;
 }
 
-/* ---------------------------------------------------------------- */
-/* Publishing                                                         */
-/* ---------------------------------------------------------------- */
-
 /**
  * The version this push has to release. A push counts when it touched the
  * release file of the current version and that version has no tag. A hotfix
@@ -353,7 +337,7 @@ async function live(version: string) {
   };
 
   /* Vercel builds one deployment at a time, so previews can be ahead of this one. */
-  const until = Date.now() + Number(env.LIVE_TIMEOUT_SECONDS ?? 1500) * 1000;
+  const until = Date.now() + 1_500_000;
   for (;;) {
     const found = await problem().catch((error: Error) => `${SITE_URL} did not answer: ${error.message}`);
     if (!found) return console.log(`${SITE_URL} serves ${version}.`);

@@ -1,4 +1,5 @@
-import { keepFace } from "./face";
+import { keepFace, keepImage } from "./face";
+import { arriving } from "./member";
 
 /** What the account server answers. It never throws: a failure has `error`, with words to show. */
 export type Answer<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: string };
@@ -84,11 +85,17 @@ export function ownPage(path: string | null | undefined, origin = window.locatio
 
 /** Signed in: does what was wanted, and opens the page someone came from. */
 export async function arrive() {
+  arriving(true);
   const { next, news, save, buy } = takeWish();
   await Promise.all([news && call("account/news", "PUT", { on: true }), save && call(`account/saved/${save}`, "PUT")]);
   /* The answer also leaves the cookie the header reads. */
   const account = await call<Account>("account");
-  if (account.ok) keepFace(account.data);
+  if (account.ok) {
+    keepFace(account.data);
+    /* The page after this one opens with the picture, when it comes in time. */
+    await Promise.race([keepImage(), new Promise((over) => setTimeout(over, 800))]);
+  }
+  if (account.status === 401) arriving(false);
   /* Someone who has Pro already sees it, and doesn't pay twice. */
   if (buy) return account.ok && account.data.pro ? window.location.replace("/account") : goPay(buy);
   const to = ownPage(next) ?? "/account";

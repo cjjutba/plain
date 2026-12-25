@@ -37,15 +37,6 @@ export const TYPE_SECTIONS: DocSection[] = [
           Interface text is <Code>--fs-ui</Code>: 14px, or 13px in compact density. Labels, inputs, menus and rows use it, so switching density
           resizes text and controls together. Hints, counts and other small text keep a fixed size.
         </p>
-        <TokenList>
-          <TokenRow
-            preview={<span className="text-[length:var(--fs-ui)] font-medium">Aa</span>}
-            name="Interface text"
-            token="--fs-ui"
-            note="Labels, buttons, menus, fields and table cells"
-            value="14px, compact 13px"
-          />
-        </TokenList>
         <Snippet name="tailwind" lang="html" code={`<p class="text-[length:var(--fs-ui)] text-ink-2">Updated today</p>`} />
         <p>
           Write it in that long form. A named size like <Code>text-ui</Code> looks like a colour to <Code>cn()</Code>, which then drops your

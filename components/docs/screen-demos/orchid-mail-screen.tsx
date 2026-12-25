@@ -23,7 +23,6 @@ const VIEWS = [
   { value: "error", label: "Error" },
 ];
 
-/** What each view starts with. */
 const STARTS: Record<string, Partial<OrchidMailScreenProps>> = {
   open: { defaultOpenId: "tower" },
   reply: { defaultOpenId: "tower", defaultOpen: "reply", defaultSettings: { hints: true } },

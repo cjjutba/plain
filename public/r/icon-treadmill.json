@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-treadmill",
+  "title": "Treadmill icon",
+  "description": "The belt runs.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/treadmill.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"frame\", as: \"line\", d: \"M12.25 11.5L10.5 3.25H7.25\" },\n  { part: \"belt\", as: \"body\", d: \"M2.85 11.5h10.3c.84 0 1.35 .51 1.35 1.35v.05c0 .84-.51 1.35-1.35 1.35h-10.3c-.84 0-1.35-.51-1.35-1.35v-.05c0-.84 .51-1.35 1.35-1.35Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M4.25 9.25H7M3 6.75h2.5\", stone: true },\n]\n\n/* The belt runs. */\nconst motion: IconMotion = {\n  frame: settle(0.1),\n  belt: settle(0.1),\n  mark: nudge(-1.4, 0),\n}\n\nfunction TreadmillIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TreadmillIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/treadmill.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

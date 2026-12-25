@@ -3,7 +3,6 @@
   "name": "kbd",
   "title": "Kbd",
   "description": "A keyboard key in mono, with KbdGroup for keys pressed together.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"

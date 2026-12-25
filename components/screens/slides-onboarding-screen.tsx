@@ -181,7 +181,7 @@ const ENTERPRISE: SlidesEnterprise = {
   lead: "Company has everything in Studio, and:",
   features: ["One pool of drafts for everyone", "Training for your team", "Templates made for you", "Finer admin controls", "SAML and SSO", "An agreed response time"],
   action: "Contact us",
-  href: "#",
+  href: "",
 }
 const STARTS: SlidesStart[] = [
   { value: "idea", label: "An idea", field: "line", ask: "What is it about?", placeholder: "A plan for the spring launch" },
@@ -228,9 +228,9 @@ const MOTION = `
 type FaceProps = { name: string; topic: string }
 
 /** The small line at the top of a slide. */
-function Head({ name, end, className }: { name: string; end?: string; className?: string }) {
+function Head({ name, end }: { name: string; end?: string }) {
   return (
-    <span className={cn("absolute inset-x-3 top-2.5 flex justify-between gap-4 text-[5.5px] leading-[8px] opacity-75", className)}>
+    <span className="absolute inset-x-3 top-2.5 flex justify-between gap-4 text-[5.5px] leading-[8px] opacity-75">
       <span className="truncate">{name}</span>
       {end && <span>{end}</span>}
     </span>
@@ -521,7 +521,7 @@ function Deck({ name, topic, blank, runs }: FaceProps & { blank: boolean; runs: 
 type Shown = { value: string; title: string; layout: NonNullable<SlidesKind["layout"]> }
 
 /** A slide in the editor, 580 by 326. The small one in the strip is the same one, scaled down. */
-function BigSlide({ name, title, layout }: FaceProps & Omit<Shown, "value">) {
+function BigSlide({ name, title, layout }: { name: string } & Omit<Shown, "value">) {
   const tone = { timeline: "bg-(--sky) text-(--night)", chart: "bg-(--cream) text-(--night)", statement: "bg-(--cobalt) text-(--chalk)", grid: "bg-(--butter) text-(--night)" }[layout]
   const text = "text-[10.5px] leading-[14px]"
   return (
@@ -628,11 +628,11 @@ function Editor({ name, topic, shown, asked }: FaceProps & { shown: Shown; asked
         <div className="relative h-[326px] w-[580px] overflow-hidden rounded-[8px]">
           {gone && (
             <div key={`${gone.value}-out`} className="absolute inset-0 animate-[slides-turn-out_620ms_var(--motion-in-out)_both] [--to:-103%]" onAnimationEnd={() => setGone(null)}>
-              <BigSlide name={name} topic={topic} title={gone.title} layout={gone.layout} />
+              <BigSlide name={name} title={gone.title} layout={gone.layout} />
             </div>
           )}
           <div key={shown.value} className={cn("absolute inset-0 [--from:103%]", gone && "animate-[slides-turn-in_620ms_var(--motion-in-out)_both]")}>
-            <BigSlide name={name} topic={topic} title={shown.title} layout={shown.layout} />
+            <BigSlide name={name} title={shown.title} layout={shown.layout} />
           </div>
         </div>
         <div className="mt-4 flex justify-between">
@@ -640,7 +640,7 @@ function Editor({ name, topic, shown, asked }: FaceProps & { shown: Shown; asked
           <span className={cn(thumb, "overflow-visible outline-2 outline-offset-2 outline-ink")}>
             <span className="absolute inset-0 overflow-hidden rounded-[5px]">
               <span key={shown.value} className="absolute start-0 top-0 block origin-top-left scale-[0.1779] animate-[slides-fade_500ms_ease-out_both]">
-                <BigSlide name={name} topic={topic} title={shown.title} layout={shown.layout} />
+                <BigSlide name={name} title={shown.title} layout={shown.layout} />
               </span>
             </span>
           </span>
@@ -1432,9 +1432,11 @@ function PlanStep({
         <section className="mt-6 flex flex-col gap-6 rounded-(--card-radius) border border-line p-5 sm:flex-row sm:justify-center sm:gap-10 lg:mt-8 lg:min-h-[217px] lg:gap-0">
           <div className="flex flex-col items-start justify-between gap-6 lg:w-[244px]">
             <h2 className="max-w-[190px] text-[18px] leading-[22px] font-medium tracking-[-0.011em]">{enterprise.title}</h2>
-            <Button asChild className={cn(flat, "h-9 px-3!")}>
-              <a href={enterprise.href}>{enterprise.action}</a>
-            </Button>
+            {enterprise.href && (
+              <Button asChild className={cn(flat, "h-9 px-3!")}>
+                <a href={enterprise.href}>{enterprise.action}</a>
+              </Button>
+            )}
           </div>
           <div className="text-[12px] leading-4 lg:w-[348px]">
             <p className="mb-2.5 text-[14px] leading-5 font-medium">{enterprise.lead}</p>

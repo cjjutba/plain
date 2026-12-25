@@ -3,7 +3,6 @@
   "name": "stepper",
   "title": "Stepper",
   "description": "Where someone is in a fixed sequence. Finished steps show a check, and later steps are grey.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

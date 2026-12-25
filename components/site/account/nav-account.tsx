@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 
 import { useCallOff, useOnDemand } from "@/components/site/on-demand";
 import { Button } from "@/components/ui/button";
 import { ACCOUNTS_ON } from "@/lib/accounts";
+import { cn } from "@/lib/utils";
 
-import { FacePicture, useFace } from "./face";
-import { accountOnce, join, onJoin, useWho, type Join } from "./who";
+import { faceNow, HeaderFace, keepFace, keepImage, useFace } from "./face";
+import { showWho, type Who } from "./member";
+import { accountOnce, join, onJoin, useWho, whoNow, type Join } from "./who";
 
 const loadMenu = () => import("./me-menu").then((m) => m.MeMenu);
 const loadWindow = () => import("./join-window").then((m) => m.JoinWindow);
@@ -16,21 +18,24 @@ const loadWindow = () => import("./join-window").then((m) => m.JoinWindow);
 /** Safari does not focus a button that is pressed, and closing gives the focus back to it. */
 const focusOn = (e: React.MouseEvent<HTMLElement>) => e.currentTarget.focus();
 
-function Me({ pro }: { pro: boolean }) {
+function Me({ who }: { who: Who }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const [Menu, want] = useOnDemand(loadMenu, close);
   useCallOff(open && !Menu, close);
   const face = useFace();
+  const member = who !== "visitor";
   useEffect(() => {
+    if (who === "visitor" || who === "in") return;
     /* The answer brings the face. Only a browser that hasn't got it yet has to ask. */
-    if (!face) void accountOnce();
-  }, [face]);
+    if (face) void keepImage();
+    else void accountOnce();
+  }, [face, who]);
   const button = (
     <Button
       variant="secondary"
       size="icon"
-      className="relative overflow-hidden"
+      className="relative overflow-hidden visitor:hidden"
       aria-label="Your account"
       onPointerEnter={want}
       onFocus={want}
@@ -50,11 +55,12 @@ function Me({ pro }: { pro: boolean }) {
         },
       })}
     >
-      <FacePicture face={face} className="absolute -inset-px text-[12px]" />
+      <HeaderFace face={face} />
     </Button>
   );
-  return Menu ? (
-    <Menu pro={pro} open={open} onOpenChange={setOpen}>
+  /* The menu goes with the person, so the next one never sees the name in it. */
+  return Menu && member ? (
+    <Menu pro={who === "pro"} open={open} onOpenChange={setOpen}>
       {button}
     </Menu>
   ) : (
@@ -81,28 +87,40 @@ function Joining() {
   return Window && what ? <Window open={open} onOpenChange={setOpen} what={what} /> : null;
 }
 
-/** The end of the header: `children` for a visitor while accounts are off, then Join free, Get Pro, or only the menu. */
+/**
+ * The end of the header: `children` for a visitor while accounts are off, then Join free, Unlock Pro, or only the menu.
+ * A page is a file for everyone, so it has all of them. What MEMBER_SCRIPT put on <html> shows the right ones
+ * from the first paint, and nobody who is signed in sees Join free first.
+ */
 export function NavAccount({ className, children }: { className?: string; children: React.ReactNode }) {
   const who = useWho();
-  if (who === "visitor" && !ACCOUNTS_ON) return children;
+  const face = useFace();
+  useLayoutEffect(() => {
+    /* The first `who` and `face` are always a visitor's, because the page is a file. So this asks again. */
+    if (whoNow() === "visitor" && faceNow()) keepFace(null);
+    showWho(faceNow());
+  }, [who, face]);
   return (
     <>
-      {who === "visitor" && (
-        <Button
-          onClick={(e) => {
-            focusOn(e);
-            join({ wish: { next: window.location.pathname + window.location.search } });
-          }}
-        >
-          Join free
-        </Button>
+      {ACCOUNTS_ON ? (
+        <>
+          <Button
+            className="member:hidden"
+            onClick={(e) => {
+              focusOn(e);
+              join({ wish: { next: window.location.pathname + window.location.search } });
+            }}
+          >
+            Join free
+          </Button>
+          <Button asChild className={cn("not-free:hidden", className)}>
+            <Link href="/pricing">Unlock Pro</Link>
+          </Button>
+        </>
+      ) : (
+        <div className="contents member:hidden">{children}</div>
       )}
-      {who === "free" && ACCOUNTS_ON && (
-        <Button asChild className={className}>
-          <Link href="/pricing">Get Pro</Link>
-        </Button>
-      )}
-      {who !== "visitor" && <Me pro={who === "pro"} />}
+      <Me who={who} />
       <Joining />
     </>
   );

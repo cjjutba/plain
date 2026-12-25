@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "tips", as: "line", d: "M5.63 3.1l2.12 2.12M10.58 8.05l2.12 2.12", cut: true, stone: true },
 ]
 
-/* It pulls, and the ends buzz. */
+/* It pulls and springs back. */
 const motion: IconMotion = {
   magnet: nudge(1.1, -1.1),
   tips: nudge(1.1, -1.1),

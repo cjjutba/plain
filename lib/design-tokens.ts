@@ -167,7 +167,7 @@ export const Z_LAYERS = [
 /** How many values each page shows, for the overview cards. */
 export const TOKEN_COUNTS: Record<string, number> = {
   "/design-system/colour": COLOUR_GROUPS.reduce((n, g) => n + g.tokens.length, 0) + SHADOWS.length + Z_LAYERS.length,
-  "/design-system/typography": FONTS.length + WEIGHTS.length + 1 + SPACING.length + DENSITY.length + RADII.length,
+  "/design-system/typography": FONTS.length + WEIGHTS.length + SPACING.length + DENSITY.length + RADII.length,
   "/design-system/motion": DURATIONS.length + EASINGS.length,
   "/design-system/iconography": ICON_SIZES.length + FOCUS_KINDS.length,
 };
