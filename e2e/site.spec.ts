@@ -569,16 +569,24 @@ test("the screens at the top stay still for less motion, and the keyboard and th
 test("the home page shows a product, parts that follow the tokens and the line to install, by keyboard", async ({ page }) => {
   await open(page, "/");
 
-  /* The product with the focus shows its pages, and the link opens it. */
-  const products = page.locator("#products");
-  const clinic = products.getByRole("link", { name: /^Clinic notes app/ });
-  await clinic.focus();
-  await expect(products.getByText("Check the note").filter({ visible: true })).toHaveCount(1);
-  await expect(clinic).toHaveAttribute("href", "/products/clinic-notes-app");
-  /* So does the one the mouse rests on. */
-  await products.getByRole("link", { name: /^Payments app/ }).hover();
-  await expect(products.getByText("Send an invoice").filter({ visible: true })).toHaveCount(1);
-  await expect(products.getByText("Check the note").filter({ visible: true })).toHaveCount(0);
+  /* Every finished app is one link, with a picture that fills its tile. */
+  const apps = page.locator("#products").getByRole("link");
+  await expect(page.locator("#products").getByRole("link", { name: "Clinic notes" })).toHaveAttribute("href", "/products/clinic-notes-app");
+  const desktop = page.viewportSize()!;
+  for (const width of [390, 640, desktop.width]) {
+    await page.setViewportSize({ width, height: desktop.height });
+    for (const app of await apps.all()) {
+      await app.scrollIntoViewIfNeeded();
+      const img = app.locator("img:visible");
+      await expect.poll(() => img.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0)).toBe(true);
+      const short = await app.evaluate((link) => {
+        const tile = link.firstElementChild!.getBoundingClientRect();
+        const picture = [...link.querySelectorAll("img")].find((one) => one.offsetWidth)!.getBoundingClientRect();
+        return Math.max(tile.bottom - picture.bottom, tile.right - picture.right, picture.left - tile.left, picture.top - tile.top);
+      });
+      expect(short, `${await app.innerText()} at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  }
 
   await expect(page.locator("#screens").getByRole("link", { name: /^Booking/ })).toHaveAttribute("href", "/screens/booking");
 

@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
-import { HomeProducts } from "@/components/site/home-products";
+import { HomeProducts, type HomeProduct } from "@/components/site/home-products";
 import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { Start } from "@/components/site/home-start";
 import { HomeGroups, HomeSteps, type HomeStep } from "@/components/site/home-steps";
 import { HomeTheme } from "@/components/site/home-theme";
 import { ProBadge } from "@/components/site/pro-badge";
-import { ProductIcon } from "@/components/site/product-icon";
 import { Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { BLOCK_COUNT } from "@/lib/blocks";
@@ -16,12 +15,11 @@ import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf, type ProProduct } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf } from "@/lib/pro";
 import { filesOf, kindOf, landing, packageName, packagesOf, type Kind } from "@/lib/registry";
 import { SCREEN_COUNT, findScreen, screensIn, type ScreenCategory } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
-import { tourOf } from "@/lib/tour";
 
 export const metadata: Metadata = {
   title: { absolute: "Plain: real product screens for React, with the code" },
@@ -84,29 +82,26 @@ const FREE_GROUPS = [
 const SHORT: Record<string, string> = { billing: "Billing", studio: "AI studio", console: "Console" };
 const PRO_GROUPS = PRO_SETS.map((set) => ({ id: set.id, title: SHORT[set.id] ?? set.label, count: set.screens.length, href: `/screens/${set.id}` }));
 
-/* Two pages of each product to show under its cover. Any other product shows the first ones it has. */
-const PAGES: Record<string, [string, string]> = {
-  "ai-assistant-app": ["ask", "upgrade"],
-  "product-analytics-app": ["dashboards", "replays"],
-  "user-accounts-app": ["users", "look"],
-  "inspiration-gallery": ["picture", "your-page"],
-  "code-review-app": ["problems", "insights"],
-  "developer-cloud": ["projects", "watch"],
-  "payments-app": ["invoice", "report"],
-  "business-account-app": ["send", "cards"],
-  "forms-and-surveys-app": ["build", "answers"],
-  "clinic-notes-app": ["today", "record"],
+/* The tile of each product, in the order of the grid: its size, and the part of a page that says most about the product. The page is the one on its card, or the one named here. Any other product comes after them as a small tile. */
+const TILES: Record<string, Pick<HomeProduct, "size" | "crop" | "row"> & { page?: string }> = {
+  "ai-assistant-app": { size: "large", row: true, crop: { x: 0, y: 0, width: 1384, phone: 140 } },
+  "payments-app": { size: "small", crop: { x: 82, y: 156, width: 560, phone: 118 } },
+  "inspiration-gallery": { size: "tall", crop: { x: 14, y: 124, width: 500 } },
+  "developer-cloud": { size: "small", crop: { x: 262, y: 84, width: 660 }, page: "watch" },
+  "user-accounts-app": { size: "small", crop: { x: 338, y: 146, width: 620 }, page: "users" },
+  "business-account-app": { size: "tall", row: true, crop: { x: 160, y: 60, width: 545 } },
+  "product-analytics-app": { size: "large", crop: { x: 229, y: 22, width: 1183, phone: 56 } },
+  "code-review-app": { size: "small", crop: { x: 246, y: 10, width: 700 } },
+  "clinic-notes-app": { size: "small", crop: { x: 235, y: 60, width: 640 } },
+  "forms-and-surveys-app": { size: "small", crop: { x: 280, y: 166, width: 860 }, page: "build" },
 };
-const pagesOf = (product: ProProduct) => [...new Set([SHOWCASE[product.slug].cover, ...(PAGES[product.slug] ?? product.flows.map((flow) => flow.id))])].slice(0, 3);
+const PLACES = Object.keys(TILES);
+const placeOf = (slug: string) => (PLACES.includes(slug) ? PLACES.indexOf(slug) : PLACES.length);
 
-const PRODUCTS = PRO_PRODUCTS.map((product) => ({
-  slug: product.slug,
-  title: product.title,
-  line: SHOWCASE[product.slug].line,
-  href: `/products/${product.slug}`,
-  icon: <ProductIcon slug={product.slug} />,
-  pages: tourOf(product, pagesOf(product)).map(({ id, title, pictures }) => ({ id, title, pictures })),
-}));
+const PRODUCTS = PRO_PRODUCTS.map((product): HomeProduct => {
+  const { page, ...tile } = TILES[product.slug] ?? { size: "small", crop: { x: 0, y: 0, width: 1440 } };
+  return { ...tile, slug: product.slug, name: product.title.replace(/ app$/, ""), href: `/products/${product.slug}`, pictures: picturesOf(`${product.name}-flow-${page ?? SHOWCASE[product.slug].cover}`) };
+}).sort((a, b) => placeOf(a.slug) - placeOf(b.slug));
 
 const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];
 const CLIENTS = AGENTS.flatMap((id) => {
