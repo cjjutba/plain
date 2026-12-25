@@ -306,7 +306,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                   {asked ? (
                     <span className="flex flex-1 items-center gap-2 px-3">
                       <span id={`${id}-${g.id}`}>{g.label}</span>
-                      {g.pro && <ProBadge small className="h-[18px] px-1.5 text-[11px]" />}
+                      {g.pro && <ProBadge small />}
                       <Count className="ms-auto">{g.items.length}</Count>
                     </span>
                   ) : (
@@ -319,7 +319,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                         className="flex h-(--nav) min-w-0 flex-1 items-center gap-2 rounded-lg ps-3 pe-8.5 transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset aria-[current=page]:bg-raised aria-[current=page]:shadow-raised"
                       >
                         <span className="truncate">{g.label}</span>
-                        {g.pro && <ProBadge small className="h-[18px] px-1.5 text-[11px] in-aria-[current=page]:text-ink" />}
+                        {g.pro && <ProBadge small />}
                         <Count className="ms-auto">{g.items.length}</Count>
                       </Link>
                       <CollapsibleTrigger
@@ -341,7 +341,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                           <Link href={i.href} aria-label={i.label === i.title ? undefined : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
                             <span className="flex-1">{i.label}</span>
                             {i.pro && g.pro && <span className="sr-only">Pro</span>}
-                            {i.pro && !g.pro && <ProBadge small className="h-[18px] px-1.5 text-[11px] in-data-[active=true]:text-ink" />}
+                            {i.pro && !g.pro && <ProBadge small />}
                             {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
                           </Link>
                         </SidebarMenuButton>

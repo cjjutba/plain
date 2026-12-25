@@ -40,7 +40,7 @@ export function ProCard({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-[14.5px] font-medium">
             <span className="truncate">{title}</span>
-            <ProBadge small />
+            <ProBadge small className="relative z-1" />
             {from && <span className="truncate text-[12.5px] font-normal text-ink-2">{from}</span>}
           </span>
         </span>

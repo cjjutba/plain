@@ -23,8 +23,8 @@ export function CardGrid({ cards, className }: { cards: Card[]; className?: stri
           <h3 className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-snug font-medium sm:mt-3.5 sm:text-[16px]">
             <Link href={card.href} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
               {card.title}
+              {card.pro && <ProBadge small className="relative z-1 ms-2 align-middle" />}
             </Link>
-            {card.pro && <ProBadge />}
           </h3>
           <p className="mt-1 text-[14.5px] leading-relaxed text-ink-2 max-sm:hidden">{card.text}</p>
         </li>

@@ -39,7 +39,7 @@ export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen 
       wide
       title={screen.title}
       aside={<SaveButton title={screen.title} />}
-      badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
+      badge={<ProBadge />}
       above={<A href={`/screens/${set.id}`}>{set.label}</A>}
       text={screen.summary ?? screen.description}
       top={<ProStage title={screen.title} views={viewsOf(screen)} mode={screen.mode} list="Pages and states" />}
@@ -67,7 +67,7 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
       wide
       title={piece.title}
       aside={<SaveButton title={piece.title} />}
-      badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
+      badge={<ProBadge />}
       above={
         <>
           {KINDS[piece.kind]} in <A href={home}>{product.title}</A>

@@ -66,8 +66,8 @@ when a task leaves you a choice.
   another style.
 - `lib/mark.ts`: the Plain mark as paths. `components/site/logo.tsx` draws it
   (`Logo`, and `PlainMark` alone) and so does `lib/og.tsx`. `app/icon.svg`,
-  `app/favicon.ico` and `app/apple-icon.png` are the same drawing, so change them
-  together.
+  `app/favicon.ico`, `app/apple-icon.png` and the Pro badge in `app/site.css` are the same
+  drawing, so change them together.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
@@ -299,7 +299,7 @@ when a task leaves you a choice.
 - Never put anything from Plain Pro here but its names, descriptions, search
   words, pictures and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
-- Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
+- Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats in a list. In the sidebar a
   group that is all Pro has it once, on its name, and so do the lists on the home page.
   The products page and a product's own page have it once, beside the title. What is free has no badge and no
   "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.

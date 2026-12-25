@@ -58,18 +58,55 @@
     animation: phone-menu-hide var(--motion-base) forwards;
   }
 }
-/* PROTOTYPE */
-.pb{--pb-bg:color-mix(in oklab,var(--brand) 14%,var(--surface));display:inline-flex;flex-shrink:0;align-items:center;gap:4px;height:22px;padding:0 9px 0 6px;border-radius:99px;font-size:12px;font-weight:600;line-height:1;letter-spacing:0;color:var(--brand);border:1px solid color-mix(in oklab,var(--brand) 42%,var(--surface));background:linear-gradient(180deg,color-mix(in oklab,var(--brand) 9%,var(--surface)),color-mix(in oklab,var(--brand) 24%,var(--surface)));box-shadow:0 0 10px -2px color-mix(in oklab,var(--brand) 35%,transparent)}
-.pb svg{width:13px;height:13px}
-.pb[data-small]{width:18px;height:18px;padding:0;justify-content:center;box-shadow:none}
-.pb[data-small] svg{width:11px;height:11px}
-.pb-body{fill:currentColor}.pb-stone{fill:currentColor;opacity:.6}
-.pb-gem{display:none}
-[data-badge=b] .pb-gem{display:block}[data-badge=b] .pb-mark{display:none}
-[data-badge=b] .pb{}
-[data-badge=c] .pb{color:#fff;border-color:color-mix(in oklab,#1d4fdb 70%,#fff);background:linear-gradient(180deg,#4a78f5,#1d4fdb);box-shadow:0 1px 6px -1px color-mix(in oklab,#1d4fdb 55%,transparent)}
-[data-badge=c] .pb[data-small]{box-shadow:none}
-[data-badge=d] .pb{color:var(--ink);border-color:color-mix(in oklab,var(--brand) 40%,var(--line-strong));background:linear-gradient(180deg,var(--surface),color-mix(in oklab,var(--brand) 16%,var(--surface)))}
-[data-badge=d] .pb-stone{fill:var(--brand);opacity:1}
-.pb{margin-block:-4px;color:color-mix(in oklab,var(--brand) 88%,var(--ink));border-color:color-mix(in oklab,var(--brand) 60%,var(--surface));background:linear-gradient(180deg,color-mix(in oklab,var(--brand) 12%,var(--surface)),color-mix(in oklab,var(--brand) 32%,var(--surface)));box-shadow:0 0 12px -1px color-mix(in oklab,var(--brand) 42%,transparent)}
-.pb.absolute{margin:0}
+
+/*
+ * The Pro badge (components/site/pro-badge.tsx). Its ground is solid, so it reads the same on a
+ * picture. The mark is MARK.small of lib/mark.ts, as a mask in the colour of the words.
+ */
+@layer components {
+  .pro-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 22px;
+    /* Taller than the words beside it, and it must not push their line. */
+    margin-block: -4px;
+    padding-inline: 6px 9px;
+    border: 1px solid color-mix(in oklab, var(--brand) 60%, var(--surface));
+    border-radius: 999px;
+    background: linear-gradient(color-mix(in oklab, var(--brand) 12%, var(--surface)), color-mix(in oklab, var(--brand) 32%, var(--surface)));
+    box-shadow: 0 0 12px -1px color-mix(in oklab, var(--brand) 42%, transparent);
+    color: color-mix(in oklab, var(--brand) 88%, var(--ink));
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .pro-badge::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M.5 16.4C.5 24.4 7.5 30.5 16.2 30.5C25 30.5 31.5 23.8 31.5 19C31.5 16.5 29.5 14.9 27.1 14.9C23.2 14.9 23 19.2 18.7 19.2C15.9 19.2 13 16.3 12 13.3C11 10.4 9.8 7.6 5.9 7.6C2.1 7.6 .5 12 .5 16.4Z'/%3E%3Cpath fill-opacity='.6' d='M21 13.6C24.4 13.6 27.8 10.7 27.8 7.3C27.8 4.1 24.8 1.7 21.6 1.7C18.3 1.7 14.9 4.4 14.9 7.8C14.9 11 17.8 13.6 21 13.6Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .pro-badge[data-pro="small"] {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    box-shadow: none;
+  }
+  .pro-badge[data-pro="small"]::before {
+    width: 11px;
+    height: 11px;
+  }
+  /* High contrast takes the background away, and the mark is one. */
+  @media (forced-colors: active) {
+    .pro-badge::before {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

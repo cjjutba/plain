@@ -50,12 +50,13 @@ function Card({ card, eager }: { card: LibraryCard; eager?: boolean }) {
     /* What has no picture at phone size takes the whole row on a phone. */
     <li className={cn("relative min-w-0", !card.pictures?.phone && "max-sm:col-span-2")}>
       <CardPicture card={card} eager={eager} />
-      <p className="mt-3 flex items-center gap-2 text-[14px]">
+      <p className="mt-3 flex text-[14px]">
         {/* The link covers the picture too. */}
-        <Link href={card.href} prefetch={false} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
-          {card.title}
+        <Link href={card.href} prefetch={false} className="flex min-w-0 items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
+          <span className="truncate">{card.title}</span>
+          {/* Over the picture's link and still a part of it, so it has its hint and opens the card. */}
+          {card.pro && <ProBadge small className="relative z-1" />}
         </Link>
-        {card.pro && <ProBadge small />}
       </p>
     </li>
   );
