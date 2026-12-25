@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Grab } from "@/components/site/grab";
-import { MEMBER_SCRIPT } from "@/lib/accounts";
 import { FOLD_SCRIPT } from "@/lib/folds";
 import { LOOK_SCRIPT } from "@/lib/look";
+import { MEMBER_SCRIPT } from "@/lib/member-script";
 import { SITE_URL } from "@/lib/site";
 import { FONTS } from "./fonts";
 import "./site.css";

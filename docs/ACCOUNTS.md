@@ -41,7 +41,7 @@ A new address goes in `FORWARDED` and in `run_worker_first` in `wrangler.jsonc`.
 - The picture and name come from Google, and only for someone who used it. The header keeps the
   picture and the first letters in the browser (`components/site/account/face.tsx`), and forgets
   them after signing out.
-- A page is a file, the same for everyone. `MEMBER_SCRIPT` in `lib/accounts.ts` puts who is signed
+- A page is a file, the same for everyone. `MEMBER_SCRIPT` in `lib/member-script.ts` puts who is signed
   in on `<html>` before the first paint, from a cookie that opens nothing. Show or hide with the
   classes `member:hidden`, `visitor:hidden` and `not-free:hidden`, not with `useWho` alone, or the
   wrong one shows until the code has loaded. The session is in a cookie no script can read.

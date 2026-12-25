@@ -31,7 +31,7 @@ export function faceNow() {
   return shown as Face | null;
 }
 
-function show(face: Face | null) {
+export function showFace(face: Face | null) {
   shown = face;
   try {
     if (face) localStorage.setItem(FACE_KEY, JSON.stringify(face));
@@ -45,34 +45,13 @@ function show(face: Face | null) {
 export function keepFace(account: Account | null) {
   const face = account && faceOf(account);
   const before = faceNow();
-  show(face && before?.picture === face.picture ? { ...face, image: before?.image } : face);
+  showFace(face && before?.picture === face.picture ? { ...face, image: before?.image } : face);
 }
-
-/** A picture this small is what we ask Google for. A much larger one would slow every page down. */
-const MOST = 60_000;
-/** Addresses that gave no picture. The next page may try again. */
-const refused = new Set<string>();
 
 /** Keeps the picture itself beside its address. Without it the header loads the picture on each page. */
 export async function keepImage() {
   const { picture, image } = faceNow() ?? {};
-  if (!picture || image || refused.has(picture)) return;
-  refused.add(picture);
-  try {
-    const response = await fetch(picture, { referrerPolicy: "no-referrer", credentials: "omit" });
-    const blob = await response.blob();
-    if (!response.ok || blob.size > MOST || !/^image\/(png|jpeg|webp|gif)$/.test(blob.type)) return;
-    const text = await new Promise<string>((done, fail) => {
-      const reader = new FileReader();
-      reader.onload = () => done(reader.result as string);
-      reader.onerror = fail;
-      reader.readAsDataURL(blob);
-    });
-    const now = faceNow();
-    if (now?.picture === picture) show({ ...now, image: text });
-  } catch {
-    /* No connection, or Google said no. The address still works for an <img>. */
-  }
+  if (picture && !image) await import("./keep-image").then((one) => one.keepImage(picture)).catch(() => {});
 }
 
 function subscribe(changed: () => void) {

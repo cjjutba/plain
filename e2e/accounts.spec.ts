@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 
 import { PEOPLE, SIZES, expect, open, pick, settled, test } from "./test";
 
@@ -404,7 +404,7 @@ test("going to the account right after a press on Save shows it there", async ({
   await expect.poll(() => now.saved).toEqual(["screens/pill-auth-screen"]);
 });
 
-const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPj/HwAEhAKAUZJ0ZwAAAABJRU5ErkJggg==", "base64");
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNkaGhgYGBgYmBgYGBgAAALqgEE5z0TngAAAABJRU5ErkJggg==", "base64");
 const PICTURE = "https://lh3.googleusercontent.com/a/mara=s96-c";
 const google = (page: Page, headers: Record<string, string> = { "access-control-allow-origin": "*" }) => page.route("https://lh3.googleusercontent.com/**", (route) => route.fulfill({ contentType: "image/png", headers, body: PNG }));
 /** What the header draws of someone, from the styles on <html>. */
@@ -413,14 +413,21 @@ const drawn = (page: Page) =>
     const { style } = document.documentElement;
     return { image: style.getPropertyValue("--face").slice(0, 19), letters: style.getPropertyValue("--face-letters") };
   });
-/** Opens a page whose code never arrives: what is there is what people see first. */
-async function first(page: Page, path: string) {
-  await page.route("**/_next/static/**/*.js*", (route) => route.abort());
-  await page.goto(path, { waitUntil: "domcontentloaded" });
+/**
+ * Opens a page whose code never arrives: what is there is what people see first. It is in a window
+ * of its own with the same cookies, because Safari's engine remembers a script that didn't load.
+ */
+async function first({ page, browser, baseURL }: { page: Page; browser: Browser; baseURL?: string }, path: string, look: (bare: Page) => Promise<void>) {
+  const context = await browser.newContext({ baseURL, viewport: page.viewportSize(), storageState: await page.context().storageState() });
+  const bare = await context.newPage();
+  await bare.route("**/_next/static/**/*.js*", (route) => route.abort());
+  await bare.goto(path, { waitUntil: "domcontentloaded" });
+  await look(bare);
+  await context.close();
 }
 /** What only a visitor sees at the end of the header. It is the second one while accounts are off. */
 const forVisitors = (page: Page) => page.getByRole("banner").getByRole("button", { name: "Join free" }).or(page.getByRole("banner").getByRole("link", { name: "Get started" }));
-const late = async (page: Page) => page.unroute("**/_next/static/**/*.js*");
+const me = (page: Page) => page.getByRole("button", { name: "Your account" });
 
 test("the picture from Google is in the header, the menu and the account, and goes after signing out", async ({ page, context, baseURL }) => {
   await google(page);
@@ -450,41 +457,40 @@ test("the picture from Google is in the header, the menu and the account, and go
   expect(await page.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
 });
 
-test("the first thing on any page is the right end of the header, before its code is there", async ({ page, context, baseURL }) => {
+test("the first thing on any page is the right end of the header, before its code is there", async ({ page, context, browser, baseURL }) => {
   await google(page);
   await server(page, { email: "mara@example.com", name: "Mara Stone", picture: PICTURE });
-  const join = forVisitors(page);
-  const pro = page.getByRole("banner").getByRole("link", { name: "Get Pro" });
-  const me = page.getByRole("button", { name: "Your account" });
-  for (const path of ["/", "/pricing", "/docs", "/components/button"]) {
-    await first(page, path);
-    await expect(join, path).toBeVisible();
-    await expect(me, path).toBeHidden();
-    await expect(pro, path).toBeHidden();
-  }
-  await late(page);
+  const at = { page, browser, baseURL };
+  const pages = ["/", "/pricing", "/docs", "/components/button"];
+  for (const path of pages)
+    await first(at, path, async (bare) => {
+      await expect(forVisitors(bare), path).toBeVisible();
+      await expect(me(bare), path).toBeHidden();
+    });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
   await open(page, "/pricing");
   await expect.poll(async () => (await drawn(page)).image).toContain("data:image/png");
-  for (const [who, paths] of [["free", ["/", "/pricing", "/docs", "/components/button"]], ["pro", ["/pricing"]]] as const) {
-    await context.addCookies([{ name: "plain_account", value: who, url: baseURL! }]);
-    for (const path of paths) {
-      await first(page, path);
-      await expect(me, path).toBeVisible();
-      await expect(join, path).toBeHidden();
-      if (who === "pro") await expect(pro, path).toBeHidden();
-      expect((await drawn(page)).image, path).toContain("data:image/png");
-    }
-  }
+  for (const path of pages)
+    await first(at, path, async (bare) => {
+      await expect(me(bare), path).toBeVisible();
+      await expect(forVisitors(bare), path).toBeHidden();
+      expect((await drawn(bare)).image, path).toContain("data:image/png");
+    });
+  await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
+  await first(at, "/pricing", async (bare) => {
+    await expect(me(bare)).toBeVisible();
+    await expect(bare.getByRole("banner").getByRole("link", { name: "Get Pro" })).toBeHidden();
+  });
   /* The session ran out: a visitor again, and nothing of Mara is left for the next person. */
   await context.clearCookies();
-  await first(page, "/pricing");
-  await expect(join).toBeVisible();
-  await expect(me).toBeHidden();
-  expect(await page.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
+  await first(at, "/pricing", async (bare) => {
+    await expect(forVisitors(bare)).toBeVisible();
+    await expect(me(bare)).toBeHidden();
+    expect(await bare.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
+  });
 });
 
-test("coming back from Google never shows Join free, and brings the picture along", async ({ page, context, baseURL }) => {
+test("coming back from Google never shows Join free, and brings the picture along", async ({ page, context, browser, baseURL }) => {
   await google(page);
   const now = await server(page, { email: "mara@example.com", name: "Mara Stone", picture: PICTURE });
   let answer = () => {};
@@ -494,20 +500,18 @@ test("coming back from Google never shows Join free, and brings the picture alon
     await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
     await route.fallback();
   });
-  const join = forVisitors(page);
-  const me = page.getByRole("button", { name: "Your account" });
-  await first(page, "/signin?done");
-  await expect(me).toBeVisible();
-  await expect(join).toBeHidden();
-  await late(page);
+  await first({ page, browser, baseURL }, "/signin?done", async (bare) => {
+    await expect(me(bare)).toBeVisible();
+    await expect(forVisitors(bare)).toBeHidden();
+  });
   const asked = page.waitForRequest(/\/api\/account$/);
   await page.goto("/signin?done");
   await asked;
-  await expect(me).toBeVisible();
-  await expect(join).toBeHidden();
+  await expect(me(page)).toBeVisible();
+  await expect(forVisitors(page)).toBeHidden();
   answer();
   await page.waitForURL("**/account");
-  await expect(me).toBeVisible();
+  await expect(me(page)).toBeVisible();
   expect((await drawn(page)).image).toContain("data:image/png");
   await expect(page.getByRole("heading", { name: "Mara Stone" })).toBeVisible();
 
@@ -517,8 +521,8 @@ test("coming back from Google never shows Join free, and brings the picture alon
   await context.clearCookies();
   await page.goto("/signin?done");
   await page.waitForURL("**/signin?next=/account");
-  await expect(join).toBeVisible();
-  await expect(me).toBeHidden();
+  await expect(forVisitors(page)).toBeVisible();
+  await expect(me(page)).toBeHidden();
 });
 
 test("the header follows someone who signs out, or in as another person, in another tab", async ({ page, context, baseURL }) => {

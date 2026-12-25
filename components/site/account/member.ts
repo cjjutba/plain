@@ -1,7 +1,7 @@
 import { WHO_COOKIE } from "@/lib/accounts";
 
 /*
- * Who is here, for the header and the home page. MEMBER_SCRIPT in lib/accounts.ts puts it on
+ * Who is here, for the header and the home page. MEMBER_SCRIPT in lib/member-script.ts puts it on
  * <html> before the first paint, and this puts it there again after each change.
  */
 
