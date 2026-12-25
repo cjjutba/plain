@@ -42,9 +42,9 @@ const INSTRUCTIONS = `Plain is a white and black React UI kit with one accent co
 
 How to work with it:
 1. Find it. Call search_components with what the user needs. It searches components, screens and icons at once and says which kind each result is. Prefer a screen over building the same thing from components. list_components and list_screens show everything.
-2. Call get_component before you write code with a component. It returns the props, a usage example and the source. Do not guess props.
+2. Call get_component before you write code with a component. It returns the props, a usage example and the source, unless that is long. Do not guess props.
 3. If the component is not in the project yet (no file at components/ui/<name>.tsx), run the command from get_install_command. If components.json has no "@plain" registry, follow get_setup_guide first. Run it with --dry-run first when the project already has files in components/ui: with no terminal the CLI stops at its first question about an existing file and leaves the rest out.
-4. For a whole page, such as a sign in, onboarding, an issue tracker, a calendar or a mailbox, call list_screens first. get_screen returns the source, and installing it brings the parts it is built from.
+4. For a whole page, such as a sign in, onboarding, an issue tracker, a calendar or a mailbox, call list_screens first. get_screen returns the props and a usage example. Installing it writes the source into the project, with the parts it is built from, so change it there.
 5. For an icon, call search_icons, then install it as @plain/icon-<name>. Plain has its own set with motion built in. Do not add lucide-react or another icon package.
 6. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-full), never raw colours. The project's own token values go in its global stylesheet, not in styles/plain.css. One ink button per view. No gradients, glow or emoji.
 
@@ -61,6 +61,8 @@ const meta = (name: ToolName) => {
   const tool = TOOLS.find((t) => t.name === name)!;
   return { title: tool.title, description: tool.description, annotations: { title: tool.title, ...READ_ONLY } };
 };
+
+const SOURCE_ARG = "true always brings the source, false never does. Leave it out and a source over 40 KB is left out, with a line on how to get it.";
 
 const text = (value: string) => ({ content: [{ type: "text" as const, text: value }] });
 const fail = (value: string) => ({ ...text(value), isError: true as const });
@@ -159,7 +161,7 @@ export function createServer() {
       ...meta("get_component"),
       inputSchema: z.object({
         name: z.string().trim().min(1).max(60).describe('The registry name, for example "button" or "date-picker". "@plain/button" works too.'),
-        include_source: z.boolean().optional().describe("Set false to leave the source file out. Default true."),
+        include_source: z.boolean().optional().describe(SOURCE_ARG),
       }),
     },
     async ({ name, include_source }) => {
@@ -167,8 +169,7 @@ export function createServer() {
       if (findScreen(key)) return fail(`"${key}" is a screen. Call get_screen for it.`);
       if (key === "tokens") return fail('"tokens" is the token file. Call get_tokens for it.');
       if (findItem(key) && kindOf(key) === "icon") return fail(`"${key}" is an icon. Call get_icon for it.`);
-      const options = { source: include_source ?? true };
-      const doc = componentMarkdown(key, options) ?? helperMarkdown(key, options);
+      const doc = componentMarkdown(key, { source: include_source ?? "short" }) ?? helperMarkdown(key, { source: include_source });
       return doc ? text(doc) : unknown([name]);
     },
   );
@@ -197,11 +198,11 @@ export function createServer() {
       ...meta("get_screen"),
       inputSchema: z.object({
         name: z.string().trim().min(1).max(60).describe('The registry name, for example "meadow-home-screen". "@plain/meadow-home-screen" works too.'),
-        include_source: z.boolean().optional().describe("Set false to leave the source file out. Default true."),
+        include_source: z.boolean().optional().describe(SOURCE_ARG),
       }),
     },
     async ({ name, include_source }) => {
-      const doc = screenMarkdown(toKey(name), { source: include_source ?? true });
+      const doc = screenMarkdown(toKey(name), { source: include_source ?? "short" });
       return doc ? text(doc) : fail(`No screen named "${name}". The screens are ${SCREENS.map((s) => s.name).join(", ")}.`);
     },
   );

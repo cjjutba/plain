@@ -5,6 +5,7 @@ import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomple
 
 import { cn } from "@/lib/utils"
 import { fieldClasses } from "@/components/ui/input"
+import { LongList, LongRows, useIsLong, useLongList, useLongRow } from "@/components/ui/long-list"
 import { usePortalContainer } from "@/components/ui/portal-container"
 
 /*
@@ -12,7 +13,21 @@ import { usePortalContainer } from "@/components/ui/portal-container"
  * so a suggestion is a shortcut and never a requirement. To pick from a
  * fixed list, use Combobox. Built on Base UI.
  */
-const Autocomplete = AutocompletePrimitive.Root
+const Autocomplete = function Autocomplete(props: AutocompletePrimitive.Root.Props<unknown>) {
+  const long = useLongList(props)
+  return (
+    <LongList value={long.rows}>
+      <AutocompletePrimitive.Root
+        {...props}
+        {...long.props}
+        onValueChange={(value, details) => {
+          props.onValueChange?.(value, details)
+          long.typed(details)
+        }}
+      />
+    </LongList>
+  )
+} as typeof AutocompletePrimitive.Root
 
 function AutocompleteInput({
   className,
@@ -73,14 +88,20 @@ function AutocompleteContent({
 
 function AutocompleteList({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof AutocompletePrimitive.List>) {
+  const long = useIsLong()
+  const items = AutocompletePrimitive.useFilteredItems<unknown>()
+
   return (
     <AutocompletePrimitive.List
       data-slot="autocomplete-list"
       className={cn("outline-none data-empty:hidden", className)}
       {...props}
-    />
+    >
+      {long && typeof children === "function" ? <LongRows items={items}>{children}</LongRows> : children}
+    </AutocompletePrimitive.List>
   )
 }
 
@@ -95,6 +116,7 @@ function AutocompleteItem({
         "flex min-h-8 cursor-default items-center gap-2 rounded-lg px-2 py-1.5 text-[length:var(--fs-ui)] text-ink outline-none select-none wrap-anywhere *:wrap-break-word data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-hover data-highlighted:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
+      {...useLongRow()}
       {...props}
     />
   )

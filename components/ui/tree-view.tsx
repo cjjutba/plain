@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { ChevronRightIcon } from "@/components/icons/chevron-right"
 import { cn } from "@/lib/utils"
@@ -42,12 +43,31 @@ function above(nodes: TreeNode[], id: string): string[] | undefined {
   }
 }
 
+/* A tree with more rows than LONG draws them CHUNK at a time, and only the chunks near the window. */
+const LONG = 200
+const CHUNK = 40
+
+const never = () => () => {}
+const canWatch = () => typeof IntersectionObserver !== "undefined"
+
+/* The box the rows scroll in: the tree itself or one around it. Null is the page. */
+function scroller(element: Element | null) {
+  for (let node = element; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 1) return node
+  }
+  return null
+}
+
 /*
  * A nested list with branches that open and close: files, a page outline,
  * categories. One tab stop. Up and Down move, Right opens a branch or
  * steps into it, Left closes it or steps out, Enter selects, and a letter
  * goes to the next row that starts with it. The branches around the selected
  * item open on their own, unless you control `expanded`.
+ *
+ * With more than 200 rows open, only the ones near the window are in the page.
+ * The row that has Tab and the selected one always are, and all of them while
+ * the page prints. The browser's own find only sees what is drawn.
  */
 function TreeView({
   className,
@@ -105,13 +125,76 @@ function TreeView({
     }
   }
 
-  const open = new Set(list)
-  const rows = flatten(items, open, opened)
+  const open = React.useMemo(() => new Set(list), [list])
+  const rows = React.useMemo(() => flatten(items, open, opened), [items, open, opened])
   /* The row that takes Tab: the focused one, or the selected or first if that one is not shown. */
-  const stop = [focused, current].find((id) => rows.some((row) => row.node.id === id)) ?? rows[0]?.node.id
+  const selectedAt = rows.findIndex((row) => row.node.id === current)
+  const focusedAt = focused === current ? selectedAt : rows.findIndex((row) => row.node.id === focused)
+  const stopAt = focusedAt >= 0 ? focusedAt : Math.max(selectedAt, 0)
+
+  const long = rows.length > LONG
+  /* The chunks near the window. A page that prints, or can't tell what is near, gets every row. */
+  const [near, setNear] = React.useState([0])
+  const [printing, setPrinting] = React.useState(false)
+  const all = !React.useSyncExternalStore(never, canWatch, () => true) || printing
+  const drawn = (chunk: number) =>
+    !long || all || near.includes(chunk) || [stopAt, selectedAt].some((at) => Math.floor(at / CHUNK) === chunk)
+  const chunks = Array.from({ length: Math.ceil(rows.length / CHUNK) }, (_, chunk) => chunk)
+  const layout = chunks.filter(drawn).join()
+
+  React.useEffect(() => {
+    if (!long || all) return
+    /* Which chunk each element is in. A box that stands for a chunk counts for all its rows. */
+    const chunkOf = new Map<Element, number>()
+    let at = 0
+    for (const element of root.current!.children) {
+      chunkOf.set(element, Math.floor(at / CHUNK))
+      at += Number((element as HTMLElement).dataset.rows ?? 1)
+    }
+    const inside = new Set<Element>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) inside.add(target)
+          else inside.delete(target)
+        }
+        const hit = new Set([...inside].map((element) => chunkOf.get(element)!))
+        /* Nothing is near while the tree is hidden, as in a closed tab. Keep what is there. */
+        if (!hit.size) return
+        /* A chunk beside one that is near stays, so it can't come and go at the edge. */
+        setNear((was) => {
+          const next = [...hit, ...was.filter((chunk) => !hit.has(chunk) && (hit.has(chunk - 1) || hit.has(chunk + 1)))]
+          return next.length === was.length && next.every((chunk) => was.includes(chunk)) ? was : next
+        })
+      },
+      { root: scroller(root.current), rootMargin: "800px 0px" }
+    )
+    for (const element of chunkOf.keys()) io.observe(element)
+    return () => io.disconnect()
+  }, [long, all, rows, layout])
+
+  React.useEffect(() => {
+    if (!long) return
+    const before = () => flushSync(() => setPrinting(true))
+    const after = () => setPrinting(false)
+    window.addEventListener("beforeprint", before)
+    window.addEventListener("afterprint", after)
+    return () => {
+      window.removeEventListener("beforeprint", before)
+      window.removeEventListener("afterprint", after)
+    }
+  }, [long])
+
+  /* Once a branch has dropped in, rows that scrolling brings back must not drop in again. */
+  React.useEffect(() => {
+    if (!long || opened === undefined) return
+    const timer = setTimeout(() => setOpened(undefined), 600)
+    return () => clearTimeout(timer)
+  }, [long, opened])
 
   function focus(id: string) {
-    setFocused(id)
+    /* At once, because the row may be in a chunk that is not drawn yet. */
+    flushSync(() => setFocused(id))
     root.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus()
   }
 
@@ -189,20 +272,38 @@ function TreeView({
       }}
       className={cn("flex w-full min-w-0 flex-col gap-px text-[length:var(--fs-ui)]", className)}
     >
-      {rows.map(({ node, level, place, of, fresh }) => (
-        <TreeRow
-          key={node.id}
-          node={node}
-          level={level}
-          place={place}
-          of={of}
-          open={open.has(node.id)}
-          selected={current === node.id}
-          stop={stop === node.id}
-          delay={fresh ? Math.min(dropped++, 8) * 18 : undefined}
-        />
-      ))}
+      {/* One flat list, so a row that moves to another chunk stays the same element and keeps the focus. */}
+      {chunks.flatMap((chunk) => {
+        const from = chunk * CHUNK
+        const part = rows.slice(from, from + CHUNK)
+        if (!drawn(chunk)) return <Gap key={`\n${chunk}`} rows={part.length} />
+        return part.map(({ node, level, place, of, fresh }, at) => (
+          <TreeRow
+            key={node.id}
+            node={node}
+            level={level}
+            place={place}
+            of={of}
+            open={open.has(node.id)}
+            selected={current === node.id}
+            stop={from + at === stopAt}
+            delay={fresh ? Math.min(dropped++, 8) * 18 : undefined}
+          />
+        ))
+      })}
     </ul>
+  )
+}
+
+/* As high as the rows it stands for, also where a tree with a height of its own squeezes them to one line of text. */
+function Gap({ rows }: { rows: number }) {
+  return (
+    <li
+      role="presentation"
+      data-slot="tree-view-gap"
+      data-rows={rows}
+      style={{ height: `calc(${rows} * (var(--nav) + 1px) - 1px)`, minHeight: `calc(${rows} * (1lh + 1px) - 1px)` }}
+    />
   )
 }
 
