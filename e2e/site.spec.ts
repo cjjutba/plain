@@ -275,7 +275,8 @@ test.describe("desktop", () => {
     const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
     /* The page has an order of its own, so the pictures beside each other differ. */
     await expect(cards).toHaveCount(products.length);
-    expect((await cards.allInnerTexts()).sort()).toEqual(products.map((product) => product.title).sort());
+    /* Each one says that it is Pro. */
+    expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
@@ -308,7 +309,8 @@ test.describe("desktop", () => {
   test("a card of a product opens in a dialog with an address, and the arrow keys go through the others", async ({ page }) => {
     await open(page, "/products/ai-assistant-app#flows");
     const cards = page.getByRole("tabpanel", { name: /^Flows/ }).getByRole("link");
-    const [first, second] = await cards.allInnerTexts();
+    /* The name without its Pro badge. */
+    const [first, second] = (await cards.allInnerTexts()).map((text) => text.split("\n")[0]);
     await cards.first().press("Enter");
     await expect(page.getByRole("dialog", { name: first })).toBeFocused();
     const address = page.url();

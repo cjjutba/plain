@@ -40,8 +40,7 @@ export function ProJourney({ products }: { products: Journey[] }) {
         <div role="group" aria-label="Product to show" className="mb-8 flex flex-wrap gap-1">
           {products.map((one, p) => (
             <button key={one.id} type="button" aria-pressed={p === which} onClick={() => go(p, one.start)} className={cn(pill, "flex items-center gap-2")}>
-              {one.title}
-              <ProBadge small />
+              {one.title} <ProBadge small />
             </button>
           ))}
         </div>

@@ -128,14 +128,14 @@ function Sets() {
       {PRO_SETS.map((set) => (
         <li key={set.id} className={tile}>
           <div className="flex items-center gap-2 px-6 pt-5">
-            <h3 className="min-w-0 truncate text-[17px] font-medium">
+            <h3 className="text-[17px] font-medium">
               <Link href={`/screens#${set.id}`} className={cover}>
                 {set.label}
               </Link>
             </h3>
             <ProBadge small />
-            <span className="ms-auto shrink-0 text-[14px] text-ink-2">{set.screens.length} screens</span>
           </div>
+          <p className="px-6 text-[14px] text-ink-2">{set.screens.length} screens</p>
           <div className="relative mt-5 h-[230px]">
             <div className="absolute top-0 left-6 w-[86%] overflow-hidden rounded-xl border border-line">
               <ProPicture {...shown(BEHIND[set.id] ?? set.screens[0].name)} alt="" sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 82vw" />
