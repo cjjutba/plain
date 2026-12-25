@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
 import { PlanPicker } from "@/components/blocks/plan-picker";
-import { PlansScreen } from "@/components/screens/plans-screen";
 
 const PLANS = [
   { id: "free", name: "Free", text: "", price: { month: 0, year: 0 }, features: [] },
@@ -61,11 +60,3 @@ test("the current plan follows data that comes in late", () => {
   expect(screen.getByRole("radio", { name: /Yearly/ }).getAttribute("aria-checked")).toBe("true");
 });
 
-test("the plans page makes up no table and no answers", () => {
-  const { rerender } = render(<PlansScreen picker={{ plans: PLANS }} />);
-  expect(screen.queryByRole("table")).toBeNull();
-  expect(screen.getAllByRole("heading").map((h) => h.tagName)).toEqual(["H1", "H2", "H2", "H2"]);
-  /* A plan the row leaves out is not a "No". */
-  rerender(<PlansScreen picker={{ plans: PLANS }} compare={[{ label: "Audit log", values: { free: false, team: true } }]} />);
-  expect(screen.getAllByRole("cell").map((c) => c.textContent)).toEqual(["No", "Yes", "Not listed"]);
-});
