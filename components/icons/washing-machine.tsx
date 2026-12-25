@@ -1,4 +1,4 @@
-import { Icon, jiggle, swing, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, jiggle, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "case", as: "body", d: "M4.5 1.5h7c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-7c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z", low: true },
@@ -7,11 +7,10 @@ const drawing: IconDrawing = [
   { part: "water", as: "line", d: "M6.4 9.7c.55-.45 1.05-.45 1.6 0s1.05.45 1.6 0", cut: true, stone: true },
 ]
 
-/* The drum turns. */
+/* It shakes and the water swings. */
 const motion: IconMotion = {
   case: jiggle(1.5),
   dials: jiggle(1.5),
-  drum: turn(180, "8px 9.4px"),
   water: swing(35, "8px 9.4px"),
 }
 

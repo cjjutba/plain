@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "half", as: "body", d: "M5.7 5.7l4.6 4.6l-2.65 2.65c-1.43 1.43-3.17 1.42-4.6 0l0 0c-1.42-1.42-1.42-3.17 0-4.6l2.65-2.65Z", over: true, stone: true },
 ]
 
-/* The capsule rolls over on its side. */
+/* The capsule rocks and comes to rest. */
 const motion: IconMotion = {
   pill: swing(-16),
   half: swing(-16),

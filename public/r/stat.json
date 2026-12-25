@@ -3,7 +3,6 @@
   "name": "stat",
   "title": "Stat",
   "description": "One number with its label and how it moved since last time.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

@@ -72,7 +72,6 @@ export const DETAILS: Record<string, Details> = {
       "It is full width and grows taller as people type. A browser without field-sizing shows a resize handle instead.",
     ],
     ai: [
-      "Give every Textarea a Label with a matching htmlFor and id.",
       "Set the empty height with a min-h class and the limit with a max-h class. Do not add rows or a resize handle.",
       "When there is a length limit, set maxLength and show a counter linked with aria-describedby.",
       "Put a hint or an error under it with Field, FieldDescription and FieldError.",
@@ -152,8 +151,6 @@ export const DETAILS: Record<string, Details> = {
       "Trigger text is 16px below 768px, like Input. The small size is 13px at every width.",
     ],
     ai: [
-      "Name every SelectTrigger with a Label and a matching id, or with an aria-label.",
-      "Use w-full on SelectTrigger inside a form so it lines up with the inputs.",
       "A SelectItem value cannot be an empty string. Show \"nothing chosen\" with the placeholder on SelectValue, and reset with value=\"\" on Select.",
       "Use Select for five or more options. For fewer, use RadioGroup, ToggleGroup or segmented Tabs.",
       "Inside a form, pass name to Select so the value is submitted.",
@@ -193,7 +190,6 @@ export const DETAILS: Record<string, Details> = {
       "For a long label, use a horizontal Field with FieldContent so the text wraps beside the box and not under it.",
     ],
     ai: [
-      "Give every Checkbox a Label. Set id on the checkbox and htmlFor on the label.",
       "In controlled use, pass checked and onCheckedChange. The value is true, false or \"indeterminate\", so compare with === true.",
       "Use checked=\"indeterminate\" only for a parent whose children are partly picked. Do not use it as a third answer.",
       "For a setting that applies at once, use Switch. Use Checkbox when the choice is saved with a form.",
@@ -235,7 +231,6 @@ export const DETAILS: Record<string, Details> = {
       "The switch does not shrink (shrink-0). In a row with justify-between, a long label wraps and the switch stays in place.",
     ],
     ai: [
-      "Give every Switch an id with a Label htmlFor, or an aria-label.",
       "Use it for settings that apply at once. Save in onCheckedChange and disable the switch while it saves.",
       "In a settings row, put the label on the left and the switch on the right with justify-between. In a Field, use orientation=\"horizontal\".",
       "Use size=\"sm\" only in dense lists and tables.",

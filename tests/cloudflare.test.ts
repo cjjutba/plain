@@ -61,7 +61,7 @@ test("the files of an icon are answered from a pack as they were", async () => {
   mkdirSync(join(out, "icons", "bell"), { recursive: true });
   mkdirSync(join(out, "r"));
   for (const file of [...Object.keys(files), "r/icon.json", "r/icons.json"]) writeFileSync(join(out, file), `what is in ${file}`);
-  packIcons(out, [{ key: "X-Frame-Options", value: "DENY" }]);
+  await packIcons(out, [{ key: "X-Frame-Options", value: "DENY" }]);
   expect(readdirSync(join(out, "r")).sort()).toEqual(["icon.json", "icons.json"]);
 
   const assets = async (path: string) => (existsSync(join(out, path)) ? new Response(readFileSync(join(out, path))) : new Response(null, { status: 404 }));

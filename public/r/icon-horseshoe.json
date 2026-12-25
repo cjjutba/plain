@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-horseshoe",
+  "title": "Horseshoe icon",
+  "description": "Good luck.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/horseshoe.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shoe\", as: \"body\", d: \"M3.4 1.75h1.4c.6 0 .9.3.9.9v5.6c0 1.5.8 2.5 2.3 2.5s2.3-1 2.3-2.5v-5.6c0-.6.3-.9.9-.9h1.4c.6 0 .9.3.9.9V8.5c0 3.7-2.1 6-5.5 6s-5.5-2.3-5.5-6V2.65c0-.6.3-.9.9-.9Z\", low: true },\n  { part: \"nails\", as: \"line\", d: \"M4.1 4.5v.1M4.15 8v.1M11.9 4.5v.1M11.85 8v.1M6 12v.1M10 12v.1\", cut: true, stone: true },\n]\n\n/* Good luck. */\nconst motion: IconMotion = {\n  shoe: swing(9, \"8px 14px\"),\n  nails: swing(9, \"8px 14px\"),\n}\n\nfunction HorseshoeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HorseshoeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/horseshoe.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

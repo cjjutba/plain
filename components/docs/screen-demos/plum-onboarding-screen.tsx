@@ -1,6 +1,7 @@
 "use client";
 
 import { PlumOnboardingScreen, type PlumOnboardingAnswers, type PlumOnboardingStep } from "@/components/screens/plum-onboarding-screen";
+import { toast } from "@/components/ui/toast";
 
 import { Asked, later, useSteps } from "./shared";
 
@@ -51,7 +52,7 @@ function PlumOnboardingDemo() {
         }}
         onProject={() => later()}
         onPlan={() => later(1200)}
-        onChangeEmail={() => {}}
+        onChangeEmail={() => toast("Your app asks for another email here")}
         onDone={finish}
         pricingHref="#"
         termsHref="#"

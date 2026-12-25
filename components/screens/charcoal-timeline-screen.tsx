@@ -437,7 +437,7 @@ function Screen({
   const [sideOpen, setSideOpen] = React.useState(true)
   const [linkFrom, setLinkFrom] = React.useState<string | null>(null)
   const [looked, setLooked] = React.useState<string | null>(null)
-  const [status, setStatus] = React.useState("")
+  const [status, say] = React.useState("")
 
   const roomy = useMedia("(min-width: 1024px)")
   const root = React.useRef<HTMLDivElement>(null)
@@ -470,7 +470,6 @@ function Screen({
 
   /* ---- Saving ---- */
 
-  const say = (text: string) => setStatus(text)
   function fail(what: string, failed: { error: string; replaced?: boolean } | undefined) {
     if (failed && !failed.replaced) {
       toast.error(what, { description: failed.error, position: "bottom-left" })
@@ -914,7 +913,7 @@ function Screen({
       const one = ringed && byId.has(ringed) && !chosen.includes(ringed) ? [ringed] : chosen
       if (command && event.key === "Enter" && !typing && one.length && can.edit) return act(() => done(one))
       if (event.key === "Escape") {
-        if (typing && at !== document.body) return
+        if (typing) return
         if (linkFrom) return act(() => setLinkFrom(null))
         if (openTask) return act(() => open(null))
         if (looked) return act(() => setLooked(null))
@@ -1760,7 +1759,7 @@ function Timeline({
           </div>
         </div>
       )}
-      {tray && <Undated tasks={undated} onPress={press} onClose={onTray} onDone={() => skipClick.current} held={drag?.mode === "tray" ? drag.id : null} live={live} canEdit={can.edit} />}
+      {tray && <Undated tasks={undated} onPress={press} onClose={onTray} onDone={() => skipClick.current} held={drag?.mode === "tray" ? drag.id : null} canEdit={can.edit} />}
     </section>
   )
 }
@@ -2058,7 +2057,7 @@ const Bar = React.memo(
           )}
         >
           {gem && (
-            <span className={cn("absolute inset-x-0 top-[9px] grid size-4 place-items-center")}>
+            <span className="absolute inset-x-0 top-[9px] grid size-4 place-items-center">
               <Gem done={task.done} className={cn("size-[17px]", dim && "text-(--strong)", (picked || aimed) && "text-(--focus)")} />
             </span>
           )}
@@ -2180,7 +2179,7 @@ const Lines = React.memo(function Lines({ links, chosen, critical, canEdit }: { 
           const lit = chosen.has(link.from.id) || chosen.has(link.to.id) || over === link.key
           const quiet = !!critical && !(critical.has(link.from.id) && critical.has(link.to.id))
           return (
-            <g key={link.key + link.path} className={cn("animate-in duration-200 fade-in-0 motion-reduce:animate-none", link.clash ? "text-(--clash)" : lit ? "text-(--focus)" : "text-(--arrow)")} opacity={quiet ? 0.3 : 1} data-clash={link.clash || undefined}>
+            <g key={link.key + link.path} className={cn("animate-in duration-200 fade-in-0 motion-reduce:animate-none", link.clash ? "text-(--clash)" : lit ? "text-(--focus)" : "text-(--arrow)")} opacity={quiet ? 0.3 : 1}>
               <Route link={link} strong={lit || link.clash} />
               {canEdit && <path d={link.path} fill="none" stroke="transparent" strokeWidth={11} className="pointer-events-[stroke]" onPointerEnter={() => enter(link.key)} onPointerLeave={leave} />}
             </g>
@@ -2233,7 +2232,7 @@ function LiveLines({ links, held, drag, live, place }: { links: Link[]; held: Se
         .map((link) => {
           const next = connect(shift(link.from), shift(link.to), NONE)
           return (
-            <g key={link.key} className={next.clash ? "text-(--clash)" : "text-(--focus)"} data-clash={next.clash || undefined}>
+            <g key={link.key} className={next.clash ? "text-(--clash)" : "text-(--focus)"}>
               <Route link={next} strong />
             </g>
           )
@@ -2256,7 +2255,7 @@ function LinkLine({ from, side, live }: { from: Box; side: "start" | "end"; live
 
 /* ---- Tasks with no date ---- */
 
-function Undated({ tasks, onPress, onClose, onDone, held, live, canEdit }: { tasks: TimelineTask[]; onPress: (event: React.PointerEvent) => void; onClose: () => void; onDone: () => boolean; held: string | null; live: LiveStore; canEdit: boolean }) {
+function Undated({ tasks, onPress, onClose, onDone, held, canEdit }: { tasks: TimelineTask[]; onPress: (event: React.PointerEvent) => void; onClose: () => void; onDone: () => boolean; held: string | null; canEdit: boolean }) {
   const { acts, person } = useKit()
   const one = held ? tasks.find((task) => task.id === held) : undefined
   return (
@@ -2279,13 +2278,13 @@ function Undated({ tasks, onPress, onClose, onDone, held, live, canEdit }: { tas
         ))}
       </ul>
       {!tasks.length && <p className="px-4 pb-4 text-ink-2">Every task has a date.</p>}
-      {one && <TrayGhost task={one} live={live} />}
+      {one && <TrayGhost task={one} />}
     </aside>
   )
 }
 
 /** The card under the pointer on its way from the tray to a day. */
-function TrayGhost({ task, live }: { task: TimelineTask; live: LiveStore }) {
+function TrayGhost({ task }: { task: TimelineTask }) {
   const box = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     const move = (event: PointerEvent) => {
@@ -2293,7 +2292,7 @@ function TrayGhost({ task, live }: { task: TimelineTask; live: LiveStore }) {
     }
     window.addEventListener("pointermove", move)
     return () => window.removeEventListener("pointermove", move)
-  }, [live])
+  }, [])
   return (
     <div ref={box} aria-hidden className="pointer-events-none fixed inset-0 z-50 h-fit w-fit max-w-52 truncate rounded-[4px] bg-surface px-2.5 py-2 text-[12px] leading-[14px] shadow-(--elev-pop)" style={{ translate: "-999px -999px" }}>
       {task.name}
@@ -3183,7 +3182,7 @@ function SettingsPane({ kind, settings, onSet, onClose, canEdit }: { kind: "opti
     <Pane label={kind === "options" ? "Options" : "Customize"} className="w-[380px]">
       <div className="flex h-14 shrink-0 items-center border-b border-line ps-6 pe-3 max-md:ps-4">
         <h2 className="flex-1 text-[16px] font-medium">{kind === "options" ? "Options" : "Customize"}</h2>
-        <button type="button" data-first aria-label="Close" className={iconButton} onClick={onClose}>
+        <button type="button" aria-label="Close" className={iconButton} onClick={onClose}>
           <CollapseIcon />
         </button>
       </div>
@@ -3399,7 +3398,7 @@ function ListView({
     const id = el.dataset.open
     if (!id || event.metaKey || event.ctrlKey) return
     const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0
-    const parts = byId.get(id) && (event.key === "ArrowRight") !== unfolded.includes(id)
+    const parts = (event.key === "ArrowRight") !== unfolded.includes(id)
     if (event.altKey && step && can.move) {
       event.preventDefault()
       nudge(id, step > 0)
@@ -3782,7 +3781,6 @@ function TaskPane({ task, wide, onWide, onClose, projectName, projectColor }: { 
   const { acts, can, person, me, today, byId, kids, sections } = useKit()
   const [scrolled, setScrolled] = React.useState(false)
   const [adding, setAdding] = React.useState(false)
-  const pane = React.useRef<HTMLDivElement>(null)
   const parent = task.parentId ? byId.get(task.parentId) : undefined
   const parts = kids.get(task.id) ?? NONE
   const span = spanOf(task)
@@ -3863,7 +3861,7 @@ function TaskPane({ task, wide, onWide, onClose, projectName, projectColor }: { 
           </Tip>
         </div>
       </div>
-      <div ref={pane} onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 60)} className="@container flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:var(--strong)_transparent] [scrollbar-width:thin]">
+      <div onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 60)} className="@container flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:var(--strong)_transparent] [scrollbar-width:thin]">
         <div className={cn("flex flex-col px-6 pt-4 pb-8 max-md:px-4", wide && "mx-auto w-full max-w-[900px]")}>
           {parent && (
             <button type="button" onClick={() => acts.current.open(parent.id)} className="mb-1 flex w-fit max-w-full cursor-pointer items-center gap-1 rounded-[4px] text-[12px] text-(--pick-ink) focus-ring hover:underline">
@@ -4159,7 +4157,7 @@ function Reply({ task, wide }: { task: TimelineTask; wide: boolean }) {
         }}
       >
         {person(me) && <Face person={person(me)!} size={28} className="mt-0.5" />}
-        <div className={cn("flex min-w-0 flex-1 flex-col rounded-[6px] border border-(--line-field) bg-field has-[textarea:focus-visible]:border-(--focus) has-[textarea:focus-visible]:shadow-[0_0_0_1px_var(--focus)]")}>
+        <div className="flex min-w-0 flex-1 flex-col rounded-[6px] border border-(--line-field) bg-field has-[textarea:focus-visible]:border-(--focus) has-[textarea:focus-visible]:shadow-[0_0_0_1px_var(--focus)]">
           <textarea
             ref={box}
             aria-label="Add a comment"
@@ -4400,21 +4398,23 @@ function StatusCard({ status, project, small }: { status: ProjectStatus; project
       <div className={cn("px-[17px] pt-4 pb-5", project && "px-6 pt-6 pb-8")}>
         <h3 className={cn("font-medium", project ? "text-[20px] leading-7" : "text-[16px] leading-[22px]")}>{status.title}</h3>
         {project && <Author who={who} at={sayAgo(status.at, now)} className="mt-3" />}
-        <dl className={cn("mt-4 flex-col gap-3", project ? "flex" : "hidden")}>
-          <div className="flex items-center">
-            <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Status</dt>
-            <dd>
-              <StatusTag kind={status.kind} />
-            </dd>
-          </div>
-          <div className="flex items-center">
-            <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Project</dt>
-            <dd className="flex min-w-0 items-center gap-2 px-2">
-              <span aria-hidden className={cn("size-2 rounded-[2px] bg-(--paint)", PAINT[project?.color ?? "blue"].set)} />
-              <span className="truncate">{project?.name}</span>
-            </dd>
-          </div>
-        </dl>
+        {project && (
+          <dl className="mt-4 flex flex-col gap-3">
+            <div className="flex items-center">
+              <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Status</dt>
+              <dd>
+                <StatusTag kind={status.kind} />
+              </dd>
+            </div>
+            <div className="flex items-center">
+              <dt className="w-[148px] text-[12px] text-ink-2 max-md:w-24">Project</dt>
+              <dd className="flex min-w-0 items-center gap-2 px-2">
+                <span aria-hidden className={cn("size-2 rounded-[2px] bg-(--paint)", PAINT[project.color ?? "blue"].set)} />
+                <span className="truncate">{project.name}</span>
+              </dd>
+            </div>
+          </dl>
+        )}
         {status.text && !small && (
           <div className="mt-4">
             <h4 className={cn("mb-1 font-medium", project ? "text-[18px] leading-7" : "text-[14px] font-semibold")}>Summary</h4>
@@ -4799,9 +4799,10 @@ const KEYS: { name: string; rows: [string, string][] }[] = [
     rows: [
       ["Q", "New task"],
       ["/", "Search"],
-      ["F", "Filter"],
+      ["F", "Filter the list or the timeline"],
       ["M", "Take the picked tasks yourself"],
       ["Cmd Enter", "Mark the picked tasks done"],
+      ["Delete", "Delete the picked tasks"],
       ["Cmd Z", "Undo, and Shift Cmd Z to do it again"],
       ["Esc", "Close, one step at a time"],
     ],
@@ -4824,6 +4825,7 @@ const KEYS: { name: string; rows: [string, string][] }[] = [
       ["Up and Down", "Walk from task to task"],
       ["Left and Right", "Fold and unfold the subtasks"],
       ["Alt Up or Down", "Move the task"],
+      ["Space", "Pick more than one"],
       ["F2", "Rename it"],
     ],
   },

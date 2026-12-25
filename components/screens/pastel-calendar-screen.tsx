@@ -677,8 +677,6 @@ function useNow(given?: string) {
 /** What the pointer holds, and where it would land. Kept out of React's state, so a move draws the ghost and nothing else. */
 type Held = {
   what: "new" | "move" | "start" | "end" | "todo"
-  key?: string
-  ids: string[]
   title: string
   tone: PastelTone
   span: Span | null
@@ -1525,7 +1523,7 @@ function Month({ days, entries, today, openKey, month, onOpenDay }: Omit<GridPro
 }
 
 /** The days as a list, for reading. */
-function Agenda({ days, entries, today, openKey, onOpenDay, empty }: { days: number[]; entries: Entry[]; today: number; openKey: string | null; onOpenDay?: (day: number) => void; empty: string }) {
+function Agenda({ days, entries, today, openKey, onOpenDay, empty }: { days: number[]; entries: Entry[]; today: number; openKey: string | null; onOpenDay: (day: number) => void; empty: string }) {
   const [focused, setFocused] = React.useState<string | null>(null)
   const parts = days.map((day) => ({ day, list: entries.filter((entry) => entry.start < day + DAY && entry.end > day).sort((a, b) => Number(b.whole) - Number(a.whole) || a.start - b.start) })).filter((part) => part.list.length)
   const reach = focused && entries.some((entry) => entry.key === focused) ? focused : parts[0]?.list[0]?.key
@@ -1536,8 +1534,7 @@ function Agenda({ days, entries, today, openKey, onOpenDay, empty }: { days: num
         <section key={day} aria-label={longDay(day)} className="flex gap-4 border-b border-line py-3 last:border-0 max-md:gap-2">
           <button
             type="button"
-            disabled={!onOpenDay}
-            onClick={() => onOpenDay?.(day)}
+            onClick={() => onOpenDay(day)}
             aria-label={`${longDay(day)}, open the day`}
             aria-current={day === today ? "date" : undefined}
             className="sticky top-2 flex h-8 w-[74px] shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-[6px] text-[13px] font-medium text-ink-2 hover:text-ink focus-ring disabled:cursor-default disabled:hover:text-ink-2 max-md:w-[62px]"
@@ -2017,13 +2014,13 @@ function MoveTo({ lists, at, onMove }: { lists: PastelList[]; at?: string | null
 }
 
 /** A month to pick a day from. The kit's calendar works with local dates, so the day goes in and out as one. */
-function DayPick({ day, onPick, clear, align = "start", children }: { day: number | null; onPick: (day: number | null) => void; clear?: string; align?: "start" | "center" | "end"; children: React.ReactElement }) {
+function DayPick({ day, onPick, clear, children }: { day: number | null; onPick: (day: number | null) => void; clear?: string; children: React.ReactElement }) {
   const [open, setOpen] = React.useState(false)
   const local = day === null ? undefined : new Date(yearOf(day), new Date(day).getUTCMonth(), dateOf(day))
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent aria-label="Date" align={align} data-density="compact" className={cn(menu, "w-auto rounded-[12px] p-0")}>
+      <PopoverContent aria-label="Date" align="start" data-density="compact" className={cn(menu, "w-auto rounded-[12px] p-0")}>
         <Calendar
           mode="single"
           selected={local}
@@ -2318,7 +2315,7 @@ function QuickBar({ known, lists, calendars, people, can, store, start, onAdd, f
   const { start: from, end: to, whole, title } = words
   const tone = calendars.find((item) => item.id === words.calendar)?.tone ?? lists.find((item) => item.id === words.list)?.tone ?? "blue"
   React.useEffect(() => {
-    store.set(typed && from !== undefined ? { what: "new", ids: [], title: title || "New event", tone, span: { start: from, end: to!, whole }, x: 0, y: 0 } : null)
+    store.set(typed && from !== undefined ? { what: "new", title: title || "New event", tone, span: { start: from, end: to!, whole }, x: 0, y: 0 } : null)
     return () => store.set(null)
   }, [store, typed, from, to, whole, title, tone])
 
@@ -2621,7 +2618,7 @@ type CardProps = {
 }
 
 /** What is inside the card: every part can be changed where it stands, and saves by itself. */
-function CardBody({ span, event, todo, draft, readOnly, people, calendars, lists, canRemove, canCreate, canTodo, onEvent, onTodo, onSpan, onCreate, onClose, onCopy, onDouble, onRemove }: CardProps) {
+function CardBody({ span, event, todo, draft, readOnly: fixed, people, calendars, lists, canRemove, canCreate, canTodo, onEvent, onTodo, onSpan, onCreate, onClose, onCopy, onDouble, onRemove }: CardProps) {
   const item = event ?? todo!
   const save = (changes: { title?: string; note?: string; done?: boolean }) => (event ? onEvent(changes) : onTodo(changes))
   const saved = useText(item.title, (title) => save({ title: title.trim() || item.title }))
@@ -2636,7 +2633,6 @@ function CardBody({ span, event, todo, draft, readOnly, people, calendars, lists
   const list = lists.find((one) => one.id === todo?.list)
   const last = span.whole ? span.end - DAY : span.end
   const lasts = span.end - span.start
-  const fixed = readOnly
   const day = (ms: number) => `${shortDay(ms)} ${yearOf(ms)}`
   const answer = event?.answer && ANSWERS[event.answer]
   const small = "-mx-1.5 flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] px-1.5 text-[12px] font-medium text-ink-2 enabled:hover:bg-hover enabled:hover:text-ink focus-ring disabled:cursor-default data-[state=open]:bg-(--picked) max-md:h-10 max-md:text-[13px]"
@@ -3659,7 +3655,7 @@ function PastelCalendarScreen({
       const from = spotAt(event.clientX, event.clientY)
       const size = entry.end - entry.start
       const grab = from ? (from.whole ? from.day : from.at) - entry.start : 0
-      const base = { what: edge ?? "move", key: entry.key, ids: [entry.id], title: entry.title, tone: entry.tone } as const
+      const base = { what: edge ?? "move", title: entry.title, tone: entry.tone } as const
       let out = false
       follow(event, {
         start: () => mark(`[data-entry="${entry.key}"]`, true),
@@ -3685,7 +3681,7 @@ function PastelCalendarScreen({
             span = { start, end: start + long, whole: false }
           }
           if (span) span = { start: span.start, end: span.end, whole: span.whole }
-          hold({ ...base, ids: [entry.id], span, list: out ? listUnder(x, y) : undefined, x, y })
+          hold({ ...base, span, list: out ? listUnder(x, y) : undefined, x, y })
         },
         end(kept) {
           const held = store.get()
@@ -3714,7 +3710,7 @@ function PastelCalendarScreen({
           const [one, other] = [from.day + near(from.at - from.day), from.day + near(spot.at - spot.day)]
           span = { start: Math.min(one, other), end: Math.max(one, other, Math.min(one, other) + STEP * MINUTE), whole: false }
         }
-        hold({ what: "new", ids: [], title: "New event", tone: "blue", span, x, y })
+        hold({ what: "new", title: "New event", tone: "blue", span, x, y })
       },
       end(kept) {
         store.set(null)
@@ -3739,7 +3735,7 @@ function PastelCalendarScreen({
     const todo = todos.find(id)
     if (!todo) return
     const minutes = ids.reduce((sum, one) => sum + (todos.find(one)?.minutes ?? 30), 0)
-    const base = { what: "todo" as const, ids, title: ids.length > 1 ? `${ids.length} todos` : todo.title, tone: listById.get(todo.list ?? "")?.tone ?? ("blue" as const) }
+    const base = { what: "todo" as const, title: ids.length > 1 ? `${ids.length} todos` : todo.title, tone: listById.get(todo.list ?? "")?.tone ?? ("blue" as const) }
     follow(event, {
       start: () => ids.forEach((one) => mark(`[data-todo="${one}"]`, true)),
       move(x, y) {
@@ -4178,7 +4174,7 @@ function PastelCalendarScreen({
               <button type="button" aria-label="Forward" onClick={() => go(1)} className={cn(iconButton, "me-1.5 max-md:me-0")}><ChevronRightIcon className="size-4 rtl:-scale-x-100" /></button>
             </Named>
             {calendars.items.length > 0 && (
-              <div className="me-1 flex h-7 shrink-0 items-center rounded-[8px] border border-line-strong [--bar:var(--page)] dark:[--bar:var(--page)] max-md:me-0 max-md:h-10 max-md:border-0">
+              <div className="me-1 flex h-7 shrink-0 items-center rounded-[8px] border border-line-strong [--bar:var(--page)] max-md:me-0 max-md:h-10 max-md:border-0">
                 <Calendars calendars={calendars.items} onShow={showCalendar} narrow={phone} {...windowIs("calendars")} />
                 {onMeet && <button type="button" onClick={onMeet} className="h-full cursor-pointer rounded-e-[7px] border-s border-line-strong px-2.5 text-[13px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink focus-ring-inset max-md:hidden">Meet</button>}
               </div>

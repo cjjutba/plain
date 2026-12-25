@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-flash-cards",
+  "title": "Flash cards icon",
+  "description": "The next card.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/flash-cards.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"back\", as: \"line\", d: \"M4.5 1.75h6.75c2.1 0 3.25 1.15 3.25 3.25v5\", stone: true },\n  { part: \"card\", as: \"body\", d: \"M4 4.25h5.5c1.55 0 2.5 .95 2.5 2.5v5c0 1.55-.95 2.5-2.5 2.5h-5.5c-1.55 0-2.5-.95-2.5-2.5v-5c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.4 7.9c.1-.85.7-1.4 1.4-1.4.8 0 1.4.5 1.4 1.3 0 1.1-1.4 1.1-1.4 2.25M6.8 11.9v.05\", cut: true },\n]\n\n/* The next card. */\nconst motion: IconMotion = {\n  back: nudge(0.7, -0.7),\n  card: nudge(-0.5, 0.5),\n  mark: nudge(-0.5, 0.5),\n}\n\nfunction FlashCardsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FlashCardsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/flash-cards.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

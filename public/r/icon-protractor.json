@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-protractor",
+  "title": "Protractor icon",
+  "description": "The angle opens.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/protractor.tsx",
+      "content": "import { Icon, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arc\", as: \"body\", d: \"M2 11.5a6 6 0 0 1 12 0c0 .65-.35 1-1 1H3c-.65 0-1-.35-1-1Z\", low: true },\n  { part: \"inner\", as: \"line\", d: \"M5.5 9.75a2.5 2.5 0 0 1 5 0Z\", cut: true, stone: true },\n  { part: \"marks\", as: \"line\", d: \"M8 5.75v.1M4.25 7.75l.05.05M11.75 7.75l-.05.05\", cut: true },\n]\n\n/* The angle opens. */\nconst motion: IconMotion = {\n  arc: settle(0.4),\n  inner: settle(0.4),\n  marks: twist(14, \"8px 11px\"),\n}\n\nfunction ProtractorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ProtractorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/protractor.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

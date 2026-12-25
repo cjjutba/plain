@@ -3,7 +3,6 @@
   "name": "composer",
   "title": "Composer",
   "description": "The box people write a message in. It grows with the text, sends on Enter and can stop a reply.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",
