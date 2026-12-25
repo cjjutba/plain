@@ -60,6 +60,56 @@
 }
 
 /*
+ * The search grows out of the button that opened it and goes back into it, with the
+ * same movement as the menus. search-dialog.tsx writes down where that button is.
+ */
+@keyframes search-in {
+  from {
+    top: var(--from-top);
+    left: var(--from-left);
+    width: var(--from-width);
+    height: var(--from-height);
+    border-radius: 18px;
+  }
+}
+@keyframes search-out {
+  70% {
+    opacity: 1;
+  }
+  to {
+    top: var(--from-top);
+    left: var(--from-left);
+    width: var(--from-width);
+    height: var(--from-height);
+    border-radius: 18px;
+    opacity: 0;
+  }
+}
+.search-box[data-state="open"] {
+  animation: search-in 460ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.search-box[data-state="open"] > * {
+  animation: phone-menu-show 260ms 60ms ease-out backwards;
+}
+.search-box[data-state="closed"] {
+  animation: search-out 320ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+.search-box[data-state="closed"] > * {
+  animation: phone-menu-hide 110ms forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-box[data-state="open"] {
+    animation: phone-menu-show var(--motion-base);
+  }
+  .search-box[data-state="closed"] {
+    animation: phone-menu-hide var(--motion-base) forwards;
+  }
+  .search-box[data-state] > * {
+    animation: none;
+  }
+}
+
+/*
  * The Pro badge (components/site/pro-badge.tsx). Its ground is solid, so it reads the same on a
  * picture. The mark is MARK.small of lib/mark.ts, as a mask in the colour of the words.
  */
