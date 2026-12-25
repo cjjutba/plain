@@ -37,6 +37,12 @@ function Me({ pro }: { pro: boolean }) {
       {...(!Menu && {
         "aria-haspopup": "menu",
         "aria-expanded": open,
+        /* As the menu does. Its button takes the place of this one, so a press that waits for the click can be lost in between. */
+        onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+          if (e.button !== 0 || e.ctrlKey) return;
+          want();
+          setOpen(true);
+        },
         onClick: (e: React.MouseEvent<HTMLElement>) => {
           focusOn(e);
           want();

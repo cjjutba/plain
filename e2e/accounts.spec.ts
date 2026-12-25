@@ -335,6 +335,14 @@ test("the menu opens each part of the account, from the account itself, from ano
   const PARTS = [["Saved", "Saved"], ["Settings", "Settings"], ["License key", "Pro"]] as const;
   await open(page, "/account");
   await tab("Pro");
+  /* The menu loads on hover, and takes the place of the button. A press that is held meanwhile still counts. */
+  await button.hover();
+  await page.mouse.down();
+  await expect(page.getByRole("menuitem", { name: "Saved" })).toBeVisible();
+  await page.mouse.up();
+  await expect(page.getByRole("menuitem", { name: "Saved" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
   for (const [item, name] of PARTS) {
     await button.click();
     await page.getByRole("menuitem", { name: item }).click();
