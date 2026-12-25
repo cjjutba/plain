@@ -112,7 +112,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(page.getByText("PLAIN-SAMPLE-NEW1")).toBeVisible();
     });
 
-    test("nothing scrolls sideways, and a scan finds nothing", async ({ page }) => {
+    test("nothing scrolls sideways, and a scan finds nothing", async ({ page, browserName }) => {
       await pick(page, size === "phone" ? "light" : "dark");
       const now = await server(page, { email: "a-long-name-that-goes-on-and-on@a-long-company-name.example.com", saved: ["screens/pill-auth-screen", "blocks/board"], purchase: YEARLY });
       now.bought = [{ state: "ready", key: KEY, plan: "yearly", email: now.email }];
@@ -122,6 +122,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         await expect(page.getByRole("heading", { name: there })).toBeVisible();
         await settled(page);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+        /* The scan reads the page and not the browser, so Chromium does it for all three. */
+        if (browserName !== "chromium") continue;
         const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
         expect(violations.map((one) => `${path} ${one.id}: ${one.nodes[0].target}`)).toEqual([]);
       }

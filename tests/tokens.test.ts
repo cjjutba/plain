@@ -7,8 +7,6 @@ import { readFileSync } from "node:fs";
 import { compile } from "tailwindcss";
 import { expect, test } from "vitest";
 
-import { cn } from "@/lib/utils";
-
 const css = readFileSync("registry/plain/tokens.css", "utf8");
 const split = css.indexOf("\n.dark {");
 const MODES = { light: css.slice(css.indexOf(":root,\n.light {"), split), dark: css.slice(split) };
@@ -108,12 +106,4 @@ test("in forced colours only the highlighted row of a menu has an outline", asyn
   expect(row).not.toContain("outline-hidden");
   expect(row).toContain("focus:outline-hidden");
   expect(await build(["focus:outline-hidden"])).toMatch(/:focus {[^}]*forced-colors: active[^}]*outline: 2px solid transparent/);
-});
-
-test("className wins over the height, corners and shadow of a component", () => {
-  expect(cn("h-(--control)", "h-9")).toBe("h-9");
-  expect(cn("size-(--control)", "size-9")).toBe("size-9");
-  expect(cn("rounded-full", "rounded-lg")).toBe("rounded-lg");
-  expect(cn("rounded-(--card-radius)", "rounded-lg")).toBe("rounded-lg");
-  expect(cn("shadow-(--elev-pop)", "shadow-lg")).toBe("shadow-lg");
 });

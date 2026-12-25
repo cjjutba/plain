@@ -25,7 +25,7 @@ function changedFiles() {
 }
 
 /** These are under every page, and no import says so. */
-const UNDER_ALL = /^(registry\/|public\/r\/index|app\/(globals\.css|site\.css|fonts)|next\.config|proxy\.ts|package\.json|pnpm-lock|tsconfig|playwright\.config|e2e\/(changed|open\.spec|accessibility\.spec|pages|test)\.ts)/;
+const UNDER_ALL = /^(registry\/|public\/r\/index|app\/(globals\.css|site\.css|fonts)|next\.config|proxy\.ts|package\.json|pnpm-lock|tsconfig|playwright\.config|e2e\/(changed|open\.spec|pages|test)\.ts)/;
 
 /** No page is made from these. Anything that is not here counts, so a new folder is tested. */
 const QUIET = /^(docs|tests|scripts|public\/r|\.claude|\.changes|\.github|\.vscode)\/|^[^/]+\.md$|^(LICENSE|\.gitignore|eslint\.config\.mjs|vitest\.config\.mts|wrangler\.jsonc|vercel\.json)$/;

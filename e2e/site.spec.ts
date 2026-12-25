@@ -13,10 +13,17 @@ test.describe("desktop", () => {
     await open(page, "/");
     const nav = page.getByRole("navigation", { name: "Main" });
     const library = nav.getByRole("button", { name: "Library" });
-    for (const name of [/^Products/, /^Screens/, /^Blocks/, /^Components/, /^Icons/, "Pro", "Pricing", "Docs"]) {
-      const listed = typeof name !== "string";
+    const names = { listed: ["Products", "Screens", "Blocks", "Components", "Icons"], bar: ["Pro", "Pricing", "Docs"] };
+    /* A link in the library has its count after its name. */
+    const linkTo = (name: string) => nav.getByRole("link", names.bar.includes(name) ? { name, exact: true } : { name: new RegExp(`^${name}`) });
+    await library.click();
+    for (const name of [...names.listed, ...names.bar]) await expect(linkTo(name)).toHaveAttribute("href", `/${name.toLowerCase()}`);
+    /* open.spec.ts opens the page of each. */
+    await page.keyboard.press("Escape");
+    for (const name of ["Components", "Pricing", "Docs"]) {
+      const listed = names.listed.includes(name);
       if (listed) await library.click();
-      const link = nav.getByRole("link", { name, exact: true });
+      const link = linkTo(name);
       const href = (await link.getAttribute("href"))!;
       await link.click();
       await page.waitForURL(`**${href}`);

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { formatRelease, parseNote, parseRelease } from "@/lib/releases";
 
-import { commit, git, note, release, ship, write } from "./repo";
+import { commit, firstOut, git, note, release, write } from "./repo";
 
 describe("a push", () => {
   const due = (before: string) => release(["due"], { BEFORE: before });
@@ -34,7 +34,7 @@ describe("a push", () => {
   });
 
   test("a hotfix is released from production, not again from main", () => {
-    ship("1.0.0");
+    firstOut();
     note("feature", "new");
     const main = commit("Feature (#4)");
     git("switch", "-q", "production");
