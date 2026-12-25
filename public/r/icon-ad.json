@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ad",
+  "title": "Advertisement icon",
+  "description": "The letters light up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ad.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"frame\", as: \"body\", d: \"M4 3h8c1.55 0 2.5 .95 2.5 2.5v5c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-5c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"a\", as: \"line\", d: \"M3.9 10.1L5.65 5.9 7.4 10.1M4.6 8.75h2.1\", cut: true },\n  { part: \"d\", as: \"line\", d: \"M9.25 5.9v4.2h.9a2.1 2.1 0 0 0 0-4.2Z\", cut: true, stone: true },\n]\n\n/* The letters light up. */\nconst motion: IconMotion = {\n  frame: settle(0.2),\n  a: nudge(0, -0.6),\n  d: nudge(0, -0.6, { delay: 90 }),\n}\n\nfunction AdIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AdIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ad.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

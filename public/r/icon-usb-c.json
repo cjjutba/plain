@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-usb-c",
+  "title": "USB-C port icon",
+  "description": "It clicks in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/usb-c.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"plug\", as: \"body\", d: \"M4.75 4.75h6.5c2.02 0 3.25 1.24 3.25 3.25v0c0 2.02-1.24 3.25-3.25 3.25h-6.5c-2.01 0-3.25-1.24-3.25-3.25v0c0-2.01 1.24-3.25 3.25-3.25Z\", low: true },\n  { part: \"pins\", as: \"line\", d: \"M5 8h6\", cut: true, stone: true },\n]\n\n/* It clicks in. */\nconst motion: IconMotion = {\n  plug: settle(0.6),\n  pins: stretch(0.6),\n}\n\nfunction UsbCIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UsbCIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/usb-c.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

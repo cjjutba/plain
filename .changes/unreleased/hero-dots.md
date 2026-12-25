@@ -2,4 +2,4 @@
 type: internal
 ---
 
-The home page has slow rings of small dots behind its headline. They answer to the mouse and to a tap, the button of the row of screens stops them, and they stand still for less motion.
+The home page has slow rings of small dots behind its headline. They answer to the mouse and to a tap, the button that stops the page stops them too, and they stand still for less motion.

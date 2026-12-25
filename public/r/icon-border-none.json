@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-border-none",
+  "title": "No border icon",
+  "description": "The lines are gone.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/border-none.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M1.75 4.75v.1M1.75 8v.1M1.75 11.25v.1M14.25 4.75v.1M14.25 8v.1M14.25 11.25v.1M4.75 1.75h.1M8 1.75h.1M11.25 1.75h.1M4.75 14.25h.1M8 14.25h.1M11.25 14.25h.1M1.75 1.75h.1M14.25 1.75h.1M1.75 14.25h.1M14.25 14.25h.1\" },\n  { part: \"inner\", as: \"line\", d: \"M8 4.75v.1M8 8h.1M8 11.25v.1M4.75 8h.1M11.25 8h.1\", stone: true },\n]\n\n/* The lines are gone. */\nconst motion: IconMotion = {\n  mark: pop(1.08),\n  inner: settle(0.2),\n}\n\nfunction BorderNoneIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BorderNoneIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/border-none.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -23,8 +23,8 @@ const WIDTHS = [
   { id: "phone", label: "Phone", icon: SmartphoneIcon, width: 390 },
 ] as const;
 
-/** One screen or block, running, with a thin bar over it. */
-export function TryWindow({ name, title, kind, mode: own }: { name: string; title: string; kind: "block" | "screen"; /** The mode it starts in, for a screen with a look of its own. */ mode?: Mode }) {
+/** One screen, running, with a thin bar over it. */
+export function TryWindow({ name, title, mode: own }: { name: string; title: string; /** The mode it starts in, for a screen with a look of its own. */ mode?: Mode }) {
   const asked = useSearchParams();
   const wish = asked.get("mode");
   /* The mode it opens in. Only a screen with a look of its own has one, the rest follow the site. */
@@ -34,7 +34,7 @@ export function TryWindow({ name, title, kind, mode: own }: { name: string; titl
   const frame = useRef<HTMLIFrameElement>(null);
   const [here, setHere] = useState(false);
   /* A link in one screen opens the next in the frame, so the bar follows what is on show. */
-  const [shown, setShown] = useState<Omit<Shown, "mode">>({ name, title, kind });
+  const [shown, setShown] = useState<Omit<Shown, "mode">>({ name, title });
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -66,7 +66,7 @@ export function TryWindow({ name, title, kind, mode: own }: { name: string; titl
       <ModeHotkey value={mode} onChange={change} />
       <header className="flex h-[52px] shrink-0 items-center gap-2 border-b border-line bg-surface px-3">
         <Button asChild variant="ghost" size="icon-sm">
-          <Link href={`/${kind}s`} aria-label={`All ${kind}s`}>
+          <Link href="/screens" aria-label="All screens">
             <ArrowLeftIcon />
           </Link>
         </Button>
@@ -80,7 +80,7 @@ export function TryWindow({ name, title, kind, mode: own }: { name: string; titl
         </ToggleGroup>
         <ModePair value={mode} onChange={change} />
         <Button asChild size="sm">
-          <Link href={`/${shown.kind}s/${shown.name}`}>
+          <Link href={`/screens/${shown.name}`}>
             <CodeIcon />
             Get the code
           </Link>

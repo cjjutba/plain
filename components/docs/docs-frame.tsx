@@ -1,4 +1,5 @@
 import { Footer } from "@/components/site/footer";
+import { libraryPages } from "@/components/site/library-pages";
 import { ModeHotkey } from "@/components/site/look";
 import { Nav } from "@/components/site/nav";
 import { SkipLink } from "@/components/site/skip-link";
@@ -11,7 +12,7 @@ export function DocsFrame({ sidebar, menu, children }: { sidebar: React.ReactNod
       <SkipLink />
       <ModeHotkey />
       <div className="min-h-dvh bg-page text-ink">
-        <Nav wide menu={menu} />
+        <Nav wide library={libraryPages()} menu={menu} />
         <div className="lg:flex">
           {sidebar}
           {/* As tall as the window under the bar, so the footer rests at the bottom of a short page. */}

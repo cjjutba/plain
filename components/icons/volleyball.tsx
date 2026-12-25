@@ -9,9 +9,9 @@ const drawing: IconDrawing = [
 
 /* It is spun into the air. */
 const motion: IconMotion = {
-  ball: turn(120),
-  seams: turn(120),
-  one: turn(120),
+  ball: turn(360, "8px 8px", { duration: 900 }),
+  seams: turn(360, "8px 8px", { duration: 900 }),
+  one: turn(360, "8px 8px", { duration: 900 }),
 }
 
 function VolleyballIcon(props: IconProps) {

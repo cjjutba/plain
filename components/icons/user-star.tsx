@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   head: hop(0.9, "6px 7.25px"),
   shoulders: settle(0.5, { delay: 80 }),
-  mark: turn(72, "12.5px 5px"),
+  mark: turn(72, "12.5px 5.15px"),
 }
 
 function UserStarIcon(props: IconProps) {

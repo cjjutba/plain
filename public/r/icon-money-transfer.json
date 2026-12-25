@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-money-transfer",
+  "title": "Money transfer icon",
+  "description": "The money changes hands.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/money-transfer.tsx",
+      "content": "import { Icon, beat, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"coin\", as: \"body\", d: \"M10.5 8a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 1 1 5 0Z\", stone: true },\n  { part: \"up\", as: \"line\", d: \"M2 2.75h11.75M12.5 1L13.8 2.3Q14.41 2.75 13.8 3.2L12.5 4.5\" },\n  { part: \"down\", as: \"line\", d: \"M14 13.25H2.25M3.5 15L2.2 13.7Q1.59 13.25 2.2 12.8L3.5 11.5\" },\n]\n\n/* The money changes hands. */\nconst motion: IconMotion = {\n  coin: beat(),\n  up: nudge(1, 0),\n  down: nudge(-1, 0),\n}\n\nfunction MoneyTransferIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoneyTransferIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/money-transfer.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

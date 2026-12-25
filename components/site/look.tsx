@@ -77,8 +77,9 @@ export function ModePair({ className, value, onChange }: { className?: string; v
     setMode(other);
     e.currentTarget.querySelector<HTMLElement>(`[value="${other}"]`)?.focus();
   };
+  /* rounded-full and not rounded-pill, or cn() keeps both when a className has other corners, and the track no longer fits its button. */
   return (
-    <div onPointerEnter={want} onFocus={want} onKeyDown={onKeyDown} role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-pill bg-fill p-[3px]", className)}>
+    <div onPointerEnter={want} onFocus={want} onKeyDown={onKeyDown} role="radiogroup" aria-label="Colour mode" className={cn("inline-flex w-fit shrink-0 items-center gap-0.5 rounded-full bg-fill p-[3px]", className)}>
       {MODE_OPTIONS.map((o) => (
         <button
           key={o.value}
@@ -96,7 +97,7 @@ export function ModePair({ className, value, onChange }: { className?: string; v
             setTip(null);
           }}
           className={cn(
-            "relative grid size-[26px] place-items-center rounded-pill text-ink-3 transition-colors hover:text-ink focus-ring [&_svg]:size-[15px]",
+            "relative grid size-[26px] place-items-center rounded-full text-ink-3 transition-colors hover:text-ink focus-ring [&_svg]:size-[15px]",
             mode === o.value && "bg-raised text-ink shadow-raised",
           )}
         >

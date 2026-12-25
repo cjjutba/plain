@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-house-clock",
+  "title": "House viewing icon",
+  "description": "The viewing is soon.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/house-clock.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"house\", as: \"body\", d: \"M8 1.75C8.7 1.75 9.2 2 9.75 2.45L13.1 5.3C13.75 5.85 14 6.4 14 7.2L14 11.5C14 13.35 13.1 14.25 11.25 14.25L8 14.25L4.75 14.25C2.9 14.25 2 13.35 2 11.5L2 7.2C2 6.4 2.25 5.85 2.9 5.3L6.25 2.45C6.8 2 7.3 1.75 8 1.75Z\", low: true },\n  { part: \"dial\", as: \"line\", d: \"M10.75 8.9a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 7.5v1.4l1 .7\", cut: true, stone: true },\n]\n\n/* The viewing is soon. */\nconst motion: IconMotion = {\n  house: settle(0.4),\n  dial: settle(0.2),\n  mark: turn(360, \"8px 8.9px\"),\n}\n\nfunction HouseClockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HouseClockIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/house-clock.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

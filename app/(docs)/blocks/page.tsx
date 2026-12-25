@@ -5,7 +5,7 @@ import { Overview } from "@/components/docs/overview";
 
 export const metadata: Metadata = {
   title: "Blocks",
-  description: "Parts of an app built from Plain components: an app shell, sign in, settings, billing, analytics and a chat with an agent. Installed with the shadcn CLI.",
+  description: "The parts of every Plain Pro product: chat, billing, settings, charts, tables, forms and more, each in the look of its app.",
 };
 
 export default function BlocksPage() {

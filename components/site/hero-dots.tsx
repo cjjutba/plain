@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { useHeroPaused } from "./hero-motion";
+import { useStopped } from "./seen";
 
 type Water = ReturnType<typeof import("./hero-water").playWater>;
 
@@ -15,7 +15,7 @@ type Water = ReturnType<typeof import("./hero-water").playWater>;
  */
 export function HeroDots({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [paused] = useHeroPaused();
+  const paused = useStopped();
   const stopped = useRef(paused);
   const water = useRef<Water>(undefined);
 

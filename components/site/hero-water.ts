@@ -43,11 +43,13 @@ export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: 
     const box = element.getBoundingClientRect();
     /* The lines of the text, not their boxes, which are as wide as the page. */
     const range = document.createRange();
-    const lines = [...words.querySelectorAll("h1, p, a")].flatMap((one) => {
-      if (one.matches("a")) return [one.getBoundingClientRect()];
-      range.selectNodeContents(one);
-      return [...range.getClientRects()];
-    });
+    const lines = [...words.querySelectorAll("a")].map((link) => link.getBoundingClientRect());
+    /* Only the letters. What turns over between them in the headline is never far from one. */
+    const letters = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+    while (letters.nextNode()) {
+      range.selectNodeContents(letters.currentNode);
+      lines.push(...range.getClientRects());
+    }
     const rects = lines.map((line) => ({ left: line.left - box.left, right: line.right - box.left, top: line.top - box.top, bottom: line.bottom - box.top }));
     const middle = { x: width / 2, y: (Math.min(...rects.map((r) => r.top)) + Math.max(...rects.map((r) => r.bottom))) / 2 };
     const [near, far] = small ? [10, 70] : [28, 210];

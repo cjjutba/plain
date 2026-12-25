@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-timer-off",
+  "title": "Timer off icon",
+  "description": "The timer is off.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/timer-off.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"button\", as: \"line\", d: \"M6.25 1.5h3.5\" },\n  { part: \"face\", as: \"body\", d: \"M13.5 9a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z\", low: true },\n  { part: \"slash\", as: \"line\", d: \"M2 3l12 12\", over: true, stone: true },\n]\n\n/* The timer is off. */\nconst motion: IconMotion = {\n  button: settle(0.4),\n  face: settle(0.4),\n  slash: draw(),\n}\n\nfunction TimerOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TimerOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/timer-off.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

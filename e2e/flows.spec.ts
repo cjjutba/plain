@@ -91,24 +91,33 @@ async function setUp(page: Page, { press, type }: Person) {
   await expect(page.getByText("Setup is finished")).toBeVisible();
 }
 
-async function work(page: Page, { press }: Person) {
-  await open(page, "/view/issue-table");
-  const row = page.getByRole("row", { name: /Search ignores archived projects/ });
-  await expect(row).toContainText("Open");
-
-  await press(row.getByRole("checkbox"), "Space");
-  await press(button(page, "Mark as done"));
-  await expect(row).toContainText("Done");
+/** The table has one stop for the Tab key, a cell, and Space picks its row. A phone has a list, and deletes from the page of a company. */
+async function work(page: Page, { press }: Person, way: string) {
+  await open(page, "/view/record-crm-screen");
+  const phone = way === "phone";
+  const row = phone ? page.getByRole("button", { name: /^Fennel & Rye/ }) : page.getByRole("row", { name: /Fennel & Rye/ });
   const undo = page.getByRole("button", { name: "Undo" });
+  const remove = async () => {
+    if (phone) {
+      await press(row);
+      await press(button(page, "More"));
+      await press(page.getByRole("menuitem", { name: "Delete company" }));
+    } else {
+      await expect(row.getByRole("checkbox")).not.toBeChecked();
+      await press(way === "keyboard" ? row.getByRole("gridcell").first() : row.getByRole("checkbox"), "Space");
+      await expect(row.getByRole("checkbox")).toBeChecked();
+      await press(button(page, "Delete"));
+    }
+    await expect(row).toHaveCount(0);
+  };
+
+  await remove();
   await press(undo);
-  await expect(row).toContainText("Open");
+  await expect(row).toHaveCount(1);
   /* Straight on, while the message with that Undo is still leaving. The next one uses the same id, and has to stay. */
-  await expect(row.getByRole("checkbox")).not.toBeChecked();
-  await press(row.getByRole("checkbox"), "Space");
-  await press(button(page, "Delete"));
-  await expect(row).toHaveCount(0);
+  await remove();
   await press(undo);
-  await expect(row).toContainText("Open");
+  await expect(row).toHaveCount(1);
 }
 
 /** A press picks an icon and closes the list. The arrow keys pick one too, and leave it open. */
@@ -137,6 +146,6 @@ for (const { name, person, use } of WAYS) {
     test("sign up with a password and a code", ({ page }) => signUp(page, person(page)));
     test("set up a workspace, with Back, a taken address and a wrong invite", ({ page }) => setUp(page, person(page)));
     test("choose an icon for a workspace", ({ page }) => icon(page, person(page), name === "keyboard"));
-    test("change and delete an issue, and undo both", ({ page }) => work(page, person(page)));
+    test("delete a company twice, and undo both", ({ page }) => work(page, person(page), name));
   });
 }

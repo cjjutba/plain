@@ -17,7 +17,6 @@ import { InstallCommand } from "@/components/site/install";
 import { Button } from "@/components/ui/button";
 import { ICON_PROPS, iconInfo, iconPrompt, installCommand } from "@/lib/agent";
 import { ahead } from "@/lib/ahead";
-import { findBlock } from "@/lib/blocks";
 import { findComponent } from "@/lib/catalog";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_PIXELS, ICON_STYLES, findIcon, iconStyles, iconUsage, relatedIcons, type IconItem } from "@/lib/icons";
@@ -48,7 +47,6 @@ function usesOf(name: string) {
   const users = usersOf(`icon-${name}`);
   return [
     { label: "Components", path: "components", find: findComponent },
-    { label: "Blocks", path: "blocks", find: findBlock },
     { label: "Screens", path: "screens", find: findScreen },
   ]
     .map(({ label, path, find }) => ({

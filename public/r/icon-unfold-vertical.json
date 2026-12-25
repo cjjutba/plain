@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-unfold-vertical",
+  "title": "Unfold icon",
+  "description": "It opens up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/unfold-vertical.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M1.5 8h2.25M6.9 8h2.25M12.25 8h2.25\" },\n  { part: \"up\", as: \"line\", d: \"M8 5.4V2M6 3.6l2-2 2 2\" },\n  { part: \"down\", as: \"line\", d: \"M8 10.6V14M6 12.4l2 2 2-2\", stone: true },\n]\n\n/* It opens up. */\nconst motion: IconMotion = {\n  line: settle(0.1),\n  up: nudge(0, -0.8),\n  down: nudge(0, 0.8),\n}\n\nfunction UnfoldVerticalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UnfoldVerticalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/unfold-vertical.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -2,4 +2,4 @@
 type: internal
 ---
 
-The footer of the site has the Plain mark behind its links, drawn with characters. Its light comes up once and follows the mouse, and it stands still for less motion. The last row links to the license.
+The footer of the site has a still drawing behind its links: two hills and a round stone, made of dots. Near the mouse the dots turn into characters, then settle back. It stands still for less motion. The last row links to the license.
