@@ -34,10 +34,10 @@ const QUIET = /^(docs|tests|scripts|public\/r|\.claude|\.changes|\.github|\.vsco
 const DELICATE = /^(app\/\(site\)\/\(account\)\/|components\/site\/account\/|lib\/(accounts|pricing)|e2e\/accounts)/;
 
 /*
- * These name every component, block, screen or icon. Following them would say that each
+ * These name every component, screen or icon. Following them would say that each
  * touches the others. One that is added or changed is found by its own files.
  */
-const LISTS = /^(components\/docs\/((block-|screen-)?demos\/index|example|examples\/index|icon-drawings)|lib\/(blocks|screens|catalog|icons|library|examples|details\/index))\.tsx?$/;
+const LISTS = /^(components\/docs\/((screen-)?demos\/index|example|examples\/index|icon-drawings)|lib\/(screens|catalog|icons|library|examples|details\/index))\.tsx?$/;
 
 const parsed = new Map<string, string[]>();
 
@@ -81,8 +81,8 @@ export function filesOf(address: string) {
   const files = [page];
   for (let folder = dirname(page); folder !== "."; folder = dirname(folder)) if (existsSync(`${folder}/layout.tsx`)) files.push(`${folder}/layout.tsx`);
   /* The live part of a page comes from a list. */
-  const demo = { components: "demos", blocks: "block-demos", screens: "screen-demos", view: "screen-demos", try: "screen-demos" }[parts[0]];
-  if (demo && parts[1]) for (const folder of new Set([demo, "block-demos"])) if (existsSync(`components/docs/${folder}/${parts[1]}.tsx`)) files.push(`components/docs/${folder}/${parts[1]}.tsx`);
+  const demo = { components: "demos", screens: "screen-demos", view: "screen-demos", try: "screen-demos" }[parts[0]];
+  if (demo && existsSync(`components/docs/${demo}/${parts[1]}.tsx`)) files.push(`components/docs/${demo}/${parts[1]}.tsx`);
   if (parts[0] === "components" && existsSync(`components/docs/examples/${parts[1]}.tsx`)) files.push(`components/docs/examples/${parts[1]}.tsx`);
   return files;
 }
@@ -109,16 +109,16 @@ export function touched(address: string) {
   return filesOf(address).some((file) => [...madeOf(file)].some((one) => changed.has(one)));
 }
 
-/** A changed file under this many screens and blocks is a shared one. */
+/** A changed file under this many screens is a shared one. */
 const MANY = 12;
 
 /** What is around every page of the site, such as the bar at the top. The words and lists it shows are in lib/ and content/, and are not a risk. */
 const frame = new Set(["app/layout.tsx", "app/(site)/layout.tsx", "app/(docs)/layout.tsx"].flatMap((file) => [...madeOf(file)]).filter((file) => !/^(lib|content)\//.test(file)));
 
-/** The changed files that many screens and blocks are made of. */
+/** The changed files that many screens are made of. */
 const shared = new Set<string>();
 if (changed.size) {
-  const demos = globSync("components/docs/{block,screen}-demos/*.tsx").filter((file) => !LISTS.test(file));
+  const demos = globSync("components/docs/screen-demos/*.tsx").filter((file) => !LISTS.test(file));
   for (const file of changed) if (demos.filter((demo) => madeOf(demo).has(file)).length >= MANY) shared.add(file);
 }
 

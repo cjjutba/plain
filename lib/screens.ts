@@ -1,5 +1,5 @@
 /*
- * Every screen, in one place, the way lib/blocks.ts holds the blocks. The
+ * Every screen, in one place, the way lib/catalog.ts holds the components. The
  * sidebar, the screens grid, the search, the screen pages, the markdown and
  * the MCP server all read from here, in this order.
  *
@@ -19,7 +19,7 @@ export const SCREEN_CATEGORIES: { id: ScreenCategory; label: string; text: strin
 ];
 
 export type Screen = {
-  /** Registry name, file name and URL slug. It ends in -screen, so it never clashes with a block. */
+  /** Registry name, file name and URL slug. It ends in -screen, so it never clashes with a component. */
   name: string;
   title: string;
   category: ScreenCategory;

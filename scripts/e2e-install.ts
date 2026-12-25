@@ -349,7 +349,7 @@ async function main() {
  * until the next one, so the screen is the first of these that is there.
  */
 const screenIn = (items: RegistryItem[]) => ["pill-auth-screen", "status-screen"].find((name) => items.some((item) => item.name === name))!;
-const alone = (items: RegistryItem[]) => ["button", "calendar", "team-members", screenIn(items), "icon-bell"];
+const alone = (items: RegistryItem[]) => ["button", "calendar", "provider-buttons", screenIn(items), "icon-bell"];
 
 async function addAlone(items: RegistryItem[], source: string) {
   for (const name of alone(items)) {

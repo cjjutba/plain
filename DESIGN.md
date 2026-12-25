@@ -4,7 +4,7 @@ Plain is a white and black UI kit for web apps, with one accent. These rules wer
 preset page (`docs/reference/kit-presets.html`, preset "Blend"). Every value
 lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 
-They cover the components, the blocks and the site. Some screens
+They cover the components and the site. Some screens
 have a look of their own, set at the top of the file, and there that look
 wins over the rules on colour, shape and type below. The rules on focus,
 errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
@@ -328,18 +328,18 @@ the same rules, plus a few of its own:
   docs are lines. A filter for each kind has its count. On the Screens and Blocks
   pages the veil is light and the page follows the words; anywhere else the page
   behind stays as it is, under a blur.
-- Resting the pointer on a block or a screen in the sidebar shows it live
+- Resting the pointer on a screen in the sidebar shows it live
   beside the list, after 350ms. It is a picture: `inert`, hidden from screen
   readers, one frame at a time, and never on touch, on the phone or when the
   visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
-- A list shows blocks and screens as pictures, so it stays quick. A free one has a
+- A list shows screens and blocks as pictures, so it stays quick. A free one has a
   small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
   its page. A page never runs more than one live frame.
-- A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
-  768 or 390px and scaled down to fit, so its breakpoints are real. A block
+- A screen preview is a window of its own (`/view/<name>`), laid out at 1280,
+  768 or 390px and scaled down to fit, so its breakpoints are real. A screen
   page is wider than a component page and has no "On this page".
 - The bar above a component preview: Preview and Code, then the Claude,
   ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
@@ -363,7 +363,7 @@ the same rules, plus a few of its own:
   density switches. No mock app windows. A whole app only shows up as one of the
   screens the kit ships.
 - A list of blocks or screens shows pictures, taken from the real thing. A live
-  frame is a whole page to load, so there is one at a time: on the block's or
+  frame is a whole page to load, so there is one at a time: on the
   screen's own page, or beside the sidebar.
 - Plain Pro is the exception: it shows as pictures, because a live preview would
   send its code to everyone. A picture is AVIF, follows the site's mode or keeps

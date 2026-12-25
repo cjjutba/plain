@@ -10,7 +10,7 @@ it the way a person would. GitHub runs it in three ways:
 | Every night on `main`, and a release | Every step of every screen | All three |
 
 A change is risky when it touches signing in, the account or paying, a file under 12 or more
-screens and blocks, or something on every page, such as the bar at the top, the tokens or a package. The
+screens, or something on every page, such as the bar at the top, the tokens or a package. The
 job "Build the site" prints which browsers it chose and why. `e2e/changed.ts` has the
 rules. A bug that shows only in Safari's engine or Firefox can wait until the night to be found,
 so fix what the night finds first. A change that no browser can show, such as one to the docs in
@@ -43,8 +43,8 @@ uses a server that is already running, so build again after a change.
 | `E2E_URL=http://...` | Tests a site that is already up, and starts nothing |
 | `E2E_CHROMIUM=<path>` | A Chromium that is already installed, when Playwright can't find its own |
 
-A new screen, step or block is found by itself, from `lib/screens.ts`,
-`lib/blocks.ts` and the list of steps in its demo.
+A new screen or step is found by itself, from `lib/screens.ts`,
+and the list of steps in its demo.
 
 ## Which browsers you have
 

@@ -104,7 +104,6 @@ exports[`tools/list > schemas match the snapshot 1`] = `
               "kind": {
                 "enum": [
                   "component",
-                  "block",
                   "screen",
                   "icon",
                 ],
@@ -162,74 +161,6 @@ exports[`tools/list > schemas match the snapshot 1`] = `
       "type": "object",
     },
     "name": "get_component",
-    "outputSchema": undefined,
-  },
-  {
-    "inputSchema": {
-      "properties": {},
-      "type": "object",
-    },
-    "name": "list_blocks",
-    "outputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "blocks": {
-          "items": {
-            "additionalProperties": false,
-            "properties": {
-              "category": {
-                "type": "string",
-              },
-              "name": {
-                "type": "string",
-              },
-              "title": {
-                "type": "string",
-              },
-              "url": {
-                "type": "string",
-              },
-            },
-            "required": [
-              "name",
-              "title",
-              "category",
-              "description",
-              "url",
-            ],
-            "type": "object",
-          },
-          "type": "array",
-        },
-        "count": {
-          "type": "number",
-        },
-      },
-      "required": [
-        "count",
-        "blocks",
-      ],
-      "type": "object",
-    },
-  },
-  {
-    "inputSchema": {
-      "properties": {
-        "include_source": {
-          "type": "boolean",
-        },
-        "name": {
-          "maxLength": 60,
-          "minLength": 1,
-          "type": "string",
-        },
-      },
-      "required": [
-        "name",
-      ],
-      "type": "object",
-    },
-    "name": "get_block",
     "outputSchema": undefined,
   },
   {
