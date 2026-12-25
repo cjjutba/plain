@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
@@ -33,6 +33,24 @@ test("the paid cards lead to the checkout where accounts are on", async () => {
     ["/api/buy", "post", "yearly"],
   ]);
   expect(screen.getAllByText("A test. Nothing is charged.")).toHaveLength(2);
+
+  /* A visitor joins first. Someone who is signed in goes on. */
+  const { onJoin } = await import("@/components/site/account/who");
+  const asked: unknown[] = [];
+  const stop = onJoin((what) => asked.push(what.wish));
+  const sent = vi.fn((e: Event) => e.defaultPrevented);
+  document.addEventListener("submit", (e) => (sent(e), e.preventDefault()));
+  const yearly = screen.getByRole("button", { name: "Get Pro yearly" });
+  await userEvent.click(yearly);
+  expect(asked).toEqual([{ buy: "yearly" }]);
+  expect(document.activeElement).toBe(yearly);
+  document.cookie = "plain_account=free";
+  act(() => void window.dispatchEvent(new Event("focus")));
+  await userEvent.click(yearly);
+  expect(asked).toHaveLength(1);
+  expect(sent.mock.results.map((one) => one.value)).toEqual([true, false]);
+  document.cookie = "plain_account=; Max-Age=0";
+  stop();
 });
 
 test("picking an agent, a page and a set shows that one", async () => {

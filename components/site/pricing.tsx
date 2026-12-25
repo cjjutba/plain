@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { CheckIcon } from "@/components/icons/check";
-import { BuyForm } from "@/components/site/account/box";
+import { BuyForm } from "@/components/site/account/buy";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Button } from "@/components/ui/button";
 import { ACCOUNTS_ON } from "@/lib/accounts";

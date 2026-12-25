@@ -11,6 +11,9 @@ export const ACCOUNT_PAGES = process.env.NEXT_PUBLIC_ACCOUNTS === "1" || !LIVE;
 /** The button to join, the one to save and the ones to buy. Off on every copy that doesn't ask for them. */
 export const ACCOUNTS_ON = process.env.NEXT_PUBLIC_ACCOUNTS === "1";
 
+/** People join or sign in before the checkout. When false they pay first, and paying makes the account. */
+export const JOIN_BEFORE_BUYING = true;
+
 /** Where the shadcn CLI gets the parts of Pro, with a license key. */
 export const PRO_REGISTRY_URL = `${SITE_URL}/pro/r/{name}.json`;
 export const KEY_NAME = "PLAIN_LICENSE_KEY";
