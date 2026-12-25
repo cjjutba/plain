@@ -7,6 +7,7 @@ import { ProductWindow } from "@/components/site/product-window";
 import { TryWindow } from "@/components/site/try-window";
 import { PRO_PRODUCTS, findProduct } from "@/lib/pro";
 import { SCREENS, findScreen } from "@/lib/screens";
+import { stillOf } from "@/lib/shots";
 
 type Props = { params: Promise<{ name: string }> };
 
@@ -37,5 +38,5 @@ async function Content({ params }: Props) {
   if (product) return <ProductWindow home={`/products/${name}`} {...stageOf(product)} live={inApp(product.href)} />;
   const screen = findScreen(name);
   if (!screen) notFound();
-  return <TryWindow name={name} title={screen.title} mode={screen.mode} />;
+  return <TryWindow name={name} title={screen.title} mode={screen.mode} still={screen.mode && { mode: screen.mode, phone: stillOf(name, screen.mode).phone }} />;
 }

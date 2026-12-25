@@ -1028,6 +1028,26 @@ for (const size of ["desktop", "phone"] as const)
     await page.waitForURL("**/screens");
   });
 
+test("a preview shows the picture of the screen until the screen is drawn", async ({ page }) => {
+  let go = () => {};
+  const held = new Promise<void>((done) => (go = done));
+  await page.route("**/view/**", async (route) => (await held, await route.continue()));
+  const still = page.locator("[data-still]");
+  for (const [path, width] of [["/screens/pill-auth-screen", 1280], ["/screens/pill-auth-screen", 390], ["/try/pill-auth-screen", 390]] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await expect.poll(() => still.locator("img:visible").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(still).toHaveCSS("opacity", "1");
+    if (path.startsWith("/try")) go();
+  }
+  await expect(still).toHaveCSS("opacity", "0");
+  await page.frameLocator("iframe").getByRole("textbox", { name: "Email" }).fill("ada@example.com");
+  /* The picture is of the first step, so another step has none. */
+  await page.goto("/try/pill-auth-screen?step=sign-up");
+  await expect(page.locator("iframe")).toBeVisible();
+  await expect(still).toHaveCount(0);
+});
+
 test("the address of a step opens that step, live", async ({ page }) => {
   await open(page, "/try/sky-auth-screen?step=sign-up");
   await expect(page.locator("iframe")).toHaveAttribute("src", /step=sign-up/);

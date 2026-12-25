@@ -32,3 +32,15 @@ export function ViewTalk({ name, title }: Omit<Shown, "mode">) {
 
   return null;
 }
+
+/** Beside what a view shows, so it says that this is drawn. The window around it has a picture over the frame until then (still.tsx). */
+export function ViewReady() {
+  useEffect(() => {
+    if (window.parent === window) return;
+    /* After the next paint. */
+    const frame = requestAnimationFrame(() => requestAnimationFrame(() => window.parent.postMessage({ ready: true }, location.origin)));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return null;
+}
