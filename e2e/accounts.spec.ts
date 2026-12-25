@@ -517,7 +517,8 @@ test("coming back from Google never shows Join free, and brings the picture alon
   answer();
   await page.waitForURL("**/account");
   await expect(me(page)).toBeVisible();
-  expect((await drawn(page)).image).toContain("data:image/png");
+  /* The way here waits 0.8 seconds for the picture. A slower one comes on this page. */
+  await expect.poll(async () => (await drawn(page)).image).toContain("data:image/png");
   await expect(page.getByRole("heading", { name: "Mara Stone" })).toBeVisible();
 
   /* An old address of the same kind, with nobody signed in. */
