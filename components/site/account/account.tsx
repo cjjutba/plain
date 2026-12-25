@@ -220,9 +220,9 @@ function Saved({ person, onFound }: { person: Person; onFound: () => void }) {
       ) : (
         <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <li key={item.href} className="group relative min-w-0">
+            <li key={item.href} className="relative min-w-0">
               {(item.pictures || item.thumb) && (
-                <div className="mb-3 overflow-hidden rounded-card border border-line transition-colors group-hover:border-ink-3">
+                <div className="mb-3 overflow-hidden rounded-card border border-line">
                   {/* A flow of a product comes without its large pictures. The one from the search is there for everything. */}
                   {item.pictures ? <ProPicture pictures={item.pictures} mode={item.mode} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" alt="" /> : <div className="aspect-[1.6]">{item.thumb && <Thumb {...item.thumb} />}</div>}
                 </div>

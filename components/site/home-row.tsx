@@ -61,7 +61,7 @@ export function HomeRow({ label, screens }: { label: string; screens: RowScreen[
                 /* The page opens on the copy, a little before its first one. */
                 const now = copy && n < FIRST;
                 return (
-                  <li key={screen.id} onFocus={(event) => show(event.currentTarget)} className="group relative mr-3 shrink-0 sm:mr-5">
+                  <li key={screen.id} onFocus={(event) => show(event.currentTarget)} className="relative mr-3 shrink-0 sm:mr-5">
                     <div className="h-(--row-height) overflow-hidden rounded-card border border-line bg-fill">
                       <picture>
                         {wide && <source media="(max-width: 639px)" srcSet={phone.src} width={phone.width} height={phone.height} />}
@@ -80,7 +80,7 @@ export function HomeRow({ label, screens }: { label: string; screens: RowScreen[
                         />
                       </picture>
                     </div>
-                    <p className="mt-3 flex items-center gap-2 text-[14px] text-ink-2 transition-colors group-hover:text-ink">
+                    <p className="mt-3 flex items-center gap-2 text-[14px] text-ink-2">
                       {/* The link covers the picture too. */}
                       <Link href={screen.href} prefetch={false} tabIndex={copy ? -1 : undefined} className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline-inset">
                         {screen.title}

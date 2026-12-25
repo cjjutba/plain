@@ -22,6 +22,21 @@ test.describe("desktop", () => {
     await page.waitForURL("**/pricing");
   });
 
+  test("a window of the header closes with Back, and stays closed after Forward", async ({ page }) => {
+    await open(page, "/pro");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pricing" }).click();
+    await page.waitForURL("**/pricing");
+    const search = page.getByRole("dialog", { name: "Search" });
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(search.getByRole("combobox")).toBeFocused();
+    await page.goBack();
+    await page.waitForURL("**/pro");
+    await expect(search).toHaveCount(0);
+    await page.goForward();
+    await page.waitForURL("**/pricing");
+    await expect(search).toHaveCount(0);
+  });
+
   test("search with the keyboard opens what it finds", async ({ page }) => {
     await open(page, "/");
     await page.keyboard.press("ControlOrMeta+k");
@@ -757,3 +772,45 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     }
   });
 }
+
+/* A page, and the address of a card on it that is a link. */
+const CARDS = [
+  ["/", "/products/clinic-notes-app"],
+  ["/products", "/products/clinic-notes-app"],
+  ["/products/ai-assistant-app", "/products/ai-assistant-app/flow-welcome"],
+  ["/pro", "/screens#billing"],
+  ["/screens/auth", "/screens/wave-auth-screen"],
+  ["/blocks/data", "/blocks/issue-table"],
+  ["/components", "/components/button"],
+  ["/docs", "/docs/installation"],
+  ["/design-system", "/design-system/colour"],
+];
+
+test("a card stands still under the mouse", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  for (const [path, href] of CARDS) {
+    await open(page, path);
+    /* The cards of a product are under a tab. */
+    if (path.startsWith("/products/")) await page.getByRole("tab", { name: /^Flows/ }).click();
+    const link = page.locator("main").locator(`a[href="${href}"]`).filter({ visible: true }).last();
+    /* How the card and all in it look, once the browser has drawn it, and what moves in it. */
+    const look = () =>
+      link.evaluate(async (a) => {
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const card = a.closest("li, [data-slot=preview-card]") ?? a.parentElement!;
+        return {
+          moving: card.getAnimations({ subtree: true }).length,
+          parts: [card, ...card.querySelectorAll("*")].map((part) => {
+            const { scale, translate, transform, boxShadow, borderColor, backgroundColor, color, opacity } = getComputedStyle(part);
+            return [scale, translate, transform, boxShadow, borderColor, backgroundColor, color, opacity].join(" ");
+          }),
+        };
+      });
+    await link.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    await expect.poll(async () => (await look()).moving, `${path} is still before`).toBe(0);
+    const before = await look();
+    await link.hover();
+    expect(await look(), `${href} on ${path}`).toEqual(before);
+  }
+});
