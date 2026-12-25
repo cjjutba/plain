@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { ACCOUNTS_ON } from "@/lib/accounts";
 import { cn } from "@/lib/utils";
 
+import { useCloseOnLeave } from "./leave";
 import { ModePair } from "./look";
 
 type Props = {
@@ -19,6 +20,7 @@ type Props = {
 
 /** The menu on a small screen. nav.tsx loads it when it is needed. */
 export function PhoneMenu({ open, onOpenChange, pages, children }: Props) {
+  useCloseOnLeave(open, onOpenChange);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent

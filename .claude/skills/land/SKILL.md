@@ -61,8 +61,11 @@ branch is for.
 
 ## 3. Verify and push
 
-Run the `verify` skill. If `main` touched something your branch uses, open that page
-too. Then commit the merge and push. Never force push.
+If the branch was verified before, don't verify all of it again. Run the first four
+checks of step 2 of the `verify` skill, and open what a conflict or `main` changed
+in the parts your branch uses. GitHub builds the merge and tests it in a browser.
+If the branch was never verified, or a conflict was large, run the whole skill.
+Then commit the merge and push. Never force push.
 
 If there is no pull request, open one with the template in
 `.github/pull_request_template.md`.
@@ -73,9 +76,21 @@ Look at the checks and the review threads. Every check has to pass, the ones tha
 are not required too, and every thread has to be answered. A comment from a review
 bot is a claim to check, not an order.
 
-If checks are still running, wait only if your tools wake you when they finish. If
-not, say which ones are left and stop. Never sit in a loop. If a check fails, fix it
-here. If it also fails on `main`, tell CJ.
+If checks are still running, wait only if your tools wake you when they finish. In
+a cloud session, `subscribe_pr_activity` does, so call it and end your turn. If
+nothing can wake you, say which ones are left and stop. Never sit in a loop, and
+never `sleep`. This lists what has not passed:
+
+```bash
+gh api "repos/cjjutba/plain/commits/$(git rev-parse HEAD)/check-runs?per_page=100" --jq '.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped") | "\(.name): \(.conclusion // .status)"'
+```
+
+If a check fails, read only the log of that job and fix it here. If it also fails on
+`main`, tell CJ.
+
+If `main` moved while the checks ran, merge it in again only when GitHub says there
+is a conflict, or when `main` changed a file or part this branch uses. Each push
+starts every check again.
 
 Then squash merge the commit you verified:
 

@@ -25,9 +25,7 @@ If more than one fits, do them all.
 ## 2. Check and build
 
 These are the parts of `pnpm check`. The first four don't depend on each other,
-so run them at the same time. The build comes last, because it rewrites
-`public/r/`, which the consistency check reads. Give the command a timeout of
-600000 ms.
+so run them at the same time:
 
 ```bash
 logs=$(mktemp -d)
@@ -35,15 +33,39 @@ for part in lint typecheck check:consistency test; do
   (pnpm "$part" > "$logs/$part.log" 2>&1; echo "$part: exit $?") &
 done
 wait
-pnpm build > "$logs/build.log" 2>&1; echo "build: exit $?"
-pnpm check:size > "$logs/size.log" 2>&1; echo "size: exit $?"
+echo "$logs"
+```
+
+Then the build, because it rewrites `public/r/`, which the consistency check reads.
+This one makes only a few pages of each long list ahead, and the server makes the others
+when you open them. GitHub makes them all. It still takes a minute or two, so run it as
+a background command of your tool and read the diff while it runs:
+
+```bash
+logs=$(mktemp -d)
+PLAIN_QUICK_BUILD=1 pnpm build > "$logs/build.log" 2>&1; echo "build: exit $?"
 echo "$logs"
 git status --short
 ```
 
-Every part has to exit 0. If one doesn't, read its log, fix it and run it again.
-If `public/r/` changed, those files belong to your change. A changed MCP
+GitHub checks the page sizes too. Run `pnpm check:size` here only when your change can
+make a page heavier, after a `pnpm build` without `PLAIN_QUICK_BUILD`.
+
+Every part has to exit 0. If one doesn't, read its log, fix it and run only that
+part again. If `public/r/` changed, those files belong to your change. A changed MCP
 snapshot has to be meant before you run `pnpm test -u`.
+
+**While you are still fixing,** run only what the fix can break: `pnpm lint` and
+`pnpm typecheck` take seconds after their first run, and
+`pnpm exec vitest run --changed origin/main` runs the tests that import what you
+changed. A test that reads a file from disk is not found that way. So when nothing
+is left to fix, run all of this step once more if the code changed since the last
+full pass.
+
+**Waiting.** Never wait with `sleep`. It waits too long, or not long enough. Start
+a long command as a background command of your tool, which tells you when it ends.
+If your tool has none, run it in the foreground with a long timeout. Run one build
+or browser test at a time, because two at once make both slow and tests time out.
 
 ## 3. Start the build
 
@@ -60,19 +82,19 @@ A new shell forgets `$port`, so write the number it printed in the commands belo
 
 ## 4. Try to break it
 
-**Every browser.** First let the tests open everything, on a server of their own:
+**Browser tests.** Run the ones for what you changed, on a server of their own:
 
 ```bash
-pnpm test:browsers --project=chromium > /tmp/plain-browsers.log 2>&1; echo "exit $?"; tail -20 /tmp/plain-browsers.log
+pnpm test:browsers --project=chromium -g wave-auth-screen > /tmp/plain-browsers.log 2>&1; echo "exit $?"; tail -20 /tmp/plain-browsers.log
 ```
 
-It opens each screen, all the steps of the ones you changed, and walks the main
-flows by keyboard, mouse and at phone size. A change to a shared part opens every step,
-which takes a few minutes, so give it a timeout of 600000 ms. GitHub runs the same
-in the engines of Safari and Firefox, which a cloud session can't install, so say
-those two were only seen there. `docs/BROWSER-TESTS.md` has the options, and what to do
-when one fails. If you changed a flow it walks, or fixed a bug it could have caught,
-change `e2e/` with it.
+Change the name to what you changed, or use the name of a test. Without `-g` it opens
+all that your change reaches, which GitHub does for you: Chrome for each pull request,
+Safari's engine and Firefox too when the change is risky, and everything at night. So
+don't run all of it here. Read GitHub's result once, and only the log of what failed.
+`docs/BROWSER-TESTS.md` has the options, what counts as risky, and what to do when one
+fails. If you changed a flow the tests walk, or fixed a bug they could have caught, change
+`e2e/` with it.
 
 Open what you changed: `/components/<name>`, `/blocks/<name>`, `/screens/<name>`,
 `/icons/<name>`, or the page itself. `/view/<name>` shows a block or a screen alone. If
@@ -125,7 +147,8 @@ what you changed too, such as `/components/button.md`.
 others use, use a workflow to find edge cases: one agent each for looks, keyboard
 and focus, and failing callbacks. For anything smaller, do it yourself.
 
-Fix what you find, then run step 2 again and the part of step 4 that failed.
+Fix what you find. After each fix, run the part of step 4 that failed, on a new
+build, and the quick checks of step 2.
 
 ## 5. Review it
 
@@ -134,8 +157,9 @@ Skip this if you changed only `.md` files or `.claude/`. Otherwise run the
 before you open the pull request. It follows `REVIEW.md`. If your agent has no such
 skill, read the whole diff against `REVIEW.md` yourself.
 
-Check each finding against the code. Fix the real ones, then run step 2 again and
-the part of step 4 they touch. Don't review again unless a fix was large.
+Check each finding against the code. Fix the real ones together, then run step 2
+in full once and the part of step 4 they touch. Don't review again unless a fix
+was large.
 
 ## 6. Finish
 

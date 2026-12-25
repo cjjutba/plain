@@ -484,3 +484,21 @@ test("a visitor sees nothing about accounts while they are off", async ({ page }
   await expect(page.getByRole("button", { name: /^(Save|Join free|Your account)$/ })).toHaveCount(0);
   expect(now.asked).toEqual([]);
 });
+
+test("a window of the account is closed when someone comes back to the page", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com", purchase: YEARLY });
+  await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
+  await open(page, "/pro");
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitem", { name: "Settings" }).click();
+  const ask = page.getByRole("dialog", { name: "Delete your account?" });
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(ask).toBeVisible();
+  await page.goBack();
+  await page.waitForURL("**/pro");
+  await expect(ask).toHaveCount(0);
+  await page.goForward();
+  await page.waitForURL("**/account#settings");
+  await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
+  await expect(ask).toHaveCount(0);
+});

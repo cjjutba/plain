@@ -22,6 +22,21 @@ test.describe("desktop", () => {
     await page.waitForURL("**/pricing");
   });
 
+  test("a window of the header closes with Back, and stays closed after Forward", async ({ page }) => {
+    await open(page, "/pro");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pricing" }).click();
+    await page.waitForURL("**/pricing");
+    const search = page.getByRole("dialog", { name: "Search" });
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(search.getByRole("combobox")).toBeFocused();
+    await page.goBack();
+    await page.waitForURL("**/pro");
+    await expect(search).toHaveCount(0);
+    await page.goForward();
+    await page.waitForURL("**/pricing");
+    await expect(search).toHaveCount(0);
+  });
+
   test("search with the keyboard opens what it finds", async ({ page }) => {
     await open(page, "/");
     await page.keyboard.press("ControlOrMeta+k");
