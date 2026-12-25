@@ -620,6 +620,13 @@ test("the home page shows a product, parts that follow the tokens and the line t
   await start.getByRole("tab", { name: "With your agent" }).press("ArrowRight");
   await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
   await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+
+  /* The prices are the ones of the pricing page. */
+  const prices = async (list: ReturnType<typeof page.locator>) => (await list.innerText()).match(/\$\d+/g);
+  const home = await prices(page.locator("#price > div > ul"));
+  expect(home).toHaveLength(5);
+  await open(page, "/pricing");
+  expect(await prices(page.getByRole("list").filter({ has: page.getByRole("heading", { name: "Pro, yearly" }) }))).toEqual(home);
 });
 
 for (const size of ["desktop", "phone"] as const)
