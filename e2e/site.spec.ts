@@ -729,6 +729,22 @@ test("the categories of the icons are a row on a phone", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Files", exact: true })).toBeInViewport();
 });
 
+test("the code of a screen comes when its tab opens, and a dropped connection can be tried again", async ({ page, problems }) => {
+  await page.setViewportSize(SIZES.desktop);
+  const file = "**/api/source/pill-auth-screen";
+  await page.route(file, (route) => route.abort());
+  await open(page, "/screens/pill-auth-screen");
+  await page.getByRole("tab", { name: "Preview" }).press("ArrowRight");
+  const panel = page.getByRole("tabpanel", { name: "Code" });
+  await expect(panel).toContainText("The code did not load.");
+  /* The browser reports the dropped connection as an error, which is meant here. */
+  problems.length = 0;
+  await page.unroute(file);
+  await panel.getByRole("button", { name: "Try again" }).press("Enter");
+  await expect(panel.locator("pre")).toBeFocused();
+  expect(await panel.locator("pre").textContent()).toBe(readFileSync("components/screens/pill-auth-screen.tsx", "utf8"));
+});
+
 test("an icon in the sidebar opens its page, where the style goes for the preview, the code and the address", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/icons/key");

@@ -26,6 +26,7 @@ import { cardFiles } from "../lib/cards";
 import { COMPONENTS } from "../lib/catalog";
 import { packOf, writePack } from "../lib/icon-packs";
 import { ICONS, ICON_CATEGORIES } from "../lib/icons";
+import { highlighted } from "../lib/highlight";
 import { library } from "../lib/library";
 import { SCREENS } from "../lib/screens";
 import { IS_PREVIEW, SITE_URL } from "../lib/site";
@@ -168,6 +169,7 @@ function headers(files: string[], everywhere: Header[]) {
     lines("/api/library", type("application/json")),
     lines("/api/cards/*", type("application/json")),
     lines("/api/icons/*", type("application/json")),
+    lines("/api/source/*", type(TYPES.txt)),
     ...[...pictures].map((path) => lines(path, type("image/png"))),
   ].join("\n\n");
 }
@@ -207,6 +209,7 @@ async function main() {
   write("api/library", JSON.stringify(library()));
   for (const [name, file] of cardFiles(library())) write(`api/cards/${name}`, JSON.stringify(file));
   for (const { id } of ICON_CATEGORIES) write(`api/icons/${id}`, JSON.stringify(drawingsOf(id)));
+  for (const { name } of SCREENS) write(`api/source/${name}`, await highlighted(readFileSync(`components/screens/${name}.tsx`, "utf8")));
   write("llms.txt", llmsText());
   write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);
   const everywhere = await everyHeader();

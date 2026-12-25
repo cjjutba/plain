@@ -39,6 +39,7 @@ import { cn } from "@/lib/utils";
 
 import { BlockFrame } from "./block-frame";
 import { McpSetup } from "./mcp-setup";
+import { loadSource } from "./source";
 
 /* The panel under the bar. Its corners follow the card around it, so the focus outline is not cut off there. */
 const PANEL = "rounded-b-[calc(var(--card-radius)-1px)] focus-ring-inset";
@@ -46,8 +47,8 @@ const PANEL = "rounded-b-[calc(var(--card-radius)-1px)] focus-ring-inset";
 /** What the toolbar copies and opens. Built on the server in the component page. */
 export type StageAgent = {
   title: string;
-  /** The code on the Code tab: a component's example, or the whole file of a block or a screen. */
-  usage: string;
+  /** The code on the Code tab: a component's example, or where the whole file of a screen is. */
+  usage: string | { address: string };
   /** The shadcn command for this component. */
   install: string;
   /** The prompt for the clipboard, with the example in it. */
@@ -81,16 +82,18 @@ const DEVICES = [
 ] as const;
 
 async function copy(text: string | Promise<string>, done: string) {
+  let missing = false;
   try {
     if (typeof text === "string") await navigator.clipboard.writeText(text);
     else {
       /* A promise inside the item keeps the write tied to the click, which Safari requires. */
       const blob = text.then((t) => new Blob([t], { type: "text/plain" }));
+      blob.catch(() => (missing = true));
       await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
     }
     toast.success(done);
   } catch {
-    toast.error("Could not reach the clipboard");
+    toast.error(missing ? "Could not load it. Check your connection and try again" : "Could not reach the clipboard");
   }
 }
 
@@ -137,6 +140,11 @@ export function Stage({
   const view = mode ? `/view/${name}?mode=${mode}` : `/view/${name}`;
   const query = encodeURIComponent(agent.link);
 
+  const { usage } = agent;
+  const text = typeof usage === "string" ? usage : () => loadSource(usage.address).then((source) => source.text);
+  /* The file of a screen is asked for when someone gets near what needs it. One that fails here is asked for again. */
+  const near = typeof usage === "string" ? undefined : { onPointerEnter: () => void loadSource(usage.address).catch(() => {}) };
+
   /* The link opens the tool. The click also puts the full prompt on the clipboard. */
   const hand = (label: string) => () => {
     navigator.clipboard.writeText(agent.prompt).then(
@@ -150,7 +158,9 @@ export function Stage({
       <div className="flex h-[52px] items-center gap-2 border-b border-line px-3">
         <TabsList variant="segmented">
           <TabsTrigger value="preview">Preview</TabsTrigger>
-          <TabsTrigger value="code">Code</TabsTrigger>
+          <TabsTrigger value="code" {...near}>
+            Code
+          </TabsTrigger>
         </TabsList>
 
         {frame && tab === "preview" && (
@@ -191,7 +201,7 @@ export function Stage({
             <PlugSparkleIcon />
             <span className="lg:max-xl:hidden">MCP</span>
           </Button>
-          <CopyButton value={agent.usage} label={frame ? "Copy the screen" : "Copy the example code"} size="sm" className="hidden px-2.5 md:inline-flex">
+          <CopyButton {...near} value={text} label={frame ? "Copy the screen" : "Copy the example code"} size="sm" className="hidden px-2.5 md:inline-flex">
             <span className="lg:max-xl:hidden">Copy</span>
           </CopyButton>
 
@@ -235,7 +245,7 @@ export function Stage({
                 <DropdownMenuSeparator />
               </DropdownMenuGroup>
               <DropdownMenuLabel>Copy</DropdownMenuLabel>
-              <DropdownMenuItem onSelect={() => copy(agent.usage, "Code copied")}>
+              <DropdownMenuItem onSelect={() => copy(typeof text === "string" ? text : text(), "Code copied")}>
                 <ClipboardIcon />
                 {frame ? "Screen code" : "Example code"}
               </DropdownMenuItem>

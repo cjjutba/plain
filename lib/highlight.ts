@@ -44,9 +44,14 @@ export function markup(lines: { content: string; color?: string }[][]) {
 
 let highlighter: Promise<Highlighter> | null = null;
 
+/** The same without a cache, for a script outside Next. */
+export async function highlighted(code: string, lang: Lang = "tsx") {
+  highlighter ??= createHighlighter({ themes: [theme], langs: ["tsx", "css", "json", "bash", "html"] });
+  return markup((await highlighter).codeToTokensBase(code, { lang, theme }));
+}
+
 export async function highlight(code: string, lang: Lang = "tsx") {
   "use cache";
   cacheLife("max");
-  highlighter ??= createHighlighter({ themes: [theme], langs: ["tsx", "css", "json", "bash", "html"] });
-  return markup((await highlighter).codeToTokensBase(code, { lang, theme }));
+  return highlighted(code, lang);
 }
