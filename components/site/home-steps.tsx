@@ -22,7 +22,7 @@ export function HomeSteps({ steps }: { steps: HomeStep[] }) {
             {!screen.pro && <TryLink name={screen.name} title={screen.title} />}
           </div>
           <div className="max-lg:self-center lg:mt-6">
-            <h3 className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.02em]">
+            <h3 className="flex items-center gap-2 text-[18px] font-medium tracking-[-0.015em]">
               {title}
               {screen.pro && <ProBadge />}
             </h3>

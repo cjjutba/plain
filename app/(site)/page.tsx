@@ -133,7 +133,7 @@ const GAP = "py-14 sm:py-22";
 function Title({ children, line, className = "mb-9 sm:mb-12" }: { children: React.ReactNode; line?: string; className?: string }) {
   return (
     <div className={className}>
-      <h2 className="text-[clamp(30px,3.6vw,44px)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance">{children}</h2>
+      <h2 className="text-[clamp(28px,3.2vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">{children}</h2>
       {line && <p className="mt-3 text-[17px] leading-snug text-balance text-ink-2">{line}</p>}
     </div>
   );
@@ -184,7 +184,7 @@ function Price() {
       <div className="grid rounded-[28px] border border-line md:grid-cols-2">
         <div className="p-7 sm:p-10">
           <h3 className="text-[16px] font-medium">Plain</h3>
-          <p className="mt-8 text-[64px] leading-none font-semibold tracking-[-0.05em]">$0</p>
+          <p className="mt-8 text-[52px] leading-none font-medium tracking-[-0.04em]">$0</p>
           <p className="mt-5 max-w-[34ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
             {SCREEN_COUNT} screens, {BLOCK_COUNT} blocks, {COUNT} components and {ICONS.length} icons.
           </p>
@@ -195,7 +195,7 @@ function Price() {
             <ProBadge />
           </h3>
           <p className="mt-8 flex items-baseline gap-2">
-            <span className="text-[64px] leading-none font-semibold tracking-[-0.05em]">${PRICE.full}</span>
+            <span className="text-[52px] leading-none font-medium tracking-[-0.04em]">${PRICE.full}</span>
             <span className="text-[16px] text-ink-2">once</span>
           </p>
           <p className="mt-5 max-w-[40ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
@@ -211,7 +211,7 @@ function Closing() {
   return (
     <Section className="pt-14 pb-24 sm:pt-22 sm:pb-36">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
-        <h2 className="max-w-[14ch] text-[min(10vw,76px)] leading-none font-semibold tracking-[-0.05em]">Build your product, not its screens.</h2>
+        <h2 className="max-w-[14ch] text-[min(9.2vw,52px)] leading-[1.08] font-medium tracking-[-0.035em]">Build your product, not its screens.</h2>
         <div className="flex flex-wrap gap-2.5">
           <Button asChild size="lg">
             <Link href="/screens">

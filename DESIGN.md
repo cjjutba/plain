@@ -61,7 +61,7 @@ errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
   in compact density.
 - Geist Mono only for data: IDs, dates, times, file names and keyboard keys.
   Large numbers use Instrument Sans with tabular figures, not mono.
-- Weights: 400 for text, 500 for labels and active items, 600 for headings.
+- Weights: 400 for text, 500 for labels and active items, 600 for headings. The large titles of the home page are 500, and none is over 52px.
 
 ## Focus
 
