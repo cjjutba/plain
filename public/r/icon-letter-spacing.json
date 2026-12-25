@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-letter-spacing",
+  "title": "Letter spacing icon",
+  "description": "The letters move apart.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/letter-spacing.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sides\", as: \"line\", d: \"M1.5 2v12M14.5 2v12\" },\n  { part: \"letter\", as: \"line\", d: \"M5 11.5l2.75-7.5h.5L11 11.5M5.9 9.1h4.2\", stone: true },\n]\n\n/* The letters move apart. */\nconst motion: IconMotion = {\n  sides: stretch(1.08),\n  letter: settle(0.4),\n}\n\nfunction LetterSpacingIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LetterSpacingIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/letter-spacing.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

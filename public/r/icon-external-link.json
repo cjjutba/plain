@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-external-link",
+  "title": "External link icon",
+  "description": "It opens somewhere else.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/external-link.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"box\", as: \"line\", d: \"M7 2.5H5C3.35 2.5 2.5 3.35 2.5 5v6c0 1.65.85 2.5 2.5 2.5h6c1.65 0 2.5-.85 2.5-2.5V9\" },\n  { part: \"mark\", as: \"line\", d: \"M7.5 8.5l5.75-5.75\", stone: true },\n  { part: \"mark\", as: \"line\", d: \"M10 2.5h2.5c.65 0 1 .35 1 1V6\", stone: true },\n]\n\n/* It opens somewhere else. */\nconst motion: IconMotion = {\n  box: settle(0.3),\n  mark: nudge(1, -1),\n}\n\nfunction ExternalLinkIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ExternalLinkIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/external-link.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

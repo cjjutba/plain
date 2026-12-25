@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-bounce",
+  "title": "Bounce arrow icon",
+  "description": "It bounces on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-bounce.tsx",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M1.5 7.5C2.25 4.75 5 4.75 5.75 9.5 6.75 3 12 2 13.4 9.75\" },\n  { part: \"head\", as: \"line\", d: \"M10.6 8.9l2.9 1.75 1.5-3\", stone: true },\n  { part: \"floor\", as: \"line\", d: \"M1.5 13.5h13\" },\n]\n\n/* It bounces on. */\nconst motion: IconMotion = {\n  mark: hop(1, \"8px 12px\"),\n  head: hop(1, \"8px 12px\"),\n  floor: settle(0.1),\n}\n\nfunction ArrowBounceIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowBounceIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-bounce.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

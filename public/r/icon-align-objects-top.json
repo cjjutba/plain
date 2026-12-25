@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-align-objects-top",
+  "title": "Align top edges icon",
+  "description": "They line up at the top.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/align-objects-top.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edge\", as: \"line\", d: \"M14.5 1.75l-13 0\" },\n  { part: \"one\", as: \"body\", d: \"M13 5.35l0 7.8c0 .68-.42 1.1-1.1 1.1l-1.3 0c-.68 0-1.1-.42-1.1-1.1l0-7.8c0-.68 .42-1.1 1.1-1.1l1.3 0c.68 0 1.1 .42 1.1 1.1Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M6.5 5.35l0 3.8c0 .68-.42 1.1-1.1 1.1l-1.3 0c-.68 0-1.1-.42-1.1-1.1l0-3.8c0-.68 .42-1.1 1.1-1.1l1.3 0c.68 0 1.1 .42 1.1 1.1Z\", stone: true },\n]\n\n/* They line up at the top. */\nconst motion: IconMotion = {\n  edge: settle(0.1),\n  one: nudge(0, -0.9),\n  mark: nudge(0, -0.9),\n}\n\nfunction AlignObjectsTopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignObjectsTopIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/align-objects-top.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

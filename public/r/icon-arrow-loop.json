@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-loop",
+  "title": "Loop arrow icon",
+  "description": "It goes through the loop.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-loop.tsx",
+      "content": "import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M1.5 12.5H8c2.6 0 4.25-2.1 4.25-4.75C12.25 5.15 10.6 3.5 8.5 3.5S4.75 5 4.75 7.25c0 3 2.25 5.25 5.5 5.25h3.5\" },\n  { part: \"head\", as: \"line\", d: \"M12.1 10.1L14.05 12.05Q14.66 12.5 14.05 12.95L12.1 14.9\", stone: true },\n]\n\n/* It goes through the loop. */\nconst motion: IconMotion = {\n  mark: draw(),\n  head: nudge(0.8, 0),\n}\n\nfunction ArrowLoopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowLoopIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-loop.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

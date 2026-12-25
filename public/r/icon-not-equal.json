@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-not-equal",
+  "title": "Not equal icon",
+  "description": "It is crossed out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/not-equal.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M3 5.75h10M3 10.25h10\" },\n  { part: \"mark\", as: \"line\", d: \"M10.75 2l-5.5 12\", stone: true },\n]\n\n/* It is crossed out. */\nconst motion: IconMotion = {\n  lines: settle(0.3),\n  mark: draw(),\n}\n\nfunction NotEqualIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { NotEqualIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/not-equal.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

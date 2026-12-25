@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-list-reorder",
+  "title": "Reorder list icon",
+  "description": "A row moves up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/list-reorder.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rows\", as: \"line\", d: \"M1.5 3h7M1.5 8h7M1.5 13h7\" },\n  { part: \"mark\", as: \"line\", d: \"M12.25 3v10M10.35 4.6l1.9-1.9 1.9 1.9M10.35 11.4l1.9 1.9 1.9-1.9\", stone: true },\n]\n\n/* A row moves up. */\nconst motion: IconMotion = {\n  rows: settle(0.2),\n  mark: nudge(0, -0.9),\n}\n\nfunction ListReorderIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ListReorderIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/list-reorder.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

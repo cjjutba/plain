@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-column-insert-right",
+  "title": "Insert column right icon",
+  "description": "A column is added.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/column-insert-right.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rest\", as: \"body\", d: \"M7.75 1.5l0 13l-3 0c-1.65 0-2.5-.85-2.5-2.5l0-8c0-1.65 .85-2.5 2.5-2.5Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M7.5 8l-5 0\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M14.5 8l-4.25 0M12.4 5.85l0 4.3\", stone: true },\n]\n\n/* A column is added. */\nconst motion: IconMotion = {\n  rest: settle(0.3),\n  line: settle(0.3),\n  mark: turn(90, \"12.4px 8px\"),\n}\n\nfunction ColumnInsertRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ColumnInsertRightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/column-insert-right.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

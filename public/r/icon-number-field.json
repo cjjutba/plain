@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-number-field",
+  "title": "Number field icon",
+  "description": "The number goes up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/number-field.tsx",
+      "content": "import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"field\", as: \"body\", d: \"M3.5 4h9c1.24 0 2 .76 2 2v4c0 1.24-.76 2-2 2h-9c-1.24 0-2-.76-2-2v-4c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"text\", as: \"line\", d: \"M4 6.75l1-.7v3.9\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M9.9 7L11.1 5.9 12.3 7M9.9 9l1.2 1.1L12.3 9\", cut: true, stone: true },\n]\n\n/* The number goes up. */\nconst motion: IconMotion = {\n  field: settle(0.2),\n  text: nudge(0, -0.6),\n  mark: stretchY(1.2, \"11.1px 8px\"),\n}\n\nfunction NumberFieldIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { NumberFieldIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/number-field.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

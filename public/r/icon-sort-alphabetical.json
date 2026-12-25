@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-sort-alphabetical",
+  "title": "Sort A to Z icon",
+  "description": "It is put in order.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/sort-alphabetical.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letters\", as: \"line\", d: \"M9.5 7l2-5h.5l2 5M10.2 5.35h3.1M9.75 9.5h3.9c.3 0 .45.3.25.55l-3.6 3.4c-.25.25-.1.55.2.55h3.75\" },\n  { part: \"mark\", as: \"line\", d: \"M4.25 2.5V13M1.75 11l2.05 2.05c.35.35.55.35.9 0L6.75 11\", stone: true },\n]\n\n/* It is put in order. */\nconst motion: IconMotion = {\n  letters: settle(0.3),\n  mark: nudge(0, 1),\n}\n\nfunction SortAlphabeticalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SortAlphabeticalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/sort-alphabetical.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
