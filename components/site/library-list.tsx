@@ -119,7 +119,8 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
   const mixed = cards.some(({ pro }) => pro) && cards.some(({ pro }) => !pro);
   const noun = `${kind}s`;
   return (
-    <div ref={top} className="mt-8 scroll-mt-[-3.5rem] sm:mt-12">
+    /* The same cards come in another order, and the browser would follow one of them away from the top. */
+    <div ref={top} className="mt-8 scroll-mt-[-3.5rem] [overflow-anchor:none] sm:mt-12">
       <FilterRow
         stays
         before={

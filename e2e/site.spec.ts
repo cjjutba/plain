@@ -625,8 +625,11 @@ test("the row over the pictures stays in sight, and a press far down starts at t
     if (size === "phone") await expect(price).not.toBeInViewport();
     else await expect(price).toBeInViewport();
     await show.getByRole("link", { name: "New" }).click();
+    await expect(show.getByRole("link", { name: "New" })).toHaveAttribute("aria-current", "true");
     await expect(cards.first()).toBeInViewport();
     await expect(groups).toBeInViewport();
+    /* It stops at the row, and doesn't go on to the top of the page. */
+    await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
   }
 });
 
