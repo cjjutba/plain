@@ -36,14 +36,51 @@ export async function checkCode(code: string) {
   if (code !== "123456") return "That code is wrong. In this demo it is 123456.";
 }
 
+/** The mark of a demo: a plain half circle over a line. */
+export const HalfCircleMark = () => (
+  <svg viewBox="0 0 16 16" className="size-5" fill="currentColor" aria-hidden="true">
+    <path d="M2 8.5a6 6 0 0 1 12 0Z" />
+    <rect x="2" y="10.5" width="12" height="2.5" rx="1.25" />
+  </svg>
+);
+
+/** The mark of a demo: a plain ring with a dot in it. */
+export const RingMark = ({ className = "size-5" }: { className?: string }) => (
+  <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <circle cx="8" cy="8" r="5.5" />
+    <circle cx="8" cy="8" r="1.75" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 /** A flow reads ?step= from the address, which a page can only do inside a Suspense. */
 export function Asked({ children }: { children: React.ReactNode }) {
   return <Suspense>{children}</Suspense>;
 }
 
+/* The menu of a demo. Not part of the screen. */
+function Picker<Value extends string>({ label, value, options, onPick, place, trigger }: { label: string; value: Value; options: readonly { value: Value; label: string }[]; onPick: (value: Value) => void; place: string; trigger?: string }) {
+  return (
+    <div className={place}>
+      <Select value={value} onValueChange={(next) => onPick(next as Value)}>
+        <SelectTrigger aria-label={label} className={cn("shadow-float", trigger)}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((one) => (
+            <SelectItem key={one.value} value={one.value}>
+              {one.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 /*
  * Starts a flow on any of its steps, or on ?step=. `from` is where the screen
- * starts, `setAt` tells the menu where it is now. Picking a step starts it again from there.
+ * starts, `setAt` tells the menu where it is now. `past` says if a step comes before `from`.
+ * Picking a step starts it again from there.
  * `finish` is for onDone. There is no app behind a flow here, so it says `done`
  * and starts again on the first step.
  * On a phone the menu is at the top, or at the bottom for a screen with a bar there.
@@ -64,24 +101,17 @@ export function useSteps<Step extends string>(steps: { value: Step; label: strin
     toast.success(done, { id: "flow-demo", description: "This is a demo, so it starts again here. Your app opens its own page." });
     start(steps[0].value);
   };
-  /* Not part of the screen. */
+  const past = (step: Step) => steps.findIndex((s) => s.value === from) > steps.findIndex((s) => s.value === step);
   const picker = (
-    <div className={cn("fixed bottom-4 left-4", !hasBar && "max-sm:top-4 max-sm:right-4 max-sm:bottom-auto max-sm:left-auto", place)}>
-      <Select value={at} onValueChange={(value) => start(value as Step)}>
-        <SelectTrigger aria-label="Step to show" className="shadow-float">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {steps.map((s, n) => (
-            <SelectItem key={s.value} value={s.value}>
-              {n + 1}. {s.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <Picker
+      label="Step to show"
+      value={at}
+      options={steps.map((s, n) => ({ value: s.value, label: `${n + 1}. ${s.label}` }))}
+      onPick={start}
+      place={cn("fixed bottom-4 left-4", !hasBar && "max-sm:top-4 max-sm:right-4 max-sm:bottom-auto max-sm:left-auto", place)}
+    />
   );
-  return { from, picked, setAt, finish, picker };
+  return { from, past, picked, setAt, finish, picker };
 }
 
 /*
@@ -96,10 +126,16 @@ export function useViews<View extends string>(
   const asked = useSearchParams().get("view");
   const [view, setView] = useState(views.find((v) => v.value === asked)?.value ?? views[0].value);
   const [picked, setPicked] = useState(0);
-  /* Not part of the screen. */
   const picker = (
-    <div
-      className={cn(
+    <Picker
+      label="View to show"
+      value={view}
+      options={views}
+      onPick={(value) => {
+        setView(value);
+        setPicked((n) => n + 1);
+      }}
+      place={cn(
         "fixed z-40",
         place === "bottom-left" && "bottom-4 left-4",
         place === "bottom-right" && "right-4 bottom-4",
@@ -109,30 +145,9 @@ export function useViews<View extends string>(
         /* A bar and a message box can be at the bottom of a phone. */
         place === "above-bar" && "right-3 bottom-32"
       )}
-    >
-      <Select
-        value={view}
-        onValueChange={(value) => {
-          setView(value as View);
-          setPicked((n) => n + 1);
-        }}
-      >
-        {/* On a phone only the arrow, so it covers as little of the screen as it can. */}
-        <SelectTrigger
-          aria-label="View to show"
-          className="shadow-float max-md:size-9 max-md:justify-center max-md:p-0 max-md:*:data-[slot=select-value]:hidden"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {views.map((v) => (
-            <SelectItem key={v.value} value={v.value}>
-              {v.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+      /* On a phone only the arrow, so it covers as little of the screen as it can. */
+      trigger="max-md:size-9 max-md:justify-center max-md:p-0 max-md:*:data-[slot=select-value]:hidden"
+    />
   );
   return { view, picked, picker };
 }

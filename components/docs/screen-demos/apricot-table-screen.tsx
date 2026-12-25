@@ -4,7 +4,7 @@ import { ApricotTableScreen, type ApricotTableScreenProps } from "@/components/s
 import { toast } from "@/components/ui/toast";
 
 import { drawFile, NO_PIECES, NOTES, PEOPLE, TABLES, TODAY } from "../samples/apricot-table-screen";
-import { Asked, later, useViews } from "./shared";
+import { later, useViews } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Every piece" },
@@ -41,7 +41,7 @@ const STARTS: Record<string, Partial<ApricotTableScreenProps>> = {
 
 const go = (href: string) => toast(href === "#" ? "That page is part of your app" : `Your app opens ${href} here`, { id: "apricot-demo" });
 
-function ApricotTableScreenDemo() {
+export default function ApricotTableScreenPreview() {
   const { view, picked, picker } = useViews(VIEWS, "bottom");
   return (
     <>
@@ -100,13 +100,5 @@ function ApricotTableScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function ApricotTableScreenPreview() {
-  return (
-    <Asked>
-      <ApricotTableScreenDemo />
-    </Asked>
   );
 }

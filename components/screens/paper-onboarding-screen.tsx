@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { useBusy, useDrawn, useFlow, useOnce, useVisit } from "@/lib/block-hooks"
+import { useBusy, useDrawn, useFileUrl, useFlow, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { AppWindowIcon } from "@/components/icons/app-window"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -741,7 +741,7 @@ export function PaperOnboardingScreen({
     if (!start.use && defaultStep !== "profile" && defaultStep !== "use") start.use = uses.find((one) => one.steps.includes(defaultStep))?.value ?? ""
     return start
   })
-  const [photo, setPhoto] = React.useState("")
+  const photo = useFileUrl(answers.photo)
   const [billing, setBilling] = React.useState<Billing>({ name: "", business: "", method: "card", email: "", country: countries.includes("United States") ? "United States" : (countries[0] ?? ""), postcode: "" })
   const flow = useFlow(defaultStep, onStepChange, { history, about: [JSON.stringify([answers, billing]), answers.photo], name: "paper-onboarding" })
   /* The old step leaves first. */
@@ -822,7 +822,7 @@ export function PaperOnboardingScreen({
   }
   const props: StepProps = { answers, change, save, busy, focus: moved }
   const steps: Record<PaperOnboardingStep, () => React.ReactNode> = {
-    profile: () => <ProfileStep {...props} appName={appName} photo={photo} onPhoto={setPhoto} termsHref={termsHref} privacyHref={privacyHref} onProfile={onProfile} />,
+    profile: () => <ProfileStep {...props} appName={appName} photo={photo} termsHref={termsHref} privacyHref={privacyHref} onProfile={onProfile} />,
     use: () => <UseStep {...props} appName={appName} uses={uses} onUse={onUse} />,
     company: () => <CompanyStep {...props} companies={companies} onCompany={onCompany} />,
     interests: () => <InterestsStep {...props} interests={interests} onPick={() => setPicks(picks + 1)} onInterests={onInterests} />,
@@ -947,11 +947,10 @@ function ProfileStep({
   focus,
   appName,
   photo,
-  onPhoto,
   termsHref,
   privacyHref,
   onProfile,
-}: StepProps & { appName: string; photo: string; onPhoto: (url: string) => void } & Pick<PaperOnboardingScreenProps, "termsHref" | "privacyHref" | "onProfile">) {
+}: StepProps & { appName: string; photo: string } & Pick<PaperOnboardingScreenProps, "termsHref" | "privacyHref" | "onProfile">) {
   const [wrong, setWrong] = React.useState<{ photo?: string; name?: string; save?: string }>({})
   const file = React.useRef<HTMLInputElement>(null)
   const add = React.useRef<HTMLButtonElement>(null)
@@ -962,9 +961,6 @@ function ProfileStep({
     if (!chosen) return
     if (!chosen.type.startsWith("image/")) return setWrong({ ...wrong, photo: "That file is not a picture. Use a JPG or a PNG." })
     if (chosen.size > PHOTO_MB * 1024 * 1024) return setWrong({ ...wrong, photo: `That picture is over ${PHOTO_MB} MB. Pick a smaller one.` })
-    const reader = new FileReader()
-    reader.onload = () => onPhoto(String(reader.result))
-    reader.readAsDataURL(chosen)
     change({ photo: chosen })
     setWrong({ ...wrong, photo: "" })
   }
@@ -990,7 +986,7 @@ function ProfileStep({
       </SmallTitle>
       <input ref={file} type="file" accept="image/*" tabIndex={-1} aria-hidden className="hidden" onChange={(event) => { pick(event.target.files?.[0]); event.target.value = "" }} />
       <div className="mt-[65px] grid size-[60px] place-items-end justify-center overflow-hidden rounded-full bg-(--plate) max-sm:mt-10">
-        {/* The photo is a data URL from their own disk, so an image service has nothing to do. */}
+        {/* The photo is a file from their own disk, so an image service has nothing to do. */}
         {photo ? <span role="img" aria-label="Your photo" className="size-full bg-cover bg-center" style={{ backgroundImage: `url(${photo})` }} /> : <FaceDrawing className="size-[48px]" />}
       </div>
       <div className="mt-[11px] flex items-center gap-1">
@@ -999,7 +995,7 @@ function ProfileStep({
           {photo ? "Change photo" : "Add a photo"}
         </button>
         {photo && (
-          <button type="button" className={quiet} onClick={() => { onPhoto(""); change({ photo: null }); add.current?.focus() }}>
+          <button type="button" className={quiet} onClick={() => { change({ photo: null }); add.current?.focus() }}>
             Remove
           </button>
         )}

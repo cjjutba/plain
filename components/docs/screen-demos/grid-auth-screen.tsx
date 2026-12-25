@@ -3,7 +3,7 @@
 import { GridAuthScreen, type GridAuthStep } from "@/components/screens/grid-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: GridAuthStep; label: string }[] = [
   { value: "sign-in", label: "Sign in" },
@@ -15,7 +15,7 @@ const STEPS: { value: GridAuthStep; label: string }[] = [
   { value: "changed", label: "Password changed" },
 ];
 
-function GridAuthDemo() {
+export default function GridAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS);
   return (
     <>
@@ -45,13 +45,5 @@ function GridAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function GridAuthScreenPreview() {
-  return (
-    <Asked>
-      <GridAuthDemo />
-    </Asked>
   );
 }
