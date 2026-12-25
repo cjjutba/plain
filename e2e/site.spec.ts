@@ -1045,7 +1045,6 @@ for (const width of [1008, 1512, 3024])
     const main = page.getByRole("main");
     const picture = main.getByRole("tabpanel").getByRole("img").first();
     const title = (await main.getByRole("heading", { level: 1 }).boundingBox())!;
-    const price = (await main.getByRole("link", { name: "PRICE_NAME" }).boundingBox())!;
     const size = (await picture.boundingBox())!;
     /* The card is the first thing around the picture with a colour and room inside it. */
     const card = await picture.evaluate((element) => {
@@ -1056,7 +1055,7 @@ for (const width of [1008, 1512, 3024])
     });
     expect(card.colour).not.toBe("rgba(0, 0, 0, 0)");
     expect(card.left).toBeCloseTo(title.x, 0);
-    expect(card.right).toBeCloseTo(price.x + price.width, 0);
+    expect(card.right).toBeCloseTo(width - title.x, 0);
     expect(card.left).toBeLessThan(40);
     expect(size.width).toBeCloseTo(width === 1008 ? card.right - card.left - 80 : 1008, 0);
     expect(size.x + size.width / 2).toBeCloseTo((card.left + card.right) / 2, 0);
