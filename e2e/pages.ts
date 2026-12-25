@@ -44,6 +44,8 @@ export const SITE: Opened[] = [
   "/signin",
   "/welcome",
   "/privacy",
+  "/terms",
+  "/refunds",
   ...DOC_PAGES.map((page) => page.href),
   ...DESIGN_PAGES.map((page) => page.href),
 ].map((path) => ({ name: path, path }));
