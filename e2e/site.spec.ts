@@ -622,6 +622,30 @@ test("a search on the New tab looks through every screen, and the open menu goes
   await expect(menu).toHaveCount(0);
 });
 
+test("Back comes to the same card of a list that grew, and Shift and Tab never go behind the row", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/blocks");
+  const { show, cards } = listOf(page);
+  await cards.last().scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  await expect(cards).toHaveCount(48);
+  const card = cards.nth(40).getByRole("link");
+  const name = (await card.innerText()).split("\n")[0];
+  await card.click();
+  await page.waitForURL("**/products/**");
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await page.goBack();
+  await page.waitForURL("**/blocks");
+  await expect(card).toBeInViewport();
+  /* Up the page with the keyboard, each name stands under the row. */
+  await card.focus();
+  for (let n = 0; n < 12; n++) {
+    await page.keyboard.press("Shift+Tab");
+    const [link, row] = await Promise.all([page.evaluate(() => document.activeElement!.getBoundingClientRect().top), show.boundingBox()]);
+    expect(link).toBeGreaterThanOrEqual(row!.y + row!.height);
+  }
+});
+
 test("a group opens from the menu with the keyboard on a phone, and the menu says which one it is", async ({ page }) => {
   await page.setViewportSize(SIZES.phone);
   await open(page, "/screens");

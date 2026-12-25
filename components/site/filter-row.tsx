@@ -81,14 +81,14 @@ export function FilterRow<A extends string, B extends string>({
   );
   if (stays && !also)
     return (
-      <div className={cn("flex items-center justify-between gap-2 py-2 sm:py-2.5", STUCK, GUTTER)}>
+      <div data-row-stays className={cn("flex items-center justify-between gap-2 py-2 sm:py-2.5", STUCK, GUTTER)}>
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">{left}</div>
         {after}
       </div>
     );
   if (stays)
     return (
-      <div className={cn("contents sm:flex sm:items-center sm:justify-between sm:gap-6 sm:py-2.5", STUCK, GUTTER)}>
+      <div data-row-stays className={cn("contents sm:flex sm:items-center sm:justify-between sm:gap-6 sm:py-2.5", STUCK, GUTTER)}>
         <div className={cn("flex min-w-0 items-center gap-1 max-sm:px-5 max-sm:py-2 sm:gap-2", STUCK, "sm:static sm:bg-transparent sm:backdrop-blur-none")}>{left}</div>
         <div className="flex shrink-0 items-center justify-between gap-1 max-sm:px-5 max-sm:pt-1 sm:gap-2">
           {also && <Choices group={also} />}

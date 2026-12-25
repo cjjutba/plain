@@ -47,6 +47,9 @@ const SORT = [
 /** How many it shows at first, and how many more come at a time. It is whole rows, whatever fits in one. */
 const STEP = 24;
 
+/* The list that grew last, and how far. It is kept outside the page, so that going back to it finds the same place. */
+let kept = { what: "", count: STEP };
+
 /** What the address asks for: ?tab=new, ?show=free, ?sort=name and the words of the search in ?q=. */
 const read = (params: { get(name: string): string | null }): Asked => ({
   query: (params.get("q") ?? "").trim(),
@@ -106,14 +109,17 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
   }
 
   /* Another list starts at its top again. */
-  const what = `${query} ${isNew ? "new" : "all"} ${show} ${sort}`;
-  const [grown, setGrown] = useState({ what, count: STEP });
+  const what = `${kind} ${at} ${query} ${isNew ? "new" : "all"} ${show} ${sort}`;
+  const [grown, setGrown] = useState(kept);
   const count = grown.what === what ? grown.count : STEP;
+  useEffect(() => {
+    kept = grown;
+  }, [grown]);
 
   const mixed = cards.some(({ pro }) => pro) && cards.some(({ pro }) => !pro);
   const noun = `${kind}s`;
   return (
-    <div ref={top} className="mt-8 scroll-mt-16 sm:mt-12">
+    <div ref={top} className="mt-8 scroll-mt-[-3.5rem] sm:mt-12">
       <FilterRow
         stays
         before={
