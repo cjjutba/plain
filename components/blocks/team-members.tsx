@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { ask } from "@/lib/block-hooks"
 import { attempt, initials, type SaveAnswer } from "@/lib/block-utils"
@@ -62,6 +63,9 @@ const ROLES: { value: Role; label: string }[] = [
   { value: "viewer", label: "Viewer" },
 ]
 
+/** How many rows are drawn at first, and added each time someone gets near the end. */
+const BATCH = 50
+
 const called = (member: Member) => member.name ?? member.email
 /* A role that is not in the list shows in the words your server sent. */
 const roleName = (role: string) => ROLES.find((r) => r.value === role)?.label ?? role
@@ -72,6 +76,7 @@ const roleName = (role: string) => ROLES.find((r) => r.value === role)?.label ??
  * so. A person is gone from the list only once your server took them out.
  * Leave a callback out and its control is not there, so someone who may only
  * look sees a plain list. The last owner can't be removed or given another role.
+ * Rows are drawn 50 at a time, and more come as someone gets near the end.
  */
 function TeamMembers({
   members: controlled,
@@ -108,6 +113,7 @@ function TeamMembers({
   const card = React.useRef<HTMLDivElement>(null)
   /* The member whose menu button takes the focus once the dialog is gone. */
   const nextFocus = React.useRef("")
+  const { room, setRoom, list, more } = useRoom()
 
   const needle = query.trim().toLowerCase()
   const shown = members.filter((m) => `${m.name ?? ""} ${m.email}`.toLowerCase().includes(needle))
@@ -170,6 +176,19 @@ function TeamMembers({
     note(member, sent.ok ? "Invite sent again." : sent.message, !sent.ok)
   }
 
+  function askToRemove(member: Member) {
+    nextFocus.current = member.id
+    setLeaving(member)
+    setFailed("")
+    setConfirming(true)
+  }
+
+  /* What the rows call. It stays the same object, so a change to one row does not draw the others again. */
+  const actions = React.useRef({ changeRole, resend, askToRemove })
+  React.useLayoutEffect(() => {
+    actions.current = { changeRole, resend, askToRemove }
+  })
+
   /* The button that opened the dialog may be gone with its row, so the next one takes the focus. */
   function refocus(event: Event) {
     event.preventDefault()
@@ -196,92 +215,46 @@ function TeamMembers({
       {members.length === 0 ? (
         <p className="py-8 text-center text-ink-2">{onInvite ? "Nobody is here yet. Invite the people you work with." : "Nobody is here yet."}</p>
       ) : (
-        <SearchField value={query} onValueChange={setQuery} placeholder="Search members" aria-label="Search members" />
+        <SearchField
+          value={query}
+          onValueChange={(next) => {
+            setQuery(next)
+            /* The results start at the top again. */
+            setRoom(BATCH)
+          }}
+          placeholder="Search members"
+          aria-label="Search members"
+        />
       )}
 
       {shown.length > 0 && (
-        <ul aria-label="Members" className="-my-2 divide-y divide-line">
-          {shown.map((member) => {
-            const lastOwner = member.role === "owner" && !!member.name && owners === 1
-            const again = !member.name && !!onResend
-            const line = notes[member.id]
-            return (
-              <li key={member.id} className="flex flex-wrap items-center gap-x-3 py-3">
-                <Avatar className="max-[360px]:hidden">
-                  <AvatarFallback>{initials(called(member))}</AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1 leading-snug">
-                  <p className="truncate font-medium">{called(member)}</p>
-                  {member.name ? (
-                    <p className="truncate text-[13px] text-ink-2">{member.email}</p>
-                  ) : (
-                    <p className="text-[13px] text-ink-2 sm:hidden">Invited</p>
-                  )}
-                </div>
-                {!member.name && (
-                  <Badge variant="warn" className="hidden sm:inline-flex">
-                    Invited
-                  </Badge>
-                )}
-                {onRoleChange ? (
-                  <Select value={member.role} onValueChange={(role) => changeRole(member, role as Role)} disabled={lastOwner}>
-                    <SelectTrigger size="sm" aria-label={`Role of ${called(member)}`} className="w-[104px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ROLES.map((role) => (
-                        <SelectItem key={role.value} value={role.value}>
-                          {role.label}
-                        </SelectItem>
-                      ))}
-                      {!ROLES.some((role) => role.value === member.role) && <SelectItem value={member.role}>{member.role}</SelectItem>}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <span className="text-ink-2">{roleName(member.role)}</span>
-                )}
-                {(onRemove || again) && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button data-member={member.id} variant="ghost" size="icon-sm" aria-label={`Actions for ${called(member)}`}>
-                        <MoreIcon />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {again && (
-                        <DropdownMenuItem onSelect={() => resend(member)}>
-                          <MailIcon />
-                          Send the invite again
-                        </DropdownMenuItem>
-                      )}
-                      {onRemove && (
-                        <DropdownMenuItem
-                          variant="destructive"
-                          disabled={lastOwner}
-                          onSelect={() => {
-                            nextFocus.current = member.id
-                            setLeaving(member)
-                            setFailed("")
-                            setConfirming(true)
-                          }}
-                        >
-                          <UserMinusIcon />
-                          {member.name ? "Remove member" : "Cancel invite"}
-                        </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-                {line?.text && line.bad && <FieldError className="basis-full pt-2">{line.text}</FieldError>}
-                {line?.text && !line.bad && (
-                  <p role="status" className="basis-full pt-2 text-[13px] text-ink-2">
-                    {line.text}
-                  </p>
-                )}
-              </li>
-            )
-          })}
+        <ul
+          ref={list}
+          aria-label="Members"
+          className="-my-2 divide-y divide-line"
+          /* Tab goes on to the next person, so they have to be there before it leaves the last row. */
+          onFocus={(event) => event.currentTarget.lastElementChild?.contains(event.target) && setRoom((n) => (n < shown.length ? n + BATCH : n))}
+        >
+          {shown.slice(0, room).map((member, at) => (
+            <MemberRow
+              key={member.id}
+              member={member}
+              at={at + 1}
+              of={shown.length}
+              lastOwner={member.role === "owner" && !!member.name && owners === 1}
+              line={notes[member.id]}
+              canChange={!!onRoleChange}
+              canRemove={!!onRemove}
+              canResend={!!onResend}
+              actions={actions}
+            />
+          ))}
         </ul>
+      )}
+      {shown.length > room && (
+        <Button ref={more} variant="ghost" className="justify-self-center" onClick={() => setRoom((n) => n + BATCH)}>
+          Show more members
+        </Button>
       )}
       {members.length > 0 && shown.length === 0 && <p className="py-6 text-center text-ink-2">{`Nobody matches "${query.trim()}".`}</p>}
 
@@ -311,6 +284,160 @@ function TeamMembers({
     </Card>
   )
 }
+
+/**
+ * How many rows are drawn. `list` goes on the list and `more` on the button
+ * under it, which is there while some are not drawn. Scrolling near that button
+ * draws more by itself. The button is for who doesn't scroll.
+ */
+function useRoom() {
+  const [room, setRoom] = React.useState(BATCH)
+  const list = React.useRef<HTMLUListElement>(null)
+  const [button, more] = React.useState<HTMLButtonElement | null>(null)
+  const drawn = React.useRef(BATCH)
+  const onButton = React.useRef(false)
+
+  React.useEffect(() => {
+    if (!button) return
+    const focus = () => (onButton.current = true)
+    const blur = () => (onButton.current = false)
+    /* Paper doesn't scroll, so everyone is drawn before the page is printed. */
+    const print = () => flushSync(() => setRoom(Infinity))
+    button.addEventListener("focus", focus)
+    button.addEventListener("blur", blur)
+    window.addEventListener("beforeprint", print)
+    return () => {
+      button.removeEventListener("focus", focus)
+      button.removeEventListener("blur", blur)
+      window.removeEventListener("beforeprint", print)
+    }
+  }, [button])
+
+  /* It looks again after each batch, for a window that is taller than one. */
+  React.useEffect(() => {
+    if (!button) return
+    const grow = () => React.startTransition(() => setRoom((n) => n + BATCH))
+    if (typeof IntersectionObserver === "undefined") return grow()
+    const near = "800px 0px"
+    /* scrollMargin is the same distance inside a box that scrolls by itself. A browser without it draws more at the end of the box. */
+    const watch = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && grow(), { rootMargin: near, scrollMargin: near })
+    watch.observe(button)
+    return () => watch.disconnect()
+  }, [button, room])
+
+  /* New rows go above the button, so whoever is on it goes to the first of them and skips nobody. */
+  React.useLayoutEffect(() => {
+    const row = list.current?.children[drawn.current]
+    drawn.current = room
+    if (!onButton.current || !(row instanceof HTMLElement)) return
+    onButton.current = false
+    row.tabIndex = -1
+    row.focus()
+  }, [room])
+
+  return { room, setRoom, list, more }
+}
+
+type Actions = {
+  changeRole: (member: Member, role: Role) => void
+  resend: (member: Member) => void
+  askToRemove: (member: Member) => void
+}
+
+const MemberRow = React.memo(function MemberRow({
+  member,
+  at,
+  of,
+  lastOwner,
+  line,
+  canChange,
+  canRemove,
+  canResend,
+  actions,
+}: {
+  member: Member
+  /** Its place in the list and how long that is, because not everyone is drawn. */
+  at: number
+  of: number
+  lastOwner: boolean
+  line?: { bad: boolean; text: string }
+  canChange: boolean
+  canRemove: boolean
+  canResend: boolean
+  actions: React.RefObject<Actions>
+}) {
+  const again = !member.name && canResend
+  return (
+    <li aria-posinset={at} aria-setsize={of} className="focus-ring-inset flex flex-wrap items-center gap-x-3 py-3">
+      <Avatar className="max-[360px]:hidden">
+        <AvatarFallback>{initials(called(member))}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1 leading-snug">
+        <p className="truncate font-medium">{called(member)}</p>
+        {member.name ? (
+          <p className="truncate text-[13px] text-ink-2">{member.email}</p>
+        ) : (
+          <p className="text-[13px] text-ink-2 sm:hidden">Invited</p>
+        )}
+      </div>
+      {!member.name && (
+        <Badge variant="warn" className="hidden sm:inline-flex">
+          Invited
+        </Badge>
+      )}
+      {canChange ? (
+        <Select value={member.role} onValueChange={(role) => actions.current.changeRole(member, role as Role)} disabled={lastOwner}>
+          <SelectTrigger size="sm" aria-label={`Role of ${called(member)}`} className="w-[104px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ROLES.map((role) => (
+              <SelectItem key={role.value} value={role.value}>
+                {role.label}
+              </SelectItem>
+            ))}
+            {!ROLES.some((role) => role.value === member.role) && <SelectItem value={member.role}>{member.role}</SelectItem>}
+          </SelectContent>
+        </Select>
+      ) : (
+        <span className="text-ink-2">{roleName(member.role)}</span>
+      )}
+      {(canRemove || again) && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button data-member={member.id} variant="ghost" size="icon-sm" aria-label={`Actions for ${called(member)}`}>
+              <MoreIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {again && (
+              <DropdownMenuItem onSelect={() => actions.current.resend(member)}>
+                <MailIcon />
+                Send the invite again
+              </DropdownMenuItem>
+            )}
+            {canRemove && (
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={lastOwner}
+                onSelect={() => actions.current.askToRemove(member)}
+              >
+                <UserMinusIcon />
+                {member.name ? "Remove member" : "Cancel invite"}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {line?.text && line.bad && <FieldError className="basis-full pt-2">{line.text}</FieldError>}
+      {line?.text && !line.bad && (
+        <p role="status" className="basis-full pt-2 text-[13px] text-ink-2">
+          {line.text}
+        </p>
+      )}
+    </li>
+  )
+})
 
 /** Stays open until the invite is out. `onInvite` answers what went wrong, or "". */
 function InviteDialog({ taken, onInvite }: { taken: string[]; onInvite: (member: Member) => Promise<string> }) {
