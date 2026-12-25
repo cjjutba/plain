@@ -299,7 +299,7 @@ when a task leaves you a choice.
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats in a list. In the sidebar a
   group that is all Pro has it once, on its name, and so do the lists on the home page.
-  The products page and a product's own page have it once, beside the title. What is free has no badge and no
+  A product's own page has it once, beside the title. The products page has none: its line says that the code comes with Pro. What is free has no badge and no
   "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
 - A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
   runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { ProBadge } from "@/components/site/pro-badge";
-import { Showcase } from "@/components/site/showcase";
-import { PRO_PRODUCTS, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
-import { SHOWCASE } from "@/lib/showcase";
+import { ProductIcon } from "@/components/site/product-icon";
+import { ProductList } from "@/components/site/product-list";
+import { Button } from "@/components/ui/button";
+import { PRO_PRODUCTS, partsOfKind, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
+import { KINDS, SHOWCASE } from "@/lib/showcase";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -33,23 +35,46 @@ const flowOf = (product: ProProduct) => product.flows.find(({ id }) => id === OR
 const PRODUCTS = [...PRO_PRODUCTS]
   .sort((a, b) => placeOf(a) - placeOf(b))
   .map((product) => ({
+    slug: product.slug,
     href: `/products/${product.slug}`,
     title: product.title,
+    screens: partsOfKind(product, "screen").length,
+    kinds: SHOWCASE[product.slug].kinds,
     pictures: picturesOf(`${product.name}-flow-${flowOf(product)}`),
   }));
 
+const SCREENS = PRODUCTS.reduce((sum, { screens }) => sum + screens, 0);
+
+/** Someone who has Pro already doesn't see it. */
+function Unlock({ className }: { className: string }) {
+  return (
+    <Button asChild size="lg" className={`${className} px-5 [html[data-member=pro]_&]:hidden`}>
+      <Link href="/pricing">Unlock Pro</Link>
+    </Button>
+  );
+}
+
 export default function ProductsPage() {
   return (
-    <section className="pt-14 pb-20 sm:pt-24 sm:pb-32">
+    <section className="pt-12 pb-20 sm:pt-18 sm:pb-32">
       <div className="px-5 text-center">
-        <h1 className="text-[min(9.2vw,44px)] leading-[1.08] font-medium tracking-[-0.035em]">
-          Products <ProBadge className="relative -top-1 ms-1.5 align-middle" />
-        </h1>
-        <p className="mt-3 text-[16px] text-balance text-ink-2 sm:text-[17px]">Whole apps, ready to make your own.</p>
+        <h1 className="text-[min(8.4vw,44px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">Complete apps, ready to make yours</h1>
+        <p className="mt-3.5 text-[16px] leading-snug text-balance text-ink-2 sm:text-[17px]">
+          Explore {PRO_PRODUCTS.length} apps and {SCREENS} screens, then get the code with Pro.
+        </p>
+        <Unlock className="mt-6" />
       </div>
       {/* Wider than the column of the site, so a whole page can be read. The site layout clips what goes past the window. */}
-      <div className="relative left-1/2 mt-12 w-screen max-w-[1760px] -translate-x-1/2 px-5 sm:mt-18 sm:px-8 lg:px-10">
-        <Showcase products={PRODUCTS} />
+      <div className="relative left-1/2 mt-10 w-screen max-w-[1760px] -translate-x-1/2 px-5 sm:mt-14 sm:px-8 lg:px-10">
+        <ProductList products={PRODUCTS} kinds={KINDS}>
+          <span className="grid grid-cols-5 gap-2.5 sm:gap-3">
+            {PRODUCTS.map(({ slug }) => (
+              <ProductIcon key={slug} slug={slug} className="size-9 rounded-[10px]" />
+            ))}
+          </span>
+          <h2 className="mt-6 text-[clamp(20px,2vw,26px)] leading-tight font-medium tracking-[-0.025em] text-balance">One price for every app</h2>
+          <Unlock className="mt-5" />
+        </ProductList>
       </div>
     </section>
   );
