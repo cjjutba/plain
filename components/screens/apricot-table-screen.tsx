@@ -1468,7 +1468,7 @@ function ViewList({
       {starred.length > 0 && (
         <>
           <h2 className="mt-2.5 flex h-8 shrink-0 items-center gap-2 px-3 font-medium">
-            <StarIcon variant="solid" play="none" className="text-(--gold)" /> Starred by me
+            <StarIcon variant="solid" play="none" className="text-(--gold)" /> Starred
           </h2>
           <ul className="ms-5 border-s border-line ps-2">{starred.map((v) => row(v, true))}</ul>
         </>
@@ -1501,14 +1501,14 @@ function ViewRow({ table, view, current, nested, onOpen, setViews }: { table: Wo
           <DropdownMenu>
             <PopoverAnchor asChild>
               <DropdownMenuTrigger asChild>
-                <button type="button" aria-label={`Menu of ${view.name}${nested ? ", favorite" : ""}`} className="me-1 flex size-6 shrink-0 items-center justify-center rounded-[3px] text-ink-2 opacity-0 group-hover/view:opacity-100 hover:bg-raised focus-ring-inset focus-visible:opacity-100 aria-expanded:opacity-100 max-sm:size-10 pointer-coarse:opacity-100">
+                <button type="button" aria-label={`Menu of ${view.name}${nested ? ", starred" : ""}`} className="me-1 flex size-6 shrink-0 items-center justify-center rounded-[3px] text-ink-2 opacity-0 group-hover/view:opacity-100 hover:bg-raised focus-ring-inset focus-visible:opacity-100 aria-expanded:opacity-100 max-sm:size-10 pointer-coarse:opacity-100">
                   <MoreIcon />
                 </button>
               </DropdownMenuTrigger>
             </PopoverAnchor>
             <DropdownMenuContent align="start" data-density="compact" className={menu} onCloseAutoFocus={(e) => renaming && e.preventDefault()}>
               <DropdownMenuItem onSelect={() => edit({ starred: !view.starred }, view.starred ? `Unstar ${view.name}` : `Star ${view.name}`)}>
-                <StarIcon /> {view.starred ? "Remove from favorites" : "Add to favorites"}
+                <StarIcon /> {view.starred ? "Unstar" : "Star"}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setRenaming(true)}>
                 <PencilIcon /> Rename
@@ -1645,7 +1645,7 @@ function Shortcuts({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-density="compact" className={cn(look, "gap-4 border-0 sm:max-w-[720px]")}>
         <DialogTitle className="text-[19px] font-medium">Keyboard shortcuts</DialogTitle>
-        <DialogDescription className="sr-only">Every key this screen answers to. On Windows and Linux, ⌘ is Ctrl.</DialogDescription>
+        <DialogDescription className="text-ink-2">Every key this screen answers to. On Windows and Linux, ⌘ is Ctrl.</DialogDescription>
         <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {SHORTCUTS.map(([title, keys]) => (
             <section key={title}>
@@ -1932,7 +1932,6 @@ function ViewBar({
                   <DownloadIcon /> Download as CSV
                 </button>
               </div>
-              <p className="text-[12px] text-ink-2">Only people in this workbook can open the link.</p>
             </div>
           </ToolButton>
         )}

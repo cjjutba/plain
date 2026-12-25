@@ -1132,7 +1132,6 @@ function RailOnboardingScreen({
         <h1 tabIndex={-1} className={cn(heading, "text-center outline-none")}>
           What you agree to
         </h1>
-        <p className={cn(lead, "mt-3.5 text-center")}>The last thing before you look it all over.</p>
         <div className="mx-auto mt-8 w-full max-w-[624px] pb-8 text-[14px] leading-[19px] md:mt-[66px]">
           <p>By selecting I agree, you say that:</p>
           <ul className="mt-4 flex list-disc flex-col gap-3 ps-7 [&>li]:ps-1">

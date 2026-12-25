@@ -828,7 +828,6 @@ function PreviewOnboardingScreen({
       <Form
         title={TITLES.invite}
         intro={[
-          `${appName} gets better with each person who joins, because everyone sees the same thing.`,
           "Start with the people you work with most. Each of them gets an email with a link and lands in this workspace, with the lists you just chose and everything you add from here on. What each person may see and change is up to you, and you can take someone out in settings.",
         ]}
         onSubmit={() => {

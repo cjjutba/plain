@@ -460,7 +460,7 @@ function DialogAuthScreen({
     if (step === "verify") {
       return (
         <>
-          <Title text={`To continue, enter the code we just sent to ${mask(address)}.`}>We sent you a code</Title>
+          <Title text={`To continue, enter the code we just sent to ${address}.`}>We sent you a code</Title>
           <CodeForm
             focus={moved}
             label="Code"
@@ -1278,14 +1278,6 @@ function Problem({ children, id, className }: { children?: React.ReactNode; id?:
       {children}
     </p>
   )
-}
-
-/** Keeps the first letter of each part of an address. */
-function mask(email: string) {
-  const [name, host] = email.split("@")
-  if (!host) return email
-  const dot = host.lastIndexOf(".")
-  return `${name[0]}•••••@${host[0]}•••••${dot > 0 ? host.slice(dot) : ""}`
 }
 
 /** The mark when none is given. */

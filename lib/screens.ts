@@ -316,7 +316,7 @@ export function LogInPage() {
       ["appName", "string", "\"Plain\"", "The name at the top."],
       ["logo", "ReactNode", "", "Your mark, before the name."],
       ["homeHref, termsHref, privacyHref", "string", "\"/\", \"/terms\", \"/privacy\"", "Where the links go."],
-      ["className", "string", "", "On the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -592,7 +592,7 @@ export function LogInPage() {
       ["homeHref", "string", '"/"', "Where the mark goes."],
       ["termsHref", "string", '"/terms"', "Your terms."],
       ["privacyHref", "string", '"/privacy"', "Your privacy policy."],
-      ["className", "string", "", "For the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "dark",
@@ -1087,7 +1087,7 @@ export function SetUpPage({ email, domain }: { email: string; domain: string }) 
       ["logo", "ReactNode", "", "Your mark, before the name."],
       ["contactHref", "string", "", "Shows Contact us on the first page."],
       ["termsHref, privacyHref", "string", "a path of that name", "Where the links go."],
-      ["className", "string", "", "Classes for the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -1157,7 +1157,7 @@ export function WelcomePage() {
       ["appName", "string", "\"Plain\"", "The name on the first page and in the questions."],
       ["logo", "ReactNode", "", "Your mark, before the name on the first page."],
       ["homeHref", "string", "\"/\"", "Where the name on the first page goes."],
-      ["className", "string", "", "Classes for the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -1317,7 +1317,7 @@ export function WelcomePage() {
       ["history", "boolean", "true", "Lets the browser's Back and Forward go through the steps, on the same address. To put the step in the address, replace it in onStepChange and don't push. Turn this off for a flow in a dialog."],
       ["appName", "string", "\"Plain\"", "The name in the bar."],
       ["logo", "ReactNode", "", "Your mark, before the name."],
-      ["className", "string", "", "For the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -1541,7 +1541,7 @@ export function WelcomePage({ email, interests, wall }: { email: string; interes
       ["history", "boolean", "true", "Lets the browser's Back and Forward go through the steps, on the same address. To put the step in the address, replace it in onStepChange and don't push. Turn this off for a flow in a dialog."],
       ["appName", "string", "\"Plain\"", "The name in the texts."],
       ["logo", "ReactNode", "", "Your mark, at the top of the bar behind the card. 24px."],
-      ["className", "string", "", "Classes for the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -1619,7 +1619,7 @@ export function SetupPage({ email }: { email: string }) {
       ["defaultAnswers", "Partial<PeachOnboardingAnswers>", "", "Answers you have already, to go on from a later step."],
       ["onStepChange", "(step: PeachOnboardingStep) => void", "", "Called with each new step, to keep the address in step or to count them."],
       ["history", "boolean", "true", "Lets the browser's Back and Forward go through the steps, on the same address. To put the step in the address, replace it in onStepChange and don't push. Turn this off for a flow in a dialog."],
-      ["className", "string", "", "For the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 760,
     mode: "light",
@@ -1683,7 +1683,7 @@ export function SetupPage() {
       ["sources", "SlidesOption[]", "seven samples", "Where they can have heard of you. Other is always added."],
       ["kinds", "SlidesKind[]", "twelve samples", "What they can make. title and layout are the slide the editor turns to: timeline, chart, statement or grid. Other is always added."],
       ["plans", "SlidesPlan[]", "four samples", "The plans, with prices in the smallest unit of the currency, for one seat a month. seats shows how many, and badge makes one stand out."],
-      ["enterprise", "SlidesEnterprise | null", "a sample", "The wide card under the plans, with a link. Pass null to leave it out."],
+      ["enterprise", "SlidesEnterprise | null", "a sample", "The wide card under the plans. Its button shows when it has an href. Pass null to leave it out."],
       ["currency", "string", "\"USD\"", "The currency of the prices."],
       ["starts", "SlidesStart[]", "four samples", "The ways to begin the first deck. field is what each asks for: line, text, url or nothing."],
       ["setupLines", "string[]", "three samples", "What the wait says it is doing, line by line."],
@@ -2041,7 +2041,7 @@ export function IssuesPage({ issues, inbox, people, me }: { issues: FocusIssue[]
       ["onSignOut", "() => void", "", "Shows Log out in the menu at the top."],
       ["appName", "string", "\"Plain\"", "The name at the top."],
       ["logo", "ReactNode", "", "Your mark, before the name."],
-      ["className", "string", "", "On the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -2141,7 +2141,7 @@ export function IssuesPage({ issues, me, people, labels, open }: Props) {
       ["onDeleteComment", "(issue: string, comment: string) => SaveAnswer", "", "Delete a comment. The screen has asked first."],
       ["onReact", "(issue: string, comment: string | null, reaction: ThreadReaction, on: boolean) => SaveAnswer", "", "Add or take back a reaction. comment is null for the text at the top."],
       ["onUpload", "(file: File) => Promise<string>", "", "Save a file and answer its address. Without it no files can be added."],
-      ["className", "string", "", "Classes for the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -2252,7 +2252,7 @@ export function BoardPage({ board, boards, lists, cards, labels, people, me }: D
       ["defaultShow", "WallpaperBoardShow", "", "What is open at the start: filter, menu, wallpapers, boards, create, share, list, compose, quick or keys."],
       ["appName", "string", "\"Plain\"", "The name at the top."],
       ["logo", "ReactNode", "", "Your mark, before the name."],
-      ["className", "string", "", "Classes for the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -2355,7 +2355,7 @@ export function BoardPage({ me, data }: { me: string; data: Data }) {
       ["boards", "RainbowLink[]", "[]", "The boards in the sidebar. current marks the open one."],
       ["onBoardCreate", "() => void", "", "Shows the plus beside the search of the sidebar."],
       ["actions", "RainbowLink[]", "[]", "Links at the end of the tabs."],
-      ["className", "string", "", "Classes for the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -2460,7 +2460,7 @@ export function ProjectPage({ project, projects, sections, tasks, people, me }: 
       ["defaultShow", "CharcoalTimelineShow", "", "What is open at the start: filter, undated, options, fields, create, status, keys, people or menu."],
       ["appName", "string", "\"Plain\"", "The name of your app."],
       ["logo", "ReactNode", "", "Your mark, before the name."],
-      ["className", "string", "", "Classes for the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -2482,18 +2482,18 @@ async function save(method: string, url: string, body?: object) {
   if (!response.ok) return { error: "Nothing was changed. Try again." }
 }
 
-export function CalendarPage({ events, todos, lists, calendars }: { events: PastelEvent[]; todos: PastelTodo[]; lists: PastelList[]; calendars: PastelCalendar[] }) {
+export function CalendarPage({ me, zone, events, todos, lists, calendars }: { me: { id: string; name: string; email: string }; zone: string; events: PastelEvent[]; todos: PastelTodo[]; lists: PastelList[]; calendars: PastelCalendar[] }) {
   const router = useRouter()
 
   return (
     <PastelCalendarScreen
       appName="Acme"
-      me={{ id: "jo", name: "Jo Rivera", email: "jo@plain.dev" }}
+      me={me}
       events={events}
       todos={todos}
       lists={lists}
       calendars={calendars}
-      zone="New York"
+      zone={zone}
       onCreateEvent={(event) => save("POST", "/api/events", event)}
       onUpdateEvent={(id, changes) => save("PATCH", \`/api/events/\${id}\`, changes)}
       onDeleteEvent={(id) => save("DELETE", \`/api/events/\${id}\`)}
@@ -2726,7 +2726,7 @@ export function CrmPage({ companies, people, deals, views, members, me }: { comp
       ["loading", "boolean", "false", "Shows the shape of the table while the first load runs."],
       ["error, onRetry", "string, () => void", "", "Why the records did not load, and what Try again does."],
       ["onSignOut", "() => void", "", "Without it the workspace menu has no Sign out."],
-      ["className", "string", "", "On the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -2828,7 +2828,7 @@ export function ChatPage({ me, people, channels, messages, read }: { me: string;
       ["onNavigate", "(href: string) => void", "", "Gets the address of a link to your own pages, for your router."],
       ["loading", "boolean", "false", "Shows the shape of the page while the first load runs."],
       ["error, onRetry", "string, () => void", "", "Why the messages did not load, and what Try again does."],
-      ["className", "string", "", "On the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -3125,7 +3125,7 @@ export function FilesPage({ files, people, me }: { files: StoneFilesItem[]; peop
       ["defaultOpen", "StoneFilesOpen", "", "Starts with something open: new, activity, folder, share, settings, move, menu, info, comments, keys or people."],
       ["now", "string", "the clock", "The time now, as an ISO text."],
       ["appName, logo", "string, ReactNode", "\"Plain\"", "Your name, and your mark at the top of the rail."],
-      ["className", "string", "", "On the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",
@@ -3402,7 +3402,7 @@ export function OrdersPage({ orders, products, customers, staff, me }: { orders:
       ["loading", "boolean", "false", "Shows the skeleton."],
       ["error, onRetry", "string, () => void", "", "Shows what went wrong instead of the page, with Try again."],
       ["appName, logo", "string, ReactNode", "\"Acme\"", "Your name and mark in the top bar."],
-      ["className", "string", "", "On the outer element."],
+      ["className", "string", "", "Added to the outer element."],
     ],
     height: 900,
     mode: "light",

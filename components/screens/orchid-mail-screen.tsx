@@ -1044,8 +1044,6 @@ export function OrchidMailScreen({
     <AsideFoot
       workspace={workspace}
       onInvite={onInvite}
-      calendarHref={calendarHref}
-      onNavigate={onNavigate}
       panel={panel}
       onPanel={(next) => setPanel((old) => (old === next ? null : next))}
     />
@@ -3380,15 +3378,11 @@ function Settings({ settings, canSend, onChange, onClose }: { settings: MailSett
 function AsideFoot({
   workspace,
   onInvite,
-  calendarHref,
-  onNavigate,
   panel,
   onPanel,
 }: {
   workspace?: string
   onInvite?: () => void
-  calendarHref?: string
-  onNavigate?: (href: string) => void
   panel: "shortcuts" | "settings" | null
   onPanel: (panel: "shortcuts" | "settings") => void
 }) {
@@ -3398,18 +3392,6 @@ function AsideFoot({
       {onInvite && <IconButton label="Invite someone" icon={UserPlusIcon} onClick={onInvite} />}
       <span className="flex-1" />
       <IconButton label="Shortcuts" icon={CircleHelpIcon} keys={["?"]} aria-pressed={panel === "shortcuts"} onClick={() => onPanel("shortcuts")} />
-      {calendarHref && isLink(calendarHref) && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <a href={calendarHref} aria-label="Calendar" onClick={(event) => followLink(event, calendarHref, onNavigate)} className="grid size-6 place-items-center rounded-md text-ink-2 transition-colors duration-200 hover:text-ink focus-ring">
-              <CalendarIcon size={16} play="none" />
-            </a>
-          </TooltipTrigger>
-          <TooltipContent data-density="compact" className={cn(look, "rounded-[5px] bg-(--night) px-2 py-1.5 text-[11.5px] text-(--night-ink)")}>
-            Calendar
-          </TooltipContent>
-        </Tooltip>
-      )}
       <IconButton label="Settings" icon={SettingsIcon} aria-pressed={panel === "settings"} onClick={() => onPanel("settings")} />
     </footer>
   )

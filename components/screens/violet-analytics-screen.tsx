@@ -3172,7 +3172,7 @@ function ReportPage(props: ReportPageProps) {
   const tabs = [
     { value: "query" as const, label: "Query" },
     { value: "chart" as const, label: "Chart" },
-    { value: "notes" as const, label: "Annotations" },
+    { value: "notes" as const, label: "Notes" },
   ]
   const question = (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -3398,7 +3398,7 @@ function ReportPage(props: ReportPageProps) {
           <>
             <div className="absolute inset-x-0 bottom-0 z-30 flex h-16 items-center gap-2 border-t border-line bg-page px-4 min-[900px]:hidden">
               <button type="button" onClick={() => (setTab("query"), setSheet(true))} className={cn(strong, "h-11 flex-1")}><SlidersIcon play="none" className="size-4" />Change the question</button>
-              <button type="button" aria-label="Annotations" onClick={() => (setTab("notes"), setSheet(true))} className={cn(button, "h-11 w-12 px-0")}><PencilIcon play="none" className="size-4" /></button>
+              <button type="button" aria-label="Notes" onClick={() => (setTab("notes"), setSheet(true))} className={cn(button, "h-11 w-12 px-0")}><PencilIcon play="none" className="size-4" /></button>
             </div>
             <Sheet open={sheet} onOpenChange={setSheet}>
               <SheetContent side="bottom" className={cn(look, "flex h-[88svh] flex-col gap-0 rounded-t-[14px] bg-page p-0 pt-2 text-ink")} data-density="comfortable">
@@ -4190,8 +4190,8 @@ function ReportsPage({ reports, boards, people, onOpen, onNew, onDelete }: { rep
 const QUICK: AnalyticsReport = { id: "", name: "", kind: "insights", metrics: [{ id: "a", events: [{ id: "a", event: EVERY }], measure: "uniques" }], funnel: { steps: [], within: 14, unit: "day" }, retention: { first: { id: "r1", event: EVERY }, then: { id: "r2", event: EVERY }, unit: "day" }, filters: [], breakdown: [], range: { last: "30d" }, unit: "day", chart: "line" }
 const HOME_TILES: AnalyticsReport[] = [
   { ...QUICK, id: "today", name: "Active people today", range: { last: "today" }, unit: "hour", compare: "week" },
-  { ...QUICK, id: "week", name: "Active people this week", range: { last: "7d" }, compare: "period" },
-  { ...QUICK, id: "month", name: "Events this month", metrics: [{ ...QUICK.metrics[0], measure: "total" }], compare: "period" },
+  { ...QUICK, id: "week", name: "Active people, last 7 days", range: { last: "7d" }, compare: "period" },
+  { ...QUICK, id: "month", name: "Events, last 30 days", metrics: [{ ...QUICK.metrics[0], measure: "total" }], compare: "period" },
 ]
 function HomeTile({ report, onOpen }: { report: AnalyticsReport; onOpen: () => void }) {
   const { answer, error, retry } = useAnswer(report)
@@ -4436,7 +4436,7 @@ export function VioletAnalyticsScreen({
   const [menu, setMenu] = React.useState(defaultOpen === "menu")
   const [rail, setRail] = React.useState(false)
   const [search, setSearch] = React.useState(defaultOpen === "search")
-  const [dialog, setDialog] = React.useState<{ kind: "save"; as?: boolean } | { kind: "board" } | { kind: "keys" } | { kind: "delete"; what: "report" | "board"; id: string; name: string } | null>(defaultOpen === "save" ? { kind: "save" } : defaultOpen === "shortcuts" ? { kind: "keys" } : null)
+  const [dialog, setDialog] = React.useState<{ kind: "save"; as?: boolean } | { kind: "board" } | { kind: "keys" } | { kind: "delete"; what: "report" | "board" | "note"; id: string; name: string } | null>(defaultOpen === "save" ? { kind: "save" } : defaultOpen === "shortcuts" ? { kind: "keys" } : null)
   const [person, setPerson] = React.useState<string>()
   const wide = useMedia("(min-width: 1180px)", true)
 
@@ -4523,10 +4523,10 @@ export function VioletAnalyticsScreen({
     if (failed) return failed.error
     go({ at: "board", id })
   }
-  const remove = (what: "report" | "board", id: string) => {
+  const remove = (what: "report" | "board" | "note", id: string) => {
     setDialog(null)
     if (page.at === what && "id" in page) go({ at: what === "report" ? "reports" : "home" })
-    const run = what === "report" ? reports.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteReport?.(idNow(id)), fallback: "The report was not deleted." }) : boards.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteBoard?.(idNow(id)), fallback: "The board was not deleted." })
+    const run = what === "report" ? reports.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteReport?.(idNow(id)), fallback: "The report was not deleted." }) : what === "note" ? notes.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteNote?.(idNow(id)), fallback: "The note was not deleted." }) : boards.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteBoard?.(idNow(id)), fallback: "The board was not deleted." })
     void run.then((failed) => (failed ? toast.error(failed.error) : toast(`The ${what} is deleted`)))
   }
   const noteActions: NoteActions = {
@@ -4536,7 +4536,7 @@ export function VioletAnalyticsScreen({
       return failed?.error
     }),
     change: onUpdateNote && (async (id, change) => (await notes.change({ ids: [id], apply: patchItems([id], change), save: (idNow) => onUpdateNote(idNow(id), emptied(change)), fallback: "The note was not saved." }))?.error),
-    remove: onDeleteNote && ((id) => void notes.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteNote(idNow(id)), fallback: "The note was not deleted." }).then((failed) => failed && toast.error(failed.error))),
+    remove: onDeleteNote && ((id) => setDialog({ kind: "delete", what: "note", id, name: "" })),
   }
   const copyLink = linkTo && (() => void navigator.clipboard.writeText(new URL(linkTo(page), window.location.href).href).then(() => toast("The link is copied"), () => toast.error("The link was not copied")))
 
@@ -4713,7 +4713,7 @@ export function VioletAnalyticsScreen({
               {dialog?.kind === "delete" && (
                 <>
                   <DialogTitle className="text-[16px]">Delete {dialog.name || `this ${dialog.what}`}?</DialogTitle>
-                  <DialogDescription className="text-[13px] leading-5 text-ink-2">{dialog.what === "report" ? "It goes for everyone, and boards that show it lose their card." : "It goes for everyone. The reports on it stay."}</DialogDescription>
+                  <DialogDescription className="text-[13px] leading-5 text-ink-2">{dialog.what === "report" ? "It goes for everyone, and boards that show it lose their card." : dialog.what === "note" ? "It goes for everyone." : "It goes for everyone. The reports on it stay."}</DialogDescription>
                   <div className="flex justify-end gap-2">
                     <button type="button" onClick={() => setDialog(null)} className={button}>Cancel</button>
                     <button type="button" onClick={() => remove(dialog.what, dialog.id)} className={cn(strong, "bg-(--stop) hover:bg-[color-mix(in_srgb,var(--stop),black_15%)]")}>Delete</button>

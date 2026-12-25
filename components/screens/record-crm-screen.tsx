@@ -414,6 +414,8 @@ const KEYS: { title: string; rows: [keys: string, does: string][] }[] = [
       ["G then P", "People"],
       ["G then D", "Deals"],
       ["G then T", "Tasks"],
+      ["G then N", "Notes"],
+      ["G then E", "Emails"],
       ["⌘ Z", "Undo"],
       ["?", "This list"],
     ],
@@ -1274,10 +1276,6 @@ function ListPage({
                     Import {title.toLowerCase()}
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onSelect={onKeys}>
-                  <CommandIcon />
-                  Keyboard shortcuts
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </>
@@ -2420,7 +2418,7 @@ function HeadMenu({
       >
         {col > 0 && iconOf(f)}
         <span className="min-w-0 flex-1 truncate">{column.name}</span>
-        {f.source === "mail" && <LockGlyph />}
+        {f.readOnly && <LockGlyph />}
         {f.source && <SourceGlyph source={f.source} />}
       </DropdownMenuTrigger>
       <DropdownMenuContent sideOffset={4} data-density="comfortable" className={cn(menu, "w-[224px]")} onCloseAutoFocus={(event) => naming && event.preventDefault()}>

@@ -3728,7 +3728,9 @@ const typedColumn = (type: ColumnType) => type === "title" || type === "text" ||
 
 function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnly: boolean; onChange: DatabaseEdit }) {
   const { people } = useDesk()
-  const view = value.views.find((one) => one.id === value.view) ?? value.views[0]
+  /* A reader's own pick stays here. Only somebody who can edit changes it for everyone. */
+  const [picked, setPicked] = React.useState(value.view)
+  const view = value.views.find((one) => one.id === (readOnly ? picked : value.view)) ?? value.views[0]
   const [query, setQuery] = React.useState<string | null>(null)
   const [peek, setPeek] = React.useState<string | null>(null)
   const [edit, setEdit] = React.useState<string | null>(null)
@@ -3858,8 +3860,10 @@ function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnl
               type="button"
               role="tab"
               aria-selected={one.id === view.id}
-              onClick={() => (readOnly ? undefined : onChange({ ...value, view: one.id }))}
-              disabled={readOnly && one.id !== view.id}
+              onClick={() => {
+                setPicked(one.id)
+                if (!readOnly) onChange({ ...value, view: one.id })
+              }}
               className={cn("focus-ring flex h-8 cursor-pointer items-center gap-2 rounded-full px-3 text-[14px] font-medium transition-colors duration-100 max-sm:h-10", one.id === view.id ? "bg-fill text-ink" : "text-ink-2 hover:bg-hover")}
             >
               {one.type === "table" ? <TableIcon /> : <KanbanIcon />}

@@ -10,7 +10,6 @@ import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right"
 import { CheckIcon } from "@/components/icons/check"
 import { ChevronLeftIcon } from "@/components/icons/chevron-left"
 import { ChevronRightIcon } from "@/components/icons/chevron-right"
-import { ClockIcon } from "@/components/icons/clock"
 import { CopyIcon } from "@/components/icons/copy"
 import { DownloadIcon } from "@/components/icons/download"
 import { EyeIcon } from "@/components/icons/eye"
@@ -355,7 +354,6 @@ function LilacAuthScreen({
             if (message) return message
             setEmail(typed)
             go("reset-sent")
-            setToast("Password reset link sent")
           }}
         />
         {back("Back to log in", "log-in")}
@@ -364,7 +362,7 @@ function LilacAuthScreen({
     "reset-sent": () => (
       <>
         {title(
-          "Password reset",
+          "Check your email",
           <>
             If there is an account for {email ? <Email>{email}</Email> : "that address"}, a link is on its way. If it does not show up, look in
             your spam folder.
@@ -475,7 +473,7 @@ function LilacAuthScreen({
           defaultValue={company}
           onTyped={setCompany}
           missing="Enter your company's name"
-          note="By going on, you say that you may agree to this for your company."
+          note="By going on, you say that you may agree to the terms for your company."
           onValue={async (value) => {
             setCompany(value)
             go("handle")
@@ -1222,7 +1220,7 @@ function Trust({ checked, onChange }: { checked: boolean; onChange: (checked: bo
         checked={checked}
         onCheckedChange={(next) => onChange(next === true)}
       />
-      <label htmlFor={id}>Skip the code here for 30 days</label>
+      <label htmlFor={id}>Trust this device</label>
     </div>
   )
 }
@@ -1500,7 +1498,6 @@ function AddPasskey({ focus, passkeyHelpHref, onAdd, onSkip }: { focus: boolean;
   const { pending, error, call } = useCall()
   const id = React.useId()
   const reasons = [
-    { icon: <ClockIcon play="none" />, text: "Logging in takes less time" },
     { icon: <LockIcon play="none" />, text: "No password or code to type" },
     { icon: <SparklesIcon play="none" />, text: "Set up in seconds" },
   ]

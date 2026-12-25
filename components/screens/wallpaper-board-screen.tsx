@@ -125,6 +125,7 @@ const iconButton =
 const field =
   "w-full rounded-[6px] bg-field px-3 text-[14px] leading-5 text-ink inset-ring inset-ring-line-field transition-shadow duration-100 focus-ring-inset placeholder:text-ink-3 max-md:text-[16px]"
 const caption = "text-[12px] leading-4 font-semibold text-ink-2"
+const DUE = { done: "bg-ok text-(--late-ink)", late: "bg-danger-fill text-(--late-ink)", soon: "bg-(--soon) text-(--soon-on)", later: "" }
 const quietLink = "cursor-pointer rounded-[2px] text-[12px] leading-4 text-ink-2 underline underline-offset-2 focus-ring hover:text-ink"
 
 type PaintName = keyof typeof PAINT
@@ -2214,7 +2215,7 @@ const CardTile = React.memo(function CardTile({ card, tabbable, still }: { card:
         {!full && (dates || card.description || comments > 0 || card.links?.length || words.all > 0 || on.length > 0) && (
           <div className="mt-1 flex flex-wrap items-center gap-x-1 text-ink-2">
             {dates && (
-              <span className={cn(badge, due === "done" && "bg-ok text-(--late-ink)", due === "late" && "bg-danger-fill text-(--late-ink)", due === "soon" && "bg-(--soon) text-(--soon-on)")}>
+              <span className={cn(badge, DUE[due])}>
                 <ClockIcon play="none" />
                 {dates}
                 {due !== "later" && <span className="sr-only">{{ done: ", done", late: ", late", soon: ", due soon" }[due]}</span>}
@@ -3532,7 +3533,7 @@ function CardWindow({ card, onClose, onReturn, row, onOpen, onNavigate, children
                         {sayDates(card, now)}
                         {card.due && `, ${sayTime(card.due)}`}
                         {due !== "later" && (
-                          <span className={cn("rounded-[3px] px-1 text-[12px] leading-4", due === "done" && "bg-ok text-(--late-ink)", due === "late" && "bg-danger-fill text-(--late-ink)", due === "soon" && "bg-(--soon) text-(--soon-on)")}>
+                          <span className={cn("rounded-[3px] px-1 text-[12px] leading-4", DUE[due])}>
                             {{ done: "Done", late: "Late", soon: "Due soon" }[due]}
                           </span>
                         )}
@@ -3790,6 +3791,7 @@ function Talk({ card, onNavigate }: { card: WallpaperCard; onNavigate?: (href: s
   const [open, setOpen] = React.useState(false)
   const [text, setText] = React.useState("")
   const [editing, setEditing] = React.useState<{ id: string; text: string } | null>(null)
+  const [sure, setSure] = React.useState("")
   const notes = (card.notes ?? NONE).filter((note: CardNote) => events || !note.event)
   const self = people.find((person) => person.id === me)
   const send = async () => {
@@ -3888,8 +3890,8 @@ function Talk({ card, onNavigate }: { card: WallpaperCard; onNavigate?: (href: s
                           <button type="button" onClick={() => setEditing({ id: note.id, text: note.text })} className={quietLink}>
                             Edit
                           </button>
-                          <button type="button" onClick={() => void acts.current.note(card.id, (list) => list.filter((other) => other.id !== note.id))} className={quietLink}>
-                            Delete
+                          <button type="button" onClick={() => (sure === note.id ? void acts.current.note(card.id, (list) => list.filter((other) => other.id !== note.id)) : setSure(note.id))} onBlur={() => setSure("")} className={cn(quietLink, sure === note.id && "text-danger-ink")}>
+                            {sure === note.id ? "Delete it for good?" : "Delete"}
                           </button>
                         </div>
                       )}

@@ -6,7 +6,6 @@ import "@fontsource-variable/inter"
 import { attempt, followLink, formatDate, initials, localDay, newId } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
-import { ArchiveIcon } from "@/components/icons/archive"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
@@ -1158,7 +1157,7 @@ function FocusIssuesScreen({
                       {onNotificationDelete && (
                         <Tip label="Delete notification" keys="⌫">
                           <button type="button" className={quiet} aria-label="Delete notification" onClick={() => dropLetter(letter.id)}>
-                            <ArchiveIcon size={14} />
+                            <TrashIcon size={14} />
                           </button>
                         </Tip>
                       )}
@@ -4429,7 +4428,7 @@ function Inbox({
                     )}
                     {onDrop && (
                       <DropdownMenuItem disabled={!read.length} onSelect={() => onDrop(read)}>
-                        <ArchiveIcon size={14} />
+                        <TrashIcon size={14} />
                         Delete the read ones
                       </DropdownMenuItem>
                     )}

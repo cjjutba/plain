@@ -1010,7 +1010,7 @@ function Field({ label, error, type = "text", ...props }: React.ComponentProps<"
             aria-label={shown ? "Hide password" : "Show password"}
             onClick={() => setShown(!shown)}
           >
-            {shown ? <EyeIcon className="size-5!" /> : <EyeOffIcon className="size-5!" />}
+            {shown ? <EyeOffIcon className="size-5!" /> : <EyeIcon className="size-5!" />}
           </button>
         )}
       </div>
@@ -1061,11 +1061,11 @@ const INTERESTS: InterestGroup[] = [
 ]
 
 const CAPTIONS = [
-  "A lamp, a window and three jars at the end of the day.\nDrawn in code",
-  "A stair, some oranges and shapes cut from paper.\nDrawn in code",
-  "A house by the sea, then warm things indoors.\nDrawn in code",
-  "Sand, paper and a room with the sun in it.\nDrawn in code",
-  "Things on tables and by windows.\nDrawn in code",
+  "A lamp, a window and three jars at the end of the day.",
+  "A stair, some oranges and shapes cut from paper.",
+  "A house by the sea, then warm things indoors.",
+  "Sand, paper and a room with the sun in it.",
+  "Things on tables and by windows.",
 ]
 
 /* ---- The drawings ---- */

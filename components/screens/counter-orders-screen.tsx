@@ -2984,8 +2984,7 @@ function OrderPage({ order: o, rows, panel: first }: { order: Order; rows: Order
               {o.channel && (
                 <section className={cn(card, "p-4")}>
                   <h2 className={heading}>Channel information</h2>
-                  <p className="mt-2 text-ink-2">Channel</p>
-                  <p className="mt-1">{o.channel}</p>
+                  <p className="mt-2">{o.channel}</p>
                 </section>
               )}
               <CustomerCard order={o} />

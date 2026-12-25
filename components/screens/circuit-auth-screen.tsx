@@ -447,7 +447,7 @@ function CircuitAuthScreen({
       <Backdrop split={split} />
 
       <main className={cn("flex flex-1 flex-col items-center justify-center px-5 py-4", split && "lg:w-[608px] lg:pt-0 lg:pb-5")}>
-        {/* The card and the strips under it. */}
+        {/* The card and the strip under it. */}
         <div className="relative w-full max-w-[400px] animate-in fade-in-0 duration-200 ease-in-out">
           {split && (
             <div aria-hidden className="absolute -inset-x-2 top-10 bottom-0 -z-10 rounded-[16px] bg-linear-to-b from-[rgb(58_212_253)] to-[rgb(98_72_246)] opacity-(--glow) blur-xl" />
@@ -461,14 +461,7 @@ function CircuitAuthScreen({
                 </div>
               </Grow>
             </div>
-            <div className="text-center">
-              {swap && <p className="px-8 py-4 text-ink-2">{swap}</p>}
-              <p className={cn("flex h-[49px] items-center justify-center gap-1.5 text-[12px] leading-4 font-medium text-ink-2", swap && "border-t border-line")}>
-                Protected by
-                <span className="flex items-center gap-1 *:size-3.5! *:rounded-[4px]! *:opacity-70">{logo}</span>
-                {appName}
-              </p>
-            </div>
+            {swap && <p className="px-8 py-4 text-center text-ink-2">{swap}</p>}
           </div>
         </div>
       </main>

@@ -48,7 +48,6 @@ import { SearchIcon } from "@/components/icons/search"
 import { SettingsIcon } from "@/components/icons/settings"
 import { SlidersIcon } from "@/components/icons/sliders"
 import { SmileIcon } from "@/components/icons/smile"
-import { SparklesIcon } from "@/components/icons/sparkles"
 import { StarIcon } from "@/components/icons/star"
 import { StrikethroughIcon } from "@/components/icons/strikethrough"
 import { TableIcon } from "@/components/icons/table"
@@ -1196,9 +1195,6 @@ function TopBar({
       <button type="button" aria-label="Open the menu" onClick={onMenu} className={cn(square, "me-1 lg:hidden")}>
         <MenuIcon size={20} />
       </button>
-      <svg aria-hidden viewBox="0 0 20 20" className="ms-[6px] me-[15px] size-5 fill-(--accent-ink) max-lg:hidden">
-        {[2, 10, 18].flatMap((x) => [2, 10, 18].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" />))}
-      </svg>
       {logo && <span className="me-[9px] flex size-6 shrink-0 items-center justify-center max-md:me-2">{logo}</span>}
       <p className="truncate text-[20px] leading-6 [font-family:Poppins,'Figtree_Variable',sans-serif]">
         <span className="font-semibold">{appName}</span>
@@ -1206,7 +1202,6 @@ function TopBar({
       </p>
       {offer && (
         <Follow href={offer.href} onNavigate={onNavigate} className={cn(outlined, "ms-3 h-[30px] border-2 border-(--accent-ink) px-2 text-(--accent-ink) max-lg:hidden")}>
-          <SparklesIcon />
           {offer.label}
         </Follow>
       )}
@@ -1646,26 +1641,22 @@ function Toolbar({
     <div role="toolbar" aria-label="Board tools" className="mt-[17px] flex shrink-0 items-center gap-[11px] overflow-x-auto ps-[39px] pe-[31px] pb-3 [scrollbar-width:none] max-md:mt-3 max-md:gap-1 max-md:ps-4 max-md:pe-4">
       {can.create && (
         <div className="me-[6px] flex shrink-0 max-md:hidden">
-          <button type="button" onClick={() => act.create({ first: true, then: table ? "name" : "open" })} className={cn(filledButton, "rounded-e-none px-2 active:scale-100")}>
+          <button type="button" onClick={() => act.create({ first: true, then: table ? "name" : "open" })} className={cn(filledButton, "px-2", can.groupCreate && table && "rounded-e-none active:scale-100")}>
             New {cap}
           </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger aria-label="More to add" className={cn(filledButton, "w-7 rounded-s-none border-s border-(--press) px-0 active:scale-100")}>
-              <ChevronDownIcon size={14} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent data-density="comfortable" className={menu} onCloseAutoFocus={backIfLost}>
-              <DropdownMenuItem onSelect={() => setTimeout(() => act.create({ first: true, then: table ? "name" : "open" }))}>
-                <PlusIcon play="none" />
-                New {noun}
-              </DropdownMenuItem>
-              {can.groupCreate && table && (
+          {can.groupCreate && table && (
+            <DropdownMenu>
+              <DropdownMenuTrigger aria-label="More to add" className={cn(filledButton, "w-7 rounded-s-none border-s border-(--press) px-0 active:scale-100")}>
+                <ChevronDownIcon size={14} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent data-density="comfortable" className={menu} onCloseAutoFocus={backIfLost}>
                 <DropdownMenuItem onSelect={() => setTimeout(() => act.createGroup())}>
                   <RowsIcon play="none" />
                   New group of {noun}s
                 </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       )}
       {searching ? (
@@ -4001,7 +3992,7 @@ function Choose<T extends string>({ value, choices, label, onChange }: { value: 
 /* The same rows as cards */
 
 function KanbanView({ blocks, options, setOptions, gear, setGear }: ViewProps) {
-  const { cols, act, can, noun, sort, phone } = useDesk()
+  const { cols, act, can, noun } = useDesk()
   const box = React.useRef<HTMLDivElement>(null)
   const statuses = cols.filter((col) => col.kind === "status")
   const by = statuses.find((col) => col.id === options.kanban) ?? statuses[0]
@@ -4130,7 +4121,6 @@ function KanbanView({ blocks, options, setOptions, gear, setGear }: ViewProps) {
               ))}
             </div>
           </Setting>
-          {!!sort.length && !phone && <p className="mt-4 text-ink-2">Cards follow the sort of this view.</p>}
         </SettingsPanel>
       )}
     </div>
