@@ -1037,16 +1037,27 @@ test("the lists and the footer run across a wide window", async ({ page }) => {
   expect(new Set(tops).size).toBe(2);
 });
 
-for (const viewport of [{ width: 1446, height: 824 }, { width: 2560, height: 1300 }])
-  test(`the page of a product and its preview run from side to side at ${viewport.width}`, async ({ page }) => {
-    await page.setViewportSize(viewport);
+/* Zooming out makes the window wider for the page, and zooming in makes it narrower. */
+for (const width of [1008, 1512, 3024])
+  test(`the preview of a product keeps its size on a card from side to side at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: Math.round((width * 860) / 1512) });
     await open(page, "/products/ai-assistant-app");
     const main = page.getByRole("main");
+    const picture = main.getByRole("tabpanel").getByRole("img").first();
     const title = (await main.getByRole("heading", { level: 1 }).boundingBox())!;
-    const price = (await main.getByRole("link", { name: "See the price" }).boundingBox())!;
-    const picture = (await main.getByRole("tabpanel").getByRole("img").first().boundingBox())!;
-    expect(Math.abs(picture.x - title.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(picture.x + picture.width - (price.x + price.width))).toBeLessThanOrEqual(1);
-    expect(title.x).toBeLessThan(40);
-    expect(picture.x + picture.width).toBeGreaterThan(viewport.width - 40);
+    const price = (await main.getByRole("link", { name: "PRICE_NAME" }).boundingBox())!;
+    const size = (await picture.boundingBox())!;
+    /* The card is the first thing around the picture with a colour and room inside it. */
+    const card = await picture.evaluate((element) => {
+      let one: Element | null = element;
+      while (one && !(parseFloat(getComputedStyle(one).paddingLeft) > 0)) one = one.parentElement;
+      const { left, right } = one!.getBoundingClientRect();
+      return { left, right, colour: getComputedStyle(one!).backgroundColor };
+    });
+    expect(card.colour).not.toBe("rgba(0, 0, 0, 0)");
+    expect(card.left).toBeCloseTo(title.x, 0);
+    expect(card.right).toBeCloseTo(price.x + price.width, 0);
+    expect(card.left).toBeLessThan(40);
+    expect(size.width).toBeCloseTo(width === 1008 ? card.right - card.left - 80 : 1008, 0);
+    expect(size.x + size.width / 2).toBeCloseTo((card.left + card.right) / 2, 0);
   });
