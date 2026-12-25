@@ -105,6 +105,56 @@ test.describe("desktop", () => {
     await expect.poll(moving).toBe(0);
   });
 
+  test("the bar leaves on the way down, comes back on the way up, and stays while it is used", async ({ page }) => {
+    await open(page, "/pricing");
+    const bar = page.getByRole("banner");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await page.mouse.move(700, 400);
+    await page.mouse.wheel(0, 100);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(100);
+    await expect(bar).toBeInViewport();
+    await page.mouse.wheel(0, 300);
+    await expect(bar).not.toBeInViewport();
+    await page.mouse.wheel(0, -20);
+    await expect(bar).toBeInViewport({ ratio: 1 });
+
+    /* Tab into it brings it back too. */
+    await page.mouse.wheel(0, 300);
+    await expect(bar).not.toBeInViewport();
+    await nav.getByRole("link", { name: "Docs" }).focus();
+    await expect(bar).toBeInViewport({ ratio: 1 });
+
+    await nav.getByRole("button", { name: "Library" }).click();
+    const before = await page.evaluate(() => scrollY);
+    await page.mouse.move(1200, 600);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 200);
+    await expect(nav.getByRole("list", { name: "Library" })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("the bar stays beside a sidebar, and leaves there on a phone", async ({ page }) => {
+    await open(page, "/components/button");
+    const bar = page.getByRole("banner");
+    const down = async () => {
+      const before = await page.evaluate(() => scrollY);
+      await page.mouse.move(330, 500);
+      await page.mouse.wheel(0, 380);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(before + 380);
+    };
+    await down();
+    await down();
+    await settled(page);
+    await expect(bar).toBeInViewport({ ratio: 1 });
+
+    await page.setViewportSize(SIZES.phone);
+    await down();
+    await expect(bar).not.toBeInViewport();
+    /* Back on a computer the next scroll brings it back. */
+    await page.setViewportSize(SIZES.desktop);
+    await down();
+    await expect(bar).toBeInViewport({ ratio: 1 });
+  });
+
   test("the library closes with a press beside it and when the page changes", async ({ page }) => {
     await open(page, "/pricing");
     const nav = page.getByRole("navigation", { name: "Main" });

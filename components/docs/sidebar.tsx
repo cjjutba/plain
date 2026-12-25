@@ -391,7 +391,7 @@ function Live({ index, pro, icons, aliases, menu = false }: Props) {
 
 function Rail({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="sticky top-[calc(4rem+1px)] hidden h-[calc(100dvh-4rem-1px)] w-[264px] shrink-0 lg:block">
+    <div data-rail className="sticky top-[calc(4rem+1px)] hidden h-[calc(100dvh-4rem-1px)] w-[264px] shrink-0 lg:block">
       <Sidebar role="none" className="[--nav:28px] [--side:var(--canvas)] in-data-[density=compact]:[--nav:26px]">
         {children}
       </Sidebar>
