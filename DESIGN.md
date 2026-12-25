@@ -257,6 +257,9 @@ tokens in `tokens.css`.
     the first paint stays still, and removals are instant.
   - Fill: progress, meter, stepper lines and the sidebar rail move over
     260ms with `ease-plain`.
+- A card on the website that is a link stands still under the mouse: no zoom,
+  lift, shadow or change of colour, and the arrow in it has `play="none"`. Only
+  the cards of the icon list play their icon. The focus ring stays.
 - Every hover colour change takes `--motion-fast`. The highlighted menu or
   list item changes at once, so the keyboard never waits.
 - The calendar slides the weeks 24px toward the month you moved to and pops

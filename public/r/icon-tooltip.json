@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tooltip",
+  "title": "Tooltip icon",
+  "description": "It pops up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tooltip.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tip\", as: \"body\", d: \"M4 2h8c1.65 0 2.5.85 2.5 2.5v3c0 1.65-.85 2.5-2.5 2.5h-1.9l-1.25 1.6c-.5.6-1.2.6-1.7 0L5.9 10H4C2.35 10 1.5 9.15 1.5 7.5v-3C1.5 2.85 2.35 2 4 2Z\", low: true },\n  { part: \"text\", as: \"line\", d: \"M4.75 6h6.5\", cut: true, stone: true },\n  { part: \"target\", as: \"line\", d: \"M5.5 14.25h5\" },\n]\n\n/* It pops up. */\nconst motion: IconMotion = {\n  tip: nudge(0, -0.7),\n  text: nudge(0, -0.7),\n  target: settle(0.1),\n}\n\nfunction TooltipIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TooltipIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tooltip.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

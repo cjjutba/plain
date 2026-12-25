@@ -61,7 +61,7 @@ export default function Page() {
                 <Snippet
                   name="terminal"
                   lang="bash"
-                  code={`curl ${SITE_URL}/components/dialog.md\ncurl ${SITE_URL}/blocks/app-shell.md\ncurl ${SITE_URL}/screens/overview-screen.md\ncurl ${SITE_URL}/icons/bell.md`}
+                  code={`curl ${SITE_URL}/components/dialog.md\ncurl ${SITE_URL}/blocks/app-shell.md\ncurl ${SITE_URL}/screens/meadow-home-screen.md\ncurl ${SITE_URL}/icons/bell.md`}
                 />
               </Sub>
               <Sub title="The registry item">

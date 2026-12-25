@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-stocking",
+  "title": "Christmas stocking icon",
+  "description": "It is filled with presents.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/stocking.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sock\", as: \"body\", d: \"M5 5h6.5v3.75c0 .9-.35 1.4-1 2l-3 2.85c-1.2 1.15-2.9 1.15-4 .1-1.1-1.1-1-2.75.15-3.8C4.5 9.1 5 8.75 5 7.75Z\", low: true },\n  { part: \"cuff\", as: \"body\", d: \"M5.1 1.5h6.3c.68 0 1.1 .42 1.1 1.1v1.3c0 .68-.42 1.1-1.1 1.1h-6.3c-.68 0-1.1-.42-1.1-1.1v-1.3c0-.68 .42-1.1 1.1-1.1Z\", stone: true },\n  { part: \"heel\", as: \"line\", d: \"M11.25 8.25c-1.6 0-2.4.75-2.4 2.1\", cut: true },\n]\n\n/* It is filled with presents. */\nconst motion: IconMotion = {\n  sock: swing(6, \"8.25px 1.5px\"),\n  cuff: swing(6, \"8.25px 1.5px\"),\n  heel: swing(6, \"8.25px 1.5px\"),\n}\n\nfunction StockingIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { StockingIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/stocking.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

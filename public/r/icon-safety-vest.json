@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-safety-vest",
+  "title": "Safety vest icon",
+  "description": "It is put on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/safety-vest.tsx",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"vest\", as: \"body\", d: \"M4.75 1.5h1.5L8 5l1.75-3.5h1.5c.5 0 .75.25.75.75v2.5c0 .9.35 1.35 1.25 1.75v7c0 .65-.35 1-1 1h-8.5c-.65 0-1-.35-1-1v-7C3.65 6.1 4 5.65 4 4.75v-2.5c0-.5.25-.75.75-.75Z\", low: true },\n  { part: \"front\", as: \"line\", d: \"M8 5.25v9\", cut: true },\n  { part: \"stripe\", as: \"line\", d: \"M3 9.5h10\", cut: true, stone: true },\n]\n\n/* It is put on. */\nconst motion: IconMotion = {\n  vest: settle(0.5),\n  front: settle(0.5),\n  stripe: settle(0.5),\n}\n\nfunction SafetyVestIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SafetyVestIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/safety-vest.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

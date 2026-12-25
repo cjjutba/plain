@@ -73,7 +73,7 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
   console or a missing file, show words, pictures and fonts, and not scroll sideways.
 - **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;
   a whole onboarding with Back and Forward, an address that is taken and an invite
-  that fails; an icon picked from a list; an issue made, changed, deleted and undone. Each by keyboard alone, with
+  that fails; an icon picked from a list; an issue changed, deleted and brought back. Each by keyboard alone, with
   a mouse, and at the size of a phone. By keyboard, everything is reached with Tab
   or Shift and Tab, and has to show its focus.
 - **The site** (`site.spec.ts`): the links at the top, the search and the

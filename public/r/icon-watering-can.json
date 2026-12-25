@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-watering-can",
+  "title": "Watering can icon",
+  "description": "It is tipped over the flowers.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/watering-can.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"line\", d: \"M7 6.5c0-2.5 1.35-4 3.5-4s3.5 1.5 3.5 4v1.75c0 1.35-.6 2-1.75 2\" },\n  { part: \"spout\", as: \"line\", d: \"M5.5 10.75L2.75 6.25M1.5 7l2.5-1.5\", stone: true },\n  { part: \"can\", as: \"body\", d: \"M6.4 6.5h4.95c.56 0 .9 .34 .9 .9v4.6c0 1.24-.76 2-2 2h-2.75c-1.24 0-2-.76-2-2v-4.6c0-.56 .34-.9 .9-.9Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M5.75 9.25h6.25\", cut: true },\n]\n\n/* It is tipped over the flowers. */\nconst motion: IconMotion = {\n  handle: swing(-9, \"11px 13px\"),\n  spout: swing(-9, \"11px 13px\"),\n  can: swing(-9, \"11px 13px\"),\n  line: swing(-9, \"11px 13px\"),\n}\n\nfunction WateringCanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WateringCanIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/watering-can.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

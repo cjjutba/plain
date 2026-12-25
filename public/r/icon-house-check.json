@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-house-check",
+  "title": "House with tick icon",
+  "description": "The tick is drawn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/house-check.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"house\", as: \"body\", d: \"M8 1.75C8.7 1.75 9.2 2 9.75 2.45L13.1 5.3C13.75 5.85 14 6.4 14 7.2L14 11.5C14 13.35 13.1 14.25 11.25 14.25L8 14.25L4.75 14.25C2.9 14.25 2 13.35 2 11.5L2 7.2C2 6.4 2.25 5.85 2.9 5.3L6.25 2.45C6.8 2 7.3 1.75 8 1.75Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.7 9.07l1.55 1.55 3.05 -3.45\", cut: true, stone: true },\n]\n\n/* The tick is drawn. */\nconst motion: IconMotion = {\n  house: settle(0.4),\n  mark: draw(),\n}\n\nfunction HouseCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HouseCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/house-check.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

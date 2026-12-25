@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-handcuffs",
+  "title": "Handcuffs icon",
+  "description": "They click shut.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/handcuffs.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cuffs\", as: \"body\", d: \"M7.3 10.4a2.9 2.9 0 1 1 -5.8 0a2.9 2.9 0 1 1 5.8 0Z\", low: true, lined: true },\n  { part: \"cuffs\", as: \"line\", d: \"M7.3 10.4a2.9 2.9 0 1 1 -5.8 0a2.9 2.9 0 1 1 5.8 0Z\", filled: true },\n  { part: \"cuffs2\", as: \"line\", d: \"M14.5 10.4a2.9 2.9 0 1 1 -5.8 0a2.9 2.9 0 1 1 5.8 0Z\" },\n  { part: \"chain\", as: \"line\", d: \"M5.9 7.6C6 5.9 6.75 4.75 8 4.75s2 1.15 2.1 2.85\", stone: true },\n]\n\n/* They click shut. */\nconst motion: IconMotion = {\n  cuffs: swing(8, \"5.9px 7.6px\"),\n  \"cuffs2\": swing(-8, \"10.1px 7.6px\"),\n  chain: settle(0.4),\n}\n\nfunction HandcuffsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HandcuffsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/handcuffs.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

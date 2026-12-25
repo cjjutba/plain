@@ -280,16 +280,14 @@ describe("components", () => {
     ["chart", "analytics", "block"],
     ["pricing", "plan-picker", "block"],
     ["typing indicator", "chat-thread", "block"],
-    ["dashboard", "overview-screen", "screen"],
-    ["404", "status-screen", "screen"],
+    ["dashboard", "analytics", "block"],
+    ["not found", "empty-state", "component"],
     ["trash icon", "icon-trash", "icon"],
     ["toast message", "toast", "component"],
     ["status badge", "badge", "component"],
     ["uploading", "file-upload", "component"],
     ["expandable", "accordion", "component"],
     ["pop up", "popover", "component"],
-    ["status page", "status-screen", "screen"],
-    ["status screen", "status-screen", "screen"],
     ["message input", "chat-composer", "block"],
     ["load more", "pagination", "component"],
     ["scheduling", "event-calendar", "block"],
@@ -343,7 +341,7 @@ describe("components", () => {
 
   test("get_component points blocks and screens to their tools, and suggests names", async () => {
     expect(await failed("get_component", { name: "app-shell" })).toContain("get_block");
-    expect(await failed("get_component", { name: "overview-screen" })).toContain("get_screen");
+    expect(await failed("get_component", { name: "meadow-home-screen" })).toContain("get_screen");
     expect(await failed("get_component", { name: "nope" })).toContain('Nothing in Plain is named "nope"');
     expect(await failed("get_component", { name: "modal" })).toMatch(/Did you mean .*dialog/);
     expect(await failed("get_component", { name: "kanban" })).toMatch(/Did you mean board \(block\)/);
@@ -381,8 +379,8 @@ describe("blocks and screens", () => {
     expect(list.structuredContent).toMatchObject({ count: SCREENS.length });
     expect((list.structuredContent!.screens as Json[]).map((s) => s.name)).toEqual(SCREENS.map((s) => s.name));
 
-    const source = readFileSync(join(process.cwd(), "components/screens/overview-screen.tsx"), "utf8");
-    expect(textOf(await ok("get_screen", { name: "overview-screen" }))).toContain(source.trim());
+    const source = readFileSync(join(process.cwd(), "components/screens/meadow-home-screen.tsx"), "utf8");
+    expect(textOf(await ok("get_screen", { name: "meadow-home-screen" }))).toContain(source.trim());
     expect(await failed("get_screen", { name: "nope" })).toContain('No screen named "nope"');
   });
 });
@@ -449,10 +447,10 @@ describe("get_install_command", () => {
   });
 
   test("installs several items in one command", async () => {
-    const r = await ok("get_install_command", { names: ["select", "app-shell", "overview-screen"], package_manager: "bun" });
+    const r = await ok("get_install_command", { names: ["select", "app-shell", "meadow-home-screen"], package_manager: "bun" });
     const command = r.structuredContent!.command as string;
-    for (const name of ["select", "app-shell", "overview-screen"]) expect(command).toContain(`@plain/${name}`);
-    expect(r.structuredContent!.files).toContain("components/screens/overview-screen.tsx");
+    for (const name of ["select", "app-shell", "meadow-home-screen"]) expect(command).toContain(`@plain/${name}`);
+    expect(r.structuredContent!.files).toContain("components/screens/meadow-home-screen.tsx");
   });
 
   test("rejects unknown names and empty lists", async () => {

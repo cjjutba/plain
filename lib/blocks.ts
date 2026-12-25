@@ -105,7 +105,7 @@ export default function ProjectsPage() {
 }`,
     notes: [
       "AppFrame is the sidebar. Put it in a layout and it stays while the pages change, with its width, its scroll and the focus. AppShell is a page: the bar with the title, and the content.",
-      "Inside an AppFrame, an AppShell draws only its page and leaves out what it says about the sidebar. Without a frame around it, it draws both, so one page can use it alone. The screens work the same way.",
+      "Inside an AppFrame, an AppShell draws only its page and leaves out what it says about the sidebar. Without a frame around it, it draws both, so one page can use it alone.",
       "A layout file runs on the server and cannot pass functions or icons, so keep a small client component like Frame between the two. Define your own nav there.",
       "Nobody is signed in until you pass user, and what has no callback is not drawn: no switcher without onWorkspaceChange, no Sign out without onSignOut.",
       "current is a path. The item it belongs to is marked, so /projects/12 marks Projects. The longest match wins, so /settings/members marks Members and not Settings. A slash at the end does not matter, and an item with a query is marked on that same address.",
@@ -124,7 +124,7 @@ export default function ProjectsPage() {
       ["workspaces", "string[]", "[]", "The names to switch between. With one it is just the name."],
       ["workspace", "string", "the first one", "The open workspace. Leave it out to let the shell keep it."],
       ["onWorkspaceChange", "(workspace: string) => void", "", "Called with the one that was picked. Without it there is no menu to switch."],
-      ["nav", "NavGroup[]", "APP_NAV", "Groups with a label and items: title, href, icon and an optional count. To begin with, the pages of the kit's screens."],
+      ["nav", "NavGroup[]", "APP_NAV", "Groups with a label and items: title, href, icon and an optional count. Without it, an example with pages such as Overview, Inbox and Settings."],
       ["counts", "Record<string, number>", "", "Live numbers for the items, by href. They replace the ones in nav, and 0 hides one."],
       ["onAccount", "() => void", "", "Shows Account settings in the account menu."],
       ["onSignOut", "() => void", "", "Shows Sign out in the account menu."],
@@ -792,7 +792,7 @@ export function Issues({ issues }: { issues: Issue[] }) {
   )
 }`,
     notes: [
-      "To list something other than issues, change the Issue type, STATUS and COLUMNS at the top of the file. The Issue list and Board screens read Issue and STATUS from it, so change those with it.",
+      "To list something other than issues, change the Issue type, STATUS and COLUMNS at the top of the file.",
       "Each status shows how many rows match the other filters.",
       "Ticked rows stay ticked when the filters change. The bar says how many are out of view, because the actions still reach them.",
       "Mark as done and Delete show at once and offer Undo in a toast, so the app needs a Toaster at the root. What was not saved goes back, and only that.",

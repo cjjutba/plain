@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ornament",
+  "title": "Christmas ornament icon",
+  "description": "It swings on the branch.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ornament.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"hook\", as: \"line\", d: \"M8 3V1.25\" },\n  { part: \"cap\", as: \"body\", d: \"M6.85 2.75h2.3c.37 0 .6 .23 .6 .6v.8c0 .37-.23 .6-.6 .6h-2.3c-.37 0-.6-.23-.6-.6v-.8c0-.37 .23-.6 .6-.6Z\", stone: true },\n  { part: \"ball\", as: \"body\", d: \"M12.9 9.6a4.9 4.9 0 1 1 -9.8 0a4.9 4.9 0 1 1 9.8 0Z\", low: true },\n  { part: \"pattern\", as: \"line\", d: \"M3.4 9l1.5 1.35L6.45 9 8 10.35 9.55 9l1.55 1.35L12.6 9\", cut: true },\n]\n\n/* It swings on the branch. */\nconst motion: IconMotion = {\n  hook: swing(9, \"8px 1.25px\"),\n  cap: swing(9, \"8px 1.25px\"),\n  ball: swing(9, \"8px 1.25px\"),\n  pattern: swing(9, \"8px 1.25px\"),\n}\n\nfunction OrnamentIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { OrnamentIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ornament.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
