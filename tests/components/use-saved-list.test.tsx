@@ -139,32 +139,6 @@ test("an id is followed through every new one, and back to one it had before", a
   expect(["a", "a2", "a3"].map(result.current.idNow)).toEqual(["a", "a", "a"]);
 });
 
-test("an item that comes back with a new id shows once while an older save still waits", async () => {
-  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
-  const slow = hand();
-  await act(async () => void result.current.change({ ids: ["c"], apply: patchItems<Item>(["c"], { done: true }), save: () => slow.promise }));
-  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
-  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: async () => [{ id: "z" }] })));
-  expect(ids(result.current.items)).toBe("zbc");
-  await act(async () => slow.yes());
-  expect(ids(result.current.items)).toBe("zbc");
-});
-
-test("an item that could not be brought back can change again once new data has it", async () => {
-  const { result, rerender } = renderHook(({ items }) => useSavedList<Item>({ defaultItems: items }), { initialProps: { items: LIST } });
-  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]) })));
-  const fail = async () => {
-    throw new Error("timeout");
-  };
-  await act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: fail })));
-  expect(ids(result.current.items)).toBe("bc");
-  rerender({ items: LIST.map((item) => ({ ...item, name: item.name + "!" })) });
-  const save = vi.fn(async () => {});
-  await act(async () => void (await result.current.change({ ids: ["a"], apply: patchItems<Item>(["a"], { done: true }), save })));
-  expect(save).toHaveBeenCalledOnce();
-  expect(result.current.items[0].done).toBe(true);
-});
-
 /*
  * React runs a passive effect some time after it has drawn. An answer that
  * comes in between is newer than what that effect knows. This runs without
@@ -218,18 +192,6 @@ test("a delete is sent for an item that new data brought back after a failed und
   await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save })));
   expect(save).toHaveBeenCalledOnce();
   expect(ids(result.current.items)).toBe("bc");
-});
-
-test("an undo that failed can be tried again", async () => {
-  const { result } = renderHook(() => useSavedList<Item>({ defaultItems: LIST }));
-  await act(async () => void (await result.current.change({ ids: ["a"], apply: dropItems<Item>(["a"]), save: async () => {} })));
-  const save = vi.fn<() => Promise<Item[]>>().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue([LIST[0]]);
-  const undo = () => act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save })));
-  await undo();
-  expect(ids(result.current.items)).toBe("bc");
-  await undo();
-  expect(save).toHaveBeenCalledTimes(2);
-  expect(ids(result.current.items)).toBe("abc");
 });
 
 test("an item that comes back twice, with a new id each time, shows once while an older save waits", async () => {
@@ -330,6 +292,7 @@ test("an item brought back on the second try saves its changes, also when new da
   const restore = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue();
   const undo = () => act(async () => void (await result.current.change({ ids: ["a"], creates: true, apply: restoreItems(["a"], LIST), save: restore })));
   await undo();
+  expect(ids(result.current.items)).toBe("bc");
   await undo();
   expect(ids(result.current.items)).toBe("abc");
   rerender({ items: LIST.slice(1) });

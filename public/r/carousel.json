@@ -3,7 +3,6 @@
   "name": "carousel",
   "title": "Carousel",
   "description": "Slides in a row that scroll sideways and snap into place, with arrows and dots.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

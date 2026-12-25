@@ -2,14 +2,14 @@ import { A, DocShell, List } from "@/components/docs/page";
 import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
-import { PRICE } from "@/lib/pricing";
-import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
+import { ON_SALE, PRICE } from "@/lib/pricing";
+import { flowSlug, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
 
 /** What a page says in the place where a free one has its install command. */
 export function HowToGet() {
   return (
     <p>
-      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>. Pro is not on sale yet.
+      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>.{!ON_SALE && " Pro is not on sale yet."}
     </p>
   );
 }
@@ -39,7 +39,7 @@ export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen 
       wide
       title={screen.title}
       aside={<SaveButton title={screen.title} />}
-      badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
+      badge={<ProBadge />}
       above={<A href={`/screens/${set.id}`}>{set.label}</A>}
       text={screen.summary ?? screen.description}
       top={<ProStage title={screen.title} views={viewsOf(screen)} mode={screen.mode} list="Pages and states" />}
@@ -67,7 +67,7 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
       wide
       title={piece.title}
       aside={<SaveButton title={piece.title} />}
-      badge={<ProBadge className="h-6 px-2.5 text-[12.5px]" />}
+      badge={<ProBadge />}
       above={
         <>
           {KINDS[piece.kind]} in <A href={home}>{product.title}</A>
@@ -118,7 +118,3 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
   );
 }
 
-/** "17 screens, 28 blocks and 18 components". */
-export function countsOf(product: ProProduct) {
-  return `${product.flows.length} flows, ${partsOfKind(product, "screen").length} screens, ${partsOfKind(product, "block").length} blocks and ${partsOfKind(product, "component").length} components`;
-}

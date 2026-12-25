@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "mouth", as: "line", d: "M5.5 10.25h5", cut: true, stone: true },
 ]
 
-/* It blinks, and nothing else happens. */
+/* It blinks, and its mouth narrows. */
 const motion: IconMotion = {
   face: pop(0.96),
   eyes: blink("8px 6.5px"),

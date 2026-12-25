@@ -3,7 +3,6 @@
   "name": "spinner",
   "title": "Spinner",
   "description": "A ring that turns while something loads. It takes the text colour and sits inside a button.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"

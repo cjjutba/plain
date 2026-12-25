@@ -11,10 +11,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES, byCategory, findComponent, type Category, type Item } from "@/lib/catalog";
+import { CATEGORIES, DESIGN_PAGES, DOC_PAGES, byCategory, findComponent, type Category, type Item, type Prop } from "@/lib/catalog";
+import { DENSITY, DURATIONS, EASINGS, SHADOWS } from "@/lib/design-tokens";
 import { componentDetails } from "@/lib/details";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_CATEGORIES, ICON_STYLES, findIcon, iconExport, iconStyles, iconUsage, relatedIcons, type IconCategory, type IconItem } from "@/lib/icons";
+import { ON_SALE } from "@/lib/pricing";
 import { PRO_PRODUCTS, PRO_SETS } from "@/lib/pro";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
 import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
@@ -30,46 +32,30 @@ function read(file: string) {
 const fence = (lang: string, code: string) => "```" + lang + "\n" + code.trimEnd() + "\n```";
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
 const cell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", " ");
+const propsTable = (props: Prop[]) =>
+  ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...props.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${cell(d)}\`` : "none"} | ${cell(w)} |`)].join("\n");
 const categoryLabel = (id: Category) => CATEGORIES.find((c) => c.id === id)!.label;
 
 /* ------------------------------------------------------------------ */
 /* One component                                                        */
 /* ------------------------------------------------------------------ */
 
-export type ComponentInfo = {
-  name: string;
-  title: string;
-  category: Category;
-  description: string;
-  /** The file to import from. */
-  file: string;
-  /** Every file of this item the CLI writes. Button is two. */
-  files: string[];
-  /** npm packages the CLI installs, by name. */
-  packages: string[];
-  /** The same with the range it asks for, such as radix-ui@^1. */
-  ranges: string[];
-  /** Other Plain components it brings, by registry name. */
-  parts: string[];
-  /** The Plain icons it brings, by icon name. */
-  icons: string[];
-  /** The shared helpers it brings, by registry name. They land in lib. */
-  helpers: string[];
-  url: string;
-  markdown: string;
-  registry: string;
-};
-
 /** What a registry item writes and brings. */
 function brought(name: string) {
   const plain = partsOf(name);
   const of = (kind: string) => plain.filter((d) => kindOf(d) === kind);
   return {
+    /** Every file of this item the CLI writes. Button is two. */
     files: filesOf(name),
+    /** npm packages the CLI installs, by name. */
     packages: packagesOf(name).map(packageName),
+    /** The same with the range it asks for, such as radix-ui@^1. */
     ranges: packagesOf(name),
+    /** Other Plain parts it brings, by registry name. */
     parts: plain.filter((d) => ["component", "block", "screen"].includes(kindOf(d)!)),
+    /** The Plain icons it brings, by icon name. */
     icons: of("icon").filter((d) => d !== "icon").map((d) => d.slice("icon-".length)),
+    /** The shared helpers it brings, by registry name. They land in lib. */
     helpers: of("helper"),
   };
 }
@@ -96,7 +82,7 @@ export function iconsIn(code: string) {
 
 const iconItems = (names: string[]) => names.map((n) => `icon-${n}`);
 
-export function componentInfo(item: Item): ComponentInfo {
+export function componentInfo(item: Item) {
   return {
     name: item.name,
     title: item.title,
@@ -106,9 +92,10 @@ export function componentInfo(item: Item): ComponentInfo {
     ...brought(item.name),
     url: `${SITE_URL}/components/${item.name}`,
     markdown: `${SITE_URL}/components/${item.name}.md`,
-    registry: REGISTRY_URL.replace("{name}", item.name),
   };
 }
+
+export type ComponentInfo = ReturnType<typeof componentInfo>;
 
 /* npx unless told otherwise, the same in every answer. The CLI installs packages with whatever the project uses. */
 export function installCommand(names: string[], runner: Runner = "npm") {
@@ -152,9 +139,7 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
   if (item.props) {
     out.push(
       "## Props",
-      ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...item.props.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${cell(d)}\`` : "none"} | ${cell(w)} |`)].join(
-        "\n",
-      ),
+      propsTable(item.props),
       item.primitive
         ? `Every part also takes the props of its [${item.primitive.label}](${item.primitive.href}) part.`
         : "Every part also takes the props of the element it renders.",
@@ -287,7 +272,7 @@ export function screenMarkdown(name: string, { source = true }: { source?: boole
     "## Usage",
     fence("tsx", item.usage),
     "## Props",
-    ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...item.props.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${cell(d)}\`` : "none"} | ${cell(w)} |`)].join("\n"),
+    propsTable(item.props),
     "## Good to know",
     list(item.notes),
   ];
@@ -409,7 +394,7 @@ export function iconMarkdown(name: string, { source = true }: { source?: boolean
     "## Usage",
     ...ICON_STYLES.flatMap((s) => [`${s.label}. ${s.text}`, fence("tsx", iconUsage(icon.name, s.id))]),
     "## Props",
-    ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...ICON_PROPS.map(([p, t, d, w]) => `| \`${p}\` | \`${cell(t)}\` | ${d ? `\`${d}\`` : "none"} | ${cell(w)} |`)].join("\n"),
+    propsTable(ICON_PROPS),
     ICON_TRIGGER,
     "## SVG",
     "The same drawings as files, without the motion. If one that has a mask is pasted into a page twice, each copy needs a mask id of its own.",
@@ -688,6 +673,7 @@ function block(css: string, selector: string): Decl[] {
 
 /* What each colour token is used through. */
 const CLASSES: Record<string, string> = {
+  ...Object.fromEntries([...SHADOWS, ...DENSITY, ...DURATIONS, ...EASINGS].map(({ token, cls }) => [token, cls])),
   "--canvas": "bg-canvas",
   "--page": "bg-page",
   "--surface": "bg-surface",
@@ -695,7 +681,6 @@ const CLASSES: Record<string, string> = {
   "--field": "bg-field",
   "--hover": "bg-hover",
   "--raised": "bg-raised",
-  "--elev-raised": "shadow-raised",
   "--line": "border-line",
   "--line-soft": "border-line-soft",
   "--line-strong": "border-line-strong",
@@ -715,23 +700,10 @@ const CLASSES: Record<string, string> = {
   "--brand": "text-brand, bg-brand",
   "--focus": "focus-ring, focus-ring-inset",
   "--brand-ink": "text-brand-ink",
-  "--elev-card": "shadow-card",
-  "--elev-float": "shadow-float",
-  "--elev-pop": "shadow-pop",
   "--overlay": "bg-overlay",
   "--radius": "rounded-lg",
   "--card-radius": "rounded-(--card-radius)",
   "--composer-radius": "rounded-(--composer-radius)",
-  "--control": "h-control",
-  "--row": "h-row",
-  "--nav": "h-nav",
-  "--fs-ui": "text-[length:var(--fs-ui)]",
-  "--motion-fast": "duration-(--motion-fast)",
-  "--motion-base": "duration-(--motion-base)",
-  "--motion-slow": "duration-(--motion-slow)",
-  "--motion-out": "ease-plain",
-  "--motion-in-out": "ease-(--motion-in-out)",
-  "--motion-spring": "ease-spring",
   "--motion-press": "active:scale-(--motion-press)",
 };
 
@@ -838,7 +810,7 @@ export function llmsText() {
       "## Screens",
       list(SCREENS.map((s) => `[${s.title}](${SITE_URL}/screens/${s.name}.md): ${s.description}`)),
       "## Plain Pro",
-      `Paid, and not on sale yet, so none of it can be installed. [What is in it](${SITE_URL}/pro), [the price](${SITE_URL}/pricing).`,
+      `Paid${ON_SALE ? "" : ", and not on sale yet, so none of it can be installed"}. [What is in it](${SITE_URL}/pro), [the price](${SITE_URL}/pricing).`,
       list([...PRO_PRODUCTS.map((p) => `[${p.title}](${SITE_URL}/products/${p.slug}): ${p.description}`), ...PRO_SETS.map((s) => `[${s.label}](${SITE_URL}/screens/${s.id}): ${s.screens.length} screens. ${s.text}`)]),
       "## Icons",
       `[Icons](${SITE_URL}/icons): ${ICONS.length} animated icons in ${iconStyles()}. Install one with \`@plain/icon-<name>\` or all of them with \`@plain/icons\`, and import it from \`@/components/icons/<name>\`. The props, SVG and source of one: ${SITE_URL}/icons/<name>.md`,
@@ -847,8 +819,3 @@ export function llmsText() {
   );
 }
 
-export function isCategory(value: string): value is Category {
-  return CATEGORIES.some((c) => c.id === value);
-}
-
-export { COMPONENTS, findComponent };

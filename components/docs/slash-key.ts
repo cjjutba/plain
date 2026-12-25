@@ -11,7 +11,8 @@ export function useSlashKey(onSlash: () => boolean) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "/" || e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.target instanceof Element && e.target.closest(TYPING)) return;
+      /* The field of the page someone just left keeps the focus for a moment, hidden. Nobody types there. */
+      if (e.target instanceof Element && e.target.closest(TYPING)?.checkVisibility()) return;
       if (press()) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);

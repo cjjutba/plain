@@ -25,6 +25,8 @@ test("a disabled button drawn as a link does nothing", async () => {
   const next = screen.getByRole("link", { name: "Next" });
   expect(next.getAttribute("aria-disabled")).toBe("true");
   expect(next.tabIndex).toBe(-1);
+  /* No hover, and no new tab with a middle click. */
+  expect(next.className.split(" ")).toContain("pointer-events-none");
   await user.click(next);
   expect(onClick).not.toHaveBeenCalled();
   expect(onFollow).not.toHaveBeenCalled();

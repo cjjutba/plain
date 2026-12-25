@@ -1,6 +1,6 @@
 /*
- * The site's own controls: the D key, the sun and moon pair, the pause button
- * over the moving rows, the skip link and the one-demo-at-a-time loader.
+ * The site's own controls: the D key, the sun and moon pair,
+ * the search, the list of icons, the skip link and the one-demo-at-a-time loader.
  */
 import { readFileSync } from "node:fs";
 
@@ -10,7 +10,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import { Example } from "@/components/docs/example";
 import { IconLibrary } from "@/components/docs/icon-library";
-import { drawingsOf, OUTLINES } from "@/components/docs/icon-outlines";
+import { drawingOf, drawingsOf } from "@/components/docs/icon-outlines";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLES, type IconCategory } from "@/lib/icons";
 import { PreviewCard } from "@/components/docs/preview-card";
@@ -119,7 +119,7 @@ test("the icon list links to a page for every icon, in the style that is picked"
   window.history.replaceState(null, "", "/icons");
   render(
     <TooltipProvider>
-      <IconLibrary icons={ICONS} outlines={OUTLINES} />
+      <IconLibrary icons={ICONS} outlines={Object.fromEntries(ICONS.map(({ name }) => [name, drawingOf(name)]))} />
     </TooltipProvider>,
   );
   const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
@@ -137,7 +137,7 @@ test("the icon list asks for the drawings of a category once, when a search need
   const answers = vi.spyOn(globalThis, "fetch").mockImplementation(async (address) => Response.json(drawingsOf(String(address).split("/").at(-1) as IconCategory)));
   render(
     <TooltipProvider>
-      <IconLibrary icons={ICONS} outlines={{ check: OUTLINES.check }} />
+      <IconLibrary icons={ICONS} outlines={{ check: drawingOf("check") }} />
     </TooltipProvider>,
   );
   const field = screen.getByRole("searchbox", { name: "Search icons" });
@@ -159,7 +159,7 @@ test("every icon has a drawing of its own in every style, and a file for each", 
 
 test("every icon marks its stone, moves only parts it has, and rests again within a second", () => {
   for (const { name } of ICONS) {
-    const { drawing, motion } = OUTLINES[name];
+    const { drawing, motion } = drawingOf(name);
     expect(drawing.some((shape) => shape.stone), `${name} has no stone`).toBe(true);
     const parts = new Set(drawing.map((shape) => shape.part));
     for (const [part, { frames, draw, duration = 500, delay = 0 }] of Object.entries(motion)) {

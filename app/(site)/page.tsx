@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { HeroDots } from "@/components/site/hero-dots";
 import { BellIcon } from "@/components/icons/bell";
 import { CalendarIcon } from "@/components/icons/calendar";
 import { CameraIcon } from "@/components/icons/camera";
@@ -23,21 +24,20 @@ import { HomeKind } from "@/components/site/home-kinds";
 import { HomeParts } from "@/components/site/home-parts";
 import { HomeSearch, type HomeQuery } from "@/components/site/home-search";
 import { HomeSwap } from "@/components/site/home-swap";
-import { HomeViews } from "@/components/site/home-views";
 import { LibraryHome } from "@/components/site/library-home";
 import { PricingCards } from "@/components/site/pricing";
 import { ProductIcon } from "@/components/site/product-icon";
 import { Section } from "@/components/site/section";
 import { Thumb } from "@/components/site/thumb";
 import { Button } from "@/components/ui/button";
-import { MCP_CLIENTS } from "@/lib/mcp-clients";
+import { terminalClients } from "@/lib/mcp-clients";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
 import { findScreen } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 
 export const metadata: Metadata = {
   title: { absolute: "Plain: real product screens for React, with the code" },
-  description: "Sign up, onboarding, the app, billing and settings as React code you own. Install a free screen with the shadcn CLI, or start from a whole AI assistant app.",
+  description: "Sign up, onboarding, the app, billing and settings as React code you own. Install a free screen with the shadcn CLI, or start from a whole app.",
 };
 
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
@@ -66,12 +66,7 @@ const QUERIES = SEARCHES.map(
   }),
 );
 
-const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];
-const CLIENTS = AGENTS.flatMap((id) => {
-  const client = MCP_CLIENTS.find((one) => one.id === id);
-  const code = client?.blocks.find((block) => block.name === "terminal")?.code;
-  return client && code ? { id, label: client.label, code } : [];
-});
+const CLIENTS = terminalClients();
 
 /* The talk with the agent. All free, because the MCP server gives only what is free. */
 const ITEM = "sky-auth-screen";
@@ -88,20 +83,23 @@ const BIG = "text-[clamp(28px,3.4vw,42px)] leading-[1.12] font-medium tracking-[
 
 function Hero() {
   return (
-    <section className="px-5 pt-16 pb-14 text-center sm:px-10 sm:pt-28 sm:pb-20">
-      <h1 className={`${enter} text-[min(7.9vw,60px)] leading-[1.14] font-medium tracking-[-0.035em]`}>
-        Launch your <HomeSwap className="mx-[0.06em] size-[0.92em] rounded-[0.24em] align-[-0.14em]" items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full rounded-[0.24em]" />)} /> app. <br />
-        The <HomeSwap delay={1300} className="mx-[0.06em] h-[0.92em] w-[1.46em] rounded-[0.24em] border border-line align-[-0.14em]" items={TINY.map((name) => <Thumb key={name} name={name} mode={findScreen(name)!.mode} />)} /> screens are done.
-      </h1>
-      <div className={enter} style={{ animationDelay: "80ms" }}>
-        <p className="mt-5 text-[16px] text-balance text-ink-2 sm:text-[17px]">React code you own, from sign up to billing.</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-1.5 sm:mt-8">
-          <Button asChild size="lg">
-            <Link href="/screens">Browse screens</Link>
-          </Button>
-          <Button asChild size="lg" variant="ghost">
-            <Link href="/pricing">See pricing</Link>
-          </Button>
+    <section className="relative isolate px-5 pt-16 pb-14 text-center sm:px-10 sm:pt-28 sm:pb-20">
+      <HeroDots className="absolute top-0 left-1/2 -z-10 h-full w-screen -translate-x-1/2" />
+      <div data-words>
+        <h1 className={`${enter} text-[min(7.9vw,60px)] leading-[1.14] font-medium tracking-[-0.035em]`}>
+          Launch your <HomeSwap className="mx-[0.06em] size-[0.92em] rounded-[0.24em] align-[-0.14em]" items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full rounded-[0.24em]" />)} /> app. <br />
+          The <HomeSwap delay={1300} className="mx-[0.06em] h-[0.92em] w-[1.46em] rounded-[0.24em] border border-line align-[-0.14em]" items={TINY.map((name) => <Thumb key={name} name={name} mode={findScreen(name)!.mode} />)} /> screens are done.
+        </h1>
+        <div className={enter} style={{ animationDelay: "80ms" }}>
+          <p className="mt-5 text-[16px] text-balance text-ink-2 sm:text-[17px]">React code you own, from sign up to billing.</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-1.5 sm:mt-8">
+            <Button asChild size="lg">
+              <Link href="/screens">Browse screens</Link>
+            </Button>
+            <Button asChild size="lg" variant="ghost">
+              <Link href="/pricing">See pricing</Link>
+            </Button>
+          </div>
         </div>
       </div>
     </section>
@@ -197,7 +195,6 @@ function Closing() {
 export default function Home() {
   return (
     <>
-      <HomeViews />
       <div className="member:hidden">
         <Hero />
       </div>

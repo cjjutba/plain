@@ -27,7 +27,7 @@ contributions are welcome: see [Contributing](#contributing).
   boards, projects, a calendar, documents, a CRM, team chat, mail, support,
   files, analytics, tables, orders and a home page). Free too. Installing one
   brings every part it uses.
-- **1519 icons.** Drawn for Plain in six styles, and they move when they are
+- **1643 icons.** Drawn for Plain in six styles, and they move when they are
   used. Install one with `@plain/icon-<name>`, or all of them with `@plain/icons`.
 - **Two densities.** `data-density="compact"` on `<html>` or any container.
 - **An MCP server.** `https://plain.cjjutba.dev/mcp` gives a coding agent
@@ -41,8 +41,8 @@ A few components bring one small library each: `input-otp`,
 `react-day-picker`, `vaul`, `react-resizable-panels`, `cmdk` and `sonner`.
 The data table and the carousel have none.
 
-Plain Pro is the paid part: a whole AI assistant app and more sets of
-screens, paid once or yearly. It is not on sale yet. The site shows it with pictures. Its
+Plain Pro is the paid part: whole apps and more sets of screens,
+paid once or yearly. It is not on sale yet. The site shows it with pictures. Its
 code is in a private repository, and never in this one.
 
 ## Use it in a project
@@ -215,30 +215,11 @@ components/icons/           the animated icons that ship, one file each
 registry.json               registry items; pnpm registry:build writes public/r/
 app/(site)/                 home, products, pricing and Pro
 app/(docs)/                 the docs, the design system and the component pages
+app/(icons)/                the icons, with a sidebar of their own
 app/(product)/              the parts of each product, with a sidebar of their own
 components/site/            parts the pages share (nav, footer, search, look)
 components/docs/            the docs shell, the sidebar and the live demos, one file each
-lib/catalog.ts              every component, the docs pages, the design system pages
-lib/screens.ts              every screen
-lib/icons.ts                every icon
-lib/pro.ts                  what is in Plain Pro, read from content/pro
-lib/library.ts              everything free and Pro as one list, for the products page and the search
-lib/find.ts                 how the site search ranks that list, and reads typing mistakes
-lib/pricing.ts              what Pro costs, and whether it is on sale
-lib/details/                the longer guide for each component, by category
-components/docs/examples/   the live examples on each component page
-lib/examples.ts             cuts one example's code out of its file
-lib/highlight.ts            syntax highlighting for code blocks
-lib/look.ts                 the saved mode and density
-lib/install.ts              the install steps, and the names Plain shares with shadcn
-lib/registry.ts             what each registry item writes and brings
-lib/kit-search.ts           the search the MCP server uses, over the whole kit
-lib/og.tsx                  the picture a shared link shows
-lib/site.ts                 the site URL, registry URL and MCP URL
-lib/agent.ts                the kit as markdown, for the MCP server, llms.txt and the .md pages
-lib/mcp.ts                  the MCP server: tools, resources and the prompt
-lib/mcp-tools.ts            tool names and descriptions, shared by the server and the docs
-lib/mcp-clients.ts          setup for each MCP client, shared by the docs and the dialog
+lib/                        the lists and helpers behind the site and the MCP server (AGENTS.md has each file)
 app/mcp/route.server.ts            serves the MCP server at /mcp
 app/sitemap.ts, robots.ts    the sitemap and robots.txt, from the catalog
 content/pro/, public/pro/   names, texts and pictures of Plain Pro (written by scripts, never by hand)

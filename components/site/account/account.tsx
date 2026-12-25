@@ -232,7 +232,7 @@ function Saved({ person, onFound }: { person: Person; onFound: () => void }) {
                   <h2 className="text-[15px] font-medium">
                     <Link href={item.href} className="flex items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
                       {item.title}
-                      {item.pro && <ProBadge />}
+                      {item.pro && <ProBadge small className="relative z-1" />}
                     </Link>
                   </h2>
                   <p className="text-[14px] text-ink-2">{item.from}</p>

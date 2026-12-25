@@ -17,7 +17,6 @@ import { LinkIcon } from "@/components/icons/link"
 import { MoreIcon } from "@/components/icons/more"
 import { PlusIcon } from "@/components/icons/plus"
 import { SendIcon } from "@/components/icons/send"
-import { SparklesIcon } from "@/components/icons/sparkles"
 import { TriangleAlertIcon } from "@/components/icons/triangle-alert"
 import { XIcon } from "@/components/icons/x"
 import { Button } from "@/components/ui/button"
@@ -1009,8 +1008,7 @@ function Plans({
                   {plan.name}
                 </h2>
                 {plan.badge && (
-                  <span className={cn("flex items-center gap-1 rounded-[4px] px-2.5 py-[4.5px]", plan.featured ? "bg-(--badge) text-(--plum-ink) ps-2" : "bg-fill")}>
-                    {plan.featured && <SparklesIcon variant="solid" play="none" className="shrink-0" />}
+                  <span className={cn("rounded-[4px] px-2.5 py-[4.5px]", plan.featured ? "bg-(--badge) text-(--plum-ink)" : "bg-fill")}>
                     {plan.badge}
                   </span>
                 )}

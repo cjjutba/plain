@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "title", as: "line", d: "M6 5h4", cut: true, stone: true },
 ]
 
-/* It tips off the shelf and back, and the title is written in again. */
+/* It tips off the shelf and back. */
 const motion: IconMotion = {
   book: swing(-7, "3px 14px"),
   title: swing(-7, "3px 14px"),

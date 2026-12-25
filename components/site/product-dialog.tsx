@@ -83,7 +83,7 @@ export function ProductDialog({
           <div className="min-w-0 flex-1">
             <DialogTitle className="flex items-center gap-2">
               <span className="truncate">{piece.title}</span>
-              <ProBadge className="shrink-0" />
+              <ProBadge />
             </DialogTitle>
             <p className="truncate text-[13.5px] text-ink-2">
               <span className="max-sm:hidden">{product} · </span>

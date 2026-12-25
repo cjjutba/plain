@@ -48,8 +48,13 @@ export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; op
   const router = useRouter();
   useCloseOnLeave(open, onOpenChange);
   useEffect(() => {
-    void accountOnce().then((account) => account && setMe(account));
-  }, []);
+    let over = false;
+    void accountOnce().then((account) => account && !over && setMe(account));
+    return () => {
+      over = true;
+    };
+    /* Another person can sign in in another tab. */
+  }, [face?.letters, face?.picture]);
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
