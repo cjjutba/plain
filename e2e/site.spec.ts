@@ -503,6 +503,15 @@ test("the menu on a phone opens a page", async ({ page }) => {
 
 /* How far the row at the top of the home page has moved to the left of where it ends. */
 const rowAt = (page: Page) => page.locator(".home-row-track").evaluate((el) => el.getBoundingClientRect().left);
+/* Safari's engine puts a row that stops a pixel or two back, a moment later. */
+const standsStill = (page: Page) =>
+  expect
+    .poll(async () => {
+      const before = await rowAt(page);
+      await page.waitForTimeout(300);
+      return (await rowAt(page)) - before;
+    })
+    .toBe(0);
 
 for (const [size, viewport] of Object.entries(SIZES)) {
   test(`the screens at the top of the home page move to the right by themselves, ${size}`, async ({ page }) => {
@@ -517,9 +526,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await expect(row.getByRole("button")).toHaveCount(1);
     await row.getByRole("button", { name: "Stop the screens" }).press("Enter");
     await expect(row.getByRole("button", { name: "Move the screens" })).toBeFocused();
+    await standsStill(page);
     const stopped = await rowAt(page);
-    await page.waitForTimeout(300);
-    expect(await rowAt(page)).toBe(stopped);
     await row.getByRole("button", { name: "Move the screens" }).press("Enter");
     await expect.poll(() => rowAt(page)).toBeGreaterThan(stopped);
 
@@ -532,15 +540,13 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(links.nth(n)).toBeFocused();
       await expect(row.getByRole("listitem").nth(n)).toBeInViewport({ ratio: 0.8 });
     }
-    const held = await rowAt(page);
-    await page.waitForTimeout(300);
-    expect(await rowAt(page)).toBe(held);
+    await standsStill(page);
     await page.keyboard.press("Enter");
     await page.waitForURL("**/screens/*");
   });
 }
 
-test("the screens at the top stay still for less motion, and the keyboard still gets to them", async ({ page }) => {
+test("the screens at the top stay still for less motion, and the keyboard and the mouse still get to them", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/");
   const row = page.getByRole("region", { name: "Screens from Plain" });
@@ -551,6 +557,10 @@ test("the screens at the top stay still for less motion, and the keyboard still 
   await row.getByRole("link").first().focus();
   await page.keyboard.press("Tab");
   await expect(row.getByRole("listitem").nth(1)).toBeInViewport({ ratio: 0.8 });
+  /* Nothing brings the others past, so the mouse can scroll to the last one. */
+  await row.getByRole("listitem").nth(1).hover();
+  await page.mouse.wheel(20000, 0);
+  await expect(row.getByRole("listitem").last()).toBeInViewport({ ratio: 0.8 });
 });
 
 test("the home page shows a product, parts that follow the tokens and the line to install, by keyboard", async ({ page }) => {
@@ -617,6 +627,9 @@ test("the address of a step opens that step, live", async ({ page }) => {
 test("a free screen on the home page can be tried, and a name nobody has is not found", async ({ page, request }) => {
   await open(page, "/");
   const slide = page.getByRole("link", { name: /^Try / }).first();
+  /* The section rises as it comes into view, and a click on something that moves can miss. */
+  await slide.scrollIntoViewIfNeeded();
+  await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
   await slide.click();
   await page.waitForURL("**/try/*");
   await expect(page.locator("iframe")).toBeVisible();

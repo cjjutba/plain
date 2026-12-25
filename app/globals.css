@@ -81,8 +81,8 @@
  * The screens at the top of the home page move from left to right, all the time
  * (components/site/home-row.tsx). The track holds them twice and starts one copy
  * to the left, so it ends where it began without a seam. It stops for its button
- * and while the keyboard is on a link in it. For people who ask for less motion it
- * never starts, but it can still go to the link the keyboard is on.
+ * and while the keyboard is on a link in it. For people who ask for less motion
+ * there is no animation and one copy, which they scroll.
  */
 @keyframes home-row {
   from {
@@ -110,7 +110,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .home-row-track {
-    animation-play-state: paused;
+    animation: none;
   }
 }
 

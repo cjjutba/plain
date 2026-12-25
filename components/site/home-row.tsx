@@ -7,6 +7,7 @@ import { PauseIcon } from "@/components/icons/pause";
 import { PlayIcon } from "@/components/icons/play";
 import { Button } from "@/components/ui/button";
 import type { Picture } from "@/lib/pro";
+import { cn } from "@/lib/utils";
 
 import { ProBadge } from "./pro-badge";
 
@@ -21,7 +22,8 @@ const FIRST = 3;
  * copy has the links, and the second one is only for the eye and the mouse.
  * .home-row in globals.css moves it.
  *
- * It stops for the button, and while a link in it has the keyboard's focus.
+ * It stops for the button, and while a link in it has the keyboard's focus. For
+ * people who ask for less motion it stands still, and they scroll it instead.
  */
 export function HomeRow({ label, screens }: { label: string; screens: RowScreen[] }) {
   const track = useRef<HTMLDivElement>(null);
@@ -38,6 +40,7 @@ export function HomeRow({ label, screens }: { label: string; screens: RowScreen[
   /* The keyboard can reach one that is out of sight, so the row goes to it. */
   const show = (item: HTMLElement) => {
     const el = track.current;
+    if (item.matches(":has(:focus-visible)") && matchMedia("(prefers-reduced-motion: reduce)").matches) return item.scrollIntoView({ block: "nearest", inline: "center" });
     const moving = el?.getAnimations()[0];
     const timing = moving?.effect?.getComputedTiming();
     if (!el || !moving || !timing || !item.matches(":has(:focus-visible)")) return;
@@ -49,10 +52,10 @@ export function HomeRow({ label, screens }: { label: string; screens: RowScreen[
 
   return (
     <div role="region" aria-label={label} className="home-row" data-paused={paused || undefined}>
-      <div className="overflow-clip">
-        <div ref={track} className="home-row-track flex w-max">
+      <div className="overflow-clip motion-reduce:overflow-x-auto">
+        <div ref={track} className="home-row-track flex w-max motion-reduce:pl-3 motion-reduce:sm:pl-8">
           {[false, true].map((copy) => (
-            <ul key={String(copy)} aria-hidden={copy || undefined} className="flex">
+            <ul key={String(copy)} aria-hidden={copy || undefined} className={cn("flex", copy && "motion-reduce:hidden")}>
               {screens.map((screen, n) => {
                 const { wide, phone } = screen;
                 /* The page opens on the copy, a little before its first one. */
