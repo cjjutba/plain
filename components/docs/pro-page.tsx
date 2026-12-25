@@ -33,7 +33,7 @@ export function viewsOf(screen: ProScreen): ProView[] {
 /** One screen of a Pro set. */
 export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen }) {
   const at = set.screens.indexOf(screen);
-  const step = (one?: ProScreen) => one && { href: `/screens/${one.name}`, title: one.title };
+  const step = (one?: ProScreen) => one && { href: `/screens/${one.name}`, title: one.title, pro: true };
   return (
     <DocShell
       wide
@@ -57,7 +57,7 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
   const home = `/products/${product.slug}`;
   const all = piecesOf(product).filter((one) => one.kind === piece.kind);
   const at = all.findIndex((one) => one.slug === piece.slug);
-  const step = (one?: ProPiece) => one && { href: `${home}/${one.slug}`, title: one.title };
+  const step = (one?: ProPiece) => one && { href: `${home}/${one.slug}`, title: one.title, pro: true };
   const parts = product.groups.flatMap((group) => group.parts);
   const flows = piece.kind === "flow" ? [] : product.flows.filter((flow) => flow.parts.includes(piece.part.name));
   const made = piece.kind === "flow" ? piece.flow.parts.flatMap((name) => parts.find((part) => part.name === name) ?? []) : [];
@@ -84,9 +84,9 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
                 body: (
                   <List
                     items={made.map((part) => (
-                      <A key={part.name} href={`${home}/${part.slug}`}>
-                        {part.title}
-                      </A>
+                      <span key={part.name}>
+                        <A href={`${home}/${part.slug}`}>{part.title}</A> <ProBadge small className="ml-0.5 align-middle" />
+                      </span>
                     ))}
                   />
                 ),
@@ -101,9 +101,9 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
                 body: (
                   <List
                     items={flows.map((flow) => (
-                      <A key={flow.id} href={`${home}/${flowSlug(flow)}`}>
-                        {flow.title}
-                      </A>
+                      <span key={flow.id}>
+                        <A href={`${home}/${flowSlug(flow)}`}>{flow.title}</A> <ProBadge small className="ml-0.5 align-middle" />
+                      </span>
                     ))}
                   />
                 ),

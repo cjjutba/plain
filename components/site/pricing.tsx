@@ -59,7 +59,7 @@ function Get({ plan, className, under }: { plan: "once" | "yearly"; className?: 
       {ACCOUNTS_ON ? (
         <BuyForm plan={plan}>
           <Button type="submit" variant="secondary" className={look}>
-            {plan === "once" ? "Get Pro once" : "Get Pro yearly"}
+            {plan === "once" ? "Unlock Pro once" : "Unlock Pro yearly"}
             <ArrowRightIcon />
           </Button>
         </BuyForm>

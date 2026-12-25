@@ -30,7 +30,7 @@ test("one product has no row to pick from, and a step brings its picture", async
 test("with more products, picking one opens it on its first good step", async () => {
   render(<ProJourney products={[product("one", "One"), product("two", "Two")]} />);
   await userEvent.click(screen.getByRole("button", { name: /^Pay/ }));
-  await userEvent.click(screen.getByRole("button", { name: "Two" }));
-  expect(pressed()).toEqual(["Two", "Use itUse it in Two"]);
+  await userEvent.click(screen.getByRole("button", { name: "Two Pro" }));
+  expect(pressed()).toEqual(["Two Pro", "Use itUse it in Two"]);
   for (const link of screen.getAllByRole("link", { name: "Look inside" })) expect(link.getAttribute("href")).toBe("/products/two");
 });

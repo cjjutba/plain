@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useClock, useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, formatDate, initials, newId } from "@/lib/block-utils"
 import { addItem, emptied, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
@@ -484,10 +485,10 @@ export function ThreadIssueScreen({
   const openId = place.issue && list.idNow(place.issue)
   const issue = place.view === "issue" ? issues.find((i) => i.id === openId) : undefined
 
-  const hrefOf = useStable((number: number) => issueHref?.(number) ?? `/issues/${number}`)
+  const hrefOf = useLatest((number: number) => issueHref?.(number) ?? `/issues/${number}`)
   const stamp = () => now ?? new Date().toISOString()
   const write = (what: ThreadEventKind, more: Partial<ThreadEvent> = {}): ThreadEvent => ({ kind: "event", id: newId("event"), what, by: me?.id ?? "", at: stamp(), ...more })
-  const say = useStable((text: string) => {
+  const say = useLatest((text: string) => {
     setSaid("")
     requestAnimationFrame(() => setSaid(text))
   })
@@ -497,7 +498,7 @@ export function ThreadIssueScreen({
     return false
   }
 
-  const update = useStable(async (id: string, changes: ThreadIssueChanges, more: ThreadEvent[] = []) => {
+  const update = useLatest(async (id: string, changes: ThreadIssueChanges, more: ThreadEvent[] = []) => {
     const before = issues.find((i) => i.id === list.idNow(id))
     if (!before) return false
     const events = [...eventsFor(before, changes, write), ...more]
@@ -519,7 +520,7 @@ export function ThreadIssueScreen({
     return !problem
   })
 
-  const create = useStable(async (draft: Draft, parent?: string) => {
+  const create = useLatest(async (draft: Draft, parent?: string) => {
     const id = newId("issue")
     const number = Math.max(0, ...issues.map((i) => i.number), ...pulls.map((p) => p.number)) + 1
     const made: ThreadIssue = { state: "open", news: "all", timeline: [], ...draft, id, number, author: me?.id ?? "", at: stamp() }
@@ -539,7 +540,7 @@ export function ThreadIssueScreen({
     return { id }
   })
 
-  const remove = useStable(async (id: string) => {
+  const remove = useLatest(async (id: string) => {
     const gone = issues.find((i) => i.id === list.idNow(id))
     if (!gone) return false
     const problem = await list.change({
@@ -565,7 +566,7 @@ export function ThreadIssueScreen({
       .then((problem) => (problem && !problem.replaced ? failed(problemText, problem.error) : !problem))
   }
 
-  const comment = useStable((id: string, body: string) => {
+  const comment = useLatest((id: string, body: string) => {
     const made: ThreadComment = { kind: "comment", id: newId("comment"), author: me?.id ?? "", body, at: stamp() }
     return talk(
       id,
@@ -580,7 +581,7 @@ export function ThreadIssueScreen({
       "Your comment was not posted"
     )
   })
-  const editComment = useStable((id: string, about: string, changes: Partial<ThreadComment>) =>
+  const editComment = useLatest((id: string, about: string, changes: Partial<ThreadComment>) =>
     talk(
       id,
       (line) => line.map((e) => (e.kind === "comment" && e.id === cid(about) ? { ...e, ...changes } : e)),
@@ -588,7 +589,7 @@ export function ThreadIssueScreen({
       "The comment was not changed"
     )
   )
-  const dropComment = useStable((id: string, about: string) => {
+  const dropComment = useLatest((id: string, about: string) => {
     const mark = write("deleted-comment")
     return talk(
       id,
@@ -597,7 +598,7 @@ export function ThreadIssueScreen({
       "The comment was not deleted"
     )
   })
-  const react = useStable((id: string, about: string | null, reaction: ThreadReaction) => {
+  const react = useLatest((id: string, about: string | null, reaction: ThreadReaction) => {
     if (!me) return
     const at = issues.find((i) => i.id === list.idNow(id))
     const target = about ? at?.timeline?.find((e) => e.kind === "comment" && e.id === cid(about)) : at
@@ -620,7 +621,7 @@ export function ThreadIssueScreen({
       })
       .then((problem) => problem && !problem.replaced && failed("Your reaction was not saved", problem.error))
   })
-  const setParent = useStable((id: string, parent: string | null) => {
+  const setParent = useLatest((id: string, parent: string | null) => {
     const child = list.idNow(id)
     const old = issues.find((i) => i.subIssues?.includes(child))
     if (old && old.id !== parent) void update(old.id, { subIssues: old.subIssues!.filter((s) => s !== child) })
@@ -638,14 +639,14 @@ export function ThreadIssueScreen({
       top?.querySelector<HTMLElement>("[data-start]")?.focus({ preventScroll: true })
     })
   }
-  const open = useStable((id: string) => {
+  const open = useLatest((id: string) => {
     if (id !== openId || place.view !== "issue") show({ view: "issue", issue: id })
   })
-  const go = useStable((view: ThreadIssueView, more?: { draft?: Partial<Draft>; query?: string }) => {
+  const go = useLatest((view: ThreadIssueView, more?: { draft?: Partial<Draft>; query?: string }) => {
     if (more?.query !== undefined) setQuery(more.query)
     show({ view, issue: view === "issue" ? place.issue : undefined, draft: more?.draft })
   })
-  const leave = useStable((event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const leave = useLatest((event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     const at = issues.find((i) => hrefOf(i.number) === href)
     if (at || href === "issues") {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return
@@ -654,7 +655,7 @@ export function ThreadIssueScreen({
     }
     followLink(event, href, onNavigate)
   })
-  const copy = useStable((text: string, what: string) => {
+  const copy = useLatest((text: string, what: string) => {
     navigator.clipboard?.writeText(text).then(
       () => say(`${what} copied`),
       () => failed(`${what} was not copied`, "The browser did not allow it.")
@@ -705,7 +706,7 @@ export function ThreadIssueScreen({
     [me, people, labels, milestones, types, projects, pulls, savedReplies, issues, who, maps, hrefOf, owner, repo, clock, defaultPanel, onUpload, onUpdateIssue, onCreateIssue, onDeleteIssue, onCreateComment, onUpdateComment, onDeleteComment, onReact, onChange, drafts, act]
   )
 
-  const keyDown = useStable((event: KeyboardEvent) => {
+  const keyDown = useLatest((event: KeyboardEvent) => {
     const el = event.target as HTMLElement
     if (event.defaultPrevented || event.isComposing || event.altKey) return
     if (el !== document.body && !root.current?.contains(el)) return
@@ -1235,7 +1236,7 @@ function IssuePage({ issue }: { issue: ThreadIssue }) {
   }, [])
 
   /* A link to a comment scrolls there and marks it until the next press somewhere else. */
-  const jump = useStable((id: string) => {
+  const jump = useLatest((id: string) => {
     const box = document.getElementById(id)
     if (!box) return
     setTarget(id)
@@ -1250,11 +1251,11 @@ function IssuePage({ issue }: { issue: ThreadIssue }) {
     if (desk.panel === "close" || desk.panel === "preview") document.getElementById("reply")?.scrollIntoView({ block: "center" })
   }, [desk.panel])
 
-  const quote = useStable((text: string) => {
+  const quote = useLatest((text: string) => {
     const words = text.trim()
     writer.current?.add(words ? `${words.split("\n").map((l) => `> ${l}`).join("\n")}\n\n` : "")
   })
-  const refer = useStable((text: string, id: string) => {
+  const refer = useLatest((text: string, id: string) => {
     act.go("new", { draft: { title: text.split("\n")[0].replace(/^[#>*\-\s]+/, "").slice(0, 80), body: `${text}\n\n_From ${desk.href(issue.number)}${id ? `#${id}` : ""}_` } })
   })
 
@@ -2795,18 +2796,13 @@ function Development({ issue }: { issue: ThreadIssue }) {
           )}
         </ul>
       )}
-      {can.edit && !issue.branch && !own.length && (
+      {can.edit && !issue.branch && (
         <>
-          <button type="button" onClick={() => setBranch(true)} className={cn(link, tap)}>
+          <button type="button" onClick={() => setBranch(true)} className={cn(link, own.length > 0 && "mt-2", tap)}>
             Create a branch
-          </button>{" "}
-          for this issue{pulls.length > 0 && " or link a pull request"}.
+          </button>
+          {!own.length && ` for this issue${pulls.length > 0 ? " or link a pull request" : ""}.`}
         </>
-      )}
-      {can.edit && !issue.branch && own.length > 0 && (
-        <button type="button" onClick={() => setBranch(true)} className={cn(link, "mt-2", tap)}>
-          Create a branch
-        </button>
       )}
       {!can.edit && !own.length && !issue.branch && "No code for this yet"}
       {branch && (
@@ -4251,10 +4247,10 @@ function IssueList({ query, onQuery }: { query: string; onQuery: (query: string)
     heading.current?.scrollIntoView({ block: "center" })
     heading.current?.focus({ preventScroll: true })
   }
-  const byAuthor = useStable((login: string) => ask(setFilter(query, ["author"], [login])))
+  const byAuthor = useLatest((login: string) => ask(setFilter(query, ["author"], [login])))
   const setState = (value: "open" | "closed") => ask(`state:${value} ${setFilter(query, ["state", "is"], [])}`.trim())
 
-  const choose = useStable((id: string, range: boolean) => {
+  const choose = useLatest((id: string, range: boolean) => {
     const next = new Set(chosen)
     const on = !next.has(id)
     const ids = rows.map((i) => i.id)
@@ -4285,7 +4281,7 @@ function IssueList({ query, onQuery }: { query: string; onQuery: (query: string)
     })
   }
 
-  const keyDown = useStable((e: KeyboardEvent) => {
+  const keyDown = useLatest((e: KeyboardEvent) => {
     const el = e.target as HTMLElement
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || el.closest("input,textarea,[role=dialog],[role=menu],[role=listbox]")) return
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key]
@@ -5205,14 +5201,6 @@ function rove(e: React.KeyboardEvent<HTMLElement>) {
   if (next.getAttribute("role") === "tab") next.click()
 }
 
-function useStable<A extends unknown[], R>(run: (...args: A) => R) {
-  const latest = React.useRef(run)
-  React.useLayoutEffect(() => {
-    latest.current = run
-  })
-  return React.useCallback((...args: A) => latest.current(...args), [])
-}
-
 /** Runs something once a menu is gone and its button has the focus again, so what opens then gives it back there. */
 function useAfterMenu() {
   const waiting = React.useRef<(() => void) | null>(null)
@@ -5225,22 +5213,6 @@ function useAfterMenu() {
       waiting.current = null
     },
   }
-}
-
-/** The time it is. Null on the server and in the first picture, so both draw the same. */
-function useClock(now?: string) {
-  const [clock, setClock] = React.useState<number | null>(null)
-  React.useEffect(() => {
-    if (now) return
-    const tick = () => setClock(Date.now())
-    const first = setTimeout(tick)
-    const each = setInterval(tick, 60000)
-    return () => {
-      clearTimeout(first)
-      clearInterval(each)
-    }
-  }, [now])
-  return now ? Date.parse(now) : clock
 }
 
 const shortDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" })

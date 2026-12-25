@@ -2,7 +2,7 @@
 
 import { PreviewOnboardingScreen, type PreviewOnboardingAnswers, type PreviewOnboardingStep } from "@/components/screens/preview-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: PreviewOnboardingStep; label: string }[] = [
   { value: "profile", label: "Your profile" },
@@ -26,7 +26,7 @@ function answered(from: PreviewOnboardingStep): Partial<PreviewOnboardingAnswers
   };
 }
 
-function PreviewOnboardingDemo() {
+export default function PreviewOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "Setup is finished", "max-sm:top-[62px] sm:right-4 sm:left-auto");
   return (
     <>
@@ -58,13 +58,5 @@ function PreviewOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function PreviewOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <PreviewOnboardingDemo />
-    </Asked>
   );
 }

@@ -404,7 +404,6 @@ function DeckOnboardingScreen({
 
   const at = questions.findIndex((question) => question.id === step)
   const onDeck = at >= 0 || step === "ready"
-  const shownName = storeName || "My store"
   const onTrial = plans.length > 0 && !plan
 
   useFrom(flow, () => setTrialOpen(false))
@@ -441,7 +440,7 @@ function DeckOnboardingScreen({
       <TopBar
         appName={appName}
         logo={logo}
-        storeName={shownName}
+        storeName={storeName}
         onSearch={onSearch}
         onNotifications={onNotifications}
         menu={<Nav nav={nav} channels={channels} settingsHref={settingsHref} onNavigate={onNavigate} />}
@@ -477,7 +476,7 @@ function DeckOnboardingScreen({
               done={done}
               moved={moved}
               helpHref={helpHref}
-              storeName={shownName}
+              storeName={storeName}
               banner={
                 onTrial && banner ? (
                   <Banner trialEnds={trialEnds} onPlan={() => flow.go("plan")} onClose={hideBanner} />
@@ -528,7 +527,7 @@ function DeckOnboardingScreen({
               }}
             />
           )}
-          {step === "done" && <Done storeName={shownName} groups={groups} moved={moved} onLeave={leave} />}
+          {step === "done" && <Done storeName={storeName} groups={groups} moved={moved} onLeave={leave} />}
           {onTrial && (at >= 0 || step === "guide" || step === "name") && (
             <Trial open={trialOpen} trialEnds={trialEnds} onOpenChange={setTrialOpen} onPlan={() => flow.go("plan")} />
           )}
@@ -610,9 +609,9 @@ function TopBar({
           </button>
         )}
         <span className="flex h-8 min-w-0 items-center gap-2 rounded-[10px] bg-(--bar-2) p-0.5 text-[12px] font-[550] md:ps-3">
-          <span className="max-w-40 truncate max-md:sr-only">{storeName}</span>
+          <span className="max-w-40 truncate max-md:sr-only">{storeName || "My store"}</span>
           <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-(--mark) text-[11px] font-[500] text-(--mark-ink)">
-            {initials(storeName)}
+            {initials(storeName || "My store")}
           </span>
         </span>
       </div>
@@ -1222,7 +1221,7 @@ function Guide({
             <h2 id="deck-guide" className="text-[14px] leading-5 font-[650]">
               Setup guide
             </h2>
-            <p className={cn(body, "mt-0.5 pe-8")}>Follow these steps and {storeName === "My store" ? "your store" : storeName} is ready for its first order.</p>
+            <p className={cn(body, "mt-0.5 pe-8")}>Follow these steps and {storeName || "your store"} is ready for its first order.</p>
             <GuideProgress count={count} of={tasks.length} />
             <CollapsibleTrigger
               aria-label={open ? "Fold the setup guide" : "Open the setup guide"}
@@ -1445,7 +1444,7 @@ function Around({ storeName, onLeave }: { storeName: string; onLeave: () => void
         </h2>
         <p className={cn(small, "mt-1 text-ink-2 min-[900px]:max-w-[440px]")}>The guide waits on your home page until you come back to it</p>
         <Button type="button" className={cn(plainButton, "mt-3")} onClick={onLeave}>
-          Go to {storeName === "My store" ? "my store" : storeName}
+          Go to {storeName || "my store"}
         </Button>
         <ShopFront />
       </div>
@@ -1649,12 +1648,11 @@ function Plans({
 function Done({ storeName, groups, moved, onLeave }: { storeName: string; groups: DeckOnboardingGroup[]; moved: boolean; onLeave: () => void }) {
   const title = useArrival<HTMLHeadingElement>(moved)
   const count = groups.reduce((sum, group) => sum + group.tasks.length, 0)
-  const isNamed = storeName !== "My store"
   return (
     <Page>
       <header className="px-1 pt-4">
         <h1 ref={title} tabIndex={-1} className="text-[20px] leading-6 font-[650] tracking-[-0.2px] outline-none">
-          {isNamed ? `${storeName} is ready to sell` : "Your store is ready to sell"}
+          {storeName ? `${storeName} is ready to sell` : "Your store is ready to sell"}
         </h1>
         <p className={cn(small, "mt-1 leading-5 text-ink-2")}>Every step is done. The next thing you see here is your first order.</p>
       </header>
@@ -1663,7 +1661,7 @@ function Done({ storeName, groups, moved, onLeave }: { storeName: string; groups
           <h2 className="text-[13px] leading-5 font-[650] max-md:text-[14px]">The doors are open</h2>
           <p className={cn(small, "mt-1 text-ink-2 min-[900px]:max-w-[440px]")}>Visit it the way your customers do, then share the address</p>
           <Button type="button" className={cn(mainButton, "mt-3")} onClick={onLeave}>
-            Go to {isNamed ? storeName : "my store"}
+            Go to {storeName || "my store"}
             <ArrowRightIcon className="ms-1" />
           </Button>
           <ShopFront />

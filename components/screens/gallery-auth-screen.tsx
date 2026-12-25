@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
+import { problemIn, useCall, useDrawn, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckIcon } from "@/components/icons/check"
@@ -84,22 +84,7 @@ type GalleryAuthActions = {
   onDone?: () => void
 }
 
-/* The sets of pictures. A number is a place in `images`, and they go round again when there are fewer. */
-const SETS: Record<GalleryAuthStep, number> = {
-  "log-in": 0,
-  "sign-up": 0,
-  "create-password": 1,
-  name: 2,
-  age: 3,
-  interests: 4,
-  done: 0,
-  reset: 0,
-  sent: 0,
-  "new-password": 0,
-  changed: 0,
-}
-
-/** Where each picture of a set stands: left, top, width and height, in percent of the half. */
+/** Where each picture of a set stands: left, top, width and height, in percent of the half. `picture` is a place in `images`, and they go round again when there are fewer. */
 const LAYOUTS: { picture: number; box: [number, number, number, number] }[][] = [
   [
     { picture: 0, box: [32.96, -3.31, 34.08, 21.71] },
@@ -192,24 +177,18 @@ function GalleryAuthScreen({
   privacyHref?: string
   className?: string
 }) {
-  /* `step` is where they are going, `drawn` what shows until it has faded out. */
-  const [drawn, setDrawn] = React.useState({ step: defaultStep, visit: 0 })
   const [email, setEmail] = React.useState(defaultEmail)
   const [password, setPassword] = React.useState("")
   const [profile, setProfile] = React.useState({ name: "", age: "" })
   const [picked, setPicked] = React.useState<string[]>([])
   const { step, moved, visit, go, end } = useFlow(defaultStep, onStepChange, { history, about: [email, profile.name, profile.age], start: "log-in", name: "gallery-auth" })
+  /* `step` is where they are going, `drawn` what shows until it has faded out. */
+  const drawn = useDrawn({ step, visit, moved }, SWAP_AFTER)
 
   function done() {
     end()
     actions.onDone?.()
   }
-
-  React.useEffect(() => {
-    if (drawn.visit === visit) return
-    const timer = setTimeout(() => setDrawn({ step, visit }), lessMotion() ? 0 : SWAP_AFTER)
-    return () => clearTimeout(timer)
-  }, [drawn, step, visit])
 
   const help = contactHref && (
     <p className="mt-3 text-center text-[14px] leading-5 tracking-[-0.02em] text-ink-3">
@@ -452,7 +431,7 @@ function GalleryAuthScreen({
   }
 
   const view = drawn.step
-  const leaving = drawn.visit !== visit
+  const leaving = drawn.leaving
   const back = BACK[view]
   const tall = view === "interests"
 
@@ -501,7 +480,7 @@ function GalleryAuthScreen({
         )}
       </div>
 
-      <Pictures set={SETS[step]} images={images ?? IMAGES} captions={captions ?? (images ? [] : CAPTIONS)} />
+      <Pictures set={(PROGRESS[step] ?? 1) - 1} images={images ?? IMAGES} captions={captions ?? (images ? [] : CAPTIONS)} />
     </div>
   )
 }

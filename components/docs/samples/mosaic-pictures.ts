@@ -4,17 +4,14 @@
  * photos. Nothing is random at run time: every scatter starts from a number.
  */
 
+import { seeded } from "./seeded";
+
 type Colours = Record<string, string>;
 
-/** Numbers from 0 to 1 that are the same on the server and in the browser. */
+/** Seeded numbers, from 0 to 1 or in the range you ask for. */
 function numbers(start: number) {
-  let a = start * 7919 + 1;
-  return (from = 0, to = 1) => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return from + (((t ^ (t >>> 14)) >>> 0) / 4294967296) * (to - from);
-  };
+  const next = seeded(start * 7919 + 1);
+  return (from = 0, to = 1) => from + next() * (to - from);
 }
 
 const n = (value: number) => Math.round(value * 10) / 10;

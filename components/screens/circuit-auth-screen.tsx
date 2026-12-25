@@ -4,7 +4,7 @@ import "@fontsource-variable/geist"
 
 import * as React from "react"
 
-import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
+import { checkEmail, problemIn, useCall, useFlow, useLatest, useResend, useStill, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CircleAlertIcon } from "@/components/icons/circle-alert"
@@ -280,7 +280,7 @@ function CircuitAuthScreen({
       <>
         {brand}
         <Title focus={moved}>Forgot password?</Title>
-        <ResetStart onReset={() => sendCode("reset", "reset-code")} />
+        <CallStep label="Reset your password" onCall={() => sendCode("reset", "reset-code")} />
         <Divider className="my-6">Or get in another way</Divider>
         {methods}
         {under("Back", () => go("password"))}
@@ -308,8 +308,9 @@ function CircuitAuthScreen({
         <Title focus={moved} sub="Your browser will ask for your fingerprint, face or screen lock.">
           Use your passkey
         </Title>
-        <PasskeyStep
-          onPasskey={async () => {
+        <CallStep
+          label="Continue"
+          onCall={async () => {
             if (!actions.onPasskey) return "Passkeys can't be checked here. Try another way."
             const message = problemIn(await actions.onPasskey())
             if (message) return message
@@ -505,13 +506,6 @@ function CircuitAuthScreen({
 }
 
 /* ---- The forms ---- */
-
-/** Trims the email in place. Answers what is wrong with it. */
-function checkEmail(field: HTMLInputElement) {
-  field.value = field.value.trim()
-  if (!field.value) return "Enter your email address"
-  if (!field.validity.valid) return "That email address is not complete"
-}
 
 /** The first card of signing in or up: the providers, then the email, and a password for a new account. */
 function Entry({
@@ -769,18 +763,14 @@ function CodeForm({
   const [code, setCode] = React.useState("")
   const input = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
-  const next = React.useRef(onPassed)
-
-  React.useEffect(() => {
-    next.current = onPassed
-  })
+  const next = useLatest(onPassed)
 
   /* Long enough to read that the code was right. */
   React.useEffect(() => {
     if (!passed) return
-    const timer = setTimeout(() => next.current(), 800)
+    const timer = setTimeout(next, 800)
     return () => clearTimeout(timer)
-  }, [passed])
+  }, [passed, next])
 
   async function check(typed: string) {
     if (pending) return
@@ -856,26 +846,13 @@ function CodeForm({
   )
 }
 
-function ResetStart({ onReset }: { onReset: () => Answer }) {
+function CallStep({ label, onCall }: { label: string; onCall: () => Answer }) {
   const { pending, error, call } = useCall()
 
   return (
     <div className="mt-8">
-      <Button className={cn(primary, pending && "pointer-events-none opacity-50")} aria-disabled={pending} onClick={() => call(onReset)}>
-        {pending ? <Busy /> : "Reset your password"}
-      </Button>
-      <Note error={error} center />
-    </div>
-  )
-}
-
-function PasskeyStep({ onPasskey }: { onPasskey: () => Answer }) {
-  const { pending, error, call } = useCall()
-
-  return (
-    <div className="mt-8">
-      <Button className={cn(primary, pending && "pointer-events-none opacity-50")} aria-disabled={pending} onClick={() => call(onPasskey)}>
-        {pending ? <Busy /> : "Continue"}
+      <Button className={cn(primary, pending && "pointer-events-none opacity-50")} aria-disabled={pending} onClick={() => call(onCall)}>
+        {pending ? <Busy /> : label}
       </Button>
       <Note error={error} center />
     </div>
@@ -1130,14 +1107,6 @@ function Submit({ pending, disabled, arrow = true, children }: { pending: boolea
 }
 
 /* ---- What the sign up shows beside the card ---- */
-
-const LESS_MOTION = "(prefers-reduced-motion: reduce)"
-function watchMotion(changed: () => void) {
-  const query = window.matchMedia(LESS_MOTION)
-  query.addEventListener("change", changed)
-  return () => query.removeEventListener("change", changed)
-}
-const useStill = () => React.useSyncExternalStore(watchMotion, () => window.matchMedia(LESS_MOTION).matches, () => false)
 
 /**
  * One highlight at a time: the old one grows, tilts and blurs away as the next

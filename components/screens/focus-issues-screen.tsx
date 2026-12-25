@@ -3,6 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
+import { useClock, useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, formatDate, initials, localDay, newId } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
@@ -563,7 +564,7 @@ function FocusIssuesScreen({
     return () => phone.removeEventListener("change", read)
   }, [])
 
-  const start = useStable(() => {
+  const start = useLatest(() => {
     if (!defaultPanel || (defaultPanel === "create" && !canCreate)) return
     if (defaultPanel !== "menu") {
       setAim(chosen)
@@ -855,7 +856,7 @@ function FocusIssuesScreen({
   }
 
   /** Clicks in the list and the board. The rows have no handlers of their own, so there can be hundreds. */
-  const press = useStable((event: React.MouseEvent) => {
+  const press = useLatest((event: React.MouseEvent) => {
     const el = event.target as Element
     const id = el.closest<HTMLElement>("[data-issue]")?.dataset.issue
     const hit = el.closest<HTMLElement>("[data-act]")
@@ -873,7 +874,7 @@ function FocusIssuesScreen({
     else if (event.metaKey || event.ctrlKey) select(id)
     else openIssue(id)
   })
-  const point = useStable((event: React.PointerEvent) => {
+  const point = useLatest((event: React.PointerEvent) => {
     if (event.pointerType !== "mouse") return
     pointed.current = (event.target as Element).closest<HTMLElement>("[data-issue]")?.dataset.issue ?? null
     if (byKeys.current) {
@@ -881,7 +882,7 @@ function FocusIssuesScreen({
       root.current?.removeAttribute("data-keys")
     }
   })
-  const leave = useStable(() => {
+  const leave = useLatest(() => {
     pointed.current = null
   })
 
@@ -917,7 +918,7 @@ function FocusIssuesScreen({
     focusRow(next)
   }
 
-  const keyDown = useStable((event: KeyboardEvent) => {
+  const keyDown = useLatest((event: KeyboardEvent) => {
     const el = event.target as HTMLElement
     if ((event.defaultPrevented && !tipKeys.has(event)) || event.isComposing) return
     const command = event.metaKey || event.ctrlKey
@@ -4829,30 +4830,7 @@ function iconOf(field: FilterField, value: string, desk: Desk): React.ReactNode 
   }
 }
 
-/** The same function for as long as a part lives, which always does what the last render said. */
-function useStable<A extends unknown[]>(run: (...args: A) => void) {
-  const latest = React.useRef(run)
-  React.useLayoutEffect(() => {
-    latest.current = run
-  })
-  return React.useCallback((...args: A) => latest.current(...args), [])
-}
-
-/** The clock of the browser, once a minute. The server has none, so nothing depends on it there. */
-function useClock(now?: string) {
-  const [clock, setClock] = React.useState<number | null>(null)
-  React.useEffect(() => {
-    if (now) return
-    const tick = () => setClock(Date.now())
-    const first = setTimeout(tick)
-    const each = setInterval(tick, 60000)
-    return () => {
-      clearTimeout(first)
-      clearInterval(each)
-    }
-  }, [now])
-  return now ? Date.parse(now) : clock
-}
+/* The helpers */
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 const isSafe = (href: string) => /^(https?:|mailto:|tel:|\/|#)/i.test(href)
