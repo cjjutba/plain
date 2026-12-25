@@ -55,7 +55,7 @@ function Card({ card, eager }: { card: LibraryCard; eager?: boolean }) {
         <Link href={card.href} prefetch={false} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
           {card.title}
         </Link>
-        {card.pro && <ProBadge className="shrink-0" />}
+        {card.pro && <ProBadge small />}
       </p>
     </li>
   );

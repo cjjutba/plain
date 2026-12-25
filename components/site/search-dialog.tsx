@@ -515,7 +515,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: keyof type
       <span className="block aspect-[1.6] overflow-hidden rounded-[10px] border border-line bg-page">{thumb ? <Thumb {...thumb} /> : entry.shapes && <Shapes entry={entry} className="m-auto h-full w-7" />}</span>
       <span className="mt-2 flex items-center gap-1.5 px-0.5">
         <span className="truncate text-[13.5px] font-medium">{entry.title}</span>
-        {entry.pro && <ProBadge className="h-[18px] shrink-0 px-1.5 text-[11px]" />}
+        {entry.pro && <ProBadge small className="h-[18px] shrink-0 px-1.5 text-[11px]" />}
       </span>
       <span aria-hidden={!told} className="block h-[18px] truncate px-0.5 text-[12.5px] text-ink-2">
         {note || (entry.kind === "set" ? "Group of screens" : entry.kind === "product" ? "Whole product" : entry.kind === "icon" ? "Icon" : "")}
