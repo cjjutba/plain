@@ -387,6 +387,8 @@ the same rules, plus a few of its own:
   into view. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. Nothing bounces, and nothing else moves on a loop.
+- The home page ends like it starts: one short column in the middle. Over it is a fan of
+  five free screens, which opens once when it comes into view.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and

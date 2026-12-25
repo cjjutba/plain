@@ -113,7 +113,7 @@ when a task leaves you a choice.
   pictures (`home-products`), five
   screens around their heading (`home-screens`), three tokens to change over
   working parts (`home-theme`) and the ways to install
-  (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
+  (`home-start`), and the fan of free screens at the end (`home-fan`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
   read with `lib/shots.ts`. A new product in Plain Pro shows up by itself. In the grid
   of products it is a small tile at the end, until `TILES` in that file has a place and a crop for it.
