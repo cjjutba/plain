@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pretzel",
+  "title": "Pretzel icon",
+  "description": "It is given a twist.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pretzel.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pretzel\", as: \"line\", d: \"M4.5 13.5l5.9-6.1c1.1-1.15 1.35-2 1.35-2.7 0-1.4-.95-2.2-2.1-2.2-.75 0-1.25.35-1.65 1-.4-.65-.9-1-1.65-1C5.2 2.5 4.25 3.3 4.25 4.7c0 .7.25 1.55 1.35 2.7l5.9 6.1\" },\n  { part: \"arms\", as: \"line\", d: \"M5 2.9C2.9 3.2 1.5 4.8 1.5 7.1c0 2.7 2.2 4.9 6.5 4.9s6.5-2.2 6.5-4.9c0-2.3-1.4-3.9-3.5-4.2\", stone: true },\n]\n\n/* It is given a twist. */\nconst motion: IconMotion = {\n  pretzel: swing(6),\n  arms: swing(6),\n}\n\nfunction PretzelIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PretzelIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pretzel.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

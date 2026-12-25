@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-x-ray",
+  "title": "X-ray icon",
+  "description": "The ribs show up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/x-ray.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"film\", as: \"body\", d: \"M4.5 1.5h7c1.86 0 3 1.14 3 3v7c0 1.86-1.14 3-3 3h-7c-1.86 0-3-1.14-3-3v-7c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"spine\", as: \"line\", d: \"M8 3.75v8.5\", cut: true },\n  { part: \"ribs\", as: \"line\", d: \"M4.75 7c0-1.25 1.4-1.75 3.25-1.75S11.25 5.75 11.25 7M4.75 10c0-1.25 1.4-1.75 3.25-1.75s3.25.5 3.25 1.75\", cut: true, stone: true },\n]\n\n/* The ribs show up. */\nconst motion: IconMotion = {\n  film: settle(0.3),\n  spine: settle(0.3),\n  ribs: stretch(0.8),\n}\n\nfunction XRayIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { XRayIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/x-ray.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

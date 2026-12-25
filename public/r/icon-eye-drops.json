@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-eye-drops",
+  "title": "Eye drops icon",
+  "description": "A drop falls.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/eye-drops.tsx",
+      "content": "import { Icon, nudge, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bulb\", as: \"body\", d: \"M8 .85l0 0c1.24 0 2 .76 2 2l0 1.25c0 .31-.19 .5-.5 .5l-3 0c-.31 0-.5-.19-.5-.5l0-1.25c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"collar\", as: \"body\", d: \"M5.85 4.6l4.3 0c.37 0 .6 .23 .6 .6l0 .55c0 .37-.23 .6-.6 .6l-4.3 0c-.37 0-.6-.23-.6-.6l0-.55c0-.37 .23-.6 .6-.6Z\", stone: true },\n  { part: \"glass\", as: \"body\", d: \"M6.5 6.35l3 0l0 2.9L8 11.35L6.5 9.25Z\", low: true },\n  { part: \"drop\", as: \"body\", d: \"M8 12.1C8.8 12.95 9.2 13.45 9.2 14C9.2 14.7 8.7 15.1 8 15.1C7.3 15.1 6.8 14.7 6.8 14C6.8 13.45 7.2 12.95 8 12.1Z\" },\n]\n\n/* A drop falls. */\nconst motion: IconMotion = {\n  bulb: stretch(0.82, \"8px 3px\"),\n  collar: settle(0.2),\n  glass: settle(0.2),\n  drop: nudge(0, 0.9),\n}\n\nfunction EyeDropsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EyeDropsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/eye-drops.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
