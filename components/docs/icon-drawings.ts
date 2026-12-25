@@ -1041,6 +1041,7 @@ import { PlantIcon } from "@/components/icons/plant";
 import { PlayIcon } from "@/components/icons/play";
 import { PlayingCardsIcon } from "@/components/icons/playing-cards";
 import { PlugIcon } from "@/components/icons/plug";
+import { PlugSparkleIcon } from "@/components/icons/plug-sparkle";
 import { PlusIcon } from "@/components/icons/plus";
 import { PodcastIcon } from "@/components/icons/podcast";
 import { PodiumIcon } from "@/components/icons/podium";
@@ -2564,6 +2565,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   play: PlayIcon,
   "playing-cards": PlayingCardsIcon,
   plug: PlugIcon,
+  "plug-sparkle": PlugSparkleIcon,
   plus: PlusIcon,
   podcast: PodcastIcon,
   podium: PodiumIcon,

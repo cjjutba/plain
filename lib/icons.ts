@@ -1565,6 +1565,7 @@ export const ICONS = [
   { name: "not-equal", title: "Not equal", category: "code", words: "different unlike maths operator" },
   { name: "pi", title: "Pi", category: "code", words: "math number formula constant" },
   { name: "pipeline", title: "Pipeline", category: "code", words: "steps stages build deploy ci" },
+  { name: "plug-sparkle", title: "Plug sparkle", category: "code", words: "mcp model context protocol server connect agent tool integration" },
   { name: "prompt", title: "Prompt", category: "code", words: "ai input ask command chat field" },
   { name: "git-pull-request", title: "Pull request", category: "code", words: "git-pull-request merge review code" },
   { name: "queue", title: "Queue", category: "code", words: "jobs line wait tasks background" },
