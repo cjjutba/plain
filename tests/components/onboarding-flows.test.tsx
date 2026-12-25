@@ -816,6 +816,23 @@ describe("the rest of what they do", () => {
     expect(onStepChange.mock.calls.flat()).not.toContain("done")
   })
 
+  test("coral keeps the key of a trial whose answer was lost, and does not say that nothing was charged", async () => {
+    const onStartTrial = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce({ error: "Your card was refused." }).mockResolvedValue(undefined)
+    show(flow("coral"), { defaultStep: "plan", onStartTrial })
+    await press(/free days/i)
+    await pass(100)
+    expect(document.body.textContent).toContain("We don't know if your trial started.")
+    expect(document.body.textContent).not.toContain("Nothing was charged")
+    await press(/free days/i)
+    await pass(100)
+    expect(document.body.textContent).toContain("Your card was refused.")
+    await press(/free days/i)
+    await pass(100)
+    const keys = onStartTrial.mock.calls.map(([, key]) => key)
+    expect(keys[1]).toBe(keys[0])
+    expect(keys[2]).not.toBe(keys[0])
+  })
+
 })
 
 describe("the hooks", () => {

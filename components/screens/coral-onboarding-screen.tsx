@@ -202,8 +202,11 @@ type CoralOnboardingActions = {
   onAddAccount?: (account: CoralAccount) => SaveAnswer
   /** Take an account away. Leave out and they cannot. */
   onRemoveAccount?: (account: CoralAccount) => SaveAnswer
-  /** Start the trial. Open your checkout here. It runs again only when they pick another plan. */
-  onStartTrial?: (plan: CoralPlan) => SaveAnswer
+  /**
+   * Start the trial. Open your checkout here. It runs again only when they pick another plan.
+   * Throw when nobody knows if it started. Then `key` stays the same on the next try, so your server can start it once.
+   */
+  onStartTrial?: (plan: CoralPlan, key: string) => SaveAnswer
   /** Save as they go. Called with all the answers so far when a step is done. */
   onSave?: (answers: CoralOnboardingAnswers, step: CoralOnboardingStep) => SaveAnswer
   /** Prepare the app. A list of what is going on shows until it answers. Leave out to skip that wait. */
@@ -320,6 +323,8 @@ function CoralOnboardingScreen({
   const handOver = useHandOver()
   /* What makes something runs once, also for somebody who left while it ran and comes back. */
   const once = useOnce()
+  /* The key of a trial whose answer never came, by plan. */
+  const trialKeys = React.useRef<Record<string, string>>({})
   const visit = useVisit(undefined, flow.visit)
 
   /* The newest answers, for a save that has been waiting while a bank added its accounts. */
@@ -398,7 +403,12 @@ function CoralOnboardingScreen({
         onNext={async (plan) => {
           const isHere = visit()
           if (plan.id !== started && actions.onStartTrial) {
-            const answer = await attempt(() => once("trial", plan.id, () => actions.onStartTrial?.(plan)), "The trial could not be started. Nothing was charged. Try again.")
+            const start = async () => {
+              const answer = await actions.onStartTrial?.(plan, (trialKeys.current[plan.id] ??= newId("trial")))
+              delete trialKeys.current[plan.id]
+              return answer
+            }
+            const answer = await attempt(() => once("trial", plan.id, start), "We don't know if your trial started. Try again.")
             if (!answer.ok) return answer.message
           }
           setStarted(plan.id)
