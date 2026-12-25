@@ -572,9 +572,9 @@ test("the home page shows a product, parts that follow the tokens and the line t
   /* Every finished app is one link, with a picture that fills its tile. */
   const apps = page.locator("#products").getByRole("link");
   await expect(page.locator("#products").getByRole("link", { name: "Clinic notes" })).toHaveAttribute("href", "/products/clinic-notes-app");
-  const before = page.viewportSize()!;
-  for (const width of [390, 640, before.width]) {
-    await page.setViewportSize({ width, height: before.height });
+  const desktop = page.viewportSize()!;
+  for (const width of [390, 640, desktop.width]) {
+    await page.setViewportSize({ width, height: desktop.height });
     for (const app of await apps.all()) {
       await app.scrollIntoViewIfNeeded();
       const img = app.locator("img:visible");
