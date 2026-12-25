@@ -122,7 +122,7 @@ when a task leaves you a choice.
   working parts (`home-theme`) and the ways to install
   (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
-  read with `lib/shots.ts`. A new product in Plain Pro shows up by itself. In the grid
+  read with `lib/shots.ts`. `home-fan` is the fan of free screens at the end. A new product in Plain Pro shows up by itself. In the grid
   of products it is a small tile at the end, until `TILES` in that file has a place and a crop for it.
 - `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
@@ -338,8 +338,9 @@ when a task leaves you a choice.
 - The products in Pro are the ones in `lib/showcase.ts`. Only a finished one is
   added. The sets are screens, not products, so don't count them as products or
   promise a server with them.
-- The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
-  the site must not name any. Where accounts are off, as on the live site, nothing may look
+- The price of Pro is in `lib/pricing.ts`. It has no licence or date yet, so
+  the site must not name any. `app/(site)/(legal)/` has the privacy, terms and refunds
+  pages. They say only what CJ decided and what the checkout really does. Where accounts are off, as on the live site, nothing may look
   like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.

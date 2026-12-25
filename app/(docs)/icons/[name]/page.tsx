@@ -16,6 +16,7 @@ import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
 import { Button } from "@/components/ui/button";
 import { ICON_PROPS, iconInfo, iconPrompt, installCommand } from "@/lib/agent";
+import { ahead } from "@/lib/ahead";
 import { findBlock } from "@/lib/blocks";
 import { findComponent } from "@/lib/catalog";
 import { iconSvg } from "@/lib/icon-svg";
@@ -26,7 +27,7 @@ import { findScreen } from "@/lib/screens";
 type Props = { params: Promise<{ name: string }> };
 
 export function generateStaticParams() {
-  return ICONS.map(({ name }) => ({ name }));
+  return ahead(ICONS.map(({ name }) => ({ name })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

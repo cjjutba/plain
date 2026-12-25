@@ -620,6 +620,13 @@ test("the home page shows a product, parts that follow the tokens and the line t
   await start.getByRole("tab", { name: "With your agent" }).press("ArrowRight");
   await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
   await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+
+  /* The prices are the ones of the pricing page. */
+  const prices = async (list: ReturnType<typeof page.locator>) => (await list.innerText()).match(/\$\d+/g);
+  const home = await prices(page.locator("#price > div > ul"));
+  expect(home).toHaveLength(5);
+  await open(page, "/pricing");
+  expect(await prices(page.getByRole("list").filter({ has: page.getByRole("heading", { name: "Pro, yearly" }) }))).toEqual(home);
 });
 
 for (const size of ["desktop", "phone"] as const)
@@ -682,6 +689,8 @@ test("the bar over a screen follows it, and a change of mode keeps what was type
   await page.waitForURL("**/screens");
 
   await open(page, "/try/issues-screen");
+  /* Before the screen runs, its links are plain ones, and lead to pages that are not there. */
+  await ready((await (await page.locator("iframe").elementHandle())!.contentFrame())!);
   await screen.getByRole("link", { name: "Inbox" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
@@ -741,3 +750,15 @@ test("the drawing in the footer stands still for less motion", async ({ page }) 
   await page.mouse.move(box.x + 1200, box.y + 60);
   expect(await drawing(page)).toBe(first);
 });
+
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test(`the last row of the footer opens the legal pages, ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "/pricing");
+    for (const name of ["Privacy", "Terms", "Refunds"]) {
+      await page.getByRole("contentinfo").getByRole("link", { name, exact: true }).click();
+      await page.waitForURL(`**/${name.toLowerCase()}`);
+      await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+    }
+  });
+}

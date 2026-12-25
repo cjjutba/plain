@@ -35,7 +35,7 @@ pnpm dev   # http://localhost:3000
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Runs the site locally |
-| `pnpm lint` | ESLint |
+| `pnpm lint` | ESLint. After the first run it only reads the files you changed |
 | `pnpm typecheck` | `next typegen`, then `tsc` |
 | `pnpm check:consistency` | Checks that registry.json, `public/r/`, the catalog, blocks, screens, demos, details, examples, icons and design tokens agree, and that the version matches the changelog |
 | `pnpm test` | Tests for the MCP server, the tokens, the site, the components and the release script (vitest) |

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { ahead } from "@/lib/ahead";
 import { PRO_SCREENS, findProScreen } from "@/lib/pro";
 import { SCREENS, findScreen } from "@/lib/screens";
 import { OG_SIZE, ogImage } from "@/lib/og";
@@ -9,7 +10,7 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return [...SCREENS, ...PRO_SCREENS].map(({ name }) => ({ name }));
+  return ahead([...SCREENS, ...PRO_SCREENS].map(({ name }) => ({ name })));
 }
 
 export default async function Image({ params }: { params: Promise<{ name: string }> }) {

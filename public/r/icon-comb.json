@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-comb",
+  "title": "Comb icon",
+  "description": "It combs through.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/comb.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"back\", as: \"body\", d: \"M3.25 3.5h9.5c1.09 0 1.75 .67 1.75 1.75v.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-.5c0-1.08 .67-1.75 1.75-1.75Z\", stone: true },\n  { part: \"teeth\", as: \"line\", d: \"M3 7.5v5M5.5 7.5v5M8 7.5v5M10.5 7.5v5M13 7.5v5\" },\n]\n\n/* It combs through. */\nconst motion: IconMotion = {\n  back: nudge(1.2, 0),\n  teeth: nudge(1.2, 0),\n}\n\nfunction CombIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CombIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/comb.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

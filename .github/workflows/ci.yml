@@ -15,8 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Lint, typecheck, consistency, test and build
+  # These don't need each other, so each has a machine of its own and they run at once.
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,17 +32,61 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
+      - run: pnpm lint
 
-      - name: Typecheck
-        run: pnpm typecheck
+  types:
+    name: Typecheck and consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Consistency
-        run: pnpm check:consistency
+      - uses: pnpm/action-setup@v6
 
-      - name: Test
-        run: pnpm test
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm typecheck
+
+      - run: pnpm check:consistency
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
 
       - uses: actions/cache@v6
         with:
@@ -63,6 +108,21 @@ jobs:
             git diff --stat
             exit 1
           fi
+
+  # One name for all of them, so the check that main requires stays the same when
+  # a job is split or added.
+  check:
+    name: Lint, typecheck, consistency, test and build
+    needs: [lint, types, test, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RESULTS: ${{ join(needs.*.result, ' ') }}
+    steps:
+      - run: |
+          echo "Lint, types, test and build ended with: $RESULTS"
+          [ "$RESULTS" = "success success success success" ]
 
   install:
     name: Install every item into a fresh Next app

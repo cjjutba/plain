@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-top-hat",
+  "title": "Top hat icon",
+  "description": "It is lifted in a greeting.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/top-hat.tsx",
+      "content": "import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"hat\", as: \"body\", d: \"M4.5 2h7c.55 0 .8.3.75.8l-.6 8.2h-7.3l-.6-8.2c-.05-.5.2-.8.75-.8Z\", low: true },\n  { part: \"band\", as: \"line\", d: \"M4.4 8h7.2\", cut: true, stone: true },\n  { part: \"brim\", as: \"body\", d: \"M1.5 11.75c0-.5.25-.75.75-.75h11.5c.5 0 .75.25.75.75C14.5 13.2 13.2 14 11 14H5c-2.2 0-3.5-.8-3.5-2.25Z\", low: true },\n]\n\n/* It is lifted in a greeting. */\nconst motion: IconMotion = {\n  hat: hop(1.2, \"8px 14px\"),\n  band: hop(1.2, \"8px 14px\"),\n  brim: hop(1.2, \"8px 14px\"),\n}\n\nfunction TopHatIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TopHatIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/top-hat.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
