@@ -471,6 +471,7 @@ function Body({ onOpenChange, query, onQueryChange }: Props) {
                           <Link key={key} href={key} prefetch={false} onClick={onOpen} {...optionProps(optionId("recent", key))} className={CHIP}>
                             {entry.shapes ? <Shapes entry={entry} className="size-4 text-ink-2" /> : <KindIcon kind={sectionOf(entry.kind)} />}
                             {entry.title}
+                            {entry.pro && <ProBadge small />}
                           </Link>
                         ) : (
                           <div
@@ -491,7 +492,7 @@ function Body({ onOpenChange, query, onQueryChange }: Props) {
                   <div key={group.key} role="group" aria-label={group.label} className={cn("relative", (at > 0 || lately.length > 0) && "mt-2")}>
                     <p aria-hidden className={HEADING}>
                       {group.label}
-                      {group.pro && <ProBadge />}
+                      {group.pro && <ProBadge small />}
                     </p>
                     <div role="presentation" className={LAYOUT[group.layout]}>
                       {group.hits.slice(0, section ? most : undefined).map((one, n) => (
@@ -556,7 +557,13 @@ function nextRow(all: HTMLElement[], now: HTMLElement, way: 1 | -1) {
 }
 
 function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: Look }) {
-  if (layout === "chips") return entry.title;
+  if (layout === "chips")
+    return (
+      <>
+        {entry.title}
+        {entry.pro && <ProBadge small />}
+      </>
+    );
   if (layout === "glyphs")
     return (
       <span className="grid h-11 place-items-center">
@@ -571,7 +578,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: Look }) {
           <Shapes entry={entry} className="size-1/2" />
         </span>
         <span className="w-full truncate text-center text-[12.5px]">{entry.title.replace(/ app$/, "")}</span>
-        <span className="sr-only">Pro</span>
+        <ProBadge small className="my-0" />
       </span>
     );
   if (layout === "cards")
