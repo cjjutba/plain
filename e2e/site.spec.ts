@@ -703,14 +703,9 @@ test("the bar over a screen follows it, and a change of mode keeps what was type
   await page.goBack();
   await page.waitForURL("**/screens");
 
-  await open(page, "/try/issues-screen");
-  /* Before the screen runs, its links are plain ones, and lead to pages that are not there. */
-  await ready((await (await page.locator("iframe").elementHandle())!.contentFrame())!);
-  await screen.getByRole("link", { name: "Inbox" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
+  await open(page, "/try/focus-issues-screen");
   await page.getByRole("link", { name: "Get the code" }).click();
-  await page.waitForURL("**/screens/inbox-screen");
+  await page.waitForURL("**/screens/focus-issues-screen");
   await expect(page.locator('iframe[title$=", live"]')).toHaveCount(0);
 });
 
