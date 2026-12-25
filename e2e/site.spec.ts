@@ -848,6 +848,13 @@ async function settledRings(page: Page) {
   return last;
 }
 
+/** Moves the mouse beside the headline until the rings follow it. The page skips a move that comes before it knows that the rings are back in view, as after a scroll, and a hand never makes only one. */
+async function stir(page: Page, before: string) {
+  const { y } = (await page.locator("[data-words]").boundingBox())!;
+  let x = 20;
+  await expect.poll(async () => { await page.mouse.move(x++, y + 80); return rings(page); }).not.toBe(before);
+}
+
 test("the rings behind the headline move, stop with the button of the row, and follow the mouse and the mode", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize(SIZES.desktop);
@@ -860,9 +867,7 @@ test("the rings behind the headline move, stop with the button of the row, and f
   const stopped = await settledRings(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
-  const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(stopped);
+  await stir(page, stopped);
   await page.mouse.move(120, SIZES.desktop.height - 20);
   const rested = await settledRings(page);
   await page.keyboard.press("d");
@@ -908,9 +913,7 @@ test("the rings behind the headline let go of the mouse when less motion is turn
   await page.emulateMedia({ reducedMotion: "reduce" });
   const still = await settledRings(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(still);
+  await stir(page, still);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => rings(page)).toBe(still);
 });
