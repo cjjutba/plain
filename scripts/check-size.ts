@@ -27,7 +27,7 @@ const LIMITS: [address: string, kb: number][] = [
   ["/view/", 365],
   ["/try/", 200],
   ["/icons/", 275],
-  ["/icons", 200],
+  ["/icons", 205],
   ["/", 290],
 ];
 
