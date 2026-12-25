@@ -3,7 +3,7 @@
 import { CoralOnboardingScreen, type CoralBank, type CoralOnboardingStep } from "@/components/screens/coral-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: CoralOnboardingStep; label: string }[] = [
   { value: "reasons", label: "Why you came" },
@@ -42,9 +42,8 @@ const accounts = (bank: string, id = bank) => [
   { id: `${id}-3`, name: "Credit card", type: "card", balance: -41230, ending: "0199", bank },
 ];
 
-function CoralOnboardingDemo() {
-  const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "Setup is finished");
-  const past = (step: CoralOnboardingStep) => STEPS.findIndex((s) => s.value === from) > STEPS.findIndex((s) => s.value === step);
+export default function CoralOnboardingScreenPreview() {
+  const { from, picked, setAt, finish, past, picker } = useSteps(STEPS, true, "Setup is finished");
   return (
     <>
       <CoralOnboardingScreen
@@ -94,13 +93,5 @@ function CoralOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function CoralOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <CoralOnboardingDemo />
-    </Asked>
   );
 }

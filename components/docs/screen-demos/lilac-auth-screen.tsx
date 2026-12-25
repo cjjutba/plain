@@ -3,7 +3,7 @@
 import { LilacAuthScreen, type LilacAuthStep } from "@/components/screens/lilac-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: LilacAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -62,7 +62,7 @@ function SampleCode() {
   );
 }
 
-function LilacAuthDemo() {
+export default function LilacAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true);
 
   return (
@@ -101,13 +101,5 @@ function LilacAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function LilacAuthScreenPreview() {
-  return (
-    <Asked>
-      <LilacAuthDemo />
-    </Asked>
   );
 }

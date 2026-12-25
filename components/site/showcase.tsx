@@ -4,6 +4,7 @@ import type { Pictures } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
 import { PagePicture } from "./page-picture";
+import { ProBadge } from "./pro-badge";
 
 export type ShowcaseItem = { href: string; title: string; pictures: Pictures; /** A few words under its name. */ note?: string };
 
@@ -22,7 +23,10 @@ export function Showcase({ products, children }: { products: ShowcaseItem[]; chi
         <li key={href} className="min-w-0">
           <Link href={href} className="block rounded-[14px] focus-ring sm:rounded-card">
             <PagePicture pictures={pictures} sizes={SIZES} eager={n === 0} />
-            <span className="mt-2.5 block truncate text-[13.5px] leading-5 font-medium sm:mt-3 sm:text-[15px]">{title}</span>
+            <span className="mt-2.5 flex items-center gap-2 text-[13.5px] leading-5 font-medium sm:mt-3 sm:text-[15px]">
+              <span className="truncate">{title}</span>
+              <ProBadge small />
+            </span>
             {note && <span className="mt-0.5 block text-[13.5px] leading-5 text-ink-2">{note}</span>}
           </Link>
         </li>

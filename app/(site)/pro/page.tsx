@@ -101,11 +101,14 @@ function Hard() {
     <ul className={cn(row, "lg:grid-cols-12")}>
       {HARD.map(({ screen, view, title, className }, n) => (
         <li key={screen} className={cn(tile, "flex flex-col", n === 0 && "sm:max-lg:col-span-2", className)}>
-          <h3 className="px-6 pt-5 pb-5 text-[17px] font-medium">
-            <Link href={`/screens/${screen}`} className={cover}>
-              {title}
-            </Link>
-          </h3>
+          <div className="flex items-center gap-2 px-6 py-5">
+            <h3 className="text-[17px] font-medium">
+              <Link href={`/screens/${screen}`} className={cover}>
+                {title}
+              </Link>
+            </h3>
+            <ProBadge small />
+          </div>
           <div className="mx-5 mt-auto overflow-hidden rounded-t-card border border-b-0 border-line">
             <ProPicture pictures={{ light: closeUp(screen, view) }} alt="" className={cn("max-lg:h-[250px] max-lg:object-cover", n === 0 ? "max-lg:object-left-top" : "max-lg:object-bottom", n > 1 && "max-lg:object-top")} />
           </div>
@@ -124,14 +127,15 @@ function Sets() {
     <ul className={cn(row, "lg:grid-cols-3")}>
       {PRO_SETS.map((set) => (
         <li key={set.id} className={tile}>
-          <div className="flex items-baseline justify-between gap-3 px-6 pt-5">
+          <div className="flex items-center gap-2 px-6 pt-5">
             <h3 className="text-[17px] font-medium">
               <Link href={`/screens/${set.id}`} className={cover}>
                 {set.label}
               </Link>
             </h3>
-            <span className="text-[14px] text-ink-2">{set.screens.length} screens</span>
+            <ProBadge small />
           </div>
+          <p className="px-6 text-[14px] text-ink-2">{set.screens.length} screens</p>
           <div className="relative mt-5 h-[230px]">
             <div className="absolute top-0 left-6 w-[86%] overflow-hidden rounded-xl border border-line">
               <ProPicture {...shown(BEHIND[set.id] ?? set.screens[0].name)} alt="" sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 82vw" />

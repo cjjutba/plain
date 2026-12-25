@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
+import { checkEmail, problemIn, useCall, useFlow, useResend, useStill, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CheckIcon } from "@/components/icons/check"
@@ -414,13 +414,6 @@ function PanelAuthScreen({
 }
 
 /* ---- The forms ---- */
-
-/** Trims the email in place. Answers what is wrong with it. */
-function checkEmail(field: HTMLInputElement) {
-  field.value = field.value.trim()
-  if (!field.value) return "Enter your email address"
-  if (!field.validity.valid) return "That email address is not complete"
-}
 
 function EmailForm({
   away = false,
@@ -883,20 +876,13 @@ function Languages({ languages, value, onChange }: { languages: { value: string;
 
 /* ---- The panel ---- */
 
-const LESS_MOTION = "(prefers-reduced-motion: reduce)"
-function watchMotion(changed: () => void) {
-  const query = window.matchMedia(LESS_MOTION)
-  query.addEventListener("change", changed)
-  return () => query.removeEventListener("change", changed)
-}
-
 /**
  * The dark side, on a window wide enough for both. The slides move on their
  * own. They wait under the pointer and while the keyboard is on them, stop
  * with the button, and never start for someone who asked for less motion.
  */
 function Panel({ title, slides, footer }: { title?: string; slides: Slide[]; footer?: React.ReactNode }) {
-  const still = React.useSyncExternalStore(watchMotion, () => window.matchMedia(LESS_MOTION).matches, () => false)
+  const still = useStill()
   const [at, setAt] = React.useState(0)
   const [asked, setAsked] = React.useState<boolean | null>(null)
   const [held, setHeld] = React.useState(false)

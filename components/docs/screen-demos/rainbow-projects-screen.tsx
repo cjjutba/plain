@@ -15,7 +15,7 @@ import { RainbowProjectsScreen, type RainbowStart } from "@/components/screens/r
 import { toast } from "@/components/ui/toast";
 
 import { board, columns, groups, items, NOW, people, views } from "../samples/rainbow-projects-screen";
-import { Asked, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "All tasks" },
@@ -58,7 +58,7 @@ const save = async () => {
   await later(500);
 };
 
-function RainbowProjectsScreenDemo() {
+export default function RainbowProjectsScreenPreview() {
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "top" : "bottom-right");
   const [tries, setTries] = useState(0);
@@ -132,13 +132,5 @@ function RainbowProjectsScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function RainbowProjectsScreenPreview() {
-  return (
-    <Asked>
-      <RainbowProjectsScreenDemo />
-    </Asked>
   );
 }

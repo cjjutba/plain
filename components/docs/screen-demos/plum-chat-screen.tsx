@@ -6,7 +6,7 @@ import { PlumChatScreen, type ChatCall, type ChatMessage, type PlumChatScreenPro
 import { toast } from "@/components/ui/toast";
 import { CHANNELS, DRAFTS, ME, MESSAGES, NOW, PEOPLE, READ, SAVED, SCHEDULED } from "@/components/docs/samples/plum-chat-screen";
 
-import { Asked, later, useViews } from "./shared";
+import { later, useViews } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Channel" },
@@ -167,20 +167,12 @@ function Chat({ view }: { view: string }) {
 
 const failed = new Set<string>();
 
-function PlumChatScreenDemo() {
+export default function PlumChatScreenPreview() {
   const { view, picked, picker } = useViews(VIEWS, "top");
   return (
     <>
       <Chat key={picked} view={view} />
       {picker}
     </>
-  );
-}
-
-export default function PlumChatScreenPreview() {
-  return (
-    <Asked>
-      <PlumChatScreenDemo />
-    </Asked>
   );
 }
