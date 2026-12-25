@@ -89,6 +89,24 @@ const sources = (name: string, note: string) => {
   return sourcesOf(name).flatMap((path, n) => [`${n ? "It comes with" : "This is"} \`${files[n]}\`${n ? "." : `, ${note}`}`, fence(path.endsWith(".css") ? "css" : "tsx", read(path))]);
 };
 
+/* About 10,000 tokens. Some agents cut a longer answer, and all of them pay for it. */
+export const SOURCE_LIMIT = 40_000;
+
+/** Whether a page has the source: always, never, or only when it is short enough to read in one answer. */
+type WithSource = { source?: boolean | "short" };
+
+/** The source at the end of a page. One that is too long is swapped for the ways to get it. */
+function sourceSection(info: { name: string; files: string[]; markdown: string }, source: boolean | "short", note: string) {
+  if (!source) return [];
+  const parts = sources(info.name, note);
+  const size = parts.join("").length;
+  if (source === true || size <= SOURCE_LIMIT) return ["## Source", ...parts];
+  return [
+    "## Source",
+    `Left out, because it is ${Math.round(size / 1000)} KB. The install command above writes it to ${code(info.files)}, where you can search it and open only the part you need. To read it without installing, call this tool again with \`include_source: true\`, or fetch ${info.markdown}.`,
+  ];
+}
+
 /** The icons a piece of code imports. The CLI does not see an example, so its icons are added by hand. */
 export function iconsIn(code: string) {
   return [...new Set([...code.matchAll(/from "@\/components\/icons\/([a-z0-9-]+)"/g)].map((m) => m[1]).filter((n) => n !== "icon"))];
@@ -116,7 +134,7 @@ export function installCommand(names: string[], runner: Runner = "npm") {
 }
 
 /** The whole page for one component, as markdown. */
-export function componentMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
+export function componentMarkdown(name: string, { source = true }: WithSource = {}) {
   const item = findComponent(name);
   if (!item) return null;
   const info = componentInfo(item);
@@ -179,7 +197,7 @@ export function componentMarkdown(name: string, { source = true }: { source?: bo
     if (d.related.length) out.push("## Related", list(d.related.map((n) => `${title(n)}: \`@plain/${n}\`, ${SITE_URL}/components/${n}.md`)));
   }
 
-  if (source) out.push("## Source", ...sources(item.name, "the file the CLI copies into the repo."));
+  out.push(...sourceSection(info, source, "the file the CLI copies into the repo."));
 
   return out.join("\n\n") + "\n";
 }
@@ -263,7 +281,7 @@ export function screenInfo(item: Screen) {
 }
 
 /** The whole page for one screen, as markdown. */
-export function screenMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
+export function screenMarkdown(name: string, { source = true }: WithSource = {}) {
   const item = findScreen(name);
   if (!item) return null;
   const info = screenInfo(item);
@@ -291,7 +309,7 @@ export function screenMarkdown(name: string, { source = true }: { source?: boole
     "## Good to know",
     list(item.notes),
   ];
-  if (source) out.push("## Source", ...sources(item.name, "the file the CLI copies into the repo. Change it to fit the app."));
+  out.push(...sourceSection(info, source, "the file the CLI copies into the repo. Change it to fit the app."));
   return out.join("\n\n") + "\n";
 }
 
@@ -325,7 +343,7 @@ export function screensMarkdown() {
   return (
     [
       "# Plain screens",
-      "Whole pages and whole flows, built from Plain components. Each has a look of its own, in light and dark. Each one is a file the project owns, and installing it brings every part it uses. Call get_screen with a name for its props, usage and source.",
+      "Whole pages and whole flows, built from Plain components. Each has a look of its own, in light and dark. Each one is a file the project owns, and installing it brings every part it uses. Call get_screen with a name for its props and usage.",
       ...SCREEN_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(screensIn(c.id).map((s) => `\`${s.name}\`: ${s.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );
