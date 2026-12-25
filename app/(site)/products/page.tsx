@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { GUTTER } from "@/components/site/frame";
 import { PageTop } from "@/components/site/page-top";
-import { ProductIcon } from "@/components/site/product-icon";
 import { ProductList } from "@/components/site/product-list";
 import { UnlockPro } from "@/components/site/unlock-pro";
 import { PRO_PRODUCTS, partsOfKind, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
@@ -37,11 +36,11 @@ const flowOf = (product: ProProduct) => product.flows.find(({ id }) => id === OR
 const PRODUCTS = [...PRO_PRODUCTS]
   .sort((a, b) => placeOf(a) - placeOf(b))
   .map((product) => ({
-    slug: product.slug,
     href: `/products/${product.slug}`,
     title: product.title,
     screens: partsOfKind(product, "screen").length,
     kinds: SHOWCASE[product.slug].kinds,
+    added: SHOWCASE[product.slug].added,
     pictures: picturesOf(`${product.name}-flow-${flowOf(product)}`),
   }));
 
@@ -54,15 +53,7 @@ export default function ProductsPage() {
         <UnlockPro />
       </PageTop>
       <div className={cn(GUTTER, "mt-10 sm:mt-14")}>
-        <ProductList products={PRODUCTS} kinds={KINDS}>
-          <span className="grid w-full max-w-[228px] grid-cols-5 gap-2 sm:gap-3">
-            {PRODUCTS.map(({ slug }) => (
-              <ProductIcon key={slug} slug={slug} className="aspect-square h-auto w-full rounded-[27%]" />
-            ))}
-          </span>
-          <h2 className="mt-6 text-[clamp(20px,2vw,26px)] leading-tight font-medium tracking-[-0.025em] text-balance">One price for every app</h2>
-          <UnlockPro className="mt-5" />
-        </ProductList>
+        <ProductList products={PRODUCTS} kinds={KINDS} />
       </div>
     </section>
   );

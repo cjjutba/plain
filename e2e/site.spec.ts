@@ -293,7 +293,7 @@ test.describe("desktop", () => {
     /* Each one says that it is Pro. */
     expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
     await expect(page.getByRole("main").getByText(`Explore ${products.length} apps`)).toBeVisible();
-    for (const unlock of await page.getByRole("main").getByRole("link", { name: "Unlock Pro" }).all()) await expect(unlock).toHaveAttribute("href", "/pricing");
+    await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
@@ -303,25 +303,34 @@ test.describe("desktop", () => {
     await open(page, "/products");
     const main = page.getByRole("main");
     const cards = main.getByRole("link").filter({ has: page.locator("img") });
-    const show = main.getByRole("group", { name: "Show" });
+    const kind = main.getByRole("button", { name: /^Kind of app/ });
+    const sort = main.getByRole("button", { name: /^Sort/ });
     const all = await cards.count();
-    for (const tab of await show.getByRole("button").all()) {
-      await tab.press("Enter");
-      await expect(tab).toHaveAttribute("aria-pressed", "true");
-      expect(await cards.count()).toBeGreaterThan(1);
-    }
-    await show.getByRole("button", { name: "Money" }).click();
-    await main.getByRole("button", { name: "Most screens" }).click();
+    /* The newest ones, with the newest first. */
+    await main.getByRole("button", { name: "New", exact: true }).press("Enter");
+    await expect(cards).toHaveCount(6);
+    await expect(sort).toHaveText("Newest");
+    await expect(page).toHaveURL(/\/products\?show=new$/);
+    await main.getByRole("button", { name: "All", exact: true }).press("Enter");
+    await expect(sort).toHaveText("Our picks");
+    /* By keyboard, and Escape changes nothing. */
+    await kind.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(kind).toBeFocused();
+    await expect(cards).toHaveCount(all);
+    await kind.press("Enter");
+    await page.getByRole("menuitemradio", { name: "Money" }).press("Enter");
+    await expect(kind).toBeFocused();
+    await sort.click();
+    await page.getByRole("menuitemradio", { name: "Most screens" }).click();
     await expect(page).toHaveURL(/\/products\?for=money&sort=screens$/);
     await expect(cards).toHaveText([/^Payments app/, /^Business account app/]);
     await cards.first().click();
     await page.waitForURL("**/products/payments-app");
     await page.goBack();
     await expect(cards).toHaveText([/^Payments app/, /^Business account app/]);
-    await show.getByRole("button", { name: "All" }).click();
-    await main.getByRole("button", { name: "Our picks" }).click();
-    await expect(page).toHaveURL(/\/products$/);
-    await expect(cards).toHaveCount(all);
+    await expect(kind).toHaveText("Money");
   });
 
   test("the tabs of a product work with the keyboard, and Back comes to the one that was open", async ({ page }) => {
@@ -446,7 +455,15 @@ test("a group in the sidebar folds, and stays folded", async ({ page }) => {
 /** The row over the pictures of the screens or the blocks, and the pictures. */
 const listOf = (page: Page) => {
   const main = page.getByRole("main");
-  return { main, groups: main.getByRole("group", { name: "Groups" }), price: main.getByRole("group", { name: "Price" }), sort: main.getByRole("group", { name: "Sort" }), cards: main.getByRole("listitem") };
+  return {
+    main,
+    groups: main.getByRole("button", { name: /^(Kind of screen|Product): / }),
+    show: main.getByRole("group", { name: "Show" }),
+    price: main.getByRole("group", { name: "Price" }),
+    sort: main.getByRole("button", { name: /^Sort: / }),
+    cards: main.getByRole("listitem"),
+    menu: page.getByRole("menu"),
+  };
 };
 
 test("the filter works before the page has started", async ({ browser, baseURL }) => {
@@ -458,74 +475,91 @@ test("the filter works before the page has started", async ({ browser, baseURL }
   await context.close();
 });
 
-test("the screens page shows only what is free or only Pro, and sorts by name", async ({ page }) => {
+test("the screens page shows only what is free, only Pro or only what is new, and sorts by name", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/screens");
-  const { groups, price, sort, cards } = listOf(page);
+  const { groups, show, price, sort, cards, menu } = listOf(page);
   const all = await cards.count();
-  await price.getByRole("link", { name: "Free" }).press("Enter");
-  await expect(price.getByRole("link", { name: "Free" })).toHaveAttribute("aria-current", "true");
+  const free = price.getByRole("link", { name: "Free" });
+  await free.press("Enter");
+  await expect(free).toHaveAttribute("aria-current", "true");
   await expect(cards.filter({ hasText: "Pill auth" })).toBeVisible();
-  await expect(groups.getByRole("link", { name: "Booking" })).toHaveCount(0);
-  const free = await cards.count();
+  /* The menu has only the groups that fit. */
+  await groups.press("Enter");
+  await expect(menu.getByRole("menuitem", { name: "Auth" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: /^Booking/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const freeCount = await cards.count();
   await price.getByRole("link", { name: "Pro" }).press("Enter");
   await expect(cards.filter({ hasText: "Pill auth" })).toHaveCount(0);
-  await expect(cards).toHaveCount(all - free);
-  await sort.getByRole("button", { name: "A to Z" }).press("Enter");
+  await expect(cards).toHaveCount(all - freeCount);
+  await sort.press("Enter");
+  await menu.getByRole("menuitemradio", { name: "A to Z" }).press("Enter");
   await expect(cards.first()).toContainText("Almanac trial");
   /* The address has it, so a link can open the page this way. */
   await expect(page).toHaveURL(/\/screens\?show=pro&sort=name$/);
   await page.reload();
-  await expect(cards).toHaveCount(all - free);
+  await expect(cards).toHaveCount(all - freeCount);
   await expect(cards.first()).toContainText("Almanac trial");
-  await price.getByRole("link", { name: "All" }).click();
-  await sort.getByRole("button", { name: "Latest" }).click();
-  await expect(page).toHaveURL(/\/screens$/);
+  /* A second press takes the filter off. */
+  await price.getByRole("link", { name: "Pro" }).click();
   await expect(cards).toHaveCount(all);
+  await show.getByRole("link", { name: "New" }).click();
+  await expect(page).toHaveURL(/\/screens\?sort=name&tab=new$/);
+  await expect(cards).toHaveCount(24);
+  await free.click();
+  await expect(cards).toHaveCount(24);
+  await expect(cards.getByText("Pro", { exact: true })).toHaveCount(0);
 });
 
 test("the row over the pictures stays in sight, and a press far down starts at the top of the list", async ({ page }) => {
   for (const size of ["desktop", "phone"] as const) {
     await page.setViewportSize(SIZES[size]);
     await open(page, "/screens");
-    const { groups, price, sort, cards } = listOf(page);
+    const { groups, show, price, cards } = listOf(page);
     await cards.nth(60).scrollIntoViewIfNeeded();
-    await expect(groups.getByRole("link", { name: "Auth" })).toBeInViewport();
+    await expect(groups).toBeInViewport();
     /* A phone has room for one line of it. */
-    if (size === "phone") {
-      await expect(price).not.toBeInViewport();
-      continue;
-    }
-    await sort.getByRole("button", { name: "A to Z" }).click();
+    if (size === "phone") await expect(price).not.toBeInViewport();
+    else await expect(price).toBeInViewport();
+    await show.getByRole("link", { name: "New" }).click();
     await expect(cards.first()).toBeInViewport();
     await expect(groups).toBeInViewport();
   }
 });
 
-test("the blocks are all Pro, so they have no filter, and an old address opens the list", async ({ page }) => {
+test("the blocks are all Pro, so they have no filter, and an old address and the menu open the right list", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/blocks/data");
   await expect(page).toHaveURL(/\/blocks$/);
-  const { groups, price, cards } = listOf(page);
+  const { groups, price, cards, menu } = listOf(page);
   await expect(cards.first()).toBeVisible();
   await expect(price).toHaveCount(0);
-  await groups.getByRole("link", { name: "AI assistant" }).click();
+  await groups.click();
+  await menu.getByRole("menuitem", { name: /^AI assistant/ }).click();
   await page.waitForURL("**/blocks/ai-assistant-app");
   await expect(page.getByRole("heading", { level: 1, name: "AI assistant app blocks" })).toBeVisible();
   await expect(cards.filter({ hasText: "Composer" }).first()).toBeVisible();
 });
 
-test("a tab at the end of the row opens its group on a phone, and is in sight there", async ({ page }) => {
+test("a group opens from the menu with the keyboard on a phone, and the menu says which one it is", async ({ page }) => {
   await page.setViewportSize(SIZES.phone);
   await open(page, "/screens");
-  const { groups, main } = listOf(page);
-  await groups.getByRole("link", { name: "Developer console" }).click();
+  const { groups, main, menu } = listOf(page);
+  await groups.press("Enter");
+  /* Typing goes to the name. */
+  await expect(menu).toBeVisible();
+  await page.keyboard.type("dev");
+  await expect(menu.getByRole("menuitem", { name: /^Developer console/ })).toBeFocused();
+  await page.keyboard.press("Enter");
   await page.waitForURL("**/screens/console");
   await expect(page.getByRole("heading", { level: 1, name: "Developer console screens" })).toBeVisible();
-  const tab = groups.getByRole("link", { name: "Developer console" });
-  await expect(tab).toHaveAttribute("aria-current", "page");
-  await expect(tab).toBeInViewport({ ratio: 1 });
+  await expect(groups).toHaveAccessibleName("Kind of screen: Developer console");
   await expect(main.getByRole("link", { name: /^Strata deploy/ })).toBeVisible();
+  await groups.click();
+  await expect(menu.getByRole("menuitem", { name: /^Developer console/ })).toHaveAttribute("aria-current", "page");
+  await menu.getByRole("menuitem", { name: "All screens" }).click();
+  await page.waitForURL("**/screens");
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {

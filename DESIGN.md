@@ -337,9 +337,9 @@ the same rules, plus a few of its own:
   readers, and never on touch, on the phone or when the
   visitor saves data. Leaving, scrolling and Escape close it.
 - Screens and Blocks have no sidebar. They open like the products page: a title that says what is there, one
-  line that counts it and one button. Under it is a row with a tab for each group on the left, each a page of its own,
-  and Free or Pro and the order on the right. The row stays under the bar while the pictures scroll. On a phone the tabs
-  slide sideways and only they stay. Then come the pictures, with only the name under each, and no box, heading or
+  line that counts it and one button. Under it is a row with a menu of the groups on the left, each a page of its own, and the tabs All
+  and New beside it. Free, Pro and the order are on the right. A second press on Free or Pro shows both again. The row stays
+  under the bar while the pictures scroll, and on a phone only its left part does. Then come the pictures, with only the name under each, and no box, heading or
   text between them.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
@@ -402,7 +402,7 @@ the same rules, plus a few of its own:
 - Products come before parts. The products page starts with a whole product, and on
   the landing page they are the first column of the library, the first of its pictures and the first
   tile. The products page shows products only: one full picture of a
-  page each, with no box around it and only its name and the Pro badge under it. Its title says what they are, with one line that counts them and one button to the prices, and a grey tile with the same button fills what is left of the last row. Above the pictures is the row the library home has too (`components/site/filter-row.tsx`): what to show on the left, and the order on the right. Three stand in a
+  page each, with no box around it and only its name and the Pro badge under it. Its title says what they are, with one line that counts them and one button to the prices. Above the pictures is the row the library home has too (`components/site/filter-row.tsx`): a menu for the kind of app and the tabs All and New on the left, and a menu for the order on the right. Three stand in a
   row on a computer or a tablet and two on a phone, all the same size. A product's own page has no
   sidebar: the name, one line and one button, lined up on the left, then tabs with the preview
   first. The preview fills its card from edge to edge, with its controls under it and its other

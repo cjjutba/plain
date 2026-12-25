@@ -77,8 +77,8 @@ when a task leaves you a choice.
   which opens it live. Put it on every new list of free pictures. The home page has
   none: its pictures are quiet, and the page of a screen opens it live.
 - `components/site/list-page.tsx`: the page with every screen or block, and the page
-  of one group (`/screens/auth`, `/blocks/ai-assistant-app`), which is a tab of the first. They have no sidebar.
-  `library-list.tsx` is the list on them and keeps what it shows in the address (`?show=`, `?sort=` and `?q=`).
+  of one group (`/screens/auth`, `/blocks/ai-assistant-app`), which is a line in the menu of the first. They have no sidebar.
+  `library-list.tsx` is the list on them and keeps what it shows in the address (`?tab=`, `?show=`, `?sort=` and `?q=`).
   `lib/list-groups.ts` says what the groups
   hold. A group never has the name of a screen, because they share one
   address. A product's screens are only on its own page.
@@ -108,9 +108,10 @@ when a task leaves you a choice.
   `pro-picture.tsx` is the one for a block or a component.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
   one place that decides between a picture and the real app with "Try it".
-- `components/site/page-top.tsx`, `filter-row.tsx` and `unlock-pro.tsx`: the top of a page that lists things, the row
-  over its pictures with tabs on the left and one more choice on the right, and the button to the prices. With `stays` the row stays under the bar while the list scrolls. `product-list.tsx`
-  puts them to work on the products page. The tab a product is in is its `kinds` in `lib/showcase.ts`.
+- `components/site/page-top.tsx`, `filter-row.tsx`, `filter-menu.tsx` and `unlock-pro.tsx`: the top of a page that lists
+  things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices. With
+  `stays` the row stays under the bar while the list scrolls. `product-list.tsx` puts them to work on the products
+  page, and `library-list.tsx` on the screens and blocks. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
@@ -134,7 +135,7 @@ when a task leaves you a choice.
   the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
 - `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
   pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order
-  of "Latest" and what the other tabs show. Add a line there with a new set of screens.
+  of "Latest" and what the other tabs show, and `BY_DATE` is for the New tab of the screens page. Add a new set of screens to both.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
   (`home-swap`), a search that types itself over a row of screens (`home-search`), a tile for each
   kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the

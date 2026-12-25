@@ -12,34 +12,41 @@ import { setListPage, writeListQuery, type ListPage } from "@/lib/list-query";
 import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
 
+import { FilterMenu } from "./filter-menu";
 import { FilterRow } from "./filter-row";
 import { GUTTER, PICTURES } from "./frame";
 import { LibraryCardItem } from "./library-card";
 
-type Tab = { id: string; label: string; href: string; pro: boolean };
+type Show = "all" | "free" | "pro";
 type ListProps = ListPage & {
   /** Every card of the page, the newest first. */
   cards: LibraryCard[];
   /** The groups, each with a page of its own. */
-  tabs: Tab[];
+  groups: { id: string; label: string; href: string; pro: boolean }[];
   /** The group whose page this is. Left out, it is the page with all of them. */
   at?: string;
+  /** The addresses in the New tab, for each choice of Free and Pro. The page of a group has no such tab: all of a group came at once. */
+  fresh?: Record<Show, string[]>;
 };
-type Asked = { query: string; show: "all" | "free" | "pro"; sort: "latest" | "name" };
+type Asked = { query: string; tab: "all" | "new"; show: Show; sort: "latest" | "name" };
 
 const SHOW = [
-  { id: "all", label: "All" },
   { id: "free", label: "Free" },
   { id: "pro", label: "Pro" },
+] as const;
+const TABS = [
+  { id: "all", label: "All" },
+  { id: "new", label: "New" },
 ] as const;
 const SORT = [
   { id: "latest", label: "Latest" },
   { id: "name", label: "A to Z" },
 ] as const;
 
-/** What the address asks for: ?show=free, ?sort=name and the words of the search in ?q=. */
+/** What the address asks for: ?tab=new, ?show=free, ?sort=name and the words of the search in ?q=. */
 const read = (params: { get(name: string): string | null }): Asked => ({
   query: (params.get("q") ?? "").trim(),
+  tab: params.get("tab") === "new" ? "new" : "all",
   show: SHOW.find(({ id }) => id === params.get("show"))?.id ?? "all",
   sort: SORT.find(({ id }) => id === params.get("sort"))?.id ?? "latest",
 });
@@ -47,7 +54,7 @@ const read = (params: { get(name: string): string | null }): Asked => ({
 /** The pictures of a page with every screen or block, and the row that narrows and sorts them. All it knows is in the address, so a link and the Back button bring the same list. */
 export function LibraryList(props: ListProps) {
   return (
-    <Suspense fallback={<List {...props} query="" show="all" sort="latest" />}>
+    <Suspense fallback={<List {...props} query="" tab="all" show="all" sort="latest" />}>
       <Live {...props} />
     </Suspense>
   );
@@ -57,7 +64,7 @@ function Live(props: ListProps) {
   return <List {...props} {...read(useSearchParams())} />;
 }
 
-function List({ kind, group, cards, tabs, at, query, show, sort }: ListProps & Asked) {
+function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }: ListProps & Asked) {
   const { entries, failed, want } = useLibrary();
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => setListPage({ kind, group }), [kind, group]);
@@ -75,13 +82,17 @@ function List({ kind, group, cards, tabs, at, query, show, sort }: ListProps & A
     if (!query) return cards;
     return entries ? find(entries, query).hits.flatMap(({ entry }) => (isOnList({ kind, group }, entry) ? [entry] : [])) : [];
   }, [cards, entries, query, kind, group]);
-  const listed = all.filter((card) => show === "all" || card.pro === (show === "pro"));
+  const isNew = fresh && tab === "new" ? fresh[show] : undefined;
+  const listed = all.filter((card) => (show === "all" || card.pro === (show === "pro")) && (!isNew || isNew.includes(card.href)));
+  if (isNew && !query) listed.sort((a, b) => isNew.indexOf(a.href) - isNew.indexOf(b.href));
   if (sort === "name") listed.sort((a, b) => a.title.localeCompare(b.title));
 
-  function pick(key: "show" | "sort", value: string, first: string) {
+  function pick(asked: Partial<Record<"tab" | "show" | "sort", string>>) {
     const url = new URL(window.location.href);
-    if (value === first) url.searchParams.delete(key);
-    else url.searchParams.set(key, value);
+    for (const [key, value] of Object.entries(asked)) {
+      if (value === "all" || value === "latest") url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    }
     /* Not a step for the Back button. */
     window.history.replaceState(null, "", url);
     /* Someone far down the list would be somewhere else in the next one. */
@@ -94,14 +105,17 @@ function List({ kind, group, cards, tabs, at, query, show, sort }: ListProps & A
     <div ref={top} className="mt-8 scroll-mt-16 sm:mt-12">
       <FilterRow
         stays
-        show={{
-          label: "Groups",
-          picked: at ?? "all",
-          choices: [{ id: "all", label: "All", href: `/${noun}` }, ...tabs.filter((tab) => tab.id === at || show === "all" || tab.pro === (show === "pro"))],
-        }}
-        /* Links, so one works before the page has started too. */
-        also={mixed ? { label: "Price", picked: show, choices: SHOW.map((one) => ({ ...one, href: one.id === "all" ? `/${noun}` : `/${noun}?show=${one.id}` })), onPick: (id) => pick("show", id, "all") } : undefined}
-        sort={{ label: "Sort", picked: sort, choices: SORT, onPick: (id) => pick("sort", id, "latest") }}
+        before={
+          <FilterMenu
+            label={kind === "screen" ? "Kind of screen" : "Product"}
+            picked={at ?? "all"}
+            choices={[{ id: "all", label: `All ${noun}`, href: `/${noun}` }, ...groups.filter((one) => one.id === at || show === "all" || one.pro === (show === "pro"))]}
+          />
+        }
+        show={fresh && { label: "Show", picked: tab, choices: TABS.map((one) => ({ ...one, href: one.id === "all" ? `/${noun}` : `/${noun}?tab=new` })), onPick: (tab) => pick({ tab }) }}
+        /* Links, so one works before the page has started too. A second press shows both again. */
+        also={mixed ? { label: "Price", picked: show, choices: SHOW.map((one) => ({ ...one, href: one.id === show ? `/${noun}` : `/${noun}?show=${one.id}` })), onPick: (id) => pick({ show: id === show ? "all" : id }) } : undefined}
+        after={<FilterMenu label="Sort" align="end" picked={sort} choices={SORT} onPick={(sort) => pick({ sort })} />}
       />
       <section aria-label={query ? `Matches for ${query}` : `Every ${kind}`} className={cn(GUTTER, "pt-4")}>
         <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink-2", query && "mb-5 min-h-9")}>
@@ -130,7 +144,12 @@ function List({ kind, group, cards, tabs, at, query, show, sort }: ListProps & A
           <p className="flex min-h-40 items-start gap-3 text-[15.5px] text-ink-2">
             {!query || entries ? (
               all.length ? (
-                `${all.length === 1 ? `One ${kind} fits` : `${all.length} ${noun} fit`}, but the filter leaves ${all.length === 1 ? "it" : "them"} out. Press All to see ${all.length === 1 ? "it" : "them"}.`
+                <>
+                  {all.length === 1 ? `One ${kind} fits, but the filter leaves it out.` : `${all.length} ${noun} fit, but the filter leaves them out.`}
+                  <Button size="sm" variant="secondary" onClick={() => pick({ tab: "all", show: "all" })}>
+                    Show {all.length === 1 ? "it" : "them"}
+                  </Button>
+                </>
               ) : (
                 `No ${kind} here fits. Try a word for what it does.`
               )

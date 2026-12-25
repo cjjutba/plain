@@ -141,8 +141,11 @@ test("only the products count as products, a set of screens does not", () => {
   expect(titles("set")).toEqual([...SCREEN_CATEGORIES, ...PRO_SETS].map((s) => s.label));
 });
 
-test("every product is in a tab of the products page, and no tab has only one", () => {
-  for (const { slug } of PRO_PRODUCTS) expect(SHOWCASE[slug].kinds.length, slug).toBeGreaterThan(0);
+test("every product is of a kind on the products page and has its date, and no kind has only one", () => {
+  for (const { slug } of PRO_PRODUCTS) {
+    expect(SHOWCASE[slug].kinds.length, slug).toBeGreaterThan(0);
+    expect(Date.parse(SHOWCASE[slug].added), slug).not.toBeNaN();
+  }
   for (const { id } of KINDS) expect(PRO_PRODUCTS.filter(({ slug }) => SHOWCASE[slug].kinds.includes(id)).length, id).toBeGreaterThan(1);
 });
 

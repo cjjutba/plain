@@ -157,9 +157,9 @@ The site's pages:
 | `/components` | Every component on a card you can use it in, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
-| `/blocks` | Every block of the Pro products as a picture, with a tab for each product |
+| `/blocks` | Every block of the Pro products as a picture, with a menu of the products |
 | `/blocks/<name>` | The blocks of one product |
-| `/screens` | Every screen as a picture, with a tab for each category and a link to try the free ones |
+| `/screens` | Every screen as a picture, with a menu of the categories and a link to try the free ones |
 | `/screens/<name>` | One screen at desktop, tablet and phone width, with code, install command, usage and props. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches |
 | `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |

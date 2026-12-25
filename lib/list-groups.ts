@@ -2,15 +2,16 @@ import { PRO_PRODUCTS, PRO_SETS, partsOfKind, picturesOf } from "@/lib/pro";
 import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 import { cardShots, phoneShot } from "@/lib/shots";
 
-import { blockCards, latestCards, type LibraryCard } from "./latest";
+import { blockCards, inTurn, latestCards, setsByDate, type LibraryCard } from "./latest";
+import { SHOWCASE } from "./showcase";
 
 /*
- * What the pages of the screens and the blocks list, a group for each tab. The free screens
+ * What the pages of the screens and the blocks list, a group for each line of the menu. The free screens
  * come before the ones of Pro, and every block is part of a product in Pro.
  */
 export type ListGroup = {
   id: string;
-  /** Its name on the tab, and what the entries of the search say they are from. */
+  /** Its name in the menu, and what the entries of the search say they are from. */
   label: string;
   from: string;
   /** The title of its page. */
@@ -69,6 +70,18 @@ export const blockGroups = (): ListGroup[] =>
     };
   });
 
+const listed = (groups: ListGroup[]) => groups.flatMap(({ id, from, cards }) => cards.map((card) => ({ ...card, group: id, from })));
+
 /** Every card of a list, the newest first and no two of a group side by side. */
-export const mixed = (kind: "screen" | "block", groups: ListGroup[]) =>
-  (kind === "screen" ? latestCards : blockCards)(groups.flatMap(({ id, from, cards }) => cards.map((card) => ({ ...card, group: id, from }))));
+export const mixed = (kind: "screen" | "block", groups: ListGroup[]) => (kind === "screen" ? latestCards : blockCards)(listed(groups));
+
+/** How much the New tab has. Numbers and not a time, so it is never empty and never all of them. */
+const NEW = { groups: 3, cards: 24 };
+
+/** The addresses in the New tab: the groups that were added last, one card of each in turn. */
+export function newest(kind: "screen" | "block", groups: ListGroup[]) {
+  const last = kind === "screen" ? setsByDate(groups) : groups.toSorted((a, b) => Date.parse(SHOWCASE[b.id].added) - Date.parse(SHOWCASE[a.id].added));
+  return inTurn(last.slice(0, NEW.groups).map(({ cards }) => cards))
+    .slice(0, NEW.cards)
+    .map(({ href }) => href);
+}

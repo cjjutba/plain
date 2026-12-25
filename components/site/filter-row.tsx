@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -12,42 +9,39 @@ type Group<T extends string> = {
   /** What the choices are, for screen readers. */
   label: string;
   choices: readonly Choice<T>[];
-  picked: T;
+  /** Left out, none of them is. */
+  picked?: T;
   /** For a link, what a plain press does in place of opening its address. */
   onPick?: (id: T) => void;
 };
 
-const TAB = "shrink-0 border-b-[1.5px] border-transparent py-1.5 text-[15px] font-medium text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-pressed:border-ink aria-pressed:text-ink aria-[current]:border-ink aria-[current]:text-ink";
-const PILL = "inline-flex h-8 items-center rounded-pill px-3 text-[14px] whitespace-nowrap text-ink-2 transition-colors hover:text-ink focus-ring aria-pressed:bg-fill aria-pressed:text-ink aria-[current]:bg-fill aria-[current]:text-ink";
+/** The one look of everything in the row, and of tabs anywhere on the site: words in a pill, which is filled on the picked one. */
+export const PILL =
+  "inline-flex h-9 shrink-0 items-center rounded-pill px-3 sm:px-3.5 text-[14px] font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-pressed:bg-fill aria-pressed:text-ink aria-selected:bg-fill aria-selected:text-ink aria-[current]:bg-fill aria-[current]:text-ink";
 
-function Choices<T extends string>({ group: { label, choices, picked, onPick }, look, className, onNear }: { group: Group<T>; look: string; className: string; onNear?: () => void }) {
-  /* The picked one can be out of sight at the end of the row. */
-  const row = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const on = row.current?.querySelector<HTMLElement>("[aria-current], [aria-pressed=true]");
-    if (!on) return;
-    const [box, outer] = [on.getBoundingClientRect(), row.current!.getBoundingClientRect()];
-    if (box.right > outer.right - 32 || box.left < outer.left) row.current!.scrollLeft += box.left - outer.left - (outer.width - box.width) / 2;
-  }, [picked]);
+function Choices<T extends string>({ group: { label, choices, picked, onPick }, className, onNear }: { group: Group<T>; className?: string; onNear?: () => void }) {
   return (
-    <div ref={row} role="group" aria-label={label} className={className}>
+    <div role="group" aria-label={label} className={cn("flex max-w-full min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]", className)}>
       {choices.map((choice) =>
         choice.href ? (
           <Link
             key={choice.id}
             href={choice.href}
             aria-current={choice.id === picked ? (onPick ? "true" : "page") : undefined}
-            onClick={(e) => {
-              if (!onPick || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-              e.preventDefault();
-              onPick(choice.id);
-            }}
-            className={cn(look, choice.className)}
+            onClick={
+              onPick &&
+              ((e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onPick(choice.id);
+              })
+            }
+            className={cn(PILL, choice.className)}
           >
             {choice.label}
           </Link>
         ) : (
-          <button key={choice.id} type="button" aria-pressed={choice.id === picked} onPointerEnter={onNear} onClick={() => onPick?.(choice.id)} className={cn(look, choice.className)}>
+          <button key={choice.id} type="button" aria-pressed={choice.id === picked} onPointerEnter={onNear} onClick={() => onPick?.(choice.id)} className={cn(PILL, choice.className)}>
             {choice.label}
           </button>
         ),
@@ -58,48 +52,58 @@ function Choices<T extends string>({ group: { label, choices, picked, onPick }, 
 
 /* Right under the bar at the top, and at the top itself while the bar is away. */
 const STUCK = "sticky top-16 z-30 bg-page/90 backdrop-blur-md transition-[top] duration-(--motion-slow) ease-plain motion-reduce:transition-none in-data-bar-away:top-0";
-/* What goes on past the side fades there, and the room at the end keeps the last name clear of that. */
-const FADE = "pe-8 mask-[linear-gradient(to_right,#000_calc(100%-2rem),transparent)]";
 
 /**
- * The row above a list of pictures: what to show on the left, and more choices on the right.
- * With `stays` it runs from side to side and stays in sight while the list scrolls. A phone has
- * room for one line of it, so there only the left part stays.
+ * The row above a list of pictures: what to show on the left, and one more choice on the right. The library
+ * home and the pages with every product, screen or block share it. `before` and `after` are for a FilterMenu at
+ * either end, which is passed in so that a page without one doesn't load it. With `stays` it runs from side to
+ * side and stays in sight while the list scrolls. A phone has
+ * no room for `also` beside the rest, so there it goes under the left part with `after`, and only the left part stays.
  */
-export function FilterRow<A extends string, B extends string, C extends string>({
+export function FilterRow<A extends string, B extends string>({
+  before,
   show,
   also,
-  sort,
+  after,
   onNear,
   stays = false,
 }: {
-  show: Group<A>;
+  before?: React.ReactNode;
+  show?: Group<A>;
   also?: Group<B>;
-  /** A second choice on the right. */
-  sort?: Group<C>;
+  after?: React.ReactNode;
   /** Someone is about to press one. */
   onNear?: () => void;
   stays?: boolean;
 }) {
-  const right = (
+  const left = (
     <>
-      {also && <Choices group={also} look={PILL} className="flex gap-0.5" onNear={onNear} />}
-      {sort && <Choices group={sort} look={PILL} className="flex gap-0.5" onNear={onNear} />}
+      {before}
+      {show && <Choices group={show} onNear={onNear} />}
     </>
   );
+  if (stays && !also)
+    return (
+      <div className={cn("flex items-center justify-between gap-2 py-2 sm:py-2.5", STUCK, GUTTER)}>
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">{left}</div>
+        {after}
+      </div>
+    );
   if (stays)
     return (
       <div className={cn("contents sm:flex sm:items-center sm:justify-between sm:gap-6 sm:py-2.5", STUCK, GUTTER)}>
-        <div className={cn("min-w-0 max-sm:py-2", STUCK, "sm:static sm:bg-transparent sm:backdrop-blur-none")}>
-          <Choices group={show} look={TAB} className={cn("flex gap-5 overflow-x-auto max-sm:ps-5 [scrollbar-width:none]", FADE)} onNear={onNear} />
+        <div className={cn("flex min-w-0 items-center gap-1 max-sm:px-5 max-sm:py-2 sm:gap-2", STUCK, "sm:static sm:bg-transparent sm:backdrop-blur-none")}>{left}</div>
+        <div className="flex shrink-0 items-center justify-between gap-1 max-sm:px-5 max-sm:pt-1 sm:gap-2">
+          {also && <Choices group={also} onNear={onNear} />}
+          {after}
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-4 max-sm:px-5 max-sm:pt-2">{right}</div>
       </div>
     );
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-      <Choices group={show} look={TAB} className="-mx-1 flex max-w-full gap-5 overflow-x-auto px-1 [scrollbar-width:none]" onNear={onNear} />
-      {right}
+    <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-3">
+      <div className="flex max-w-full min-w-0 items-center gap-1 sm:gap-2">{left}</div>
+      {also && <Choices group={also} onNear={onNear} />}
+      {after}
     </div>
   );
 }
