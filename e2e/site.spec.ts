@@ -428,21 +428,40 @@ test.describe("desktop", () => {
   });
 
   test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
-    await open(page, "/products/ai-assistant-app#flows");
+    await open(page, "/products/payments-app#flows");
     /* The switch is beside the tabs, and brings the preview back from another one. */
     await page.getByRole("radio", { name: "Desktop" }).click();
     await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("radio", { name: "Phone" }).click();
     const preview = page.getByRole("tabpanel", { name: "Preview" });
-    await expect(preview.getByRole("img", { name: "AI assistant app, The app, on a phone" })).toBeVisible();
+    await expect(preview.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
     await page.getByRole("radio", { name: "Desktop" }).click();
     const links = preview.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
     const now = preview.getByRole("status");
-    await expect(now).toHaveText("The app");
-    await links.getByRole("button", { name: "Open Find it again" }).first().click();
-    await expect(now).toHaveText("Find it again");
+    const first = (await now.textContent())!;
+    await links.getByRole("button", { name: "Open Payments", exact: true }).first().click();
+    await expect(now).toHaveText("Payments");
     await preview.getByRole("button", { name: "Back to the page before" }).click();
-    await expect(now).toHaveText("The app");
+    await expect(now).toHaveText(first);
+  });
+
+  test("the video of a product plays, stops with its button, and gives way to pictures on a phone", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app");
+    const preview = page.getByRole("tabpanel", { name: "Preview" });
+    const video = preview.locator("video");
+    const plays = () => video.evaluate((one: HTMLVideoElement) => !one.paused && one.currentTime > 0);
+    await expect(preview.getByRole("img", { name: "A look around the AI assistant app" })).toBeVisible();
+    /* Not every browser that runs the tests can play this kind of file. The still stays there. */
+    if (!(await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"')))) return;
+    /* Someone who asked for less motion starts it. */
+    const play = preview.getByRole("button", { name: "Play the video" });
+    if (await play.isVisible()) await play.click();
+    await expect.poll(plays).toBe(true);
+    await preview.getByRole("button", { name: "Pause the video" }).press("Enter");
+    await expect.poll(plays).toBe(false);
+    await page.getByRole("radio", { name: "Phone" }).click();
+    await expect(video).toHaveCount(0);
+    await expect(preview.getByRole("img", { name: /on a phone$/ })).toBeVisible();
   });
 
   test("a page of a product with no links on it has a button to the next one", async ({ page }) => {

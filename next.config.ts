@@ -54,11 +54,11 @@ const nextConfig: NextConfig = {
         ],
       },
       /*
-       * Without this a browser asks again for every picture on every visit. Their
+       * Without this a browser asks again for every picture and video on every visit. Their
        * names stay the same when they are taken again, so it is a day and not for good.
        */
       {
-        source: "/:folder(pro|shots|people)/:file(.+\\.(?:avif|webp|jpg|png|svg))",
+        source: "/:folder(pro|shots|people)/:file(.+\\.(?:avif|webp|jpg|png|svg|mp4))",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       /* The page is the one to index, not its markdown copy. */
