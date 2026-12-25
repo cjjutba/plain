@@ -6,7 +6,6 @@
  * The live preview for each name is in components/docs/demos/.
  */
 
-import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { ICONS } from "@/lib/icons";
 import { SCREEN_CATEGORIES, screensIn } from "@/lib/screens";
 
@@ -2751,8 +2750,6 @@ export type NavIndex = {
   design: NavLink[];
   groups: { id: Category; label: string; items: { name: string; title: string; description: string }[] }[];
   count: number;
-  /** Every block, by category. `width` is how wide its preview is laid out. */
-  blocks: { id: string; label: string; items: { name: string; title: string; width: number }[] }[];
   /** Every screen, by category. `mode` is the one its preview starts in. */
   screens: { id: string; label: string; items: { name: string; title: string; mode?: "light" | "dark" }[] }[];
   /** How many icons there are. They share one page. */
@@ -2769,11 +2766,6 @@ export function navIndex(): NavIndex {
       items: byCategory(c.id).map(({ name, title, description }) => ({ name, title, description })),
     })),
     count: COUNT,
-    blocks: BLOCK_CATEGORIES.map((c) => ({
-      id: c.id,
-      label: c.label,
-      items: BLOCKS.filter((b) => b.category === c.id).map(({ name, title, thumb }) => ({ name, title, width: thumb })),
-    })),
     screens: SCREEN_CATEGORIES.map((c) => ({
       id: c.id,
       label: c.label,

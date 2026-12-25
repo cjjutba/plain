@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-smartphone-vibrate",
+  "title": "Vibrate icon",
+  "description": "The phone buzzes.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/smartphone-vibrate.tsx",
+      "content": "import { Icon, jiggle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M6.85 1.5h2.3c1.3 0 2.1 .8 2.1 2.1v8.8c0 1.3-.8 2.1-2.1 2.1h-2.3c-1.3 0-2.1-.8-2.1-2.1v-8.8c0-1.3 .8-2.1 2.1-2.1Z\", low: true },\n  { part: \"bar\", as: \"line\", d: \"M7.4 11.9h1.2\", cut: true },\n  { part: \"waves\", as: \"line\", d: \"M1.75 6v4M14.25 6v4\", stone: true },\n]\n\n/* The phone buzzes. */\nconst motion: IconMotion = {\n  phone: jiggle(5),\n  bar: jiggle(5),\n  waves: stretch(1.1),\n}\n\nfunction SmartphoneVibrateIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphoneVibrateIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/smartphone-vibrate.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

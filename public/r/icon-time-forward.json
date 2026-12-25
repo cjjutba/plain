@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-time-forward",
+  "title": "Forward ten seconds icon",
+  "description": "It goes ahead.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/time-forward.tsx",
+      "content": "import { Icon, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"line\", d: \"M13.89 5.25A6.5 6.5 0 1 0 14.41 9.1M14.25 1.75V4.5c0 .5-.25.75-.75.75h-2.75\" },\n  { part: \"mark\", as: \"line\", d: \"M4.9 6.4l1-.7v4.6M9.05 5.7c.85 0 1.2.8 1.2 2.3s-.35 2.3-1.2 2.3-1.2-.8-1.2-2.3.35-2.3 1.2-2.3Z\", stone: true },\n]\n\n/* It goes ahead. */\nconst motion: IconMotion = {\n  arrow: twist(22),\n  mark: settle(0.3),\n}\n\nfunction TimeForwardIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TimeForwardIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/time-forward.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

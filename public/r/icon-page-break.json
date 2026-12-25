@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-page-break",
+  "title": "Page break icon",
+  "description": "The pages part.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/page-break.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M3 1.5v2.75c0 .85.4 1.25 1.25 1.25h7.5c.85 0 1.25-.4 1.25-1.25V1.5\" },\n  { part: \"bottom\", as: \"line\", d: \"M3 14.5v-2.75c0-.85.4-1.25 1.25-1.25h7.5c.85 0 1.25.4 1.25 1.25v2.75\" },\n  { part: \"mark\", as: \"line\", d: \"M1.5 8h2.25M6.9 8h2.25M12.25 8h2.25\", stone: true },\n]\n\n/* The pages part. */\nconst motion: IconMotion = {\n  top: nudge(0, -0.6),\n  bottom: nudge(0, 0.6),\n  mark: settle(0.1),\n}\n\nfunction PageBreakIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PageBreakIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/page-break.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

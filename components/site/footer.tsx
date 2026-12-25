@@ -51,7 +51,8 @@ export function Footer({ wide = false }: { wide?: boolean }) {
   const inside = wide ? "px-5 sm:px-8 xl:px-12" : cn(FRAME, "px-5 sm:px-10 lg:px-14");
   return (
     <footer className={cn("relative isolate overflow-hidden", wide && "border-t border-line")}>
-      <FooterArt className="absolute inset-x-0 bottom-0 -z-10 h-[400px] sm:h-[500px]" />
+      {/* On the smallest phones the last row takes two lines, so it starts above both. */}
+      <FooterArt className="absolute inset-x-0 bottom-0 -z-10 h-[400px] max-[359px]:bottom-8 sm:h-[500px]" />
       <div className={cn(inside, "grid grid-cols-2 gap-x-6 gap-y-10 pt-14 sm:grid-cols-[1.6fr_repeat(3,1fr)] sm:pt-20")}>
         <div className="max-sm:col-span-2">
           <p className="max-w-[14ch] text-[22px] leading-[1.2] font-medium tracking-[-0.025em] sm:text-[24px]">React screens and parts you own.</p>

@@ -1,7 +1,7 @@
 # Contributing to Plain
 
 Thanks for helping. Plain is a white and black UI kit for web apps: tokens,
-components, blocks and screens built on Radix and shipped as a shadcn
+components and screens built on Radix and shipped as a shadcn
 registry. This repo is both the registry and the site at
 https://plain.cjjutba.dev, including the MCP server at `/mcp`.
 
@@ -11,7 +11,7 @@ opening an issue.
 
 ## Before you start
 
-- For a bug, a request for a component, block or screen, or a problem with
+- For a bug, a request for a component or screen, or a problem with
   the MCP server, open an issue with the matching template first. For a
   larger change, wait until we agree on the shape in the issue, so your work
   is not wasted.
@@ -37,7 +37,7 @@ pnpm dev   # http://localhost:3000
 | `pnpm dev` | Runs the site locally |
 | `pnpm lint` | ESLint. After the first run it only reads the files you changed |
 | `pnpm typecheck` | `next typegen`, then `tsc` |
-| `pnpm check:consistency` | Checks that registry.json, `public/r/`, the catalog, blocks, screens, demos, details, examples, icons and design tokens agree, and that the version matches the changelog |
+| `pnpm check:consistency` | Checks that registry.json, `public/r/`, the catalog, screens, demos, details, examples, icons and design tokens agree, and that the version matches the changelog |
 | `pnpm test` | Tests for the MCP server, the tokens, the site, the components and the release script (vitest) |
 | `pnpm registry:build` | Rebuilds `public/r/` from `registry.json` |
 | `pnpm build` | Runs `registry:build`, then builds the site |
@@ -78,14 +78,8 @@ fails if you miss a place.
   `pnpm registry:build`. Add an entry in `lib/catalog.ts`, a demo in
   `components/docs/demos/`, a guide in `lib/details/` and two to
   four examples in `components/docs/examples/`.
-- **A block** is one file in `components/blocks/`, built only from
-  `components/ui/`. It needs a `registry:block` item in `registry.json`
-  listing every Plain part it imports, an entry in `lib/blocks.ts` and a
-  demo in `components/docs/block-demos/`. Its sample data goes in
-  `components/docs/samples/`, and it calls back on every change so an app
-  can save it.
 - **A screen** is one file in `components/screens/`, named `<name>-screen`
-  and built from blocks. It needs an item in `registry.json`, an entry in
+  and built from components. It needs an item in `registry.json`, an entry in
   `lib/screens.ts` and a demo in `components/docs/screen-demos/`.
   Never name another company's product as its reference.
 - **An icon** is Plain's own drawing, never from an icon package. Draw it on a
@@ -142,9 +136,9 @@ plain.cjjutba.dev. Your change goes live with the next release, which moves
 the `production` branch to the released commit.
 
 1. Fork the repo, or create a branch if you have write access. Name it for
-   the change, such as `fix-select-focus` or `add-rating-block`.
+   the change, such as `fix-select-focus` or `add-rating-component`.
 2. Keep each pull request to one change. Write the title in sentence case,
-   saying what it does, such as "Add a rating block".
+   saying what it does, such as "Add a rating component".
 3. Run `pnpm check` and do the browser check above.
 4. Open the pull request and fill in the template. Link the issue it closes.
 5. CI must pass and a maintainer must approve before it is merged. Pull

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bar-chart-growth",
+  "title": "Growth chart icon",
+  "description": "It keeps growing.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bar-chart-growth.tsx",
+      "content": "import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bars\", as: \"body\", d: \"M2.4 11h1.2c.56 0 .9 .34 .9 .9v1.7c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-1.7c0-.56 .34-.9 .9-.9Z\", low: true },\n  { part: \"bars\", as: \"body\", d: \"M7.4 9h1.2c.56 0 .9 .34 .9 .9v3.7c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-3.7c0-.56 .34-.9 .9-.9Z\", low: true },\n  { part: \"bars\", as: \"body\", d: \"M12.4 7h1.2c.56 0 .9 .34 .9 .9v5.7c0 .56-.34 .9-.9 .9h-1.2c-.56 0-.9-.34-.9-.9v-5.7c0-.56 .34-.9 .9-.9Z\", low: true },\n  { part: \"arrow\", as: \"line\", d: \"M1.75 7.5L11 2.25M8 1.75h3.5v3.4\", stone: true },\n]\n\n/* It keeps growing. */\nconst motion: IconMotion = {\n  bars: stretchY(0.6, \"8px 14.5px\"),\n  arrow: nudge(0.9, -0.6),\n}\n\nfunction BarChartGrowthIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BarChartGrowthIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bar-chart-growth.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

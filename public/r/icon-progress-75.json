@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-progress-75",
+  "title": "Three quarters done icon",
+  "description": "The pie fills up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/progress-75.tsx",
+      "content": "import { Icon, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 4.25A3.75 3.75 0 1 1 4.25 8.00L8 8Z\", cut: true, stone: true },\n]\n\n/* The pie fills up. */\nconst motion: IconMotion = {\n  ring: settle(0.3),\n  mark: twist(-60),\n}\n\nfunction Progress75Icon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { Progress75Icon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/progress-75.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

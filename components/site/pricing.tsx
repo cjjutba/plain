@@ -6,7 +6,6 @@ import { BuyForm } from "@/components/site/account/buy";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Button } from "@/components/ui/button";
 import { ACCOUNTS_ON } from "@/lib/accounts";
-import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MARK } from "@/lib/mark";
@@ -15,7 +14,7 @@ import { PRO_COUNT, PRO_PRODUCTS } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";
 import { cn } from "@/lib/utils";
 
-const FREE = [`${SCREEN_COUNT} screens`, `${BLOCK_COUNT} blocks`, `${COUNT} components`, `${ICONS.length} animated icons`, "MCP server for your agent"];
+const FREE = [`${SCREEN_COUNT} screens`, `${COUNT} components`, `${ICONS.length} animated icons`, "MCP server for your agent"];
 
 const PRO = [
   PRO_PRODUCTS.length === 1 ? `The whole ${PRO_PRODUCTS[0].title}` : `${PRO_PRODUCTS.length} whole products`,
@@ -86,7 +85,7 @@ function Get({ plan, className, under }: { plan: "once" | "yearly"; className?: 
 export function PricingCards({ short }: { short?: boolean }) {
   return (
     <ul className="grid gap-4 lg:grid-cols-3">
-      <Plan short={short} name="Plain" price={0} note="Free, also in products you sell." points={short ? [`${SCREEN_COUNT} screens and ${BLOCK_COUNT} blocks`, `${COUNT} components`, `${ICONS.length} icons`] : FREE} className="border-line">
+      <Plan short={short} name="Plain" price={0} note="Free, also in products you sell." points={short ? [`${SCREEN_COUNT} screens`, `${COUNT} components`, `${ICONS.length} icons`] : FREE} className="border-line">
         <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
           <Link href="/docs/installation">Get started</Link>
         </Button>

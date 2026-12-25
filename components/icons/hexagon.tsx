@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
 
 /* It turns on to its next side. */
 const motion: IconMotion = {
-  shape: turn(60),
+  shape: turn(180),
 }
 
 function HexagonIcon(props: IconProps) {

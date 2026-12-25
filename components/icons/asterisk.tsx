@@ -8,8 +8,8 @@ const drawing: IconDrawing = [
 
 /* It makes a small turn. */
 const motion: IconMotion = {
-  one: turn(60),
-  rest: turn(60),
+  one: turn(180),
+  rest: turn(180),
 }
 
 function AsteriskIcon(props: IconProps) {

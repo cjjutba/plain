@@ -4,6 +4,9 @@
 @import "../registry/plain/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Signed in or not, for the home page. MEMBER_SCRIPT in lib/accounts.ts sets it before the first paint. */
+@custom-variant member (html[data-member] &);
+@custom-variant visitor (html:not([data-member]) &);
 
 @theme inline {
   /* fonts */
@@ -79,25 +82,26 @@
 
 /*
  * The screens at the top of the home page move from left to right, all the time
- * (components/site/home-row.tsx). The track holds them twice and starts one copy
+ * (components/site/home-search.tsx). The track holds them twice and starts one copy
  * to the left, so it ends where it began without a seam. It stops for its button
  * and while the keyboard is on a link in it. For people who ask for less motion
  * there is no animation and one copy, which they scroll.
  */
 @keyframes home-row {
   from {
-    transform: translateX(-50%);
+    /* One of the three copies. */
+    transform: translateX(calc(-100% / 3));
   }
 }
 .home-row {
-  --row-height: 400px;
+  --row-height: 300px;
 }
 .home-row-track {
   animation: home-row 80s -6s linear infinite;
 }
 @media (min-width: 640px) {
   .home-row {
-    --row-height: clamp(340px, 34vw, 500px);
+    --row-height: clamp(320px, 27vw, 420px);
   }
   .home-row-track {
     animation-duration: 140s;
@@ -114,21 +118,51 @@
   }
 }
 
+/* The rest of what moves on the home page: a new picture in the row, the caret of the search, and an agent that looks for something. */
+.home-come {
+  /* Only before it starts. After it, the picture is as it is written, so nothing can leave it dim. */
+  animation: home-come 700ms ease-out backwards;
+}
+@keyframes home-come {
+  from {
+    opacity: 0;
+  }
+}
+.home-caret {
+  animation: home-caret 1.1s steps(1) infinite;
+}
+@keyframes home-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.home-look {
+  animation: home-look 1.4s ease-in-out infinite;
+}
+@keyframes home-look {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-come,
+  .home-caret,
+  .home-look {
+    animation: none;
+  }
+}
+
 /*
- * Code highlighting. Shiki writes each token's colour as one of these
- * variables, so code is ink on the page like everything else and follows
- * light, dark and any .light or .dark wrapper without a second theme.
+ * Code highlighting. lib/highlight.ts gives strings and keywords one class, comments
+ * and signs another, and links a third. The rest is ink, like everything else on the
+ * page, so it follows light, dark and any .light or .dark wrapper.
  */
-.shiki {
-  --shiki-foreground: var(--ink);
-  --shiki-background: transparent;
-  --shiki-token-constant: var(--ink);
-  --shiki-token-string: var(--ink-2);
-  --shiki-token-string-expression: var(--ink-2);
-  --shiki-token-comment: var(--ink-3);
-  --shiki-token-keyword: var(--ink-2);
-  --shiki-token-parameter: var(--ink);
-  --shiki-token-function: var(--ink);
-  --shiki-token-punctuation: var(--ink-3);
-  --shiki-token-link: var(--brand);
+.shiki .s {
+  color: var(--ink-2);
+}
+.shiki .c {
+  color: var(--ink-3);
+}
+.shiki .l {
+  color: var(--brand);
 }

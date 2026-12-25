@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* It catches the light. */
 const motion: IconMotion = {
   badge: settle(0.4),
-  star: turn(72, "8px 8px"),
+  star: turn(72, "8px 8.15px"),
 }
 
 function PoliceBadgeIcon(props: IconProps) {

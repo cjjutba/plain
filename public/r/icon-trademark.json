@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-trademark",
+  "title": "Trademark icon",
+  "description": "It is marked.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/trademark.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M1.5 4.5h5M4 4.5v7\" },\n  { part: \"mark\", as: \"line\", d: \"M8.75 11.5v-7l2.85 4.25 2.9-4.25v7\", stone: true },\n]\n\n/* It is marked. */\nconst motion: IconMotion = {\n  one: nudge(0, -0.7),\n  mark: nudge(0, -0.7, { delay: 70 }),\n}\n\nfunction TrademarkIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TrademarkIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/trademark.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

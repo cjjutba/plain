@@ -12,7 +12,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-import { BLOCKS } from "../lib/blocks";
 import { COMPONENTS } from "../lib/catalog";
 import { packOf } from "../lib/icon-packs";
 import { ICONS } from "../lib/icons";
@@ -105,7 +104,7 @@ console.log(`${pages.filter((page) => page.kb <= GOAL).length} of ${pages.length
 
 /* Counted from this build, because CI doesn't make the one for Cloudflare. It comes within one in a hundred. */
 const filesIn = (folder: string, keep?: (name: string) => boolean) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && (!keep || keep(entry.name))).length;
-const markdown = COMPONENTS.length + BLOCKS.length + SCREENS.length;
+const markdown = COMPONENTS.length + SCREENS.length;
 /* The files of the icons are in packs, so one icon is an eighth of a file. */
 const icons = pages.filter((page) => page.address.startsWith("/icons/")).length;
 const packs = new Set(ICONS.map(({ name }) => packOf(`/icons/${name}`))).size;

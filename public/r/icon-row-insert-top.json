@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-row-insert-top",
+  "title": "Insert row above icon",
+  "description": "A row is added.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/row-insert-top.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rest\", as: \"body\", d: \"M1.5 8.25l13 0l0 3c0 1.65-.85 2.5-2.5 2.5l-8 0c-1.65 0-2.5-.85-2.5-2.5Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M8 8.5l0 5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 1.5l0 4.25M5.85 3.6l4.3 0\", stone: true },\n]\n\n/* A row is added. */\nconst motion: IconMotion = {\n  rest: settle(0.3),\n  line: settle(0.3),\n  mark: turn(90, \"8px 3.6px\"),\n}\n\nfunction RowInsertTopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RowInsertTopIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/row-insert-top.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

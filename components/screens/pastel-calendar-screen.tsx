@@ -3,6 +3,7 @@
 import "@fontsource-variable/inter"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -65,7 +66,7 @@ import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { attempt, followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
-import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Created, type Failed } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, restoreItems, useSavedList, type Created, type Failed } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 
 /*
@@ -149,7 +150,7 @@ type PastelCalendar = {
   tone: PastelTone
   /** The account it belongs to. Calendars of one account are together in the menu. */
   group?: string
-  hidden?: boolean
+  hidden?: boolean | null
   /** Holidays and calendars of others. Its events can be read and not changed. */
   readOnly?: boolean
 }
@@ -164,25 +165,25 @@ type PastelEvent = {
   /** The id of its calendar. */
   calendar: string
   /** A colour of its own. Without it, the one of its calendar. */
-  tone?: PastelTone
+  tone?: PastelTone | null
   /** Other calendars it is on. They peek out behind it. */
-  also?: string[]
-  note?: string
-  where?: string
+  also?: string[] | null
+  note?: string | null
+  where?: string | null
   /** The address of the video call. */
-  call?: string
-  guests?: PastelGuest[]
+  call?: string | null
+  guests?: PastelGuest[] | null
   /** Your own answer. Declined is struck through, maybe is striped. */
-  answer?: PastelAnswer
-  done?: boolean
+  answer?: PastelAnswer | null
+  done?: boolean | null
   /** Others can still book this time. */
-  free?: boolean
-  private?: boolean
+  free?: boolean | null
+  private?: boolean | null
   /** Minutes before it starts. */
-  remind?: number
-  repeat?: PastelRepeat
+  remind?: number | null
+  repeat?: PastelRepeat | null
   /** Days it leaves out, when it repeats. */
-  skip?: string[]
+  skip?: string[] | null
 }
 
 type PastelList = { id: string; name: string; tone: PastelTone }
@@ -191,17 +192,17 @@ type PastelStep = { id: string; title: string; done?: boolean }
 type PastelTodo = {
   id: string
   title: string
-  note?: string
+  note?: string | null
   /** The id of its list. Without one it is in the inbox. */
-  list?: string
+  list?: string | null
   /** When you will do it, a day or a time. Then it is on the calendar too. */
-  start?: string
+  start?: string | null
   /** How long it takes. */
-  minutes?: number
+  minutes?: number | null
   /** The day it has to be done, an ISO date. */
-  due?: string
-  done?: boolean
-  steps?: PastelStep[]
+  due?: string | null
+  done?: boolean | null
+  steps?: PastelStep[] | null
 }
 
 /** The name of a time zone, and how many minutes its clock is ahead of the calendar's. */
@@ -215,7 +216,7 @@ type Save<T> = (id: string, changes: Partial<T>) => SaveAnswer
 type PastelActions = {
   /** Save a new event. Answer the saved one, or its id, to use the id of your server. */
   onCreateEvent?: (event: PastelEvent) => Created<PastelEvent>
-  /** Only what changed. A value of undefined clears it. */
+  /** Only what changed. A value that was taken away is null. */
   onUpdateEvent?: Save<PastelEvent>
   onDeleteEvent?: (id: string) => SaveAnswer
   /** Every event, once a change is saved. On its own it is enough to change events. */
@@ -349,7 +350,7 @@ function eventEntries(event: PastelEvent, tones: Map<string, PastelCalendar>, fr
     tone: event.tone ?? bar,
     bar,
     also: (event.also ?? []).map((id) => tones.get(id)?.tone ?? "cyan"),
-    where: event.where,
+    where: event.where ?? undefined,
     off: event.answer === "declined" || !!event.done,
     maybe: event.answer === "maybe",
     waiting: event.answer === "waiting",
@@ -856,7 +857,7 @@ function useThings<T extends { id: string }>({ items, word, create, update, remo
   const doCreate = async (item: T, title: string) =>
     say(title, await list.change({ ids: [item.id], apply: addItem(item, true), save: create && (() => create(item)), creates: true, fallback: "It was taken out again. Try once more." }))
   const doUpdate = async (id: string, changes: Partial<T>, title: string) =>
-    say(title, await list.change({ ids: [id], apply: patchItems<T>([id], changes), save: update && ((now) => update(now(id), changes)), fallback: "It is back as it was. Try once more." }))
+    say(title, await list.change({ ids: [id], apply: patchItems<T>([id], changes), save: update && ((now) => update(now(id), emptied(changes))), fallback: "It is back as it was. Try once more." }))
   const doRemove = async (id: string, title: string) =>
     say(title, await list.change({ ids: [id], apply: dropItems<T>([id]), save: remove && ((now) => remove(now(id))), fallback: "It is back. Try once more." }))
   const doRestore = async (item: T, before: T[], title: string) =>
@@ -910,7 +911,7 @@ function useThings<T extends { id: string }>({ items, word, create, update, remo
           ids: [id, item.id],
           apply: (all, now) => addItem(item, true)(patchItems<T>([id], changes)(all, now), now),
           save: (create || update) && (async (now) => {
-            const answer = await both(() => update?.(now(id), changes), () => create?.(item), () => update?.(now(id), back))
+            const answer = await both(() => update?.(now(id), emptied(changes)), () => create?.(item), () => update?.(now(id), emptied(back)))
             if ("error" in answer) return answer
             return [{ id: now(id) }, (answer.value as T | undefined)?.id ? answer.value : { id: now(item.id) }]
           }),
@@ -921,7 +922,7 @@ function useThings<T extends { id: string }>({ items, word, create, update, remo
           ids: [id, item.id],
           apply: (all, now) => dropItems<T>([item.id])(patchItems<T>([id], back)(all, now), now),
           save: (remove || update) && (async (now) => {
-            const answer = await both(() => update?.(now(id), back), () => remove?.(now(item.id)), () => update?.(now(id), changes))
+            const answer = await both(() => update?.(now(id), emptied(back)), () => remove?.(now(item.id)), () => update?.(now(id), emptied(changes)))
             return "error" in answer ? answer : undefined
           }),
         }))
@@ -1862,7 +1863,15 @@ function TodoCard({ todo, can, canRemove, canCreate, lists, acts }: { todo: Past
   const title = useText(todo.title, (next) => next.trim() && acts.save(todo.id, { title: next.trim() }))
   const note = useText(todo.note ?? "", (next) => acts.save(todo.id, { note: next.trim() || undefined }))
   const steps = todo.steps ?? []
-  const saveSteps = (next: PastelStep[]) => acts.save(todo.id, { steps: next.length ? next : undefined })
+  /* Enter saves the words and then adds a step, before the first change is drawn. So each change starts from the last one. */
+  const latest = React.useRef(steps)
+  React.useLayoutEffect(() => {
+    latest.current = steps
+  })
+  function saveSteps(change: (now: PastelStep[]) => PastelStep[]) {
+    latest.current = change(latest.current)
+    acts.save(todo.id, { steps: latest.current.length ? latest.current : undefined })
+  }
   React.useEffect(() => {
     card.current?.scrollIntoView({ block: "nearest" })
     card.current?.querySelector<HTMLElement>("[data-title]")?.focus()
@@ -1870,7 +1879,7 @@ function TodoCard({ todo, can, canRemove, canCreate, lists, acts }: { todo: Past
   /* A new step is empty, so the words go right into it. */
   function addStep() {
     const step = { id: newId("step"), title: "" }
-    saveSteps([...steps, step])
+    saveSteps((now) => [...now, step])
     requestAnimationFrame(() => card.current?.querySelector<HTMLElement>(`[data-step="${step.id}"]`)?.focus())
   }
   return (
@@ -1897,8 +1906,8 @@ function TodoCard({ todo, can, canRemove, canCreate, lists, acts }: { todo: Past
                 <StepRow
                   key={step.id}
                   step={step}
-                  onSave={(changes) => saveSteps(steps.map((other) => (other.id === step.id ? { ...other, ...changes } : other)))}
-                  onDrop={() => saveSteps(steps.filter((other) => other.id !== step.id))}
+                  onSave={(changes) => saveSteps((now) => now.map((other) => (other.id === step.id ? { ...other, ...changes } : other)))}
+                  onDrop={() => saveSteps((now) => now.filter((other) => other.id !== step.id))}
                   onNext={addStep}
                 />
               ))}
@@ -1982,7 +1991,7 @@ const backIfLost = (event: Event) => {
   if (document.activeElement !== document.body) event.preventDefault()
 }
 
-function MoveTo({ lists, at, onMove }: { lists: PastelList[]; at?: string; onMove: (list?: string) => void }) {
+function MoveTo({ lists, at, onMove }: { lists: PastelList[]; at?: string | null; onMove: (list?: string) => void }) {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger className={row}>
@@ -2778,8 +2787,8 @@ function CardBody({ span, event, todo, draft, readOnly, people, calendars, lists
                 </Named>
                 <DropdownMenu>
                   <Named name="Reminder" side="top">
-                    <DropdownMenuTrigger aria-label={`Reminder, ${event.remind === undefined ? "none" : remindText(event.remind)}`} className={foot}>
-                      <BellIcon variant={event.remind === undefined ? "outline" : "solid"} className="size-4" />
+                    <DropdownMenuTrigger aria-label={`Reminder, ${typeof event.remind !== "number" ? "none" : remindText(event.remind)}`} className={foot}>
+                      <BellIcon variant={typeof event.remind !== "number" ? "outline" : "solid"} className="size-4" />
                     </DropdownMenuTrigger>
                   </Named>
                   <DropdownMenuContent {...menuProps} side="top">
@@ -3315,6 +3324,7 @@ function PastelCalendarScreen({
   const [selected, setSelected] = React.useState<string[]>(defaultSelected)
   const [editing, setEditing] = React.useState<string | null>(defaultTodo ?? null)
   const [draft, setDraft] = React.useState<PastelEvent | null>(null)
+  const draftNow = useLatest(() => draft)
   const [opened, setOpened] = React.useState<Opened | null>(() => {
     const event = givenEvents.find((item) => item.id === defaultOpen)
     return event ? { kind: "event", id: event.id, day: dayText(toMs(event.start)) } : null
@@ -3414,6 +3424,7 @@ function PastelCalendarScreen({
   }
   function startDraft(span: Span, title = "") {
     if (!canEvent) return
+    if (draft) closeCard()
     const calendar = calendars.items.find((item) => !item.readOnly && !item.hidden) ?? calendars.items.find((item) => !item.readOnly)!
     setSelected(NO_IDS)
     setEditing(null)
@@ -3422,6 +3433,10 @@ function PastelCalendarScreen({
     setOpened({ kind: "event", id: DRAFT, day: dayText(span.start) })
   }
   function saveDraft(as: "event" | "todo") {
+    /* A field of the card gives its words when it is left, and a key or a press outside does not leave it. */
+    const field = document.activeElement
+    if (field instanceof HTMLElement && field.closest("[data-card]")) flushSync(() => field.blur())
+    const draft = draftNow()
     if (!draft) return
     const title = draft.title.trim() || "New event"
     if (as === "event") void events.create({ ...draft, id: newId("event"), title })
@@ -3495,6 +3510,7 @@ function PastelCalendarScreen({
     toast("Only this one was deleted", { id: "pastel-once", action: { label: "Undo", onClick: () => history.undo() } })
   }
   function doubleEntry(event: PastelEvent, span: Span) {
+    if (draft) closeCard()
     const copy = { ...event, repeat: undefined, skip: undefined, id: newId("event"), ...spanText(span) }
     void events.create(copy)
     setOpened({ kind: "event", id: copy.id, day: dayText(span.start) })
@@ -4309,6 +4325,7 @@ function PastelCalendarScreen({
           people={guestNames}
           onPick={({ entry, todo }) => {
             setOpen(null)
+            if (draft) closeCard()
             if (entry) {
               setPage("calendar")
               if (mode === "month" || mode === "agenda") setMode("week")

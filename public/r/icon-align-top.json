@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-align-top",
+  "title": "Align text top icon",
+  "description": "It moves to the top.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/align-top.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edge\", as: \"line\", d: \"M1.5 2h13\" },\n  { part: \"mark\", as: \"line\", d: \"M4 5.5h8M4 9h5\", stone: true },\n]\n\n/* It moves to the top. */\nconst motion: IconMotion = {\n  edge: settle(0.1),\n  mark: nudge(0, -0.9),\n}\n\nfunction AlignTopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignTopIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/align-top.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

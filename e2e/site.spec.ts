@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import type { Page } from "@playwright/test";
 
-import { SIZES, expect, open, ready, test } from "./test";
+import { SIZES, expect, open, ready, settled, test } from "./test";
 
 /* What people come to the site for: to find a part and copy its command. */
 
@@ -11,15 +11,118 @@ test.describe("desktop", () => {
 
   test("the links at the top open their pages", async ({ page }) => {
     await open(page, "/");
-    for (const name of ["Products", "Screens", "Blocks", "Components", "Icons", "Pro", "Pricing", "Docs"]) {
-      const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const library = nav.getByRole("button", { name: "Library" });
+    for (const name of [/^Products/, /^Screens/, /^Blocks/, /^Components/, /^Icons/, "Pro", "Pricing", "Docs"]) {
+      const listed = typeof name !== "string";
+      if (listed) await library.click();
+      const link = nav.getByRole("link", { name, exact: true });
       const href = (await link.getAttribute("href"))!;
       await link.click();
       await page.waitForURL(`**${href}`);
       await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
+      await expect(library).toHaveAttribute("aria-expanded", "false");
+      if (listed) await expect(library).toHaveAttribute("aria-current", "true");
+      else await expect(library).not.toHaveAttribute("aria-current");
     }
     await page.goBack();
     await page.waitForURL("**/pricing");
+  });
+
+  test("the library opens, moves and closes with the keyboard", async ({ page }) => {
+    await open(page, "/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const library = nav.getByRole("button", { name: "Library" });
+    const list = nav.getByRole("list", { name: "Library" });
+    await expect(list).toBeHidden();
+    await library.focus();
+    await page.keyboard.press("Enter");
+    await expect(list).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(list.getByRole("link").last()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+    await expect(library).toBeFocused();
+
+    /* The arrow opens it too, and it closes when the focus goes on to the next link. */
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").first()).toBeFocused();
+    await nav.getByRole("link", { name: "Pricing" }).focus();
+    await expect(list).toBeHidden();
+
+    await library.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/screens");
+    await expect(list).toBeHidden();
+    /* The arrows scroll the new page again. */
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(list).toBeHidden();
+  });
+
+  test("the bar grows into the library under the mouse, and its links stay in place", async ({ page }) => {
+    await open(page, "/pricing");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const list = nav.getByRole("list", { name: "Library" });
+    const docs = nav.getByRole("link", { name: "Docs" });
+    const before = await docs.boundingBox();
+    await nav.getByRole("button", { name: "Library" }).hover();
+    await expect(list).toBeVisible();
+    expect(await docs.boundingBox()).toEqual(before);
+    await settled(page);
+    expect(await docs.boundingBox()).toEqual(before);
+    /* On the way to a tile it stays open, and it closes when the mouse leaves. */
+    await list.getByRole("link", { name: /^Icons/ }).hover();
+    await expect(list).toBeVisible();
+    await page.mouse.move(8, 600);
+    await expect(list).toBeHidden();
+  });
+
+  test("the library closes with a press beside it and when the page changes", async ({ page }) => {
+    await open(page, "/pricing");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const library = nav.getByRole("button", { name: "Library" });
+    const list = nav.getByRole("list", { name: "Library" });
+    await library.click();
+    await expect(list).toBeVisible();
+    await page.mouse.click(8, 400);
+    await expect(list).toBeHidden();
+
+    await nav.getByRole("link", { name: "Docs" }).click();
+    await page.waitForURL("**/docs");
+    await library.click();
+    await expect(list).toBeVisible();
+    await page.goBack();
+    await page.waitForURL("**/pricing");
+    await expect(list).toBeHidden();
+    /* It stays closed on the page it was open on. */
+    await page.goForward();
+    await page.waitForURL("**/docs");
+    await expect(library).toHaveAttribute("aria-expanded", "false");
+    await library.click();
+    await library.click();
+    await expect(list).toBeHidden();
+  });
+
+  test("a window of the header closes with Back, and stays closed after Forward", async ({ page }) => {
+    await open(page, "/pro");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pricing" }).click();
+    await page.waitForURL("**/pricing");
+    const search = page.getByRole("dialog", { name: "Search" });
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(search.getByRole("combobox")).toBeFocused();
+    await page.goBack();
+    await page.waitForURL("**/pro");
+    await expect(search).toHaveCount(0);
+    await page.goForward();
+    await page.waitForURL("**/pricing");
+    await expect(search).toHaveCount(0);
   });
 
   test("search with the keyboard opens what it finds", async ({ page }) => {
@@ -116,12 +219,12 @@ test.describe("desktop", () => {
   });
 
   test("what was opened last is in the search until it is cleared", async ({ page }) => {
-    await open(page, "/blocks/board");
+    await open(page, "/components/button");
     await open(page, "/icons/bell");
     await page.keyboard.press("ControlOrMeta+k");
     const search = page.getByRole("dialog", { name: "Search" });
     const recent = search.getByRole("group", { name: "Recently viewed" });
-    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Board/]);
+    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Button/]);
     await search.getByRole("button", { name: /^Clear recently viewed/ }).click();
     await expect(recent).toHaveCount(0);
     await expect(search.getByRole("combobox")).toBeFocused();
@@ -237,6 +340,24 @@ test.describe("desktop", () => {
   });
 });
 
+for (const path of ["/", "/icons/sun", "/screens/pill-auth-screen", "/try/pill-auth-screen"]) {
+  test(`the corners of the light and dark switch follow its track, ${path}`, async ({ page }) => {
+    await open(page, path);
+    const switches = page.getByRole("radiogroup", { name: "Colour mode" }).filter({ visible: true });
+    await expect(switches.first()).toBeVisible();
+    for (const one of await switches.all()) {
+      const { track, picked, gap } = await one.evaluate((el) => {
+        const button = el.querySelector('[aria-checked="true"]')!;
+        const box = el.getBoundingClientRect();
+        const inner = button.getBoundingClientRect();
+        const corner = (of: Element, height: number) => Math.min(parseFloat(getComputedStyle(of).borderTopLeftRadius), height / 2);
+        return { track: corner(el, box.height), picked: corner(button, inner.height), gap: inner.top - box.top };
+      });
+      expect(Math.abs(track - gap - picked), `track ${track}, picked ${picked}, gap ${gap}`).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
 test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/components");
@@ -294,30 +415,43 @@ test("the filter in the address wins over what a browser puts back", async ({ pa
   await expect(page).toHaveURL(/\?show=pro$/);
 });
 
+test("the screens page shows only what is free or only Pro", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/screens");
+  const main = page.getByRole("main");
+  const free = main.getByRole("heading", { level: 2, name: "Auth" });
+  const pro = main.getByRole("heading", { level: 2, name: "Billing and upgrades" });
+  await main.getByRole("radio", { name: /^All/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+  await expect(free).toBeVisible();
+  await expect(pro).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(free).toBeHidden();
+  await expect(pro).toBeVisible();
+  /* The address has it, so a link can open the page filtered. */
+  await expect(page).toHaveURL(/\/screens\?show=pro$/);
+  await page.reload();
+  await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
+  await expect(free).toBeHidden();
+});
+
+test("the blocks are all Pro, so they have no filter, and an old address opens the list", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/blocks/data");
+  await expect(page).toHaveURL(/\/blocks$/);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 2, name: "AI assistant app" })).toBeVisible();
+  await expect(main.getByRole("radio")).toHaveCount(0);
+});
+
 for (const [kind, title, group, inside, href] of [
   ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
   ["blocks", "Blocks", "AI assistant app", "Composer Pro", "/blocks/ai-assistant-app"],
 ]) {
-  test(`the ${kind} page shows only what is free or only Pro, and a group opens its page`, async ({ page }) => {
+  test(`a group of the ${kind} unfolds in the sidebar, and its name opens its page`, async ({ page }) => {
     await page.setViewportSize(SIZES.desktop);
     await open(page, `/${kind}`);
-    const main = page.getByRole("main");
-    const free = main.getByRole("heading", { level: 2, name: "Auth" });
-    const pro = main.getByRole("heading", { level: 2, name: group });
-    await main.getByRole("radio", { name: /^All/ }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
-    await expect(free).toBeVisible();
-    await expect(pro).toBeHidden();
-    await page.keyboard.press("ArrowRight");
-    await expect(free).toBeHidden();
-    await expect(pro).toBeVisible();
-    /* The address has it, so a link can open the page filtered. */
-    await expect(page).toHaveURL(new RegExp(`/${kind}\\?show=pro$`));
-    await page.reload();
-    await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
-    await expect(free).toBeHidden();
-
     const list = page.getByRole("navigation", { name: title, exact: true });
     const item = list.getByRole("link", { name: inside, exact: true });
     const name = list.getByRole("link", { name: new RegExp(`^${group}`) });
@@ -496,14 +630,20 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 test("the menu on a phone opens a page", async ({ page }) => {
   await page.setViewportSize(SIZES.phone);
   await open(page, "/");
-  await page.getByRole("button", { name: /menu/i }).first().click();
-  await page.getByRole("dialog").getByRole("link", { name: "Components", exact: true }).click();
+  const button = page.getByRole("button", { name: "Menu", exact: true });
+  await button.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(button).toBeFocused();
+  await button.click();
+  await page.getByRole("dialog").getByRole("list", { name: "Library" }).getByRole("link", { name: /^Components/ }).click();
   await page.waitForURL("**/components");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
 });
 
-/* How far the row at the top of the home page has moved to the left of where it ends. */
+/* How far the row of screens on the home page has moved to the left of where it ends. */
 const rowAt = (page: Page) => page.locator(".home-row-track").evaluate((el) => el.getBoundingClientRect().left);
 /* Safari's engine puts a row that stops a pixel or two back, a moment later. */
 const standsStill = (page: Page) =>
@@ -516,21 +656,23 @@ const standsStill = (page: Page) =>
     .toBe(0);
 
 for (const [size, viewport] of Object.entries(SIZES)) {
-  test(`the screens at the top of the home page move to the right by themselves, ${size}`, async ({ page }) => {
+  test(`the screens on the home page move to the right by themselves, ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await open(page, "/");
     const row = page.getByRole("region", { name: "Screens from Plain" });
+    await row.scrollIntoViewIfNeeded();
     const start = await rowAt(page);
     await expect.poll(() => rowAt(page)).toBeGreaterThan(start + 5);
 
     /* Nothing to scroll by hand, and no arrows or dots: one button, which stops the row and starts it again. */
-    await expect(row.getByRole("button")).toHaveCount(1);
-    await row.getByRole("button", { name: "Stop the screens" }).press("Enter");
-    await expect(row.getByRole("button", { name: "Move the screens" })).toBeFocused();
+    const search = page.locator("#search");
+    await expect(row.getByRole("button")).toHaveCount(0);
+    await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
+    await expect(search.getByRole("button", { name: "Move the screens" })).toBeFocused();
     await standsStill(page);
     const stopped = await rowAt(page);
-    await row.getByRole("button", { name: "Move the screens" }).press("Enter");
+    await search.getByRole("button", { name: "Move the screens" }).press("Enter");
     await expect.poll(() => rowAt(page)).toBeGreaterThan(stopped);
 
     /* The keyboard gets to every one. The row brings it into the window and waits there. */
@@ -548,14 +690,27 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-test("the screens at the top stay still for less motion, and the keyboard and the mouse still get to them", async ({ page }) => {
+test("the search on the home page types itself, and the row shows what it finds", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "/");
+  const search = page.locator("#search");
+  await search.getByRole("region").scrollIntoViewIfNeeded();
+  await expect(search.getByRole("button", { name: "Search for Sign in" })).toBeVisible();
+  await expect(search.getByRole("button", { name: "Search for Checkout" })).toBeVisible({ timeout: 15_000 });
+  await expect(search.getByRole("link").first()).toHaveAccessibleName(/checkout/i);
+  /* The words are a button that opens the search with them. */
+  await search.getByRole("button", { name: "Search for Checkout" }).press("Enter");
+  await expect(page.getByRole("dialog").getByRole("combobox")).toHaveValue("Checkout");
+});
+
+test("the screens on the home page stay still for less motion, and the keyboard and the mouse still get to them", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/");
   const row = page.getByRole("region", { name: "Screens from Plain" });
   const start = await rowAt(page);
   await page.waitForTimeout(300);
   expect(await rowAt(page)).toBe(start);
-  await expect(row.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Stop the screens" })).toBeHidden();
   await row.getByRole("link").first().focus();
   await page.keyboard.press("Tab");
   await expect(row.getByRole("listitem").nth(1)).toBeInViewport({ ratio: 0.8 });
@@ -568,58 +723,29 @@ test("the screens at the top stay still for less motion, and the keyboard and th
   }).toPass();
 });
 
-test("the home page shows a product, parts that follow the tokens and the line to install, by keyboard", async ({ page }) => {
+test("the library on the home page works for a visitor, and the rest of the page leads on, by keyboard", async ({ page }) => {
   await open(page, "/");
+  const library = page.getByRole("region", { name: "The library" });
+  await expect(library.getByRole("link", { name: "AI assistant", exact: true })).toHaveAttribute("href", "/products/ai-assistant-app");
+  await expect(library.getByRole("button", { name: "Saved" })).toBeHidden();
+  /* One row, which changes with the tab and the price. */
+  await expect(library.getByRole("listitem").filter({ has: page.locator("img") })).toHaveCount(3);
+  await library.getByRole("button", { name: "Blocks" }).press("Enter");
+  await expect(library.getByRole("button", { name: "Blocks" })).toHaveAttribute("aria-pressed", "true");
+  await expect(library.getByRole("listitem").filter({ has: page.locator("img"), visible: true })).toHaveCount(3);
+  await library.getByRole("button", { name: "free", exact: true }).press("Enter");
+  await expect(library.getByText("Nothing here with this filter.")).toBeVisible();
+  await library.getByRole("button", { name: "Search the library" }).press("Enter");
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
+  await page.keyboard.press("Escape");
 
-  /* Every finished app is one link, with a picture that fills its tile. */
-  const apps = page.locator("#products").getByRole("link");
-  await expect(page.locator("#products").getByRole("link", { name: "Clinic notes" })).toHaveAttribute("href", "/products/clinic-notes-app");
-  const desktop = page.viewportSize()!;
-  for (const width of [390, 640, desktop.width]) {
-    await page.setViewportSize({ width, height: desktop.height });
-    for (const app of await apps.all()) {
-      await app.scrollIntoViewIfNeeded();
-      const img = app.locator("img:visible");
-      await expect.poll(() => img.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0)).toBe(true);
-      const short = await app.evaluate((link) => {
-        const tile = link.firstElementChild!.getBoundingClientRect();
-        const picture = [...link.querySelectorAll("img")].find((one) => one.offsetWidth)!.getBoundingClientRect();
-        return Math.max(tile.bottom - picture.bottom, tile.right - picture.right, picture.left - tile.left, picture.top - tile.top);
-      });
-      expect(short, `${await app.innerText()} at ${width}px`).toBeLessThanOrEqual(1);
-    }
-  }
+  /* A tile for each kind of thing. */
+  const kinds = page.locator("#library");
+  for (const [name, href] of [["Products", "/products"], ["Screens", "/screens"], ["Blocks", "/blocks"], ["Components", "/components"], ["Icons", "/icons"]]) await expect(kinds.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
 
-  /* The screens are links too, and the row on a phone brings the one with the focus into view. */
-  const screens = page.locator("#screens").getByRole("listitem").getByRole("link");
-  await expect(screens).toHaveCount(5);
-  await expect(page.locator("#screens").getByRole("link", { name: "See all screens" })).toHaveAttribute("href", "/screens");
-  await page.setViewportSize({ width: 390, height: desktop.height });
-  await screens.last().focus();
-  await expect(screens.last()).toBeInViewport({ ratio: 0.5 });
-  await expect.poll(() => screens.last().locator("img").evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0)).toBe(true);
-  await page.setViewportSize(desktop);
-
-  const parts = page.locator("#parts");
-  await parts.getByRole("slider", { name: "Goal" }).press("ArrowRight");
-  await expect(parts.getByText("25", { exact: true }).first()).toBeVisible();
-  /* The day at the start of the range is in the accent, and the box around the parts has the tokens. */
-  const day = parts.getByRole("button", { name: /January 12th, 2027/ });
-  const before = await day.evaluate((one) => getComputedStyle(one).backgroundColor);
-  await parts.getByRole("button", { name: "Green" }).press("Enter");
-  await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
-  await expect(day).not.toHaveCSS("background-color", before);
-  await parts.getByRole("slider", { name: "Corners" }).press("Home");
-  const team = parts.getByRole("textbox", { name: "Team name" });
-  await expect(team).toHaveCSS("border-radius", "0px");
-  const tall = (await team.boundingBox())!.height;
-  await parts.getByRole("tab", { name: "Comfortable" }).press("ArrowRight");
-  await expect.poll(async () => (await team.boundingBox())!.height).toBeLessThan(tall);
-
-  const start = page.locator("#start");
-  await start.getByRole("tab", { name: "With your agent" }).press("ArrowRight");
-  await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
-  await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+  const agent = page.locator("#agent");
+  await agent.getByRole("button", { name: "VS Code", exact: true }).press("Enter");
+  await expect(agent.getByText(/^code --add-mcp/)).toBeVisible();
 
   /* The prices are the ones of the pricing page. */
   const prices = async (list: ReturnType<typeof page.locator>) => (await list.innerText()).match(/\$\d+/g);
@@ -654,12 +780,11 @@ test("the address of a step opens that step, live", async ({ page }) => {
 });
 
 test("a free screen on the home page can be tried from its page, and a name nobody has is not found", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/");
-  const phone = page.locator("#screens").getByRole("link", { name: "Sky auth" });
-  /* The section rises as it comes into view, and a click on something that moves can miss. */
-  await phone.scrollIntoViewIfNeeded();
-  await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
-  await phone.click();
+  const phone = page.locator("#search").getByRole("link", { name: "Sky auth" });
+  await phone.focus();
+  await phone.press("Enter");
   await page.waitForURL("**/screens/sky-auth-screen");
   await page.getByRole("link", { name: /^Open .* in the whole window$/ }).first().click();
   await page.waitForURL("**/try/sky-auth-screen*");
@@ -688,14 +813,9 @@ test("the bar over a screen follows it, and a change of mode keeps what was type
   await page.goBack();
   await page.waitForURL("**/screens");
 
-  await open(page, "/try/issues-screen");
-  /* Before the screen runs, its links are plain ones, and lead to pages that are not there. */
-  await ready((await (await page.locator("iframe").elementHandle())!.contentFrame())!);
-  await screen.getByRole("link", { name: "Inbox" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
+  await open(page, "/try/focus-issues-screen");
   await page.getByRole("link", { name: "Get the code" }).click();
-  await page.waitForURL("**/screens/inbox-screen");
+  await page.waitForURL("**/screens/focus-issues-screen");
   await expect(page.locator('iframe[title$=", live"]')).toHaveCount(0);
 });
 
@@ -712,7 +832,8 @@ for (const width of [1024, 768, 320])
 /** Every dot of the drawing in the footer, as one string. */
 const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-test("the drawing in the footer is only decoration, and follows the mouse and the mode", async ({ page }) => {
+/** Goes to the footer, where the drawing shows. Answers a place on the left hill, for the mouse. */
+async function hill(page: Page) {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/pricing");
   const art = page.locator("[data-footer-art]");
@@ -720,35 +841,29 @@ test("the drawing in the footer is only decoration, and follows the mouse and th
   const blank = await drawing(page);
   await art.scrollIntoViewIfNeeded();
   await expect.poll(() => drawing(page)).not.toBe(blank);
-  /* The light has come up when two looks at it are the same. */
-  const settled = async () => {
-    let last = "";
-    await expect.poll(async () => { const before = last; last = await drawing(page); return last === before; }, { intervals: [300] }).toBe(true);
-    return last;
-  };
-  const rest = await settled();
-  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
   const box = (await art.boundingBox())!;
-  await page.mouse.move(box.x + 1200, box.y + 60);
+  return { x: box.x + box.width / 2 - 200, y: box.y + box.height - 160 };
+}
+
+test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
+  const { x, y } = await hill(page);
+  const rest = await drawing(page);
+  await page.mouse.move(x, y);
   await expect.poll(() => drawing(page)).not.toBe(rest);
-  const lit = await settled();
+  await page.mouse.move(x, 10);
+  await expect.poll(() => drawing(page)).toBe(rest);
   await page.keyboard.press("d");
-  await expect.poll(() => drawing(page)).not.toBe(lit);
+  await expect.poll(() => drawing(page)).not.toBe(rest);
 });
 
 test("the drawing in the footer stands still for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize(SIZES.desktop);
-  await open(page, "/pricing");
-  const art = page.locator("[data-footer-art]");
-  const blank = await drawing(page);
-  await art.scrollIntoViewIfNeeded();
-  await expect.poll(() => drawing(page)).not.toBe(blank);
-  const first = await drawing(page);
-  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
-  const box = (await art.boundingBox())!;
-  await page.mouse.move(box.x + 1200, box.y + 60);
-  expect(await drawing(page)).toBe(first);
+  const { x, y } = await hill(page);
+  const rest = await drawing(page);
+  await page.mouse.move(x, y);
+  /* Two frames later it would have started. */
+  await page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(next)))));
+  expect(await drawing(page)).toBe(rest);
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {
@@ -762,3 +877,45 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     }
   });
 }
+
+/* A page, and the address of a card on it that is a link. */
+const CARDS = [
+  ["/", "/products/ai-assistant-app"],
+  ["/products", "/products/clinic-notes-app"],
+  ["/products/ai-assistant-app", "/products/ai-assistant-app/flow-welcome"],
+  ["/pro", "/screens#billing"],
+  ["/screens/auth", "/screens/wave-auth-screen"],
+  ["/blocks/ai-assistant-app", "/products/ai-assistant-app/composer"],
+  ["/components", "/components/button"],
+  ["/docs", "/docs/installation"],
+  ["/design-system", "/design-system/colour"],
+];
+
+test("a card stands still under the mouse", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  for (const [path, href] of CARDS) {
+    await open(page, path);
+    /* The cards of a product are under a tab. */
+    if (path.startsWith("/products/")) await page.getByRole("tab", { name: /^Flows/ }).click();
+    const link = page.locator("main").locator(`a[href="${href}"]`).filter({ visible: true }).last();
+    /* How the card and all in it look, once the browser has drawn it, and what moves in it. */
+    const look = () =>
+      link.evaluate(async (a) => {
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const card = a.closest("li, [data-slot=preview-card]") ?? a.parentElement!;
+        return {
+          moving: card.getAnimations({ subtree: true }).length,
+          parts: [card, ...card.querySelectorAll("*")].map((part) => {
+            const { scale, translate, transform, boxShadow, borderColor, backgroundColor, color, opacity } = getComputedStyle(part);
+            return [scale, translate, transform, boxShadow, borderColor, backgroundColor, color, opacity].join(" ");
+          }),
+        };
+      });
+    await link.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    await expect.poll(async () => (await look()).moving, `${path} is still before`).toBe(0);
+    const before = await look();
+    await link.hover();
+    expect(await look(), `${href} on ${path}`).toEqual(before);
+  }
+});

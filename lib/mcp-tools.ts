@@ -34,7 +34,7 @@ export const TOOLS = [
     title: "Search the kit",
     json: true,
     description:
-      "Find anything in Plain by what it does: components, blocks (finished parts of an app), screens (whole pages) and icons, in one list, best first, with the kind of each. Knows common other names such as modal, snackbar, login, kanban, chart and pricing. Call this first when the user describes a need rather than naming a part.",
+      "Find anything in Plain by what it does: components, screens (whole pages) and icons, in one list, best first, with the kind of each. Knows common other names such as modal, snackbar, login, kanban and chart. Call this first when the user describes a need rather than naming a part.",
     args: [
       ["query", "string", "What you are looking for, in a few words."],
       ["limit", "number", "Optional. How many results, 1 to 25. Default 8."],
@@ -51,38 +51,20 @@ export const TOOLS = [
     ],
   },
   {
-    name: "list_blocks",
-    title: "List blocks",
-    json: true,
-    description:
-      "List every Plain block with its registry name and a one-line description. A block is a finished part of an app built from Plain components, such as an app shell, sign in buttons for other accounts, a kanban board, an event calendar, a billing page or a chat composer. Call this before you build a layout, a settings or list view, a board, a calendar, a setup checklist or a chat box by hand. A whole sign in or onboarding is a screen: see list_screens.",
-    args: [],
-  },
-  {
-    name: "get_block",
-    title: "Get a block",
-    description:
-      "Get everything needed to use one Plain block: the install command, the components it brings, a usage example, its props, what is left to you and the full source file. Take the name from list_blocks.",
-    args: [
-      ["name", "string", "The registry name, for example app-shell or team-members."],
-      ["include_source", "boolean", "Optional. Set false to leave the source file out. Default true."],
-    ],
-  },
-  {
     name: "list_screens",
     title: "List screens",
     json: true,
     description:
-      "List every Plain screen with its registry name, category and a one-line description. A screen is a whole page built from Plain blocks, such as an overview, an inbox, an issue list, one issue, a board, a calendar, projects, settings, a plans page, a chat with an agent, sign in, sign up, a forgotten password, onboarding, documents, a CRM, team chat, mail, support, files, analytics, a table, orders or a not found page. Call this first when the user asks for a page or an app, before list_blocks.",
+      "List every Plain screen with its registry name, category and a one-line description. A screen is a whole page or a whole flow with a look of its own, such as sign in, sign up, a forgotten password, onboarding, an issue tracker, a board, projects, a timeline, a calendar, documents, a CRM, team chat, mail, support, files, analytics, a table, orders or a home page. Call this first when the user asks for a page or an app.",
     args: [],
   },
   {
     name: "get_screen",
     title: "Get a screen",
     description:
-      "Get everything needed to use one Plain screen: the install command, the blocks and components it brings, a usage example, its props, what is left to you and the full source file. Take the name from list_screens.",
+      "Get everything needed to use one Plain screen: the install command, the components it brings, a usage example, its props, what is left to you and the full source file. Take the name from list_screens.",
     args: [
-      ["name", "string", "The registry name, for example overview-screen or settings-screen."],
+      ["name", "string", "The registry name, for example pill-auth-screen or meadow-home-screen."],
       ["include_source", "boolean", "Optional. Set false to leave the source file out. Default true."],
     ],
   },
@@ -112,7 +94,7 @@ export const TOOLS = [
     title: "Get the install command",
     json: true,
     description:
-      "Get the shadcn CLI command that adds one or more Plain components, blocks, screens or icons to a project, with the files it writes and the packages it installs. Take the names from list_components, search_components, list_blocks, list_screens or search_icons. An icon is icon-<name>, icons is the whole set, and tokens is the token file.",
+      "Get the shadcn CLI command that adds one or more Plain components, screens or icons to a project, with the files it writes and the packages it installs. Take the names from list_components, search_components, list_screens or search_icons. An icon is icon-<name>, icons is the whole set, and tokens is the token file.",
     args: [
       ["names", "string[]", "One to forty registry names."],
       ["package_manager", '"pnpm" | "npm" | "yarn" | "bun"', "Optional. Default npm."],
