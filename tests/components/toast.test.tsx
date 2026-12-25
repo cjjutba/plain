@@ -121,3 +121,112 @@ it("does not show a toast that was dismissed while it waited", async () => {
   await gone();
   expect(screen.queryByText("Second")).toBeNull();
 });
+
+/* What is on the page, the newest first. */
+const shown = () => [...document.querySelectorAll("[data-sonner-toast]:not([data-removed=true]) [data-title]")].map((one) => one.textContent);
+const many = (count: number, name = "Saved") => Array.from({ length: count }, (_, at) => `${name} ${at + 1}`);
+
+it("draws only the newest of a hundred toasts that come at once, in order", async () => {
+  render(<Toaster />);
+  let most = 0;
+  const watch = new MutationObserver(() => (most = Math.max(most, document.querySelectorAll("[data-sonner-toast]").length)));
+  watch.observe(document.body, { childList: true, subtree: true });
+  act(() => many(100).forEach((name) => toast(name)));
+  await gone();
+  watch.disconnect();
+  expect(shown()).toEqual(many(100).slice(-12).reverse());
+  expect(most).toBeLessThanOrEqual(15);
+});
+
+it("closes toasts far under the pile when more keep coming", async () => {
+  render(<Toaster />);
+  for (const name of many(30)) await act(async () => { toast(name); await new Promise((done) => setTimeout(done, 20)); });
+  await gone();
+  expect(shown()).toEqual(many(30).slice(-12).reverse());
+});
+
+it.each<[string, () => unknown]>([
+  ["an id", () => toast("Kept", { id: "kept" })],
+  ["an action", () => toast("Kept", { action: { label: "Undo", onClick: () => {} } })],
+  ["a cancel button", () => toast("Kept", { cancel: { label: "No", onClick: () => {} } })],
+  ["onDismiss", () => toast("Kept", { onDismiss: () => {} })],
+  ["onAutoClose", () => toast("Kept", { onAutoClose: () => {} })],
+  ["no end", () => toast("Kept", { duration: Infinity })],
+  ["a longer time than the rest", () => toast("Kept", { duration: 60_000 })],
+  ["an element in it", () => toast(<b>Kept</b>)],
+  ["a loading state", () => toast.loading("Kept")],
+  ["a promise", () => toast.promise(new Promise(() => {}), { loading: "Kept" })],
+  ["its own drawing", () => toast.custom(() => <b>Kept</b>)],
+])("never leaves out a toast with %s, and keeps its place", async (_, send) => {
+  render(<Toaster />);
+  act(() => {
+    many(20, "Before").forEach((name) => toast(name));
+    send();
+    many(20, "After").forEach((name) => toast(name));
+  });
+  await gone();
+  const names = shown();
+  expect(names.filter((name) => name === "Kept")).toHaveLength(1);
+  expect(names.slice(0, 12)).toEqual(many(20, "After").slice(-12).reverse());
+  expect(names.slice(names.indexOf("Kept")).some((name) => name?.startsWith("After"))).toBe(false);
+  expect(names.slice(0, names.indexOf("Kept")).some((name) => name?.startsWith("Before"))).toBe(false);
+});
+
+it("leaves out nothing that the Toaster shows", async () => {
+  const { unmount } = render(<Toaster visibleToasts={30} />);
+  act(() => many(35).forEach((name) => toast(name)));
+  await gone();
+  expect(shown()).toHaveLength(35);
+  act(() => void toast.dismiss());
+  await gone();
+  unmount();
+  render(<Toaster duration={Infinity} />);
+  act(() => many(20).forEach((name) => toast(name)));
+  await gone();
+  expect(shown()).toHaveLength(20);
+});
+
+it("counts the toasts of each corner on their own", async () => {
+  render(<Toaster />);
+  act(() => {
+    toast("Alone", { position: "top-left" });
+    many(20).forEach((name) => toast(name));
+  });
+  await gone();
+  expect(shown()).toContain("Alone");
+});
+
+it("closes and updates a toast by its id before it is on the page", async () => {
+  render(<Toaster />);
+  act(() => {
+    const ids = many(6).map((name) => toast(name));
+    expect(new Set(ids).size).toBe(6);
+    toast.dismiss(ids[4]);
+    toast.success("Done", { id: ids[5] });
+    expect(toast.getToasts()).toHaveLength(5);
+  });
+  await gone();
+  expect(shown()).toEqual(["Done", "Saved 4", "Saved 3", "Saved 2", "Saved 1"]);
+});
+
+it("shows none of the toasts that wait after all are closed", async () => {
+  render(<Toaster />);
+  act(() => {
+    many(20).forEach((name) => toast(name));
+    toast.dismiss();
+  });
+  await gone();
+  /* The first three were on their way. Sonner can miss a close that comes before it drew them. */
+  expect(shown().filter((name) => !many(3).includes(name!))).toEqual([]);
+});
+
+it("keeps a plain toast that got an Undo later", async () => {
+  render(<Toaster />);
+  let id: string | number = "";
+  act(() => void (id = toast("Moving")));
+  await screen.findByText("Moving");
+  act(() => void toast("Moved", { id, action: { label: "Undo", onClick: () => {} } }));
+  act(() => many(30).forEach((name) => toast(name)));
+  await gone();
+  expect(screen.queryByRole("button", { name: "Undo" })).not.toBeNull();
+});

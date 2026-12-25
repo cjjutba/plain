@@ -35,6 +35,13 @@ const classNames: ClassNames = {
  * told which one the page is in. Pass `theme` to set it yourself.
  */
 function Toaster({ style, toastOptions, ...props }: ToasterProps) {
+  const { id, visibleToasts = 3 } = props
+  const duration = toastOptions?.duration ?? props.duration
+  React.useEffect(() => {
+    const mine = { id, visibleToasts, duration }
+    toasters.add(mine)
+    return () => void toasters.delete(mine)
+  }, [id, visibleToasts, duration])
   const dark = React.useSyncExternalStore(
     watchMode,
     () => document.documentElement.classList.contains("dark"),
@@ -135,11 +142,103 @@ function watched(id: Id, data: ExternalToast): ExternalToast {
   }
 }
 
-function inTurn<Message>(show: (message: Message, data?: ExternalToast) => Id) {
+/*
+ * Sonner draws every toast it gets on its own and measures all the others again,
+ * though it shows three. A hundred in a second would stop the page. So the first few
+ * of a frame go straight on, and the rest wait until those are drawn. Then the ones
+ * that lie too deep to be seen are left out, or closed if they were on the page.
+ * That is only for plain words. A toast with an id, a button or a callback, or one
+ * that stays, is always shown.
+ */
+const AT_ONCE = 3
+const UNDER = 9
+
+type Plain = { id: Id; data?: ExternalToast; send?: () => void }
+const toasters = new Set<{ id?: string; visibleToasts: number; duration?: number }>()
+let held: Plain[] = []
+let drawn: Id[] = []
+let count = 0
+let sent = 0
+let waits = false
+
+function isPlain(message: unknown, data: ExternalToast = {}) {
+  const words = [message, data.description].every((one) => one == null || typeof one === "string" || typeof one === "number")
+  return words && !data.action && !data.cancel && !data.onDismiss && !data.onAutoClose && typeof requestAnimationFrame === "function"
+}
+
+/** The toasts that have too many newer ones on top, which stay at least as long. */
+function buried(all: Plain[]) {
+  const piles = new Map<string, number[]>()
+  return all.toReversed().filter(({ data }) => {
+    const places = [...toasters].filter((one) => (one.id || "") === (data?.toasterId || ""))
+    const time = data?.duration || Math.max(...places.map((one) => one.duration || 4000))
+    if (!places.length || time === Infinity) return false
+    const name = `${data?.toasterId} ${data?.position}`
+    const pile = piles.get(name) ?? []
+    piles.set(name, pile)
+    if (pile.filter((other) => other >= time).length >= UNDER + Math.max(...places.map((one) => one.visibleToasts))) return true
+    pile.push(time)
+    return false
+  })
+}
+
+function sendHeld() {
+  /* One that got a button, a callback or a loading state since is not plain any more. */
+  const now = new Map(sonner.getToasts().map((one) => [one.id, one]))
+  const open = drawn.flatMap((id): Plain[] => {
+    const one = now.get(id)
+    return one && "title" in one && !one.jsx && !one.promise && one.type !== "loading" && isPlain(one.title, one) ? [{ id, data: one }] : []
+  })
+  const out = new Set(buried([...open, ...held]))
+  const next = held.filter((one) => !out.has(one))
+  drawn = [...open.filter((one) => !out.has(one)), ...next].map((one) => one.id)
+  held = []
+  for (const { id, send } of out) {
+    if (send) continue
+    leave(id)
+    sonner.dismiss(id)
+  }
+  next.forEach((one) => one.send?.())
+}
+
+/** Runs after the toasts that wait, so nothing passes them. */
+function inOrder<Run extends (...args: never[]) => unknown>(run: Run) {
+  return ((...args) => {
+    if (held.length) sendHeld()
+    return run(...args)
+  }) as Run
+}
+
+function paced(send: (id?: Id) => Id, data?: ExternalToast) {
+  if (!waits) {
+    waits = true
+    /* Sonner draws from a timer, so a timer after the frame comes when it is done. */
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        waits = false
+        sent = 0
+        sendHeld()
+      })
+    )
+  }
+  if (sent < AT_ONCE) {
+    sent += 1
+    const id = send()
+    drawn.push(id)
+    return id
+  }
+  const id = `held-${(count += 1)}`
+  held.push({ id, data, send: () => void send(id) })
+  return id
+}
+
+function inTurn<Message>(show: (message: Message, data?: ExternalToast) => Id, stays = false) {
+  const now = inOrder(show)
   return (message: Message, data?: ExternalToast) => {
     const id = data?.id
-    if (id === undefined) return show(message, data)
-    const send = () => void show(message, watched(id, data!))
+    if (id === undefined && !stays && isPlain(message, data)) return paced((mine) => show(message, mine ? { ...data, id: mine } : data), data)
+    if (id === undefined) return now(message, data)
+    const send = () => void now(message, watched(id, data!))
     const old = leaving.get(id)
     if (old) old.waiting.push(send)
     else send()
@@ -154,10 +253,14 @@ const toast: typeof sonner = Object.assign(inTurn(sonner), {
   warning: inTurn(sonner.warning),
   error: inTurn(sonner.error),
   message: inTurn(sonner.message),
-  loading: inTurn(sonner.loading),
-  custom: inTurn(sonner.custom),
+  loading: inTurn(sonner.loading, true),
+  custom: inTurn(sonner.custom, true),
+  promise: inOrder(sonner.promise),
+  getToasts: inOrder(sonner.getToasts),
+  getHistory: inOrder(sonner.getHistory),
   dismiss: (id?: Id) => {
     for (const [one, old] of leaving) if (id === undefined || id === one) old.waiting = []
+    held = id === undefined ? [] : held.filter((one) => one.id !== id)
     return sonner.dismiss(id)
   },
 })
