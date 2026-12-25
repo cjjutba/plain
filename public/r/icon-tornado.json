@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tornado",
+  "title": "Tornado icon",
+  "description": "It whirls from side to side.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/tornado.tsx",
+      "content": "import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M2 2.5h12\" },\n  { part: \"two\", as: \"line\", d: \"M3.75 5.5H13\", stone: true },\n  { part: \"three\", as: \"line\", d: \"M6 8.5h5.5\" },\n  { part: \"four\", as: \"line\", d: \"M7.25 11.5h3\" },\n  { part: \"five\", as: \"line\", d: \"M8 14.25h1\" },\n]\n\n/* It whirls from side to side. */\nconst motion: IconMotion = {\n  one: shift(0.7, 0),\n  two: shift(-0.9, 0, { delay: 40 }),\n  three: shift(1, 0, { delay: 80 }),\n  four: shift(-1, 0, { delay: 120 }),\n  five: shift(1, 0, { delay: 160 }),\n}\n\nfunction TornadoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TornadoIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tornado.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

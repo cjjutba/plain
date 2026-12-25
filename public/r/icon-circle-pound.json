@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-pound",
+  "title": "Circle pound icon",
+  "description": "The coin is tossed and lands.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-pound.tsx",
+      "content": "import { Icon, flip, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"coin\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"sign\", as: \"line\", d: \"M10.4 5.6c-.3-.75-.9-1.15-1.65-1.15-1.05 0-1.75.75-1.75 1.85 0 1.35.6 2.1.6 3.2 0 .85-.45 1.55-1.35 1.95h4.35M5.75 8.1h3.5\", cut: true, stone: true },\n]\n\n/* The coin is tossed and lands. */\nconst motion: IconMotion = {\n  coin: flip(),\n  sign: flip(),\n}\n\nfunction CirclePoundIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CirclePoundIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-pound.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

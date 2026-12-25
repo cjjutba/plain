@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-languages",
+  "title": "Languages icon",
+  "description": "One script gives way to the other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/languages.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M1.75 3.5h7M5.25 1.75V3.5M7.4 3.5c-.55 2.65-2.4 4.75-5.4 6M3.4 5.9c.75 1.4 1.75 2.4 3.1 3.1\" },\n  { part: \"two\", as: \"line\", d: \"M8 14.25l3-7.25h.5l3 7.25M9 12h4.5\", stone: true },\n]\n\n/* One script gives way to the other. */\nconst motion: IconMotion = {\n  one: nudge(-0.6, -0.6),\n  two: nudge(0.6, 0.6, { delay: 60 }),\n}\n\nfunction LanguagesIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LanguagesIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/languages.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

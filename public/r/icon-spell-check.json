@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-spell-check",
+  "title": "Spell check icon",
+  "description": "The tick is drawn under the word.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/spell-check.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letters\", as: \"line\", d: \"M2 8l2.1-6h.4l2.1 6M2.75 6h3.1M9.25 2v6h1.9a1.65 1.65 0 0 0 0-3.3 1.35 1.35 0 0 0 0-2.7ZM9.5 4.7h1.75\" },\n  { part: \"tick\", as: \"line\", d: \"M6 12l2.25 2.25L13.5 9.5\", stone: true },\n]\n\n/* The tick is drawn under the word. */\nconst motion: IconMotion = {\n  letters: settle(0.3),\n  tick: draw({ delay: 60 }),\n}\n\nfunction SpellCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SpellCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/spell-check.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

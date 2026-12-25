@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-parachute",
+  "title": "Parachute icon",
+  "description": "It floats down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/parachute.tsx",
+      "content": "import { Icon, drift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"canopy\", as: \"body\", d: \"M1.5 7.25C1.5 3.8 4.3 1.5 8 1.5s6.5 2.3 6.5 5.75Z\", low: true },\n  { part: \"ribs\", as: \"line\", d: \"M5.25 7C5.25 4.75 6.1 2.9 8 1.75c1.9 1.15 2.75 3 2.75 5.25\", cut: true },\n  { part: \"lines\", as: \"line\", d: \"M2 7.5l4.35 4.25M14 7.5l-4.35 4.25\" },\n  { part: \"load\", as: \"body\", d: \"M6.9 11.5h2.2c.56 0 .9 .34 .9 .9v1.2c0 .56-.34 .9-.9 .9h-2.2c-.56 0-.9-.34-.9-.9v-1.2c0-.56 .34-.9 .9-.9Z\", stone: true },\n]\n\n/* It floats down. */\nconst motion: IconMotion = {\n  canopy: drift(0.7),\n  ribs: drift(0.7),\n  lines: drift(0.7),\n  load: drift(0.7, { delay: 60 }),\n}\n\nfunction ParachuteIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ParachuteIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/parachute.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

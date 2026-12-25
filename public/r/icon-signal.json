@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-signal",
+  "title": "Signal icon",
+  "description": "The bars rise one after the other.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/signal.tsx",
+      "content": "import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M2.5 13.5v-1.5\" },\n  { part: \"two\", as: \"line\", d: \"M6.25 13.5V9\" },\n  { part: \"three\", as: \"line\", d: \"M10 13.5V6\" },\n  { part: \"four\", as: \"line\", d: \"M13.5 13.5V2.5\", stone: true },\n]\n\n/* The bars rise one after the other. */\nconst motion: IconMotion = {\n  one: stretchY(0.4, \"2px 13.5px\"),\n  two: stretchY(0.4, \"6px 13.5px\", { delay: 60 }),\n  three: stretchY(0.4, \"10px 13.5px\", { delay: 120 }),\n  four: stretchY(0.4, \"13px 13.5px\", { delay: 180 }),\n}\n\nfunction SignalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SignalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/signal.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

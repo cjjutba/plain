@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ladder",
+  "title": "Ladder icon",
+  "description": "It leans against the wall.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ladder.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rails\", as: \"line\", d: \"M4.25 1.5v13M11.75 1.5v13\" },\n  { part: \"rungs\", as: \"line\", d: \"M4.5 4h7M4.5 7h7M4.5 10h7M4.5 13h7\", stone: true },\n]\n\n/* It leans against the wall. */\nconst motion: IconMotion = {\n  rails: swing(5, \"8px 14.5px\"),\n  rungs: swing(5, \"8px 14.5px\"),\n}\n\nfunction LadderIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LadderIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ladder.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

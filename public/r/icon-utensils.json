@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-utensils",
+  "title": "Utensils icon",
+  "description": "The fork and the knife clink.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/utensils.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"fork\", as: \"line\", d: \"M2.5 1.5v3.25a2.5 2.5 0 0 0 5 0V1.5M5 1.5v13\" },\n  { part: \"knife\", as: \"body\", d: \"M12.5 1.5v8h-1.25c-.95 0-1.5-.5-1.5-1.4 0-3.3 1.1-5.7 2.75-6.6Z\", stone: true },\n  { part: \"knife\", as: \"line\", d: \"M12.5 9v5.5\", stone: true },\n]\n\n/* The fork and the knife clink. */\nconst motion: IconMotion = {\n  fork: swing(8, \"5px 14px\"),\n  knife: swing(-8, \"12.5px 14px\"),\n}\n\nfunction UtensilsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UtensilsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/utensils.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

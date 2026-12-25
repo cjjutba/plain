@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-panel-bottom",
+  "title": "Panel bottom icon",
+  "description": "The panel slides up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/panel-bottom.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"frame\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"panel\", as: \"line\", d: \"M1.75 9.5h12.5\", cut: true, stone: true },\n]\n\n/* The panel slides up. */\nconst motion: IconMotion = {\n  frame: settle(0.2),\n  panel: nudge(0, -1),\n}\n\nfunction PanelBottomIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PanelBottomIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/panel-bottom.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

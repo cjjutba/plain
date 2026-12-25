@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-film",
+  "title": "Film icon",
+  "description": "The strip runs one frame on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/film.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"strip\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"left\", as: \"line\", d: \"M4.75 2.5v11\", cut: true },\n  { part: \"right\", as: \"line\", d: \"M11.25 2.5v11\", cut: true },\n  { part: \"holes\", as: \"line\", d: \"M1.5 6.15h3.25M1.5 9.85h3.25M11.25 6.15h3.25M11.25 9.85h3.25\", cut: true, stone: true },\n]\n\n/* The strip runs one frame on. */\nconst motion: IconMotion = {\n  strip: settle(0.3),\n  left: settle(0.3),\n  right: settle(0.3),\n  holes: nudge(0, 1.1),\n}\n\nfunction FilmIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FilmIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/film.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

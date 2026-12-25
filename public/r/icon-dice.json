@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-dice",
+  "title": "Dice icon",
+  "description": "It rolls.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/dice.tsx",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"die\", as: \"body\", d: \"M5 2h6c1.86 0 3 1.14 3 3v6c0 1.86-1.14 3-3 3h-6c-1.86 0-3-1.14-3-3v-6c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"pips\", as: \"line\", d: \"M5.25 5.25h.1M10.75 5.25h.1M5.25 10.75h.1M10.75 10.75h.1\", cut: true },\n  { part: \"middle\", as: \"dot\", d: \"M8.75 8a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true, stone: true },\n]\n\n/* It rolls. */\nconst motion: IconMotion = {\n  die: turn(90),\n  pips: turn(90),\n  middle: turn(90),\n}\n\nfunction DiceIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DiceIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/dice.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

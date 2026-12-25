@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-usb",
+  "title": "USB drive icon",
+  "description": "It is plugged in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/usb.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"plug\", as: \"body\", d: \"M11.55 2.63l1.82 1.82c.38 .38 .38 .84 0 1.22l-2.13 2.13l-3.04-3.04l2.13-2.13c.38-.38 .84-.38 1.22 0Z\", low: true },\n  { part: \"plug\", as: \"line\", d: \"M10.79 4.3l-.3 .3M11.7 5.21l-.3 .3\", cut: true },\n  { part: \"body\", as: \"body\", d: \"M8.05 4.6l3.34 3.34c.47 .47 .47 1.05 0 1.52l-3.8 3.8c-1.13 1.13-2.52 1.13-3.65 0l-1.22-1.22c-1.13-1.13-1.13-2.52 0-3.65l3.8-3.8c.47-.47 1.05-.47 1.52 0Z\", over: true },\n  { part: \"light\", as: \"line\", d: \"M7.6 8.4l-1.37 1.37\", cut: true, stone: true },\n]\n\n/* It is plugged in. */\nconst motion: IconMotion = {\n  plug: nudge(1.2, -1.2),\n  body: nudge(1.2, -1.2),\n  light: nudge(1.2, -1.2, { delay: 50 }),\n}\n\nfunction UsbIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UsbIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/usb.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

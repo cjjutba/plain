@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-power",
+  "title": "Power icon",
+  "description": "The bar is pressed in, and the ring answers.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/power.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"line\", d: \"M11 3.1a6 6 0 1 1-6 0\" },\n  { part: \"bar\", as: \"line\", d: \"M8 1.5V7.5\", stone: true },\n]\n\n/* The bar is pressed in, and the ring answers. */\nconst motion: IconMotion = {\n  ring: pop(0.94, \"8px 8.5px\", { delay: 70 }),\n  bar: settle(1.3),\n}\n\nfunction PowerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PowerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/power.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

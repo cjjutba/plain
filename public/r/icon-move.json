@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-move",
+  "title": "Move icon",
+  "description": "All four heads push out from the middle.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/move.tsx",
+      "content": "import { Icon, pop, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cross\", as: \"line\", d: \"M8 2v12M2 8h12\" },\n  { part: \"up\", as: \"line\", d: \"M6 3.5L7.55 1.95Q8 1.34 8.45 1.95L10 3.5\" },\n  { part: \"down\", as: \"line\", d: \"M10 12.5L8.45 14.05Q8 14.66 7.55 14.05L6 12.5\" },\n  { part: \"left\", as: \"line\", d: \"M3.5 10L1.95 8.45Q1.34 8 1.95 7.55L3.5 6\", stone: true },\n  { part: \"right\", as: \"line\", d: \"M12.5 6L14.05 7.55Q14.66 8 14.05 8.45L12.5 10\", stone: true },\n]\n\n/* All four heads push out from the middle. */\nconst motion: IconMotion = {\n  cross: pop(1.05),\n  up: shift(0, -1),\n  down: shift(0, 1),\n  left: shift(-1, 0),\n  right: shift(1, 0),\n}\n\nfunction MoveIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoveIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/move.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

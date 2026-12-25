@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lungs",
+  "title": "Lungs icon",
+  "description": "They breathe in and out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lungs.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pipe\", as: \"line\", d: \"M8 1.5v4.25L6 7.25M8 5.75l2 1.5\", stone: true },\n  { part: \"lungs\", as: \"body\", d: \"M6 5.25c0-1-.45-1.5-1.2-1.5-1.95 0-3.3 4-3.3 7.35 0 1.6.75 2.4 2 2.4 1.6 0 2.5-.9 2.5-2.5Z\", low: true },\n  { part: \"lungs\", as: \"body\", d: \"M10 5.25c0-1 .45-1.5 1.2-1.5 1.95 0 3.3 4 3.3 7.35 0 1.6-.75 2.4-2 2.4-1.6 0-2.5-.9-2.5-2.5Z\", low: true },\n]\n\n/* They breathe in and out. */\nconst motion: IconMotion = {\n  pipe: settle(0.3),\n  lungs: pop(1.09, \"8px 7px\"),\n}\n\nfunction LungsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LungsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lungs.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

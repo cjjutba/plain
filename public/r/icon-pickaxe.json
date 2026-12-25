@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pickaxe",
+  "title": "Pickaxe icon",
+  "description": "It swings at the rock.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pickaxe.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"line\", d: \"M10.56 5.34l-7.89 7.89\" },\n  { part: \"head\", as: \"body\", d: \"M4.57 2.12C7.86 1.46 10.2 2.02 12.04 3.86s2.4 4.18 1.74 7.46c-.1 .43-.56 .43-.66 0c-.43-2.2-1.38-4.01-2.96-5.59s-3.39-2.53-5.59-2.96c-.43-.1-.43-.56 0-.66Z\", stone: true },\n]\n\n/* It swings at the rock. */\nconst motion: IconMotion = {\n  handle: swing(-15, \"3px 13px\"),\n  head: swing(-15, \"3px 13px\"),\n}\n\nfunction PickaxeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PickaxeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pickaxe.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-steering-wheel",
+  "title": "Steering wheel icon",
+  "description": "It steers left, then right.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/steering-wheel.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"wheel\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"hub\", as: \"body\", d: \"M9.75 8.75a1.75 1.75 0 1 1 -3.5 0a1.75 1.75 0 1 1 3.5 0Z\", cut: true, stone: true },\n  { part: \"spokes\", as: \"line\", d: \"M1.75 7.25c1.35-.6 2.8-.75 4.75.6M14.25 7.25c-1.35-.6-2.8-.75-4.75.6M8 10.75v3.5\", cut: true },\n]\n\n/* It steers left, then right. */\nconst motion: IconMotion = {\n  wheel: swing(30),\n  hub: swing(30),\n  spokes: swing(30),\n}\n\nfunction SteeringWheelIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SteeringWheelIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/steering-wheel.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

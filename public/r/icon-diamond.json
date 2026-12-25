@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-diamond",
+  "title": "Diamond icon",
+  "description": "It turns on its point.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/diamond.tsx",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shape\", as: \"body\", d: \"M9.24 2.17l4.6 4.6c.77 .77 .76 1.71 0 2.47l-4.6 4.6c-.77 .77-1.7 .77-2.47 0l-4.6-4.6c-.76-.76-.77-1.7 0-2.47l4.6-4.6c.76-.76 1.71-.76 2.47 0Z\", stone: true },\n]\n\n/* It turns on its point. */\nconst motion: IconMotion = {\n  shape: turn(90),\n}\n\nfunction DiamondIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DiamondIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/diamond.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

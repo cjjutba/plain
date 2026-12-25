@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-beer",
+  "title": "Beer icon",
+  "description": "The foam swells over the rim.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/beer.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mug\", as: \"body\", d: \"M2.5 5h8.5v7c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5Z\", low: true },\n  { part: \"handle\", as: \"line\", d: \"M11 7.25h1c1.15 0 1.75.6 1.75 1.75v1.25c0 1.15-.6 1.75-1.75 1.75h-1\" },\n  { part: \"ribs\", as: \"line\", d: \"M5.25 8.75v3M8.25 8.75v3\", cut: true },\n  { part: \"foam\", as: \"body\", d: \"M3.6 5.75C2.4 5.75 1.6 5 1.6 4s.8-1.75 1.9-1.75c.5-.5 1.15-.75 1.85-.75.8 0 1.45.3 1.95.85.35-.15.7-.2 1.1-.2 1.8 0 3.35.6 3.35 1.95 0 1-.8 1.65-1.9 1.65Z\", over: true, stone: true },\n]\n\n/* The foam swells over the rim. */\nconst motion: IconMotion = {\n  mug: settle(0.4),\n  handle: settle(0.4),\n  ribs: settle(0.4),\n  foam: pop(1.1, \"6.7px 5.75px\"),\n}\n\nfunction BeerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BeerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/beer.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

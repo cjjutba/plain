@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-zoom-in",
+  "title": "Zoom in icon",
+  "description": "The glass comes closer and the plus grows with it.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/zoom-in.tsx",
+      "content": "import { Icon, pop, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lens\", as: \"body\", d: \"M12.5 7a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M7 5v4M5 7h4\", cut: true, stone: true },\n  { part: \"handle\", as: \"line\", d: \"M10.9 10.9l3.6 3.6\" },\n]\n\n/* The glass comes closer and the plus grows with it. */\nconst motion: IconMotion = {\n  lens: pop(1.08, \"7px 7px\"),\n  mark: pop(1.3, \"7px 7px\", { delay: 50 }),\n  handle: shift(0.5, 0.5),\n}\n\nfunction ZoomInIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ZoomInIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/zoom-in.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

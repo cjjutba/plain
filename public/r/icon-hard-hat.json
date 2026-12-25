@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-hard-hat",
+  "title": "Hard hat icon",
+  "description": "It is put on.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/hard-hat.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dome\", as: \"body\", d: \"M2.75 11V9.25C2.75 5.85 4.85 3.5 8 3.5s5.25 2.35 5.25 5.75V11Z\", low: true },\n  { part: \"ridge\", as: \"body\", d: \"M6 5V4c0-1 .5-1.5 1.5-1.5h1c1 0 1.5.5 1.5 1.5v1Z\", low: true, filled: true },\n  { part: \"ridge\", as: \"line\", d: \"M6 7.75V4c0-1 .5-1.5 1.5-1.5h1c1 0 1.5.5 1.5 1.5v3.75\", lined: true, stone: true },\n  { part: \"ridge\", as: \"line\", d: \"M6 8V5.25M10 8V5.25\", cut: true, filled: true, stone: true },\n  { part: \"brim\", as: \"body\", d: \"M2.35 11h11.3c.68 0 1.1 .42 1.1 1.1v.3c0 .68-.42 1.1-1.1 1.1h-11.3c-.68 0-1.1-.42-1.1-1.1v-.3c0-.68 .42-1.1 1.1-1.1Z\" },\n]\n\n/* It is put on. */\nconst motion: IconMotion = {\n  dome: nudge(0, 1),\n  ridge: nudge(0, 1),\n  brim: nudge(0, 1),\n}\n\nfunction HardHatIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HardHatIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/hard-hat.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

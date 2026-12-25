@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-variable",
+  "title": "Variable icon",
+  "description": "The value changes between the brackets.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/variable.tsx",
+      "content": "import { Icon, stretch, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"brackets\", as: \"line\", d: \"M4 2.5C2.35 4 1.5 5.75 1.5 8S2.35 12 4 13.5M12 2.5c1.65 1.5 2.5 3.25 2.5 5.5s-.85 4-2.5 5.5\" },\n  { part: \"x\", as: \"line\", d: \"M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5\", stone: true },\n]\n\n/* The value changes between the brackets. */\nconst motion: IconMotion = {\n  brackets: stretch(1.08),\n  x: turn(180),\n}\n\nfunction VariableIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VariableIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/variable.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

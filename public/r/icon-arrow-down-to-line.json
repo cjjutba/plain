@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-down-to-line",
+  "title": "Arrow down to line icon",
+  "description": "The arrow lands on the line, and the line gives.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-down-to-line.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2.5 14h11\" },\n  { part: \"arrow\", as: \"line\", d: \"M8 1.5v9.25\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M11.25 7.75L8.45 10.55Q8 11.16 7.55 10.55L4.75 7.75\", stone: true },\n]\n\n/* The arrow lands on the line, and the line gives. */\nconst motion: IconMotion = {\n  line: settle(0.6, { delay: 160 }),\n  arrow: nudge(0, 1.4),\n}\n\nfunction ArrowDownToLineIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowDownToLineIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-down-to-line.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

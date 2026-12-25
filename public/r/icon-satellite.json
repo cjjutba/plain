@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-satellite",
+  "title": "Satellite icon",
+  "description": "It drifts, and its signal comes down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/satellite.tsx",
+      "content": "import { Icon, drift, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"body\", d: \"M2.93 3.65l1.53-1.53c.32-.32 .7-.32 1.02 0l1.65 1.65c.32 .32 .32 .7 0 1.02l-1.53 1.53c-.32 .32-.7 .32-1.02 0l-1.65-1.65c-.32-.32-.32-.7 0-1.02Z\", low: true },\n  { part: \"left\", as: \"line\", d: \"M3.77 5.51l2.55-2.55\", cut: true },\n  { part: \"arms\", as: \"line\", d: \"M6.36 5.56l.76 .76M9.67 8.87l.76 .76\" },\n  { part: \"body\", as: \"body\", d: \"M6.62 6.84l1.02-1.02c.47-.47 1.05-.47 1.53 0l1.02 1.02c.47 .47 .47 1.05 0 1.53l-1.02 1.02c-.47 .47-1.05 .47-1.53 0l-1.02-1.02c-.47-.47-.47-1.05 0-1.53Z\" },\n  { part: \"right\", as: \"body\", d: \"M9.67 10.4l1.53-1.53c.32-.32 .7-.32 1.02 0l1.65 1.65c.32 .32 .32 .7 0 1.02l-1.53 1.53c-.32 .32-.7 .32-1.02 0l-1.65-1.65c-.32-.32-.32-.7 0-1.02Z\", low: true },\n  { part: \"right\", as: \"line\", d: \"M10.49 12.23l2.55-2.55\", cut: true },\n  { part: \"signal\", as: \"line\", d: \"M1.75 9.5c.15 2.75 2 4.6 4.75 4.75\", stone: true },\n]\n\n/* It drifts, and its signal comes down. */\nconst motion: IconMotion = {\n  left: drift(0.6),\n  arms: drift(0.6),\n  body: drift(0.6),\n  right: drift(0.6),\n  signal: nudge(-0.9, 0.9, { delay: 80 }),\n}\n\nfunction SatelliteIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SatelliteIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/satellite.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

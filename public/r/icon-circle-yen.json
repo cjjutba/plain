@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-yen",
+  "title": "Circle yen icon",
+  "description": "The coin is tossed and lands.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-yen.tsx",
+      "content": "import { Icon, flip, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"coin\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"sign\", as: \"line\", d: \"M5.5 4.5L8 7.75l2.5-3.25M8 7.75v3.75M6 8h4M6 9.75h4\", cut: true, stone: true },\n]\n\n/* The coin is tossed and lands. */\nconst motion: IconMotion = {\n  coin: flip(),\n  sign: flip(),\n}\n\nfunction CircleYenIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleYenIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-yen.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

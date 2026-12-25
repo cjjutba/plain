@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-kettle",
+  "title": "Kettle icon",
+  "description": "It tips to pour.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/kettle.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"line\", d: \"M3.75 5C3.9 2.75 5.1 1.5 7.25 1.5S10.6 2.75 10.75 5\", stone: true },\n  { part: \"spout\", as: \"body\", d: \"M10.9 8.75l2.1-2.6c.35-.45.7-.6 1.2-.6.65 0 .85.5.5 1l-2.95 4.2Z\", low: true },\n  { part: \"kettle\", as: \"body\", d: \"M4.4 5h5.7c.75 0 1.2.35 1.4 1.1l1.35 5.15c.55 2.1-.4 3.25-2.5 3.25h-6.2c-2.1 0-3.05-1.15-2.5-3.25L3 6.1C3.2 5.35 3.65 5 4.4 5Z\", over: true },\n  { part: \"level\", as: \"line\", d: \"M4.75 10.75h5\", cut: true },\n]\n\n/* It tips to pour. */\nconst motion: IconMotion = {\n  handle: swing(8, \"7px 14px\"),\n  spout: swing(8, \"7px 14px\"),\n  kettle: swing(8, \"7px 14px\"),\n  level: swing(8, \"7px 14px\"),\n}\n\nfunction KettleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { KettleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/kettle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

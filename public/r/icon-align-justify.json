@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-align-justify",
+  "title": "Justify icon",
+  "description": "The lines even out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/align-justify.tsx",
+      "content": "import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M2.5 3.5h11M2.5 9.5h11\" },\n  { part: \"others\", as: \"line\", d: \"M2.5 6.5h11M2.5 12.5h11\", stone: true },\n]\n\n/* The lines even out. */\nconst motion: IconMotion = {\n  lines: stretch(0.75),\n  others: stretch(0.6, \"8px 8px\", { delay: 50 }),\n}\n\nfunction AlignJustifyIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignJustifyIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/align-justify.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

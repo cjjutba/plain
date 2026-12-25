@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-arrow-right-to-line",
+  "title": "Arrow right to line icon",
+  "description": "The arrow runs into the line, and the line gives.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/arrow-right-to-line.tsx",
+      "content": "import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M14 2.5v11\" },\n  { part: \"arrow\", as: \"line\", d: \"M1.5 8h9.25\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M7.75 4.75L10.55 7.55Q11.16 8 10.55 8.45L7.75 11.25\", stone: true },\n]\n\n/* The arrow runs into the line, and the line gives. */\nconst motion: IconMotion = {\n  line: shift(0.6, 0, { delay: 160 }),\n  arrow: nudge(1.4, 0),\n}\n\nfunction ArrowRightToLineIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowRightToLineIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/arrow-right-to-line.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

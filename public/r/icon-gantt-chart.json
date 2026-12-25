@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-gantt-chart",
+  "title": "Gantt chart icon",
+  "description": "The bars slide along the time line.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/gantt-chart.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M1.5 1.5v9.75c0 2.1 1.15 3.25 3.25 3.25h9.75\" },\n  { part: \"one\", as: \"line\", d: \"M5 4h4\" },\n  { part: \"two\", as: \"line\", d: \"M7.25 7.25h4.5\", stone: true },\n  { part: \"three\", as: \"line\", d: \"M10.5 10.5h3.5\" },\n]\n\n/* The bars slide along the time line. */\nconst motion: IconMotion = {\n  axis: settle(0.25, { delay: 200 }),\n  one: nudge(1.2, 0),\n  two: nudge(1.2, 0, { delay: 60 }),\n  three: nudge(-1.2, 0, { delay: 120 }),\n}\n\nfunction GanttChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GanttChartIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/gantt-chart.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

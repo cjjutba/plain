@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-arrow-right",
+  "title": "Circle arrow right icon",
+  "description": "The arrow darts inside its ring.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-arrow-right.tsx",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"arrow\", as: \"line\", d: \"M5 8h5.75\", cut: true, stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M8.75 5.75L10.55 7.55Q11.16 8 10.55 8.45L8.75 10.25\", cut: true, stone: true },\n]\n\n/* The arrow darts inside its ring. */\nconst motion: IconMotion = {\n  ring: pop(0.95),\n  arrow: nudge(1.1, 0),\n}\n\nfunction CircleArrowRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleArrowRightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-arrow-right.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
