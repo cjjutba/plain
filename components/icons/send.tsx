@@ -1,8 +1,8 @@
 import { Icon, fly, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "plane", as: "body", d: "M12.1 2c1.35-.4 2.3.55 1.9 1.9l-2.9 8.9c-.45 1.45-2.2 1.6-2.85.25L6.6 9.75c-.1-.15-.2-.25-.35-.35L2.95 7.75C1.6 7.1 1.75 5.35 3.2 4.9Z" },
-  { part: "fold", as: "line", d: "M6.75 9.25l2.9-2.9", cut: true, stone: true },
+  { part: "plane", as: "body", d: "M12.7 1.7c1.05-.35 1.95.55 1.6 1.6l-3.4 10c-.4 1.2-2 1.3-2.55.2L6.5 9.9c-.1-.2-.25-.35-.45-.45L2.5 7.65C1.4 7.1 1.5 5.5 2.7 5.1Z" },
+  { part: "fold", as: "line", d: "M6.4 9.6l3.1-3.1", cut: true, stone: true },
 ]
 
 /* The plane draws back, flies off and comes in again from behind. */

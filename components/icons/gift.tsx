@@ -1,10 +1,10 @@
 import { Icon, settle, tip, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "box", as: "body", d: "M2.9 9.75h10.2v.4c0 2.7-1.5 4.1-4.45 4.1h-1.3c-2.95 0-4.45-1.4-4.45-4.1Z" },
-  { part: "ribbon", as: "line", d: "M8 10.2v3.6", cut: true },
-  { part: "lid", as: "body", d: "M3 4.75h10c.75 0 1.25 .5 1.25 1.25v.15c0 .79-.46 1.25-1.25 1.25h-10c-.79 0-1.25-.46-1.25-1.25v-.15c0-.75 .5-1.25 1.25-1.25Z" },
-  { part: "bow", as: "line", d: "M8 4.6C6.9 4.7 4.6 4.5 4.6 3c0-.85.55-1.4 1.35-1.4C7.3 1.6 7.9 3.3 8 4.6c.1-1.3.7-3 2.05-3 .8 0 1.35.55 1.35 1.4 0 1.5-2.3 1.7-3.4 1.6Z", stone: true },
+  { part: "box", as: "body", d: "M2.5 7.5h11v4c0 2-1 3-3 3h-5c-2 0-3-1-3-3Z", low: true },
+  { part: "ribbon", as: "line", d: "M8 7.5v7", cut: true, through: true },
+  { part: "lid", as: "body", d: "M2.5 4.5h11c.62 0 1 .38 1 1v1c0 .62-.38 1-1 1h-11c-.62 0-1-.38-1-1v-1c0-.62 .38-1 1-1Z", over: true },
+  { part: "bow", as: "line", d: "M8 4.5C7.6 2.6 6.7 1.5 5.5 1.5c-.9 0-1.5.6-1.5 1.45C4 4 4.9 4.5 6.5 4.5M8 4.5c.4-1.9 1.3-3 2.5-3 .9 0 1.5.6 1.5 1.45C12 4 11.1 4.5 9.5 4.5", low: true, stone: true },
 ]
 
 /* The lid pops off the box, tips and drops back on. */

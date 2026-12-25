@@ -89,8 +89,8 @@ function AgentSteps({
                 ) : (
                   <>
                     <span className="sr-only">{STATE[step.state]}</span>
-                    {step.state === "done" && <CheckIcon aria-hidden play="mount" className="size-3.5" strokeWidth={1.75} />}
-                    {step.state === "failed" && <XIcon aria-hidden play="mount" className="size-3.5" strokeWidth={1.75} />}
+                    {step.state === "done" && <CheckIcon aria-hidden play="mount" className="size-3.5" strokeWidth={1.2} />}
+                    {step.state === "failed" && <XIcon aria-hidden play="mount" className="size-3.5" strokeWidth={1.2} />}
                     {step.state === "waiting" && <span aria-hidden className="size-1.5 rounded-full bg-current" />}
                   </>
                 )}

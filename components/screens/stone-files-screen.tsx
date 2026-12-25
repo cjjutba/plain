@@ -4315,7 +4315,7 @@ function Tray({
         </div>
       </div>
       <div className={cn("m-2 flex h-14 shrink-0 items-center overflow-hidden rounded-[10px] text-white transition-colors duration-200", going ? "bg-(--sending)" : failed ? "bg-(--danger-fill)" : "bg-(--sent)")}>
-        <span className={cn("flex h-full w-14 shrink-0 items-center justify-center transition-colors duration-200", going ? "bg-(--sending-2)" : failed ? "bg-black/20" : "bg-(--sent-2)")}>{going ? <UploadIcon play="none" size={22} /> : failed ? <CircleAlertIcon play="mount" size={22} /> : <CheckIcon play="mount" size={24} strokeWidth={2} />}</span>
+        <span className={cn("flex h-full w-14 shrink-0 items-center justify-center transition-colors duration-200", going ? "bg-(--sending-2)" : failed ? "bg-black/20" : "bg-(--sent-2)")}>{going ? <UploadIcon play="none" size={22} /> : failed ? <CircleAlertIcon play="mount" size={22} /> : <CheckIcon play="mount" size={24} strokeWidth={1.4} />}</span>
         <p role="status" className="min-w-0 flex-1 ps-3">
           <span className="block truncate font-semibold">{going ? `Uploading ${going} of ${total} ${total === 1 ? "item" : "items"}` : failed ? `${failed} of ${total} failed` : total ? "Upload successful" : "Uploads cancelled"}</span>
           <span className="block truncate text-[12px] leading-4">
@@ -4672,7 +4672,7 @@ function FolderWindow({ parent, workspace, onClose, onCreate, time }: { parent?:
           <label key={value} className="relative mb-2 flex h-[73px] cursor-pointer items-center gap-3 rounded-[8px] border border-line-field px-3.5 transition-colors duration-100 has-checked:border-ink has-checked:bg-fill has-checked:shadow-[inset_0_0_0_0.5px_var(--ink)] has-focus-visible:focus-outline">
             <input type="radio" name={`${id}-who`} value={value} checked={open === value} onChange={() => setOpen(value)} className="peer sr-only" />
             <span aria-hidden className={cn("flex size-[17px] items-center justify-center rounded-full", open === value ? "bg-ink text-page" : "border border-edge")}>
-              {open === value && <CheckIcon play="mount" size={11} strokeWidth={2.4} />}
+              {open === value && <CheckIcon play="mount" size={11} strokeWidth={1.6} />}
             </span>
             <span className="min-w-0">
               <span className="block truncate font-semibold">{label}</span>

@@ -1,8 +1,8 @@
 import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "left", as: "line", d: "M6 2.2c-1.75 0-2.5.85-2.5 2.6v1C3.5 7.2 2.9 8 1.6 8c1.3 0 1.9.8 1.9 2.2v1c0 1.75.75 2.6 2.5 2.6" },
-  { part: "right", as: "line", d: "M10 2.2c1.75 0 2.5.85 2.5 2.6v1c0 1.4.6 2.2 1.9 2.2-1.3 0-1.9.8-1.9 2.2v1c0 1.75-.75 2.6-2.5 2.6", stone: true },
+  { part: "left", as: "line", d: "M6 2.5h-.5c-1.4 0-2 .7-2 2V6c0 1.3-.6 2-2 2 1.4 0 2 .7 2 2v1.5c0 1.3.6 2 2 2H6" },
+  { part: "right", as: "line", d: "M10 2.5h.5c1.4 0 2 .7 2 2V6c0 1.3.6 2 2 2-1.4 0-2 .7-2 2v1.5c0 1.3-.6 2-2 2H10", stone: true },
 ]
 
 /* The braces squeeze together and spring apart. */

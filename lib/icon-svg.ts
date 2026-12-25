@@ -11,7 +11,7 @@ import { colourOf } from "@/lib/design-tokens";
 import type { IconName } from "@/lib/icons";
 
 /* "strokeWidth" is "stroke-width" in a file, but "maskUnits" stays as it is. data-part is only for the motion. */
-const KEPT = ["maskUnits", "gradientUnits"];
+const KEPT = ["maskUnits", "gradientUnits", "filterUnits", "stdDeviation"];
 const attributes = (props: Record<string, unknown>) =>
   Object.entries(props)
     .filter(([name, value]) => name !== "children" && !name.startsWith("data-") && value !== undefined)
@@ -34,14 +34,14 @@ function shapes(node: ReactNode, indent: string): string {
 }
 
 /* The name of the icon keeps its masks apart from those of another one on the same page. */
-const painted = (name: IconName, style: IconVariant) => paintIcon(drawingOf(name).drawing, style, 1.5, `${name}-${style}`);
+const painted = (name: IconName, style: IconVariant) => paintIcon(drawingOf(name).drawing, style, 1, `${name}-${style}`);
 
 /* A drawing program can't read a variable, so the accent is a real colour in a file. */
 const VARIABLE = /var\((?:[^()]|\([^()]*\))*\)/g;
 
 /** At 24px, with the accent of light mode. */
 export const iconSvg = (name: IconName, style: IconVariant, accent = colourOf("--brand", "light")) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">\n${shapes(painted(name, style), "  ").replace(VARIABLE, accent)}</svg>\n`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">\n${shapes(painted(name, style), "  ").replace(VARIABLE, accent)}</svg>\n`;
 
 /** Only the shapes, for the search. It draws the svg around them itself. */
 export const iconShapes = (name: IconName, style: IconVariant) => shapes(painted(name, style), "").replaceAll("\n", "");

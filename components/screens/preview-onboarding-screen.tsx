@@ -962,7 +962,7 @@ function PreviewOnboardingScreen({
                     className="absolute start-[-14px] top-3 size-10 rounded-[8px]! lg:start-[-41px] lg:top-[64px] lg:size-7"
                     onClick={() => go(COUNTED[count - 2])}
                   >
-                    <ChevronLeftIcon size={12} strokeWidth={2} className="rtl:-scale-x-100" />
+                    <ChevronLeftIcon size={12} strokeWidth={1.4} className="rtl:-scale-x-100" />
                   </Button>
                 )}
                 <p aria-hidden className={cn(small, "text-ink-2", count > 1 && "ps-6 lg:ps-0")}>
@@ -1199,7 +1199,7 @@ function Head({ company, companyLogo, words, fill }: Drawing) {
       <div className="flex h-[53px] items-center border-b border-line ps-3 pe-10">
         <Face picture={companyLogo} letters={company.slice(0, 1).toUpperCase()} className="size-6 rounded-[7px] text-[12px]" />
         <span className="ms-3 truncate text-[16px] leading-6 font-semibold tracking-[-0.012em]">{company || "Your workspace"}</span>
-        <ChevronDownIcon size={12} strokeWidth={2} className="ms-1 shrink-0 text-(--mark)" />
+        <ChevronDownIcon size={12} strokeWidth={1.4} className="ms-1 shrink-0 text-(--mark)" />
         <ChevronDownIcon size={12} className="absolute end-[17px] text-(--mark)" />
       </div>
       <div className="absolute inset-x-[9px] top-[70px] flex h-8 items-center gap-2.5 rounded-[8px] bg-surface ps-1.5 pe-1.5 shadow-(--soft)">

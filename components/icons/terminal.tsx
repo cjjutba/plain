@@ -1,8 +1,8 @@
 import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "prompt", as: "line", d: "M3 3C4.12 4.61 5.43 6.03 7 7.25C5.43 8.47 4.12 9.89 3 11.5" },
-  { part: "line", as: "line", d: "M8.75 12.5h4.75", stone: true },
+  { part: "prompt", as: "line", d: "M2.5 3.5L6.05 7.05Q6.66 7.5 6.05 7.95L2.5 11.5" },
+  { part: "line", as: "line", d: "M8.5 12.5h5", stone: true },
 ]
 
 /* The prompt nudges forward and the line is typed again. */

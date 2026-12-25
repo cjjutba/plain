@@ -1,15 +1,17 @@
 import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "back", as: "body", d: "M6.7 12.8l3.9-9c.4-.95 1.2-1.25 2.1-.85l.7.3c.9.4 1.2 1.2.8 2.1l-2.85 6.6c-.45 1.1-1.2 1.75-2.4 1.9" },
-  { part: "front", as: "body", d: "M4 1.9h1.6c1.2 0 2 .8 2 2v7.4c0 1.76-1.04 2.8-2.8 2.8h0c-1.76 0-2.8-1.04-2.8-2.8v-7.4c0-1.2 .8-2 2-2Z", over: true },
-  { part: "hole", as: "dot", d: "M3.59 10.9a1.21 1.21 0 1 0 2.42 0a1.21 1.21 0 1 0 -2.41 0Z", cut: true, stone: true },
+  { part: "back", as: "body", d: "M14.5 10.75l0 2.5c0 .73-.53 1.25-1.25 1.25l-9.25 0c-1.45 0-2.5-1.05-2.5-2.5l0 0c0-1.45 1.05-2.5 2.5-2.5l9.25 0c.72 0 1.25 .53 1.25 1.25Z", low: true },
+  { part: "back", as: "body", d: "M10.54 3.69l1.77 1.77c.52 .52 .51 1.26 0 1.77l-6.54 6.54c-1.03 1.03-2.51 1.03-3.54 0l0 0c-1.03-1.03-1.03-2.51 0-3.54l6.54-6.54c.51-.51 1.26-.51 1.77 0Z", over: true, low: true },
+  { part: "front", as: "body", d: "M2.75 1.5l2.5 0c.73 0 1.25 .53 1.25 1.25l0 9.25c0 1.45-1.05 2.5-2.5 2.5l0 0c-1.45 0-2.5-1.05-2.5-2.5l0-9.25c0-.72 .53-1.25 1.25-1.25Z", over: true },
+  { part: "hole", as: "dot", d: "M4.75 12a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z", cut: true, stone: true },
 ]
 
 /* The swatches fan out, one after the other, and fold back. */
 const motion: IconMotion = {
-  back: swing(9, "4.8px 11px"),
-  front: swing(-5, "4.8px 11px"),
+  back: swing(9, "4px 12px"),
+  front: swing(-5, "4px 12px"),
+  hole: swing(-5, "4px 12px"),
 }
 
 function SwatchBookIcon(props: IconProps) {

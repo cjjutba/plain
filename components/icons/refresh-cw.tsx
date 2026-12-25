@@ -1,8 +1,8 @@
 import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "arrows", as: "line", d: "M2 9.3c.5 3 2.6 4.85 5.9 4.85 2.6 0 4.5-1.1 5.55-3.1M10.2 10.85c1.15-.35 2.2-.45 3.3-.35.35 1.1.5 2.25.55 3.6" },
-  { part: "arrows", as: "line", d: "M14 6.7c-.5-3-2.6-4.85-5.9-4.85-2.6 0-4.5 1.1-5.55 3.1M5.8 5.15c-1.15.35-2.2.45-3.3.35-.35-1.1-.5-2.25-.55-3.6", stone: true },
+  { part: "arrows", as: "line", d: "M1.5 8A6.5 6.5 0 0 1 13.4 4.4M14 1.75v2.5c0 .5-.25.75-.75.75h-2.5" },
+  { part: "arrows", as: "line", d: "M14.5 8A6.5 6.5 0 0 1 2.6 11.6M2 14.25v-2.5c0-.5.25-.75.75-.75h2.5", stone: true },
 ]
 
 /* Both arrows chase each other once round. */

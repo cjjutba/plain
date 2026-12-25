@@ -1,9 +1,9 @@
 import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "blade", as: "line", d: "M8.1 7.9l5.4-5.4M11.3 4.7l2.1 2.1" },
-  { part: "bow", as: "body", d: "M5.4 6.95c-2.34 0-3.65 1.31-3.65 3.65s1.31 3.65 3.65 3.65 3.65-1.31 3.65-3.65-1.31-3.65-3.65-3.65Z" },
-  { part: "hole", as: "dot", d: "M3.52 11.1a1.38 1.38 0 1 0 2.76 0a1.38 1.38 0 1 0 -2.76 0Z", cut: true, stone: true },
+  { part: "blade", as: "line", d: "M7.9 8.1l5.6-5.6M11.25 4.75l2 2", low: true },
+  { part: "bow", as: "body", d: "M9 10.75a3.75 3.75 0 1 1 -7.5 0a3.75 3.75 0 1 1 7.5 0Z" },
+  { part: "hole", as: "dot", d: "M5.6 11.25a.85 .85 0 1 1 -1.7 0a.85 .85 0 1 1 1.7 0Z", cut: true, stone: true },
 ]
 
 /* It gets a grip, turns in the lock and springs back. */

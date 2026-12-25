@@ -1,8 +1,8 @@
 import { Icon, hop, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "bar", as: "line", d: "M2.9 4.9V4.3c0-1 .6-1.6 1.6-1.6h7c1 0 1.6.6 1.6 1.6v.6" },
-  { part: "stem", as: "line", d: "M8 2.9v10.4M6.2 13.4h3.6", stone: true },
+  { part: "bar", as: "line", d: "M3 4.75V4c0-1 .5-1.5 1.5-1.5h7c1 0 1.5.5 1.5 1.5v.75" },
+  { part: "stem", as: "line", d: "M8 2.5v11M6.25 13.5h3.5", stone: true },
 ]
 
 /* The letter hops, and its bar bends as it lands. */

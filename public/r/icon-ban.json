@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/ban.tsx",
-      "content": "import { Icon, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z\" },\n  { part: \"bar\", as: \"line\", d: \"M3.4 3.4c2.8 3.3 5.9 6.4 9.2 9.2\", cut: true, stone: true },\n]\n\n/* It shakes its head. */\nconst motion: IconMotion = {\n  ring: jiggle(10),\n  bar: jiggle(14),\n}\n\nfunction BanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BanIcon }\n",
+      "content": "import { Icon, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"bar\", as: \"line\", d: \"M3.4 3.4l9.2 9.2\", cut: true, stone: true },\n]\n\n/* It shakes its head. */\nconst motion: IconMotion = {\n  ring: jiggle(10),\n  bar: jiggle(14),\n}\n\nfunction BanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BanIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/ban.tsx"
     }

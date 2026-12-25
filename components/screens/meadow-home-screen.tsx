@@ -1017,7 +1017,7 @@ function HomePage({ defaultDay, onTint }: { defaultDay?: string; onTint: () => v
         <div className={cn("flex flex-wrap justify-center gap-[9px]", wide ? "min-[1500px]:flex-col min-[1500px]:items-end" : "min-[1180px]:flex-col min-[1180px]:items-end")}>
           {can.project && (
             <button type="button" data-key="new" onClick={() => openWindow("new-project")} className={homeButton}>
-              <PlusIcon strokeWidth={2} className="size-4 text-(--link)" />
+              <PlusIcon strokeWidth={1.4} className="size-4 text-(--link)" />
               Start a project
               {caps && <Cap>M</Cap>}
             </button>
@@ -2331,7 +2331,7 @@ function TodosPage({ project }: { project: HomeProject }) {
       <div className="mt-[9px] flex flex-wrap items-center gap-3 max-md:gap-2">
         {can.list && (
           <button type="button" onClick={() => setNaming(true)} className={primary}>
-            <PlusIcon strokeWidth={2} className="size-4" />
+            <PlusIcon strokeWidth={1.4} className="size-4" />
             New list
           </button>
         )}
@@ -2533,7 +2533,7 @@ function TodoList({ list, fits, first }: { list: HomeList; fits?: (todo: HomeTod
               <div className="grid grid-cols-4 gap-1 px-1 pb-1">
                 {HUE_NAMES.map((hue) => (
                   <DropdownMenuItem key={hue} aria-label={hue} onSelect={() => void updateList(list.id, { hue })} className="flex h-9 justify-center px-0">
-                    <span className={cn("flex size-5 items-center justify-center rounded-full bg-(--bar)", HUES[hue])}>{(list.hue ?? "blue") === hue && <CheckIcon play="none" className="size-3 text-white!" strokeWidth={2.4} />}</span>
+                    <span className={cn("flex size-5 items-center justify-center rounded-full bg-(--bar)", HUES[hue])}>{(list.hue ?? "blue") === hue && <CheckIcon play="none" className="size-3 text-white!" strokeWidth={1.6} />}</span>
                   </DropdownMenuItem>
                 ))}
               </div>
@@ -2814,7 +2814,7 @@ function MessagesPage({ project }: { project: HomeProject }) {
       <div className="mt-[9px] flex flex-wrap items-center gap-3">
         {can.message && (
           <button type="button" data-key="new" onClick={() => go({ page: "write", id: project.id })} className={primary}>
-            <PlusIcon strokeWidth={2} className="size-4" />
+            <PlusIcon strokeWidth={1.4} className="size-4" />
             New message
             {caps && <Cap>M</Cap>}
           </button>
@@ -3055,7 +3055,7 @@ function Cheers({ on, className }: { on: string; className?: string }) {
             <Face person={me} className="size-7 text-[11px]" />
             <input autoFocus value={text} maxLength={CHEER_MAX} onChange={(event) => setText(event.target.value)} aria-label={`Cheer, up to ${CHEER_MAX} letters`} placeholder="A word or two…" className="h-8 w-[136px] rounded-full bg-transparent px-1.5 text-[16px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2" />
             <button type="submit" aria-label="Send" aria-disabled={!text.trim()} className="flex size-8 items-center justify-center rounded-full bg-(--good) text-surface focus-ring aria-disabled:opacity-45 max-md:size-10">
-              <CheckIcon strokeWidth={2.2} className="size-4" />
+              <CheckIcon strokeWidth={1.5} className="size-4" />
             </button>
             {CHEERS.map((sign) => (
               <button key={sign} type="button" aria-label={`Send ${sign}`} onClick={() => send(text + sign)} className="flex size-8 items-center justify-center rounded-full text-[18px] transition-[background-color,scale] duration-150 hover:scale-115 hover:bg-surface focus-ring max-md:size-10">
@@ -3296,7 +3296,7 @@ function Lines({ on, empty, narrow }: { on: string; empty: string; narrow?: bool
             className={cn(field, "field-sizing-content max-h-40 min-h-11 resize-none py-2.5 text-[16px] leading-[22px]")}
           />
           <button type="submit" aria-label="Send" aria-disabled={!text.trim()} className={cn(primary, "size-11 shrink-0 px-0 max-md:px-0")}>
-            <ArrowUpIcon strokeWidth={2} className="size-5" />
+            <ArrowUpIcon strokeWidth={1.4} className="size-5" />
           </button>
         </form>
       )}
@@ -3319,7 +3319,7 @@ function SchedulePage({ project }: { project: HomeProject }) {
       <Title>Schedule</Title>
       {can.event && !adding && (
         <button ref={add} type="button" data-key="new" onClick={() => setAdding(true)} className={cn(primary, "mt-[9px]")}>
-          <PlusIcon strokeWidth={2} className="size-4" />
+          <PlusIcon strokeWidth={1.4} className="size-4" />
           New event
           {caps && <Cap>M</Cap>}
         </button>
@@ -3471,7 +3471,7 @@ function KindDot({ kind, className }: { kind: HomeKind; className?: string }) {
   const { icon: Icon, tone } = KINDS[kind]
   return (
     <span aria-hidden="true" className={cn("relative z-[1] flex size-4 shrink-0 items-center justify-center rounded-full text-white", tone, className)}>
-      <Icon play="none" strokeWidth={2.2} className="size-[62%]" />
+      <Icon play="none" strokeWidth={1.5} className="size-[62%]" />
     </span>
   )
 }
@@ -3786,7 +3786,7 @@ function ProjectForm({ project, onDone }: { project?: HomeProject; onDone: () =>
             const on = tools.includes(t)
             return (
               <button key={t} type="button" aria-pressed={on} onClick={() => setTools(on ? tools.filter((x) => x !== t) : [...tools, t])} className={cn("flex h-9 items-center gap-1.5 rounded-full border px-3 text-[14.5px] transition-colors focus-ring max-md:h-10", on ? "border-(--dark) bg-(--dark) text-(--dark-ink)" : "border-line-field hover:bg-hover")}>
-                {on ? <CheckIcon play="none" strokeWidth={2.2} className="size-4" /> : <Icon play="none" className="size-4" />}
+                {on ? <CheckIcon play="none" strokeWidth={1.5} className="size-4" /> : <Icon play="none" className="size-4" />}
                 {tool}
               </button>
             )
@@ -4188,7 +4188,7 @@ function MySheet({ mine, onClose }: { mine: HomeMine; onClose: () => void }) {
     <div className="absolute inset-x-0 top-0 bottom-[45px] z-20 overflow-hidden bg-page px-[10px] pt-[10px] max-md:bottom-[calc(58px+env(safe-area-inset-bottom))] max-md:p-0">
       <div ref={box} role="dialog" aria-label={name} data-scroller="" className="relative mx-auto h-full w-full max-w-[1088px] overflow-y-auto overscroll-contain bg-surface shadow-(--paper) [animation:meadow-up_.28s_var(--motion-out)] [scrollbar-width:thin]">
         <button type="button" aria-label={`Close ${name.toLowerCase()}`} onClick={onClose} className={cn(iconButton, "sticky top-2 z-20 float-end me-2 mt-2 size-11 text-ink max-md:size-11")}>
-          <XIcon strokeWidth={1.8} className="size-6" />
+          <XIcon strokeWidth={1.2} className="size-6" />
         </button>
         <div className="px-10 pt-9 pb-14 max-md:px-4 max-md:pt-5">
           <h1 tabIndex={-1} className="text-[35px] leading-[42px] font-black tracking-[-0.005em] outline-none max-md:text-[27px] max-md:leading-[33px]">
@@ -4700,7 +4700,7 @@ function PeoplePick({ value, onChange, onOpen, label, single, children }: { valu
                 {person.name}
                 {person.id === me.id && <span className="text-ink-2"> (you)</span>}
               </span>
-              {value.includes(person.id) && <CheckIcon play="none" strokeWidth={2.2} className="size-4 text-(--good)" />}
+              {value.includes(person.id) && <CheckIcon play="none" strokeWidth={1.5} className="size-4 text-(--good)" />}
             </div>
           ))}
           {!list.length && <p className="px-2 py-3 text-[14px] text-ink-2">Nobody has that name.</p>}

@@ -1,8 +1,8 @@
 import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "sun", as: "body", d: "M8 4.9c-1.81 0-3.1 1.29-3.1 3.1s1.29 3.1 3.1 3.1 3.1-1.29 3.1-3.1-1.29-3.1-3.1-3.1Z", stone: true },
-  { part: "rays", as: "line", d: "M8 1.4v1M8 13.6v1M1.4 8h1M13.6 8h1M3.35 3.35l.7.7M11.95 11.95l.7.7M3.35 12.65l.7-.7M11.95 4.05l.7-.7" },
+  { part: "sun", as: "body", d: "M11 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z" },
+  { part: "rays", as: "line", d: "M8 1.25V2.5M8 13.5v1.25M1.25 8H2.5M13.5 8h1.25M3.25 3.25l.85.85M11.9 11.9l.85.85M3.25 12.75l.85-.85M11.9 4.1l.85-.85", low: true, stone: true },
 ]
 
 /* The rays turn on by two, run a little past and rock into place while the middle glows. */

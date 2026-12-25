@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/clock.tsx",
-      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z\" },\n  { part: \"hands\", as: \"line\", d: \"M8 4.4v3.2c0 .4.15.7.5.9l2 1.25\", cut: true, stone: true },\n]\n\n/* The hands sweep once round, run a little past the hour and tick back. */\nconst motion: IconMotion = {\n  hands: turn(360, \"8px 8px\", { duration: 750 }),\n  ring: pop(0.96),\n}\n\nfunction ClockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClockIcon }\n",
+      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"hands\", as: \"line\", d: \"M8 4.5V8l2.25 1.5\", cut: true, stone: true },\n]\n\n/* The hands sweep once round, run a little past the hour and tick back. */\nconst motion: IconMotion = {\n  hands: turn(360, \"8px 8px\", { duration: 750 }),\n  ring: pop(0.96),\n}\n\nfunction ClockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClockIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/clock.tsx"
     }

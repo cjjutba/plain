@@ -1,9 +1,9 @@
 import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "notes", as: "line", d: "M6.1 11.7V5c0-1 .5-1.6 1.45-1.85l4.4-1.1c1.1-.25 1.8.3 1.8 1.4v6.5" },
-  { part: "low", as: "body", d: "M4.1 9.7c-1.23 0-2.1 .87-2.1 2.1s.87 2.1 2.1 2.1 2.1-.87 2.1-2.1-.87-2.1-2.1-2.1Z", stone: true },
-  { part: "high", as: "body", d: "M11.75 7.9c-1.23 0-2.1 .87-2.1 2.1s.87 2.1 2.1 2.1 2.1-.87 2.1-2.1-.87-2.1-2.1-2.1Z", stone: true },
+  { part: "notes", as: "line", d: "M6 11.75v-7c0-.75.4-1.25 1.15-1.4l5-1.1c.85-.2 1.35.2 1.35 1.05v6.95" },
+  { part: "low", as: "body", d: "M6 11.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", low: true, stone: true },
+  { part: "high", as: "body", d: "M13.5 10.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", low: true, stone: true },
 ]
 
 /* It hops to the beat, the high note a touch late. */

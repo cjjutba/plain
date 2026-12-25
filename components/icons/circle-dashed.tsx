@@ -1,8 +1,8 @@
 import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "dashes", as: "line", d: "M6.5 1.9a6.3 6.3 0 0 1 3 0M12.4 3.6a6.3 6.3 0 0 1 1.5 2.6M13.9 9.8a6.3 6.3 0 0 1-1.5 2.6M9.5 14.1a6.3 6.3 0 0 1-3 0M3.6 12.4a6.3 6.3 0 0 1-1.5-2.6" },
-  { part: "dashes", as: "line", d: "M2.1 6.2a6.3 6.3 0 0 1 1.5-2.6", stone: true },
+  { part: "dashes", as: "line", d: "M14.36 6.65A6.5 6.5 0 0 1 14.36 9.35M13.45 11.54A6.5 6.5 0 0 1 11.54 13.45M9.35 14.36A6.5 6.5 0 0 1 6.65 14.36M4.46 13.45A6.5 6.5 0 0 1 2.55 11.54M1.64 9.35A6.5 6.5 0 0 1 1.64 6.65M2.55 4.46A6.5 6.5 0 0 1 4.46 2.55M6.65 1.64A6.5 6.5 0 0 1 9.35 1.64" },
+  { part: "dashes", as: "line", d: "M11.54 2.55A6.5 6.5 0 0 1 13.45 4.46", stone: true },
 ]
 
 /* The dashes spin once round and rock into place. */

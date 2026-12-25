@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/circle-x.tsx",
-      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z\" },\n  { part: \"cross\", as: \"line\", d: \"M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5\", cut: true, stone: true },\n]\n\n/* The cross makes a quarter turn that runs a little past and rocks back. */\nconst motion: IconMotion = {\n  cross: turn(90),\n  ring: pop(0.95),\n}\n\nfunction CircleXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleXIcon }\n",
+      "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"cross\", as: \"line\", d: \"M6 6l4 4M10 6l-4 4\", cut: true, stone: true },\n]\n\n/* The cross makes a quarter turn that runs a little past and rocks back. */\nconst motion: IconMotion = {\n  cross: turn(90),\n  ring: pop(0.95),\n}\n\nfunction CircleXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleXIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/circle-x.tsx"
     }

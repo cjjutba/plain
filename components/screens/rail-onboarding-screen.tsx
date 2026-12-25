@@ -843,7 +843,7 @@ function RailOnboardingScreen({
                     </span>
                     <span className="mt-1 line-clamp-2 text-[14px] leading-[18px] text-ink-2">{text || one.hint}</span>
                   </span>
-                  <ChevronRightIcon size={20} className="-me-[3px] mb-5 rtl:-scale-x-100" strokeWidth={2} />
+                  <ChevronRightIcon size={20} className="-me-[3px] mb-5 rtl:-scale-x-100" strokeWidth={1.4} />
                 </button>
               </li>
             )
@@ -1003,7 +1003,7 @@ function RailOnboardingScreen({
               }}
             >
               <span className="grid size-16 shrink-0 place-items-center rounded-[10px] bg-canvas">
-                <PlusIcon size={18} strokeWidth={1.75} />
+                <PlusIcon size={18} strokeWidth={1.2} />
               </span>
               <span className="text-[16px] leading-5 font-medium">{answers.offerings.length ? "Add another offering" : "Add an offering"}</span>
             </button>
@@ -1076,7 +1076,7 @@ function RailOnboardingScreen({
                     <>
                       <span className="absolute -inset-0.5 rounded-[16px] shadow-[inset_0_0_0_2px_var(--ink),inset_0_0_0_4px_var(--surface)]" />
                       <span className="absolute end-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-white text-(--paper-ink) shadow-[0_1px_4px_rgb(0_0_0/0.3)] motion-safe:animate-[rail-fill_456ms_var(--bounce)]">
-                        <CheckIcon size={14} play="mount" strokeWidth={2} />
+                        <CheckIcon size={14} play="mount" strokeWidth={1.4} />
                       </span>
                     </>
                   )}
@@ -1734,7 +1734,7 @@ function Window({
 function Cross({ className, onClick }: { className?: string; onClick: () => void }) {
   return (
     <button type="button" aria-label="Close" className={cn("grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-300 focus-ring hover:bg-fill", className)} onClick={onClick}>
-      <XIcon size={16} strokeWidth={1.75} />
+      <XIcon size={16} strokeWidth={1.2} />
     </button>
   )
 }
@@ -2087,7 +2087,7 @@ function PhotosDialog({
               <DialogDescription aria-live="polite" className="text-[12px] leading-4 text-ink-2">{waiting.length ? `${waiting.length} ${waiting.length === 1 ? "photo" : "photos"} chosen` : "Nothing chosen yet"}</DialogDescription>
             </div>
             <button type="button" aria-label="Choose more" disabled={busy} className={small} onClick={() => input.current?.click()}>
-              <PlusIcon size={16} strokeWidth={1.75} />
+              <PlusIcon size={16} strokeWidth={1.2} />
             </button>
           </div>
           <input ref={input} type="file" accept="image/*" multiple hidden onChange={(event) => (take(event.target.files), (event.target.value = ""))} />
@@ -2249,10 +2249,10 @@ function ProfilePage() {
           </span>
         </div>
         <span className={cn(disc, "start-[22px] top-[78px] size-[76px] bg-(--art-red) [animation-delay:200ms]")}>
-          <AtSignIcon size={36} strokeWidth={1.4} />
+          <AtSignIcon size={36} />
         </span>
         <span className={cn(disc, "end-[30px] top-[20px] size-[60px] bg-(--art-dark) [animation-delay:290ms]")}>
-          <LinkIcon size={26} strokeWidth={1.5} />
+          <LinkIcon size={26} />
         </span>
       </div>
     </div>

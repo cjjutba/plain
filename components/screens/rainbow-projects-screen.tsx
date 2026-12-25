@@ -2615,7 +2615,7 @@ function GroupTitle({ block, filtered, renaming }: { block: Block; filtered: boo
           <MoreButton label={`Options for ${block.name}`} className="group-hover/title:opacity-100" />
         </span>
         <button type="button" aria-expanded aria-label={`Collapse ${block.name}`} onClick={() => act.fold([block.id], true)} className={cn(base, press, toned, "ms-2 size-6 hover:bg-hover max-md:ms-1 max-md:size-10")}>
-          <ChevronDownIcon size={16} strokeWidth={2} />
+          <ChevronDownIcon size={16} strokeWidth={1.4} />
         </button>
         <h2 className={cn(heading, toned, "min-w-0 text-[18px] leading-6")}>
           {renaming ? (
@@ -2657,7 +2657,7 @@ function FoldedGroup({ block }: { block: Block }) {
         <span aria-hidden className="w-1.5 shrink-0 rounded-s-[8px] bg-(--tone)" />
         <div className="flex min-w-0 flex-1 items-center border-y border-line">
           <button type="button" aria-expanded={false} aria-label={`Expand ${block.name}`} onClick={() => act.fold([block.id], false)} className={cn(base, press, toned, "ms-[2px] size-6 hover:bg-hover max-md:size-10")}>
-            <ChevronRightIcon size={16} strokeWidth={2} className="rtl:-scale-x-100" />
+            <ChevronRightIcon size={16} strokeWidth={1.4} className="rtl:-scale-x-100" />
           </button>
           <div className="min-w-0 ps-[7px]">
             <h2 className={cn(heading, toned, "truncate text-[18px] leading-6")}>{block.name}</h2>
@@ -2781,7 +2781,7 @@ function SortMark({ sort, column }: { sort: RainbowSort[]; column: string }) {
       onClick={() => act.settings({ sort: sort.map((s) => (s === mine ? { ...s, down: !s.down } : s)) })}
       className={cn(base, "absolute inset-x-0 -top-[9px] z-10 mx-auto size-[18px] rounded-full bg-(--brand) text-(--brand-ink)")}
     >
-      {mine.down ? <ArrowDownIcon size={12} strokeWidth={2} /> : <ArrowUpIcon size={12} strokeWidth={2} />}
+      {mine.down ? <ArrowDownIcon size={12} strokeWidth={1.4} /> : <ArrowUpIcon size={12} strokeWidth={1.4} />}
     </button>
   )
 }
@@ -2998,7 +2998,7 @@ function Value({ item, col, bare }: { item: RainbowItem; col: Col; /** Without t
   if (col.kind === "check")
     return value ? (
       <span role="img" aria-label="Yes" className="text-(--ok)">
-        <CheckIcon size={20} strokeWidth={2} play="none" />
+        <CheckIcon size={20} strokeWidth={1.4} play="none" />
       </span>
     ) : null
   const text = wordsOf(value, col, null)
@@ -5252,7 +5252,7 @@ function Tick({ on, mixed, label, onChange, ...props }: { on: boolean; mixed?: b
         (on || mixed) && "border-(--brand) bg-(--brand) text-(--brand-ink) hover:border-(--press) hover:bg-(--press)"
       )}
     >
-      {mixed ? <MinusIcon size={12} strokeWidth={2} play="none" /> : on && <CheckIcon size={12} strokeWidth={2} play="none" className="animate-in zoom-in-50 duration-[70ms] motion-reduce:animate-none" />}
+      {mixed ? <MinusIcon size={12} strokeWidth={1.4} play="none" /> : on && <CheckIcon size={12} strokeWidth={1.4} play="none" className="animate-in zoom-in-50 duration-[70ms] motion-reduce:animate-none" />}
     </button>
   )
 }
@@ -5262,7 +5262,7 @@ function Choice({ on, mixed, onChange, children }: { on: boolean; mixed?: boolea
   return (
     <button type="button" role="checkbox" aria-checked={mixed ? "mixed" : on} onClick={onChange} className={cn(base, "-mx-2 h-10 justify-start gap-2 px-2 text-start hover:bg-hover max-md:h-11")}>
       <span aria-hidden className={cn("flex size-4 shrink-0 items-center justify-center rounded-[2px] border border-(--edge)", (on || mixed) && "border-(--brand) bg-(--brand) text-(--brand-ink)")}>
-        {mixed ? <MinusIcon size={12} strokeWidth={2} play="none" /> : on && <CheckIcon size={12} strokeWidth={2} play="none" />}
+        {mixed ? <MinusIcon size={12} strokeWidth={1.4} play="none" /> : on && <CheckIcon size={12} strokeWidth={1.4} play="none" />}
       </span>
       {children}
     </button>

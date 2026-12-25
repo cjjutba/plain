@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/expand.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"in\", as: \"line\", d: \"M2.5 9.4c.35 1.45.35 2.7 0 4.1 1.45-.35 2.7-.35 4.1 0M3 13l3.6-3.6\" },\n  { part: \"out\", as: \"line\", d: \"M13.5 6.6c-.35-1.45-.35-2.7 0-4.1-1.45.35-2.7.35-4.1 0M13 3L9.4 6.6\", stone: true },\n]\n\n/* The corners pinch in, then pull away from each other. */\nconst motion: IconMotion = {\n  in: nudge(-1.1, 1.1),\n  out: nudge(1.1, -1.1),\n}\n\nfunction ExpandIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ExpandIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"in\", as: \"line\", d: \"M6.5 9.5l-3.6 3.6M2.5 10v2.5c0 .65.35 1 1 1H6\" },\n  { part: \"out\", as: \"line\", d: \"M9.5 6.5l3.6-3.6M10 2.5h2.5c.65 0 1 .35 1 1V6\", stone: true },\n]\n\n/* The corners pinch in, then pull away from each other. */\nconst motion: IconMotion = {\n  in: nudge(-1.1, 1.1),\n  out: nudge(1.1, -1.1),\n}\n\nfunction ExpandIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ExpandIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/expand.tsx"
     }

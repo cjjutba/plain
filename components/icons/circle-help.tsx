@@ -1,15 +1,16 @@
 import { Icon, pop, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "ring", as: "body", d: "M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z" },
-  { part: "mark", as: "line", d: "M6.1 6.2c.2-1.1.9-1.7 1.95-1.7 1.1 0 1.9.7 1.9 1.7 0 1.3-1.95 1.5-1.95 2.75", cut: true },
-  { part: "dot", as: "dot", d: "M6.85 11.4a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0Z", cut: true, stone: true },
+  { part: "ring", as: "body", d: "M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z", low: true },
+  { part: "mark", as: "line", d: "M6.25 6.25c.1-1.05.8-1.75 1.8-1.75 1.05 0 1.8.7 1.8 1.65C9.85 7.4 8 7.6 8 8.85", cut: true },
+  { part: "dot", as: "dot", d: "M8.75 11.25a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z", cut: true, stone: true },
 ]
 
 /* The question mark tilts its head, waits, and tilts it the other way. */
 const motion: IconMotion = {
   mark: swing(15, "8px 9px"),
   dot: pop(0.6, "8px 11.4px"),
+  ring: pop(0.95),
 }
 
 function CircleHelpIcon(props: IconProps) {

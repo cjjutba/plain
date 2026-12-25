@@ -1,15 +1,17 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "frame", as: "body", d: "M5 2h6c1.95 0 3.25 1.3 3.25 3.25v4.25c0 2.84-1.66 4.5-4.5 4.5h-3.5c-2.83 0-4.5-1.66-4.5-4.5v-4.25c0-1.95 1.3-3.25 3.25-3.25Z" },
-  { part: "row", as: "line", d: "M2.1 6.4h11.8", cut: true },
-  { part: "column", as: "line", d: "M6.4 6.8v6.9", cut: true, stone: true },
+  { part: "frame", as: "body", d: "M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true },
+  { part: "column", as: "line", d: "M6.5 6.5v7", cut: true, stone: true },
+  { part: "row", as: "line", d: "M1.5 6.5h13", lined: true },
+  { part: "row", as: "body", d: "M4.25 2.5h7.5c1.85 0 2.75.9 2.75 2.75V6.5h-13V5.25C1.5 3.4 2.4 2.5 4.25 2.5Z", over: true, filled: true },
 ]
 
 /* The column is dragged wider and springs back, then the row does the same. */
 const motion: IconMotion = {
   column: shift(1.7, 0),
   row: shift(0, 1, { delay: 80 }),
+  frame: settle(0.25, { delay: 120 }),
 }
 
 function TableIcon(props: IconProps) {

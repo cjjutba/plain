@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/chevron-down.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"chevron\", as: \"line\", d: \"M12.25 6.25C10.64 7.3 9.22 8.53 8 10C6.78 8.53 5.36 7.3 3.75 6.25\", stone: true },\n]\n\n/* A nudge the way it points, and a spring back. */\nconst motion: IconMotion = {\n  chevron: nudge(0, 1.5),\n}\n\nfunction ChevronDownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChevronDownIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"chevron\", as: \"line\", d: \"M11.75 6.25L8.45 9.55Q8 10.16 7.55 9.55L4.25 6.25\", stone: true },\n]\n\n/* A nudge the way it points, and a spring back. */\nconst motion: IconMotion = {\n  chevron: nudge(0, 1.5),\n}\n\nfunction ChevronDownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChevronDownIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/chevron-down.tsx"
     }

@@ -1,9 +1,9 @@
 import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "tray", as: "line", d: "M2 10.5c.2 2.4 1.65 3.65 4.2 3.65h3.6c2.55 0 4-1.25 4.2-3.65" },
-  { part: "arrow", as: "line", d: "M8 1.9v8.35", stone: true },
-  { part: "arrow", as: "line", d: "M11.6 7.1C9.84 7.63 8.64 8.69 8 10.5C7.36 8.69 6.16 7.63 4.4 7.1", stone: true },
+  { part: "tray", as: "line", d: "M1.5 10.5v.75c0 2.1 1.15 3.25 3.25 3.25h6.5c2.1 0 3.25-1.15 3.25-3.25v-.75" },
+  { part: "arrow", as: "line", d: "M8 1.5v8.75", stone: true },
+  { part: "arrow", as: "line", d: "M11.25 7.25L8.45 10.05Q8 10.66 7.55 10.05L4.75 7.25", stone: true },
 ]
 
 /* The arrow winds up and drops. The tray gives under it and both spring back. */

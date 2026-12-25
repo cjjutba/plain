@@ -1,8 +1,8 @@
 import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "needle", as: "line", d: "M6.56 9.94l-1.88 3", stone: true },
-  { part: "pin", as: "body", d: "M9.55 1.68l3.13 1.95c.82 .51 .92 1.37 .26 2.05l-1.4 1.41c-.34 .36-.46 .74-.35 1.21l.32 1.23c.37 1.6-.97 2.83-2.41 1.93l-5.02-3.14c-1.44-.9-.93-2.64 .68-3.01l1.24-.25c.47-.11 .76-.39 .93-.85l.66-1.88c.32-.88 1.14-1.18 1.96-.66Z" },
+  { part: "needle", as: "line", d: "M6.74 9.38l-2.75 3.93", low: true, stone: true },
+  { part: "pin", as: "body", d: "M11.28 2.89L12.93 4.04C13.6 4.51 13.61 5.34 12.94 5.87L11.44 7.1C11.14 7.36 11.02 7.69 11.12 8.05L11.42 9.38C11.71 10.81 10.31 11.88 9.1 11.03L6.74 9.38L4.38 7.72C3.16 6.87 3.69 5.19 5.13 4.97L6.48 4.8C6.86 4.77 7.13 4.55 7.27 4.18L7.91 2.35C8.18 1.54 8.96 1.26 9.63 1.73L11.28 2.89Z" },
 ]
 
 /* It is pulled out and pressed back in. */

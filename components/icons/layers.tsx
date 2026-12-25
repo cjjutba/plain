@@ -1,9 +1,9 @@
 import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "low", as: "line", d: "M2 11.1c.15.4.45.7.95.9l3.55 1.65c1 .45 2 .45 3 0L13.05 12c.5-.2.8-.5.95-.9" },
-  { part: "mid", as: "line", d: "M2 8.1c.15.4.45.7.95.9l3.55 1.65c1 .45 2 .45 3 0L13.05 9c.5-.2.8-.5.95-.9" },
-  { part: "top", as: "body", d: "M6.5 2.1c1-.45 2-.45 3 0l3.9 1.8c1 .45 1 1.7 0 2.15l-3.9 1.8c-1 .45-2 .45-3 0l-3.9-1.8c-1-.45-1-1.7 0-2.15Z", stone: true },
+  { part: "low", as: "line", d: "M1.75 11l5.35 2.65c.6.3 1.2.3 1.8 0L14.25 11", low: true },
+  { part: "mid", as: "line", d: "M1.75 8l5.35 2.65c.6.3 1.2.3 1.8 0L14.25 8", low: true },
+  { part: "top", as: "body", d: "M8 1.5C8.35 1.5 8.7 1.6 9 1.75L13.9 4.2C14.6 4.55 14.6 5.35 13.9 5.7L9 8.15C8.7 8.3 8.35 8.4 8 8.4C7.65 8.4 7.3 8.3 7 8.15L2.1 5.7C1.4 5.35 1.4 4.55 2.1 4.2L7 1.75C7.3 1.6 7.65 1.5 8 1.5Z", stone: true },
 ]
 
 /* The top sheet is lifted off the pile and drops back, and the pile gives under it. */

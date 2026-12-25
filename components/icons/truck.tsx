@@ -1,10 +1,10 @@
 import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "truck", as: "body", d: "M4 2h3.2c1.6 0 2.4.8 2.4 2.4v.6h1c.85 0 1.5.35 2 1.05l1.1 1.5c.4.55.6 1.1.6 1.75 0 1.2-.7 1.8-1.9 1.8H3.7c-1.45 0-2.2-.75-2.2-2.2V4.5c0-1.65.85-2.5 2.5-2.5Z" },
-  { part: "truck", as: "line", d: "M9.6 5v6", cut: true },
-  { part: "wheels", as: "dot", d: "M3.45 13.95a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z", stone: true },
-  { part: "wheels", as: "dot", d: "M9.95 13.95a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z", stone: true },
+  { part: "truck", as: "body", d: "M3.5 3.5h3.5c1.24 0 2 .76 2 2v4.75c0 1.09-.66 1.75-1.75 1.75h-4c-1.08 0-1.75-.66-1.75-1.75v-4.75c0-1.24 .76-2 2-2Z" },
+  { part: "truck", as: "body", d: "M9 6h2.05c.65 0 1.15.25 1.55.75l1.35 1.7c.35.45.55.9.55 1.45v.35c0 1.15-.6 1.75-1.75 1.75H9Z", over: true, low: true },
+  { part: "wheels", as: "body", d: "M6.25 12a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z", over: true, stone: true },
+  { part: "wheels", as: "body", d: "M12.75 12a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z", over: true, stone: true },
 ]
 
 /* It rolls back, pulls away with the wheels a beat behind, and comes home. */

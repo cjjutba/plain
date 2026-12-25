@@ -1,8 +1,8 @@
 import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "ribbon", as: "body", d: "M6 1.75h4c1.9 0 3 1.1 3 3v8.1c0 1.25-1 1.75-2 .95l-1.75-1.4c-.85-.65-1.65-.65-2.5 0L5 13.8c-1 .8-2 .3-2-.95v-8.1c0-1.9 1.1-3 3-3Z" },
-  { part: "stone", as: "line", d: "M6.4 5.5h3.2", cut: true, stone: true },
+  { part: "ribbon", as: "body", d: "M6.25 1.5h3.5c1.85 0 2.75.9 2.75 2.75v9.2c0 .95-.9 1.4-1.7.85l-1.95-1.4c-.55-.4-1.15-.4-1.7 0l-1.95 1.4c-.8.55-1.7.1-1.7-.85v-9.2c0-1.85.9-2.75 2.75-2.75Z" },
+  { part: "stone", as: "line", d: "M6.5 5.5h3", cut: true, stone: true },
 ]
 
 /* It lifts, drops into place and gives a little as it lands. */

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/align-center.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M2.5 3.4h11\" },\n  { part: \"middle\", as: \"line\", d: \"M4.75 7.95h6.5\", stone: true },\n  { part: \"bottom\", as: \"line\", d: \"M3.6 12.5h8.8\" },\n]\n\n/* The short lines slide off the middle and spring back to it. */\nconst motion: IconMotion = {\n  middle: nudge(1.6, 0),\n  bottom: nudge(1.12, 0, { delay: 60 }),\n}\n\nfunction AlignCenterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignCenterIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M2 3.5h12\" },\n  { part: \"middle\", as: \"line\", d: \"M4.5 8h7\", stone: true },\n  { part: \"bottom\", as: \"line\", d: \"M3 12.5h10\" },\n]\n\n/* The short lines slide off the middle and spring back to it. */\nconst motion: IconMotion = {\n  middle: nudge(1.6, 0),\n  bottom: nudge(1.12, 0, { delay: 60 }),\n  top: nudge(0.7, 0, { delay: 100 }),\n}\n\nfunction AlignCenterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignCenterIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/align-center.tsx"
     }

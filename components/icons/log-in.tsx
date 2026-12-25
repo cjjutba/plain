@@ -1,9 +1,9 @@
 import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "door", as: "line", d: "M8.5 2h1.25c2.9 0 4.4 1.5 4.4 4.4v3.2c0 2.9-1.5 4.4-4.4 4.4H8.5" },
-  { part: "arrow", as: "line", d: "M1.75 8h7.5", stone: true },
-  { part: "arrow", as: "line", d: "M6.45 4.6C6.96 6.26 7.99 7.39 9.75 8C7.99 8.61 6.96 9.74 6.45 11.4", stone: true },
+  { part: "door", as: "line", d: "M9 2.5h1.25c2.1 0 3.25 1.15 3.25 3.25v4.5c0 2.1-1.15 3.25-3.25 3.25H9" },
+  { part: "arrow", as: "line", d: "M1.5 8h7.75", stone: true },
+  { part: "arrow", as: "line", d: "M6.5 5L9.05 7.55Q9.66 8 9.05 8.45L6.5 11", stone: true },
 ]
 
 /* The arrow draws back, darts through the door and springs home. */

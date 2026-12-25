@@ -1033,7 +1033,7 @@ function Marks({ entry, className }: { entry: Entry; className?: string }) {
   if (entry.kind === "todo")
     return (
       <span aria-hidden className={cn("grid size-[10px] shrink-0 place-items-center rounded-[3px] border border-current", className)}>
-        {entry.done && <CheckIcon play="none" strokeWidth={2.5} className="size-2" />}
+        {entry.done && <CheckIcon play="none" strokeWidth={1.7} className="size-2" />}
       </span>
     )
   if (entry.waiting) return (
@@ -2384,7 +2384,7 @@ function QuickBar({ known, lists, calendars, people, can, store, start, onAdd, f
           </button>
         </Named>
         <button type="submit" aria-label="Add" disabled={!words.title} className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-[8px] bg-brand text-brand-ink transition-[opacity,scale] duration-150 ease-[ease] focus-ring active:scale-[0.94] disabled:cursor-default max-md:size-10">
-          <ArrowUpIcon className="size-4" strokeWidth={2} />
+          <ArrowUpIcon className="size-4" strokeWidth={1.4} />
         </button>
       </div>
     </form>

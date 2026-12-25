@@ -4671,7 +4671,7 @@ function Corners({ small }: { small: boolean }) {
 function Box({ on }: { on: boolean }) {
   return (
     <span aria-hidden className={cn("grid size-4 place-items-center rounded-[4px] border", on ? "border-brand bg-brand text-brand-ink" : "border-edge bg-field")}>
-      {on && <CheckIcon size={12} strokeWidth={2} play="none" className="text-brand-ink!" />}
+      {on && <CheckIcon size={12} strokeWidth={1.4} play="none" className="text-brand-ink!" />}
     </span>
   )
 }

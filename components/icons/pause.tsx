@@ -1,8 +1,8 @@
 import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "left", as: "body", d: "M4.35 2.25h.55c.96 0 1.6 .64 1.6 1.6v8.1c0 1.13-.67 1.8-1.8 1.8h-.15c-1.13 0-1.8-.67-1.8-1.8v-8.1c0-.96 .64-1.6 1.6-1.6Z" },
-  { part: "right", as: "body", d: "M11.1 2.25h.55c.96 0 1.6 .64 1.6 1.6v8.1c0 1.13-.67 1.8-1.8 1.8h-.15c-1.13 0-1.8-.67-1.8-1.8v-8.1c0-.96 .64-1.6 1.6-1.6Z", stone: true },
+  { part: "left", as: "body", d: "M4.5 2.5h1c.62 0 1 .38 1 1v9c0 .62-.38 1-1 1h-1c-.62 0-1-.38-1-1v-9c0-.62 .38-1 1-1Z" },
+  { part: "right", as: "body", d: "M10.5 2.5h1c.62 0 1 .38 1 1v9c0 .62-.38 1-1 1h-1c-.62 0-1-.38-1-1v-9c0-.62 .38-1 1-1Z", stone: true },
 ]
 
 /* The bars press down in turn and spring back up. */

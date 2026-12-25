@@ -138,38 +138,44 @@ shadow, and stays in Windows high contrast.
 Plain has its own set in `components/icons`. Nothing in the kit or on the site
 uses another one. Provider logos are the only exception.
 
-- Every icon follows the mark: a soft shape that holds one stone. The body is low
-  and round, with bottom corners rounder than the top ones. Rings are a little
-  square. Arrow heads, ticks and long lines bend a little.
-- The stone is the one small part that carries the meaning: the door of the house,
+- Slim and precise. The line is 1 on a 16 grid at every size, with round caps and
+  joins. Lines lie on the half, so at 16px every edge falls on a whole pixel. A thicker
+  line is only for a tick or an arrow under 16px.
+- One set of measures. A square is 11 or 13 wide, a wide box 13 by 11, a full circle has
+  a radius of 6.5. Circles are true circles. The drawing reaches from 1.5 to 14.5.
+- Real proportions and real parts: the door of the house, the flap of the envelope, the
+  wheels of the truck. One or two details an icon, and air around them. A corner starts to
+  bend slowly, so it is soft and not round.
+- The stone is the one part that carries the meaning, and the accent colour: the door,
   the clapper of the bell, the head of an arrow. Every icon marks one with `stone`.
-- Shapes are chubby and friendly: big heads, short bodies, a small smile where one fits.
-  They stand straight.
-- A stone is a short line, a small curve or a real part. It is a dot only where the thing
-  has one, such as a keyhole, a wheel or an eye. Never add a loose dot as decoration.
+- Things stand straight. A plane and a rocket may climb. A dot is there only where the
+  thing has one, such as a keyhole. Never add a loose dot as decoration.
 - Nothing overlaps. Parts that join meet on the line, and parts that don't leave at least
   0.5 clear in every style.
-- Drawn on a 16 grid with a 1.5 line at every size, round caps and round joins. The
-  drawing reaches from about 1.5 to 14.5.
-- An icon is drawn once, as a list of shapes from back to front. A shape is a
-  `body` (closed, can be filled), a `line` or a `dot`. `cut` says it lies on a body,
-  so a filled body has a hole there. `over` says it lies across what is behind it,
-  which keeps 1 clear of it. `icon-styles.tsx` paints that list in every style, so
-  never draw a style by hand.
-- Bodies are closed. Don't leave a gap in a line to mark what moves.
-- Solid is a filled shape with the details cut out. Icons made only of lines get a
-  line of 2.25 instead. Holes are masks, so a see-through text colour stays even and
-  a detail moves in solid the way it does in outline.
-- The other styles have the same shapes. Duotone puts a tint under the outline. Tonal and
-  glass have three layers: a back, a cradle in front of it and the details on top. The
-  cradle is the lower part of the body under the bowed edge of the Plain mark, at the same
-  height in every icon. In tonal it is a deeper tone, in glass a clear pane with a lit edge.
-  Thin lines behind the front have one tone, because the cradle would split them.
-  Accent is the outline with its stone in
-  `--icon-accent`, or `--brand` when that is not set. In an icon made only of lines the
-  stone stays dark and the rest steps back.
-- An icon with a body also has a stone that is not the whole body, or tonal and glass have
-  nothing in front and accent paints all of it.
+- Two icons that say yes and no are one drawing: the bell and the eye that are off are the
+  same bell and eye under a line.
+- An icon is drawn once, as a list of shapes from back to front, and `icon-styles.tsx`
+  paints that list in every style. Never draw a style by hand. A shape is a `body` (closed,
+  can be filled), a `line` or a `dot`, and says how it lies:
+  - `cut`: a detail on a body. It is a hole in a body at full strength, and stands dark on
+    one that steps back. `through` makes it a hole in every filled style.
+  - `over`: in front. It hides what is behind it in the line styles, and keeps a gap of
+    0.9 in the filled ones.
+  - `low`: it steps back in tonal, and stands behind the pane in glass.
+  - `lined` and `filled`: only in the styles with lines, or only in the filled ones. The
+    flap of an envelope is a line in one and a body of its own in the other.
+- A style changes the paint and never the size. An icon has the same width, height, place
+  and line thickness in all six, so it can change its style without a jump.
+- Solid is a filled shape with the details cut out. An icon of lines looks as it does in outline.
+  Holes are masks, so a see-through text colour stays even and a detail moves in solid the
+  way it does in outline.
+- Duotone is the outline over a tint, with a shaded side away from the light. Tonal has two
+  tones: the `low` parts and the rest. So split a body into its real parts, the cover and
+  the pages of a book, and never by a line that is not there. In glass the front is a
+  frosted pane with a lit edge, a soft shade and a soft shadow under it, and what is behind
+  it shows through out of focus. Accent is the
+  outline with its stone in `--icon-accent`, or `--brand` when that is not set. In an icon
+  of lines the stone stays dark and the rest steps back.
 - Outline is the default. Solid marks the selected item. The others are for larger icons:
   one style for the whole page, never in a menu or a button. Every icon has every style
   in `ICON_STYLES`, so a style is never offered for only some of them.

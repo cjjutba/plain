@@ -1,8 +1,8 @@
 import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "pin", as: "body", d: "M8 1.6c-3.4 0-5.5 2.1-5.5 5.2 0 2.7 1.7 4.7 4.1 7 .85.85 1.95.85 2.8 0 2.4-2.3 4.1-4.3 4.1-7 0-3.1-2.1-5.2-5.5-5.2Z" },
-  { part: "stone", as: "dot", d: "M6.4 6.7a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", cut: true, stone: true },
+  { part: "pin", as: "body", d: "M8 1.5c-3.2 0-5.5 2.2-5.5 5.4 0 2.6 1.6 4.6 4.1 6.95.85.8 1.95.8 2.8 0 2.5-2.35 4.1-4.35 4.1-6.95 0-3.2-2.3-5.4-5.5-5.4Z" },
+  { part: "stone", as: "body", d: "M10 6.9a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", cut: true, stone: true },
 ]
 
 /* The pin is picked up, drops onto its spot and bounces once. */

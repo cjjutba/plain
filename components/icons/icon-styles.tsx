@@ -4,8 +4,10 @@ import type { IconDrawing, IconShape, IconVariant } from "@/components/icons/ico
 
 /*
  * How one drawing is painted in each style. An icon says what its shapes are,
- * and this decides where there is a line, a fill or a hole, so every style of
- * every icon follows the same rules and moves the same way.
+ * and this decides where there is a line, a fill, a shade or a hole, so every
+ * style of every icon follows the same rules and moves the same way. A style
+ * changes the paint and never the size: an icon has one outer edge and one line
+ * thickness in all of them.
  *
  * A hole is a mask and not the colour of the page, so it works on any
  * background and moves with its part. A mask also keeps a see-through text
@@ -15,39 +17,35 @@ import type { IconDrawing, IconShape, IconVariant } from "@/components/icons/ico
 /* Wider than the grid, for a part that leaves it while it moves. */
 const AREA = { x: -4, y: -4, width: 24, height: 24 }
 
-/* The styles without an outline. */
-const FILLED: ReadonlySet<IconVariant> = new Set(["solid", "tonal", "glass"])
+/* The styles that are drawn with lines. The others are filled. */
+const LINED: ReadonlySet<IconVariant> = new Set(["outline", "duotone", "accent"])
 
-/* What a shape clears around it when it lies over another. */
-const CLEAR = 1
+/* What a part in front keeps clear around it in the filled styles. */
+const GAP = 0.9
+
+/* How far the lit side of a body reaches over it. The rest is its shaded side. */
+const LIGHT = "translate(-1.75 -1.75)"
+
+/* The parts that step back in tonal. A line steps back less, because a faint line looks like a thinner one. */
+const BACK = 0.32
+const BACK_LINE = 0.5
 
 /* The one colour of the accent style. Set --icon-accent for another one. It is the accent of Plain, or the colour of the icon where there is none. */
 const ACCENT = "var(--icon-accent, var(--brand, currentColor))"
 
-/*
- * The cradle of the mark: the lower part of a body, under a bowed edge. It lies
- * at the same height in every icon, and gives the styles without lines a front
- * and a back.
- */
-const BOW = "M-4 6C3 9.8 13 9.8 20 6"
-const LOW = `${BOW}V20H-4Z`
-const HIGH = `${BOW}V-4H-4Z`
-
-/* The width of the lit edge of a glass pane. */
-const EDGE = 0.6
-
-type Paint = { shape: IconShape; colour?: string; width?: number; filled?: boolean; bare?: boolean }
+type Paint = { shape: IconShape; colour?: string; width?: number; filled?: boolean }
 
 function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: string): React.ReactNode {
-  const drawing = FILLED.has(variant) ? shapes : shapes.filter((s) => !s.filled)
-  const overlaps = drawing.some((s) => s.over)
-  const hasBody = drawing.some((s) => s.as === "body")
+  const lines = LINED.has(variant)
+  const drawing = shapes.filter((shape) => !(lines ? shape.filled : shape.lined))
+  const overlaps = drawing.some((shape) => shape.over)
+  const hasBody = drawing.some((shape) => shape.as === "body")
   let keys = 0
 
   /* One path. A filled one keeps its line, so it reaches as far as the outline does. */
-  const path = ({ shape, colour = "currentColor", width = line, filled, bare }: Paint) => {
+  const path = ({ shape, colour = "currentColor", width = line, filled }: Paint) => {
     const dot = shape.as === "dot"
-    const stroke = bare ? 0 : dot ? width - line : width
+    const stroke = dot ? width - line : width
     return (
       <path
         key={keys++}
@@ -60,7 +58,12 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
     )
   }
 
-  const clear = (shape: IconShape) => shape.over && path({ shape, colour: "black", width: line + 2 * CLEAR, filled: shape.as === "body" })
+  /* In the line styles a body in front hides what is behind it. Anything else in front keeps a gap. */
+  const clear = (shape: IconShape) => {
+    if (!shape.over) return null
+    const filled = shape.as === "body"
+    return path({ shape, colour: "black", filled, width: lines && filled ? line * 0.8 : line + 2 * GAP })
+  }
 
   const mask = (name: string, show: (shape: IconShape) => React.ReactNode, last?: React.ReactNode) => (
     <mask key={`${name}-mask`} id={`${id}-${name}`} maskUnits="userSpaceOnUse" {...AREA}>
@@ -81,96 +84,151 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
     colour(name, props),
   ]
 
-  const white = (shape: IconShape, width = line) => path({ shape, colour: "white", width, filled: shape.as === "body" })
-
-  const clip = (name: string, d: string) => (
-    <clipPath key={`${name}-clip`} id={`${id}-${name}`}>
-      <path d={d} />
-    </clipPath>
-  )
-
-  /* What stands in front in the styles with two tones: the details on a body, and the stone. */
-  const inFront = (shape: IconShape) => shape.cut || shape.stone
-  const isBack = (shape: IconShape) => !inFront(shape)
+  const inside = (shape: IconShape, colour: string) => path({ shape, colour, filled: true, width: 0 })
+  const full = (shape: IconShape, colour = "white") =>
+    path({ shape, colour, filled: shape.as === "body" })
 
   const outline = () =>
     overlaps ? sheet("line", (shape) => path({ shape, colour: "white" })) : drawing.map((shape) => path({ shape }))
 
-  const isBody = (shape: IconShape) => isBack(shape) && shape.as === "body"
+  /* The side of a body that is turned away from the light. A closed detail on a body is all shade. */
+  const shade = (shape: IconShape) =>
+    shape.as === "body" && [
+      inside(shape, "white"),
+      !shape.cut && (
+        <g key={keys++} transform={LIGHT}>
+          {inside(shape, "black")}
+        </g>
+      ),
+    ]
 
-  /* The lines and dots behind the front, up to the body they touch. They are too thin to be split by the cradle, so they have one tone. */
-  const thin = () => {
-    if (!drawing.some((shape) => isBack(shape) && !isBody(shape))) return null
-    const bodies = drawing.filter((shape) => shape.as === "body").map((shape) => path({ shape, colour: "black", filled: true }))
-    return [mask("thin", (shape) => isBack(shape) && !isBody(shape) && white(shape), bodies), colour("thin", { opacity: 0.5 })]
+  /* The body a detail lies on. */
+  const under = (shape: IconShape) =>
+    drawing.slice(0, drawing.indexOf(shape)).findLast((other) => other.as === "body" && !other.cut)
+  const isLow = (shape: IconShape) => shape.low || (!hasBody && !shape.stone)
+  /* A detail is a hole in a body at full strength, and stands dark on one that steps back. */
+  const isHole = (shape: IconShape) => {
+    const body = shape.cut && under(shape)
+    return shape.through || (body && !isLow(body))
   }
 
   switch (variant) {
     case "solid":
-      /* Only lines: there is nothing to fill, so they get heavier. */
-      if (!hasBody) return drawing.map((shape) => path({ shape, width: line + 0.75 }))
-      return sheet("solid", (shape) => (shape.cut ? path({ shape, colour: "black" }) : white(shape)))
+      return sheet("solid", (shape) => full(shape, shape.cut ? "black" : "white"))
 
     case "duotone":
-      /* The outline over a tint. An icon of lines keeps its stone dark and the rest steps back. */
+      /* The outline over a tint with a shaded side. An icon of lines keeps its stone dark and the rest steps back. */
       if (!hasBody)
         return [
-          <g key="back" opacity={0.4}>
+          <g key="back" opacity={BACK_LINE}>
             {drawing.filter((shape) => !shape.stone).map((shape) => path({ shape }))}
           </g>,
           drawing.filter((shape) => shape.stone).map((shape) => path({ shape })),
         ]
-      return [sheet("tint", (shape) => shape.as === "body" && path({ shape, colour: "white", filled: true, bare: true }), { opacity: 0.22 }), outline()]
+      return [
+        sheet("tint", (shape) => shape.as === "body" && !shape.cut && inside(shape, "white"), { opacity: 0.13 }),
+        sheet("shade", shade, { opacity: 0.2 }),
+        outline(),
+      ]
 
     case "tonal":
-      /* No lines around anything. The back of a body is light, its cradle is darker, and what is in front is at full strength. */
-      if (!hasBody)
-        return [
-          sheet("body", (shape) => isBack(shape) && white(shape, line + 0.5), { opacity: 0.35 }),
-          sheet("front", (shape) => inFront(shape) && white(shape, line + 0.5)),
-        ]
+      /* No lines around anything. What is low steps back, and the rest stands in front of it. */
       return [
-        sheet("body", (shape) => isBody(shape) && white(shape), { opacity: 0.26 }),
-        clip("low", LOW),
-        colour("body", { opacity: 0.3, clipPath: `url(#${id}-low)` }),
-        thin(),
-        sheet("front", (shape) => inFront(shape) && white(shape)),
+        sheet("low", (shape) => (shape.through ? full(shape, "black") : isLow(shape) && !shape.cut && full(shape)), { opacity: hasBody ? BACK : BACK_LINE }),
+        sheet("front", (shape) => (shape.cut || !isLow(shape)) && full(shape, isHole(shape) ? "black" : "white")),
       ]
 
-    case "glass":
-      /*
-       * The cradle is a clear pane with a lit edge, in front of a darker back. The
-       * details stand on both.
-       */
-      return [
+    case "glass": {
+      const deep = `url(#${id}-deep)`
+      const light = (
         <defs key="light">
-          <linearGradient id={`${id}-shade`} gradientUnits="userSpaceOnUse" x1={3} y1={1} x2={9} y2={11}>
-            <stop stopColor="currentColor" stopOpacity={0.62} />
-            <stop offset={1} stopColor="currentColor" stopOpacity={0.3} />
+          <linearGradient id={`${id}-deep`} gradientUnits="userSpaceOnUse" x1={8} y1={1} x2={8} y2={15}>
+            <stop stopColor="currentColor" stopOpacity={0.95} />
+            <stop offset={1} stopColor="currentColor" stopOpacity={0.62} />
           </linearGradient>
-          <linearGradient id={`${id}-edge`} gradientUnits="userSpaceOnUse" x1={2} y1={7} x2={13} y2={15}>
-            <stop stopColor="currentColor" stopOpacity={0.75} />
-            <stop offset={0.6} stopColor="currentColor" stopOpacity={0.22} />
-            <stop offset={1} stopColor="currentColor" stopOpacity={0.5} />
+          <linearGradient id={`${id}-tint`} gradientUnits="userSpaceOnUse" x1={8} y1={1} x2={8} y2={15}>
+            <stop stopColor="currentColor" stopOpacity={0.12} />
+            <stop offset={1} stopColor="currentColor" stopOpacity={0.26} />
           </linearGradient>
-        </defs>,
-        hasBody
-          ? [
-              mask("body", (shape) => isBody(shape) && white(shape)),
-              clip("high", HIGH),
-              clip("low", LOW),
-              colour("body", { stroke: `url(#${id}-shade)`, clipPath: `url(#${id}-high)` }),
-              colour("body", { opacity: 0.14, clipPath: `url(#${id}-low)` }),
-              sheet("rim", (shape) => isBody(shape) && path({ shape, colour: "white", width: EDGE }), {
-                stroke: `url(#${id}-edge)`,
-                clipPath: `url(#${id}-low)`,
-              }),
-              colour("body", { d: BOW, stroke: `url(#${id}-edge)`, strokeWidth: EDGE }),
-              thin(),
-            ]
-          : sheet("body", (shape) => isBack(shape) && white(shape), { stroke: `url(#${id}-shade)` }),
-        sheet("front", (shape) => inFront(shape) && white(shape)),
+          <linearGradient id={`${id}-rim`} gradientUnits="userSpaceOnUse" x1={3} y1={2} x2={13} y2={14}>
+            <stop stopColor="currentColor" stopOpacity={0.5} />
+            <stop offset={0.55} stopColor="currentColor" stopOpacity={0.1} />
+            <stop offset={1} stopColor="currentColor" stopOpacity={0.34} />
+          </linearGradient>
+          <filter id={`${id}-frost`} filterUnits="userSpaceOnUse" {...AREA}>
+            <feGaussianBlur stdDeviation={1.1} />
+          </filter>
+          <filter id={`${id}-soft`} filterUnits="userSpaceOnUse" {...AREA}>
+            <feGaussianBlur stdDeviation={0.7} />
+          </filter>
+        </defs>
+      )
+      if (!hasBody)
+        return [
+          light,
+          sheet("low", (shape) => !shape.stone && full(shape), { opacity: BACK_LINE }),
+          sheet("front", (shape) => shape.stone && full(shape), { stroke: deep }),
+        ]
+
+      /* The panes are the bodies in front, but not the stone if there is another. The rest is behind them, or lies on them. */
+      const bodies = drawing.filter((shape) => shape.as === "body" && !shape.cut)
+      const front = bodies.filter((shape) => !shape.low)
+      const plain = front.filter((shape) => !shape.stone)
+      const panes = [plain, front, bodies].find((list) => list.length)!
+      const last = drawing.indexOf(panes[panes.length - 1])
+      const isPane = (shape: IconShape) => panes.includes(shape)
+      const isDetail = (shape: IconShape) =>
+        !isPane(shape) && (shape.cut ? isPane(under(shape)!) : shape.over && drawing.indexOf(shape) > last)
+      const isBehind = (shape: IconShape) => !isPane(shape) && !isDetail(shape)
+
+      /* A mask of the panes alone, which the parts behind them never cut. */
+      const paneMask = (name: string, show: (shape: IconShape) => React.ReactNode, first?: React.ReactNode) => (
+        <mask key={`${name}-mask`} id={`${id}-${name}`} maskUnits="userSpaceOnUse" {...AREA}>
+          <g stroke="white">{first}{panes.map(show)}</g>
+        </mask>
+      )
+      const within = (name: string, ...inner: React.ReactNode[]) => (
+        <g key={`${name}-${keys++}`} mask={`url(#${id}-${name})`}>
+          {inner}
+        </g>
+      )
+      const blurred = (filter: string, opacity: number, inner: React.ReactNode, transform?: string) => (
+        <g key={keys++} filter={`url(#${id}-${filter})`} opacity={opacity} transform={transform}>
+          {inner}
+        </g>
+      )
+
+      return [
+        light,
+        /* A soft shadow under the panes, and none inside them. It is a real shadow, so it is black in dark mode too. */
+        paneMask("around", (shape) => full(shape, "black"), <rect key="all" {...AREA} fill="white" stroke="none" />),
+        within("around", blurred("soft", 0.16, panes.map((shape) => full(shape, "black")), "translate(0 0.9)")),
+        <mask key="behind-mask" id={`${id}-behind`} maskUnits="userSpaceOnUse" {...AREA}>
+          <g stroke="white">
+            {drawing.filter(isBehind).map((shape) => full(shape, shape.cut ? "black" : "white"))}
+            {panes.map((shape) => path({ shape, colour: "black", filled: true, width: line + (shape.over ? 0.7 : 0) }))}
+          </g>
+        </mask>,
+        colour("behind", { stroke: deep }),
+        /* The pane, with a thin lit line where the light catches the inside of its edge. */
+        paneMask("clear", (shape) => [
+          path({ shape, colour: "white", filled: true }),
+          path({ shape, colour: "black", width: line * 1.7 }),
+          path({ shape, colour: "white" }),
+        ]),
+        colour("clear", { stroke: `url(#${id}-tint)` }),
+        paneMask("pane", (shape) => full(shape)),
+        mask("shade", (shape) => isPane(shape) && shade(shape)),
+        within(
+          "pane",
+          blurred("soft", 0.3, colour("shade")),
+          /* What is behind a pane shows through it, out of focus. */
+          blurred("frost", 0.5, drawing.filter((shape) => !isPane(shape)).map((shape) => full(shape, "currentColor"))),
+          panes.map((shape) => path({ shape, colour: `url(#${id}-rim)` })),
+        ),
+        sheet("detail", (shape) => isDetail(shape) && full(shape), { stroke: deep }),
       ]
+    }
 
     case "accent":
       /* The outline, with its stone in the one colour. */

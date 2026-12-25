@@ -1,9 +1,9 @@
 import { Icon, hop, shift, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "triangle", as: "body", d: "M6.75 2.6c.55-1 1.95-1 2.5 0l1.35 2.3c.55 1-.1 2.1-1.25 2.1h-2.7c-1.15 0-1.8-1.1-1.25-2.1Z" },
-  { part: "square", as: "body", d: "M3.3 9.1h2c.9 0 1.5 .6 1.5 1.5v1.5c0 1.26-.74 2-2 2h-1c-1.26 0-2-.74-2-2v-1.5c0-.9 .6-1.5 1.5-1.5Z" },
-  { part: "circle", as: "body", d: "M11.7 9.1c-1.46 0-2.5 1.04-2.5 2.5s1.04 2.5 2.5 2.5 2.5-1.04 2.5-2.5-1.04-2.5-2.5-2.5Z", stone: true },
+  { part: "triangle", as: "body", d: "M7.25 2.07C7.72 1.4 8.28 1.4 8.75 2.07L11.45 5.93C11.92 6.6 11.71 7 10.9 7L5.1 7C4.29 7 4.08 6.6 4.55 5.93Z", low: true },
+  { part: "square", as: "body", d: "M3 9.5h2c.93 0 1.5 .57 1.5 1.5v2c0 .93-.57 1.5-1.5 1.5h-2c-.93 0-1.5-.57-1.5-1.5v-2c0-.93 .57-1.5 1.5-1.5Z", low: true },
+  { part: "circle", as: "body", d: "M14.5 12a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 1 1 5 0Z", stone: true },
 ]
 
 /*

@@ -207,8 +207,8 @@ when a task leaves you a choice.
   Anything a tool reads from disk must be listed for `/mcp` under
   `outputFileTracingIncludes` in `next.config.ts`.
 - Icons are Plain's own. Never add `lucide-react` or another icon package, not
-  even for one icon. If one is missing, draw it: a 16 grid, a 1.5 line, a
-  soft body with one `stone`, and a motion from `icon-motion.ts` that takes less
+  even for one icon. If one is missing, draw it: a 16 grid, a line of 1, real
+  proportions with one `stone`, and a motion from `icon-motion.ts` that takes less
   than a second. The styles come by themselves. `DESIGN.md` has the rules. Then add it to the
   four places above.
 - A component, block or screen that uses an icon lists `@plain/icon-<name>`

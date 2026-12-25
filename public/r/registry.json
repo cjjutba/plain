@@ -5872,7 +5872,7 @@
       "name": "icon-eye-off",
       "type": "registry:component",
       "title": "Eye off icon",
-      "description": "The lid lifts for a peek, shuts again and the lashes land with it.",
+      "description": "The line is drawn across again, and the eye narrows behind it.",
       "registryDependencies": [
         "@plain/icon"
       ],

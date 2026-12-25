@@ -1,9 +1,9 @@
 import { Icon, jiggle, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "shackle", as: "line", d: "M5 6.75V5c0-1.9 1.1-3.25 3-3.25S11 3.1 11 5v1.75" },
-  { part: "body", as: "body", d: "M5 6.75h6c1.5 0 2.5 1 2.5 2.5v.5c0 2.84-1.66 4.5-4.5 4.5h-2c-2.83 0-4.5-1.66-4.5-4.5v-.5c0-1.5 1-2.5 2.5-2.5Z" },
-  { part: "hole", as: "dot", d: "M6.56 10.4a1.44 1.44 0 1 0 2.88 0a1.44 1.44 0 1 0 -2.87 0Z", cut: true, stone: true },
+  { part: "shackle", as: "line", d: "M4.75 6.5V4.75a3.25 3.25 0 0 1 6.5 0V6.5", low: true },
+  { part: "body", as: "body", d: "M5 6.5h6c1.55 0 2.5 .95 2.5 2.5v3c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-3c0-1.55 .95-2.5 2.5-2.5Z" },
+  { part: "hole", as: "line", d: "M8 9.75v1.5", cut: true, stone: true },
 ]
 
 /* It rattles and stays shut. */

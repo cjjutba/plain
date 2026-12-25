@@ -1,9 +1,9 @@
 import { Icon, draw, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "bell", as: "body", d: "M8 1.75c-2.7 0-4.4 1.9-4.5 4.5-.05 1.5-.5 2.4-1.1 3.3-.8 1.2-.2 2.2 1.2 2.2h8.8c1.4 0 2-1 1.2-2.2-.6-.9-1.05-1.8-1.1-3.3-.1-2.6-1.8-4.5-4.5-4.5Z" },
-  { part: "clapper", as: "line", d: "M6.5 14.15c.95.55 2.05.55 3 0" },
-  { part: "slash", as: "line", d: "M2.4 2.6c3.4 4 6.9 7.5 11.2 10.8", over: true, stone: true },
+  { part: "bell", as: "body", d: "M8 1.5C10.7 1.5 12.5 3.4 12.5 6.1L12.5 6.9C12.5 8.5 12.9 9.6 13.7 10.6C14.2 11.2 13.9 12 13.1 12L8 12L2.9 12C2.1 12 1.8 11.2 2.3 10.6C3.1 9.6 3.5 8.5 3.5 6.9L3.5 6.1C3.5 3.4 5.3 1.5 8 1.5Z" },
+  { part: "clapper", as: "line", d: "M6.25 14.25c1.05.6 2.45.6 3.5 0", low: true },
+  { part: "slash", as: "line", d: "M2 2l12 12", over: true, stone: true },
 ]
 
 /* The line is drawn across again, and it drags the bell along a little. */

@@ -34,7 +34,7 @@ import {
  * What every Plain icon is made from: the frame, the moves and the types of a
  * drawing.
  *
- * Icons are drawn on a 16 grid with a 1.5 line, because 16px is the size the
+ * Icons are drawn on a 16 grid with a line of 1, because 16px is the size the
  * kit shows them at. They take the text colour around them. An icon is drawn
  * once, and icon-styles.tsx paints that drawing in every style.
  *
@@ -55,9 +55,15 @@ type IconShape = {
   cut?: boolean
   /** It lies over what comes before it, which keeps clear of it. */
   over?: boolean
-  /** Only in the styles without an outline. For a detail that is too small beside a line. */
+  /** A detail that goes all the way through, so there is a hole in every filled style. */
+  through?: boolean
+  /** It steps back in the styles with two tones, behind the rest. */
+  low?: boolean
+  /** Only in the filled styles: solid, tonal and glass. */
   filled?: boolean
-  /** The small part that carries the meaning. Every icon has one. */
+  /** Only in the styles with lines: outline, duotone and accent. */
+  lined?: boolean
+  /** The small part that carries the meaning, and the accent colour. Every icon has one. */
   stone?: boolean
 }
 

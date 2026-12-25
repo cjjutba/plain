@@ -10,7 +10,7 @@ export const ICON_STYLES = [
   { id: "outline", label: "Outline", text: "For most places." },
   { id: "solid", label: "Solid", text: "For the selected item." },
   { id: "duotone", label: "Duotone", text: "Lines over a light tint, for a card or a feature list." },
-  { id: "tonal", label: "Tonal", text: "Soft layers with no lines, for an empty state." },
+  { id: "tonal", label: "Tonal", text: "Two tones and no lines, for an empty state." },
   { id: "glass", label: "Glass", text: "A clear pane in front of a darker back, from 24px." },
   { id: "accent", label: "Accent", text: "Lines with one detail in your accent colour." },
 ] as const satisfies readonly { id: IconVariant; label: string; text: string }[];

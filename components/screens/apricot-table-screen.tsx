@@ -1681,7 +1681,7 @@ const FIELD_TYPES: Record<TableFieldType, { label: string; icon: (props: { class
     icon: ({ className }) => (
       <span className={cn("flex size-4 items-center justify-center", className)}>
         <span className="flex size-[13px] items-center justify-center rounded-full border-[1.5px] border-current">
-          <ChevronDownIcon play="none" size={8} strokeWidth={2.4} className="size-2!" />
+          <ChevronDownIcon play="none" size={8} strokeWidth={1.6} className="size-2!" />
         </span>
       </span>
     ),
@@ -3580,7 +3580,7 @@ const groupValues = (view: TableView, record: TableRecord): TableValues => Objec
 function Box({ on }: { on: boolean | "some" }) {
   return (
     <span aria-hidden className={cn("flex size-4 items-center justify-center rounded-[3px] border", on ? "border-brand bg-brand text-brand-ink" : "border-edge bg-field")}>
-      {on === "some" ? <MinusIcon play="none" size={12} strokeWidth={2.2} /> : on && <CheckIcon play="none" size={12} strokeWidth={2.2} />}
+      {on === "some" ? <MinusIcon play="none" size={12} strokeWidth={1.5} /> : on && <CheckIcon play="none" size={12} strokeWidth={1.5} />}
     </span>
   )
 }
@@ -4219,7 +4219,7 @@ function CellView({ field, value, lookup, height, active, canEdit, renderFile }:
       return (
         <div className={cn("flex justify-center pt-[7px]", middle && "pt-[11px]")}>
           <button type="button" tabIndex={-1} data-act={canEdit ? "tick" : undefined} role="checkbox" aria-checked={value === true} aria-label={field.name} disabled={!canEdit} className={cn("flex size-4 items-center justify-center rounded-[3px] border", value === true ? "border-transparent text-(--tick)" : "border-edge bg-field opacity-0 group-hover/row:opacity-100 pointer-coarse:opacity-60", active && "opacity-100")}>
-            {value === true && <CheckIcon play="none" strokeWidth={2.4} />}
+            {value === true && <CheckIcon play="none" strokeWidth={1.6} />}
           </button>
         </div>
       )
@@ -4734,7 +4734,7 @@ function RecordField({ field, value, first, lookup, write }: { field: TableField
     if (field.type === "checkbox")
       return (
         <button type="button" id={id} role="checkbox" aria-checked={value === true} aria-label={field.name} disabled={!can.edit} className="flex size-8 items-center justify-center rounded-[6px] shadow-[inset_0_0_0_1px_var(--line-field)] focus-ring max-sm:size-10" onClick={() => write(value !== true)}>
-          {value === true && <CheckIcon play="mount" strokeWidth={2.4} className="text-(--tick)" />}
+          {value === true && <CheckIcon play="mount" strokeWidth={1.6} className="text-(--tick)" />}
         </button>
       )
     if (field.type === "rating") {
@@ -5112,7 +5112,7 @@ function CardValue({ field, value, lookup, renderFile }: { field: TableField; va
   if (field.type === "select") return typeof value === "string" ? <Token id={value} field={field} lookup={lookup} /> : null
   if (field.type === "multiSelect" || field.type === "person" || field.type === "link") return listOf(value).map((id) => <Token key={id} id={id} field={field} lookup={lookup} />)
   if (field.type === "rating") return <Stars value={typeof value === "number" ? value : 0} max={field.max ?? 5} acts={false} />
-  if (field.type === "checkbox") return value === true ? <CheckIcon play="none" strokeWidth={2.4} className="text-(--tick)" /> : null
+  if (field.type === "checkbox") return value === true ? <CheckIcon play="none" strokeWidth={1.6} className="text-(--tick)" /> : null
   if (field.type === "attachment") return filesOf(value).map((file) => <Thumb key={file.id} file={file} renderFile={renderFile} className="h-[22px] w-8" />)
   return <span className="truncate">{cellText(value, field, lookup)}</span>
 }

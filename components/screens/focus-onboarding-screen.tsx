@@ -394,7 +394,7 @@ function FocusOnboardingScreen({
           {host.logo}
           {answers.connected && (
             <span className="absolute -end-1.5 -bottom-1.5 grid size-5 animate-in place-items-center rounded-full bg-(--main) text-(--main-ink) ring-2 ring-page zoom-in-50 fade-in-0 duration-200 ease-out motion-reduce:zoom-in-100">
-              <CheckIcon play="mount" size={12} strokeWidth={2} />
+              <CheckIcon play="mount" size={12} strokeWidth={1.4} />
             </span>
           )}
         </span>
@@ -839,7 +839,7 @@ function KeysToPress({ onOpen }: { onOpen: () => void }) {
         onClick={onOpen}
         className="group mt-[29px] flex cursor-pointer gap-3 rounded-[8px] pb-1 focus-ring"
       >
-        <span className={cap(held.mod)}>{mac ? <CommandIcon play="none" size={45} strokeWidth={1.45} /> : <span className="text-[26px]">Ctrl</span>}</span>{" "}
+        <span className={cap(held.mod)}>{mac ? <CommandIcon play="none" size={45} /> : <span className="text-[26px]">Ctrl</span>}</span>{" "}
         <span className={cap(held.k)}>K</span>
       </button>
     </div>

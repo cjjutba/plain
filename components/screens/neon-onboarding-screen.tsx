@@ -1156,7 +1156,7 @@ function PlanStep({
           <div key={every} className="flex items-center gap-2">
             <span className="relative grid size-5 place-items-center">
               <RadioGroupItem value={every} id={`${id}-${every}`} className="size-5 border-ink-3 bg-transparent aria-checked:border-ink-2 aria-checked:bg-transparent [&>span]:hidden" />
-              <CheckIcon size={12} strokeWidth={2} play="none" className="pointer-events-none absolute scale-50 opacity-0 transition-[scale,opacity] duration-(--motion-base) ease-spring peer-aria-checked:scale-100 peer-aria-checked:opacity-100" />
+              <CheckIcon size={12} strokeWidth={1.4} play="none" className="pointer-events-none absolute scale-50 opacity-0 transition-[scale,opacity] duration-(--motion-base) ease-spring peer-aria-checked:scale-100 peer-aria-checked:opacity-100" />
             </span>
             <label htmlFor={`${id}-${every}`} className="cursor-pointer text-[17px] leading-6">
               {every === "yearly" ? "Yearly" : "Monthly"}
@@ -1225,7 +1225,7 @@ function PlanStep({
                 {plan.features.map(({ text, no }) => (
                   <li key={text} className="flex gap-2 text-[14.5px] leading-5">
                     <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-fill">
-                      {no ? <XIcon size={10} strokeWidth={2} play="none" className="text-ink-2" /> : <CheckIcon size={11} strokeWidth={2} play="none" className="text-ok-ink" />}
+                      {no ? <XIcon size={10} strokeWidth={1.4} play="none" className="text-ink-2" /> : <CheckIcon size={11} strokeWidth={1.4} play="none" className="text-ok-ink" />}
                     </span>
                     <span>
                       {no && <span className="sr-only">Not included: </span>}

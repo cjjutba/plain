@@ -1,10 +1,9 @@
 import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "button", as: "dot", d: "M6.7 2.9a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z", stone: true },
-  { part: "button", as: "line", d: "M8 4.4v.9" },
-  { part: "dome", as: "body", d: "M8 5.4c3.35 0 5.35 1.8 5.6 4.7.05.75-.4 1.2-1.2 1.2H3.6c-.8 0-1.25-.45-1.2-1.2.25-2.9 2.25-4.7 5.6-4.7Z" },
-  { part: "base", as: "line", d: "M1.9 13.75c4.05.35 8.15.35 12.2 0" },
+  { part: "button", as: "line", d: "M8 2.5V5M6.5 2.5h3", stone: true },
+  { part: "dome", as: "body", d: "M8 5c3.5 0 5.75 2.2 6 5.6.05.6-.25.9-.85.9H2.85c-.6 0-.9-.3-.85-.9C2.25 7.2 4.5 5 8 5Z" },
+  { part: "base", as: "line", d: "M1.5 13.75h13", low: true },
 ]
 
 /* The button is pressed and springs up, and the dome gives. */
