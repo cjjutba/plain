@@ -14,7 +14,7 @@ const motion: IconMotion = {
   rings: hop(0.9, "8px 4px"),
   page: settle(0.5, { delay: 200 }),
   line: settle(0.2, { delay: 200 }),
-  mark: turn(72, "8px 10.4px"),
+  mark: turn(72, "8px 10.55px"),
 }
 
 function CalendarStarIcon(props: IconProps) {

@@ -11,8 +11,8 @@ const drawing: IconDrawing = [
 
 /* The arrows chase each other round. */
 const motion: IconMotion = {
-  one: turn(120, "8px 8.9px"),
-  rest: turn(120, "8px 8.9px"),
+  one: turn(360, "8px 8.9px", { duration: 900 }),
+  rest: turn(360, "8px 8.9px", { duration: 900 }),
 }
 
 function RecycleIcon(props: IconProps) {

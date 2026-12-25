@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The star twinkles. */
 const motion: IconMotion = {
   rows: settle(0.2),
-  mark: turn(72, "11.75px 10.4px"),
+  mark: turn(72, "11.75px 10.6px"),
 }
 
 function ListStarIcon(props: IconProps) {

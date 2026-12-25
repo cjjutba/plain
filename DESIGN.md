@@ -186,12 +186,13 @@ uses another one. Provider logos are the only exception.
 - A motion is made of the moves in `icon-motion.ts`: `nudge`, `hop`, `swing`, `pop`
   and so on. They have the weight in them: a part that darts draws back first, one
   that is let go comes home on `SPRING`, one that falls lands a little flat, and a
-  swing dies down. Use one before you write frames by hand.
+  swing dies down. Small dots that go in turn use `wave`, because a knock on a dot looks like jitter. Use one before you write frames by hand.
 - The body leads and the stone follows: it starts 40 to 80ms later or goes a little
   further. So do parts that take turns. What something lands on gives with `settle`.
 - A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
 - A part that turns ends where it looks the same as at the start, with its stone in the
-  same place. So a cross makes half a turn and not a quarter.
+  same place. So a cross makes half a turn and not a quarter, and a
+  part that looks the same only one way up goes all the way round. `tests/icon-motion.test.ts` checks it.
 - A line that is drawn has `draw`, and the browser measures it. The frame wipes it away from its
   start and draws it again, with no dot left behind. An icon that has just appeared
   is only drawn.

@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* It is screwed on. */
 const motion: IconMotion = {
-  nut: turn(60),
+  nut: turn(180),
   hole: settle(0.1),
 }
 

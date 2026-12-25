@@ -4917,7 +4917,7 @@
       "name": "icon-avocado",
       "type": "registry:component",
       "title": "Avocado icon",
-      "description": "The stone rolls in its half.",
+      "description": "The stone rolls round in its half.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -9749,7 +9749,7 @@
       "name": "icon-cloud-sun",
       "type": "registry:component",
       "title": "Partly cloudy icon",
-      "description": "The sun comes out from behind the cloud.",
+      "description": "The sun lights up and comes out from behind the cloud.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -10293,7 +10293,7 @@
       "name": "icon-contrast",
       "type": "registry:component",
       "title": "Contrast icon",
-      "description": "It turns from light to dark.",
+      "description": "It turns from light to dark and back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -11237,7 +11237,7 @@
       "name": "icon-donut",
       "type": "registry:component",
       "title": "Doughnut icon",
-      "description": "It rolls a little way and back.",
+      "description": "It rolls round once.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -15125,7 +15125,7 @@
       "name": "icon-hourglass",
       "type": "registry:component",
       "title": "Hourglass icon",
-      "description": "It is turned over, and the sand runs down.",
+      "description": "It is turned over twice.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -15653,7 +15653,7 @@
       "name": "icon-juice",
       "type": "registry:component",
       "title": "Juice icon",
-      "description": "The straw is pushed in.",
+      "description": "The straw is pushed in and the fruit swings.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -17653,7 +17653,7 @@
       "name": "icon-message",
       "type": "registry:component",
       "title": "Message icon",
-      "description": "The bubble rocks on its tail and the three dots hop in turn, like someone typing.",
+      "description": "The bubble rocks on its tail and the three dots rise in turn, like someone typing.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -17701,7 +17701,7 @@
       "name": "icon-message-dots",
       "type": "registry:component",
       "title": "Typing icon",
-      "description": "The dots bounce.",
+      "description": "The dots rise and sink one after another.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -18357,7 +18357,7 @@
       "name": "icon-more",
       "type": "registry:component",
       "title": "More icon",
-      "description": "The dots hop in turn.",
+      "description": "The dots rise and sink one after another.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -21045,7 +21045,7 @@
       "name": "icon-radial-chart",
       "type": "registry:component",
       "title": "Radial chart icon",
-      "description": "The rings fill up.",
+      "description": "The rings run round, one after another.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -23285,7 +23285,7 @@
       "name": "icon-smart-watch",
       "type": "registry:component",
       "title": "Smartwatch icon",
-      "description": "The ring fills up.",
+      "description": "The ring runs round.",
       "registryDependencies": [
         "@plain/icon"
       ],

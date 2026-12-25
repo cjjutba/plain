@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* Kind words. */
 const motion: IconMotion = {
   bubble: settle(0.5),
-  mark: turn(72, "8px 7.25px"),
+  mark: turn(72, "8px 7.35px"),
 }
 
 function MessageStarIcon(props: IconProps) {

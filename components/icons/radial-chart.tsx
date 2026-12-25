@@ -6,11 +6,11 @@ const drawing: IconDrawing = [
   { part: "core", as: "line", d: "M8 6.5A1.5 1.5 0 1 1 6.5 8" },
 ]
 
-/* The rings fill up. */
+/* The rings run round, one after another. */
 const motion: IconMotion = {
-  outer: turn(180),
-  middle: turn(270),
-  core: turn(360),
+  outer: turn(360, "8px 8px", { duration: 900 }),
+  middle: turn(360, "8px 8px", { delay: 50, duration: 900 }),
+  core: turn(360, "8px 8px", { delay: 100, duration: 900 }),
 }
 
 function RadialChartIcon(props: IconProps) {
