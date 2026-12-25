@@ -346,10 +346,14 @@ the same rules, plus a few of its own:
   with the logo on the left and search, the sun and moon pair and Get started
   on the right. The active page is a `raised` pill, placed from the link's
   own place in the bar, so it only moves when the page changes.
-- The footer rests at the bottom of the window when a page is short.
+- The footer rests at the bottom of the window when a page is short. Behind its
+  links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
+  on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under
+  the last row, which has the copyright and the legal links. It is the only drawing of
+  this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
   `ink-2`, in one sentence run.
-- No textures. A component preview sits on plain `page`, so nothing competes
+- No textures but the one in the footer. A component preview sits on plain `page`, so nothing competes
   with the component. No gradients, glows, grids, dots or blurred blobs.
 - Live components, not mock-ups. The cards on the components page and the preview
   on every page of something free are the real thing, and respond to the mode and
@@ -383,17 +387,18 @@ the same rules, plus a few of its own:
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
-- Motion does five jobs. The row of screens at the top of the home page moves from left
+- Motion does six jobs. The row of screens at the top of the home page moves from left
   to right all the time, about 45px a second. It has no arrows and no dots. One small
   button stops it, because everything that moves for more than five seconds needs one,
   and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
-  open and close. Nothing bounces, and nothing else moves on a loop.
+  open and close. The light on the drawing in the footer comes up once, in two seconds,
+  and then follows the mouse. Nothing bounces, and nothing else moves on a loop.
 - The home page ends like it starts: one short column in the middle. Over it is a fan of
   five free screens, which opens once when it comes into view.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and
-  sections only fade. The row of screens stands still. With JavaScript off, every section is
+  sections only fade. The row of screens and the footer stand still. With JavaScript off, every section is
   visible from the start.

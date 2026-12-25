@@ -3,12 +3,12 @@ import { join } from "node:path";
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BuiltPageLoading } from "@/components/docs/built-page";
 import { DRAWINGS } from "@/components/docs/icon-drawings";
 import { drawingOf } from "@/components/docs/icon-outlines";
+import { IconLink } from "@/components/docs/icon-link";
 import { IconStage, IconStyleViews } from "@/components/docs/icon-stage";
 import { A, DocShell, List, Table, type DocSection } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
@@ -236,13 +236,13 @@ async function Content({ params }: Props) {
             const Other = DRAWINGS[other.name];
             return (
               <li key={other.name}>
-                <Link
+                <IconLink
                   href={`/icons/${other.name}`}
                   className="flex h-24 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface px-2 text-center text-[13px] text-ink-2 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
                 >
                   <Other size={24} className="text-ink" />
                   {other.title}
-                </Link>
+                </IconLink>
               </li>
             );
           })}

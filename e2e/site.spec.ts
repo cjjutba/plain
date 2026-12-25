@@ -681,6 +681,8 @@ test("the bar over a screen follows it, and a change of mode keeps what was type
   await page.waitForURL("**/screens");
 
   await open(page, "/try/issues-screen");
+  /* Before the screen runs, its links are plain ones, and lead to pages that are not there. */
+  await ready((await (await page.locator("iframe").elementHandle())!.contentFrame())!);
   await screen.getByRole("link", { name: "Inbox" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
@@ -698,3 +700,45 @@ for (const width of [1024, 768, 320])
     const [inner, outer] = [(await bar.boundingBox())!, (await card.boundingBox())!];
     expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
   });
+
+/** Every dot of the drawing in the footer, as one string. */
+const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+
+test("the drawing in the footer is only decoration, and follows the mouse and the mode", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/pricing");
+  const art = page.locator("[data-footer-art]");
+  await expect(art).toHaveAttribute("aria-hidden", "true");
+  const blank = await drawing(page);
+  await art.scrollIntoViewIfNeeded();
+  await expect.poll(() => drawing(page)).not.toBe(blank);
+  /* The light has come up when two looks at it are the same. */
+  const settled = async () => {
+    let last = "";
+    await expect.poll(async () => { const before = last; last = await drawing(page); return last === before; }, { intervals: [300] }).toBe(true);
+    return last;
+  };
+  const rest = await settled();
+  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
+  const box = (await art.boundingBox())!;
+  await page.mouse.move(box.x + 1200, box.y + 60);
+  await expect.poll(() => drawing(page)).not.toBe(rest);
+  const lit = await settled();
+  await page.keyboard.press("d");
+  await expect.poll(() => drawing(page)).not.toBe(lit);
+});
+
+test("the drawing in the footer stands still for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/pricing");
+  const art = page.locator("[data-footer-art]");
+  const blank = await drawing(page);
+  await art.scrollIntoViewIfNeeded();
+  await expect.poll(() => drawing(page)).not.toBe(blank);
+  const first = await drawing(page);
+  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
+  const box = (await art.boundingBox())!;
+  await page.mouse.move(box.x + 1200, box.y + 60);
+  expect(await drawing(page)).toBe(first);
+});

@@ -15874,692 +15874,3439 @@
       "title": "All icons",
       "description": "Every Plain icon, in six styles, with motion.",
       "registryDependencies": [
-        "@plain/icon-abacus",
-        "@plain/icon-activity",
-        "@plain/icon-air-conditioner",
-        "@plain/icon-alarm-clock",
-        "@plain/icon-align-center",
-        "@plain/icon-align-justify",
-        "@plain/icon-align-left",
-        "@plain/icon-align-right",
-        "@plain/icon-ambulance",
-        "@plain/icon-american-football",
-        "@plain/icon-ampersand",
-        "@plain/icon-anchor",
-        "@plain/icon-aperture",
-        "@plain/icon-app-window",
-        "@plain/icon-apple",
-        "@plain/icon-archive",
-        "@plain/icon-area-chart",
-        "@plain/icon-armchair",
-        "@plain/icon-arrow-down",
-        "@plain/icon-arrow-down-left",
-        "@plain/icon-arrow-down-right",
-        "@plain/icon-arrow-down-to-line",
-        "@plain/icon-arrow-left",
-        "@plain/icon-arrow-left-right",
-        "@plain/icon-arrow-left-to-line",
-        "@plain/icon-arrow-right",
-        "@plain/icon-arrow-right-to-line",
-        "@plain/icon-arrow-up",
-        "@plain/icon-arrow-up-down",
-        "@plain/icon-arrow-up-left",
-        "@plain/icon-arrow-up-right",
-        "@plain/icon-arrow-up-to-line",
-        "@plain/icon-asterisk",
-        "@plain/icon-at-sign",
-        "@plain/icon-atom",
-        "@plain/icon-audio-lines",
-        "@plain/icon-award",
-        "@plain/icon-axe",
-        "@plain/icon-baby",
-        "@plain/icon-backpack",
-        "@plain/icon-badge-check",
-        "@plain/icon-badge-percent",
-        "@plain/icon-ban",
-        "@plain/icon-banana",
-        "@plain/icon-bandage",
-        "@plain/icon-banknote",
-        "@plain/icon-bar-chart",
-        "@plain/icon-barcode",
-        "@plain/icon-barrier",
-        "@plain/icon-baseball",
-        "@plain/icon-basket",
-        "@plain/icon-basketball",
-        "@plain/icon-bathroom-scale",
-        "@plain/icon-bathtub",
-        "@plain/icon-battery",
-        "@plain/icon-battery-charging",
-        "@plain/icon-battery-full",
-        "@plain/icon-battery-low",
-        "@plain/icon-battery-medium",
-        "@plain/icon-beach",
-        "@plain/icon-bed",
-        "@plain/icon-beer",
-        "@plain/icon-bell",
-        "@plain/icon-bell-off",
-        "@plain/icon-bell-ring",
-        "@plain/icon-bike",
-        "@plain/icon-binary",
-        "@plain/icon-bird",
-        "@plain/icon-blocks",
-        "@plain/icon-bluetooth",
-        "@plain/icon-bold",
-        "@plain/icon-bone",
-        "@plain/icon-book",
-        "@plain/icon-book-open",
-        "@plain/icon-bookmark",
-        "@plain/icon-bookmark-check",
-        "@plain/icon-bookmark-plus",
-        "@plain/icon-bot",
-        "@plain/icon-bottle",
-        "@plain/icon-bowling",
-        "@plain/icon-box",
-        "@plain/icon-braces",
-        "@plain/icon-brackets",
-        "@plain/icon-brain",
-        "@plain/icon-bread",
-        "@plain/icon-bridge",
-        "@plain/icon-briefcase",
-        "@plain/icon-broom",
-        "@plain/icon-brush",
-        "@plain/icon-bucket",
-        "@plain/icon-bug",
-        "@plain/icon-building",
-        "@plain/icon-burger",
-        "@plain/icon-bus",
-        "@plain/icon-butterfly",
-        "@plain/icon-cactus",
-        "@plain/icon-cake",
-        "@plain/icon-cake-slice",
-        "@plain/icon-calculator",
-        "@plain/icon-calendar",
-        "@plain/icon-calendar-check",
-        "@plain/icon-calendar-clock",
-        "@plain/icon-calendar-days",
-        "@plain/icon-calendar-heart",
-        "@plain/icon-calendar-minus",
-        "@plain/icon-calendar-plus",
-        "@plain/icon-calendar-x",
-        "@plain/icon-camera",
-        "@plain/icon-camera-off",
-        "@plain/icon-campfire",
-        "@plain/icon-candle",
-        "@plain/icon-candlestick-chart",
-        "@plain/icon-candy",
-        "@plain/icon-captions",
-        "@plain/icon-car",
-        "@plain/icon-carrot",
-        "@plain/icon-cast",
-        "@plain/icon-castle",
-        "@plain/icon-cat",
-        "@plain/icon-ceiling-lamp",
-        "@plain/icon-certificate",
-        "@plain/icon-check",
-        "@plain/icon-check-check",
-        "@plain/icon-cheese",
-        "@plain/icon-chef-hat",
-        "@plain/icon-cherry",
-        "@plain/icon-chess-pawn",
-        "@plain/icon-chess-rook",
-        "@plain/icon-chevron-down",
-        "@plain/icon-chevron-left",
-        "@plain/icon-chevron-right",
-        "@plain/icon-chevron-up",
-        "@plain/icon-chevrons-down",
-        "@plain/icon-chevrons-left",
-        "@plain/icon-chevrons-right",
-        "@plain/icon-chevrons-up",
-        "@plain/icon-chevrons-up-down",
-        "@plain/icon-church",
-        "@plain/icon-circle",
-        "@plain/icon-circle-alert",
-        "@plain/icon-circle-arrow-down",
-        "@plain/icon-circle-arrow-left",
-        "@plain/icon-circle-arrow-right",
-        "@plain/icon-circle-arrow-up",
-        "@plain/icon-circle-check",
-        "@plain/icon-circle-dashed",
-        "@plain/icon-circle-dollar",
-        "@plain/icon-circle-dot",
-        "@plain/icon-circle-euro",
-        "@plain/icon-circle-help",
-        "@plain/icon-circle-minus",
-        "@plain/icon-circle-pause",
-        "@plain/icon-circle-play",
-        "@plain/icon-circle-plus",
-        "@plain/icon-circle-pound",
-        "@plain/icon-circle-stop",
-        "@plain/icon-circle-user",
-        "@plain/icon-circle-x",
-        "@plain/icon-circle-yen",
-        "@plain/icon-citrus",
-        "@plain/icon-city",
-        "@plain/icon-clapperboard",
-        "@plain/icon-clipboard",
-        "@plain/icon-clipboard-check",
-        "@plain/icon-clipboard-list",
-        "@plain/icon-clock",
-        "@plain/icon-clock-alert",
-        "@plain/icon-clock-plus",
-        "@plain/icon-cloud",
-        "@plain/icon-cloud-alert",
-        "@plain/icon-cloud-check",
-        "@plain/icon-cloud-download",
-        "@plain/icon-cloud-fog",
-        "@plain/icon-cloud-lightning",
-        "@plain/icon-cloud-moon",
-        "@plain/icon-cloud-off",
-        "@plain/icon-cloud-rain",
-        "@plain/icon-cloud-snow",
-        "@plain/icon-cloud-sun",
-        "@plain/icon-cloud-upload",
-        "@plain/icon-cloud-x",
-        "@plain/icon-clover",
-        "@plain/icon-club",
-        "@plain/icon-code",
-        "@plain/icon-coffee",
-        "@plain/icon-coffee-to-go",
-        "@plain/icon-coins",
-        "@plain/icon-columns",
-        "@plain/icon-command",
-        "@plain/icon-compass",
-        "@plain/icon-contact",
-        "@plain/icon-container",
-        "@plain/icon-cookie",
-        "@plain/icon-cooking-pot",
-        "@plain/icon-copy",
-        "@plain/icon-corner-down-left",
-        "@plain/icon-corner-down-right",
-        "@plain/icon-corner-up-left",
-        "@plain/icon-corner-up-right",
-        "@plain/icon-cpu",
-        "@plain/icon-crane",
-        "@plain/icon-credit-card",
-        "@plain/icon-crop",
-        "@plain/icon-crosshair",
-        "@plain/icon-crown",
-        "@plain/icon-cursor",
-        "@plain/icon-cursor-click",
-        "@plain/icon-database",
-        "@plain/icon-desk",
-        "@plain/icon-diamond",
-        "@plain/icon-dice",
-        "@plain/icon-disc",
-        "@plain/icon-divide",
-        "@plain/icon-dna",
-        "@plain/icon-dog",
-        "@plain/icon-dollar-sign",
-        "@plain/icon-donut",
-        "@plain/icon-donut-chart",
-        "@plain/icon-door",
-        "@plain/icon-door-open",
-        "@plain/icon-download",
-        "@plain/icon-droplet",
-        "@plain/icon-droplets",
-        "@plain/icon-drumstick",
-        "@plain/icon-dumbbell",
-        "@plain/icon-ear",
-        "@plain/icon-egg",
-        "@plain/icon-elevator",
-        "@plain/icon-equal",
-        "@plain/icon-eraser",
-        "@plain/icon-ev-charger",
-        "@plain/icon-expand",
-        "@plain/icon-eye",
-        "@plain/icon-eye-off",
-        "@plain/icon-face-mask",
-        "@plain/icon-factory",
-        "@plain/icon-fan",
-        "@plain/icon-fast-forward",
-        "@plain/icon-faucet",
-        "@plain/icon-feather",
-        "@plain/icon-fence",
-        "@plain/icon-file",
-        "@plain/icon-file-chart",
-        "@plain/icon-file-check",
-        "@plain/icon-file-code",
-        "@plain/icon-file-down",
-        "@plain/icon-file-heart",
-        "@plain/icon-file-lock",
-        "@plain/icon-file-minus",
-        "@plain/icon-file-plus",
-        "@plain/icon-file-question",
-        "@plain/icon-file-search",
-        "@plain/icon-file-text",
-        "@plain/icon-file-up",
-        "@plain/icon-file-user",
-        "@plain/icon-file-x",
-        "@plain/icon-files",
-        "@plain/icon-film",
-        "@plain/icon-filter",
-        "@plain/icon-fingerprint",
-        "@plain/icon-fire-extinguisher",
-        "@plain/icon-first-aid-kit",
-        "@plain/icon-fish",
-        "@plain/icon-flag",
-        "@plain/icon-flame",
-        "@plain/icon-flashlight",
-        "@plain/icon-flask",
-        "@plain/icon-flask-round",
-        "@plain/icon-flower",
-        "@plain/icon-folder",
-        "@plain/icon-folder-check",
-        "@plain/icon-folder-down",
-        "@plain/icon-folder-heart",
-        "@plain/icon-folder-lock",
-        "@plain/icon-folder-minus",
-        "@plain/icon-folder-open",
-        "@plain/icon-folder-plus",
-        "@plain/icon-folder-up",
-        "@plain/icon-folder-x",
-        "@plain/icon-folders",
-        "@plain/icon-footprints",
-        "@plain/icon-forklift",
-        "@plain/icon-forward",
-        "@plain/icon-frame",
-        "@plain/icon-fried-egg",
-        "@plain/icon-fries",
-        "@plain/icon-frown",
-        "@plain/icon-fuel",
-        "@plain/icon-function",
-        "@plain/icon-funnel",
-        "@plain/icon-gamepad",
-        "@plain/icon-gantt-chart",
-        "@plain/icon-gauge",
-        "@plain/icon-gavel",
-        "@plain/icon-gem",
-        "@plain/icon-ghost",
-        "@plain/icon-gift",
-        "@plain/icon-git-branch",
-        "@plain/icon-git-commit",
-        "@plain/icon-git-fork",
-        "@plain/icon-git-merge",
-        "@plain/icon-git-pull-request",
-        "@plain/icon-glasses",
-        "@plain/icon-globe",
-        "@plain/icon-golf",
-        "@plain/icon-graduation-cap",
-        "@plain/icon-grape",
-        "@plain/icon-grid",
-        "@plain/icon-grip-vertical",
-        "@plain/icon-guitar",
-        "@plain/icon-hammer",
-        "@plain/icon-hand-coins",
-        "@plain/icon-handshake",
-        "@plain/icon-hanger",
-        "@plain/icon-hard-drive",
-        "@plain/icon-hard-hat",
-        "@plain/icon-hash",
-        "@plain/icon-heading",
-        "@plain/icon-headphones",
-        "@plain/icon-heart",
-        "@plain/icon-heart-off",
-        "@plain/icon-heart-pulse",
-        "@plain/icon-helicopter",
-        "@plain/icon-hexagon",
-        "@plain/icon-highlighter",
-        "@plain/icon-history",
-        "@plain/icon-home",
-        "@plain/icon-hospital",
-        "@plain/icon-hot-air-balloon",
-        "@plain/icon-hourglass",
-        "@plain/icon-ice-cream",
-        "@plain/icon-id-card",
-        "@plain/icon-image",
-        "@plain/icon-image-plus",
-        "@plain/icon-images",
-        "@plain/icon-inbox",
-        "@plain/icon-indent",
-        "@plain/icon-infinity",
-        "@plain/icon-info",
-        "@plain/icon-iron",
-        "@plain/icon-italic",
-        "@plain/icon-joystick",
-        "@plain/icon-kanban",
-        "@plain/icon-kettle",
-        "@plain/icon-key",
-        "@plain/icon-keyboard",
-        "@plain/icon-kite",
-        "@plain/icon-ladder",
-        "@plain/icon-lamp",
-        "@plain/icon-landmark",
-        "@plain/icon-languages",
-        "@plain/icon-laptop",
-        "@plain/icon-lasso",
-        "@plain/icon-laugh",
-        "@plain/icon-layers",
-        "@plain/icon-layout",
-        "@plain/icon-leaf",
-        "@plain/icon-library",
-        "@plain/icon-lifebuoy",
-        "@plain/icon-lightbulb",
-        "@plain/icon-lighthouse",
-        "@plain/icon-line-chart",
-        "@plain/icon-link",
-        "@plain/icon-link-off",
-        "@plain/icon-list",
-        "@plain/icon-list-checks",
-        "@plain/icon-list-ordered",
-        "@plain/icon-loader",
-        "@plain/icon-locate",
-        "@plain/icon-lock",
-        "@plain/icon-lock-open",
-        "@plain/icon-log-in",
-        "@plain/icon-log-out",
-        "@plain/icon-lollipop",
-        "@plain/icon-luggage",
-        "@plain/icon-lungs",
-        "@plain/icon-magnet",
-        "@plain/icon-mail",
-        "@plain/icon-mail-check",
-        "@plain/icon-mail-open",
-        "@plain/icon-mail-plus",
-        "@plain/icon-map",
-        "@plain/icon-map-pin",
-        "@plain/icon-map-pin-check",
-        "@plain/icon-map-pin-plus",
-        "@plain/icon-map-pin-x",
-        "@plain/icon-martini",
-        "@plain/icon-maximize",
-        "@plain/icon-medal",
-        "@plain/icon-megaphone",
-        "@plain/icon-meh",
-        "@plain/icon-menu",
-        "@plain/icon-merge",
-        "@plain/icon-message",
-        "@plain/icon-message-check",
-        "@plain/icon-message-heart",
-        "@plain/icon-message-plus",
-        "@plain/icon-message-question",
-        "@plain/icon-message-text",
-        "@plain/icon-messages",
-        "@plain/icon-mic",
-        "@plain/icon-mic-off",
-        "@plain/icon-microscope",
-        "@plain/icon-microwave",
-        "@plain/icon-milk",
-        "@plain/icon-minimize",
-        "@plain/icon-minus",
-        "@plain/icon-mirror",
-        "@plain/icon-monitor",
-        "@plain/icon-monitor-smartphone",
-        "@plain/icon-moon",
-        "@plain/icon-more",
-        "@plain/icon-mosque",
-        "@plain/icon-mountain",
-        "@plain/icon-mouse",
-        "@plain/icon-move",
-        "@plain/icon-mushroom",
-        "@plain/icon-music",
-        "@plain/icon-navigation",
-        "@plain/icon-network",
-        "@plain/icon-noodles",
-        "@plain/icon-note",
-        "@plain/icon-notebook",
-        "@plain/icon-nut",
-        "@plain/icon-octagon",
-        "@plain/icon-outdent",
-        "@plain/icon-oven",
-        "@plain/icon-package",
-        "@plain/icon-package-check",
-        "@plain/icon-package-open",
-        "@plain/icon-paint-bucket",
-        "@plain/icon-paint-roller",
-        "@plain/icon-palette",
-        "@plain/icon-palm-tree",
-        "@plain/icon-panel-bottom",
-        "@plain/icon-panel-left",
-        "@plain/icon-panel-right",
-        "@plain/icon-panel-top",
-        "@plain/icon-paperclip",
-        "@plain/icon-parachute",
-        "@plain/icon-parking",
-        "@plain/icon-party-popper",
-        "@plain/icon-passport",
-        "@plain/icon-pause",
-        "@plain/icon-paw",
-        "@plain/icon-pen-tool",
-        "@plain/icon-pencil",
-        "@plain/icon-pentagon",
-        "@plain/icon-percent",
-        "@plain/icon-phone",
-        "@plain/icon-phone-incoming",
-        "@plain/icon-phone-off",
-        "@plain/icon-phone-outgoing",
-        "@plain/icon-pi",
-        "@plain/icon-piano",
-        "@plain/icon-pickaxe",
-        "@plain/icon-picture-in-picture",
-        "@plain/icon-pie-chart",
-        "@plain/icon-piggy-bank",
-        "@plain/icon-pilcrow",
-        "@plain/icon-pill",
-        "@plain/icon-pill-bottle",
-        "@plain/icon-pills",
-        "@plain/icon-pin",
-        "@plain/icon-ping-pong",
-        "@plain/icon-pipette",
-        "@plain/icon-pizza",
-        "@plain/icon-plane",
-        "@plain/icon-plane-landing",
-        "@plain/icon-plane-takeoff",
-        "@plain/icon-planet",
-        "@plain/icon-plant",
-        "@plain/icon-play",
-        "@plain/icon-playing-cards",
-        "@plain/icon-plug",
-        "@plain/icon-plus",
-        "@plain/icon-podcast",
-        "@plain/icon-podium",
-        "@plain/icon-popcorn",
-        "@plain/icon-popsicle",
-        "@plain/icon-power",
-        "@plain/icon-presentation",
-        "@plain/icon-printer",
-        "@plain/icon-puzzle",
-        "@plain/icon-qr-code",
-        "@plain/icon-quote",
-        "@plain/icon-rabbit",
-        "@plain/icon-radio",
-        "@plain/icon-rainbow",
-        "@plain/icon-receipt",
-        "@plain/icon-recycle",
-        "@plain/icon-redo",
-        "@plain/icon-refresh-cw",
-        "@plain/icon-refrigerator",
-        "@plain/icon-regex",
-        "@plain/icon-repeat",
-        "@plain/icon-repeat-one",
-        "@plain/icon-reply",
-        "@plain/icon-reply-all",
-        "@plain/icon-rewind",
-        "@plain/icon-road",
-        "@plain/icon-rocket",
-        "@plain/icon-rotate-ccw",
-        "@plain/icon-rotate-cw",
-        "@plain/icon-route",
-        "@plain/icon-router",
-        "@plain/icon-rows",
-        "@plain/icon-ruler",
-        "@plain/icon-sailboat",
-        "@plain/icon-salad",
-        "@plain/icon-satellite",
-        "@plain/icon-satellite-dish",
-        "@plain/icon-saucepan",
-        "@plain/icon-save",
-        "@plain/icon-saw",
-        "@plain/icon-scale",
-        "@plain/icon-scan",
-        "@plain/icon-scan-face",
-        "@plain/icon-scatter-chart",
-        "@plain/icon-school",
-        "@plain/icon-scissors",
-        "@plain/icon-scooter",
-        "@plain/icon-screw",
-        "@plain/icon-screwdriver",
-        "@plain/icon-search",
-        "@plain/icon-send",
-        "@plain/icon-server",
-        "@plain/icon-service-bell",
-        "@plain/icon-set-square",
-        "@plain/icon-settings",
-        "@plain/icon-shapes",
-        "@plain/icon-share",
-        "@plain/icon-shield",
-        "@plain/icon-shield-alert",
-        "@plain/icon-shield-off",
-        "@plain/icon-shield-plus",
-        "@plain/icon-shield-user",
-        "@plain/icon-ship",
-        "@plain/icon-shirt",
-        "@plain/icon-shopping-bag",
-        "@plain/icon-shopping-cart",
-        "@plain/icon-shovel",
-        "@plain/icon-shower",
-        "@plain/icon-shrink",
-        "@plain/icon-shuffle",
-        "@plain/icon-sigma",
-        "@plain/icon-signal",
-        "@plain/icon-signpost",
-        "@plain/icon-sim-card",
-        "@plain/icon-siren",
-        "@plain/icon-skateboard",
-        "@plain/icon-skip-back",
-        "@plain/icon-skip-forward",
-        "@plain/icon-sliders",
-        "@plain/icon-smartphone",
-        "@plain/icon-smile",
-        "@plain/icon-snail",
-        "@plain/icon-snowflake",
-        "@plain/icon-soccer-ball",
-        "@plain/icon-soda",
-        "@plain/icon-sofa",
-        "@plain/icon-sort-ascending",
-        "@plain/icon-sort-descending",
-        "@plain/icon-soup",
-        "@plain/icon-spade",
-        "@plain/icon-sparkles",
-        "@plain/icon-speaker",
-        "@plain/icon-spell-check",
-        "@plain/icon-split",
-        "@plain/icon-split-view",
-        "@plain/icon-sprout",
-        "@plain/icon-square",
-        "@plain/icon-square-check",
-        "@plain/icon-square-code",
-        "@plain/icon-square-minus",
-        "@plain/icon-square-pen",
-        "@plain/icon-square-plus",
-        "@plain/icon-square-x",
-        "@plain/icon-stairs",
-        "@plain/icon-star",
-        "@plain/icon-star-off",
-        "@plain/icon-steak",
-        "@plain/icon-steering-wheel",
-        "@plain/icon-stethoscope",
-        "@plain/icon-store",
-        "@plain/icon-strawberry",
-        "@plain/icon-strikethrough",
-        "@plain/icon-subscript",
-        "@plain/icon-sun",
-        "@plain/icon-sunrise",
-        "@plain/icon-sunset",
-        "@plain/icon-superscript",
-        "@plain/icon-sushi",
-        "@plain/icon-swatch-book",
-        "@plain/icon-swimming",
-        "@plain/icon-sword",
-        "@plain/icon-syringe",
-        "@plain/icon-table",
-        "@plain/icon-tablet",
-        "@plain/icon-taco",
-        "@plain/icon-tag",
-        "@plain/icon-tape-measure",
-        "@plain/icon-target",
-        "@plain/icon-taxi",
-        "@plain/icon-telescope",
-        "@plain/icon-tennis",
-        "@plain/icon-tent",
-        "@plain/icon-terminal",
-        "@plain/icon-test-tube",
-        "@plain/icon-text-cursor",
-        "@plain/icon-text-size",
-        "@plain/icon-theater",
-        "@plain/icon-thermometer",
-        "@plain/icon-thumbs-down",
-        "@plain/icon-thumbs-up",
-        "@plain/icon-ticket",
-        "@plain/icon-timer",
-        "@plain/icon-toilet",
-        "@plain/icon-toolbox",
-        "@plain/icon-tooth",
-        "@plain/icon-toothbrush",
-        "@plain/icon-tornado",
-        "@plain/icon-tractor",
-        "@plain/icon-traffic-cone",
-        "@plain/icon-traffic-light",
-        "@plain/icon-train",
-        "@plain/icon-trash",
-        "@plain/icon-tree",
-        "@plain/icon-tree-pine",
-        "@plain/icon-trending-down",
-        "@plain/icon-trending-up",
-        "@plain/icon-triangle",
-        "@plain/icon-triangle-alert",
-        "@plain/icon-trophy",
-        "@plain/icon-truck",
-        "@plain/icon-tulip",
-        "@plain/icon-tv",
-        "@plain/icon-type",
-        "@plain/icon-umbrella",
-        "@plain/icon-underline",
-        "@plain/icon-undo",
-        "@plain/icon-upload",
-        "@plain/icon-usb",
-        "@plain/icon-user",
-        "@plain/icon-user-check",
-        "@plain/icon-user-heart",
-        "@plain/icon-user-minus",
-        "@plain/icon-user-plus",
-        "@plain/icon-user-search",
-        "@plain/icon-user-x",
-        "@plain/icon-users",
-        "@plain/icon-utensils",
-        "@plain/icon-variable",
-        "@plain/icon-vault",
-        "@plain/icon-video",
-        "@plain/icon-video-off",
-        "@plain/icon-virus",
-        "@plain/icon-voicemail",
-        "@plain/icon-volcano",
-        "@plain/icon-volleyball",
-        "@plain/icon-volume",
-        "@plain/icon-volume-off",
-        "@plain/icon-vr-headset",
-        "@plain/icon-wallet",
-        "@plain/icon-wand",
-        "@plain/icon-warehouse",
-        "@plain/icon-washing-machine",
-        "@plain/icon-watch",
-        "@plain/icon-waves",
-        "@plain/icon-webcam",
-        "@plain/icon-webhook",
-        "@plain/icon-wheat",
-        "@plain/icon-wheelchair",
-        "@plain/icon-whistle",
-        "@plain/icon-wifi",
-        "@plain/icon-wifi-off",
-        "@plain/icon-wind",
-        "@plain/icon-window",
-        "@plain/icon-wine",
-        "@plain/icon-wink",
-        "@plain/icon-workflow",
-        "@plain/icon-wrench",
-        "@plain/icon-x",
-        "@plain/icon-zap",
-        "@plain/icon-zoom-in",
-        "@plain/icon-zoom-out"
+        "@plain/icon"
+      ],
+      "files": [
+        {
+          "path": "components/icons/abacus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/abacus.tsx"
+        },
+        {
+          "path": "components/icons/activity.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/activity.tsx"
+        },
+        {
+          "path": "components/icons/air-conditioner.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/air-conditioner.tsx"
+        },
+        {
+          "path": "components/icons/alarm-clock.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/alarm-clock.tsx"
+        },
+        {
+          "path": "components/icons/align-center.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/align-center.tsx"
+        },
+        {
+          "path": "components/icons/align-justify.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/align-justify.tsx"
+        },
+        {
+          "path": "components/icons/align-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/align-left.tsx"
+        },
+        {
+          "path": "components/icons/align-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/align-right.tsx"
+        },
+        {
+          "path": "components/icons/ambulance.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ambulance.tsx"
+        },
+        {
+          "path": "components/icons/american-football.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/american-football.tsx"
+        },
+        {
+          "path": "components/icons/ampersand.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ampersand.tsx"
+        },
+        {
+          "path": "components/icons/anchor.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/anchor.tsx"
+        },
+        {
+          "path": "components/icons/aperture.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/aperture.tsx"
+        },
+        {
+          "path": "components/icons/app-window.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/app-window.tsx"
+        },
+        {
+          "path": "components/icons/apple.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/apple.tsx"
+        },
+        {
+          "path": "components/icons/archive.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/archive.tsx"
+        },
+        {
+          "path": "components/icons/area-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/area-chart.tsx"
+        },
+        {
+          "path": "components/icons/armchair.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/armchair.tsx"
+        },
+        {
+          "path": "components/icons/arrow-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-down.tsx"
+        },
+        {
+          "path": "components/icons/arrow-down-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-down-left.tsx"
+        },
+        {
+          "path": "components/icons/arrow-down-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-down-right.tsx"
+        },
+        {
+          "path": "components/icons/arrow-down-to-line.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-down-to-line.tsx"
+        },
+        {
+          "path": "components/icons/arrow-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-left.tsx"
+        },
+        {
+          "path": "components/icons/arrow-left-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-left-right.tsx"
+        },
+        {
+          "path": "components/icons/arrow-left-to-line.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-left-to-line.tsx"
+        },
+        {
+          "path": "components/icons/arrow-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-right.tsx"
+        },
+        {
+          "path": "components/icons/arrow-right-to-line.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-right-to-line.tsx"
+        },
+        {
+          "path": "components/icons/arrow-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up.tsx"
+        },
+        {
+          "path": "components/icons/arrow-up-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up-down.tsx"
+        },
+        {
+          "path": "components/icons/arrow-up-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up-left.tsx"
+        },
+        {
+          "path": "components/icons/arrow-up-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up-right.tsx"
+        },
+        {
+          "path": "components/icons/arrow-up-to-line.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/arrow-up-to-line.tsx"
+        },
+        {
+          "path": "components/icons/asterisk.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/asterisk.tsx"
+        },
+        {
+          "path": "components/icons/at-sign.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/at-sign.tsx"
+        },
+        {
+          "path": "components/icons/atom.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/atom.tsx"
+        },
+        {
+          "path": "components/icons/audio-lines.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/audio-lines.tsx"
+        },
+        {
+          "path": "components/icons/award.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/award.tsx"
+        },
+        {
+          "path": "components/icons/axe.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/axe.tsx"
+        },
+        {
+          "path": "components/icons/baby.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/baby.tsx"
+        },
+        {
+          "path": "components/icons/backpack.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/backpack.tsx"
+        },
+        {
+          "path": "components/icons/badge-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/badge-check.tsx"
+        },
+        {
+          "path": "components/icons/badge-percent.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/badge-percent.tsx"
+        },
+        {
+          "path": "components/icons/ban.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ban.tsx"
+        },
+        {
+          "path": "components/icons/banana.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/banana.tsx"
+        },
+        {
+          "path": "components/icons/bandage.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bandage.tsx"
+        },
+        {
+          "path": "components/icons/banknote.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/banknote.tsx"
+        },
+        {
+          "path": "components/icons/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bar-chart.tsx"
+        },
+        {
+          "path": "components/icons/barcode.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/barcode.tsx"
+        },
+        {
+          "path": "components/icons/barrier.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/barrier.tsx"
+        },
+        {
+          "path": "components/icons/baseball.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/baseball.tsx"
+        },
+        {
+          "path": "components/icons/basket.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/basket.tsx"
+        },
+        {
+          "path": "components/icons/basketball.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/basketball.tsx"
+        },
+        {
+          "path": "components/icons/bathroom-scale.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bathroom-scale.tsx"
+        },
+        {
+          "path": "components/icons/bathtub.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bathtub.tsx"
+        },
+        {
+          "path": "components/icons/battery.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/battery.tsx"
+        },
+        {
+          "path": "components/icons/battery-charging.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/battery-charging.tsx"
+        },
+        {
+          "path": "components/icons/battery-full.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/battery-full.tsx"
+        },
+        {
+          "path": "components/icons/battery-low.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/battery-low.tsx"
+        },
+        {
+          "path": "components/icons/battery-medium.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/battery-medium.tsx"
+        },
+        {
+          "path": "components/icons/beach.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/beach.tsx"
+        },
+        {
+          "path": "components/icons/bed.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bed.tsx"
+        },
+        {
+          "path": "components/icons/beer.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/beer.tsx"
+        },
+        {
+          "path": "components/icons/bell.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bell.tsx"
+        },
+        {
+          "path": "components/icons/bell-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bell-off.tsx"
+        },
+        {
+          "path": "components/icons/bell-ring.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bell-ring.tsx"
+        },
+        {
+          "path": "components/icons/bike.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bike.tsx"
+        },
+        {
+          "path": "components/icons/binary.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/binary.tsx"
+        },
+        {
+          "path": "components/icons/bird.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bird.tsx"
+        },
+        {
+          "path": "components/icons/blocks.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/blocks.tsx"
+        },
+        {
+          "path": "components/icons/bluetooth.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bluetooth.tsx"
+        },
+        {
+          "path": "components/icons/bold.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bold.tsx"
+        },
+        {
+          "path": "components/icons/bone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bone.tsx"
+        },
+        {
+          "path": "components/icons/book.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/book.tsx"
+        },
+        {
+          "path": "components/icons/book-open.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/book-open.tsx"
+        },
+        {
+          "path": "components/icons/bookmark.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bookmark.tsx"
+        },
+        {
+          "path": "components/icons/bookmark-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bookmark-check.tsx"
+        },
+        {
+          "path": "components/icons/bookmark-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bookmark-plus.tsx"
+        },
+        {
+          "path": "components/icons/bot.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bot.tsx"
+        },
+        {
+          "path": "components/icons/bottle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bottle.tsx"
+        },
+        {
+          "path": "components/icons/bowling.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bowling.tsx"
+        },
+        {
+          "path": "components/icons/box.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/box.tsx"
+        },
+        {
+          "path": "components/icons/braces.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/braces.tsx"
+        },
+        {
+          "path": "components/icons/brackets.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/brackets.tsx"
+        },
+        {
+          "path": "components/icons/brain.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/brain.tsx"
+        },
+        {
+          "path": "components/icons/bread.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bread.tsx"
+        },
+        {
+          "path": "components/icons/bridge.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bridge.tsx"
+        },
+        {
+          "path": "components/icons/briefcase.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/briefcase.tsx"
+        },
+        {
+          "path": "components/icons/broom.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/broom.tsx"
+        },
+        {
+          "path": "components/icons/brush.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/brush.tsx"
+        },
+        {
+          "path": "components/icons/bucket.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bucket.tsx"
+        },
+        {
+          "path": "components/icons/bug.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bug.tsx"
+        },
+        {
+          "path": "components/icons/building.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/building.tsx"
+        },
+        {
+          "path": "components/icons/burger.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/burger.tsx"
+        },
+        {
+          "path": "components/icons/bus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/bus.tsx"
+        },
+        {
+          "path": "components/icons/butterfly.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/butterfly.tsx"
+        },
+        {
+          "path": "components/icons/cactus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cactus.tsx"
+        },
+        {
+          "path": "components/icons/cake.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cake.tsx"
+        },
+        {
+          "path": "components/icons/cake-slice.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cake-slice.tsx"
+        },
+        {
+          "path": "components/icons/calculator.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calculator.tsx"
+        },
+        {
+          "path": "components/icons/calendar.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar.tsx"
+        },
+        {
+          "path": "components/icons/calendar-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar-check.tsx"
+        },
+        {
+          "path": "components/icons/calendar-clock.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar-clock.tsx"
+        },
+        {
+          "path": "components/icons/calendar-days.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar-days.tsx"
+        },
+        {
+          "path": "components/icons/calendar-heart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar-heart.tsx"
+        },
+        {
+          "path": "components/icons/calendar-minus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar-minus.tsx"
+        },
+        {
+          "path": "components/icons/calendar-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar-plus.tsx"
+        },
+        {
+          "path": "components/icons/calendar-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/calendar-x.tsx"
+        },
+        {
+          "path": "components/icons/camera.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/camera.tsx"
+        },
+        {
+          "path": "components/icons/camera-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/camera-off.tsx"
+        },
+        {
+          "path": "components/icons/campfire.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/campfire.tsx"
+        },
+        {
+          "path": "components/icons/candle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/candle.tsx"
+        },
+        {
+          "path": "components/icons/candlestick-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/candlestick-chart.tsx"
+        },
+        {
+          "path": "components/icons/candy.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/candy.tsx"
+        },
+        {
+          "path": "components/icons/captions.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/captions.tsx"
+        },
+        {
+          "path": "components/icons/car.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/car.tsx"
+        },
+        {
+          "path": "components/icons/carrot.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/carrot.tsx"
+        },
+        {
+          "path": "components/icons/cast.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cast.tsx"
+        },
+        {
+          "path": "components/icons/castle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/castle.tsx"
+        },
+        {
+          "path": "components/icons/cat.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cat.tsx"
+        },
+        {
+          "path": "components/icons/ceiling-lamp.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ceiling-lamp.tsx"
+        },
+        {
+          "path": "components/icons/certificate.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/certificate.tsx"
+        },
+        {
+          "path": "components/icons/check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/check.tsx"
+        },
+        {
+          "path": "components/icons/check-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/check-check.tsx"
+        },
+        {
+          "path": "components/icons/cheese.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cheese.tsx"
+        },
+        {
+          "path": "components/icons/chef-hat.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chef-hat.tsx"
+        },
+        {
+          "path": "components/icons/cherry.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cherry.tsx"
+        },
+        {
+          "path": "components/icons/chess-pawn.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chess-pawn.tsx"
+        },
+        {
+          "path": "components/icons/chess-rook.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chess-rook.tsx"
+        },
+        {
+          "path": "components/icons/chevron-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevron-down.tsx"
+        },
+        {
+          "path": "components/icons/chevron-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevron-left.tsx"
+        },
+        {
+          "path": "components/icons/chevron-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevron-right.tsx"
+        },
+        {
+          "path": "components/icons/chevron-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevron-up.tsx"
+        },
+        {
+          "path": "components/icons/chevrons-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-down.tsx"
+        },
+        {
+          "path": "components/icons/chevrons-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-left.tsx"
+        },
+        {
+          "path": "components/icons/chevrons-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-right.tsx"
+        },
+        {
+          "path": "components/icons/chevrons-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-up.tsx"
+        },
+        {
+          "path": "components/icons/chevrons-up-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/chevrons-up-down.tsx"
+        },
+        {
+          "path": "components/icons/church.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/church.tsx"
+        },
+        {
+          "path": "components/icons/circle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle.tsx"
+        },
+        {
+          "path": "components/icons/circle-alert.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-alert.tsx"
+        },
+        {
+          "path": "components/icons/circle-arrow-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-arrow-down.tsx"
+        },
+        {
+          "path": "components/icons/circle-arrow-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-arrow-left.tsx"
+        },
+        {
+          "path": "components/icons/circle-arrow-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-arrow-right.tsx"
+        },
+        {
+          "path": "components/icons/circle-arrow-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-arrow-up.tsx"
+        },
+        {
+          "path": "components/icons/circle-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-check.tsx"
+        },
+        {
+          "path": "components/icons/circle-dashed.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-dashed.tsx"
+        },
+        {
+          "path": "components/icons/circle-dollar.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-dollar.tsx"
+        },
+        {
+          "path": "components/icons/circle-dot.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-dot.tsx"
+        },
+        {
+          "path": "components/icons/circle-euro.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-euro.tsx"
+        },
+        {
+          "path": "components/icons/circle-help.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-help.tsx"
+        },
+        {
+          "path": "components/icons/circle-minus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-minus.tsx"
+        },
+        {
+          "path": "components/icons/circle-pause.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-pause.tsx"
+        },
+        {
+          "path": "components/icons/circle-play.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-play.tsx"
+        },
+        {
+          "path": "components/icons/circle-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-plus.tsx"
+        },
+        {
+          "path": "components/icons/circle-pound.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-pound.tsx"
+        },
+        {
+          "path": "components/icons/circle-stop.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-stop.tsx"
+        },
+        {
+          "path": "components/icons/circle-user.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-user.tsx"
+        },
+        {
+          "path": "components/icons/circle-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-x.tsx"
+        },
+        {
+          "path": "components/icons/circle-yen.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/circle-yen.tsx"
+        },
+        {
+          "path": "components/icons/citrus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/citrus.tsx"
+        },
+        {
+          "path": "components/icons/city.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/city.tsx"
+        },
+        {
+          "path": "components/icons/clapperboard.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clapperboard.tsx"
+        },
+        {
+          "path": "components/icons/clipboard.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clipboard.tsx"
+        },
+        {
+          "path": "components/icons/clipboard-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clipboard-check.tsx"
+        },
+        {
+          "path": "components/icons/clipboard-list.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clipboard-list.tsx"
+        },
+        {
+          "path": "components/icons/clock.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clock.tsx"
+        },
+        {
+          "path": "components/icons/clock-alert.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clock-alert.tsx"
+        },
+        {
+          "path": "components/icons/clock-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clock-plus.tsx"
+        },
+        {
+          "path": "components/icons/cloud.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud.tsx"
+        },
+        {
+          "path": "components/icons/cloud-alert.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-alert.tsx"
+        },
+        {
+          "path": "components/icons/cloud-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-check.tsx"
+        },
+        {
+          "path": "components/icons/cloud-download.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-download.tsx"
+        },
+        {
+          "path": "components/icons/cloud-fog.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-fog.tsx"
+        },
+        {
+          "path": "components/icons/cloud-lightning.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-lightning.tsx"
+        },
+        {
+          "path": "components/icons/cloud-moon.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-moon.tsx"
+        },
+        {
+          "path": "components/icons/cloud-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-off.tsx"
+        },
+        {
+          "path": "components/icons/cloud-rain.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-rain.tsx"
+        },
+        {
+          "path": "components/icons/cloud-snow.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-snow.tsx"
+        },
+        {
+          "path": "components/icons/cloud-sun.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-sun.tsx"
+        },
+        {
+          "path": "components/icons/cloud-upload.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-upload.tsx"
+        },
+        {
+          "path": "components/icons/cloud-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cloud-x.tsx"
+        },
+        {
+          "path": "components/icons/clover.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/clover.tsx"
+        },
+        {
+          "path": "components/icons/club.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/club.tsx"
+        },
+        {
+          "path": "components/icons/code.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/code.tsx"
+        },
+        {
+          "path": "components/icons/coffee.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/coffee.tsx"
+        },
+        {
+          "path": "components/icons/coffee-to-go.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/coffee-to-go.tsx"
+        },
+        {
+          "path": "components/icons/coins.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/coins.tsx"
+        },
+        {
+          "path": "components/icons/columns.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/columns.tsx"
+        },
+        {
+          "path": "components/icons/command.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/command.tsx"
+        },
+        {
+          "path": "components/icons/compass.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/compass.tsx"
+        },
+        {
+          "path": "components/icons/contact.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/contact.tsx"
+        },
+        {
+          "path": "components/icons/container.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/container.tsx"
+        },
+        {
+          "path": "components/icons/cookie.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cookie.tsx"
+        },
+        {
+          "path": "components/icons/cooking-pot.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cooking-pot.tsx"
+        },
+        {
+          "path": "components/icons/copy.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/copy.tsx"
+        },
+        {
+          "path": "components/icons/corner-down-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/corner-down-left.tsx"
+        },
+        {
+          "path": "components/icons/corner-down-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/corner-down-right.tsx"
+        },
+        {
+          "path": "components/icons/corner-up-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/corner-up-left.tsx"
+        },
+        {
+          "path": "components/icons/corner-up-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/corner-up-right.tsx"
+        },
+        {
+          "path": "components/icons/cpu.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cpu.tsx"
+        },
+        {
+          "path": "components/icons/crane.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/crane.tsx"
+        },
+        {
+          "path": "components/icons/credit-card.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/credit-card.tsx"
+        },
+        {
+          "path": "components/icons/crop.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/crop.tsx"
+        },
+        {
+          "path": "components/icons/crosshair.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/crosshair.tsx"
+        },
+        {
+          "path": "components/icons/crown.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/crown.tsx"
+        },
+        {
+          "path": "components/icons/cursor.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cursor.tsx"
+        },
+        {
+          "path": "components/icons/cursor-click.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/cursor-click.tsx"
+        },
+        {
+          "path": "components/icons/database.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/database.tsx"
+        },
+        {
+          "path": "components/icons/desk.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/desk.tsx"
+        },
+        {
+          "path": "components/icons/diamond.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/diamond.tsx"
+        },
+        {
+          "path": "components/icons/dice.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/dice.tsx"
+        },
+        {
+          "path": "components/icons/disc.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/disc.tsx"
+        },
+        {
+          "path": "components/icons/divide.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/divide.tsx"
+        },
+        {
+          "path": "components/icons/dna.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/dna.tsx"
+        },
+        {
+          "path": "components/icons/dog.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/dog.tsx"
+        },
+        {
+          "path": "components/icons/dollar-sign.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/dollar-sign.tsx"
+        },
+        {
+          "path": "components/icons/donut.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/donut.tsx"
+        },
+        {
+          "path": "components/icons/donut-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/donut-chart.tsx"
+        },
+        {
+          "path": "components/icons/door.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/door.tsx"
+        },
+        {
+          "path": "components/icons/door-open.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/door-open.tsx"
+        },
+        {
+          "path": "components/icons/download.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/download.tsx"
+        },
+        {
+          "path": "components/icons/droplet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/droplet.tsx"
+        },
+        {
+          "path": "components/icons/droplets.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/droplets.tsx"
+        },
+        {
+          "path": "components/icons/drumstick.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/drumstick.tsx"
+        },
+        {
+          "path": "components/icons/dumbbell.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/dumbbell.tsx"
+        },
+        {
+          "path": "components/icons/ear.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ear.tsx"
+        },
+        {
+          "path": "components/icons/egg.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/egg.tsx"
+        },
+        {
+          "path": "components/icons/elevator.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/elevator.tsx"
+        },
+        {
+          "path": "components/icons/equal.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/equal.tsx"
+        },
+        {
+          "path": "components/icons/eraser.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/eraser.tsx"
+        },
+        {
+          "path": "components/icons/ev-charger.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ev-charger.tsx"
+        },
+        {
+          "path": "components/icons/expand.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/expand.tsx"
+        },
+        {
+          "path": "components/icons/eye.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/eye.tsx"
+        },
+        {
+          "path": "components/icons/eye-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/eye-off.tsx"
+        },
+        {
+          "path": "components/icons/face-mask.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/face-mask.tsx"
+        },
+        {
+          "path": "components/icons/factory.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/factory.tsx"
+        },
+        {
+          "path": "components/icons/fan.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fan.tsx"
+        },
+        {
+          "path": "components/icons/fast-forward.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fast-forward.tsx"
+        },
+        {
+          "path": "components/icons/faucet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/faucet.tsx"
+        },
+        {
+          "path": "components/icons/feather.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/feather.tsx"
+        },
+        {
+          "path": "components/icons/fence.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fence.tsx"
+        },
+        {
+          "path": "components/icons/file.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file.tsx"
+        },
+        {
+          "path": "components/icons/file-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-chart.tsx"
+        },
+        {
+          "path": "components/icons/file-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-check.tsx"
+        },
+        {
+          "path": "components/icons/file-code.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-code.tsx"
+        },
+        {
+          "path": "components/icons/file-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-down.tsx"
+        },
+        {
+          "path": "components/icons/file-heart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-heart.tsx"
+        },
+        {
+          "path": "components/icons/file-lock.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-lock.tsx"
+        },
+        {
+          "path": "components/icons/file-minus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-minus.tsx"
+        },
+        {
+          "path": "components/icons/file-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-plus.tsx"
+        },
+        {
+          "path": "components/icons/file-question.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-question.tsx"
+        },
+        {
+          "path": "components/icons/file-search.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-search.tsx"
+        },
+        {
+          "path": "components/icons/file-text.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-text.tsx"
+        },
+        {
+          "path": "components/icons/file-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-up.tsx"
+        },
+        {
+          "path": "components/icons/file-user.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-user.tsx"
+        },
+        {
+          "path": "components/icons/file-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/file-x.tsx"
+        },
+        {
+          "path": "components/icons/files.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/files.tsx"
+        },
+        {
+          "path": "components/icons/film.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/film.tsx"
+        },
+        {
+          "path": "components/icons/filter.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/filter.tsx"
+        },
+        {
+          "path": "components/icons/fingerprint.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fingerprint.tsx"
+        },
+        {
+          "path": "components/icons/fire-extinguisher.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fire-extinguisher.tsx"
+        },
+        {
+          "path": "components/icons/first-aid-kit.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/first-aid-kit.tsx"
+        },
+        {
+          "path": "components/icons/fish.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fish.tsx"
+        },
+        {
+          "path": "components/icons/flag.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flag.tsx"
+        },
+        {
+          "path": "components/icons/flame.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flame.tsx"
+        },
+        {
+          "path": "components/icons/flashlight.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flashlight.tsx"
+        },
+        {
+          "path": "components/icons/flask.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flask.tsx"
+        },
+        {
+          "path": "components/icons/flask-round.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flask-round.tsx"
+        },
+        {
+          "path": "components/icons/flower.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/flower.tsx"
+        },
+        {
+          "path": "components/icons/folder.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder.tsx"
+        },
+        {
+          "path": "components/icons/folder-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-check.tsx"
+        },
+        {
+          "path": "components/icons/folder-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-down.tsx"
+        },
+        {
+          "path": "components/icons/folder-heart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-heart.tsx"
+        },
+        {
+          "path": "components/icons/folder-lock.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-lock.tsx"
+        },
+        {
+          "path": "components/icons/folder-minus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-minus.tsx"
+        },
+        {
+          "path": "components/icons/folder-open.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-open.tsx"
+        },
+        {
+          "path": "components/icons/folder-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-plus.tsx"
+        },
+        {
+          "path": "components/icons/folder-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-up.tsx"
+        },
+        {
+          "path": "components/icons/folder-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folder-x.tsx"
+        },
+        {
+          "path": "components/icons/folders.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/folders.tsx"
+        },
+        {
+          "path": "components/icons/footprints.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/footprints.tsx"
+        },
+        {
+          "path": "components/icons/forklift.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/forklift.tsx"
+        },
+        {
+          "path": "components/icons/forward.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/forward.tsx"
+        },
+        {
+          "path": "components/icons/frame.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/frame.tsx"
+        },
+        {
+          "path": "components/icons/fried-egg.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fried-egg.tsx"
+        },
+        {
+          "path": "components/icons/fries.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fries.tsx"
+        },
+        {
+          "path": "components/icons/frown.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/frown.tsx"
+        },
+        {
+          "path": "components/icons/fuel.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/fuel.tsx"
+        },
+        {
+          "path": "components/icons/function.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/function.tsx"
+        },
+        {
+          "path": "components/icons/funnel.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/funnel.tsx"
+        },
+        {
+          "path": "components/icons/gamepad.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/gamepad.tsx"
+        },
+        {
+          "path": "components/icons/gantt-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/gantt-chart.tsx"
+        },
+        {
+          "path": "components/icons/gauge.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/gauge.tsx"
+        },
+        {
+          "path": "components/icons/gavel.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/gavel.tsx"
+        },
+        {
+          "path": "components/icons/gem.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/gem.tsx"
+        },
+        {
+          "path": "components/icons/ghost.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ghost.tsx"
+        },
+        {
+          "path": "components/icons/gift.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/gift.tsx"
+        },
+        {
+          "path": "components/icons/git-branch.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/git-branch.tsx"
+        },
+        {
+          "path": "components/icons/git-commit.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/git-commit.tsx"
+        },
+        {
+          "path": "components/icons/git-fork.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/git-fork.tsx"
+        },
+        {
+          "path": "components/icons/git-merge.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/git-merge.tsx"
+        },
+        {
+          "path": "components/icons/git-pull-request.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/git-pull-request.tsx"
+        },
+        {
+          "path": "components/icons/glasses.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/glasses.tsx"
+        },
+        {
+          "path": "components/icons/globe.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/globe.tsx"
+        },
+        {
+          "path": "components/icons/golf.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/golf.tsx"
+        },
+        {
+          "path": "components/icons/graduation-cap.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/graduation-cap.tsx"
+        },
+        {
+          "path": "components/icons/grape.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/grape.tsx"
+        },
+        {
+          "path": "components/icons/grid.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/grid.tsx"
+        },
+        {
+          "path": "components/icons/grip-vertical.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/grip-vertical.tsx"
+        },
+        {
+          "path": "components/icons/guitar.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/guitar.tsx"
+        },
+        {
+          "path": "components/icons/hammer.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hammer.tsx"
+        },
+        {
+          "path": "components/icons/hand-coins.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hand-coins.tsx"
+        },
+        {
+          "path": "components/icons/handshake.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/handshake.tsx"
+        },
+        {
+          "path": "components/icons/hanger.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hanger.tsx"
+        },
+        {
+          "path": "components/icons/hard-drive.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hard-drive.tsx"
+        },
+        {
+          "path": "components/icons/hard-hat.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hard-hat.tsx"
+        },
+        {
+          "path": "components/icons/hash.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hash.tsx"
+        },
+        {
+          "path": "components/icons/heading.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/heading.tsx"
+        },
+        {
+          "path": "components/icons/headphones.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/headphones.tsx"
+        },
+        {
+          "path": "components/icons/heart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/heart.tsx"
+        },
+        {
+          "path": "components/icons/heart-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/heart-off.tsx"
+        },
+        {
+          "path": "components/icons/heart-pulse.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/heart-pulse.tsx"
+        },
+        {
+          "path": "components/icons/helicopter.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/helicopter.tsx"
+        },
+        {
+          "path": "components/icons/hexagon.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hexagon.tsx"
+        },
+        {
+          "path": "components/icons/highlighter.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/highlighter.tsx"
+        },
+        {
+          "path": "components/icons/history.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/history.tsx"
+        },
+        {
+          "path": "components/icons/home.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/home.tsx"
+        },
+        {
+          "path": "components/icons/hospital.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hospital.tsx"
+        },
+        {
+          "path": "components/icons/hot-air-balloon.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hot-air-balloon.tsx"
+        },
+        {
+          "path": "components/icons/hourglass.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/hourglass.tsx"
+        },
+        {
+          "path": "components/icons/ice-cream.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ice-cream.tsx"
+        },
+        {
+          "path": "components/icons/id-card.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/id-card.tsx"
+        },
+        {
+          "path": "components/icons/image.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/image.tsx"
+        },
+        {
+          "path": "components/icons/image-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/image-plus.tsx"
+        },
+        {
+          "path": "components/icons/images.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/images.tsx"
+        },
+        {
+          "path": "components/icons/inbox.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/inbox.tsx"
+        },
+        {
+          "path": "components/icons/indent.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/indent.tsx"
+        },
+        {
+          "path": "components/icons/infinity.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/infinity.tsx"
+        },
+        {
+          "path": "components/icons/info.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/info.tsx"
+        },
+        {
+          "path": "components/icons/iron.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/iron.tsx"
+        },
+        {
+          "path": "components/icons/italic.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/italic.tsx"
+        },
+        {
+          "path": "components/icons/joystick.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/joystick.tsx"
+        },
+        {
+          "path": "components/icons/kanban.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/kanban.tsx"
+        },
+        {
+          "path": "components/icons/kettle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/kettle.tsx"
+        },
+        {
+          "path": "components/icons/key.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/key.tsx"
+        },
+        {
+          "path": "components/icons/keyboard.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/keyboard.tsx"
+        },
+        {
+          "path": "components/icons/kite.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/kite.tsx"
+        },
+        {
+          "path": "components/icons/ladder.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ladder.tsx"
+        },
+        {
+          "path": "components/icons/lamp.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lamp.tsx"
+        },
+        {
+          "path": "components/icons/landmark.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/landmark.tsx"
+        },
+        {
+          "path": "components/icons/languages.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/languages.tsx"
+        },
+        {
+          "path": "components/icons/laptop.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/laptop.tsx"
+        },
+        {
+          "path": "components/icons/lasso.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lasso.tsx"
+        },
+        {
+          "path": "components/icons/laugh.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/laugh.tsx"
+        },
+        {
+          "path": "components/icons/layers.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/layers.tsx"
+        },
+        {
+          "path": "components/icons/layout.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/layout.tsx"
+        },
+        {
+          "path": "components/icons/leaf.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/leaf.tsx"
+        },
+        {
+          "path": "components/icons/library.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/library.tsx"
+        },
+        {
+          "path": "components/icons/lifebuoy.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lifebuoy.tsx"
+        },
+        {
+          "path": "components/icons/lightbulb.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lightbulb.tsx"
+        },
+        {
+          "path": "components/icons/lighthouse.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lighthouse.tsx"
+        },
+        {
+          "path": "components/icons/line-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/line-chart.tsx"
+        },
+        {
+          "path": "components/icons/link.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/link.tsx"
+        },
+        {
+          "path": "components/icons/link-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/link-off.tsx"
+        },
+        {
+          "path": "components/icons/list.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/list.tsx"
+        },
+        {
+          "path": "components/icons/list-checks.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/list-checks.tsx"
+        },
+        {
+          "path": "components/icons/list-ordered.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/list-ordered.tsx"
+        },
+        {
+          "path": "components/icons/loader.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/loader.tsx"
+        },
+        {
+          "path": "components/icons/locate.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/locate.tsx"
+        },
+        {
+          "path": "components/icons/lock.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lock.tsx"
+        },
+        {
+          "path": "components/icons/lock-open.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lock-open.tsx"
+        },
+        {
+          "path": "components/icons/log-in.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/log-in.tsx"
+        },
+        {
+          "path": "components/icons/log-out.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/log-out.tsx"
+        },
+        {
+          "path": "components/icons/lollipop.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lollipop.tsx"
+        },
+        {
+          "path": "components/icons/luggage.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/luggage.tsx"
+        },
+        {
+          "path": "components/icons/lungs.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/lungs.tsx"
+        },
+        {
+          "path": "components/icons/magnet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/magnet.tsx"
+        },
+        {
+          "path": "components/icons/mail.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mail.tsx"
+        },
+        {
+          "path": "components/icons/mail-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mail-check.tsx"
+        },
+        {
+          "path": "components/icons/mail-open.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mail-open.tsx"
+        },
+        {
+          "path": "components/icons/mail-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mail-plus.tsx"
+        },
+        {
+          "path": "components/icons/map.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map.tsx"
+        },
+        {
+          "path": "components/icons/map-pin.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map-pin.tsx"
+        },
+        {
+          "path": "components/icons/map-pin-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map-pin-check.tsx"
+        },
+        {
+          "path": "components/icons/map-pin-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map-pin-plus.tsx"
+        },
+        {
+          "path": "components/icons/map-pin-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/map-pin-x.tsx"
+        },
+        {
+          "path": "components/icons/martini.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/martini.tsx"
+        },
+        {
+          "path": "components/icons/maximize.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/maximize.tsx"
+        },
+        {
+          "path": "components/icons/medal.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/medal.tsx"
+        },
+        {
+          "path": "components/icons/megaphone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/megaphone.tsx"
+        },
+        {
+          "path": "components/icons/meh.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/meh.tsx"
+        },
+        {
+          "path": "components/icons/menu.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/menu.tsx"
+        },
+        {
+          "path": "components/icons/merge.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/merge.tsx"
+        },
+        {
+          "path": "components/icons/message.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/message.tsx"
+        },
+        {
+          "path": "components/icons/message-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/message-check.tsx"
+        },
+        {
+          "path": "components/icons/message-heart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/message-heart.tsx"
+        },
+        {
+          "path": "components/icons/message-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/message-plus.tsx"
+        },
+        {
+          "path": "components/icons/message-question.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/message-question.tsx"
+        },
+        {
+          "path": "components/icons/message-text.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/message-text.tsx"
+        },
+        {
+          "path": "components/icons/messages.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/messages.tsx"
+        },
+        {
+          "path": "components/icons/mic.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mic.tsx"
+        },
+        {
+          "path": "components/icons/mic-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mic-off.tsx"
+        },
+        {
+          "path": "components/icons/microscope.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/microscope.tsx"
+        },
+        {
+          "path": "components/icons/microwave.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/microwave.tsx"
+        },
+        {
+          "path": "components/icons/milk.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/milk.tsx"
+        },
+        {
+          "path": "components/icons/minimize.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/minimize.tsx"
+        },
+        {
+          "path": "components/icons/minus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/minus.tsx"
+        },
+        {
+          "path": "components/icons/mirror.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mirror.tsx"
+        },
+        {
+          "path": "components/icons/monitor.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/monitor.tsx"
+        },
+        {
+          "path": "components/icons/monitor-smartphone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/monitor-smartphone.tsx"
+        },
+        {
+          "path": "components/icons/moon.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/moon.tsx"
+        },
+        {
+          "path": "components/icons/more.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/more.tsx"
+        },
+        {
+          "path": "components/icons/mosque.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mosque.tsx"
+        },
+        {
+          "path": "components/icons/mountain.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mountain.tsx"
+        },
+        {
+          "path": "components/icons/mouse.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mouse.tsx"
+        },
+        {
+          "path": "components/icons/move.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/move.tsx"
+        },
+        {
+          "path": "components/icons/mushroom.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/mushroom.tsx"
+        },
+        {
+          "path": "components/icons/music.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/music.tsx"
+        },
+        {
+          "path": "components/icons/navigation.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/navigation.tsx"
+        },
+        {
+          "path": "components/icons/network.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/network.tsx"
+        },
+        {
+          "path": "components/icons/noodles.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/noodles.tsx"
+        },
+        {
+          "path": "components/icons/note.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/note.tsx"
+        },
+        {
+          "path": "components/icons/notebook.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/notebook.tsx"
+        },
+        {
+          "path": "components/icons/nut.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/nut.tsx"
+        },
+        {
+          "path": "components/icons/octagon.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/octagon.tsx"
+        },
+        {
+          "path": "components/icons/outdent.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/outdent.tsx"
+        },
+        {
+          "path": "components/icons/oven.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/oven.tsx"
+        },
+        {
+          "path": "components/icons/package.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/package.tsx"
+        },
+        {
+          "path": "components/icons/package-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/package-check.tsx"
+        },
+        {
+          "path": "components/icons/package-open.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/package-open.tsx"
+        },
+        {
+          "path": "components/icons/paint-bucket.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/paint-bucket.tsx"
+        },
+        {
+          "path": "components/icons/paint-roller.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/paint-roller.tsx"
+        },
+        {
+          "path": "components/icons/palette.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/palette.tsx"
+        },
+        {
+          "path": "components/icons/palm-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/palm-tree.tsx"
+        },
+        {
+          "path": "components/icons/panel-bottom.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/panel-bottom.tsx"
+        },
+        {
+          "path": "components/icons/panel-left.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/panel-left.tsx"
+        },
+        {
+          "path": "components/icons/panel-right.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/panel-right.tsx"
+        },
+        {
+          "path": "components/icons/panel-top.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/panel-top.tsx"
+        },
+        {
+          "path": "components/icons/paperclip.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/paperclip.tsx"
+        },
+        {
+          "path": "components/icons/parachute.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/parachute.tsx"
+        },
+        {
+          "path": "components/icons/parking.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/parking.tsx"
+        },
+        {
+          "path": "components/icons/party-popper.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/party-popper.tsx"
+        },
+        {
+          "path": "components/icons/passport.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/passport.tsx"
+        },
+        {
+          "path": "components/icons/pause.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pause.tsx"
+        },
+        {
+          "path": "components/icons/paw.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/paw.tsx"
+        },
+        {
+          "path": "components/icons/pen-tool.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pen-tool.tsx"
+        },
+        {
+          "path": "components/icons/pencil.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pencil.tsx"
+        },
+        {
+          "path": "components/icons/pentagon.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pentagon.tsx"
+        },
+        {
+          "path": "components/icons/percent.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/percent.tsx"
+        },
+        {
+          "path": "components/icons/phone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/phone.tsx"
+        },
+        {
+          "path": "components/icons/phone-incoming.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/phone-incoming.tsx"
+        },
+        {
+          "path": "components/icons/phone-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/phone-off.tsx"
+        },
+        {
+          "path": "components/icons/phone-outgoing.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/phone-outgoing.tsx"
+        },
+        {
+          "path": "components/icons/pi.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pi.tsx"
+        },
+        {
+          "path": "components/icons/piano.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/piano.tsx"
+        },
+        {
+          "path": "components/icons/pickaxe.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pickaxe.tsx"
+        },
+        {
+          "path": "components/icons/picture-in-picture.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/picture-in-picture.tsx"
+        },
+        {
+          "path": "components/icons/pie-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pie-chart.tsx"
+        },
+        {
+          "path": "components/icons/piggy-bank.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/piggy-bank.tsx"
+        },
+        {
+          "path": "components/icons/pilcrow.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pilcrow.tsx"
+        },
+        {
+          "path": "components/icons/pill.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pill.tsx"
+        },
+        {
+          "path": "components/icons/pill-bottle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pill-bottle.tsx"
+        },
+        {
+          "path": "components/icons/pills.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pills.tsx"
+        },
+        {
+          "path": "components/icons/pin.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pin.tsx"
+        },
+        {
+          "path": "components/icons/ping-pong.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ping-pong.tsx"
+        },
+        {
+          "path": "components/icons/pipette.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pipette.tsx"
+        },
+        {
+          "path": "components/icons/pizza.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/pizza.tsx"
+        },
+        {
+          "path": "components/icons/plane.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plane.tsx"
+        },
+        {
+          "path": "components/icons/plane-landing.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plane-landing.tsx"
+        },
+        {
+          "path": "components/icons/plane-takeoff.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plane-takeoff.tsx"
+        },
+        {
+          "path": "components/icons/planet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/planet.tsx"
+        },
+        {
+          "path": "components/icons/plant.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plant.tsx"
+        },
+        {
+          "path": "components/icons/play.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/play.tsx"
+        },
+        {
+          "path": "components/icons/playing-cards.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/playing-cards.tsx"
+        },
+        {
+          "path": "components/icons/plug.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plug.tsx"
+        },
+        {
+          "path": "components/icons/plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/plus.tsx"
+        },
+        {
+          "path": "components/icons/podcast.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/podcast.tsx"
+        },
+        {
+          "path": "components/icons/podium.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/podium.tsx"
+        },
+        {
+          "path": "components/icons/popcorn.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/popcorn.tsx"
+        },
+        {
+          "path": "components/icons/popsicle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/popsicle.tsx"
+        },
+        {
+          "path": "components/icons/power.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/power.tsx"
+        },
+        {
+          "path": "components/icons/presentation.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/presentation.tsx"
+        },
+        {
+          "path": "components/icons/printer.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/printer.tsx"
+        },
+        {
+          "path": "components/icons/puzzle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/puzzle.tsx"
+        },
+        {
+          "path": "components/icons/qr-code.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/qr-code.tsx"
+        },
+        {
+          "path": "components/icons/quote.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/quote.tsx"
+        },
+        {
+          "path": "components/icons/rabbit.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/rabbit.tsx"
+        },
+        {
+          "path": "components/icons/radio.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/radio.tsx"
+        },
+        {
+          "path": "components/icons/rainbow.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/rainbow.tsx"
+        },
+        {
+          "path": "components/icons/receipt.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/receipt.tsx"
+        },
+        {
+          "path": "components/icons/recycle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/recycle.tsx"
+        },
+        {
+          "path": "components/icons/redo.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/redo.tsx"
+        },
+        {
+          "path": "components/icons/refresh-cw.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/refresh-cw.tsx"
+        },
+        {
+          "path": "components/icons/refrigerator.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/refrigerator.tsx"
+        },
+        {
+          "path": "components/icons/regex.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/regex.tsx"
+        },
+        {
+          "path": "components/icons/repeat.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/repeat.tsx"
+        },
+        {
+          "path": "components/icons/repeat-one.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/repeat-one.tsx"
+        },
+        {
+          "path": "components/icons/reply.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/reply.tsx"
+        },
+        {
+          "path": "components/icons/reply-all.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/reply-all.tsx"
+        },
+        {
+          "path": "components/icons/rewind.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/rewind.tsx"
+        },
+        {
+          "path": "components/icons/road.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/road.tsx"
+        },
+        {
+          "path": "components/icons/rocket.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/rocket.tsx"
+        },
+        {
+          "path": "components/icons/rotate-ccw.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/rotate-ccw.tsx"
+        },
+        {
+          "path": "components/icons/rotate-cw.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/rotate-cw.tsx"
+        },
+        {
+          "path": "components/icons/route.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/route.tsx"
+        },
+        {
+          "path": "components/icons/router.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/router.tsx"
+        },
+        {
+          "path": "components/icons/rows.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/rows.tsx"
+        },
+        {
+          "path": "components/icons/ruler.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ruler.tsx"
+        },
+        {
+          "path": "components/icons/sailboat.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sailboat.tsx"
+        },
+        {
+          "path": "components/icons/salad.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/salad.tsx"
+        },
+        {
+          "path": "components/icons/satellite.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/satellite.tsx"
+        },
+        {
+          "path": "components/icons/satellite-dish.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/satellite-dish.tsx"
+        },
+        {
+          "path": "components/icons/saucepan.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/saucepan.tsx"
+        },
+        {
+          "path": "components/icons/save.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/save.tsx"
+        },
+        {
+          "path": "components/icons/saw.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/saw.tsx"
+        },
+        {
+          "path": "components/icons/scale.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/scale.tsx"
+        },
+        {
+          "path": "components/icons/scan.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/scan.tsx"
+        },
+        {
+          "path": "components/icons/scan-face.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/scan-face.tsx"
+        },
+        {
+          "path": "components/icons/scatter-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/scatter-chart.tsx"
+        },
+        {
+          "path": "components/icons/school.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/school.tsx"
+        },
+        {
+          "path": "components/icons/scissors.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/scissors.tsx"
+        },
+        {
+          "path": "components/icons/scooter.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/scooter.tsx"
+        },
+        {
+          "path": "components/icons/screw.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/screw.tsx"
+        },
+        {
+          "path": "components/icons/screwdriver.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/screwdriver.tsx"
+        },
+        {
+          "path": "components/icons/search.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/search.tsx"
+        },
+        {
+          "path": "components/icons/send.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/send.tsx"
+        },
+        {
+          "path": "components/icons/server.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/server.tsx"
+        },
+        {
+          "path": "components/icons/service-bell.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/service-bell.tsx"
+        },
+        {
+          "path": "components/icons/set-square.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/set-square.tsx"
+        },
+        {
+          "path": "components/icons/settings.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/settings.tsx"
+        },
+        {
+          "path": "components/icons/shapes.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shapes.tsx"
+        },
+        {
+          "path": "components/icons/share.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/share.tsx"
+        },
+        {
+          "path": "components/icons/shield.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shield.tsx"
+        },
+        {
+          "path": "components/icons/shield-alert.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shield-alert.tsx"
+        },
+        {
+          "path": "components/icons/shield-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shield-off.tsx"
+        },
+        {
+          "path": "components/icons/shield-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shield-plus.tsx"
+        },
+        {
+          "path": "components/icons/shield-user.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shield-user.tsx"
+        },
+        {
+          "path": "components/icons/ship.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ship.tsx"
+        },
+        {
+          "path": "components/icons/shirt.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shirt.tsx"
+        },
+        {
+          "path": "components/icons/shopping-bag.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shopping-bag.tsx"
+        },
+        {
+          "path": "components/icons/shopping-cart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shopping-cart.tsx"
+        },
+        {
+          "path": "components/icons/shovel.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shovel.tsx"
+        },
+        {
+          "path": "components/icons/shower.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shower.tsx"
+        },
+        {
+          "path": "components/icons/shrink.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shrink.tsx"
+        },
+        {
+          "path": "components/icons/shuffle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/shuffle.tsx"
+        },
+        {
+          "path": "components/icons/sigma.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sigma.tsx"
+        },
+        {
+          "path": "components/icons/signal.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/signal.tsx"
+        },
+        {
+          "path": "components/icons/signpost.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/signpost.tsx"
+        },
+        {
+          "path": "components/icons/sim-card.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sim-card.tsx"
+        },
+        {
+          "path": "components/icons/siren.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/siren.tsx"
+        },
+        {
+          "path": "components/icons/skateboard.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/skateboard.tsx"
+        },
+        {
+          "path": "components/icons/skip-back.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/skip-back.tsx"
+        },
+        {
+          "path": "components/icons/skip-forward.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/skip-forward.tsx"
+        },
+        {
+          "path": "components/icons/sliders.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sliders.tsx"
+        },
+        {
+          "path": "components/icons/smartphone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/smartphone.tsx"
+        },
+        {
+          "path": "components/icons/smile.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/smile.tsx"
+        },
+        {
+          "path": "components/icons/snail.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/snail.tsx"
+        },
+        {
+          "path": "components/icons/snowflake.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/snowflake.tsx"
+        },
+        {
+          "path": "components/icons/soccer-ball.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/soccer-ball.tsx"
+        },
+        {
+          "path": "components/icons/soda.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/soda.tsx"
+        },
+        {
+          "path": "components/icons/sofa.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sofa.tsx"
+        },
+        {
+          "path": "components/icons/sort-ascending.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sort-ascending.tsx"
+        },
+        {
+          "path": "components/icons/sort-descending.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sort-descending.tsx"
+        },
+        {
+          "path": "components/icons/soup.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/soup.tsx"
+        },
+        {
+          "path": "components/icons/spade.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/spade.tsx"
+        },
+        {
+          "path": "components/icons/sparkles.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sparkles.tsx"
+        },
+        {
+          "path": "components/icons/speaker.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/speaker.tsx"
+        },
+        {
+          "path": "components/icons/spell-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/spell-check.tsx"
+        },
+        {
+          "path": "components/icons/split.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/split.tsx"
+        },
+        {
+          "path": "components/icons/split-view.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/split-view.tsx"
+        },
+        {
+          "path": "components/icons/sprout.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sprout.tsx"
+        },
+        {
+          "path": "components/icons/square.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/square.tsx"
+        },
+        {
+          "path": "components/icons/square-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/square-check.tsx"
+        },
+        {
+          "path": "components/icons/square-code.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/square-code.tsx"
+        },
+        {
+          "path": "components/icons/square-minus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/square-minus.tsx"
+        },
+        {
+          "path": "components/icons/square-pen.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/square-pen.tsx"
+        },
+        {
+          "path": "components/icons/square-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/square-plus.tsx"
+        },
+        {
+          "path": "components/icons/square-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/square-x.tsx"
+        },
+        {
+          "path": "components/icons/stairs.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/stairs.tsx"
+        },
+        {
+          "path": "components/icons/star.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/star.tsx"
+        },
+        {
+          "path": "components/icons/star-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/star-off.tsx"
+        },
+        {
+          "path": "components/icons/steak.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/steak.tsx"
+        },
+        {
+          "path": "components/icons/steering-wheel.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/steering-wheel.tsx"
+        },
+        {
+          "path": "components/icons/stethoscope.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/stethoscope.tsx"
+        },
+        {
+          "path": "components/icons/store.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/store.tsx"
+        },
+        {
+          "path": "components/icons/strawberry.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/strawberry.tsx"
+        },
+        {
+          "path": "components/icons/strikethrough.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/strikethrough.tsx"
+        },
+        {
+          "path": "components/icons/subscript.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/subscript.tsx"
+        },
+        {
+          "path": "components/icons/sun.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sun.tsx"
+        },
+        {
+          "path": "components/icons/sunrise.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sunrise.tsx"
+        },
+        {
+          "path": "components/icons/sunset.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sunset.tsx"
+        },
+        {
+          "path": "components/icons/superscript.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/superscript.tsx"
+        },
+        {
+          "path": "components/icons/sushi.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sushi.tsx"
+        },
+        {
+          "path": "components/icons/swatch-book.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/swatch-book.tsx"
+        },
+        {
+          "path": "components/icons/swimming.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/swimming.tsx"
+        },
+        {
+          "path": "components/icons/sword.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/sword.tsx"
+        },
+        {
+          "path": "components/icons/syringe.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/syringe.tsx"
+        },
+        {
+          "path": "components/icons/table.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/table.tsx"
+        },
+        {
+          "path": "components/icons/tablet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tablet.tsx"
+        },
+        {
+          "path": "components/icons/taco.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/taco.tsx"
+        },
+        {
+          "path": "components/icons/tag.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tag.tsx"
+        },
+        {
+          "path": "components/icons/tape-measure.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tape-measure.tsx"
+        },
+        {
+          "path": "components/icons/target.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/target.tsx"
+        },
+        {
+          "path": "components/icons/taxi.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/taxi.tsx"
+        },
+        {
+          "path": "components/icons/telescope.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/telescope.tsx"
+        },
+        {
+          "path": "components/icons/tennis.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tennis.tsx"
+        },
+        {
+          "path": "components/icons/tent.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tent.tsx"
+        },
+        {
+          "path": "components/icons/terminal.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/terminal.tsx"
+        },
+        {
+          "path": "components/icons/test-tube.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/test-tube.tsx"
+        },
+        {
+          "path": "components/icons/text-cursor.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/text-cursor.tsx"
+        },
+        {
+          "path": "components/icons/text-size.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/text-size.tsx"
+        },
+        {
+          "path": "components/icons/theater.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/theater.tsx"
+        },
+        {
+          "path": "components/icons/thermometer.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/thermometer.tsx"
+        },
+        {
+          "path": "components/icons/thumbs-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/thumbs-down.tsx"
+        },
+        {
+          "path": "components/icons/thumbs-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/thumbs-up.tsx"
+        },
+        {
+          "path": "components/icons/ticket.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/ticket.tsx"
+        },
+        {
+          "path": "components/icons/timer.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/timer.tsx"
+        },
+        {
+          "path": "components/icons/toilet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/toilet.tsx"
+        },
+        {
+          "path": "components/icons/toolbox.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/toolbox.tsx"
+        },
+        {
+          "path": "components/icons/tooth.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tooth.tsx"
+        },
+        {
+          "path": "components/icons/toothbrush.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/toothbrush.tsx"
+        },
+        {
+          "path": "components/icons/tornado.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tornado.tsx"
+        },
+        {
+          "path": "components/icons/tractor.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tractor.tsx"
+        },
+        {
+          "path": "components/icons/traffic-cone.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/traffic-cone.tsx"
+        },
+        {
+          "path": "components/icons/traffic-light.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/traffic-light.tsx"
+        },
+        {
+          "path": "components/icons/train.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/train.tsx"
+        },
+        {
+          "path": "components/icons/trash.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trash.tsx"
+        },
+        {
+          "path": "components/icons/tree.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tree.tsx"
+        },
+        {
+          "path": "components/icons/tree-pine.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tree-pine.tsx"
+        },
+        {
+          "path": "components/icons/trending-down.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trending-down.tsx"
+        },
+        {
+          "path": "components/icons/trending-up.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trending-up.tsx"
+        },
+        {
+          "path": "components/icons/triangle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/triangle.tsx"
+        },
+        {
+          "path": "components/icons/triangle-alert.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/triangle-alert.tsx"
+        },
+        {
+          "path": "components/icons/trophy.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/trophy.tsx"
+        },
+        {
+          "path": "components/icons/truck.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/truck.tsx"
+        },
+        {
+          "path": "components/icons/tulip.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tulip.tsx"
+        },
+        {
+          "path": "components/icons/tv.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/tv.tsx"
+        },
+        {
+          "path": "components/icons/type.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/type.tsx"
+        },
+        {
+          "path": "components/icons/umbrella.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/umbrella.tsx"
+        },
+        {
+          "path": "components/icons/underline.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/underline.tsx"
+        },
+        {
+          "path": "components/icons/undo.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/undo.tsx"
+        },
+        {
+          "path": "components/icons/upload.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/upload.tsx"
+        },
+        {
+          "path": "components/icons/usb.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/usb.tsx"
+        },
+        {
+          "path": "components/icons/user.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/user.tsx"
+        },
+        {
+          "path": "components/icons/user-check.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/user-check.tsx"
+        },
+        {
+          "path": "components/icons/user-heart.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/user-heart.tsx"
+        },
+        {
+          "path": "components/icons/user-minus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/user-minus.tsx"
+        },
+        {
+          "path": "components/icons/user-plus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/user-plus.tsx"
+        },
+        {
+          "path": "components/icons/user-search.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/user-search.tsx"
+        },
+        {
+          "path": "components/icons/user-x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/user-x.tsx"
+        },
+        {
+          "path": "components/icons/users.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/users.tsx"
+        },
+        {
+          "path": "components/icons/utensils.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/utensils.tsx"
+        },
+        {
+          "path": "components/icons/variable.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/variable.tsx"
+        },
+        {
+          "path": "components/icons/vault.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/vault.tsx"
+        },
+        {
+          "path": "components/icons/video.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/video.tsx"
+        },
+        {
+          "path": "components/icons/video-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/video-off.tsx"
+        },
+        {
+          "path": "components/icons/virus.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/virus.tsx"
+        },
+        {
+          "path": "components/icons/voicemail.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/voicemail.tsx"
+        },
+        {
+          "path": "components/icons/volcano.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/volcano.tsx"
+        },
+        {
+          "path": "components/icons/volleyball.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/volleyball.tsx"
+        },
+        {
+          "path": "components/icons/volume.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/volume.tsx"
+        },
+        {
+          "path": "components/icons/volume-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/volume-off.tsx"
+        },
+        {
+          "path": "components/icons/vr-headset.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/vr-headset.tsx"
+        },
+        {
+          "path": "components/icons/wallet.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wallet.tsx"
+        },
+        {
+          "path": "components/icons/wand.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wand.tsx"
+        },
+        {
+          "path": "components/icons/warehouse.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/warehouse.tsx"
+        },
+        {
+          "path": "components/icons/washing-machine.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/washing-machine.tsx"
+        },
+        {
+          "path": "components/icons/watch.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/watch.tsx"
+        },
+        {
+          "path": "components/icons/waves.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/waves.tsx"
+        },
+        {
+          "path": "components/icons/webcam.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/webcam.tsx"
+        },
+        {
+          "path": "components/icons/webhook.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/webhook.tsx"
+        },
+        {
+          "path": "components/icons/wheat.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wheat.tsx"
+        },
+        {
+          "path": "components/icons/wheelchair.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wheelchair.tsx"
+        },
+        {
+          "path": "components/icons/whistle.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/whistle.tsx"
+        },
+        {
+          "path": "components/icons/wifi.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wifi.tsx"
+        },
+        {
+          "path": "components/icons/wifi-off.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wifi-off.tsx"
+        },
+        {
+          "path": "components/icons/wind.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wind.tsx"
+        },
+        {
+          "path": "components/icons/window.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/window.tsx"
+        },
+        {
+          "path": "components/icons/wine.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wine.tsx"
+        },
+        {
+          "path": "components/icons/wink.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wink.tsx"
+        },
+        {
+          "path": "components/icons/workflow.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/workflow.tsx"
+        },
+        {
+          "path": "components/icons/wrench.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/wrench.tsx"
+        },
+        {
+          "path": "components/icons/x.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/x.tsx"
+        },
+        {
+          "path": "components/icons/zap.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/zap.tsx"
+        },
+        {
+          "path": "components/icons/zoom-in.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/zoom-in.tsx"
+        },
+        {
+          "path": "components/icons/zoom-out.tsx",
+          "type": "registry:component",
+          "target": "@components/icons/zoom-out.tsx"
+        }
       ]
     }
   ]

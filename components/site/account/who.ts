@@ -13,10 +13,10 @@ export type Who = "visitor" | "free" | "pro";
  * The account server leaves a cookie that says only this, so the header needs no question
  * to be right. It opens nothing: what belongs to someone is asked for with another cookie.
  */
-const read = (): Who => (/(?:^|; )plain_account=(free|pro)(?:;|$)/.exec(document.cookie)?.[1] as Who) ?? "visitor";
+export const whoNow = (): Who => (/(?:^|; )plain_account=(free|pro)(?:;|$)/.exec(document.cookie)?.[1] as Who) ?? "visitor";
 
 const EVENT = "plain:who";
-function subscribe(changed: () => void) {
+export function onWho(changed: () => void) {
   window.addEventListener(EVENT, changed);
   /* Someone can sign in or out in another tab. */
   window.addEventListener("focus", changed);
@@ -25,7 +25,7 @@ function subscribe(changed: () => void) {
     window.removeEventListener("focus", changed);
   };
 }
-export const useWho = () => useSyncExternalStore(subscribe, read, () => "visitor" as Who);
+export const useWho = () => useSyncExternalStore(onWho, whoNow, () => "visitor" as Who);
 
 let asked: Promise<Account | undefined> | undefined;
 /** The account, asked for once for each page load. */

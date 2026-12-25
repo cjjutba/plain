@@ -5,7 +5,8 @@ export type Answer<T> = { ok: true; status: number; data: T } | { ok: false; sta
 
 export async function call<T = unknown>(path: string, method = "GET", body?: unknown): Promise<Answer<T>> {
   try {
-    const response = await fetch(`/api/${path}`, { method, headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    /* What someone changed still arrives when they leave the page right after. */
+    const response = await fetch(`/api/${path}`, { method, keepalive: method !== "GET", headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
     const data = await response.json().catch(() => undefined);
     if (response.ok && data) return { ok: true, status: response.status, data };
     return { ok: false, status: response.status, error: typeof data?.error === "string" ? data.error : "That didn't work. Try again in a minute." };

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
-import { HomeFan } from "@/components/site/home-fan";
 import { HomeProducts, type HomeProduct } from "@/components/site/home-products";
 import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { HomeScreens } from "@/components/site/home-screens";
+import { HomeFan } from "@/components/site/home-fan";
 import { Start } from "@/components/site/home-start";
 import { HomeTheme } from "@/components/site/home-theme";
 import { ProBadge } from "@/components/site/pro-badge";
