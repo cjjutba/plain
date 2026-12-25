@@ -17,6 +17,7 @@ import { AmplifierIcon } from "@/components/icons/amplifier";
 import { AnchorIcon } from "@/components/icons/anchor";
 import { ApartmentIcon } from "@/components/icons/apartment";
 import { ApertureIcon } from "@/components/icons/aperture";
+import { ApiIcon } from "@/components/icons/api";
 import { AppWindowIcon } from "@/components/icons/app-window";
 import { AppleIcon } from "@/components/icons/apple";
 import { ArcadeIcon } from "@/components/icons/arcade";
@@ -37,6 +38,7 @@ import { ArrowUpDownIcon } from "@/components/icons/arrow-up-down";
 import { ArrowUpLeftIcon } from "@/components/icons/arrow-up-left";
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { ArrowUpToLineIcon } from "@/components/icons/arrow-up-to-line";
+import { ArtboardIcon } from "@/components/icons/artboard";
 import { AsteriskIcon } from "@/components/icons/asterisk";
 import { AtSignIcon } from "@/components/icons/at-sign";
 import { AtmIcon } from "@/components/icons/atm";
@@ -83,11 +85,15 @@ import { BedIcon } from "@/components/icons/bed";
 import { BeeIcon } from "@/components/icons/bee";
 import { BeerIcon } from "@/components/icons/beer";
 import { BellIcon } from "@/components/icons/bell";
+import { BellCheckIcon } from "@/components/icons/bell-check";
 import { BellOffIcon } from "@/components/icons/bell-off";
 import { BellPepperIcon } from "@/components/icons/bell-pepper";
+import { BellPlusIcon } from "@/components/icons/bell-plus";
 import { BellRingIcon } from "@/components/icons/bell-ring";
+import { BellSnoozeIcon } from "@/components/icons/bell-snooze";
 import { BeltIcon } from "@/components/icons/belt";
 import { BenchIcon } from "@/components/icons/bench";
+import { BezierIcon } from "@/components/icons/bezier";
 import { BikeIcon } from "@/components/icons/bike";
 import { BilliardsIcon } from "@/components/icons/billiards";
 import { BinaryIcon } from "@/components/icons/binary";
@@ -95,6 +101,7 @@ import { BinderIcon } from "@/components/icons/binder";
 import { BinocularsIcon } from "@/components/icons/binoculars";
 import { BirdIcon } from "@/components/icons/bird";
 import { BitcoinIcon } from "@/components/icons/bitcoin";
+import { BlendIcon } from "@/components/icons/blend";
 import { BlenderIcon } from "@/components/icons/blender";
 import { BlocksIcon } from "@/components/icons/blocks";
 import { BloodBagIcon } from "@/components/icons/blood-bag";
@@ -126,11 +133,13 @@ import { BreadIcon } from "@/components/icons/bread";
 import { BrickWallIcon } from "@/components/icons/brick-wall";
 import { BridgeIcon } from "@/components/icons/bridge";
 import { BriefcaseIcon } from "@/components/icons/briefcase";
+import { BringForwardIcon } from "@/components/icons/bring-forward";
 import { BroccoliIcon } from "@/components/icons/broccoli";
 import { BroomIcon } from "@/components/icons/broom";
 import { BrushIcon } from "@/components/icons/brush";
 import { BucketIcon } from "@/components/icons/bucket";
 import { BugIcon } from "@/components/icons/bug";
+import { BugScanIcon } from "@/components/icons/bug-scan";
 import { BuildingIcon } from "@/components/icons/building";
 import { BuntingIcon } from "@/components/icons/bunting";
 import { BurgerIcon } from "@/components/icons/burger";
@@ -138,6 +147,7 @@ import { BusIcon } from "@/components/icons/bus";
 import { ButterflyIcon } from "@/components/icons/butterfly";
 import { ButtonIcon } from "@/components/icons/button";
 import { CabinIcon } from "@/components/icons/cabin";
+import { CableIcon } from "@/components/icons/cable";
 import { CableCarIcon } from "@/components/icons/cable-car";
 import { CactusIcon } from "@/components/icons/cactus";
 import { CakeIcon } from "@/components/icons/cake";
@@ -150,6 +160,10 @@ import { CalendarDaysIcon } from "@/components/icons/calendar-days";
 import { CalendarHeartIcon } from "@/components/icons/calendar-heart";
 import { CalendarMinusIcon } from "@/components/icons/calendar-minus";
 import { CalendarPlusIcon } from "@/components/icons/calendar-plus";
+import { CalendarRangeIcon } from "@/components/icons/calendar-range";
+import { CalendarStarIcon } from "@/components/icons/calendar-star";
+import { CalendarSyncIcon } from "@/components/icons/calendar-sync";
+import { CalendarUserIcon } from "@/components/icons/calendar-user";
 import { CalendarXIcon } from "@/components/icons/calendar-x";
 import { CameraIcon } from "@/components/icons/camera";
 import { CameraOffIcon } from "@/components/icons/camera-off";
@@ -169,6 +183,7 @@ import { CardCheckIcon } from "@/components/icons/card-check";
 import { CardPlusIcon } from "@/components/icons/card-plus";
 import { CardReaderIcon } from "@/components/icons/card-reader";
 import { CardXIcon } from "@/components/icons/card-x";
+import { CarouselIcon } from "@/components/icons/carousel";
 import { CarrotIcon } from "@/components/icons/carrot";
 import { CartCheckIcon } from "@/components/icons/cart-check";
 import { CartPlusIcon } from "@/components/icons/cart-plus";
@@ -206,6 +221,7 @@ import { ChevronsUpIcon } from "@/components/icons/chevrons-up";
 import { ChevronsUpDownIcon } from "@/components/icons/chevrons-up-down";
 import { ChickIcon } from "@/components/icons/chick";
 import { ChiliIcon } from "@/components/icons/chili";
+import { ChipAiIcon } from "@/components/icons/chip-ai";
 import { ChiselIcon } from "@/components/icons/chisel";
 import { ChocolateIcon } from "@/components/icons/chocolate";
 import { ChurchIcon } from "@/components/icons/church";
@@ -239,7 +255,10 @@ import { ClapperboardIcon } from "@/components/icons/clapperboard";
 import { ClipboardIcon } from "@/components/icons/clipboard";
 import { ClipboardCheckIcon } from "@/components/icons/clipboard-check";
 import { ClipboardListIcon } from "@/components/icons/clipboard-list";
+import { ClipboardPenIcon } from "@/components/icons/clipboard-pen";
+import { ClipboardPlusIcon } from "@/components/icons/clipboard-plus";
 import { ClipboardPulseIcon } from "@/components/icons/clipboard-pulse";
+import { ClipboardXIcon } from "@/components/icons/clipboard-x";
 import { ClocheIcon } from "@/components/icons/cloche";
 import { ClockIcon } from "@/components/icons/clock";
 import { ClockAlertIcon } from "@/components/icons/clock-alert";
@@ -247,14 +266,17 @@ import { ClockPlusIcon } from "@/components/icons/clock-plus";
 import { CloudIcon } from "@/components/icons/cloud";
 import { CloudAlertIcon } from "@/components/icons/cloud-alert";
 import { CloudCheckIcon } from "@/components/icons/cloud-check";
+import { CloudCodeIcon } from "@/components/icons/cloud-code";
 import { CloudDownloadIcon } from "@/components/icons/cloud-download";
 import { CloudFogIcon } from "@/components/icons/cloud-fog";
 import { CloudLightningIcon } from "@/components/icons/cloud-lightning";
+import { CloudLockIcon } from "@/components/icons/cloud-lock";
 import { CloudMoonIcon } from "@/components/icons/cloud-moon";
 import { CloudOffIcon } from "@/components/icons/cloud-off";
 import { CloudRainIcon } from "@/components/icons/cloud-rain";
 import { CloudSnowIcon } from "@/components/icons/cloud-snow";
 import { CloudSunIcon } from "@/components/icons/cloud-sun";
+import { CloudSyncIcon } from "@/components/icons/cloud-sync";
 import { CloudUploadIcon } from "@/components/icons/cloud-upload";
 import { CloudXIcon } from "@/components/icons/cloud-x";
 import { CloverIcon } from "@/components/icons/clover";
@@ -265,15 +287,20 @@ import { CodeIcon } from "@/components/icons/code";
 import { CoffeeIcon } from "@/components/icons/coffee";
 import { CoffeeToGoIcon } from "@/components/icons/coffee-to-go";
 import { CoinsIcon } from "@/components/icons/coins";
+import { CollapsibleIcon } from "@/components/icons/collapsible";
 import { ColumnsIcon } from "@/components/icons/columns";
 import { CombIcon } from "@/components/icons/comb";
 import { CometIcon } from "@/components/icons/comet";
 import { CommandIcon } from "@/components/icons/command";
+import { CommitCheckIcon } from "@/components/icons/commit-check";
 import { CompassIcon } from "@/components/icons/compass";
+import { ComponentIcon } from "@/components/icons/component";
 import { ConfettiIcon } from "@/components/icons/confetti";
 import { ContactIcon } from "@/components/icons/contact";
 import { ContainerIcon } from "@/components/icons/container";
+import { ContainersIcon } from "@/components/icons/containers";
 import { ContractIcon } from "@/components/icons/contract";
+import { ContrastIcon } from "@/components/icons/contrast";
 import { ConveyorIcon } from "@/components/icons/conveyor";
 import { CookieIcon } from "@/components/icons/cookie";
 import { CookingPotIcon } from "@/components/icons/cooking-pot";
@@ -298,6 +325,10 @@ import { CursorIcon } from "@/components/icons/cursor";
 import { CursorClickIcon } from "@/components/icons/cursor-click";
 import { CurtainsIcon } from "@/components/icons/curtains";
 import { DatabaseIcon } from "@/components/icons/database";
+import { DatabaseCheckIcon } from "@/components/icons/database-check";
+import { DatabasePlusIcon } from "@/components/icons/database-plus";
+import { DatabaseXIcon } from "@/components/icons/database-x";
+import { DatabaseZapIcon } from "@/components/icons/database-zap";
 import { DesertIcon } from "@/components/icons/desert";
 import { DeskIcon } from "@/components/icons/desk";
 import { DiamondIcon } from "@/components/icons/diamond";
@@ -318,6 +349,7 @@ import { DressIcon } from "@/components/icons/dress";
 import { DresserIcon } from "@/components/icons/dresser";
 import { DrillIcon } from "@/components/icons/drill";
 import { DroneIcon } from "@/components/icons/drone";
+import { DropdownIcon } from "@/components/icons/dropdown";
 import { DropletIcon } from "@/components/icons/droplet";
 import { DropletsIcon } from "@/components/icons/droplets";
 import { DrumIcon } from "@/components/icons/drum";
@@ -335,7 +367,9 @@ import { EggIcon } from "@/components/icons/egg";
 import { EggplantIcon } from "@/components/icons/eggplant";
 import { ElephantIcon } from "@/components/icons/elephant";
 import { ElevatorIcon } from "@/components/icons/elevator";
+import { EmojiPlusIcon } from "@/components/icons/emoji-plus";
 import { EngineIcon } from "@/components/icons/engine";
+import { EnvironmentIcon } from "@/components/icons/environment";
 import { EqualIcon } from "@/components/icons/equal";
 import { EraserIcon } from "@/components/icons/eraser";
 import { EvChargerIcon } from "@/components/icons/ev-charger";
@@ -346,25 +380,36 @@ import { EyeDropsIcon } from "@/components/icons/eye-drops";
 import { EyeOffIcon } from "@/components/icons/eye-off";
 import { FaceMaskIcon } from "@/components/icons/face-mask";
 import { FactoryIcon } from "@/components/icons/factory";
+import { FamilyIcon } from "@/components/icons/family";
 import { FanIcon } from "@/components/icons/fan";
 import { FastForwardIcon } from "@/components/icons/fast-forward";
 import { FaucetIcon } from "@/components/icons/faucet";
 import { FeatherIcon } from "@/components/icons/feather";
 import { FenceIcon } from "@/components/icons/fence";
 import { FileIcon } from "@/components/icons/file";
+import { FileArchiveIcon } from "@/components/icons/file-archive";
+import { FileAudioIcon } from "@/components/icons/file-audio";
 import { FileChartIcon } from "@/components/icons/file-chart";
 import { FileCheckIcon } from "@/components/icons/file-check";
+import { FileClockIcon } from "@/components/icons/file-clock";
 import { FileCodeIcon } from "@/components/icons/file-code";
 import { FileDownIcon } from "@/components/icons/file-down";
 import { FileHeartIcon } from "@/components/icons/file-heart";
+import { FileImageIcon } from "@/components/icons/file-image";
+import { FileKeyIcon } from "@/components/icons/file-key";
 import { FileLockIcon } from "@/components/icons/file-lock";
 import { FileMinusIcon } from "@/components/icons/file-minus";
+import { FilePenIcon } from "@/components/icons/file-pen";
 import { FilePlusIcon } from "@/components/icons/file-plus";
 import { FileQuestionIcon } from "@/components/icons/file-question";
 import { FileSearchIcon } from "@/components/icons/file-search";
+import { FileSignatureIcon } from "@/components/icons/file-signature";
+import { FileTableIcon } from "@/components/icons/file-table";
 import { FileTextIcon } from "@/components/icons/file-text";
 import { FileUpIcon } from "@/components/icons/file-up";
 import { FileUserIcon } from "@/components/icons/file-user";
+import { FileVideoIcon } from "@/components/icons/file-video";
+import { FileWarningIcon } from "@/components/icons/file-warning";
 import { FileXIcon } from "@/components/icons/file-x";
 import { FilesIcon } from "@/components/icons/files";
 import { FilmIcon } from "@/components/icons/film";
@@ -382,21 +427,33 @@ import { FlameIcon } from "@/components/icons/flame";
 import { FlashlightIcon } from "@/components/icons/flashlight";
 import { FlaskIcon } from "@/components/icons/flask";
 import { FlaskRoundIcon } from "@/components/icons/flask-round";
+import { FlipHorizontalIcon } from "@/components/icons/flip-horizontal";
+import { FlipVerticalIcon } from "@/components/icons/flip-vertical";
 import { FloodIcon } from "@/components/icons/flood";
 import { FloorPlanIcon } from "@/components/icons/floor-plan";
 import { FlowerIcon } from "@/components/icons/flower";
 import { FolderIcon } from "@/components/icons/folder";
 import { FolderCheckIcon } from "@/components/icons/folder-check";
+import { FolderCodeIcon } from "@/components/icons/folder-code";
 import { FolderDownIcon } from "@/components/icons/folder-down";
+import { FolderGitIcon } from "@/components/icons/folder-git";
 import { FolderHeartIcon } from "@/components/icons/folder-heart";
+import { FolderImageIcon } from "@/components/icons/folder-image";
+import { FolderKeyIcon } from "@/components/icons/folder-key";
 import { FolderLockIcon } from "@/components/icons/folder-lock";
 import { FolderMinusIcon } from "@/components/icons/folder-minus";
 import { FolderOpenIcon } from "@/components/icons/folder-open";
 import { FolderPlusIcon } from "@/components/icons/folder-plus";
+import { FolderSearchIcon } from "@/components/icons/folder-search";
+import { FolderStarIcon } from "@/components/icons/folder-star";
+import { FolderSyncIcon } from "@/components/icons/folder-sync";
 import { FolderUpIcon } from "@/components/icons/folder-up";
+import { FolderUserIcon } from "@/components/icons/folder-user";
 import { FolderXIcon } from "@/components/icons/folder-x";
 import { FoldersIcon } from "@/components/icons/folders";
+import { FontIcon } from "@/components/icons/font";
 import { FootIcon } from "@/components/icons/foot";
+import { FootnoteIcon } from "@/components/icons/footnote";
 import { FootprintsIcon } from "@/components/icons/footprints";
 import { ForSaleIcon } from "@/components/icons/for-sale";
 import { ForkIcon } from "@/components/icons/fork";
@@ -435,11 +492,14 @@ import { GlobeIcon } from "@/components/icons/globe";
 import { GloveIcon } from "@/components/icons/glove";
 import { GoldBarsIcon } from "@/components/icons/gold-bars";
 import { GolfIcon } from "@/components/icons/golf";
+import { GpuIcon } from "@/components/icons/gpu";
+import { GradientIcon } from "@/components/icons/gradient";
 import { GraduationCapIcon } from "@/components/icons/graduation-cap";
 import { GrapeIcon } from "@/components/icons/grape";
 import { GridIcon } from "@/components/icons/grid";
 import { GrillIcon } from "@/components/icons/grill";
 import { GripVerticalIcon } from "@/components/icons/grip-vertical";
+import { GroupIcon } from "@/components/icons/group";
 import { GuitarIcon } from "@/components/icons/guitar";
 import { HairDryerIcon } from "@/components/icons/hair-dryer";
 import { HammerIcon } from "@/components/icons/hammer";
@@ -484,8 +544,10 @@ import { IceSkateIcon } from "@/components/icons/ice-skate";
 import { IdCardIcon } from "@/components/icons/id-card";
 import { ImageIcon } from "@/components/icons/image";
 import { ImagePlusIcon } from "@/components/icons/image-plus";
+import { ImageSparkleIcon } from "@/components/icons/image-sparkle";
 import { ImagesIcon } from "@/components/icons/images";
 import { InboxIcon } from "@/components/icons/inbox";
+import { IncognitoIcon } from "@/components/icons/incognito";
 import { IndentIcon } from "@/components/icons/indent";
 import { InfinityIcon } from "@/components/icons/infinity";
 import { InfoIcon } from "@/components/icons/info";
@@ -542,6 +604,7 @@ import { LockOpenIcon } from "@/components/icons/lock-open";
 import { LogIcon } from "@/components/icons/log";
 import { LogInIcon } from "@/components/icons/log-in";
 import { LogOutIcon } from "@/components/icons/log-out";
+import { LogsIcon } from "@/components/icons/logs";
 import { LollipopIcon } from "@/components/icons/lollipop";
 import { LotionIcon } from "@/components/icons/lotion";
 import { LotusIcon } from "@/components/icons/lotus";
@@ -550,9 +613,13 @@ import { LunchBoxIcon } from "@/components/icons/lunch-box";
 import { LungsIcon } from "@/components/icons/lungs";
 import { MagnetIcon } from "@/components/icons/magnet";
 import { MailIcon } from "@/components/icons/mail";
+import { MailAlertIcon } from "@/components/icons/mail-alert";
 import { MailCheckIcon } from "@/components/icons/mail-check";
+import { MailMinusIcon } from "@/components/icons/mail-minus";
 import { MailOpenIcon } from "@/components/icons/mail-open";
 import { MailPlusIcon } from "@/components/icons/mail-plus";
+import { MailSearchIcon } from "@/components/icons/mail-search";
+import { MailXIcon } from "@/components/icons/mail-x";
 import { MapIcon } from "@/components/icons/map";
 import { MapPinIcon } from "@/components/icons/map-pin";
 import { MapPinCheckIcon } from "@/components/icons/map-pin-check";
@@ -571,10 +638,15 @@ import { MenuIcon } from "@/components/icons/menu";
 import { MergeIcon } from "@/components/icons/merge";
 import { MessageIcon } from "@/components/icons/message";
 import { MessageCheckIcon } from "@/components/icons/message-check";
+import { MessageCodeIcon } from "@/components/icons/message-code";
+import { MessageDotsIcon } from "@/components/icons/message-dots";
 import { MessageHeartIcon } from "@/components/icons/message-heart";
 import { MessagePlusIcon } from "@/components/icons/message-plus";
 import { MessageQuestionIcon } from "@/components/icons/message-question";
+import { MessageQuoteIcon } from "@/components/icons/message-quote";
+import { MessageSparkleIcon } from "@/components/icons/message-sparkle";
 import { MessageTextIcon } from "@/components/icons/message-text";
+import { MessageXIcon } from "@/components/icons/message-x";
 import { MessagesIcon } from "@/components/icons/messages";
 import { MetronomeIcon } from "@/components/icons/metronome";
 import { MicIcon } from "@/components/icons/mic";
@@ -588,7 +660,12 @@ import { MirrorIcon } from "@/components/icons/mirror";
 import { MixerIcon } from "@/components/icons/mixer";
 import { MoneyBagIcon } from "@/components/icons/money-bag";
 import { MonitorIcon } from "@/components/icons/monitor";
+import { MonitorCheckIcon } from "@/components/icons/monitor-check";
+import { MonitorCodeIcon } from "@/components/icons/monitor-code";
+import { MonitorDownIcon } from "@/components/icons/monitor-down";
+import { MonitorPlayIcon } from "@/components/icons/monitor-play";
 import { MonitorSmartphoneIcon } from "@/components/icons/monitor-smartphone";
+import { MonitorXIcon } from "@/components/icons/monitor-x";
 import { MonkeyIcon } from "@/components/icons/monkey";
 import { MoonIcon } from "@/components/icons/moon";
 import { MoonStarIcon } from "@/components/icons/moon-star";
@@ -610,6 +687,8 @@ import { NameBadgeIcon } from "@/components/icons/name-badge";
 import { NavigationIcon } from "@/components/icons/navigation";
 import { NecklaceIcon } from "@/components/icons/necklace";
 import { NetworkIcon } from "@/components/icons/network";
+import { NeuralNetworkIcon } from "@/components/icons/neural-network";
+import { NewspaperIcon } from "@/components/icons/newspaper";
 import { NoodlesIcon } from "@/components/icons/noodles";
 import { NoteIcon } from "@/components/icons/note";
 import { NotebookIcon } from "@/components/icons/notebook";
@@ -628,6 +707,9 @@ import { PacifierIcon } from "@/components/icons/pacifier";
 import { PackageIcon } from "@/components/icons/package";
 import { PackageCheckIcon } from "@/components/icons/package-check";
 import { PackageOpenIcon } from "@/components/icons/package-open";
+import { PackagePlusIcon } from "@/components/icons/package-plus";
+import { PackageXIcon } from "@/components/icons/package-x";
+import { PageBreakIcon } from "@/components/icons/page-break";
 import { PaintBucketIcon } from "@/components/icons/paint-bucket";
 import { PaintRollerIcon } from "@/components/icons/paint-roller";
 import { PaletteIcon } from "@/components/icons/palette";
@@ -646,11 +728,13 @@ import { ParkingIcon } from "@/components/icons/parking";
 import { PartyHatIcon } from "@/components/icons/party-hat";
 import { PartyPopperIcon } from "@/components/icons/party-popper";
 import { PassportIcon } from "@/components/icons/passport";
+import { PasswordIcon } from "@/components/icons/password";
 import { PauseIcon } from "@/components/icons/pause";
 import { PawIcon } from "@/components/icons/paw";
 import { PearIcon } from "@/components/icons/pear";
 import { PenToolIcon } from "@/components/icons/pen-tool";
 import { PencilIcon } from "@/components/icons/pencil";
+import { PencilSparkleIcon } from "@/components/icons/pencil-sparkle";
 import { PenguinIcon } from "@/components/icons/penguin";
 import { PentagonIcon } from "@/components/icons/pentagon";
 import { PercentIcon } from "@/components/icons/percent";
@@ -699,6 +783,9 @@ import { PresentationIcon } from "@/components/icons/presentation";
 import { PretzelIcon } from "@/components/icons/pretzel";
 import { PrinterIcon } from "@/components/icons/printer";
 import { PrisonIcon } from "@/components/icons/prison";
+import { ProgressBarIcon } from "@/components/icons/progress-bar";
+import { ProjectorIcon } from "@/components/icons/projector";
+import { PromptIcon } from "@/components/icons/prompt";
 import { PuzzleIcon } from "@/components/icons/puzzle";
 import { PylonIcon } from "@/components/icons/pylon";
 import { QrCodeIcon } from "@/components/icons/qr-code";
@@ -707,7 +794,9 @@ import { RabbitIcon } from "@/components/icons/rabbit";
 import { RadiationIcon } from "@/components/icons/radiation";
 import { RadiatorIcon } from "@/components/icons/radiator";
 import { RadioIcon } from "@/components/icons/radio";
+import { RadioButtonIcon } from "@/components/icons/radio-button";
 import { RainbowIcon } from "@/components/icons/rainbow";
+import { RamIcon } from "@/components/icons/ram";
 import { RamadanLanternIcon } from "@/components/icons/ramadan-lantern";
 import { RazorIcon } from "@/components/icons/razor";
 import { ReceiptIcon } from "@/components/icons/receipt";
@@ -724,6 +813,7 @@ import { RestaurantTableIcon } from "@/components/icons/restaurant-table";
 import { RewindIcon } from "@/components/icons/rewind";
 import { RingIcon } from "@/components/icons/ring";
 import { RoadIcon } from "@/components/icons/road";
+import { RobotArmIcon } from "@/components/icons/robot-arm";
 import { RocketIcon } from "@/components/icons/rocket";
 import { RollerSkateIcon } from "@/components/icons/roller-skate";
 import { RollingPinIcon } from "@/components/icons/rolling-pin";
@@ -732,6 +822,7 @@ import { RotateCwIcon } from "@/components/icons/rotate-cw";
 import { RouteIcon } from "@/components/icons/route";
 import { RouterIcon } from "@/components/icons/router";
 import { RowsIcon } from "@/components/icons/rows";
+import { RssIcon } from "@/components/icons/rss";
 import { RubberDuckIcon } from "@/components/icons/rubber-duck";
 import { RugbyBallIcon } from "@/components/icons/rugby-ball";
 import { RulerIcon } from "@/components/icons/ruler";
@@ -750,6 +841,7 @@ import { SawIcon } from "@/components/icons/saw";
 import { ScaleIcon } from "@/components/icons/scale";
 import { ScanIcon } from "@/components/icons/scan";
 import { ScanFaceIcon } from "@/components/icons/scan-face";
+import { ScannerIcon } from "@/components/icons/scanner";
 import { ScatterChartIcon } from "@/components/icons/scatter-chart";
 import { SchoolIcon } from "@/components/icons/school";
 import { ScissorsIcon } from "@/components/icons/scissors";
@@ -757,9 +849,12 @@ import { ScooterIcon } from "@/components/icons/scooter";
 import { ScrewIcon } from "@/components/icons/screw";
 import { ScrewdriverIcon } from "@/components/icons/screwdriver";
 import { ScrollIcon } from "@/components/icons/scroll";
+import { SdCardIcon } from "@/components/icons/sd-card";
 import { SearchIcon } from "@/components/icons/search";
+import { SearchSparkleIcon } from "@/components/icons/search-sparkle";
 import { SendIcon } from "@/components/icons/send";
 import { ServerIcon } from "@/components/icons/server";
+import { ServerRackIcon } from "@/components/icons/server-rack";
 import { ServiceBellIcon } from "@/components/icons/service-bell";
 import { SetSquareIcon } from "@/components/icons/set-square";
 import { SettingsIcon } from "@/components/icons/settings";
@@ -769,13 +864,18 @@ import { ShareIcon } from "@/components/icons/share";
 import { ShellIcon } from "@/components/icons/shell";
 import { ShieldIcon } from "@/components/icons/shield";
 import { ShieldAlertIcon } from "@/components/icons/shield-alert";
+import { ShieldLockIcon } from "@/components/icons/shield-lock";
 import { ShieldOffIcon } from "@/components/icons/shield-off";
 import { ShieldPlusIcon } from "@/components/icons/shield-plus";
+import { ShieldQuestionIcon } from "@/components/icons/shield-question";
+import { ShieldStarIcon } from "@/components/icons/shield-star";
 import { ShieldUserIcon } from "@/components/icons/shield-user";
+import { ShieldXIcon } from "@/components/icons/shield-x";
 import { ShipIcon } from "@/components/icons/ship";
 import { ShirtIcon } from "@/components/icons/shirt";
 import { ShoppingBagIcon } from "@/components/icons/shopping-bag";
 import { ShoppingCartIcon } from "@/components/icons/shopping-cart";
+import { ShortcutIcon } from "@/components/icons/shortcut";
 import { ShortsIcon } from "@/components/icons/shorts";
 import { ShovelIcon } from "@/components/icons/shovel";
 import { ShowerIcon } from "@/components/icons/shower";
@@ -794,9 +894,15 @@ import { SkirtIcon } from "@/components/icons/skirt";
 import { SkullIcon } from "@/components/icons/skull";
 import { SleepIcon } from "@/components/icons/sleep";
 import { SleepingBagIcon } from "@/components/icons/sleeping-bag";
+import { SliderIcon } from "@/components/icons/slider";
 import { SlidersIcon } from "@/components/icons/sliders";
 import { SlotMachineIcon } from "@/components/icons/slot-machine";
+import { SmartWatchIcon } from "@/components/icons/smart-watch";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
+import { SmartphoneChargingIcon } from "@/components/icons/smartphone-charging";
+import { SmartphoneCheckIcon } from "@/components/icons/smartphone-check";
+import { SmartphoneLockIcon } from "@/components/icons/smartphone-lock";
+import { SmartphoneNfcIcon } from "@/components/icons/smartphone-nfc";
 import { SmileIcon } from "@/components/icons/smile";
 import { SmokeDetectorIcon } from "@/components/icons/smoke-detector";
 import { SnailIcon } from "@/components/icons/snail";
@@ -815,6 +921,7 @@ import { SortAscendingIcon } from "@/components/icons/sort-ascending";
 import { SortDescendingIcon } from "@/components/icons/sort-descending";
 import { SoupIcon } from "@/components/icons/soup";
 import { SpadeIcon } from "@/components/icons/spade";
+import { SparkleIcon } from "@/components/icons/sparkle";
 import { SparklesIcon } from "@/components/icons/sparkles";
 import { SpatulaIcon } from "@/components/icons/spatula";
 import { SpeakerIcon } from "@/components/icons/speaker";
@@ -866,7 +973,9 @@ import { SwordIcon } from "@/components/icons/sword";
 import { SynthesizerIcon } from "@/components/icons/synthesizer";
 import { SyringeIcon } from "@/components/icons/syringe";
 import { TableIcon } from "@/components/icons/table";
+import { TableOfContentsIcon } from "@/components/icons/table-of-contents";
 import { TabletIcon } from "@/components/icons/tablet";
+import { TabsIcon } from "@/components/icons/tabs";
 import { TacoIcon } from "@/components/icons/taco";
 import { TagIcon } from "@/components/icons/tag";
 import { TambourineIcon } from "@/components/icons/tambourine";
@@ -883,6 +992,7 @@ import { TerminalIcon } from "@/components/icons/terminal";
 import { TestKitIcon } from "@/components/icons/test-kit";
 import { TestTubeIcon } from "@/components/icons/test-tube";
 import { TextCursorIcon } from "@/components/icons/text-cursor";
+import { TextFieldIcon } from "@/components/icons/text-field";
 import { TextSizeIcon } from "@/components/icons/text-size";
 import { TheaterIcon } from "@/components/icons/theater";
 import { ThermometerIcon } from "@/components/icons/thermometer";
@@ -895,9 +1005,12 @@ import { TieIcon } from "@/components/icons/tie";
 import { TimerIcon } from "@/components/icons/timer";
 import { TipJarIcon } from "@/components/icons/tip-jar";
 import { TireIcon } from "@/components/icons/tire";
+import { ToggleOffIcon } from "@/components/icons/toggle-off";
+import { ToggleOnIcon } from "@/components/icons/toggle-on";
 import { ToiletIcon } from "@/components/icons/toilet";
 import { TomatoIcon } from "@/components/icons/tomato";
 import { ToolboxIcon } from "@/components/icons/toolbox";
+import { TooltipIcon } from "@/components/icons/tooltip";
 import { ToothIcon } from "@/components/icons/tooth";
 import { ToothbrushIcon } from "@/components/icons/toothbrush";
 import { TopHatIcon } from "@/components/icons/top-hat";
@@ -936,10 +1049,15 @@ import { UploadIcon } from "@/components/icons/upload";
 import { UsbIcon } from "@/components/icons/usb";
 import { UserIcon } from "@/components/icons/user";
 import { UserCheckIcon } from "@/components/icons/user-check";
+import { UserClockIcon } from "@/components/icons/user-clock";
 import { UserHeartIcon } from "@/components/icons/user-heart";
+import { UserLockIcon } from "@/components/icons/user-lock";
 import { UserMinusIcon } from "@/components/icons/user-minus";
+import { UserPenIcon } from "@/components/icons/user-pen";
 import { UserPlusIcon } from "@/components/icons/user-plus";
 import { UserSearchIcon } from "@/components/icons/user-search";
+import { UserStarIcon } from "@/components/icons/user-star";
+import { UserVoiceIcon } from "@/components/icons/user-voice";
 import { UserXIcon } from "@/components/icons/user-x";
 import { UsersIcon } from "@/components/icons/users";
 import { UtensilsIcon } from "@/components/icons/utensils";
@@ -1018,6 +1136,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   anchor: AnchorIcon,
   apartment: ApartmentIcon,
   aperture: ApertureIcon,
+  api: ApiIcon,
   "app-window": AppWindowIcon,
   apple: AppleIcon,
   arcade: ArcadeIcon,
@@ -1038,6 +1157,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "arrow-up-left": ArrowUpLeftIcon,
   "arrow-up-right": ArrowUpRightIcon,
   "arrow-up-to-line": ArrowUpToLineIcon,
+  artboard: ArtboardIcon,
   asterisk: AsteriskIcon,
   "at-sign": AtSignIcon,
   atm: AtmIcon,
@@ -1084,11 +1204,15 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   bee: BeeIcon,
   beer: BeerIcon,
   bell: BellIcon,
+  "bell-check": BellCheckIcon,
   "bell-off": BellOffIcon,
   "bell-pepper": BellPepperIcon,
+  "bell-plus": BellPlusIcon,
   "bell-ring": BellRingIcon,
+  "bell-snooze": BellSnoozeIcon,
   belt: BeltIcon,
   bench: BenchIcon,
+  bezier: BezierIcon,
   bike: BikeIcon,
   billiards: BilliardsIcon,
   binary: BinaryIcon,
@@ -1096,6 +1220,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   binoculars: BinocularsIcon,
   bird: BirdIcon,
   bitcoin: BitcoinIcon,
+  blend: BlendIcon,
   blender: BlenderIcon,
   blocks: BlocksIcon,
   "blood-bag": BloodBagIcon,
@@ -1127,11 +1252,13 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "brick-wall": BrickWallIcon,
   bridge: BridgeIcon,
   briefcase: BriefcaseIcon,
+  "bring-forward": BringForwardIcon,
   broccoli: BroccoliIcon,
   broom: BroomIcon,
   brush: BrushIcon,
   bucket: BucketIcon,
   bug: BugIcon,
+  "bug-scan": BugScanIcon,
   building: BuildingIcon,
   bunting: BuntingIcon,
   burger: BurgerIcon,
@@ -1139,6 +1266,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   butterfly: ButterflyIcon,
   button: ButtonIcon,
   cabin: CabinIcon,
+  cable: CableIcon,
   "cable-car": CableCarIcon,
   cactus: CactusIcon,
   cake: CakeIcon,
@@ -1151,6 +1279,10 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "calendar-heart": CalendarHeartIcon,
   "calendar-minus": CalendarMinusIcon,
   "calendar-plus": CalendarPlusIcon,
+  "calendar-range": CalendarRangeIcon,
+  "calendar-star": CalendarStarIcon,
+  "calendar-sync": CalendarSyncIcon,
+  "calendar-user": CalendarUserIcon,
   "calendar-x": CalendarXIcon,
   camera: CameraIcon,
   "camera-off": CameraOffIcon,
@@ -1170,6 +1302,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "card-plus": CardPlusIcon,
   "card-reader": CardReaderIcon,
   "card-x": CardXIcon,
+  carousel: CarouselIcon,
   carrot: CarrotIcon,
   "cart-check": CartCheckIcon,
   "cart-plus": CartPlusIcon,
@@ -1207,6 +1340,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "chevrons-up-down": ChevronsUpDownIcon,
   chick: ChickIcon,
   chili: ChiliIcon,
+  "chip-ai": ChipAiIcon,
   chisel: ChiselIcon,
   chocolate: ChocolateIcon,
   church: ChurchIcon,
@@ -1240,7 +1374,10 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   clipboard: ClipboardIcon,
   "clipboard-check": ClipboardCheckIcon,
   "clipboard-list": ClipboardListIcon,
+  "clipboard-pen": ClipboardPenIcon,
+  "clipboard-plus": ClipboardPlusIcon,
   "clipboard-pulse": ClipboardPulseIcon,
+  "clipboard-x": ClipboardXIcon,
   cloche: ClocheIcon,
   clock: ClockIcon,
   "clock-alert": ClockAlertIcon,
@@ -1248,14 +1385,17 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   cloud: CloudIcon,
   "cloud-alert": CloudAlertIcon,
   "cloud-check": CloudCheckIcon,
+  "cloud-code": CloudCodeIcon,
   "cloud-download": CloudDownloadIcon,
   "cloud-fog": CloudFogIcon,
   "cloud-lightning": CloudLightningIcon,
+  "cloud-lock": CloudLockIcon,
   "cloud-moon": CloudMoonIcon,
   "cloud-off": CloudOffIcon,
   "cloud-rain": CloudRainIcon,
   "cloud-snow": CloudSnowIcon,
   "cloud-sun": CloudSunIcon,
+  "cloud-sync": CloudSyncIcon,
   "cloud-upload": CloudUploadIcon,
   "cloud-x": CloudXIcon,
   clover: CloverIcon,
@@ -1266,15 +1406,20 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   coffee: CoffeeIcon,
   "coffee-to-go": CoffeeToGoIcon,
   coins: CoinsIcon,
+  collapsible: CollapsibleIcon,
   columns: ColumnsIcon,
   comb: CombIcon,
   comet: CometIcon,
   command: CommandIcon,
+  "commit-check": CommitCheckIcon,
   compass: CompassIcon,
+  component: ComponentIcon,
   confetti: ConfettiIcon,
   contact: ContactIcon,
   container: ContainerIcon,
+  containers: ContainersIcon,
   contract: ContractIcon,
+  contrast: ContrastIcon,
   conveyor: ConveyorIcon,
   cookie: CookieIcon,
   "cooking-pot": CookingPotIcon,
@@ -1299,6 +1444,10 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "cursor-click": CursorClickIcon,
   curtains: CurtainsIcon,
   database: DatabaseIcon,
+  "database-check": DatabaseCheckIcon,
+  "database-plus": DatabasePlusIcon,
+  "database-x": DatabaseXIcon,
+  "database-zap": DatabaseZapIcon,
   desert: DesertIcon,
   desk: DeskIcon,
   diamond: DiamondIcon,
@@ -1319,6 +1468,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   dresser: DresserIcon,
   drill: DrillIcon,
   drone: DroneIcon,
+  dropdown: DropdownIcon,
   droplet: DropletIcon,
   droplets: DropletsIcon,
   drum: DrumIcon,
@@ -1336,7 +1486,9 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   eggplant: EggplantIcon,
   elephant: ElephantIcon,
   elevator: ElevatorIcon,
+  "emoji-plus": EmojiPlusIcon,
   engine: EngineIcon,
+  environment: EnvironmentIcon,
   equal: EqualIcon,
   eraser: EraserIcon,
   "ev-charger": EvChargerIcon,
@@ -1347,25 +1499,36 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "eye-off": EyeOffIcon,
   "face-mask": FaceMaskIcon,
   factory: FactoryIcon,
+  family: FamilyIcon,
   fan: FanIcon,
   "fast-forward": FastForwardIcon,
   faucet: FaucetIcon,
   feather: FeatherIcon,
   fence: FenceIcon,
   file: FileIcon,
+  "file-archive": FileArchiveIcon,
+  "file-audio": FileAudioIcon,
   "file-chart": FileChartIcon,
   "file-check": FileCheckIcon,
+  "file-clock": FileClockIcon,
   "file-code": FileCodeIcon,
   "file-down": FileDownIcon,
   "file-heart": FileHeartIcon,
+  "file-image": FileImageIcon,
+  "file-key": FileKeyIcon,
   "file-lock": FileLockIcon,
   "file-minus": FileMinusIcon,
+  "file-pen": FilePenIcon,
   "file-plus": FilePlusIcon,
   "file-question": FileQuestionIcon,
   "file-search": FileSearchIcon,
+  "file-signature": FileSignatureIcon,
+  "file-table": FileTableIcon,
   "file-text": FileTextIcon,
   "file-up": FileUpIcon,
   "file-user": FileUserIcon,
+  "file-video": FileVideoIcon,
+  "file-warning": FileWarningIcon,
   "file-x": FileXIcon,
   files: FilesIcon,
   film: FilmIcon,
@@ -1383,21 +1546,33 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   flashlight: FlashlightIcon,
   flask: FlaskIcon,
   "flask-round": FlaskRoundIcon,
+  "flip-horizontal": FlipHorizontalIcon,
+  "flip-vertical": FlipVerticalIcon,
   flood: FloodIcon,
   "floor-plan": FloorPlanIcon,
   flower: FlowerIcon,
   folder: FolderIcon,
   "folder-check": FolderCheckIcon,
+  "folder-code": FolderCodeIcon,
   "folder-down": FolderDownIcon,
+  "folder-git": FolderGitIcon,
   "folder-heart": FolderHeartIcon,
+  "folder-image": FolderImageIcon,
+  "folder-key": FolderKeyIcon,
   "folder-lock": FolderLockIcon,
   "folder-minus": FolderMinusIcon,
   "folder-open": FolderOpenIcon,
   "folder-plus": FolderPlusIcon,
+  "folder-search": FolderSearchIcon,
+  "folder-star": FolderStarIcon,
+  "folder-sync": FolderSyncIcon,
   "folder-up": FolderUpIcon,
+  "folder-user": FolderUserIcon,
   "folder-x": FolderXIcon,
   folders: FoldersIcon,
+  font: FontIcon,
   foot: FootIcon,
+  footnote: FootnoteIcon,
   footprints: FootprintsIcon,
   "for-sale": ForSaleIcon,
   fork: ForkIcon,
@@ -1436,11 +1611,14 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   glove: GloveIcon,
   "gold-bars": GoldBarsIcon,
   golf: GolfIcon,
+  gpu: GpuIcon,
+  gradient: GradientIcon,
   "graduation-cap": GraduationCapIcon,
   grape: GrapeIcon,
   grid: GridIcon,
   grill: GrillIcon,
   "grip-vertical": GripVerticalIcon,
+  group: GroupIcon,
   guitar: GuitarIcon,
   "hair-dryer": HairDryerIcon,
   hammer: HammerIcon,
@@ -1485,8 +1663,10 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "id-card": IdCardIcon,
   image: ImageIcon,
   "image-plus": ImagePlusIcon,
+  "image-sparkle": ImageSparkleIcon,
   images: ImagesIcon,
   inbox: InboxIcon,
+  incognito: IncognitoIcon,
   indent: IndentIcon,
   infinity: InfinityIcon,
   info: InfoIcon,
@@ -1543,6 +1723,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   log: LogIcon,
   "log-in": LogInIcon,
   "log-out": LogOutIcon,
+  logs: LogsIcon,
   lollipop: LollipopIcon,
   lotion: LotionIcon,
   lotus: LotusIcon,
@@ -1551,9 +1732,13 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   lungs: LungsIcon,
   magnet: MagnetIcon,
   mail: MailIcon,
+  "mail-alert": MailAlertIcon,
   "mail-check": MailCheckIcon,
+  "mail-minus": MailMinusIcon,
   "mail-open": MailOpenIcon,
   "mail-plus": MailPlusIcon,
+  "mail-search": MailSearchIcon,
+  "mail-x": MailXIcon,
   map: MapIcon,
   "map-pin": MapPinIcon,
   "map-pin-check": MapPinCheckIcon,
@@ -1572,10 +1757,15 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   merge: MergeIcon,
   message: MessageIcon,
   "message-check": MessageCheckIcon,
+  "message-code": MessageCodeIcon,
+  "message-dots": MessageDotsIcon,
   "message-heart": MessageHeartIcon,
   "message-plus": MessagePlusIcon,
   "message-question": MessageQuestionIcon,
+  "message-quote": MessageQuoteIcon,
+  "message-sparkle": MessageSparkleIcon,
   "message-text": MessageTextIcon,
+  "message-x": MessageXIcon,
   messages: MessagesIcon,
   metronome: MetronomeIcon,
   mic: MicIcon,
@@ -1589,7 +1779,12 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   mixer: MixerIcon,
   "money-bag": MoneyBagIcon,
   monitor: MonitorIcon,
+  "monitor-check": MonitorCheckIcon,
+  "monitor-code": MonitorCodeIcon,
+  "monitor-down": MonitorDownIcon,
+  "monitor-play": MonitorPlayIcon,
   "monitor-smartphone": MonitorSmartphoneIcon,
+  "monitor-x": MonitorXIcon,
   monkey: MonkeyIcon,
   moon: MoonIcon,
   "moon-star": MoonStarIcon,
@@ -1611,6 +1806,8 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   navigation: NavigationIcon,
   necklace: NecklaceIcon,
   network: NetworkIcon,
+  "neural-network": NeuralNetworkIcon,
+  newspaper: NewspaperIcon,
   noodles: NoodlesIcon,
   note: NoteIcon,
   notebook: NotebookIcon,
@@ -1629,6 +1826,9 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   package: PackageIcon,
   "package-check": PackageCheckIcon,
   "package-open": PackageOpenIcon,
+  "package-plus": PackagePlusIcon,
+  "package-x": PackageXIcon,
+  "page-break": PageBreakIcon,
   "paint-bucket": PaintBucketIcon,
   "paint-roller": PaintRollerIcon,
   palette: PaletteIcon,
@@ -1647,11 +1847,13 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "party-hat": PartyHatIcon,
   "party-popper": PartyPopperIcon,
   passport: PassportIcon,
+  password: PasswordIcon,
   pause: PauseIcon,
   paw: PawIcon,
   pear: PearIcon,
   "pen-tool": PenToolIcon,
   pencil: PencilIcon,
+  "pencil-sparkle": PencilSparkleIcon,
   penguin: PenguinIcon,
   pentagon: PentagonIcon,
   percent: PercentIcon,
@@ -1700,6 +1902,9 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   pretzel: PretzelIcon,
   printer: PrinterIcon,
   prison: PrisonIcon,
+  "progress-bar": ProgressBarIcon,
+  projector: ProjectorIcon,
+  prompt: PromptIcon,
   puzzle: PuzzleIcon,
   pylon: PylonIcon,
   "qr-code": QrCodeIcon,
@@ -1708,7 +1913,9 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   radiation: RadiationIcon,
   radiator: RadiatorIcon,
   radio: RadioIcon,
+  "radio-button": RadioButtonIcon,
   rainbow: RainbowIcon,
+  ram: RamIcon,
   "ramadan-lantern": RamadanLanternIcon,
   razor: RazorIcon,
   receipt: ReceiptIcon,
@@ -1725,6 +1932,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   rewind: RewindIcon,
   ring: RingIcon,
   road: RoadIcon,
+  "robot-arm": RobotArmIcon,
   rocket: RocketIcon,
   "roller-skate": RollerSkateIcon,
   "rolling-pin": RollingPinIcon,
@@ -1733,6 +1941,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   route: RouteIcon,
   router: RouterIcon,
   rows: RowsIcon,
+  rss: RssIcon,
   "rubber-duck": RubberDuckIcon,
   "rugby-ball": RugbyBallIcon,
   ruler: RulerIcon,
@@ -1751,6 +1960,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   scale: ScaleIcon,
   scan: ScanIcon,
   "scan-face": ScanFaceIcon,
+  scanner: ScannerIcon,
   "scatter-chart": ScatterChartIcon,
   school: SchoolIcon,
   scissors: ScissorsIcon,
@@ -1758,9 +1968,12 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   screw: ScrewIcon,
   screwdriver: ScrewdriverIcon,
   scroll: ScrollIcon,
+  "sd-card": SdCardIcon,
   search: SearchIcon,
+  "search-sparkle": SearchSparkleIcon,
   send: SendIcon,
   server: ServerIcon,
+  "server-rack": ServerRackIcon,
   "service-bell": ServiceBellIcon,
   "set-square": SetSquareIcon,
   settings: SettingsIcon,
@@ -1770,13 +1983,18 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   shell: ShellIcon,
   shield: ShieldIcon,
   "shield-alert": ShieldAlertIcon,
+  "shield-lock": ShieldLockIcon,
   "shield-off": ShieldOffIcon,
   "shield-plus": ShieldPlusIcon,
+  "shield-question": ShieldQuestionIcon,
+  "shield-star": ShieldStarIcon,
   "shield-user": ShieldUserIcon,
+  "shield-x": ShieldXIcon,
   ship: ShipIcon,
   shirt: ShirtIcon,
   "shopping-bag": ShoppingBagIcon,
   "shopping-cart": ShoppingCartIcon,
+  shortcut: ShortcutIcon,
   shorts: ShortsIcon,
   shovel: ShovelIcon,
   shower: ShowerIcon,
@@ -1795,9 +2013,15 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   skull: SkullIcon,
   sleep: SleepIcon,
   "sleeping-bag": SleepingBagIcon,
+  slider: SliderIcon,
   sliders: SlidersIcon,
   "slot-machine": SlotMachineIcon,
+  "smart-watch": SmartWatchIcon,
   smartphone: SmartphoneIcon,
+  "smartphone-charging": SmartphoneChargingIcon,
+  "smartphone-check": SmartphoneCheckIcon,
+  "smartphone-lock": SmartphoneLockIcon,
+  "smartphone-nfc": SmartphoneNfcIcon,
   smile: SmileIcon,
   "smoke-detector": SmokeDetectorIcon,
   snail: SnailIcon,
@@ -1816,6 +2040,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "sort-descending": SortDescendingIcon,
   soup: SoupIcon,
   spade: SpadeIcon,
+  sparkle: SparkleIcon,
   sparkles: SparklesIcon,
   spatula: SpatulaIcon,
   speaker: SpeakerIcon,
@@ -1867,7 +2092,9 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   synthesizer: SynthesizerIcon,
   syringe: SyringeIcon,
   table: TableIcon,
+  "table-of-contents": TableOfContentsIcon,
   tablet: TabletIcon,
+  tabs: TabsIcon,
   taco: TacoIcon,
   tag: TagIcon,
   tambourine: TambourineIcon,
@@ -1884,6 +2111,7 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   "test-kit": TestKitIcon,
   "test-tube": TestTubeIcon,
   "text-cursor": TextCursorIcon,
+  "text-field": TextFieldIcon,
   "text-size": TextSizeIcon,
   theater: TheaterIcon,
   thermometer: ThermometerIcon,
@@ -1896,9 +2124,12 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   timer: TimerIcon,
   "tip-jar": TipJarIcon,
   tire: TireIcon,
+  "toggle-off": ToggleOffIcon,
+  "toggle-on": ToggleOnIcon,
   toilet: ToiletIcon,
   tomato: TomatoIcon,
   toolbox: ToolboxIcon,
+  tooltip: TooltipIcon,
   tooth: ToothIcon,
   toothbrush: ToothbrushIcon,
   "top-hat": TopHatIcon,
@@ -1937,10 +2168,15 @@ export const DRAWINGS: Record<IconName, ComponentType<IconProps>> = {
   usb: UsbIcon,
   user: UserIcon,
   "user-check": UserCheckIcon,
+  "user-clock": UserClockIcon,
   "user-heart": UserHeartIcon,
+  "user-lock": UserLockIcon,
   "user-minus": UserMinusIcon,
+  "user-pen": UserPenIcon,
   "user-plus": UserPlusIcon,
   "user-search": UserSearchIcon,
+  "user-star": UserStarIcon,
+  "user-voice": UserVoiceIcon,
   "user-x": UserXIcon,
   users: UsersIcon,
   utensils: UtensilsIcon,

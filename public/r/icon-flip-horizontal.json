@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-flip-horizontal",
+  "title": "Flip horizontal icon",
+  "description": "It turns over.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/flip-horizontal.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M8 1.5v2M8 7v2M8 12.5v2\" },\n  { part: \"left\", as: \"body\", d: \"M5.5 4v8c0 .5-.3.7-.75.45L2 11c-.35-.2-.5-.45-.5-.85v-4.3c0-.4.15-.65.5-.85l2.75-1.45c.45-.25.75-.05.75.45Z\", low: true },\n  { part: \"right\", as: \"body\", d: \"M10.5 4v8c0 .5.3.7.75.45L14 11c.35-.2.5-.45.5-.85v-4.3c0-.4-.15-.65-.5-.85l-2.75-1.45c-.45-.25-.75-.05-.75.45Z\", stone: true },\n]\n\n/* It turns over. */\nconst motion: IconMotion = {\n  line: settle(0.1),\n  left: stretch(0.8, \"5.5px 8px\"),\n  right: stretch(0.8, \"10.5px 8px\"),\n}\n\nfunction FlipHorizontalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FlipHorizontalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/flip-horizontal.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

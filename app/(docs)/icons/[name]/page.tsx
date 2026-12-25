@@ -239,7 +239,7 @@ async function Content({ params }: Props) {
               <li key={other.name}>
                 <IconLink
                   href={`/icons/${other.name}`}
-                  className="flex h-24 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface px-2 text-center text-[13px] text-ink-2 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
+                  className="flex h-24 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface px-2 text-center text-[13px] text-ink-2 shadow-card focus-ring"
                 >
                   <Other size={24} className="text-ink" />
                   {other.title}

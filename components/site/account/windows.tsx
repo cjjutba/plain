@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 
+import { useCloseOnLeave } from "@/components/site/leave";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -37,9 +38,10 @@ type Busy = { busy: boolean; setBusy: (busy: boolean) => void };
 
 /* What a window asks is a part of its own inside it, so a window that opens again starts fresh. */
 
-export function ConnectWindow({ value, product, ...props }: Window & { value: string; product: { name: string; title: string } }) {
+export function ConnectWindow({ value, product, open, onOpenChange }: Window & { value: string; product: { name: string; title: string } }) {
+  useCloseOnLeave(open, onOpenChange);
   return (
-    <Dialog {...props}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <WindowContent className="sm:max-w-[640px]">
         <DialogHeader>
           <DialogTitle>Set up a project</DialogTitle>
@@ -54,6 +56,8 @@ export function ConnectWindow({ value, product, ...props }: Window & { value: st
 type Replacing = Window & { onReplaced: (key: string) => void };
 export function ReplaceWindow({ open, onOpenChange, ...props }: Replacing) {
   const [busy, setBusy] = useState(false);
+  /* While it asks it stays, so an answer that says no is still seen after coming back. */
+  useCloseOnLeave(open && !busy, onOpenChange);
   return (
     <Dialog open={open} onOpenChange={(to) => !busy && onOpenChange(to)}>
       <WindowContent>
@@ -96,6 +100,7 @@ function Replace({ onReplaced, onClose, busy, setBusy }: Body<Replacing> & Busy)
 type Finding = Window & { email: string; onFound: () => void };
 /** Someone paid with another email, or has a key that is on no account. */
 export function FindWindow({ open, onOpenChange, ...props }: Finding) {
+  useCloseOnLeave(open, onOpenChange);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <WindowContent>
@@ -164,6 +169,8 @@ function Find({ email, onFound, onClose }: Body<Finding>) {
 type Deleting = Window & { bought: boolean; onDeleted: () => void };
 export function DeleteWindow({ open, onOpenChange, ...props }: Deleting) {
   const [busy, setBusy] = useState(false);
+  /* While it asks it stays, so an answer that says no is still seen after coming back. */
+  useCloseOnLeave(open && !busy, onOpenChange);
   return (
     <Dialog open={open} onOpenChange={(to) => !busy && onOpenChange(to)}>
       <WindowContent>
