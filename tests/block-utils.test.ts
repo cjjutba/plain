@@ -16,6 +16,37 @@ test("money uses the decimals of the currency", () => {
   expect(money(150_000_00, "USD", { notation: "compact", maximumFractionDigits: 1 })).toBe("$150K");
 });
 
+test("money keeps each language, currency and set of options apart", () => {
+  for (let again = 0; again < 2; again += 1) {
+    expect(money(150050, "USD")).toBe("$1,500.50");
+    expect(money(150050, "EUR")).toBe("€1,500.50");
+    expect(money(150050, "EUR", { locale: "de-DE" })).toBe("1.500,50\u00a0€");
+    expect(money(150050, "USD", { maximumFractionDigits: 0 })).toBe("$1,501");
+    expect(money(150050, "USD", { notation: "compact" })).toBe("$1.5K");
+    expect(money(150000, "USD", { minimumFractionDigits: 0 })).toBe("$1,500");
+    expect(() => money(100, "not a currency")).toThrow(RangeError);
+    expect(() => minorUnits("not a currency")).toThrow(RangeError);
+  }
+});
+
+test("money makes a formatter once, not once for each amount", () => {
+  const made = vi.spyOn(Intl, "NumberFormat");
+  try {
+    for (let n = 0; n < 500; n += 1) money(n, "CHF", { minimumFractionDigits: 0 });
+    expect(made.mock.calls.length).toBeLessThanOrEqual(2);
+    /* Far more currencies than it keeps, and it is still right. */
+    const code = (n: number) => `Q${String.fromCharCode(65 + (n % 26), 65 + Math.floor(n / 26))}`;
+    for (let n = 0; n < 300; n += 1) expect(money(1200, code(n))).toContain("12.00");
+    expect(money(4800, "JPY")).toBe("¥4,800");
+    /* The first one was let go, so it is made again. */
+    made.mockClear();
+    money(1, "CHF", { minimumFractionDigits: 0 });
+    expect(made).toHaveBeenCalled();
+  } finally {
+    made.mockRestore();
+  }
+});
+
 test("a callback fails by throwing or by answering with an error", async () => {
   expect(await attempt(async () => 3, "No")).toEqual({ ok: true, value: 3 });
   expect(await attempt(() => undefined, "No")).toEqual({ ok: true, value: undefined });

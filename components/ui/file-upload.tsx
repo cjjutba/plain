@@ -17,7 +17,9 @@ function size(bytes: number) {
     amount /= 1024
     unit += 1
   }
-  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: unit < 2 ? 0 : 1 }).format(amount)} ${UNITS[unit]}`
+  /* With no options the browser keeps its own formatter. With options it makes one for every file, which is slow in a long list. */
+  const digits = unit < 2 ? 1 : 10
+  return `${(Math.round(amount * digits) / digits).toLocaleString()} ${UNITS[unit]}`
 }
 
 /* The same reading of `accept` as the file chooser: ".pdf", "image/*" or "image/png". */
