@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "letter", as: "line", d: "M6 11.75V4.25h2.6a2.4 2.4 0 0 1 0 4.8H6.25", cut: true, stone: true },
 ]
 
-/* The sign swings. */
+/* The sign shrinks a little, and the letter hops. */
 const motion: IconMotion = {
   sign: pop(0.94),
   letter: hop(0.8, "8px 11.75px"),

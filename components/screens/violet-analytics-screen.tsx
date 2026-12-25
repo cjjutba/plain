@@ -276,7 +276,7 @@ function spanOf(range: ReportRange, now: number): [number, number] {
   return [monthsBack(today, range.last === "3m" ? 3 : range.last === "6m" ? 6 : 12), today + DAY]
 }
 /** The units that make sense for this many days. */
-const unitsFor = (days: number): ReportUnit[] => (days <= 2 ? ["hour", "day"] : days <= 14 ? ["hour", "day", "week"] : days <= 45 ? ["day", "week", "month"] : ["day", "week", "month"])
+const unitsFor = (days: number): ReportUnit[] => (days <= 2 ? ["hour", "day"] : days <= 14 ? ["hour", "day", "week"] : ["day", "week", "month"])
 
 function bucketsOf(report: AnalyticsReport, now: number) {
   const [from, end] = spanOf(report.range, now)
@@ -641,7 +641,7 @@ function answerRetention(data: AnalyticsData, report: AnalyticsReport): Retentio
   const { from, to } = bucketsOf(report, data.now)
   const { first, then, unit, orLater, by } = report.retention
   const long = unit === "day" ? DAY : unit === "week" ? 7 * DAY : 30 * DAY
-  const steps = Math.max(1, Math.min(unit === "day" ? 30 : unit === "week" ? 12 : 12, Math.ceil((data.now - from) / long)))
+  const steps = Math.max(1, Math.min(unit === "day" ? 30 : 12, Math.ceil((data.now - from) / long)))
   const keep = sieve(data, report.filters)
   const isFirst = stepTest(data, first)
   const isThen = stepTest(data, then)
@@ -2056,7 +2056,6 @@ function CardHead({ title }: { title: string }) {
     </header>
   )
 }
-const TIMES = { day: "Day", week: "Week", month: "Month" }
 function RetentionCard({ report, edit }: { report: AnalyticsReport; edit: Edit }) {
   const scope = useScope()
   const keep = report.retention
@@ -2193,7 +2192,7 @@ function ChartTab({ report, edit, lines }: { report: AnalyticsReport; edit: Edit
       </div>
       {lines.length > 0 && (
         <div className="grid gap-1">
-          <PartHead title="Colours" on={lines.length > 0}>
+          <PartHead title="Colours" on>
             {report.colours && <button type="button" onClick={() => edit({ colours: undefined })} className={cn(word, "font-normal text-ink-2")}>Put back</button>}
           </PartHead>
           {lines.map((line) => (
@@ -2411,7 +2410,7 @@ function useLines(report: AnalyticsReport, answer: ReportAnswer | undefined) {
   const lines: Drawn[] = base.map((line) => ({ ...line, slot: slotOf(line.key) }))
   return { lines, shown: lines.filter((l) => on.has(l.key)) }
 }
-const stepWord = (unit: "day" | "week" | "month", n: number) => (n ? `${TIMES[unit]} ${n}` : `< 1 ${unit}`)
+const stepWord = (unit: "day" | "week" | "month", n: number) => (n ? `${UNITS[unit]} ${n}` : `< 1 ${unit}`)
 
 function Blank({ title, children, tall }: { title: string; children?: React.ReactNode; tall: number }) {
   return (
@@ -2452,7 +2451,7 @@ function Drawing({ report, answer, lines, shown, tall, small, notes, onToggle, o
   const buckets = React.useMemo(() => bucketsOf(report, scope.data.now), [report, scope.data.now])
   const xs = React.useMemo(() => {
     if (!answer) return []
-    if (answer.kind === "retention" && report.retention.show !== "trend") return (answer.groups[0]?.rate ?? []).map((_, n) => ({ short: stepWord(report.retention.unit, n), long: n ? `${TIMES[report.retention.unit]} ${n}` : `Within the first ${report.retention.unit}` }))
+    if (answer.kind === "retention" && report.retention.show !== "trend") return (answer.groups[0]?.rate ?? []).map((_, n) => ({ short: stepWord(report.retention.unit, n), long: n ? `${UNITS[report.retention.unit]} ${n}` : `Within the first ${report.retention.unit}` }))
     const list = answer.kind === "retention" ? [...new Set(answer.groups.flatMap((g) => g.rows.map((r) => r.date)))].sort() : answer.buckets
     const unit = answer.kind === "retention" ? report.retention.unit : buckets.unit
     return list.map((iso) => ({ short: bucketShort(toMs(iso), unit, buckets.to - buckets.from > 2 * DAY), long: bucketLong(toMs(iso), unit), iso }))
@@ -2505,7 +2504,7 @@ function Drawing({ report, answer, lines, shown, tall, small, notes, onToggle, o
         percent={answer.kind !== "insights"}
         prefix={prefixes.size === 1 && !prefixes.has("0") ? shown[0].format(0).replace(/[\d.]/g, "") : ""}
         marks={small && !marks.length ? undefined : marks}
-        caption={small || answer.kind !== "retention" ? undefined : trend ? `Who came back on ${stepWord(report.retention.unit, step).toLowerCase()}, by the day they began` : `How many ${TIMES[report.retention.unit].toLowerCase()}s later they came back`}
+        caption={small || answer.kind !== "retention" ? undefined : trend ? `Who came back on ${stepWord(report.retention.unit, step).toLowerCase()}, by the day they began` : `How many ${UNITS[report.retention.unit].toLowerCase()}s later they came back`}
         label={report.name}
         onPick={curve || trend ? undefined : onPick}
         onZoom={curve || trend ? undefined : onZoom}
@@ -2546,7 +2545,7 @@ function HeadButton({ label, sort, by, onSort, className, note }: { label: strin
 const ariaSort = (sort: Sort, by: string) => (sort.by === by ? (sort.down ? "descending" : "ascending") : undefined)
 const cellText = cn(mono, "truncate pe-4 text-end text-[12.5px] text-ink")
 
-function InsightsTable({ report, answer, lines, shown, onToggle, total }: { report: AnalyticsReport; answer: InsightsAnswer; lines: Drawn[]; shown: Drawn[]; onToggle?: (key: string) => void; total?: boolean }) {
+function InsightsTable({ report, answer, lines, shown, onToggle, onManual, total }: { report: AnalyticsReport; answer: InsightsAnswer; lines: Drawn[]; shown: Drawn[]; onToggle?: (key: string) => void; onManual?: (manual: boolean) => void; total?: boolean }) {
   const scope = useScope()
   const scroller = React.useRef<HTMLDivElement>(null)
   const wide = useWide(scroller)
@@ -2564,7 +2563,7 @@ function InsightsTable({ report, answer, lines, shown, onToggle, total }: { repo
   }
   const timely = isTime(report.chart) && !total
   const valueOf = (l: Drawn) => (sort.by === "value" ? (timely ? average(l) : l.total) : sort.by === "past" ? (l.pastTotal ?? null) : (l.values[Number(sort.by)] ?? null))
-  const found = lines.filter((l) => `${heads.map((h) => h.of(l)).join(" ")}`.toLowerCase().includes(words.trim().toLowerCase()))
+  const found = lines.filter((l) => heads.map((h) => h.of(l)).join(" ").toLowerCase().includes(words.trim().toLowerCase()))
   /* Rows that belong together stay together. The groups go in the order of their best row. */
   const order = (rows: Drawn[], depth: number): Drawn[] => {
     const best = (list: Drawn[]) => list.reduce((m, l) => Math.max(m, valueOf(l) ?? -Infinity), -Infinity)
@@ -2604,7 +2603,7 @@ function InsightsTable({ report, answer, lines, shown, onToggle, total }: { repo
             <SearchIcon play="none" className="size-4 shrink-0 text-ink-2" />
             <input aria-label="Search the table" placeholder="Search" value={words} onChange={(e) => setWords(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]" />
           </label>
-          <SegmentMenu />
+          {onManual && <SegmentMenu picked={!!report.picked} onPick={onManual} />}
         </div>
       )}
       <div
@@ -2682,22 +2681,19 @@ function InsightsTable({ report, answer, lines, shown, onToggle, total }: { repo
     </div>
   )
 }
-const SegmentContext = React.createContext<{ picked: boolean; onPick: (manual: boolean) => void } | null>(null)
 /** Who chooses the lines: the size of their numbers, or you. */
-function SegmentMenu() {
-  const state = React.useContext(SegmentContext)
-  if (!state) return null
+function SegmentMenu({ picked, onPick }: { picked: boolean; onPick: (manual: boolean) => void }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={button}>
-        {state.picked ? "Picked lines" : "Biggest lines"}
+        {picked ? "Picked lines" : "Biggest lines"}
         <ChevronDownIcon play="none" className="size-3.5" />
       </DropdownMenuTrigger>
       <MenuList className="w-72">
         {[{ manual: false, label: "Biggest lines", hint: `The ${DRAWN} with the highest numbers are on the chart` }, { manual: true, label: "Picked lines", hint: "The ones you tick are on the chart" }].map((o) => (
-          <DropdownMenuItem key={o.label} onSelect={() => state.onPick(o.manual)} className={cn(item, "flex-col items-start gap-0", o.manual === state.picked && itemOn)}>
+          <DropdownMenuItem key={o.label} onSelect={() => onPick(o.manual)} className={cn(item, "flex-col items-start gap-0", o.manual === picked && itemOn)}>
             {o.label}
-            <span className={cn("text-[12px] font-normal", o.manual === state.picked ? "text-brand-ink" : "text-ink-2")}>{o.hint}</span>
+            <span className={cn("text-[12px] font-normal", o.manual === picked ? "text-brand-ink" : "text-ink-2")}>{o.hint}</span>
           </DropdownMenuItem>
         ))}
       </MenuList>
@@ -3052,7 +3048,7 @@ async function savePicture(box: HTMLElement | null, report: AnalyticsReport, lin
   for (const line of lines) {
     const size = pen.measureText(line.name).width
     if (x + size > width) break
-    pen.fillStyle = getComputedStyle(box).getPropertyValue(colour(line.slot).slice(4, -1))
+    pen.fillStyle = style.getPropertyValue(colour(line.slot).slice(4, -1))
     pen.fillRect(x, 48, 10, 10)
     pen.fillStyle = style.getPropertyValue("--ink-2")
     pen.fillText(line.name, x + 15, 57)
@@ -3147,7 +3143,7 @@ function ReportPage(props: ReportPageProps) {
   const [panel, setPanel] = React.useState(true)
   const [sheet, setSheet] = React.useState(!!defaultOpen && ["query", "metric", "filter", "chart", "annotations"].includes(defaultOpen))
   const [spot, setSpot] = React.useState<{ index: number; key?: string; x: number; y: number } | null>(null)
-  const [noting, setNoting] = React.useState<{ x: number; note: Pick<AnalyticsNote, "date"> & Partial<AnalyticsNote>; list?: AnalyticsNote[] } | null>(null)
+  const [noting, setNoting] = React.useState<{ note: Pick<AnalyticsNote, "date"> & Partial<AnalyticsNote>; list?: AnalyticsNote[] } | null>(null)
   const [who, setWho] = React.useState<{ title: string; people: { id: string; times: number }[] } | null>(null)
   const main = React.useRef<HTMLDivElement>(null)
   const chart = React.useRef<HTMLDivElement>(null)
@@ -3172,7 +3168,7 @@ function ReportPage(props: ReportPageProps) {
   const tabs = [
     { value: "query" as const, label: "Query" },
     { value: "chart" as const, label: "Chart" },
-    { value: "notes" as const, label: "Annotations" },
+    { value: "notes" as const, label: "Notes" },
   ]
   const question = (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -3317,7 +3313,7 @@ function ReportPage(props: ReportPageProps) {
                     <button type="button" onClick={retry} className={button}>Try again</button>
                   </div>
                 ) : answer ? (
-                  <Drawing report={report} answer={answer} lines={lines} shown={shown} tall={tall - (report.kind === "retention" ? 18 : 0)} notes={notes} onToggle={toggle} onReset={() => edit({ picked: undefined })} onPick={(index, key, at) => setSpot({ index, key, ...at })} onZoom={buckets.unit === "hour" && buckets.to - buckets.from <= DAY ? undefined : zoom} onMark={(mark) => setNoting({ x: 0, note: mark.items[0], list: mark.items })} />
+                  <Drawing report={report} answer={answer} lines={lines} shown={shown} tall={tall - (report.kind === "retention" ? 18 : 0)} notes={notes} onToggle={toggle} onReset={() => edit({ picked: undefined })} onPick={(index, key, at) => setSpot({ index, key, ...at })} onZoom={buckets.unit === "hour" && buckets.to - buckets.from <= DAY ? undefined : zoom} onMark={(mark) => setNoting({ note: mark.items[0], list: mark.items })} />
                 ) : (
                   <ChartWait tall={TOP + tall + 68} />
                 )}
@@ -3335,7 +3331,7 @@ function ReportPage(props: ReportPageProps) {
                     )}
                     {spot && buckets.unit !== "hour" && <DropdownMenuItem className={item} onSelect={() => zoom(spot.index, spot.index)}><SearchIcon play="none" className="size-4" />Zoom in to this {buckets.unit}</DropdownMenuItem>}
                     {spotLine && shown.length > 1 && <DropdownMenuItem className={item} onSelect={() => edit({ picked: [spotLine.key] })}><LayersIcon play="none" className="size-4" />Show only this line</DropdownMenuItem>}
-                    {spotAt !== undefined && noteActions.add && <DropdownMenuItem className={item} onSelect={() => setNoting({ x: spot!.x, note: { date: dayOf(Math.max(spotAt, buckets.from)) } })}><PencilIcon play="none" className="size-4" />Add a note</DropdownMenuItem>}
+                    {spotAt !== undefined && noteActions.add && <DropdownMenuItem className={item} onSelect={() => setNoting({ note: { date: dayOf(Math.max(spotAt, buckets.from)) } })}><PencilIcon play="none" className="size-4" />Add a note</DropdownMenuItem>}
                   </MenuList>
                 </DropdownMenu>
               </div>
@@ -3371,9 +3367,7 @@ function ReportPage(props: ReportPageProps) {
           {layout !== "chart" && (
             <div className={cn("min-h-[260px] flex-1 overflow-hidden ps-8 pt-4 max-md:px-4", report.kind === "insights" && report.breakdown.length > 0 && "pt-3")}>
               {answer && lines.length > 0 ? (
-                <SegmentContext.Provider value={{ picked: !!report.picked, onPick: (manual) => edit({ picked: manual ? shown.map((l) => l.key) : undefined }) }}>
-                  {answer.kind === "insights" ? <InsightsTable report={report} answer={answer} lines={lines} shown={shown} onToggle={toggle} /> : answer.kind === "funnel" ? <FunnelTable report={report} answer={answer} lines={lines} shown={shown} onToggle={toggle} /> : <RetentionTable report={report} answer={answer} lines={lines} shown={shown} onToggle={toggle} />}
-                </SegmentContext.Provider>
+                answer.kind === "insights" ? <InsightsTable report={report} answer={answer} lines={lines} shown={shown} onToggle={toggle} onManual={(manual) => edit({ picked: manual ? shown.map((l) => l.key) : undefined })} /> : answer.kind === "funnel" ? <FunnelTable report={report} answer={answer} lines={lines} shown={shown} onToggle={toggle} /> : <RetentionTable report={report} answer={answer} lines={lines} shown={shown} onToggle={toggle} />
               ) : error && layout === "table" ? (
                 <Blank title={error} tall={260}><button type="button" onClick={retry} className={button}>Try again</button></Blank>
               ) : (
@@ -3398,7 +3392,7 @@ function ReportPage(props: ReportPageProps) {
           <>
             <div className="absolute inset-x-0 bottom-0 z-30 flex h-16 items-center gap-2 border-t border-line bg-page px-4 min-[900px]:hidden">
               <button type="button" onClick={() => (setTab("query"), setSheet(true))} className={cn(strong, "h-11 flex-1")}><SlidersIcon play="none" className="size-4" />Change the question</button>
-              <button type="button" aria-label="Annotations" onClick={() => (setTab("notes"), setSheet(true))} className={cn(button, "h-11 w-12 px-0")}><PencilIcon play="none" className="size-4" /></button>
+              <button type="button" aria-label="Notes" onClick={() => (setTab("notes"), setSheet(true))} className={cn(button, "h-11 w-12 px-0")}><PencilIcon play="none" className="size-4" /></button>
             </div>
             <Sheet open={sheet} onOpenChange={setSheet}>
               <SheetContent side="bottom" className={cn(look, "flex h-[88svh] flex-col gap-0 rounded-t-[14px] bg-page p-0 pt-2 text-ink")} data-density="comfortable">
@@ -3427,7 +3421,7 @@ function ReportPage(props: ReportPageProps) {
                   <p className="font-medium">{n.text}</p>
                   <p className="mt-0.5 text-[12.5px] text-ink-2">{longDay(toMs(n.date))}{n.tag && `, ${n.tag}`}{n.by && `, ${props.people.find((p) => p.id === n.by)?.name ?? ""}`}</p>
                   <span className="mt-2 flex gap-2">
-                    {noteActions.change && <button type="button" onClick={() => setNoting({ x: 0, note: n })} className={button}>Change</button>}
+                    {noteActions.change && <button type="button" onClick={() => setNoting({ note: n })} className={button}>Change</button>}
                     {noteActions.remove && <button type="button" onClick={() => (noteActions.remove!(n.id), setNoting(null))} className={button}>Delete</button>}
                   </span>
                 </li>
@@ -4190,8 +4184,8 @@ function ReportsPage({ reports, boards, people, onOpen, onNew, onDelete }: { rep
 const QUICK: AnalyticsReport = { id: "", name: "", kind: "insights", metrics: [{ id: "a", events: [{ id: "a", event: EVERY }], measure: "uniques" }], funnel: { steps: [], within: 14, unit: "day" }, retention: { first: { id: "r1", event: EVERY }, then: { id: "r2", event: EVERY }, unit: "day" }, filters: [], breakdown: [], range: { last: "30d" }, unit: "day", chart: "line" }
 const HOME_TILES: AnalyticsReport[] = [
   { ...QUICK, id: "today", name: "Active people today", range: { last: "today" }, unit: "hour", compare: "week" },
-  { ...QUICK, id: "week", name: "Active people this week", range: { last: "7d" }, compare: "period" },
-  { ...QUICK, id: "month", name: "Events this month", metrics: [{ ...QUICK.metrics[0], measure: "total" }], compare: "period" },
+  { ...QUICK, id: "week", name: "Active people, last 7 days", range: { last: "7d" }, compare: "period" },
+  { ...QUICK, id: "month", name: "Events, last 30 days", metrics: [{ ...QUICK.metrics[0], measure: "total" }], compare: "period" },
 ]
 function HomeTile({ report, onOpen }: { report: AnalyticsReport; onOpen: () => void }) {
   const { answer, error, retry } = useAnswer(report)
@@ -4296,7 +4290,6 @@ function HomePage({ me, setupHref, onNavigate, reports, boards, notes, people, o
   )
 }
 
-type Saves = Answer
 export type VioletAnalyticsScreenProps = {
   /** What happened. Any order. */
   events?: AnalyticsEvent[]
@@ -4313,20 +4306,20 @@ export type VioletAnalyticsScreenProps = {
   defaultReports?: AnalyticsReport[]
   onReportsChange?: (reports: AnalyticsReport[]) => void
   onCreateReport?: (report: AnalyticsReport) => Created<AnalyticsReport>
-  onUpdateReport?: (id: string, report: AnalyticsReport) => Saves
-  onDeleteReport?: (id: string) => Saves
+  onUpdateReport?: (id: string, report: AnalyticsReport) => Answer
+  onDeleteReport?: (id: string) => Answer
   boards?: AnalyticsBoard[]
   defaultBoards?: AnalyticsBoard[]
   onBoardsChange?: (boards: AnalyticsBoard[]) => void
   onCreateBoard?: (board: AnalyticsBoard) => Created<AnalyticsBoard>
-  onUpdateBoard?: (id: string, change: Partial<AnalyticsBoard>) => Saves
-  onDeleteBoard?: (id: string) => Saves
+  onUpdateBoard?: (id: string, change: Partial<AnalyticsBoard>) => Answer
+  onDeleteBoard?: (id: string) => Answer
   notes?: AnalyticsNote[]
   defaultNotes?: AnalyticsNote[]
   onNotesChange?: (notes: AnalyticsNote[]) => void
   onCreateNote?: (note: AnalyticsNote) => Created<AnalyticsNote>
-  onUpdateNote?: (id: string, change: Partial<AnalyticsNote>) => Saves
-  onDeleteNote?: (id: string) => Saves
+  onUpdateNote?: (id: string, change: Partial<AnalyticsNote>) => Answer
+  onDeleteNote?: (id: string) => Answer
   people?: AnalyticsPerson[]
   me?: { id?: string; name: string; email?: string }
   project?: string
@@ -4436,7 +4429,7 @@ export function VioletAnalyticsScreen({
   const [menu, setMenu] = React.useState(defaultOpen === "menu")
   const [rail, setRail] = React.useState(false)
   const [search, setSearch] = React.useState(defaultOpen === "search")
-  const [dialog, setDialog] = React.useState<{ kind: "save"; as?: boolean } | { kind: "board" } | { kind: "keys" } | { kind: "delete"; what: "report" | "board"; id: string; name: string } | null>(defaultOpen === "save" ? { kind: "save" } : defaultOpen === "shortcuts" ? { kind: "keys" } : null)
+  const [dialog, setDialog] = React.useState<{ kind: "save"; as?: boolean } | { kind: "board" } | { kind: "keys" } | { kind: "delete"; what: "report" | "board" | "note"; id: string; name: string } | null>(defaultOpen === "save" ? { kind: "save" } : defaultOpen === "shortcuts" ? { kind: "keys" } : null)
   const [person, setPerson] = React.useState<string>()
   const wide = useMedia("(min-width: 1180px)", true)
 
@@ -4477,7 +4470,7 @@ export function VioletAnalyticsScreen({
     })
 
   const openNew = (kind: ReportKind, from?: { board?: string; event?: string; report?: AnalyticsReport }) => {
-    const start = from?.report ? { ...from.report, id: NEW, name: from.report.name } : blankReport(kind, scope.events, from?.event)
+    const start = from?.report ? { ...from.report, id: NEW } : blankReport(kind, scope.events, from?.event)
     setDrafts((all) => ({ ...all, [NEW]: { past: [], now: start, next: [], board: from?.board } }))
     go({ at: "report", id: NEW })
   }
@@ -4523,10 +4516,10 @@ export function VioletAnalyticsScreen({
     if (failed) return failed.error
     go({ at: "board", id })
   }
-  const remove = (what: "report" | "board", id: string) => {
+  const remove = (what: "report" | "board" | "note", id: string) => {
     setDialog(null)
     if (page.at === what && "id" in page) go({ at: what === "report" ? "reports" : "home" })
-    const run = what === "report" ? reports.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteReport?.(idNow(id)), fallback: "The report was not deleted." }) : boards.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteBoard?.(idNow(id)), fallback: "The board was not deleted." })
+    const run = what === "report" ? reports.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteReport?.(idNow(id)), fallback: "The report was not deleted." }) : what === "note" ? notes.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteNote?.(idNow(id)), fallback: "The note was not deleted." }) : boards.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteBoard?.(idNow(id)), fallback: "The board was not deleted." })
     void run.then((failed) => (failed ? toast.error(failed.error) : toast(`The ${what} is deleted`)))
   }
   const noteActions: NoteActions = {
@@ -4536,7 +4529,7 @@ export function VioletAnalyticsScreen({
       return failed?.error
     }),
     change: onUpdateNote && (async (id, change) => (await notes.change({ ids: [id], apply: patchItems([id], change), save: (idNow) => onUpdateNote(idNow(id), emptied(change)), fallback: "The note was not saved." }))?.error),
-    remove: onDeleteNote && ((id) => void notes.change({ ids: [id], apply: dropItems([id]), save: (idNow) => onDeleteNote(idNow(id)), fallback: "The note was not deleted." }).then((failed) => failed && toast.error(failed.error))),
+    remove: onDeleteNote && ((id) => setDialog({ kind: "delete", what: "note", id, name: "" })),
   }
   const copyLink = linkTo && (() => void navigator.clipboard.writeText(new URL(linkTo(page), window.location.href).href).then(() => toast("The link is copied"), () => toast.error("The link was not copied")))
 
@@ -4569,7 +4562,6 @@ export function VioletAnalyticsScreen({
   useKeys((e) => e.key === "?" && setDialog({ kind: "keys" }))
 
   const openMenu = () => (wide ? setRail(false) : setMenu(true))
-  const canCreate = !!onCreateReport || !!onCreateBoard
   const newReport = onCreateReport && ((kind: ReportKind) => openNew(kind))
   const sidebar = (
     <Sidebar
@@ -4583,7 +4575,6 @@ export function VioletAnalyticsScreen({
       onKeys={() => (setMenu(false), setDialog({ kind: "keys" }))}
       onHide={wide ? () => setRail(true) : undefined}
       waiting={!!loading}
-      canCreate={canCreate}
     />
   )
   const bare = (children: React.ReactNode) => (
@@ -4715,7 +4706,7 @@ export function VioletAnalyticsScreen({
               {dialog?.kind === "delete" && (
                 <>
                   <DialogTitle className="text-[16px]">Delete {dialog.name || `this ${dialog.what}`}?</DialogTitle>
-                  <DialogDescription className="text-[13px] leading-5 text-ink-2">{dialog.what === "report" ? "It goes for everyone, and boards that show it lose their card." : "It goes for everyone. The reports on it stay."}</DialogDescription>
+                  <DialogDescription className="text-[13px] leading-5 text-ink-2">{dialog.what === "report" ? "It goes for everyone, and boards that show it lose their card." : dialog.what === "note" ? "It goes for everyone." : "It goes for everyone. The reports on it stay."}</DialogDescription>
                   <div className="flex justify-end gap-2">
                     <button type="button" onClick={() => setDialog(null)} className={button}>Cancel</button>
                     <button type="button" onClick={() => remove(dialog.what, dialog.id)} className={cn(strong, "bg-(--stop) hover:bg-[color-mix(in_srgb,var(--stop),black_15%)]")}>Delete</button>
@@ -4866,7 +4857,6 @@ type SidebarProps = Pick<VioletAnalyticsScreenProps, "onProjectChange" | "onSign
   boards: AnalyticsBoard[]
   boardId?: string
   createOpen: boolean
-  canCreate: boolean
   waiting: boolean
   onSearch: () => void
   onNewReport?: (kind: ReportKind) => void
@@ -4874,7 +4864,7 @@ type SidebarProps = Pick<VioletAnalyticsScreenProps, "onProjectChange" | "onSign
   onKeys: () => void
   onHide?: () => void
 }
-function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, appName, logo, upgradeHref, onNavigate, me, page, go, boards, boardId, createOpen, canCreate, waiting, onSearch, onNewReport, onNewBoard, onKeys, onHide }: SidebarProps) {
+function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, appName, logo, upgradeHref, onNavigate, me, page, go, boards, boardId, createOpen, waiting, onSearch, onNewReport, onNewBoard, onKeys, onHide }: SidebarProps) {
   const [data, setData] = React.useState(true)
   const [shut, setShut] = React.useState<string[]>([])
   const row = "flex h-8 w-full shrink-0 items-center rounded-[6px] text-start text-[13px] font-medium transition-colors duration-(--motion-fast) focus-ring hover:bg-(--row-over) max-md:h-10"
@@ -4924,7 +4914,7 @@ function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, a
         ) : (
           <div className="flex h-[43px] items-center gap-3 ps-2 pe-2.5">{top}</div>
         )}
-        {canCreate && (
+        {(onNewReport || onNewBoard) && (
           <DropdownMenu defaultOpen={createOpen}>
             <DropdownMenuTrigger className={cn(strong, "mt-3 w-full justify-start gap-2 ps-3 pe-2.5")}>
               <PlusIcon play="none" className="size-4" />

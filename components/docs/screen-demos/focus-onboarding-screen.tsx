@@ -1,6 +1,7 @@
 "use client";
 
 import { FocusOnboardingScreen, type FocusOnboardingStep } from "@/components/screens/focus-onboarding-screen";
+import { toast } from "@/components/ui/toast";
 
 import { Asked, later, useSteps } from "./shared";
 
@@ -32,7 +33,7 @@ function FocusOnboardingDemo() {
         defaultStep={from}
         defaultAnswers={from === "workspace" ? undefined : { workspace: { name: "Acme", url: "acme", region: "us" } }}
         onStepChange={setAt}
-        onLogOut={() => {}}
+        onLogOut={() => toast("You would be logged out now")}
         onWorkspace={async ({ url }) => {
           await later();
           /* This address fails on purpose, to show the error. */

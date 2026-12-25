@@ -76,6 +76,10 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Making every page of every icon takes longer than all the other jobs. A pull request makes
+      # a few of each kind (lib/ahead.ts), and main and a release make them all.
+      PLAIN_QUICK_BUILD: ${{ (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')) && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
 

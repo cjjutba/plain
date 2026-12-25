@@ -30,7 +30,7 @@ export function UnderAList() {
   function go(to: number) {
     return (event: MouseEvent) => {
       event.preventDefault()
-      setPage(Math.min(pages, Math.max(1, to)))
+      setPage(to)
     }
   }
 
@@ -78,7 +78,7 @@ export function OlderAndNewer() {
   function go(to: number) {
     return (event: MouseEvent) => {
       event.preventDefault()
-      setIndex(Math.min(releases.length - 1, Math.max(0, to)))
+      setIndex(to)
     }
   }
 
@@ -115,7 +115,7 @@ export function WithSummary() {
   function go(to: number) {
     return (event: MouseEvent) => {
       event.preventDefault()
-      setPage(Math.min(pages, Math.max(1, to)))
+      setPage(to)
     }
   }
 

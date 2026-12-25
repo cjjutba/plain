@@ -29,15 +29,10 @@ export default defineConfig({
     trace: "off",
   },
   projects: [
-    /*
-     * The accessibility scan reads the page and not the browser, so Chromium does it
-     * for all three. Left out here, not skipped, so the parts CI splits a run into
-     * stay the same size.
-     */
     /* Chrome lets a page someone looks at copy. Without a window it has to be told. */
     { name: "chromium", use: { ...devices["Desktop Chrome"], permissions: ["clipboard-read", "clipboard-write"], launchOptions: { executablePath: process.env.E2E_CHROMIUM } } },
-    { name: "webkit", testIgnore: "accessibility.spec.ts", use: { ...devices["Desktop Safari"], deviceScaleFactor: 1 } },
-    { name: "firefox", testIgnore: "accessibility.spec.ts", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"], deviceScaleFactor: 1 } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
   ],
   webServer: url
     ? undefined

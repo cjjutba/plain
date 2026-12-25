@@ -3,7 +3,6 @@
   "name": "skeleton",
   "title": "Skeleton",
   "description": "A grey block that pulses while content loads. Stops under reduced motion.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens"

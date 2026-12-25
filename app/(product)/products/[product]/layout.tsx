@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { DocsFrame } from "@/components/docs/docs-frame";
 import { DocsSidebar } from "@/components/docs/sidebar";
 import { KitProviders } from "@/components/site/kit-providers";
-import type { NavIndex } from "@/lib/catalog";
+import { NO_NAV } from "@/lib/catalog";
 import { productNav } from "@/lib/pro-nav";
 
 type Props = { params: Promise<{ product: string }>; children: React.ReactNode };
@@ -32,8 +32,6 @@ export default function ProductLayout({ params, children }: Props) {
   );
 }
 
-const NONE: NavIndex = { docs: [], design: [], groups: [], count: 0, screens: [], icons: 0 };
-
 async function ProductSidebar({ params, menu }: Pick<Props, "params"> & { menu?: boolean }) {
-  return <DocsSidebar menu={menu} index={NONE} pro={productNav((await params).product)} icons={[]} aliases={{}} />;
+  return <DocsSidebar menu={menu} index={NO_NAV} pro={productNav((await params).product)} icons={[]} aliases={{}} />;
 }

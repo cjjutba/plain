@@ -4,12 +4,12 @@ import { join } from "node:path";
 
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { commit, git, item, note, read, release, root, ship, write } from "./repo";
+import { commit, firstOut, git, item, note, read, release, root, write } from "./repo";
 
 describe("a pull request", () => {
   const check = (branch: string, env: Record<string, string> = {}) => release(["check"], { BASE_SHA: "base", HEAD_REF: branch, ...env });
   beforeEach(() => {
-    ship("1.0.0");
+    firstOut();
     git("branch", "base");
   });
 

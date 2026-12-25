@@ -3,7 +3,6 @@
   "name": "provider-buttons",
   "title": "Provider buttons",
   "description": "Google, Apple, Microsoft, GitHub, GitLab, Bitbucket, ChatGPT, a passkey, SSO or email, stacked or side by side, each with its own wait and error.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

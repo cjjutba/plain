@@ -666,7 +666,6 @@ function Nav({
         <>
           <p className="mt-4 flex h-7 items-center ps-2 pe-1 text-[12px] font-[550] text-ink-2" id="deck-channels">
             Where you sell
-            <ChevronRightIcon play="none" className="ms-auto" />
           </p>
           <ul aria-labelledby="deck-channels">{channels.map((link) => row(link, "channel"))}</ul>
         </>

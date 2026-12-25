@@ -2165,11 +2165,11 @@ const ACCOUNT_TYPES: AccountType[] = [
 ]
 
 const FEATURES: LimeFeature[] = [
-  { id: "send", icon: <ArrowUpIcon />, title: "Pay people in other countries", text: "Send to a bank account there, in the money they use.", link: { label: "Where you can send to", href: "#" } },
-  { id: "hold", icon: <ArrowUpDownIcon />, title: "Keep several currencies", text: "Put them side by side, and swap one for another at any time.", link: { label: "Currencies you can hold", href: "#" } },
-  { id: "card", icon: <CreditCardIcon />, title: "Pay with a card", text: "Use one card at home and on a trip, in shops and online.", link: { label: "Where the card works", href: "#" } },
-  { id: "receive", icon: <ArrowDownIcon />, title: "Get paid like a local", text: "Share account details of your own with the people who owe you.", link: { label: "Currencies you can receive", href: "#" } },
-  { id: "earn", icon: <BarChartIcon />, title: "Let the rest grow", text: "Earn interest on money you are not using, and take it out again.", link: { label: "Rates and how it works", href: "#" } },
+  { id: "send", icon: <ArrowUpIcon />, title: "Pay people in other countries", text: "Send to a bank account there, in the money they use." },
+  { id: "hold", icon: <ArrowUpDownIcon />, title: "Keep several currencies", text: "Put them side by side, and swap one for another at any time." },
+  { id: "card", icon: <CreditCardIcon />, title: "Pay with a card", text: "Use one card at home and on a trip, in shops and online." },
+  { id: "receive", icon: <ArrowDownIcon />, title: "Get paid like a local", text: "Share account details of your own with the people who owe you." },
+  { id: "earn", icon: <BarChartIcon />, title: "Let the rest grow", text: "Earn interest on money you are not using, and take it out again." },
 ]
 
 const CHANNELS: LimeChannel[] = [
