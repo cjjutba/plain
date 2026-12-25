@@ -215,6 +215,7 @@ components/icons/           the animated icons that ship, one file each
 registry.json               registry items; pnpm registry:build writes public/r/
 app/(site)/                 home, products, pricing and Pro
 app/(docs)/                 the docs, the design system and the component pages
+app/(icons)/                the icons, with a sidebar of their own
 app/(product)/              the parts of each product, with a sidebar of their own
 components/site/            parts the pages share (nav, footer, search, look)
 components/docs/            the docs shell, the sidebar and the live demos, one file each
