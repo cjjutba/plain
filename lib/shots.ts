@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
+import type { StillPictures } from "@/components/site/still";
 import type { Mode } from "@/lib/look";
 import { SCALE, SMALL, type Picture, type Pictures } from "@/lib/pro";
 import { findScreen } from "@/lib/screens";
@@ -27,6 +28,9 @@ export function cardShots(name: string, { mode }: { mode?: Mode } = {}): Picture
 
 /** A free screen at phone size, in its own mode. */
 export const phoneShot = (name: string, mode: Mode = "light"): Picture => ({ src: shotFile(name, mode, "phone"), ...SHOT_SIZES.phone });
+
+/** What shows while a free screen that runs is still loading. */
+export const stillOf = (name: string, mode: Mode): StillPictures => ({ mode, phone: shotFile(name, mode, "phone"), wide: shotFile(name, mode, "wide") });
 
 /** The pictures of a free screen in one mode, its own unless you say. Read on the server, so a missing one stops the build. */
 export function shotOf(name: string, mode?: Mode) {

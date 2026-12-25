@@ -14,6 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Mode } from "@/lib/look";
 
 import { ModeHotkey, ModePair } from "./look";
+import { Still, useReady, type StillPictures } from "./still";
 import type { Shown } from "./view-talk";
 
 /* The whole window, or the width of a device in the middle of it. */
@@ -24,7 +25,7 @@ const WIDTHS = [
 ] as const;
 
 /** One screen, running, with a thin bar over it. */
-export function TryWindow({ name, title, mode: own }: { name: string; title: string; /** The mode it starts in, for a screen with a look of its own. */ mode?: Mode }) {
+export function TryWindow({ name, title, mode: own, still }: { name: string; title: string; /** The mode it starts in, for a screen with a look of its own. */ mode?: Mode; /** Its picture at phone size. */ still?: StillPictures }) {
   const asked = useSearchParams();
   const wish = asked.get("mode");
   /* The mode it opens in. Only a screen with a look of its own has one, the rest follow the site. */
@@ -33,6 +34,7 @@ export function TryWindow({ name, title, mode: own }: { name: string; title: str
   const [size, setSize] = useState("full");
   const frame = useRef<HTMLIFrameElement>(null);
   const [here, setHere] = useState(false);
+  const ready = useReady(frame, here);
   /* A link in one screen opens the next in the frame, so the bar follows what is on show. */
   const [shown, setShown] = useState<Omit<Shown, "mode">>({ name, title });
 
@@ -86,8 +88,10 @@ export function TryWindow({ name, title, mode: own }: { name: string; title: str
           </Link>
         </Button>
       </header>
-      <main className="min-h-0 flex-1">
+      <main className="relative min-h-0 flex-1">
         {here && <iframe ref={frame} src={src} title={`${shown.title}, live`} className="mx-auto block size-full border-0 bg-page" style={{ maxWidth: WIDTHS.find((one) => one.id === size)?.width }} />}
+        {/* The picture is of the first step, in the mode of the screen. */}
+        {still && start === own && !asked.get("step") && !asked.get("view") && <Still pictures={still} gone={ready} />}
       </main>
     </div>
   );
