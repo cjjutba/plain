@@ -10,7 +10,7 @@ it the way a person would. GitHub runs it in three ways:
 | Every night on `main`, and a release | Every step of every screen | All three |
 
 A change is risky when it touches signing in, the account or paying, a file under 12 or more
-screens and blocks, or something under every page, such as the tokens or a package. The
+screens and blocks, or something on every page, such as the bar at the top, the tokens or a package. The
 job "Build the site" prints which browsers it chose and why. `e2e/changed.ts` has the
 rules. A bug that shows only in Safari's engine or Firefox can wait until the night to be found,
 so fix what the night finds first. A change that no browser can show, such as one to the docs in

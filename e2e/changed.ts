@@ -25,7 +25,7 @@ function changedFiles() {
 }
 
 /** These are under every page, and no import says so. */
-const UNDER_ALL = /^(registry\/|public\/r\/index|app\/(globals\.css|site\.css|fonts)|next\.config|postcss|package\.json|pnpm-lock|tsconfig|playwright\.config|e2e\/(changed|open\.spec|accessibility\.spec|pages|test)\.ts)/;
+const UNDER_ALL = /^(registry\/|public\/r\/index|app\/(globals\.css|site\.css|fonts)|next\.config|proxy\.ts|package\.json|pnpm-lock|tsconfig|playwright\.config|e2e\/(changed|open\.spec|accessibility\.spec|pages|test)\.ts)/;
 
 /** No page is made from these. Anything that is not here counts, so a new folder is tested. */
 const QUIET = /^(docs|tests|scripts|public\/r|\.claude|\.changes|\.github|\.vscode)\/|^[^/]+\.md$|^(LICENSE|\.gitignore|eslint\.config\.mjs|vitest\.config\.mts|wrangler\.jsonc|vercel\.json)$/;
@@ -112,6 +112,9 @@ export function touched(address: string) {
 /** A changed file under this many screens and blocks is a shared one. */
 const MANY = 12;
 
+/** What is around every page of the site, such as the bar at the top. The words and lists it shows are in lib/ and content/, and are not a risk. */
+const frame = new Set(["app/layout.tsx", "app/(site)/layout.tsx", "app/(docs)/layout.tsx"].flatMap((file) => [...madeOf(file)]).filter((file) => !/^(lib|content)\//.test(file)));
+
 /** The changed files that many screens and blocks are made of. */
 const shared = new Set<string>();
 if (changed.size) {
@@ -132,6 +135,7 @@ export const visible = mode !== "changed" || [...changed].some((file) => !QUIET.
 export const risks = [...changed].flatMap((file) => {
   if (DELICATE.test(file)) return [`${file} is part of signing in or paying`];
   if (shared.has(file)) return [`${file} is under many screens`];
+  if (frame.has(file)) return [`${file} is around every page`];
   if (UNDER_ALL.test(file) && !file.startsWith("e2e/")) return [`${file} is under every page`];
   return [];
 });

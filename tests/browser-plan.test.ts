@@ -56,8 +56,9 @@ test("tokens and packages reach everything, and are risky", async () => {
   }
 });
 
-test("signing in and paying are risky, and a page of the docs is not", async () => {
+test("signing in, paying and the bar at the top are risky, and a page of the docs is not", async () => {
   for (const file of ["components/site/account/api.ts", "app/(site)/(account)/signin/page.tsx", "lib/pricing.ts"]) expect((await plan(file)).risks).toHaveLength(1);
+  expect((await plan("components/site/nav.tsx")).risks).toHaveLength(1);
   const { site, screens, risks } = await plan("app/(docs)/docs/theming/page.tsx");
   expect(site).toEqual(["/docs/theming"]);
   expect([...screens, ...risks]).toEqual([]);
