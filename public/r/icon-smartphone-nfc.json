@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-smartphone-nfc",
+  "title": "Tap to pay icon",
+  "description": "The signal spreads.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/smartphone-nfc.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M5.75 1.5h4.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.25 9.75c.75-1.1.75-2.4 0-3.5M8.4 11c1.35-1.85 1.35-4.15 0-6\", cut: true, stone: true },\n]\n\n/* The signal spreads. */\nconst motion: IconMotion = {\n  phone: settle(0.3),\n  mark: nudge(0.7, 0),\n}\n\nfunction SmartphoneNfcIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphoneNfcIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/smartphone-nfc.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

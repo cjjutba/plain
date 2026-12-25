@@ -5,11 +5,8 @@ import type { PlanOption } from "@/components/blocks/plan-picker";
 import type { Setting } from "@/components/blocks/settings-group";
 import type { SetupStep } from "@/components/blocks/setup-checklist";
 import type { Member } from "@/components/blocks/team-members";
-import type { CompareRow } from "@/components/screens/plans-screen";
 
-/** The made-up workspace in the demos of the account, settings and onboarding parts. */
-export const APP_NAME = "Acme";
-
+/* The made-up workspace in the demos of the account and settings blocks. */
 export const MEMBERS: Member[] = [
   { id: "1", name: "Jo Rivera", email: "jo@acme.dev", role: "owner" },
   { id: "2", name: "Maya Chen", email: "maya@acme.dev", role: "admin" },
@@ -49,23 +46,6 @@ export const PLANS: PlanOption[] = [
 /** The plan the made-up workspace is on, for the Plan picker. */
 export const ON_TEAM = { plans: PLANS, defaultCurrent: { id: "team", per: "month" as const }, seats: 6, renews: "2027-01-14" };
 
-export const COMPARE: CompareRow[] = [
-  { label: "People", values: { free: "3", team: "10", business: "No limit" } },
-  { label: "Issues", values: { free: "250", team: "No limit", business: "No limit" } },
-  { label: "Files", values: { free: "1 GB", team: "50 GB", business: "500 GB" } },
-  { label: "API keys", values: { free: false, team: true, business: true } },
-  { label: "Webhooks", values: { free: false, team: true, business: true } },
-  { label: "Audit log", values: { free: false, team: false, business: true } },
-  { label: "Single sign on", values: { free: false, team: false, business: true } },
-  { label: "Support", values: { free: "Docs", team: "Email", business: "In 4 hours" } },
-];
-
-export const QUESTIONS = [
-  { q: "What happens when we add a person?", a: "They can start at once. You pay for the days they were in the workspace, on your next invoice." },
-  { q: "What if we move to a smaller plan?", a: "You keep the plan you have until the next invoice. After that nothing is deleted, but you can't add more until you are under the limits." },
-  { q: "Can we pay by invoice?", a: "Yes, on Business, when you pay by year. Write to us and we send one." },
-];
-
 const WEEK: Setting = {
   id: "week",
   type: "select",
@@ -84,35 +64,6 @@ export const SETTINGS: Setting[] = [
   { id: "digest", type: "switch", label: "Weekly digest", hint: "A summary by email every Monday.", value: true },
   { id: "mentions", type: "switch", label: "Mentions", hint: "Email me when someone mentions me.", value: true },
   { id: "news", type: "switch", label: "Product news", hint: "New features, about once a month.", value: false },
-];
-
-export const SETTINGS_GROUPS: { title: string; description?: string; defaultSettings: Setting[] }[] = [
-  {
-    title: "Workspace",
-    defaultSettings: [
-      { id: "name", type: "text", label: "Name", hint: "Shown to everyone you invite.", value: "Acme", required: true },
-      WEEK,
-      {
-        id: "join",
-        type: "select",
-        label: "Who can invite people",
-        value: "admins",
-        options: [
-          { value: "admins", label: "Owners and admins" },
-          { value: "members", label: "Every member" },
-        ],
-      },
-    ],
-  },
-  {
-    title: "Email",
-    description: "What reaches you outside the app.",
-    defaultSettings: [
-      { id: "mentions", type: "switch", label: "Mentions", hint: "When someone mentions you in a comment.", value: true },
-      { id: "assigned", type: "switch", label: "Assigned to you", hint: "When an issue becomes yours.", value: true },
-      { id: "digest", type: "switch", label: "Weekly digest", hint: "A summary every Monday.", value: false },
-    ],
-  },
 ];
 
 export const DANGER: DangerAction[] = [

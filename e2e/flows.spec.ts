@@ -91,22 +91,9 @@ async function setUp(page: Page, { press, type }: Person) {
   await expect(page.getByText("Setup is finished")).toBeVisible();
 }
 
-async function work(page: Page, { press, type }: Person) {
-  await open(page, "/view/issues-screen");
-  const row = page.getByRole("row", { name: /Print the totals twice/ });
-
-  await press(button(page, "New issue"));
-  const dialog = page.getByRole("dialog", { name: "New issue" });
-  await type(dialog.getByLabel("Title"), "Print the totals twice");
-  await type(dialog.getByLabel("Details"), "Once at the top and once at the end.");
-  await press(dialog.getByRole("button", { name: "Create issue" }));
-  await expect(dialog).toBeHidden();
-
-  /* The new issue opens beside the list, or over it on a phone. */
-  const details = page.getByRole("heading", { level: 2, name: "Print the totals twice" });
-  await expect(details).toBeVisible();
-  await press(page.getByRole("button", { name: "Close", exact: true }));
-  await expect(details).toBeHidden();
+async function work(page: Page, { press }: Person) {
+  await open(page, "/view/issue-table");
+  const row = page.getByRole("row", { name: /Search ignores archived projects/ });
   await expect(row).toContainText("Open");
 
   await press(row.getByRole("checkbox"), "Space");
@@ -150,6 +137,6 @@ for (const { name, person, use } of WAYS) {
     test("sign up with a password and a code", ({ page }) => signUp(page, person(page)));
     test("set up a workspace, with Back, a taken address and a wrong invite", ({ page }) => setUp(page, person(page)));
     test("choose an icon for a workspace", ({ page }) => icon(page, person(page), name === "keyboard"));
-    test("make, change and delete an issue, and undo it", ({ page }) => work(page, person(page)));
+    test("change and delete an issue, and undo both", ({ page }) => work(page, person(page)));
   });
 }

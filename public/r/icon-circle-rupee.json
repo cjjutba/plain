@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-circle-rupee",
+  "title": "Rupee icon",
+  "description": "The coin turns over.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/circle-rupee.tsx",
+      "content": "import { Icon, flip, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"coin\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"sign\", as: \"line\", d: \"M5.75 4.75h4.75M5.75 7h4.75M5.75 4.75H7.4c1.35 0 2.15.85 2.15 2.1S8.75 9 7.4 9H5.9l3.6 2.75\", cut: true, stone: true },\n]\n\n/* The coin turns over. */\nconst motion: IconMotion = {\n  coin: flip(),\n  sign: flip(),\n}\n\nfunction CircleRupeeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleRupeeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-rupee.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

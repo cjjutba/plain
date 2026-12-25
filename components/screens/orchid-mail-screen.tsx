@@ -2536,7 +2536,7 @@ function Composer({
     for (const file of files) {
       setComing((old) => [...old, file.name])
       const answer = await attempt(() => onAttach(file), "Try again.")
-      setComing((old) => old.filter((name, n) => n !== old.indexOf(file.name)))
+      setComing((old) => old.filter((_, n) => n !== old.indexOf(file.name)))
       if (answer.ok) edit((now) => ({ files: [...(now.files ?? []), answer.value as MailFile] }))
       else setProblem({ text: `${file.name} did not go up. ${answer.message}`, kind: "stop" })
     }
@@ -3761,7 +3761,7 @@ const startOf = (list: string[], word: string) => (word.length > 2 ? list.findIn
  */
 function readWhen(text: string, now: number): When[] {
   const said = text.toLowerCase().replace(/[,@]/g, " ").replace(/end of (the )?(day|week|month)/g, (_, _the, unit) => `eo${unit[0]}`)
-  const words = said.replace(/(\d)(am|pm|[a-z]+)/g, (all, digit, rest) => (/^(st|nd|rd|th)$/.test(rest) ? digit : `${digit} ${rest}`)).split(/\s+/).filter((word) => word && !/^(on|the|of|this|in|and)$/.test(word))
+  const words = said.replace(/(\d)(am|pm|[a-z]+)/g, (_, digit, rest) => (/^(st|nd|rd|th)$/.test(rest) ? digit : `${digit} ${rest}`)).split(/\s+/).filter((word) => word && !/^(on|the|of|this|in|and)$/.test(word))
   if (!words.length) return []
   const today = dayOf(now)
   const date = new Date(now)

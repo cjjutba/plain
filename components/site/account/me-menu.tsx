@@ -8,6 +8,7 @@ import { BookmarkIcon } from "@/components/icons/bookmark";
 import { KeyIcon } from "@/components/icons/key";
 import { LogOutIcon } from "@/components/icons/log-out";
 import { SettingsIcon } from "@/components/icons/settings";
+import { useCloseOnLeave } from "@/components/site/leave";
 import { ProBadge } from "@/components/site/pro-badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -45,6 +46,7 @@ export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; op
   const [me, setMe] = useState<Account>();
   const face = useFace();
   const router = useRouter();
+  useCloseOnLeave(open, onOpenChange);
   useEffect(() => {
     void accountOnce().then((account) => account && setMe(account));
   }, []);

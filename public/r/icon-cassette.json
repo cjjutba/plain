@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-cassette",
+  "title": "Cassette icon",
+  "description": "The reels turn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/cassette.tsx",
+      "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tape\", as: \"body\", d: \"M3.5 3h9c1.24 0 2 .76 2 2v6c0 1.24-.76 2-2 2h-9c-1.24 0-2-.76-2-2v-6c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"reels\", as: \"line\", d: \"M6.5 7.25a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0ZM12 7.25a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0Z\", cut: true, stone: true },\n  { part: \"window\", as: \"line\", d: \"M5 12.75l.75-1.75h4.5l.75 1.75\", cut: true },\n]\n\n/* The reels turn. */\nconst motion: IconMotion = {\n  tape: settle(0.3),\n  reels: blink(\"8px 7.25px\"),\n  window: settle(0.3),\n}\n\nfunction CassetteIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CassetteIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/cassette.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

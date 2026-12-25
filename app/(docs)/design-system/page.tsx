@@ -45,9 +45,9 @@ const PREVIEWS: Record<string, React.ReactNode> = {
   ),
   "/design-system/iconography": (
     <span className="flex items-center gap-3 text-ink-2 [&_svg]:size-5">
-      <SearchIcon />
-      <FolderIcon />
-      <PlusIcon />
+      <SearchIcon play="none" />
+      <FolderIcon play="none" />
+      <PlusIcon play="none" />
     </span>
   ),
 };
@@ -73,12 +73,12 @@ export default function Page() {
               <li key={p.href}>
                 <Link
                   href={p.href}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-colors hover:border-line-strong focus-ring"
+                  className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card focus-ring"
                 >
                   <span aria-hidden className="grid h-[104px] place-items-center bg-canvas">
                     {PREVIEWS[p.href]}
                   </span>
-                  <span className="flex h-11 items-center justify-between gap-2 border-t border-line px-3.5 transition-colors group-hover:bg-hover">
+                  <span className="flex h-11 items-center justify-between gap-2 border-t border-line px-3.5">
                     <span className="truncate text-[14px] font-medium text-ink">{p.title}</span>
                     <span className="font-mono text-[12px] text-ink-2 tabular-nums">
                       {TOKEN_COUNTS[p.href]}
@@ -92,10 +92,10 @@ export default function Page() {
 
           <Link
             href="/docs/theming"
-            className="group flex items-center gap-3.5 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:bg-hover focus-ring"
+            className="flex items-center gap-3.5 rounded-xl border border-line bg-surface p-4 shadow-card focus-ring"
           >
             <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-fill text-ink-2">
-              <SlidersIcon className="size-4" />
+              <SlidersIcon play="none" className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14.5px] font-medium text-ink">Make it yours</span>
@@ -103,7 +103,7 @@ export default function Page() {
                 Set your own accent, radius and fonts in your CSS, and every component follows.
               </span>
             </span>
-            <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
+            <ChevronRightIcon play="none" aria-hidden className="size-4 shrink-0 text-ink-3" />
           </Link>
         </div>
       }

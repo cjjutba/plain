@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-level",
+  "title": "Spirit level icon",
+  "description": "The bubble finds the middle.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/level.tsx",
+      "content": "import { Icon, drift, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"level\", as: \"body\", d: \"M2.75 5h10.5c.93 0 1.5 .57 1.5 1.5v3c0 .93-.57 1.5-1.5 1.5h-10.5c-.93 0-1.5-.57-1.5-1.5v-3c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n  { part: \"window\", as: \"body\", d: \"M6.15 6.5h3.7c.87 0 1.4 .53 1.4 1.4v.2c0 .87-.53 1.4-1.4 1.4h-3.7c-.87 0-1.4-.53-1.4-1.4v-.2c0-.87 .53-1.4 1.4-1.4Z\", cut: true, lined: true },\n  { part: \"bubble\", as: \"line\", d: \"M7.6 8h.8\", cut: true, stone: true },\n]\n\n/* The bubble finds the middle. */\nconst motion: IconMotion = {\n  level: swing(4),\n  window: swing(4),\n  bubble: drift(1.4),\n}\n\nfunction LevelIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LevelIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/level.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

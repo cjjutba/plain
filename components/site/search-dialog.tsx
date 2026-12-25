@@ -21,6 +21,7 @@ import { START } from "@/lib/search-start";
 import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
 
+import { useCloseOnLeave } from "./leave";
 import { useLook } from "./look";
 import { ProBadge } from "./pro-badge";
 import { Thumb } from "./thumb";
@@ -51,6 +52,7 @@ const useListPage = () => useSyncExternalStore(subscribeListPage, getListPage, (
 /** What the site search opens. search.tsx loads it when it is needed. */
 export function SearchDialog(props: Props) {
   const list = useListPage();
+  useCloseOnLeave(props.open, props.onOpenChange);
   /** What had the focus before. It gets it back. */
   const before = useRef<HTMLElement | null>(null);
   return (
