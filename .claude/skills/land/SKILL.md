@@ -42,7 +42,7 @@ conflicts before you start, run
 | `public/r/` | Don't edit it. `git checkout origin/main -- public/r`, and build it again below |
 | `pnpm-lock.yaml` | Fix `package.json` first. Then `git checkout origin/main -- pnpm-lock.yaml` and `pnpm install` |
 | `registry.json` | Keep the items of both sides. If both changed one item, join its lists. The `icons` item lists every icon |
-| `lib/screens.ts`, `lib/blocks.ts`, `lib/catalog.ts`, `lib/icons.ts`, `components/docs/icon-drawings.ts`, the demo `index.tsx` files | Keep the entries of both sides, in the order of the file |
+| `lib/screens.ts`, `lib/catalog.ts`, `lib/icons.ts`, `components/docs/icon-drawings.ts`, the demo `index.tsx` files | Keep the entries of both sides, in the order of the file |
 | The same new icon on both sides | Keep the one in `main`, in `components/icons/` and in all its lists. Take it out of your change note. Then look at it where your branch uses it. If yours shows something else, give yours another name. The consistency check finds one that is listed twice |
 | The same line of code on both sides | Read why `main` changed it, with `git log -p origin/main -- <file>`. Keep both meanings. If they can't both be true, ask CJ |
 

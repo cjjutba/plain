@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 
 import { find, grouped } from "@/lib/find";
+import { ALIASES, searchKit } from "@/lib/kit-search";
 import { library } from "@/lib/library";
 import { START } from "@/lib/search-start";
 import { thumbFile } from "@/lib/thumbs";
@@ -16,7 +17,7 @@ test("a name finds the thing first, also when only its start is typed", () => {
 });
 
 test("other names for a thing find it", () => {
-  for (const [query, title] of [["modal", "Dialog"], ["kanban", "Board"], ["snackbar", "Toast"], ["login", "Pill auth"], ["padlock", "Lock"]]) expect(titles(query).slice(0, 3), query).toContain(title);
+  for (const [query, title] of [["modal", "Dialog"], ["snackbar", "Toast"], ["login", "Pill auth"], ["padlock", "Lock"]]) expect(titles(query).slice(0, 3), query).toContain(title);
 });
 
 test("what someone needs finds the screen with that state, and opens it there", () => {
@@ -74,4 +75,11 @@ test("everything has an address of its own, and what the search starts with is t
   const all = entries.map((entry) => entry.href);
   expect(new Set(all).size).toBe(all.length);
   for (const href of START) expect(all).toContain(href);
+});
+
+test("every other name in the search leads to a part that is still there", () => {
+  for (const [word, names] of Object.entries(ALIASES)) {
+    const found = searchKit(word, 100).map((hit) => hit.name);
+    for (const name of names) expect(found, `${word} finds ${name}`).toContain(name);
+  }
 });

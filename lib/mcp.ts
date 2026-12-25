@@ -13,9 +13,6 @@ import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontex
 import * as z from "zod";
 
 import {
-  blockInfo,
-  blockMarkdown,
-  blocksMarkdown,
   catalogMarkdown,
   componentInfo,
   componentMarkdown,
@@ -32,7 +29,6 @@ import {
   tokensMarkdown,
   type ComponentInfo,
 } from "@/lib/agent";
-import { BLOCKS, findBlock } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, type Category } from "@/lib/catalog";
 import { ICON_CATEGORIES, ICON_STYLES, findIcon, searchIcons, type IconCategory } from "@/lib/icons";
 import { OVERWRITE_FOR_AGENTS, RUNNERS, type Runner } from "@/lib/install";
@@ -45,15 +41,14 @@ import { KIT_VERSION, SITE_URL } from "@/lib/site";
 const INSTRUCTIONS = `Plain is a white and black React UI kit with one accent colour, installed with the shadcn CLI. Use this server whenever you build or change interface code in a project that uses Plain, or when the user asks for Plain components.
 
 How to work with it:
-1. Find it. Call search_components with what the user needs. It searches components, blocks, screens and icons at once and says which kind each result is. Prefer a screen or a block over building the same thing from components. list_components, list_blocks and list_screens show everything.
+1. Find it. Call search_components with what the user needs. It searches components, screens and icons at once and says which kind each result is. Prefer a screen over building the same thing from components. list_components and list_screens show everything.
 2. Call get_component before you write code with a component. It returns the props, a usage example and the source. Do not guess props.
 3. If the component is not in the project yet (no file at components/ui/<name>.tsx), run the command from get_install_command. If components.json has no "@plain" registry, follow get_setup_guide first. Run it with --dry-run first when the project already has files in components/ui: with no terminal the CLI stops at its first question about an existing file and leaves the rest out.
-4. For a larger part of an app, such as the frame, a members list or a table with filters, call list_blocks before you build it. get_block returns the source, and get_install_command installs it like a component.
-5. For a whole page, such as a sign in, onboarding, an issue tracker, a calendar or a mailbox, call list_screens first. get_screen returns the source, and installing it brings the blocks it is built from.
-6. For an icon, call search_icons, then install it as @plain/icon-<name>. Plain has its own set with motion built in. Do not add lucide-react or another icon package.
-7. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-full), never raw colours. The project's own token values go in its global stylesheet, not in styles/plain.css. One ink button per view. No gradients, glow or emoji.
+4. For a whole page, such as a sign in, onboarding, an issue tracker, a calendar or a mailbox, call list_screens first. get_screen returns the source, and installing it brings the parts it is built from.
+5. For an icon, call search_icons, then install it as @plain/icon-<name>. Plain has its own set with motion built in. Do not add lucide-react or another icon package.
+6. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-full), never raw colours. The project's own token values go in its global stylesheet, not in styles/plain.css. One ink button per view. No gradients, glow or emoji.
 
-Components are files the project owns, imported from "@/components/ui/<name>". Blocks are imported from "@/components/blocks/<name>", screens from "@/components/screens/<name>" and icons from "@/components/icons/<name>". There is no npm package named plain.`;
+Components are files the project owns, imported from "@/components/ui/<name>". Screens are imported from "@/components/screens/<name>" and icons from "@/components/icons/<name>". There is no npm package named plain.`;
 
 /* Every tool only reads the catalog, and the same call always returns the same thing. */
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -94,7 +89,7 @@ function unknown(names: string[]) {
     const near = searchKit(n.replaceAll("-", " "), 3).map((h) => (h.kind === "component" ? h.name : `${h.name} (${h.kind})`));
     return near.length ? `Nothing in Plain is named "${n}". Did you mean ${near.join(", ")}?` : `Nothing in Plain is named "${n}".`;
   });
-  return fail(`${lines.join("\n")}\nCall list_components for every component, list_blocks for every block, list_screens for every screen and search_icons for every icon.`);
+  return fail(`${lines.join("\n")}\nCall list_components for every component, list_screens for every screen and search_icons for every icon.`);
 }
 
 export function createServer() {
@@ -141,7 +136,7 @@ export function createServer() {
           z.object({
             name: z.string().describe("Registry name. Install it as @plain/<name>."),
             title: z.string(),
-            kind: z.enum(["component", "block", "screen", "icon"]),
+            kind: z.enum(["component", "screen", "icon"]),
             category: z.string(),
             description: z.string(),
             url: z.string(),
@@ -154,10 +149,10 @@ export function createServer() {
       const items = hits.map(({ name, title, kind, category, description, url }) => ({ name, title, kind, category, description, url }));
       const body = hits.length
         ? [
-            `${hits.length} ${hits.length === 1 ? "match" : "matches"} for "${query}", best first. Call get_component, get_block, get_screen or get_icon with a name, by its kind, for the props, usage and source. A screen or a block is already built, so use it before you put the same thing together from components.`,
+            `${hits.length} ${hits.length === 1 ? "match" : "matches"} for "${query}", best first. Call get_component, get_screen or get_icon with a name, by its kind, for the props, usage and source. A screen is already built, so use it before you put the same thing together from components.`,
             hits.map((h) => `- \`${h.name}\` (${h.kind}, ${h.title}): ${h.description}`).join("\n"),
           ].join("\n\n")
-        : `Nothing in Plain matches "${query}". Try another word, or call list_components, list_blocks and list_screens to see everything.`;
+        : `Nothing in Plain matches "${query}". Try another word, or call list_components and list_screens to see everything.`;
       return { ...text(body), structuredContent: { query, count: items.length, items } };
     },
   );
@@ -173,46 +168,12 @@ export function createServer() {
     },
     async ({ name, include_source }) => {
       const key = toKey(name);
-      if (findBlock(key)) return fail(`"${key}" is a block. Call get_block for it.`);
       if (findScreen(key)) return fail(`"${key}" is a screen. Call get_screen for it.`);
       if (key === "tokens") return fail('"tokens" is the token file. Call get_tokens for it.');
       if (findItem(key) && kindOf(key) === "icon") return fail(`"${key}" is an icon. Call get_icon for it.`);
       const options = { source: include_source ?? true };
       const doc = componentMarkdown(key, options) ?? helperMarkdown(key, options);
       return doc ? text(doc) : unknown([name]);
-    },
-  );
-
-  server.registerTool(
-    "list_blocks",
-    {
-      ...meta("list_blocks"),
-      outputSchema: z.object({
-        count: z.number(),
-        blocks: z.array(z.object({ name: z.string(), title: z.string(), category: z.string(), description: z.string(), url: z.string() })),
-      }),
-    },
-    async () => {
-      const blocks = BLOCKS.map((b) => {
-        const { name, title, category, description, url } = blockInfo(b);
-        return { name, title, category, description, url };
-      });
-      return { ...text(blocksMarkdown()), structuredContent: { count: blocks.length, blocks } };
-    },
-  );
-
-  server.registerTool(
-    "get_block",
-    {
-      ...meta("get_block"),
-      inputSchema: z.object({
-        name: z.string().trim().min(1).max(60).describe('The registry name, for example "app-shell". "@plain/app-shell" works too.'),
-        include_source: z.boolean().optional().describe("Set false to leave the source file out. Default true."),
-      }),
-    },
-    async ({ name, include_source }) => {
-      const doc = blockMarkdown(toKey(name), { source: include_source ?? true });
-      return doc ? text(doc) : fail(`No block named "${name}". The blocks are ${BLOCKS.map((b) => b.name).join(", ")}.`);
     },
   );
 
@@ -307,7 +268,7 @@ export function createServer() {
     {
       ...meta("get_install_command"),
       inputSchema: z.object({
-        names: z.array(z.string().trim().min(1).max(60)).min(1).max(40).describe('Registry names, for example ["dialog", "billing", "icon-bell"]. "tokens" is the token file alone.'),
+        names: z.array(z.string().trim().min(1).max(60)).min(1).max(40).describe('Registry names, for example ["dialog", "pill-auth-screen", "icon-bell"]. "tokens" is the token file alone.'),
         package_manager: z.enum(RUNNER_IDS).optional().describe("Which package manager runs the CLI. Default npm, which works in any project."),
       }),
       outputSchema: z.object({
@@ -422,8 +383,8 @@ export function createServer() {
 
 Work in this order:
 1. Call get_design_rules and follow it.
-2. Call list_screens and list_blocks to see if a finished screen or block covers it or part of it, then search_components or list_components to pick the rest. Use what the kit has before writing anything new.
-3. Call get_screen, get_block or get_component for each part you use, and take the props from what it returns.
+2. Call list_screens to see if a finished screen covers it or part of it, then search_components or list_components to pick the rest. Use what the kit has before writing anything new.
+3. Call get_screen or get_component for each part you use, and take the props from what it returns.
 4. If a part is not in the project yet, run the command from get_install_command. If components.json has no "@plain" registry, do get_setup_guide first.
 5. Write the screen with token classes only. Check it in light and dark.`,
           },

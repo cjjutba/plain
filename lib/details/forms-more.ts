@@ -498,7 +498,6 @@ export const DETAILS: Record<string, Details> = {
       "Handle the message in onSend, which gets the trimmed text. Don't add your own Enter handler.",
       "Pass busy and onStop together, so people can stop a reply. An onClick of your own on ComposerSend runs first, and preventDefault in it stops the stop.",
       "Set type=\"button\" on every other button in the bar, or it sends the message.",
-      "For attachments and a model menu, install the chat-composer block and change it.",
     ],
     related: ["textarea", "button", "input-group", "dropdown-menu", "form"],
   },

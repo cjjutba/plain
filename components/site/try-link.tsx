@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * Opens a free screen or block, live, in the whole window. It goes over a picture of it, above
+ * Opens a free screen, live, in the whole window. It goes over a picture of it, above
  * the link that covers the card, so the box around the picture needs `relative`.
  */
 export function TryLink({ name, title, className }: { name: string; /** What it opens, for a screen reader. */ title: string; className?: string }) {

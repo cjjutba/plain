@@ -1,4 +1,3 @@
-import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { CATEGORY_WORDS } from "@/lib/find-words";
 import { iconShapes } from "@/lib/icon-svg";
@@ -7,7 +6,7 @@ import { ALIASES } from "@/lib/kit-search";
 import type { Mode } from "@/lib/look";
 import { PRO_PRODUCTS, PRO_SETS, picturesOf, piecesOf, viewPictures, type Pictures } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
-import { blockSize, cardShots } from "@/lib/shots";
+import { cardShots } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
 import { stepLabel, stepsOf } from "@/lib/steps";
 import { viewThumb, type Thumb } from "@/lib/thumbs";
@@ -107,7 +106,6 @@ export function library(): Entry[] {
       }),
     ]),
 
-    ...BLOCKS.map((block): Entry => ({ kind: "block", title: block.title, text: block.description, from: labelIn(BLOCK_CATEGORIES, block.category), href: `/blocks/${block.name}`, pro: false, words: "", names: NAMES.get(block.name), thumb: { name: block.name }, pictures: cardShots(block.name, { size: blockSize(block.thumb) }) })),
     ...COMPONENTS.map((item): Entry => ({ kind: "component", title: item.title, text: item.description, from: labelIn(CATEGORIES, item.category), href: `/components/${item.name}`, pro: false, words: "", names: NAMES.get(item.name), thumb: { name: item.name } })),
     ...ICONS.map((icon): Entry => ({ kind: "icon", title: icon.title, text: "", from: "", href: `/icons/${icon.name}`, pro: false, words: icon.words, shapes: iconShapes(icon.name, ICON_STYLE) })),
     ...LISTS.map(([name, text]): Entry => ({ kind: "doc", title: `All ${name}`, text, from: "", href: `/${name}`, pro: false, words: "overview library list", names: [[name, 0]] })),
