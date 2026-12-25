@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bar-chart-horizontal",
+  "title": "Horizontal bar chart icon",
+  "description": "The bars grow.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bar-chart-horizontal.tsx",
+      "content": "import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M2.5 1.5h7c.62 0 1 .38 1 1v1c0 .62-.38 1-1 1h-7c-.62 0-1-.38-1-1v-1c0-.62 .38-1 1-1Z\", low: true },\n  { part: \"two\", as: \"body\", d: \"M2.5 6.5h11c.62 0 1 .38 1 1v1c0 .62-.38 1-1 1h-11c-.62 0-1-.38-1-1v-1c0-.62 .38-1 1-1Z\", stone: true },\n  { part: \"three\", as: \"body\", d: \"M2.5 11.5h4c.62 0 1 .38 1 1v1c0 .62-.38 1-1 1h-4c-.62 0-1-.38-1-1v-1c0-.62 .38-1 1-1Z\", low: true },\n]\n\n/* The bars grow. */\nconst motion: IconMotion = {\n  one: stretch(0.6, \"1.5px 3px\"),\n  two: stretch(0.6, \"1.5px 8px\", { delay: 60 }),\n  three: stretch(0.6, \"1.5px 13px\", { delay: 120 }),\n}\n\nfunction BarChartHorizontalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BarChartHorizontalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bar-chart-horizontal.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

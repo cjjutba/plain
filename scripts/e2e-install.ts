@@ -130,6 +130,16 @@ function shadcn(args: string[], log: string, cwd = app) {
   return run("pnpm", ["dlx", "shadcn@" + flags.shadcn, ...args], { cwd, log });
 }
 
+/* Windows takes a command of 8191 characters, and the names of all the items are longer. Elsewhere it is one batch. */
+function batches(names: string[]) {
+  const all: string[][] = [[]];
+  for (const name of names) {
+    if (isWindows && all.at(-1)!.join(" ").length + name.length > 7000) all.push([]);
+    all.at(-1)!.push(name);
+  }
+  return all;
+}
+
 /* Serves public/r at /r/ on a free port. */
 function serveRegistry() {
   const dir = join(root, "public", "r");
@@ -291,7 +301,7 @@ async function main() {
     await addAlone(items, relative(app, base));
 
     step("shadcn add every item (" + items.length + ")");
-    await retry("shadcn add", () => shadcn(["add", "-y", "-o", ...items.map((item) => "@plain/" + item.name)], "add"));
+    for (const [at, names] of batches(items.map((item) => "@plain/" + item.name)).entries()) await retry("shadcn add", () => shadcn(["add", "-y", "-o", ...names], "add-all-" + at));
 
     await checkFiles(items, base, registry);
     checkDependencies(items);
@@ -335,12 +345,14 @@ async function main() {
 /*
  * One of each kind: a component with a second file, one with an npm package, a
  * block with shared helpers, a screen and an icon. The nightly test adds them from
- * the live site too, so name only items the last release has.
+ * the live site too, so name only items the last release has. No screen is in both
+ * until the next one, so the screen is the first of these that is there.
  */
-const ALONE = ["button", "calendar", "team-members", "status-screen", "icon-bell"];
+const screenIn = (items: RegistryItem[]) => ["pill-auth-screen", "status-screen"].find((name) => items.some((item) => item.name === name))!;
+const alone = (items: RegistryItem[]) => ["button", "calendar", "provider-buttons", screenIn(items), "icon-bell"];
 
 async function addAlone(items: RegistryItem[], source: string) {
-  for (const name of ALONE) {
+  for (const name of alone(items)) {
     step("shadcn add @plain/" + name + " alone");
     const copy = join(work, "alone-" + name);
     /* The packages are installed again, from pnpm's store, so nothing is left over from another item. */
@@ -429,14 +441,16 @@ function checkImports(base: string, home = app, label?: string) {
 
 /* A page that uses a component, a block, a screen and an icon, so the build has to compile and style them. */
 function writeSmokePage(items: RegistryItem[], base: string) {
+  const screen = screenIn(items);
+  const use = screen === "pill-auth-screen" ? "<PillAuthScreen onLogIn={save} onSignUp={save} onSendCode={save} onCheckCode={save} onNewPassword={save} />" : "<StatusScreen />";
   const page = `"use client"
 
 import { Button } from "${importOf(items, "button")}"
 import { Badge } from "${importOf(items, "badge")}"
 import { ProviderButtons } from "${importOf(items, "provider-buttons")}"
-import { StatusScreen } from "${importOf(items, "status-screen")}"
+import { ${use.match(/\w+/)![0]} } from "${importOf(items, screen)}"
 import { CheckIcon } from "${importOf(items, "icon-check")}"
-
+${use.includes("{save}") ? "\nconst save = async () => {}\n" : ""}
 export default function Page() {
   return (
     <main className="bg-fill text-ink rounded-pill">
@@ -445,7 +459,7 @@ export default function Page() {
       </Button>
       <Badge>installed</Badge>
       <ProviderButtons onProvider={async () => {}} />
-      <StatusScreen />
+      ${use}
     </main>
   )
 }

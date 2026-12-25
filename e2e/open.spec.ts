@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { everything } from "./changed";
-import { BLOCK_VIEWS, COMPONENT_PAGES, SCREEN_VIEWS, SITE, type Opened } from "./pages";
+import { COMPONENT_PAGES, SCREEN_VIEWS, SITE, type Opened } from "./pages";
 import { SIZES, expect, open, pick, settled, test } from "./test";
 
 /*
@@ -133,5 +133,4 @@ const pinned = (path: string, mode: string) => `${path}${path.includes("?") ? "&
 
 opens("Site", SITE, same);
 opens("Component", COMPONENT_PAGES, same);
-opens("Block", BLOCK_VIEWS, pinned);
 opens("Screen", SCREEN_VIEWS, pinned);

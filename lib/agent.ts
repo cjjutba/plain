@@ -2,7 +2,7 @@
  * The kit as text for coding agents. One place turns the catalog, the
  * registry and the files on disk into markdown, and three things serve it:
  * the MCP server (lib/mcp.ts), /llms.txt, and the .md page of each component,
- * block and screen.
+ * screen and icon.
  *
  * Server only. It reads components/ui, components/blocks,
  * components/screens, components/icons and the token file from disk, so the routes that call
@@ -11,7 +11,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { BLOCKS, BLOCK_CATEGORIES, blocksIn, findBlock, type Block } from "@/lib/blocks";
 import { CATEGORIES, COMPONENTS, DESIGN_PAGES, DOC_PAGES, byCategory, findComponent, type Category, type Item } from "@/lib/catalog";
 import { componentDetails } from "@/lib/details";
 import { iconSvg } from "@/lib/icon-svg";
@@ -247,32 +246,28 @@ export function componentPrompt(item: Item) {
 }
 
 /* ------------------------------------------------------------------ */
-/* One block or screen                                                  */
+/* One screen                                                           */
 /* ------------------------------------------------------------------ */
 
-/* A screen has everything a block has but the category, so both go through the same four functions. */
-type Kind = "block" | "screen";
-type Built = Pick<Block, "name" | "title" | "description" | "usage" | "notes" | "props">;
-
-function builtInfo(kind: Kind, item: Built) {
+export function screenInfo(item: Screen) {
   return {
     name: item.name,
     title: item.title,
     description: item.description,
     /** The file the CLI writes. */
-    file: `components/${kind}s/${item.name}.tsx`,
+    file: `components/screens/${item.name}.tsx`,
     ...brought(item.name),
-    url: `${SITE_URL}/${kind}s/${item.name}`,
-    markdown: `${SITE_URL}/${kind}s/${item.name}.md`,
+    url: `${SITE_URL}/screens/${item.name}`,
+    markdown: `${SITE_URL}/screens/${item.name}.md`,
   };
 }
 
-export const blockInfo = (block: Block) => ({ ...builtInfo("block", block), category: block.category });
-export const screenInfo = (screen: Screen) => builtInfo("screen", screen);
-
-/** The whole page for one block or screen, as markdown. */
-function builtMarkdown(kind: Kind, item: Built, label: string, source: boolean) {
-  const info = builtInfo(kind, item);
+/** The whole page for one screen, as markdown. */
+export function screenMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
+  const item = findScreen(name);
+  if (!item) return null;
+  const info = screenInfo(item);
+  const label = `screen, a whole page, ${SCREEN_CATEGORIES.find((c) => c.id === item.category)!.label}`;
   const names = (parts: string[]) => parts.map((p) => `\`@plain/${p}\``).join(", ");
   const blocks = info.parts.filter((p) => kindOf(p) === "block");
   const components = info.parts.filter((p) => kindOf(p) === "component");
@@ -300,28 +295,18 @@ function builtMarkdown(kind: Kind, item: Built, label: string, source: boolean) 
   return out.join("\n\n") + "\n";
 }
 
-export function blockMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
-  const block = findBlock(name);
-  return block ? builtMarkdown("block", block, `block, ${BLOCK_CATEGORIES.find((c) => c.id === block.category)!.label}`, source) : null;
-}
-
-export function screenMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
-  const screen = findScreen(name);
-  return screen ? builtMarkdown("screen", screen, `screen, a whole page, ${SCREEN_CATEGORIES.find((c) => c.id === screen.category)!.label}`, source) : null;
-}
-
-/** What the "open in" buttons hand over for a block or a screen. See componentPrompt. */
-function builtPrompt(kind: Kind, item: Built) {
-  const info = builtInfo(kind, item);
+/** What the "open in" buttons hand over for a screen. See componentPrompt. */
+export function screenPrompt(item: Screen) {
+  const info = screenInfo(item);
   const build = (example: string[]) =>
     [
-      `Add the "${item.title}" ${kind} from Plain to my React project.`,
+      `Add the "${item.title}" screen from Plain to my React project.`,
       "",
       `What it is: ${item.description}`,
       "",
       "1. Install it with the shadcn CLI, from the project root:",
       `   ${installCommand([item.name])}`,
-      `   This writes ${info.file}, the Plain ${kind === "screen" ? "blocks and components" : "components"} it uses, and Plain's tokens to styles/plain.css.`,
+      `   This writes ${info.file}, the Plain components it uses, and Plain's tokens to styles/plain.css.`,
       ...promptSetup(),
       "",
       ...example,
@@ -330,44 +315,31 @@ function builtPrompt(kind: Kind, item: Built) {
       "",
       `Docs: ${info.url}`,
       `Props and source as markdown: ${info.markdown}`,
-      `Plain's MCP server has every screen, block and component, if you can connect one: ${MCP_URL}`,
+      `Plain's MCP server has every screen and component, if you can connect one: ${MCP_URL}`,
     ].join("\n");
   const full = build(["2. Use it like this:", "", item.usage.replace(/^(?=.)/gm, "   ")]);
   return { full, link: encodeURIComponent(full).length <= LINK_LIMIT ? full : build([`2. Take the usage example from ${info.markdown}.`]) };
 }
 
-export const blockPrompt = (block: Block) => builtPrompt("block", block);
-export const screenPrompt = (screen: Screen) => builtPrompt("screen", screen);
-
 export function screensMarkdown() {
   return (
     [
       "# Plain screens",
-      "Whole pages and whole flows, built from Plain blocks and components. Some are in Plain's own look and work together as one app. The rest, such as the sign in and onboarding flows, each have a look of their own. Each one is a file the project owns, and installing it brings every block it uses. Call get_screen with a name for its props, usage and source.",
+      "Whole pages and whole flows, built from Plain components. Each has a look of its own, in light and dark. Each one is a file the project owns, and installing it brings every part it uses. Call get_screen with a name for its props, usage and source.",
       ...SCREEN_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(screensIn(c.id).map((s) => `\`${s.name}\`: ${s.description}`))].join("\n\n")),
     ].join("\n\n") + "\n"
   );
 }
 
-export function blocksMarkdown() {
-  return (
-    [
-      "# Plain blocks",
-      "Parts of an app, built from Plain components. Each one is a file the project owns. Call get_block with a name for its props, usage and source.",
-      ...BLOCK_CATEGORIES.map((c) => [`## ${c.label}`, c.text, list(blocksIn(c.id).map((b) => `\`${b.name}\`: ${b.description}`))].join("\n\n")),
-    ].join("\n\n") + "\n"
-  );
-}
-
-/** A shared helper from lib: the hooks and functions the blocks import. */
+/** What the screens share: a helper from lib, or a part in components/blocks such as the sign in buttons. */
 export function helperMarkdown(name: string, { source = true }: { source?: boolean } = {}) {
   const item = findItem(name);
-  if (!item || kindOf(name) !== "helper") return null;
+  if (!item || !["helper", "block"].includes(kindOf(name)!)) return null;
   const out = [
     `# ${item.title}`,
     item.description,
     list([`Registry name: \`@plain/${name}\``, `File: ${code(filesOf(name))}`]),
-    "The blocks and screens that use it bring it along. To add it on its own:",
+    "The screens that use it bring it along. To add it on its own:",
     fence("bash", installCommand([name])),
   ];
   if (source) out.push("## Source", ...sources(name, "the file the CLI copies into the repo."));
@@ -854,8 +826,8 @@ export function llmsText() {
       "> Plain is a white and black React UI kit with one accent colour: one token file and a set of components built on Radix, with Base UI for the four parts Radix does not have. It ships as a shadcn registry, so the CLI copies each component into your repo as a file you own.",
       [
         `- Install: run \`${RUNNERS.npm} shadcn@latest ${REGISTRY_ADD}\` once, then \`${installCommand(["button"])}\`, then import styles/plain.css last in the global stylesheet. The steps, and the shadcn files it replaces: ${SITE_URL}/docs/installation`,
-        `- MCP server: ${MCP_URL} (Streamable HTTP, no key). It can search the components, blocks, screens and icons, return the props, usage and source of any of them, and give the install command.`,
-        `- Every component page is also plain markdown at ${SITE_URL}/components/<name>.md, every block page at ${SITE_URL}/blocks/<name>.md, every screen page at ${SITE_URL}/screens/<name>.md, and every icon page at ${SITE_URL}/icons/<name>.md.`,
+        `- MCP server: ${MCP_URL} (Streamable HTTP, no key). It can search the components, screens and icons, return the props, usage and source of any of them, and give the install command.`,
+        `- Every component page is also plain markdown at ${SITE_URL}/components/<name>.md, every screen page at ${SITE_URL}/screens/<name>.md, and every icon page at ${SITE_URL}/icons/<name>.md.`,
         `- Each registry item is JSON at ${REGISTRY_URL.replace("{name}", "<name>")}.`,
       ].join("\n"),
       "## Docs",
@@ -863,8 +835,6 @@ export function llmsText() {
       "## Design system",
       list(DESIGN_PAGES.map((p) => `[${p.title}](${SITE_URL}${p.href}): ${p.text}`)),
       ...CATEGORIES.map((c) => [`## Components: ${c.label}`, list(byCategory(c.id).map((i) => `[${i.title}](${SITE_URL}/components/${i.name}.md): ${i.description}`))].join("\n\n")),
-      "## Blocks",
-      list(BLOCKS.map((b) => `[${b.title}](${SITE_URL}/blocks/${b.name}.md): ${b.description}`)),
       "## Screens",
       list(SCREENS.map((s) => `[${s.title}](${SITE_URL}/screens/${s.name}.md): ${s.description}`)),
       "## Plain Pro",

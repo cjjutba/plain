@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-heart-check",
+  "title": "Heart check icon",
+  "description": "It is a match.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/heart-check.tsx",
+      "content": "import { Icon, beat, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"heart\", as: \"body\", d: \"M8 4.25C8.6 3 9.75 2.25 11 2.25C13 2.25 14.5 3.85 14.5 6C14.5 9 12.2 11.5 8.9 13.6C8.6 13.8 8.3 13.9 8 13.9C7.7 13.9 7.4 13.8 7.1 13.6C3.8 11.5 1.5 9 1.5 6C1.5 3.85 3 2.25 5 2.25C6.25 2.25 7.4 3 8 4.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.6 8.08l1.62 1.62 3.18 -3.6\", cut: true, stone: true },\n]\n\n/* It is a match. */\nconst motion: IconMotion = {\n  heart: beat(\"8px 9px\"),\n  mark: draw({ delay: 80 }),\n}\n\nfunction HeartCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HeartCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/heart-check.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

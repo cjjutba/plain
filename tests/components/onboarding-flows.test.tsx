@@ -12,7 +12,6 @@ import { LimeOnboardingScreen } from "@/components/screens/lime-onboarding-scree
 import { MidnightOnboardingScreen } from "@/components/screens/midnight-onboarding-screen"
 import { MosaicOnboardingScreen } from "@/components/screens/mosaic-onboarding-screen"
 import { NeonOnboardingScreen } from "@/components/screens/neon-onboarding-screen"
-import { OnboardingScreen } from "@/components/screens/onboarding-screen"
 import { PaperOnboardingScreen } from "@/components/screens/paper-onboarding-screen"
 import { PeachOnboardingScreen } from "@/components/screens/peach-onboarding-screen"
 import { PlumOnboardingScreen } from "@/components/screens/plum-onboarding-screen"
@@ -598,17 +597,6 @@ describe("the rest of what they do", () => {
     expect(document.activeElement?.closest("[inert]")).toBeNull()
   })
 
-  test("the short flow never shows the workspace again when its step goes away", async () => {
-    const onDone = vi.fn()
-    const uses = [{ id: "one", title: "One", text: "", icon: null }]
-    const { rerender } = render(<OnboardingScreen onCreate={nothing} uses={uses} onUse={nothing} onImport={nothing} onDone={onDone} defaultStep={1} />)
-    rerender(<OnboardingScreen onCreate={nothing} uses={[]} onUse={nothing} onImport={nothing} onDone={onDone} defaultStep={1} />)
-    expect(screen.getByText("Bring in your issues")).toBeTruthy()
-    rerender(<OnboardingScreen onCreate={nothing} uses={[]} onUse={nothing} onDone={onDone} defaultStep={1} />)
-    expect(onDone).toHaveBeenCalledOnce()
-    expect(screen.queryByRole("button", { name: /create workspace/i })).toBeNull()
-  })
-
   test("deck keeps its place in the history when the name is saved", async () => {
     const onStepChange = vi.fn()
     show(flow("deck"), { defaultStep: "name", onStepChange })
@@ -828,42 +816,6 @@ describe("the rest of what they do", () => {
     expect(onStepChange.mock.calls.flat()).not.toContain("done")
   })
 
-  test("the short flow makes one workspace for someone who left while it was made", async () => {
-    const { call, answer } = held()
-    const { leaveAndReturn } = show({ ...flow("focus"), Screen: OnboardingScreen, props: {}, answers: undefined }, { onCreate: call, uses: [{ id: "one", title: "One", text: "", icon: null }], onUse: nothing })
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Ada Labs" } })
-    await press(/create workspace/i)
-    expect(call).toHaveBeenCalledOnce()
-    await leaveAndReturn()
-    await press(/create workspace/i)
-    await answer(0)
-    await pass(1000)
-    expect(call).toHaveBeenCalledOnce()
-    expect(screen.getByText("What will you use it for?")).toBeTruthy()
-  })
-
-  test("the short flow checks the code once for someone who left while it was checked", async () => {
-    document.elementFromPoint ??= () => null
-    const { call, answer } = held()
-    const { leaveAndReturn } = show({ ...flow("focus"), Screen: OnboardingScreen, props: {}, answers: undefined }, { onVerify: call, onCreate: nothing, uses: [{ id: "one", title: "One", text: "", icon: null }], onUse: nothing })
-    const type = () => fireEvent.change(screen.getByRole("textbox", { name: "6 digit code" }), { target: { value: "123456" } })
-    type()
-    await pass(100)
-    await leaveAndReturn()
-    type()
-    await answer(0)
-    await pass(1000)
-    expect(call).toHaveBeenCalledOnce()
-    /* Both answers came, and they are one step on, not two. */
-    expect(screen.getByText("Create a workspace")).toBeTruthy()
-  })
-
-  test("the short flow goes to the app once", async () => {
-    const onDone = vi.fn()
-    render(<OnboardingScreen onCreate={async () => {}} uses={[{ id: "one", title: "One", text: "", icon: null }]} onUse={async () => {}} onDone={onDone} defaultStep={1} />)
-    await press(/skip/i, 2)
-    expect(onDone).toHaveBeenCalledOnce()
-  })
 })
 
 describe("the hooks", () => {

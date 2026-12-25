@@ -5,7 +5,6 @@ import { DocPage, docMeta } from "@/components/docs/doc";
 import { A, List } from "@/components/docs/page";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { Code } from "@/components/site/frame";
-import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { SCREEN_COUNT } from "@/lib/screens";
@@ -83,15 +82,15 @@ export default function Page() {
                   all live on the <A href="/components">components page</A>.
                 </>,
                 <>
-                  <strong className="font-medium text-ink">{BLOCK_COUNT} blocks and {SCREEN_COUNT} screens.</strong> <A href="/blocks">Blocks</A> are parts of an app, and{" "}
-                  <A href="/screens">screens</A> are whole pages made of them.
+                  <strong className="font-medium text-ink">{SCREEN_COUNT} screens.</strong> They are whole pages and whole flows, such as signing in. See the{" "}
+                  <A href="/screens">screens page</A>.
                 </>,
                 <>
                   <strong className="font-medium text-ink">{ICONS.length} icons.</strong> Plain draws its own, in {ICON_STYLES.length} styles, and they
                   move when they are used. See the <A href="/icons">icons page</A>.
                 </>,
                 <>
-                  <strong className="font-medium text-ink">Plain Pro, if you want more.</strong> Whole apps and more sets of screens, paid{" "}
+                  <strong className="font-medium text-ink">Plain Pro, if you want more.</strong> Whole apps, their <A href="/blocks">blocks</A> and more sets of screens, paid{" "}
                   <A href="/pricing">once or yearly</A>. It has a Pro badge wherever you meet it. Everything else is free.
                 </>,
                 <>

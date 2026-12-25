@@ -10,7 +10,7 @@ it the way a person would. GitHub runs it in three ways:
 | Every night on `main`, and a release | Every step of every screen | All three |
 
 A change is risky when it touches signing in, the account or paying, a file under 12 or more
-screens and blocks, or something on every page, such as the bar at the top, the tokens or a package. The
+screens, or something on every page, such as the bar at the top, the tokens or a package. The
 job "Build the site" prints which browsers it chose and why. `e2e/changed.ts` has the
 rules. A bug that shows only in Safari's engine or Firefox can wait until the night to be found,
 so fix what the night finds first. A change that no browser can show, such as one to the docs in
@@ -43,8 +43,8 @@ uses a server that is already running, so build again after a change.
 | `E2E_URL=http://...` | Tests a site that is already up, and starts nothing |
 | `E2E_CHROMIUM=<path>` | A Chromium that is already installed, when Playwright can't find its own |
 
-A new screen, step or block is found by itself, from `lib/screens.ts`,
-`lib/blocks.ts` and the list of steps in its demo.
+A new screen or step is found by itself, from `lib/screens.ts`,
+and the list of steps in its demo.
 
 ## Which browsers you have
 
@@ -76,7 +76,7 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
   night the whole scan runs in dark too. `KNOWN` in the file lists what we have not fixed.
 - **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;
   a whole onboarding with Back and Forward, an address that is taken and an invite
-  that fails; an icon picked from a list; an issue made, changed, deleted and undone. Each by keyboard alone, with
+  that fails; an icon picked from a list; an issue changed, deleted and brought back. Each by keyboard alone, with
   a mouse, and at the size of a phone. By keyboard, everything is reached with Tab
   or Shift and Tab, and has to show its focus.
 - **The site** (`site.spec.ts`): the links at the top, the search and the

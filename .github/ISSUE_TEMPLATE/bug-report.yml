@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in a component, block, screen, icon or the site does not work as it should.
+description: Something in a component, screen, icon or the site does not work as it should.
 labels: ["bug"]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: item
     attributes:
       label: Where
-      description: The component, block, screen or icon, or the page on the site.
+      description: The component, screen or icon, or the page on the site.
       placeholder: "@plain/select, or https://plain.cjjutba.dev/components/select"
     validations:
       required: true

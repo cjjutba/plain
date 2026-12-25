@@ -20,12 +20,10 @@ const nextConfig: NextConfig = {
    */
   outputFileTracingIncludes: {
     "/components/*": ["./components/ui/**/*", "./components/docs/examples/**/*"],
-    "/blocks/*": ["./components/blocks/**/*"],
     "/screens/*": ["./components/screens/**/*"],
     "/icons/*": ["./components/icons/**/*"],
     "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./lib/*.ts", "./registry/plain/tokens.css"],
     "/api/markdown/*": ["./components/ui/**/*"],
-    "/api/markdown/blocks/*": ["./components/blocks/**/*"],
     "/api/markdown/screens/*": ["./components/screens/**/*"],
     "/api/markdown/icons/*": ["./components/icons/**/*"],
     "/llms.txt": ["./registry/plain/tokens.css"],
@@ -55,7 +53,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       /* The page is the one to index, not its markdown copy. */
-      ...["components", "blocks", "screens", "icons"].map((section) => ({
+      ...["components", "screens", "icons"].map((section) => ({
         source: `/${section}/:name([a-z0-9-]+).md`,
         headers: [{ key: "Link", value: `<${SITE_URL}/${section}/:name>; rel="canonical"` }],
       })),
@@ -65,7 +63,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/components/:name([a-z0-9-]+).md", destination: "/api/markdown/:name" },
-      { source: "/blocks/:name([a-z0-9-]+).md", destination: "/api/markdown/blocks/:name" },
       { source: "/screens/:name([a-z0-9-]+).md", destination: "/api/markdown/screens/:name" },
       { source: "/icons/:name([a-z0-9-]+).md", destination: "/api/markdown/icons/:name" },
       /* Accounts and buying are answered by a server of their own. docs/ACCOUNTS.md */
@@ -79,10 +76,17 @@ const nextConfig: NextConfig = {
       { source: "/apps/:path*", destination: "/products", permanent: false },
       /* Each set of Pro screens is a group on the screens page, like the free ones. */
       { source: "/products/:set(billing|booking|money|applications|studio|console)", destination: "/screens/:set", permanent: true },
-      { source: "/blocks/filter-table", destination: "/blocks/issue-table", permanent: true },
+      /* The free blocks are gone. A name may come back for a block of a product, so a browser does not keep these. */
+      { source: "/blocks/:name(layout|settings|data|ai|filter-table|activity-feed|agent-steps|analytics|api-keys|app-shell|approval-card|billing|board|chat-composer|chat-thread|comments|danger-zone|detail-panel|event-calendar|issue-table|notification-panel|page-header|plan-picker|settings-group|team-members)", destination: "/blocks", permanent: false },
+      { source: "/blocks/:name(auth|provider-buttons|verify-code)", destination: "/screens/auth", permanent: false },
+      { source: "/blocks/:name(onboarding|create-workspace|setup-checklist)", destination: "/screens/onboarding", permanent: false },
       /* The single sign in and sign up pages became whole flows. */
       { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens/auth", permanent: true },
       { source: "/screens/:name(sign-in-screen|email-sign-in-screen|split-sign-in-screen|sign-up-screen|forgot-password-screen|check-email-screen)", destination: "/screens/auth", permanent: true },
+      /* The first screens, in Plain's own look. The ones with a look of their own took their place. */
+      { source: "/screens/onboarding-screen", destination: "/screens/onboarding", permanent: true },
+      { source: "/screens/:name(overview-screen|inbox-screen|issues-screen|issue-detail-screen|board-screen|projects-screen|calendar-screen|ask-screen|chat-screen|settings-screen|plans-screen|status-screen)", destination: "/screens", permanent: true },
+      { source: "/try/:name(onboarding-screen|overview-screen|inbox-screen|issues-screen|issue-detail-screen|board-screen|projects-screen|calendar-screen|ask-screen|chat-screen|settings-screen|plans-screen|status-screen)", destination: "/screens", permanent: true },
       /* Ten design system pages became five. */
       { source: "/design-system/:name(shadows|layers)", destination: "/design-system/colour#:name", permanent: true },
       { source: "/design-system/spacing", destination: "/design-system/typography#grid", permanent: true },
