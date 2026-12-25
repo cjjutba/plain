@@ -862,7 +862,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 
 /* A page, and the address of a card on it that is a link. */
 const CARDS = [
-  ["/", "/products/clinic-notes-app"],
+  ["/", "/products/ai-assistant-app"],
   ["/products", "/products/clinic-notes-app"],
   ["/products/ai-assistant-app", "/products/ai-assistant-app/flow-welcome"],
   ["/pro", "/screens#billing"],
