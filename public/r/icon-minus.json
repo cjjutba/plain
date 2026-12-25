@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/minus.tsx",
-      "content": "import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* The line draws in to its middle and springs back out. */\nconst motion: IconMotion = {\n  line: {\n    frames: [\n      { transform: \"scaleX(1)\", easing: EASE_OUT },\n      { transform: \"scaleX(0.45)\", offset: 0.32, easing: SPRING },\n      { transform: \"scaleX(1)\" },\n    ],\n  },\n}\n\nfunction MinusIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"line\" d=\"M3 8h10\" strokeWidth={2.25} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"line\" d=\"M3 8h10\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { MinusIcon }\n",
+      "content": "import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M3 8h10\", stone: true },\n]\n\n/* The line draws in to its middle and springs back out. */\nconst motion: IconMotion = {\n  line: stretch(0.5),\n}\n\nfunction MinusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MinusIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/minus.tsx"
     }

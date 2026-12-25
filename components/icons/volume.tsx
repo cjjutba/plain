@@ -1,44 +1,20 @@
-import { EASE_IN, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "speaker", as: "body", d: "M6.6 2.9c1-.8 2.05-.3 2.05 1v8.2c0 1.3-1.05 1.8-2.05 1l-1.5-1.2c-.35-.3-.75-.4-1.2-.4h-.2c-1.45 0-2.2-1.1-2.2-3.5s.75-3.5 2.2-3.5h.2c.45 0 .85-.1 1.2-.4Z" },
+  { part: "near", as: "line", d: "M11 6.3c.45 1.15.45 2.25 0 3.4", stone: true },
+  { part: "far", as: "line", d: "M13.35 4.6c1 2.25 1 4.55 0 6.8", stone: true },
+]
 
 /* The sound goes out from the speaker, one wave after the other. */
 const motion: IconMotion = {
-  near: {
-    duration: 580,
-    frames: [
-      { transform: "translateX(0px)", opacity: 1, easing: EASE_IN },
-      { transform: "translateX(-1.25px)", opacity: 0, offset: 0.26, easing: SPRING },
-      { transform: "translateX(0px)", opacity: 1 },
-    ],
-  },
-  far: {
-    delay: 90,
-    duration: 490,
-    frames: [
-      { transform: "translateX(0px)", opacity: 1, easing: EASE_IN },
-      { transform: "translateX(-1.25px)", opacity: 0, offset: 0.26, easing: SPRING },
-      { transform: "translateX(0px)", opacity: 1 },
-    ],
-  },
+  speaker: pop(0.93, "4px 8px"),
+  near: nudge(0.9, 0, { delay: 60 }),
+  far: nudge(1.1, 0, { delay: 130 }),
 }
 
-function VolumeIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="speaker" d="M8.5 2.9v10.2a1.2 1.2 0 0 1-2 .9L4 11.75a.6.6 0 0 0-.4-.15h-.85A1.75 1.75 0 0 1 1 9.85v-3.7A1.75 1.75 0 0 1 2.75 4.4h.85a.6.6 0 0 0 .4-.15L6.5 2a1.2 1.2 0 0 1 2 .9Z" {...SOLID} />
-          <path data-part="near" d="M10.8 6.1a2.9 2.9 0 0 1 0 3.8" />
-          <path data-part="far" d="M12.7 4.1a5.7 5.7 0 0 1 0 7.8" />
-        </>
-      ) : (
-        <>
-          <path data-part="speaker" d="M7.75 3.1v9.8a.6.6 0 0 1-1 .46L4.3 11.1a1 1 0 0 0-.66-.25H2.75a1 1 0 0 1-1-1v-3.7a1 1 0 0 1 1-1h.89a1 1 0 0 0 .66-.25l2.45-2.26a.6.6 0 0 1 1 .46Z" />
-          <path data-part="near" d="M10.4 6.1a2.9 2.9 0 0 1 0 3.8" />
-          <path data-part="far" d="M12.4 4.1a5.7 5.7 0 0 1 0 7.8" />
-        </>
-      )}
-    </Icon>
-  )
+function VolumeIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { VolumeIcon }

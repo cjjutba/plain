@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { Icon, type IconPlay, type IconProps, type IconVariant } from "@/components/icons/icon";
 import { SearchIcon } from "@/components/icons/search";
 import { Seg } from "@/components/site/look";
-import { useOnDemand } from "@/components/site/on-demand";
 import { Button } from "@/components/ui/button";
 import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from "@/components/ui/empty-state";
 import { SearchField } from "@/components/ui/search-field";
@@ -19,16 +18,12 @@ import type { Outline } from "./icon-outlines";
 import { IconStyleSync, useIconStyle } from "./icon-style";
 import { goToField, useSlashKey } from "./slash-key";
 
-/* The default style comes with the page. The code of the icons, which has every style, comes when someone reaches for another. */
-const loadDrawings = () => import("./icon-drawings").then((m) => m.DRAWINGS);
-type Drawings = { outlines: Record<string, Outline>; full: Awaited<ReturnType<typeof loadDrawings>> | null };
-const DrawingsContext = createContext<Drawings>({ outlines: {}, full: null });
+/* The drawings come with the page, so it needs the code of no icon. Each one has every style in it. */
+const DrawingsContext = createContext<Record<string, Outline>>({});
 
-/** One icon by name. The default style stays until another has arrived, so the page is never empty in between. */
-function Drawing({ name, variant = ICON_STYLE, ...props }: IconProps & { name: IconName }) {
-  const { outlines, full } = useContext(DrawingsContext);
-  const Full = full?.[name];
-  return variant === ICON_STYLE || !Full ? <Icon {...outlines[name]} {...props} /> : <Full variant={variant} {...props} />;
+/** One icon by name. */
+function Drawing({ name, ...props }: IconProps & { name: IconName }) {
+  return <Icon {...useContext(DrawingsContext)[name]} {...props} />;
 }
 
 /** The address of an icon, opened in the style that was picked. */
@@ -39,12 +34,9 @@ function dropCategory() {
   if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
 }
 
-/** `selected` has the solid drawings of the sidebar in "In an app", so that part needs no code of its own. */
-export function IconLibrary({ outlines, selected }: { outlines: Record<string, Outline>; selected: Record<string, Outline> }) {
+export function IconLibrary({ outlines }: { outlines: Record<string, Outline> }) {
   const router = useRouter();
   const [style, setStyle] = useIconStyle();
-  const [full, wantFull] = useOnDemand(loadDrawings, useCallback(() => setStyle(ICON_STYLE), [setStyle]));
-  const drawings = useMemo(() => ({ outlines, full }), [outlines, full]);
   const [size, setSize] = useState("24");
   const [play, setPlay] = useState<IconPlay>("hover");
   const [query, setQuery] = useState("");
@@ -76,11 +68,6 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
     };
   }, []);
 
-  /* An address with another style in it asks for the drawings too. */
-  useEffect(() => {
-    if (style !== ICON_STYLE) wantFull();
-  }, [style, wantFull]);
-
   /* Icons used to be parts of this page, so /icons#lock goes to the page of the lock. */
   useEffect(() => {
     const icon = findIcon(window.location.hash.slice(1));
@@ -94,9 +81,9 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
     : ICON_CATEGORIES.map((c) => ({ ...c, icons: ICONS.filter((i) => i.category === c.id) }));
 
   return (
-    <DrawingsContext value={drawings}>
+    <DrawingsContext value={outlines}>
       <IconStyleSync />
-      <div className="mt-8 flex flex-wrap items-center gap-2.5" onPointerEnter={wantFull} onFocus={wantFull}>
+      <div className="mt-8 flex flex-wrap items-center gap-2.5">
         <SearchField
           ref={input}
           value={query}
@@ -170,7 +157,7 @@ export function IconLibrary({ outlines, selected }: { outlines: Record<string, O
       <h2 className="mt-16 text-[20px] font-semibold tracking-[-0.015em]">
         In an app
       </h2>
-      <InUse play={play} selected={selected} />
+      <InUse play={play} />
     </DrawingsContext>
   );
 }
@@ -183,7 +170,7 @@ const NAV: { title: string; icon: IconName }[] = [
   { title: "Settings", icon: "settings" },
 ];
 
-function InUse({ play, selected }: { play: IconPlay; selected: Record<string, Outline> }) {
+function InUse({ play }: { play: IconPlay }) {
   const [active, setActive] = useState("Inbox");
   return (
     <div className="mt-5 grid gap-3 md:grid-cols-[264px_minmax(0,1fr)]">
@@ -192,7 +179,7 @@ function InUse({ play, selected }: { play: IconPlay; selected: Record<string, Ou
           {NAV.map(({ title, icon }) => (
             <SidebarMenuItem key={title}>
               <SidebarMenuButton isActive={active === title} onClick={() => setActive(title)}>
-                {active === title ? <Icon {...selected[icon]} play={play} /> : <Drawing name={icon} play={play} />}
+                <Drawing name={icon} variant={active === title ? "solid" : "outline"} play={play} />
                 <span>{title}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -1,31 +1,18 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "line", as: "line", d: "M13.9 12.9c-.3-4.2-2.5-6.4-6.6-6.4H3" },
+  { part: "head", as: "line", d: "M6 10.4C5.39 8.49 4.18 7.19 2.1 6.5C4.18 5.81 5.39 4.51 6 2.6", stone: true },
+]
 
 /* It draws back, darts towards the sender and springs home. */
 const motion: IconMotion = {
-  arrow: {
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(0.6px, 0px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translate(-2px, 0px)", offset: 0.48, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  line: nudge(-1.2, 0),
+  head: nudge(-1.6, 0),
 }
 
-function ReplyIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="arrow" d="M13.5 12.75V11.5a4 4 0 0 0-4-4h-7M6.25 3.75 2.5 7.5l3.75 3.75" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="arrow" d="M13.5 12.75V11.5a4 4 0 0 0-4-4h-7M6.25 3.75 2.5 7.5l3.75 3.75" />
-        </>
-      )}
-    </Icon>
-  )
+function ReplyIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ReplyIcon }

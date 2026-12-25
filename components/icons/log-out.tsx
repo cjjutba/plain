@@ -1,33 +1,19 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "door", as: "line", d: "M7.5 2H6.25c-2.9 0-4.4 1.5-4.4 4.4v3.2c0 2.9 1.5 4.4 4.4 4.4H7.5" },
+  { part: "arrow", as: "line", d: "M6.5 8h7.25", stone: true },
+  { part: "arrow", as: "line", d: "M10.95 4.6C11.46 6.26 12.49 7.39 14.25 8C12.49 8.61 11.46 9.74 10.95 11.4", stone: true },
+]
 
 /* The arrow draws back, darts out of the door and springs home. */
 const motion: IconMotion = {
-  arrow: {
-    frames: [
-      { transform: "translate(0px, 0px)", easing: EASE_OUT },
-      { transform: "translate(-0.75px, 0px)", offset: 0.2, easing: EASE_OUT },
-      { transform: "translate(2px, 0px)", offset: 0.48, easing: SPRING },
-      { transform: "translate(0px, 0px)" },
-    ],
-  },
+  arrow: nudge(1.6, 0),
+  door: shift(-0.4, 0, { delay: 100 }),
 }
 
-function LogOutIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="door" d="M4.75 2h1.75a0.75 0.75 0 0 1 0.75 0.75v10.5a0.75 0.75 0 0 1 -0.75 0.75h-1.75a2.75 2.75 0 0 1 -2.75 -2.75v-6.5a2.75 2.75 0 0 1 2.75 -2.75Z" {...SOLID} />
-          <path data-part="arrow" d="M9.25 8h4.5M11.75 5.75 14 8l-2.25 2.25" />
-        </>
-      ) : (
-        <>
-          <path data-part="door" d="M6.25 2.75h-1.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h1.5" />
-          <path data-part="arrow" d="M6.5 8h7M10.5 5l3 3-3 3" />
-        </>
-      )}
-    </Icon>
-  )
+function LogOutIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { LogOutIcon }

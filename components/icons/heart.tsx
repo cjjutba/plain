@@ -1,34 +1,18 @@
-import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, beat, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "heart", as: "body", d: "M8 13.9c-3.7-1.8-6.25-4.3-6.25-7.4 0-2.3 1.5-3.9 3.5-3.9 1.2 0 2.1.5 2.75 1.5.65-1 1.55-1.5 2.75-1.5 2 0 3.5 1.6 3.5 3.9 0 3.1-2.55 5.6-6.25 7.4Z" },
+  { part: "glint", as: "line", d: "M4.6 6.9c0-.9.35-1.45 1-1.6", cut: true, stone: true },
+]
 
 /* It beats twice, the second time softer. */
 const motion: IconMotion = {
-  heart: {
-    duration: 600,
-    frames: [
-      { transform: "scale(1)", easing: EASE_OUT },
-      { transform: "scale(0.86)", offset: 0.16, easing: EASE_OUT },
-      { transform: "scale(1.12)", offset: 0.38, easing: EASE_IN_OUT },
-      { transform: "scale(0.94)", offset: 0.58, easing: EASE_IN_OUT },
-      { transform: "scale(1.05)", offset: 0.78, easing: EASE_IN_OUT },
-      { transform: "scale(1)" },
-    ],
-  },
+  heart: beat("8px 9px"),
+  glint: beat("8px 9px"),
 }
 
-function HeartIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="heart" d="M8 14.4a1 1 0 0 1-.7-.3L2.35 9.1A4.05 4.05 0 0 1 8 3.3a4.05 4.05 0 0 1 5.65 5.8L8.7 14.1a1 1 0 0 1-.7.3Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="heart" d="M8 13.5 2.9 8.55a3.3 3.3 0 0 1 4.67-4.67L8 4.3l.43-.42a3.3 3.3 0 0 1 4.67 4.67Z" />
-        </>
-      )}
-    </Icon>
-  )
+function HeartIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { HeartIcon }

@@ -1,43 +1,20 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "second", as: "body", d: "M10.9 2.7c-1.35 0-2.3 .95-2.3 2.3s.95 2.3 2.3 2.3 2.3-.95 2.3-2.3-.95-2.3-2.3-2.3Z" },
+  { part: "second", as: "body", d: "M11 9.5c2.2 0 3.6 1 3.6 2.5 0 1.05-.75 1.65-2.1 1.65H9.6c-1.35 0-2.1-.6-2.1-1.65 0-1.5 1.3-2.5 3.5-2.5Z" },
+  { part: "first", as: "body", d: "M5.75 2c-1.61 0-2.75 1.14-2.75 2.75s1.14 2.75 2.75 2.75 2.75-1.14 2.75-2.75-1.14-2.75-2.75-2.75Z", over: true, stone: true },
+  { part: "first", as: "body", d: "M5.75 9.4c2.7 0 4.4 1.15 4.4 2.9 0 1.25-.85 1.95-2.4 1.95h-4c-1.55 0-2.4-.7-2.4-1.95 0-1.75 1.7-2.9 4.4-2.9Z", over: true },
+]
 
 /* The second person steps out from behind and the first makes room. */
 const motion: IconMotion = {
-  back: {
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
-  front: {
-    delay: 50,
-    duration: 450,
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(-0.8px)", offset: 0.34, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
+  second: shift(1, 0),
+  first: shift(-0.5, 0, { delay: 50 }),
 }
 
-function UsersIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="front" d="M5.75 1.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0 -6.5Z" {...SOLID} />
-          <path data-part="front" d="M5.75 9.5c2.65 0 4.7 1.5 5.2 3.85.18.87-.45 1.65-1.3 1.65h-7.8c-.85 0-1.48-.78-1.3-1.65.5-2.35 2.55-3.85 5.2-3.85Z" {...SOLID} />
-          <path data-part="back" d="M10.9 2.1a2.85 2.85 0 0 1 0 5.3M12.9 10.6c1 .6 1.65 1.6 1.85 2.9" />
-        </>
-      ) : (
-        <>
-          <path data-part="front" d="M5.75 2.4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0 -5Z" />
-          <path data-part="front" d="M1.25 13.5c.4-2.05 2.2-3.25 4.5-3.25s4.1 1.2 4.5 3.25" />
-          <path data-part="back" d="M10.75 2.6a2.5 2.5 0 0 1 0 4.6M12.4 10.75c1.25.5 2.05 1.45 2.35 2.75" />
-        </>
-      )}
-    </Icon>
-  )
+function UsersIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { UsersIcon }

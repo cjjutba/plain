@@ -1,44 +1,20 @@
-import { EASE_OUT, Icon, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "one", as: "line", d: "M2.2 3.1l1.35-.85V6.6", stone: true },
+  { part: "one", as: "line", d: "M7.25 4.5h6.6" },
+  { part: "two", as: "line", d: "M2 10.3c.3-.7.85-1.05 1.6-1.05.85 0 1.4.45 1.4 1.2 0 1.15-1.8 1.7-2.9 3.25H5", stone: true },
+  { part: "two", as: "line", d: "M7.75 11.6h6.1" },
+]
 
 /* The rows slide along and spring back, one after the other. */
 const motion: IconMotion = {
-  first: {
-    duration: 420,
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
-  second: {
-    delay: 80,
-    duration: 420,
-    frames: [
-      { transform: "translateX(0px)", easing: EASE_OUT },
-      { transform: "translateX(1.5px)", offset: 0.32, easing: SPRING },
-      { transform: "translateX(0px)" },
-    ],
-  },
+  one: shift(1.2, 0),
+  two: shift(1.2, 0, { delay: 70 }),
 }
 
-function ListOrderedIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="numbers" d="M2.4 3l1.1-.75V6M2.2 10.6c0-.75.55-1.25 1.25-1.25s1.2.45 1.2 1.1c0 1.05-1.55 1.75-2.4 3.05h2.5" strokeWidth={1.5} />
-          <path data-part="first" d="M7.75 4.25h6" strokeWidth={2.25} />
-          <path data-part="second" d="M7.75 11.75h6" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="numbers" d="M2.4 3l1.1-.75V6M2.2 10.6c0-.75.55-1.25 1.25-1.25s1.2.45 1.2 1.1c0 1.05-1.55 1.75-2.4 3.05h2.5" strokeWidth={1.25} />
-          <path data-part="first" d="M7.75 4.25h6" />
-          <path data-part="second" d="M7.75 11.75h6" />
-        </>
-      )}
-    </Icon>
-  )
+function ListOrderedIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ListOrderedIcon }

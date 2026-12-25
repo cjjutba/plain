@@ -1,46 +1,19 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "back", as: "body", d: "M6.7 12.8l3.9-9c.4-.95 1.2-1.25 2.1-.85l.7.3c.9.4 1.2 1.2.8 2.1l-2.85 6.6c-.45 1.1-1.2 1.75-2.4 1.9" },
+  { part: "front", as: "body", d: "M4 1.9h1.6c1.2 0 2 .8 2 2v7.4c0 1.76-1.04 2.8-2.8 2.8h0c-1.76 0-2.8-1.04-2.8-2.8v-7.4c0-1.2 .8-2 2-2Z", over: true },
+  { part: "hole", as: "dot", d: "M3.59 10.9a1.21 1.21 0 1 0 2.42 0a1.21 1.21 0 1 0 -2.41 0Z", cut: true, stone: true },
+]
 
 /* The swatches fan out, one after the other, and fold back. */
 const motion: IconMotion = {
-  second: {
-    origin: "4.4px 11.5px",
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: "rotate(-12deg)", offset: 0.34, easing: SPRING },
-      { transform: "rotate(0deg)" },
-    ],
-  },
-  third: {
-    origin: "4.4px 11.5px",
-    delay: 70,
-    duration: 430,
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: "rotate(9deg)", offset: 0.34, easing: SPRING },
-      { transform: "rotate(0deg)" },
-    ],
-  },
+  back: swing(9, "4.8px 11px"),
+  front: swing(-5, "4.8px 11px"),
 }
 
-function SwatchBookIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="first" d="M3.75 1.5h1.25a2.25 2.25 0 0 1 2.25 2.25v8.5a2.25 2.25 0 0 1 -2.25 2.25h-1.25a2.25 2.25 0 0 1 -2.25 -2.25v-8.5a2.25 2.25 0 0 1 2.25 -2.25ZM4.38 10.25a1 1 0 1 0 0 2 1 1 0 0 0 0 -2Z" {...SOLID} />
-          <path data-part="second" d="M8.25 4.3c0-.4.16-.78.44-1.06l.58-.58a2.25 2.25 0 0 1 3.18 0l.95.95a2.25 2.25 0 0 1 0 3.18l-4.3 4.3c-.31.31-.85.09-.85-.35Z" {...SOLID} />
-          <path data-part="third" d="M12.05 9.3c.25-.25.65-.3.95-.1a2.25 2.25 0 0 1 1.5 2.1v.95a2.25 2.25 0 0 1-2.25 2.25H8.1c-.45 0-.67-.54-.35-.85Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="first" d="M3.75 2.25h1.25a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1 -1.5 1.5h-1.25a1.5 1.5 0 0 1 -1.5 -1.5v-8.5a1.5 1.5 0 0 1 1.5 -1.5Z" />
-          <path data-part="first" d="M4.38 10.35a0.9 0.9 0 1 0 0 1.8 0.9 0.9 0 0 0 0 -1.8Z" {...SOLID} />
-          <path data-part="second" d="M8.75 4.55l1.05-1.05a1.5 1.5 0 0 1 2.12 0l.95.95a1.5 1.5 0 0 1 0 2.12L8.75 10.7" />
-          <path data-part="third" d="M12.75 9.4a1.5 1.5 0 0 1 1 1.41v1.44a1.5 1.5 0 0 1-1.5 1.5H8.9" />
-        </>
-      )}
-    </Icon>
-  )
+function SwatchBookIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { SwatchBookIcon }

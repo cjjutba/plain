@@ -1,44 +1,19 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "wallet", as: "body", d: "M4.5 2.5h6.9c1 0 1.6.6 1.6 1.6v.9c.8.4 1.25 1.15 1.25 2.2v2c0 3-1.6 4.55-4.6 4.55h-3.3c-3 0-4.6-1.55-4.6-4.55V5.25C1.75 3.5 2.75 2.5 4.5 2.5Z" },
+  { part: "wallet", as: "line", d: "M4.6 5.4h5.6", cut: true },
+  { part: "clasp", as: "dot", d: "M9.62 9.2a1.38 1.38 0 1 0 2.76 0a1.38 1.38 0 1 0 -2.76 0Z", cut: true, stone: true },
+]
 
 /* It hops and the clasp snaps shut. */
 const motion: IconMotion = {
-  wallet: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.5px)", offset: 0.28, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.52, easing: EASE_OUT },
-      { transform: "translateY(-0.4px)", offset: 0.72, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  clasp: {
-    origin: "11px 9.4px",
-    frames: [
-      { transform: "scale(1)" },
-      { transform: "scale(1)", offset: 0.5, easing: EASE_OUT },
-      { transform: "scale(1.5)", offset: 0.66, easing: SPRING },
-      { transform: "scale(1)" },
-    ],
-  },
+  wallet: hop(1.1, "8px 13.75px"),
+  clasp: hop(1.6, "8px 13.75px"),
 }
 
-function WalletIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="wallet" d="M3.75 1.5h7A2.25 2.25 0 0 1 13 3.75H4.5a.75.75 0 0 0 0 1.5H12a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-7A2.75 2.75 0 0 1 3.75 1.5ZM11 8.55a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <g data-part="wallet">
-            <path d="M12.25 5.25V4a1.75 1.75 0 0 0-1.75-1.75H4A2.25 2.25 0 0 0 1.75 4.5v6.75A2.25 2.25 0 0 0 4 13.5h8a2.25 2.25 0 0 0 2.25-2.25V7.5A2.25 2.25 0 0 0 12 5.25H4.5" />
-            <path data-part="clasp" d="M11 8.45a0.95 0.95 0 1 0 0 1.9 0.95 0.95 0 0 0 0-1.9Z" {...SOLID} />
-          </g>
-        </>
-      )}
-    </Icon>
-  )
+function WalletIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { WalletIcon }

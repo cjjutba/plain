@@ -1,57 +1,20 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The top sheets are lifted one after the other and drop back, and the pile gives under them. */
+const drawing: IconDrawing = [
+  { part: "low", as: "line", d: "M2 11.1c.15.4.45.7.95.9l3.55 1.65c1 .45 2 .45 3 0L13.05 12c.5-.2.8-.5.95-.9" },
+  { part: "mid", as: "line", d: "M2 8.1c.15.4.45.7.95.9l3.55 1.65c1 .45 2 .45 3 0L13.05 9c.5-.2.8-.5.95-.9" },
+  { part: "top", as: "body", d: "M6.5 2.1c1-.45 2-.45 3 0l3.9 1.8c1 .45 1 1.7 0 2.15l-3.9 1.8c-1 .45-2 .45-3 0l-3.9-1.8c-1-.45-1-1.7 0-2.15Z", stone: true },
+]
+
+/* The top sheet is lifted off the pile and drops back, and the pile gives under it. */
 const motion: IconMotion = {
-  top: {
-    duration: 560,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.75px)", offset: 0.34, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.62, easing: EASE_OUT },
-      { transform: "translateY(-0.45px)", offset: 0.8, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  middle: {
-    delay: 70,
-    duration: 490,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1px)", offset: 0.28, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.52, easing: EASE_OUT },
-      { transform: "translateY(0.4px)", offset: 0.66, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  bottom: {
-    duration: 560,
-    frames: [
-      { transform: "translateY(0px)" },
-      { transform: "translateY(0px)", offset: 0.56, easing: EASE_OUT },
-      { transform: "translateY(0.6px)", offset: 0.7, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  top: hop(1.4, "8px 8px"),
+  mid: settle(0.6, { delay: 220 }),
+  low: settle(0.3, { delay: 260 }),
 }
 
-function LayersIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="top" d="M7.32 1.2A1.55 1.55 0 0 1 8.68 1.2L13.55 3.59A1.4 1.4 0 0 1 13.55 6.11L8.68 8.5A1.55 1.55 0 0 1 7.32 8.5L2.45 6.11A1.4 1.4 0 0 1 2.45 3.59Z" {...SOLID} />
-          <path data-part="middle" d="M1.9 8.1L7.65 10.93A0.8 0.8 0 0 0 8.35 10.93L14.1 8.1" strokeWidth={1.75} />
-          <path data-part="bottom" d="M1.9 11.3L7.65 14.13A0.8 0.8 0 0 0 8.35 14.13L14.1 11.3" strokeWidth={1.75} />
-        </>
-      ) : (
-        <>
-          <path data-part="top" d="M7.65 1.87A0.8 0.8 0 0 1 8.35 1.87L13.22 4.27A0.65 0.65 0 0 1 13.22 5.43L8.35 7.83A0.8 0.8 0 0 1 7.65 7.83L2.78 5.43A0.65 0.65 0 0 1 2.78 4.27Z" />
-          <path data-part="middle" d="M1.9 8.05L7.65 10.88A0.8 0.8 0 0 0 8.35 10.88L14.1 8.05" />
-          <path data-part="bottom" d="M1.9 11.15L7.65 13.98A0.8 0.8 0 0 0 8.35 13.98L14.1 11.15" />
-        </>
-      )}
-    </Icon>
-  )
+function LayersIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { LayersIcon }

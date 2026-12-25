@@ -1,31 +1,20 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The ticks are wiped and drawn again, top to bottom. */
+const drawing: IconDrawing = [
+  { part: "rows", as: "line", d: "M8.5 4.4h5.6M8.5 11.6h5.6" },
+  { part: "one", as: "line", d: "M1.9 4.6c.65.3 1.1.75 1.4 1.4.5-1.4 1.35-2.5 2.6-3.35", stone: true },
+  { part: "two", as: "line", d: "M1.9 11.8c.65.3 1.1.75 1.4 1.4.5-1.4 1.35-2.5 2.6-3.35", stone: true },
+]
+
+/* The ticks are drawn again, top to bottom. */
 const motion: IconMotion = {
-  tick1: { draw: 6, duration: 380 },
-  tick2: { draw: 6, delay: 140, duration: 380 },
+  one: draw(),
+  two: draw({ delay: 110 }),
+  rows: shift(0.6, 0),
 }
 
-function ListChecksIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="tick1" d="M1.5 4.35l1.3 1.3L5.5 2.6" strokeWidth={2} />
-          <path data-part="row1" d="M8.5 4.25h5.25" strokeWidth={2} />
-          <path data-part="tick2" d="M1.5 11.85l1.3 1.3 2.7-3.05" strokeWidth={2} />
-          <path data-part="row2" d="M8.5 11.75h5.25" strokeWidth={2} />
-        </>
-      ) : (
-        <>
-          <path data-part="tick1" d="M1.5 4.35l1.3 1.3L5.5 2.6" />
-          <path data-part="row1" d="M8.5 4.25h5.25" />
-          <path data-part="tick2" d="M1.5 11.85l1.3 1.3 2.7-3.05" />
-          <path data-part="row2" d="M8.5 11.75h5.25" />
-        </>
-      )}
-    </Icon>
-  )
+function ListChecksIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ListChecksIcon }

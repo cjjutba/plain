@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-inbox",
   "title": "Inbox icon",
-  "description": "What came in lifts and drops into the tray, which gives under it.",
+  "description": "Something lands in the tray: it dips under the weight and springs back.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/inbox.tsx",
-      "content": "import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* What came in lifts and drops into the tray, which gives under it. */\nconst motion: IconMotion = {\n  mail: {\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(-1.25px)\", offset: 0.24, easing: EASE_IN },\n      { transform: \"translateY(1px)\", offset: 0.5, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n  tray: {\n    frames: [\n      { transform: \"translateY(0px)\" },\n      { transform: \"translateY(0px)\", offset: 0.44, easing: EASE_OUT },\n      { transform: \"translateY(0.8px)\", offset: 0.6, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n}\n\nfunction InboxIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"mail\" d=\"M3.4 6.1 4 4.2a2 2 0 0 1 1.9-1.45h4.2A2 2 0 0 1 12 4.2l.6 1.9\" />\n          <path data-part=\"tray\" d=\"M2.25 8h2.4c.52 0 1 .28 1.23.74l.3.6c.13.25.38.41.66.41h2.32c.28 0 .53-.16.66-.41l.3-.6c.23-.46.71-.74 1.23-.74h2.4a1 1 0 0 1 1 1v2.25A2.75 2.75 0 0 1 12 14H4a2.75 2.75 0 0 1-2.75-2.75V9a1 1 0 0 1 1-1Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"mail\" d=\"M3.4 6.1 4 4.2a2 2 0 0 1 1.9-1.45h4.2A2 2 0 0 1 12 4.2l.6 1.9\" />\n          <path data-part=\"tray\" d=\"M2 8.75h2.65c.38 0 .72.2.9.53l.35.64c.18.33.52.53.9.53h2.4c.38 0 .72-.2.9-.53l.35-.64c.18-.33.52-.53.9-.53H14v2.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2.5Z\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { InboxIcon }\n",
+      "content": "import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tray\", as: \"body\", d: \"M5.25 2.25h5.5c2.1 0 3.5 1.4 3.5 3.5v3.5c0 2.99-1.76 4.75-4.75 4.75h-3c-2.99 0-4.75-1.76-4.75-4.75v-3.5c0-2.1 1.4-3.5 3.5-3.5Z\" },\n  { part: \"slot\", as: \"line\", d: \"M1.75 8.4h2.05c.65 0 1.1.25 1.45.8.65 1.05 1.55 1.55 2.75 1.55s2.1-.5 2.75-1.55c.35-.55.8-.8 1.45-.8h2.05\", cut: true, stone: true },\n]\n\n/* Something lands in the tray: it dips under the weight and springs back. */\nconst motion: IconMotion = {\n  tray: settle(0.6),\n  slot: shift(0, 1.1, { delay: 40 }),\n}\n\nfunction InboxIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { InboxIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/inbox.tsx"
     }

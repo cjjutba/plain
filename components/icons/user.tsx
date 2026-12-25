@@ -1,42 +1,18 @@
-import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "head", as: "body", d: "M8 1.65c-1.81 0-3.1 1.29-3.1 3.1s1.29 3.1 3.1 3.1 3.1-1.29 3.1-3.1-1.29-3.1-3.1-3.1Z", stone: true },
+  { part: "shoulders", as: "body", d: "M8 10c3.2 0 5.25 1.05 5.25 2.6 0 1.1-.95 1.65-2.5 1.65h-5.5c-1.55 0-2.5-.55-2.5-1.65C2.75 11.05 4.8 10 8 10Z" },
+]
 
 /* A nod: the head dips and the shoulders follow. */
 const motion: IconMotion = {
-  head: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(1.2px)", offset: 0.3, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  body: {
-    origin: "8px 13.9px",
-    delay: 60,
-    duration: 440,
-    frames: [
-      { transform: "scaleY(1)", easing: EASE_OUT },
-      { transform: "scaleY(0.82)", offset: 0.3, easing: SPRING },
-      { transform: "scaleY(1)" },
-    ],
-  },
+  head: shift(0, 1.1),
+  shoulders: settle(0.4, { delay: 90 }),
 }
 
-function UserIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="head" d="M8 1.25a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0 -7Z" {...SOLID} />
-          <path data-part="body" d="M8 9.5c3.05 0 5.45 1.6 6.05 4.05.2.8-.4 1.45-1.15 1.45H3.0999999999999996c-.75 0-1.35-.65-1.15-1.45C2.55 11.1 4.95 9.5 8 9.5Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="head" d="M8 2a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0 -5.5Z" />
-          <path data-part="body" d="M2.75 13.9c.5-2.25 2.55-3.65 5.25-3.65s4.75 1.4 5.25 3.65" />
-        </>
-      )}
-    </Icon>
-  )
+function UserIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { UserIcon }

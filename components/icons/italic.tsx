@@ -1,31 +1,18 @@
-import { EASE_IN_OUT, EASE_OUT, Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, lean, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "bars", as: "line", d: "M7.1 2.6h5M3.9 13.4h5" },
+  { part: "stem", as: "line", d: "M9.75 2.6c-1.1 3.6-2.25 7.2-3.5 10.8", stone: true },
+]
 
 /* It stands up straight, leans too far and settles into its slant. */
 const motion: IconMotion = {
-  letter: {
-    frames: [
-      { transform: "skewX(0deg)", easing: EASE_OUT },
-      { transform: "skewX(14deg)", offset: 0.3, easing: EASE_IN_OUT },
-      { transform: "skewX(-9deg)", offset: 0.62, easing: EASE_IN_OUT },
-      { transform: "skewX(0deg)" },
-    ],
-  },
+  bars: lean(12, "8px 13.4px"),
+  stem: lean(12, "8px 13.4px"),
 }
 
-function ItalicIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="letter" d="M6.75 3h4.5M4.75 13h4.5M9.25 3l-2.5 10" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="letter" d="M6.75 3h4.5M4.75 13h4.5M9.25 3l-2.5 10" />
-        </>
-      )}
-    </Icon>
-  )
+function ItalicIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ItalicIcon }

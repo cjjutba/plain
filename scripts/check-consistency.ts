@@ -110,7 +110,7 @@ for (const item of registry.items) {
       if (file !== "utils" && file !== item.name && !deps.has(file)) fail("registry", `${item.name} imports lib/${file} but does not list @plain/${file}`);
     for (const [, kind, file] of read(path).matchAll(/from ["']@\/components\/(ui|blocks|screens|icons)\/([a-z0-9-]+)["']/g)) {
       const name = kind === "icons" ? (file === "icon" ? null : `icon-${file}`) : file;
-      const bundled = (item.files ?? []).some((f) => f.path === `components/${kind}/${file}.tsx`);
+      const bundled = (item.files ?? []).some((f) => f.path.replace(/\.tsx?$/, "") === `components/${kind}/${file}`);
       if (name && name !== item.name && !bundled && !deps.has(name))
         fail("registry", `${item.name} imports components/${kind}/${file} but does not list @plain/${name}`);
     }
@@ -188,7 +188,7 @@ same("screens", "lib/screens.ts", screenNames, "components/docs/screen-demos/ind
 /* Icons: the four places AGENTS.md names. */
 const iconNames = ICONS.map((i) => i.name as string);
 duplicates("icons", "lib/icons.ts", iconNames);
-same("icons", "lib/icons.ts", iconNames, "components/icons/", filesIn("components/icons").filter((f) => f !== "icon" && f !== "icon-frame"));
+same("icons", "lib/icons.ts", iconNames, "components/icons/", filesIn("components/icons").filter((f) => f !== "icon" && !f.startsWith("icon-")));
 same("icons", "lib/icons.ts", iconNames, "components/docs/icon-drawings.ts", objectKeys("components/docs/icon-drawings.ts", "export const DRAWINGS"));
 same(
   "icons",

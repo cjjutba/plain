@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-chevron-down",
   "title": "Chevron down icon",
-  "description": "A nudge the way it points, and a spring back. Nothing separates, so there is no gap.",
+  "description": "A nudge the way it points, and a spring back.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/chevron-down.tsx",
-      "content": "import { EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\n/* A nudge the way it points, and a spring back. Nothing separates, so there is no gap. */\nconst motion: IconMotion = {\n  arrow: {\n    duration: 440,\n    frames: [\n      { transform: \"translateY(0px)\", easing: EASE_OUT },\n      { transform: \"translateY(1.75px)\", offset: 0.3, easing: SPRING },\n      { transform: \"translateY(0px)\" },\n    ],\n  },\n}\n\nfunction ChevronDownIcon({ variant = \"outline\", ...props }: IconProps) {\n  return (\n    <Icon motion={motion} {...props}>\n      {variant === \"solid\" ? (\n        <>\n          <path data-part=\"arrow\" d=\"M4.9 5.5h6.2c.98 0 1.47 1.18.78 1.87l-3.1 3.1a1.1 1.1 0 0 1-1.56 0l-3.1-3.1c-.69-.69-.2-1.87.78-1.87Z\" {...SOLID} />\n        </>\n      ) : (\n        <>\n          <path data-part=\"arrow\" d=\"M4.25 6.25 8 10l3.75-3.75\" />\n        </>\n      )}\n    </Icon>\n  )\n}\n\nexport { ChevronDownIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"chevron\", as: \"line\", d: \"M12.25 6.25C10.64 7.3 9.22 8.53 8 10C6.78 8.53 5.36 7.3 3.75 6.25\", stone: true },\n]\n\n/* A nudge the way it points, and a spring back. */\nconst motion: IconMotion = {\n  chevron: nudge(0, 1.5),\n}\n\nfunction ChevronDownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChevronDownIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/chevron-down.tsx"
     }

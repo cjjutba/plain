@@ -2,20 +2,67 @@ import type * as React from "react"
 
 import { Icon } from "@/components/icons/icon-frame"
 
+import {
+  EASE_IN,
+  EASE_IN_OUT,
+  EASE_OUT,
+  SPRING,
+  beat,
+  blink,
+  draw,
+  drift,
+  flip,
+  fly,
+  hop,
+  jiggle,
+  lean,
+  look,
+  nudge,
+  pop,
+  scribble,
+  settle,
+  shift,
+  stretch,
+  stretchY,
+  swing,
+  tip,
+  turn,
+  twist,
+} from "@/components/icons/icon-motion"
+
 /*
- * What every Plain icon is made from: the frame, the curves and the look of a
- * solid part.
+ * What every Plain icon is made from: the frame, the moves and the types of a
+ * drawing.
  *
  * Icons are drawn on a 16 grid with a 1.5 line, because 16px is the size the
- * kit shows them at. They take the text colour around them.
+ * kit shows them at. They take the text colour around them. An icon is drawn
+ * once, and icon-styles.tsx paints that drawing in every style.
  *
  * This file has no "use client", so an icon in a server component gets the
- * values below. From a client file it would get a reference, and a solid part
- * would lose its fill.
+ * moves and the values below. From a client file it would get a reference.
  */
 
 /** The styles it is drawn in. */
 type IconVariant = "outline" | "solid"
+
+type IconShape = {
+  /** The name its motion uses. Shapes with one name move together. */
+  part?: string
+  /** A body is closed and can be filled. A line never is. A dot always is. */
+  as: "body" | "line" | "dot"
+  d: string
+  /** It lies on a body, so a filled body has a hole there. */
+  cut?: boolean
+  /** It lies over what comes before it, which keeps clear of it. */
+  over?: boolean
+  /** Only in the styles without an outline. For a detail that is too small beside a line. */
+  filled?: boolean
+  /** The small part that carries the meaning. Every icon has one. */
+  stone?: boolean
+}
+
+/** The shapes of an icon, from back to front. */
+type IconDrawing = readonly IconShape[]
 
 type IconPlay = "hover" | "click" | "mount" | "none"
 
@@ -23,11 +70,12 @@ type IconMove = {
   /** What the part does. It starts and ends at rest. Lengths are in grid units, so they scale with the icon. */
   frames?: Keyframe[]
   /**
-   * For a line, in place of frames: how long it is on the grid, rounded up.
-   * The line is wiped away from its start and drawn again in one movement.
+   * For a line, in place of frames. The line is wiped away from its start and
+   * drawn again in one movement. The browser measures it, so true is enough. A
+   * number is a length on the grid of your own.
    * An icon that has just appeared has nothing to wipe, so it is only drawn.
    */
-  draw?: number
+  draw?: number | true
   /** The point it turns or scales around, on the 16 grid. */
   origin?: string
   duration?: number
@@ -51,18 +99,10 @@ type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
   ref?: React.Ref<IconHandle> | React.Ref<SVGSVGElement>
 }
 
-/* Quick start, soft landing. The same curve as --motion-out. */
-const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"
-/* Slow start, for a wind up or a fall. */
-const EASE_IN = "cubic-bezier(0.5, 0, 0.9, 0.5)"
-/* Slow at both ends, for a swing or a full turn. The same curve as --motion-in-out. */
-const EASE_IN_OUT = "cubic-bezier(0.65, 0, 0.35, 1)"
-/* A spring. It passes its mark by a sixth, comes back and settles. */
-const SPRING =
-  "linear(0, 0.049, 0.172, 0.337, 0.517, 0.691, 0.844, 0.969, 1.061, 1.122, 1.154, 1.163, 1.154, 1.134, 1.107, 1.077, 1.049, 1.024, 1.004, 0.989, 0.98, 0.975, 0.973, 0.975, 0.978, 0.983, 0.988, 0.992, 0.996, 0.999, 1.002, 1.003, 1)"
-
-/* A solid part is a filled shape with no line, so a see-through text colour never doubles up. */
+/* For an icon of your own that is drawn as children: the look of a filled part. */
 const SOLID = { fill: "currentColor", stroke: "none", fillRule: "evenodd" } as const
 
-export { Icon, SOLID, EASE_IN, EASE_IN_OUT, EASE_OUT, SPRING }
-export type { IconProps, IconMotion, IconMove, IconHandle, IconPlay, IconVariant }
+export { Icon, SOLID }
+export { EASE_IN, EASE_IN_OUT, EASE_OUT, SPRING }
+export { beat, blink, draw, drift, flip, fly, hop, jiggle, lean, look, nudge, pop, scribble, settle, shift, stretch, stretchY, swing, tip, turn, twist }
+export type { IconDrawing, IconShape, IconProps, IconMotion, IconMove, IconHandle, IconPlay, IconVariant }

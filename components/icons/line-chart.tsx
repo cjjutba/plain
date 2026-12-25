@@ -1,26 +1,17 @@
-import { Icon, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
-/* The line is wiped away and drawn again from left to right. */
+const drawing: IconDrawing = [
+  { part: "axis", as: "line", d: "M2 2.25v6.6c0 3.3 1.75 5.05 5.05 5.05H14" },
+  { part: "line", as: "line", d: "M5.4 9.6c.4-1.9 1.05-2.8 1.95-2.8 1.35 0 1.25 1.9 2.35 1.9 1.25 0 2.1-1.8 3.4-5.6", stone: true },
+]
+
+/* The line is drawn again from left to right. */
 const motion: IconMotion = {
-  line: { draw: 13 },
+  line: draw(),
 }
 
-function LineChartIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="axis" d="M2.25 2.75v8.5a2 2 0 0 0 2 2h9" />
-          <path data-part="line" d="M5.9 9.4l2.1-2.6 2 1.75L13.25 4.25" strokeWidth={2.25} />
-        </>
-      ) : (
-        <>
-          <path data-part="axis" d="M2.5 2.75v8.5a2 2 0 0 0 2 2h8.75" />
-          <path data-part="line" d="M5.5 9.75l2.4-3 2 1.75 3.6-4.75" />
-        </>
-      )}
-    </Icon>
-  )
+function LineChartIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { LineChartIcon }

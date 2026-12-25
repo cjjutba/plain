@@ -1,34 +1,18 @@
-import { EASE_IN_OUT, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "cuff", as: "body", d: "M13.3 2.1h.1c.78 0 1.3 .52 1.3 1.3v4.35c0 .85-.5 1.35-1.35 1.35h0c-.85 0-1.35-.5-1.35-1.35v-4.35c0-.78 .52-1.3 1.3-1.3Z", stone: true },
+  { part: "hand", as: "body", d: "M9.6 8.4c-1.1 1-1.7 2.4-2 4.1-.2 1.15-.75 1.75-1.65 1.75-1.15 0-1.8-.85-1.7-2.2.05-.65.15-1.25.35-1.85h-.75c-1.7 0-2.6-1.2-2.2-2.9l.7-2.8c.4-1.6 1.4-2.4 3.05-2.4H7c1 0 1.85.25 2.6.75Z" },
+]
 
 /* The hand draws back, tips down from the wrist and springs home. */
 const motion: IconMotion = {
-  hand: {
-    origin: "11.5px 2px",
-    frames: [
-      { transform: "translate(0px, 0px) rotate(0deg)", easing: EASE_OUT },
-      { transform: "translate(0px, 0px) rotate(5deg)", offset: 0.18, easing: EASE_IN_OUT },
-      { transform: "translate(-0.6px, 1px) rotate(-9deg)", offset: 0.46, easing: SPRING },
-      { transform: "translate(0px, 0px) rotate(0deg)" },
-    ],
-  },
+  cuff: swing(-8, "13px 3px"),
+  hand: swing(-12, "13px 3px"),
 }
 
-function ThumbsDownIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="hand" d="M11.75 8.8c0 .13-.03.25-.1.36L8.7 14.4a.75.75 0 0 1-.65.38 2.3 2.3 0 0 1-2.3-2.28v-1.95h-2.4a2.1 2.1 0 0 1-2.07-2.43l.79-4.95A2.1 2.1 0 0 1 4.14 1.4H11c.41 0 .75.34.75.75V8.8Z" {...SOLID} />
-          <path d="M14.05 9.1c-.6 0-1.1-.5-1.1-1.1V2.5a1.1 1.1 0 0 1 2.2 0V8c0 .6-.5 1.1-1.1 1.1Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="hand" d="M11 8.8 8.05 14.03A1.55 1.55 0 0 1 6.5 12.48V9.8H3.35a1.35 1.35 0 0 1-1.33-1.56l.79-4.95a1.35 1.35 0 0 1 1.33-1.14H11Z" />
-          <path d="M13.75 8.35V2.6" />
-        </>
-      )}
-    </Icon>
-  )
+function ThumbsDownIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { ThumbsDownIcon }

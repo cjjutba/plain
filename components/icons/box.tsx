@@ -1,42 +1,20 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, SPRING, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "box", as: "body", d: "M6.6 1.95c.95-.45 1.85-.45 2.8 0l3 1.4c1.1.5 1.6 1.3 1.6 2.5v3.4c0 1.6-.7 2.7-2.1 3.5l-2.2 1.2c-1.2.65-2.2.65-3.4 0l-2.2-1.2C2.7 11.95 2 10.85 2 9.25v-3.4c0-1.2.5-2 1.6-2.5Z" },
+  { part: "seam", as: "line", d: "M2.4 5.1l4.1 2c1 .5 2 .5 3 0l4.1-2", cut: true },
+  { part: "tape", as: "line", d: "M8 7.6v6.3", cut: true, stone: true },
+]
 
 /* The lid lifts off, drops back and the box takes the knock. */
 const motion: IconMotion = {
-  lid: {
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-2px)", offset: 0.32, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.6, easing: EASE_OUT },
-      { transform: "translateY(-0.5px)", offset: 0.8, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  box: {
-    frames: [
-      { transform: "translateY(0px)" },
-      { transform: "translateY(0px)", offset: 0.58, easing: EASE_OUT },
-      { transform: "translateY(0.6px)", offset: 0.72, easing: SPRING },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  box: hop(1.1, "8px 14px"),
+  seam: hop(1.4, "8px 14px"),
+  tape: hop(1.4, "8px 14px"),
 }
 
-function BoxIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="lid" d="M7.21 1.41c0.45-0.18 1.14-0.18 1.59 0l4.52 2.39c0.28 0.22 0.62 0.7 0.62 1.05c0 0.35-0.35 0.84-0.63 1.06l-4.51 2.38c-0.45 0.18-1.14 0.18-1.59 0l-4.52-2.39c-0.28-0.22-0.62-0.7-0.62-1.05c0-0.35 0.35-0.84 0.63-1.06Z" {...SOLID} />
-          <path data-part="box" d="M1.8 8.33c0.04-0.19 0.19-0.5 0.35-0.6c0.17-0.1 0.5-0.07 0.69 0l4.4 2.47c0.16 0.13 0.32 0.41 0.35 0.61l0 2.22c-0.03 0.2-0.17 0.52-0.34 0.62c-0.17 0.1-0.51 0.08-0.7 0.01l-4.41-2.39c-0.16-0.13-0.32-0.41-0.35-0.61ZM14.2 8.33c-0.04-0.19-0.19-0.5-0.35-0.6c-0.17-0.1-0.5-0.07-0.69 0l-4.4 2.47c-0.16 0.13-0.32 0.41-0.35 0.61v2.22c0.03 0.2 0.17 0.52 0.34 0.62c0.17 0.1 0.51 0.08 0.7 0.01l4.41-2.39c0.16-0.13 0.32-0.41 0.35-0.61Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="lid" d="M7.57 1.83A0.9 0.9 0 0 1 8.43 1.83L13.19 4.41A0.5 0.5 0 0 1 13.19 5.29L8.43 7.87A0.9 0.9 0 0 1 7.57 7.87L2.81 5.29A0.5 0.5 0 0 1 2.81 4.41Z" />
-          <path data-part="box" d="M2.25 7.75v2.7a1 1 0 0 0 .52.88L8 14.2l5.23-2.87a1 1 0 0 0 .52-.88v-2.7M8 10.9v3.3" />
-        </>
-      )}
-    </Icon>
-  )
+function BoxIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { BoxIcon }

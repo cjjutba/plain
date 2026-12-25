@@ -1,59 +1,20 @@
-import { EASE_IN, EASE_OUT, Icon, SOLID, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+
+const drawing: IconDrawing = [
+  { part: "first", as: "dot", d: "M1.95 8a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z" },
+  { part: "second", as: "dot", d: "M6.7 8a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z", stone: true },
+  { part: "third", as: "dot", d: "M11.45 8a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z" },
+]
 
 /* The dots hop in turn. */
 const motion: IconMotion = {
-  one: {
-    duration: 340,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.9px)", offset: 0.4, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.76, easing: EASE_OUT },
-      { transform: "translateY(-0.4px)", offset: 0.88, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  two: {
-    delay: 80,
-    duration: 340,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.9px)", offset: 0.4, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.76, easing: EASE_OUT },
-      { transform: "translateY(-0.4px)", offset: 0.88, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
-  three: {
-    delay: 160,
-    duration: 340,
-    frames: [
-      { transform: "translateY(0px)", easing: EASE_OUT },
-      { transform: "translateY(-1.9px)", offset: 0.4, easing: EASE_IN },
-      { transform: "translateY(0px)", offset: 0.76, easing: EASE_OUT },
-      { transform: "translateY(-0.4px)", offset: 0.88, easing: EASE_IN },
-      { transform: "translateY(0px)" },
-    ],
-  },
+  first: hop(2, "3.25px 9.3px"),
+  second: hop(2, "8px 9.3px", { delay: 70 }),
+  third: hop(2, "12.75px 9.3px", { delay: 140 }),
 }
 
-function MoreIcon({ variant = "outline", ...props }: IconProps) {
-  return (
-    <Icon motion={motion} {...props}>
-      {variant === "solid" ? (
-        <>
-          <path data-part="one" d="M3 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0 -3.2Z" {...SOLID} />
-          <path data-part="two" d="M8 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0 -3.2Z" {...SOLID} />
-          <path data-part="three" d="M13 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0 -3.2Z" {...SOLID} />
-        </>
-      ) : (
-        <>
-          <path data-part="one" d="M3 6.85a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0 -2.3Z" {...SOLID} />
-          <path data-part="two" d="M8 6.85a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0 -2.3Z" {...SOLID} />
-          <path data-part="three" d="M13 6.85a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0 -2.3Z" {...SOLID} />
-        </>
-      )}
-    </Icon>
-  )
+function MoreIcon(props: IconProps) {
+  return <Icon drawing={drawing} motion={motion} {...props} />
 }
 
 export { MoreIcon }
