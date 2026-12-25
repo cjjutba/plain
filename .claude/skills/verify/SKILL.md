@@ -37,20 +37,22 @@ echo "$logs"
 ```
 
 Then the build, because it rewrites `public/r/`, which the consistency check reads.
-It takes minutes, so run it as a background command of your tool and read the
-diff while it runs:
+This one makes only a few pages of each long list ahead, and the server makes the others
+when you open them. GitHub makes them all. It still takes a minute or two, so run it as
+a background command of your tool and read the diff while it runs:
 
 ```bash
 logs=$(mktemp -d)
-pnpm build > "$logs/build.log" 2>&1; echo "build: exit $?"
-pnpm check:size > "$logs/size.log" 2>&1; echo "size: exit $?"
+PLAIN_QUICK_BUILD=1 pnpm build > "$logs/build.log" 2>&1; echo "build: exit $?"
 echo "$logs"
 git status --short
 ```
 
+GitHub checks the page sizes too. Run `pnpm check:size` here only when your change can
+make a page heavier, after a `pnpm build` without `PLAIN_QUICK_BUILD`.
+
 Every part has to exit 0. If one doesn't, read its log, fix it and run only that
-part again.
-If `public/r/` changed, those files belong to your change. A changed MCP
+part again. If `public/r/` changed, those files belong to your change. A changed MCP
 snapshot has to be meant before you run `pnpm test -u`.
 
 **While you are still fixing,** run only what the fix can break: `pnpm lint` and
@@ -80,19 +82,19 @@ A new shell forgets `$port`, so write the number it printed in the commands belo
 
 ## 4. Try to break it
 
-**Every browser.** First let the tests open everything, on a server of their own:
+**Browser tests.** Run the ones for what you changed, on a server of their own:
 
 ```bash
-pnpm test:browsers --project=chromium > /tmp/plain-browsers.log 2>&1; echo "exit $?"; tail -20 /tmp/plain-browsers.log
+pnpm test:browsers --project=chromium -g wave-auth-screen > /tmp/plain-browsers.log 2>&1; echo "exit $?"; tail -20 /tmp/plain-browsers.log
 ```
 
-It opens each screen, all the steps of the ones you changed, and walks the main
-flows by keyboard, mouse and at phone size. A change to a shared part opens every step,
-which takes a few minutes, so give it a timeout of 600000 ms. GitHub runs the same
-in the engines of Safari and Firefox, which a cloud session can't install, so say
-those two were only seen there. `docs/BROWSER-TESTS.md` has the options, and what to do
-when one fails. If you changed a flow it walks, or fixed a bug it could have caught,
-change `e2e/` with it.
+Change the name to what you changed, or use the name of a test. Without `-g` it opens
+all that your change reaches, which GitHub does for you: Chrome for each pull request,
+Safari's engine and Firefox too when the change is risky, and everything at night. So
+don't run all of it here. Read GitHub's result once, and only the log of what failed.
+`docs/BROWSER-TESTS.md` has the options, what counts as risky, and what to do when one
+fails. If you changed a flow the tests walk, or fixed a bug they could have caught, change
+`e2e/` with it.
 
 Open what you changed: `/components/<name>`, `/blocks/<name>`, `/screens/<name>`,
 `/icons/<name>`, or the page itself. `/view/<name>` shows a block or a screen alone. If

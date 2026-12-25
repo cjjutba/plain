@@ -383,7 +383,8 @@ Every time you change a file in this repo, run the `verify` skill
 (`.claude/skills/verify/SKILL.md`) before you say the work is done, commit it or
 open a pull request. Don't wait to be asked. It picks the steps from what you
 changed. It runs the same checks as `pnpm check`, but lint, typecheck,
-consistency and tests at the same time, so don't run `pnpm check` as well.
+consistency and tests at the same time, and leaves the full build and the page sizes to
+GitHub, so don't run `pnpm check` as well.
 
 ```bash
 pnpm check   # lint, typecheck, check:consistency, test, build, check:size
@@ -397,8 +398,8 @@ and the version. `pnpm check:size` fails when a page downloads more JavaScript
 than its limit, and needs a build first. CI runs the same steps and fails if the
 build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
 
-Then run `pnpm test:browsers --project=chromium`, which opens what you changed and
-walks the main flows in the build you just made. GitHub adds the engines of Safari and
+Then run the browser tests of what you changed, `pnpm test:browsers --project=chromium -g <name>`,
+in the build you just made. GitHub runs the others in Chrome, adds the engines of Safari and
 Firefox for a risky change, and opens everything in all three every night. Never make it pass with a retry, a fixed wait or a skip.
 
 Then look at the changed pages in the browser in dark (the default), light,
