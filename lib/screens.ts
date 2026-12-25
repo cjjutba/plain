@@ -3416,9 +3416,9 @@ export function MailPage({ me, threads, people, labels }: { me: MailPerson; thre
   )
 }`,
     notes: [
-      "Everything is a value of the conversation: done is a folder, a reminder is snoozedUntil, a draft is draft. So onUpdate(ids, values) is the one callback for all of it. A value that is taken away comes as null, an empty list or false.",
+      "Everything is a value of the conversation: done is a folder, a reminder is snoozedUntil, a draft is draft, with forward in it when it sends the last message on. So onUpdate(ids, values) is the one callback for all of it. A value that is taken away comes as null, an empty list or false.",
       "A change shows at once. If its save throws or answers { error }, the conversation goes back to where it was and a notice says why.",
-      "onSend runs when the time to take a message back is over, five seconds unless the settings say otherwise, or when the page closes. If it fails, the words go back to the drafts and the notice opens them.",
+      "onSend runs when the time to take a message back is over, five seconds unless the settings say otherwise, or when the page closes. From then on Undo is gone. If it fails, the words go back to the drafts and the notice opens them.",
       "Your server does what happens later: it sends a mail at its sendAt, and it brings back a conversation with snoozeIfNoReply when an answer comes. A reminder that is due shows up on its own, because the screen has a clock.",
       "Reminders and send later read words: tomorrow, sat 9 am, in 3 days, 2h, aug 7, end of month, someday. The reader is readWhen, at the end of the file, and it knows English only.",
       "Search reads from:, to:, subject:, has:attachment, in:, is:, before:, after:, older_than: and newer_than:, a phrase in quotes, and a minus in front of any of them. It looks through the conversations it was given, not on your server.",
