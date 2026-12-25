@@ -28,6 +28,8 @@ type Show = {
   line: string;
   /** The flow whose picture is on its card. Pick one that is easy to read when it is small. */
   cover: ProFlow["id"];
+  /** The flow its preview opens on, when the page that stands for the product has no links to go on with. */
+  start?: ProFlow["id"];
   /** The free screen it starts from, which has the same look. The page of that screen links to the product. */
   signIn?: Screen["name"];
 };
@@ -35,7 +37,7 @@ type Show = {
 export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", cover: "pictures", signIn: "pill-auth-screen" },
   "developer-cloud": { icon: CloudIcon, line: "Put apps online from their code.", cover: "deploy", signIn: "grid-auth-screen" },
-  "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", cover: "answer", signIn: "panel-auth-screen" },
+  "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", cover: "answer", start: "forms", signIn: "panel-auth-screen" },
   "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", cover: "home", signIn: "sky-auth-screen" },
   "business-account-app": { icon: WalletIcon, line: "A complete money app for a small business.", cover: "overview", signIn: "lilac-auth-screen" },
   "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", cover: "overview", signIn: "circuit-auth-screen" },
