@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { PEOPLE, SIZES, expect, open, pick, settled, test } from "./test";
+import { PEOPLE, SIZES, expect, open, pick, ready, settled, test } from "./test";
 
 /*
  * Joining, the account and the page after paying. The account server is not in this
@@ -532,6 +532,8 @@ test("someone who is signed in opens the library in place of the landing page, a
   const landing = page.getByRole("heading", { name: /^Launch your/ });
   await expect(page.getByRole("heading", { level: 1, name: "The library" })).toBeAttached();
   await expect(landing).toBeHidden();
+  /* A press before the page has started does nothing. */
+  await ready(page);
   await settled(page);
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
@@ -559,7 +561,7 @@ test("the library keeps its pictures when the rest does not load, and tries agai
   await server(page, { email: "mara@example.com" });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
   await page.route("**/api/library", (route) => route.abort());
-  await page.goto("/");
+  await open(page, "/");
   await settled(page);
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
