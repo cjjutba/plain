@@ -317,6 +317,7 @@ export const DETAILS: Record<string, Details> = {
       "Only one row is in the tab order at a time, and focus returns to the last row you used, or to the selected row after it changes from outside.",
       "Keys held with Alt, Ctrl or Cmd are left to the browser, so Alt and Left still goes back a page.",
       "The rows of a closed branch are not rendered, so screen readers do not find them until it opens.",
+      "With more than 200 rows open, only the ones near the window are rendered. The keys still reach every row, and aria-posinset and aria-setsize still count them all.",
     ],
     motion: [
       "The chevron turns 90 degrees over 180ms when a branch opens.",
@@ -333,6 +334,7 @@ export const DETAILS: Record<string, Details> = {
       "Only leaves call onSelectedChange. A click on a branch opens or closes it. Do not build a folder picker with it.",
       "Control selection with selected and onSelectedChange. The branches around it open when it is selected or loaded.",
       "Use defaultExpanded for the branches open at first. Use expanded with onExpandedChange to save them, to open or close them all, or to load a branch when it opens. Then open the branches around the selected item yourself.",
+      "To bring a row into view, select it first. With more than 200 rows open, one that is far from the window is not in the page unless it is selected or focused, so the browser's own find misses it too.",
       "Your ref and handlers on TreeView run beside the built-in ones. Call event.preventDefault() in yours to stop a key or a click.",
       "Pass Plain icons as elements on the node, with no size class. TreeView sizes them to 16px. It is a client component, so use it from one when you pass functions.",
     ],
