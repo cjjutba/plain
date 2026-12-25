@@ -25,9 +25,7 @@ If more than one fits, do them all.
 ## 2. Check and build
 
 These are the parts of `pnpm check`. The first four don't depend on each other,
-so run them at the same time. The build comes last, because it rewrites
-`public/r/`, which the consistency check reads. Give the command a timeout of
-600000 ms.
+so run them at the same time:
 
 ```bash
 logs=$(mktemp -d)
@@ -35,15 +33,37 @@ for part in lint typecheck check:consistency test; do
   (pnpm "$part" > "$logs/$part.log" 2>&1; echo "$part: exit $?") &
 done
 wait
+echo "$logs"
+```
+
+Then the build, because it rewrites `public/r/`, which the consistency check reads.
+It takes minutes, so run it as a background command of your tool and read the
+diff while it runs:
+
+```bash
+logs=$(mktemp -d)
 pnpm build > "$logs/build.log" 2>&1; echo "build: exit $?"
 pnpm check:size > "$logs/size.log" 2>&1; echo "size: exit $?"
 echo "$logs"
 git status --short
 ```
 
-Every part has to exit 0. If one doesn't, read its log, fix it and run it again.
+Every part has to exit 0. If one doesn't, read its log, fix it and run only that
+part again.
 If `public/r/` changed, those files belong to your change. A changed MCP
 snapshot has to be meant before you run `pnpm test -u`.
+
+**While you are still fixing,** run only what the fix can break: `pnpm lint` and
+`pnpm typecheck` take seconds after their first run, and
+`pnpm exec vitest run --changed origin/main` runs the tests that import what you
+changed. A test that reads a file from disk is not found that way. So when nothing
+is left to fix, run all of this step once more if the code changed since the last
+full pass.
+
+**Waiting.** Never wait with `sleep`. It waits too long, or not long enough. Start
+a long command as a background command of your tool, which tells you when it ends.
+If your tool has none, run it in the foreground with a long timeout. Run one build
+or browser test at a time, because two at once make both slow and tests time out.
 
 ## 3. Start the build
 
@@ -125,7 +145,8 @@ what you changed too, such as `/components/button.md`.
 others use, use a workflow to find edge cases: one agent each for looks, keyboard
 and focus, and failing callbacks. For anything smaller, do it yourself.
 
-Fix what you find, then run step 2 again and the part of step 4 that failed.
+Fix what you find. After each fix, run the part of step 4 that failed, on a new
+build, and the quick checks of step 2.
 
 ## 5. Review it
 
@@ -134,8 +155,9 @@ Skip this if you changed only `.md` files or `.claude/`. Otherwise run the
 before you open the pull request. It follows `REVIEW.md`. If your agent has no such
 skill, read the whole diff against `REVIEW.md` yourself.
 
-Check each finding against the code. Fix the real ones, then run step 2 again and
-the part of step 4 they touch. Don't review again unless a fix was large.
+Check each finding against the code. Fix the real ones together, then run step 2
+in full once and the part of step 4 they touch. Don't review again unless a fix
+was large.
 
 ## 6. Finish
 
