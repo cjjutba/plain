@@ -2,49 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
-import { BellIcon } from "@/components/icons/bell";
-import { CalendarIcon } from "@/components/icons/calendar";
-import { DownloadIcon } from "@/components/icons/download";
-import { EyeIcon } from "@/components/icons/eye";
-import { GlobeIcon } from "@/components/icons/globe";
-import { HeartIcon } from "@/components/icons/heart";
-import { KeyIcon } from "@/components/icons/key";
-import { LockIcon } from "@/components/icons/lock";
-import { MailIcon } from "@/components/icons/mail";
-import { MoonIcon } from "@/components/icons/moon";
-import { RocketIcon } from "@/components/icons/rocket";
-import { SearchIcon } from "@/components/icons/search";
-import { SettingsIcon } from "@/components/icons/settings";
-import { StarIcon } from "@/components/icons/star";
-import { TrashIcon } from "@/components/icons/trash";
-import { UsersIcon } from "@/components/icons/users";
-import { CameraIcon } from "@/components/icons/camera";
-import { ClockIcon } from "@/components/icons/clock";
-import { CreditCardIcon } from "@/components/icons/credit-card";
-import { FolderIcon } from "@/components/icons/folder";
-import { GiftIcon } from "@/components/icons/gift";
-import { HomeIcon } from "@/components/icons/home";
-import { ImageIcon } from "@/components/icons/image";
-import { MapPinIcon } from "@/components/icons/map-pin";
-import { Cta } from "@/components/site/cta";
-import { Jobs, type Job } from "@/components/site/home-jobs";
-import { Playground } from "@/components/site/home-play";
-import { Stage } from "@/components/site/home-stage";
+import { HomeProducts } from "@/components/site/home-products";
+import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { Start } from "@/components/site/home-start";
+import { HomeGroups, HomeSteps, type HomeStep } from "@/components/site/home-steps";
+import { HomeTheme } from "@/components/site/home-theme";
 import { ProBadge } from "@/components/site/pro-badge";
-import { ProPicture } from "@/components/site/pro-picture";
 import { ProductIcon } from "@/components/site/product-icon";
 import { Section } from "@/components/site/section";
-import { Slides, type Slide } from "@/components/site/slides";
 import { Button } from "@/components/ui/button";
-import { BLOCK_COUNT, findBlock } from "@/lib/blocks";
+import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf, type ProProduct } from "@/lib/pro";
+import { filesOf, kindOf, landing, packageName, packagesOf, type Kind } from "@/lib/registry";
 import { SCREEN_COUNT, findScreen, screensIn, type ScreenCategory } from "@/lib/screens";
-import { blockSize, cardShots, shotOf } from "@/lib/shots";
+import { shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
 import { tourOf } from "@/lib/tour";
 
@@ -56,71 +31,81 @@ export const metadata: Metadata = {
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
 
-/* The row at the top: what a product is made of, free and Pro, so no two are alike. */
-const HERO: { screen: string; title: string }[] = [
+/** The pictures of a screen, free or Pro. */
+function pictureOf(name: string) {
+  const pro = findProScreen(name)?.screen;
+  if (!pro) return { ...shotOf(name), pro: false };
+  const pictures = picturesOf(name);
+  return { wide: pictures[pro.mode]!, phone: pictures.phone!, pro: true };
+}
+
+/*
+ * The row at the top: what a product is made of, free and Pro. A wide one and a phone take
+ * turns, and no two beside each other look alike.
+ */
+const ROW: { screen: string; title: string; phone?: boolean }[] = [
   { screen: "wallpaper-board-screen", title: "Board" },
-  { screen: "mirror-booking-screen", title: "Booking" },
+  { screen: "lime-transfer-screen", title: "Send money", phone: true },
   { screen: "wave-auth-screen", title: "Sign in" },
-  { screen: "cobalt-stocks-screen", title: "Investing" },
-  { screen: "paper-docs-screen", title: "Docs" },
-  { screen: "brick-checkout-screen", title: "Checkout" },
-  { screen: "mosaic-onboarding-screen", title: "Onboarding" },
-  { screen: "wharf-visa-screen", title: "Applications" },
+  { screen: "cinema-cancel-screen", title: "Subscription", phone: true },
+  { screen: "mirror-booking-screen", title: "Booking" },
+  { screen: "chunky-onboarding-screen", title: "Onboarding", phone: true },
+  { screen: "plum-chat-screen", title: "Chat" },
+  { screen: "cobalt-stocks-screen", title: "Investing", phone: true },
+  { screen: "wharf-visa-screen", title: "Application" },
+  { screen: "brick-checkout-screen", title: "Checkout", phone: true },
+  { screen: "pastel-calendar-screen", title: "Calendar" },
+  { screen: "hearth-mortgage-screen", title: "Loan", phone: true },
 ];
 
-const SLIDES = HERO.map(({ screen, title }): Slide => {
-  const pro = findProScreen(screen)?.screen;
-  const pictures = pro ? picturesOf(screen) : undefined;
-  return { id: screen, title, href: `/screens/${screen}`, pro: Boolean(pro), ...(pictures ? { wide: pictures[pro!.mode]!, phone: pictures.phone! } : shotOf(screen)) };
+const SCREENS = ROW.map(({ screen, title, phone }): RowScreen => {
+  const { wide, ...rest } = pictureOf(screen);
+  return { id: screen, title, href: `/screens/${screen}`, pro: rest.pro, phone: rest.phone, ...(!phone && { wide }) };
 });
 
-/* The three screens each job shows. Pick ones that look nothing like each other. */
-const PICKS: { id: string; title: string; screens: string[] }[] = [
-  { id: "auth", title: "Sign in", screens: ["lattice-auth-screen", "sky-auth-screen", "dialog-auth-screen"] },
-  { id: "onboarding", title: "Onboarding", screens: ["chunky-onboarding-screen", "lime-onboarding-screen", "plum-onboarding-screen"] },
-  { id: "workspace", title: "Workspace", screens: ["pastel-calendar-screen", "wallpaper-board-screen", "plum-chat-screen"] },
-  { id: "billing", title: "Billing", screens: ["almanac-trial-screen", "brick-checkout-screen", "cinema-cancel-screen"] },
-  { id: "booking", title: "Booking", screens: ["coach-booking-screen", "cover-booking-screen", "mirror-booking-screen"] },
-  { id: "money", title: "Money", screens: ["lime-transfer-screen", "midnight-business-screen", "cobalt-stocks-screen"] },
-  { id: "applications", title: "Applications", screens: ["thistle-loan-screen", "wharf-visa-screen", "hearth-mortgage-screen"] },
-  { id: "studio", title: "AI studio", screens: ["feed-images-screen", "presets-effects-screen", "artboard-design-screen"] },
-  { id: "console", title: "Console", screens: ["strata-deploy-screen", "ember-dashboard-screen", "patch-review-screen"] },
-];
-
-const JOBS = PICKS.map(({ id, title, screens }): Job => {
-  const set = PRO_SETS.find((one) => one.id === id);
-  return {
-    id,
-    title,
-    pro: Boolean(set),
-    count: (set?.screens ?? screensIn(id as ScreenCategory)).length,
-    href: `/screens/${id}`,
-    screens: screens.map((name) => ({ name, title: (findProScreen(name)?.screen ?? findScreen(name))!.title, picture: set ? picturesOf(name).phone! : shotOf(name).phone })),
-  };
+/* What someone does in an app, in order. The facts are from the notes and the views of each screen. */
+const STEPS: HomeStep[] = [
+  { title: "They sign up", name: "sky-auth-screen", facts: ["A link to confirm the email", "A code from an app", "A new password from a link"] },
+  { title: "They set up", name: "plum-onboarding-screen", facts: ["Answers stay when a save fails", "Wrong addresses turn red", "Invites can wait"] },
+  { title: "They get to work", name: "pastel-calendar-screen", facts: ["Drag, or type it in words", "A failed save goes back", "Undo from the keyboard"] },
+  { title: "They pay", name: "almanac-trial-screen", facts: ["A card that was declined", "Three days left to try", "Cancelled, then back again"] },
+].map(({ name, ...step }) => {
+  const { phone, pro } = pictureOf(name);
+  return { ...step, screen: { name, title: (findProScreen(name)?.screen ?? findScreen(name))!.title, pro, picture: phone } };
 });
 
-/* The pages that tell what a product is. Any other product shows its cover and the first ones it has. */
-const PAGES: Record<string, string[]> = {
-  "ai-assistant-app": ["pictures", "ask", "welcome", "upgrade", "team", "billing"],
-  "product-analytics-app": ["home", "insights", "dashboards", "replays", "experiments", "billing"],
-  "user-accounts-app": ["overview", "users", "organizations", "look", "developers", "visit-sign-in"],
-  "inspiration-gallery": ["look-around", "search", "picture", "collect", "your-page", "upgrade"],
-  "code-review-app": ["overview", "problems", "find", "rules", "insights", "pay"],
-  "developer-cloud": ["deploy", "projects", "fix", "watch", "database", "billing"],
-  "payments-app": ["take", "subscribe", "invoice", "pay", "payout", "report"],
-  "business-account-app": ["overview", "send", "bills", "invoices", "cards", "reports"],
-  "forms-and-surveys-app": ["answer", "build", "look", "share", "answers", "templates"],
-  "clinic-notes-app": ["check", "today", "record", "letters", "patients", "templates"],
+const FREE_GROUPS = [
+  { id: "auth", title: "Sign in" },
+  { id: "onboarding", title: "Onboarding" },
+  { id: "workspace", title: "Workspace" },
+].map((group) => ({ ...group, count: screensIn(group.id as ScreenCategory).length, href: `/screens/${group.id}` }));
+
+/* A short name where the one on the screens page is long. A new set shows up with its own. */
+const SHORT: Record<string, string> = { billing: "Billing", studio: "AI studio", console: "Console" };
+const PRO_GROUPS = PRO_SETS.map((set) => ({ id: set.id, title: SHORT[set.id] ?? set.label, count: set.screens.length, href: `/screens/${set.id}` }));
+
+/* Two pages of each product to show under its cover. Any other product shows the first ones it has. */
+const PAGES: Record<string, [string, string]> = {
+  "ai-assistant-app": ["ask", "upgrade"],
+  "product-analytics-app": ["dashboards", "replays"],
+  "user-accounts-app": ["users", "look"],
+  "inspiration-gallery": ["picture", "your-page"],
+  "code-review-app": ["problems", "insights"],
+  "developer-cloud": ["projects", "watch"],
+  "payments-app": ["invoice", "report"],
+  "business-account-app": ["send", "cards"],
+  "forms-and-surveys-app": ["build", "answers"],
+  "clinic-notes-app": ["today", "record"],
 };
-const pagesOf = (product: ProProduct) => PAGES[product.slug] ?? [...new Set([SHOWCASE[product.slug].cover, ...product.flows.map((flow) => flow.id)])].slice(0, 6);
+const pagesOf = (product: ProProduct) => [...new Set([SHOWCASE[product.slug].cover, ...(PAGES[product.slug] ?? product.flows.map((flow) => flow.id))])].slice(0, 3);
 
 const PRODUCTS = PRO_PRODUCTS.map((product) => ({
   slug: product.slug,
   title: product.title,
   line: SHOWCASE[product.slug].line,
   href: `/products/${product.slug}`,
-  icon: <ProductIcon slug={product.slug} className="size-12" />,
-  pages: tourOf(product, pagesOf(product)),
+  icon: <ProductIcon slug={product.slug} />,
+  pages: tourOf(product, pagesOf(product)).map(({ id, title, pictures }) => ({ id, title, pictures })),
 }));
 
 const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];
@@ -130,16 +115,25 @@ const CLIENTS = AGENTS.flatMap((id) => {
   return client && code ? { id, label: client.label, code } : [];
 });
 
-const DRAWINGS = [BellIcon, MailIcon, KeyIcon, LockIcon, EyeIcon, CalendarIcon, DownloadIcon, SettingsIcon, TrashIcon, SearchIcon, StarIcon, HeartIcon, UsersIcon, RocketIcon, GlobeIcon, MoonIcon, CameraIcon, ClockIcon, CreditCardIcon, FolderIcon, GiftIcon, HomeIcon, ImageIcon, MapPinIcon];
+/* What the command writes, by folder, as the CLI does it in a project with shadcn's usual folders. */
+const ITEM = "sky-auth-screen";
+const LANDS = landing([ITEM]);
+const NAMES: Partial<Record<Kind, string>> = { screen: "The screen", block: "A block it uses", component: "Its components", icon: "Its icons", helper: "Two helpers", tokens: "Your colours and sizes" };
+const FOLDERS = (["screen", "block", "component", "icon", "helper", "tokens"] as const).flatMap((kind) => {
+  const files = [...new Set(LANDS.filter((name) => kindOf(name) === kind).flatMap(filesOf))];
+  if (!files.length) return [];
+  const one = files.length === 1;
+  return { kind, name: NAMES[kind]!, path: one ? files[0] : `${files[0].slice(0, files[0].lastIndexOf("/"))}/`, count: files.length };
+});
+const PACKAGES = [...new Set(LANDS.flatMap(packagesOf).map(packageName))];
 
-/* A little closer together than on the other pages, because there are more of them. */
-const GAP = "py-12 sm:py-17";
+const GAP = "py-14 sm:py-22";
 
 /** A short title, and at most one short line. */
-function Title({ children, line, className = "mb-9 sm:mb-11" }: { children: React.ReactNode; line?: string; className?: string }) {
+function Title({ children, line, className = "mb-9 sm:mb-12" }: { children: React.ReactNode; line?: string; className?: string }) {
   return (
     <div className={className}>
-      <h2 className="text-[clamp(30px,4vw,48px)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance">{children}</h2>
+      <h2 className="text-[clamp(30px,3.6vw,44px)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance">{children}</h2>
       {line && <p className="mt-3 text-[17px] leading-snug text-balance text-ink-2">{line}</p>}
     </div>
   );
@@ -147,15 +141,15 @@ function Title({ children, line, className = "mb-9 sm:mb-11" }: { children: Reac
 
 function Hero() {
   return (
-    <section className="px-5 pt-10 pb-12 sm:px-10 sm:pt-16 sm:pb-16 lg:px-14">
-      <div className="text-center">
-        <h1 className={`${enter} mx-auto text-[min(9.2vw,76px)] leading-none font-semibold tracking-[-0.05em] text-balance`}>
+    <section className="pt-12 pb-10 sm:pt-20 sm:pb-14">
+      <div className="grid items-end gap-x-10 gap-y-6 px-5 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-14">
+        <h1 className={`${enter} text-[min(9.4vw,76px)] leading-none font-semibold tracking-[-0.05em]`}>
           Launch your app. <br />
           The screens are done.
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
-          <p className="mt-5 text-[17px] text-balance text-ink-2 sm:text-[18px]">React code you own, from sign up to billing.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+          <p className="max-w-[24ch] text-[17px] leading-snug text-ink-2 sm:text-[18px]">React code you own, from sign up to billing.</p>
+          <div className="mt-6 flex flex-wrap gap-2.5">
             <Button asChild size="lg">
               <Link href="/screens">
                 Browse screens
@@ -168,46 +162,69 @@ function Hero() {
           </div>
         </div>
       </div>
-      {/* No fade here: the first picture is the largest thing on the page, and a fade would only make it later. */}
-      <div className="mt-10 sm:mt-12">
-        <Slides first label="Screens from Plain" slides={SLIDES} />
+      {/* As wide as the window. The site layout clips what goes past it. No fade: the first picture is the largest thing on the page. */}
+      <div className="relative left-1/2 mt-12 w-screen -translate-x-1/2 sm:mt-16">
+        <HomeRow label="Screens from Plain" screens={SCREENS} />
       </div>
     </section>
   );
 }
 
 function Price() {
-  const plans = [
-    { name: "Plain", price: "$0", per: "", text: `${SCREEN_COUNT} screens, ${BLOCK_COUNT} blocks, ${COUNT} components and ${ICONS.length} icons.` },
-    { name: "Plain", pro: true, price: `$${PRICE.full}`, per: "once", text: `Or $${PRICE.yearly} a year. The first ${PRICE.earlyBuyers} buyers pay $${PRICE.early} once.` },
-  ];
   return (
     <Section id="price" className={GAP}>
-      <div className="grid gap-x-14 gap-y-9 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <div>
-          <Title className="mb-6" line="Pay when you need a whole app.">Start free.</Title>
-          <Button asChild size="lg" variant="outline">
-            <Link href="/pricing">
-              See pricing
+      <div className="mb-9 flex flex-wrap items-end justify-between gap-6 sm:mb-12">
+        <Title className="" line="Pay when you need a whole app.">
+          Start free.
+        </Title>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/pricing">
+            See pricing
+            <ArrowRightIcon />
+          </Link>
+        </Button>
+      </div>
+      <div className="grid rounded-[28px] border border-line md:grid-cols-2">
+        <div className="p-7 sm:p-10">
+          <h3 className="text-[16px] font-medium">Plain</h3>
+          <p className="mt-8 text-[64px] leading-none font-semibold tracking-[-0.05em]">$0</p>
+          <p className="mt-5 max-w-[34ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
+            {SCREEN_COUNT} screens, {BLOCK_COUNT} blocks, {COUNT} components and {ICONS.length} icons.
+          </p>
+        </div>
+        <div className="border-line p-7 max-md:border-t sm:p-10 md:border-l">
+          <h3 className="flex items-center gap-2 text-[16px] font-medium">
+            Plain
+            <ProBadge />
+          </h3>
+          <p className="mt-8 flex items-baseline gap-2">
+            <span className="text-[64px] leading-none font-semibold tracking-[-0.05em]">${PRICE.full}</span>
+            <span className="text-[16px] text-ink-2">once</span>
+          </p>
+          <p className="mt-5 max-w-[40ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
+            Or ${PRICE.yearly} a year. The first {PRICE.earlyBuyers} buyers pay ${PRICE.early} once.{!ON_SALE && " Not on sale yet."}
+          </p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function Closing() {
+  return (
+    <Section className="pt-14 pb-24 sm:pt-22 sm:pb-36">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
+        <h2 className="max-w-[14ch] text-[min(10vw,76px)] leading-none font-semibold tracking-[-0.05em]">Build your product, not its screens.</h2>
+        <div className="flex flex-wrap gap-2.5">
+          <Button asChild size="lg">
+            <Link href="/screens">
+              Browse screens
               <ArrowRightIcon />
             </Link>
           </Button>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {plans.map((plan) => (
-            <div key={plan.price} className="rounded-[28px] border border-line p-7 sm:p-8">
-              <h3 className="flex items-center gap-2 text-[16px] font-medium">
-                {plan.name}
-                {plan.pro && <ProBadge />}
-              </h3>
-              <p className="mt-7 flex items-baseline gap-2">
-                <span className="text-[56px] leading-none font-semibold tracking-[-0.05em]">{plan.price}</span>
-                {plan.per && <span className="text-[16px] text-ink-2">{plan.per}</span>}
-              </p>
-              <p className="mt-4 text-[15px] leading-relaxed text-pretty text-ink-2">{plan.text}</p>
-              {plan.pro && !ON_SALE && <p className="mt-1 text-[15px] text-ink-2">Not on sale yet.</p>}
-            </div>
-          ))}
+          <Button asChild size="lg" variant="outline">
+            <Link href="/pro">See Pro</Link>
+          </Button>
         </div>
       </div>
     </Section>
@@ -215,36 +232,62 @@ function Price() {
 }
 
 export default function Home() {
-  const table = findBlock("issue-table")!;
   return (
     <>
       <Hero />
       <Section id="products" className={GAP}>
-        <Title line="Change the name, connect your server, launch.">Start from a finished app.</Title>
-        <Stage products={PRODUCTS} />
+        <Title line="Change the name, connect your server, launch.">
+          Start from a finished app. <ProBadge className="relative -top-1 align-middle tracking-normal" />
+        </Title>
+        <HomeProducts products={PRODUCTS} />
       </Section>
       <Section id="screens" className={GAP}>
         <Title line="Every step, error and wait is in the code.">Or take the screens you need.</Title>
-        <Jobs jobs={JOBS} />
+        <HomeSteps steps={STEPS} />
+        <HomeGroups free={FREE_GROUPS} pro={PRO_GROUPS} />
       </Section>
       <Section id="parts" className={GAP}>
-        <Title line="These are the real parts. Try them.">Down to the last button.</Title>
-        <Playground
-          icons={DRAWINGS.map((Icon, n) => (
-            <Icon key={n} />
-          ))}
-          blocks={
-            <div className="absolute top-2 left-1 w-[880px]">
-              <ProPicture pictures={cardShots(table.name, { size: blockSize(table.thumb) })} alt="" />
-            </div>
+        <HomeTheme
+          heading={
+            <Title className="" line="Every part follows a few tokens.">
+              Make it look like yours.
+            </Title>
           }
         />
       </Section>
-      <Section id="start" className={GAP}>
-        <Start clients={CLIENTS} item="@plain/sky-auth-screen" heading={<Title className="">One line to start.</Title>} />
+      <Section id="start" className={GAP} inner="grid gap-x-14 gap-y-10 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
+        <div>
+          <Title className="mb-8" line="The files land in your project.">
+            One line to start.
+          </Title>
+          <Start clients={CLIENTS} item={`@plain/${ITEM}`} />
+        </div>
+        <div className="lg:pt-3">
+          <h3 className="mb-2 text-[16px] font-medium">What {findScreen(ITEM)!.title} brings</h3>
+          <ul>
+          {FOLDERS.map((folder) => (
+            <li key={folder.kind} className="flex items-center justify-between gap-6 py-2.5">
+              <span className="min-w-0">
+                <span className="block font-mono text-[13px] wrap-anywhere">{folder.path}</span>
+                <span className="mt-0.5 block text-[14px] text-ink-2">{folder.name}</span>
+              </span>
+              <span className="shrink-0 text-[14px] text-ink-2 tabular-nums">
+                {folder.count} {folder.count === 1 ? "file" : "files"}
+              </span>
+            </li>
+          ))}
+          <li className="flex items-center justify-between gap-6 py-2.5">
+            <span className="min-w-0">
+              <span className="block font-mono text-[13px] wrap-anywhere">{PACKAGES.join(", ")}</span>
+              <span className="mt-0.5 block text-[14px] text-ink-2">From npm</span>
+            </span>
+            <span className="shrink-0 text-[14px] text-ink-2 tabular-nums">{PACKAGES.length} packages</span>
+          </li>
+          </ul>
+        </div>
       </Section>
       <Price />
-      <Cta />
+      <Closing />
     </>
   );
 }

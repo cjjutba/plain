@@ -2,4 +2,4 @@
 type: internal
 ---
 
-The home page shows a finished product, the screens for each job and free parts to try, with one short title for each.
+The home page is new: ten finished products, the screens for each step of an app, tokens to change, what one install writes, and the price.

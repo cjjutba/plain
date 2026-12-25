@@ -73,7 +73,8 @@ when a task leaves you a choice.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
   The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
-  which opens it live. Put it on every new list of free pictures.
+  which opens it live. Put it on every new list of free pictures. The row at the top of
+  the home page has none, because it moves.
 - `components/docs/overview.tsx`: the page with every screen or block, and the page
   of one group (`/screens/auth`, `/blocks/data`). `groups.tsx` says what the groups
   hold. A group never has the name of a block or a screen, because they share one
@@ -106,13 +107,12 @@ when a task leaves you a choice.
 - `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.
-- `components/site/slides.tsx`: the row of screens on the home page that people
-  swipe. It shows pictures. The ones of Pro are in `public/pro/`, and the ones of the
-  free screens in `public/shots/`, read with `lib/shots.ts`.
-- `components/site/home-*.tsx`: the parts of the home page under that row: a finished
-  product (`home-stage`), the screens for each job (`home-jobs`), free parts to try
-  (`home-play`) and the two ways to install (`home-start`). What they show is picked in
-  `app/(site)/page.tsx`. A new product in Plain Pro shows up in the first one.
+- `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
+  screens that moves by itself (`home-row`), the products (`home-products`), the screens
+  for each step (`home-steps`), the tokens to change (`home-theme`) and the ways to install
+  (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
+  ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
+  read with `lib/shots.ts`. A new product in Plain Pro shows up by itself.
 - `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
@@ -284,7 +284,7 @@ when a task leaves you a choice.
   words, pictures and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
-  group that is all Pro has it once, on its name. What is free has no badge and no
+  group that is all Pro has it once, on its name, and so do the lists on the home page. What is free has no badge and no
   "Free" label. Only the filter on Screens and Blocks says Free.
 - A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
   runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.

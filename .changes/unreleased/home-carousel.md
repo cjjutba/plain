@@ -2,4 +2,4 @@
 type: internal
 ---
 
-The home page opens with a row of screens you can swipe, free and Pro. They are pictures, so no screen has to run for them.
+The home page opens with a row of screens, free and Pro, that moves by itself. They are pictures, so no screen has to run for them.

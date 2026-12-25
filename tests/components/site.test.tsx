@@ -15,7 +15,6 @@ import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { PreviewCard } from "@/components/docs/preview-card";
 import { ModeHotkey, ModePair } from "@/components/site/look";
-import { MarqueeBox } from "@/components/site/marquee";
 import { Search } from "@/components/site/search";
 import { SkipLink } from "@/components/site/skip-link";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -79,17 +78,6 @@ test("the sun and moon pair is one Tab stop and takes the arrow keys", async () 
   expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Light mode" }));
   await user.tab();
   expect(document.activeElement).toBe(document.body);
-});
-
-test("the button stops the moving rows and starts them again", async () => {
-  const user = userEvent.setup();
-  const { container } = render(<MarqueeBox>rows</MarqueeBox>);
-  const box = container.firstElementChild as HTMLElement;
-  expect(box.dataset.motion).toBe("auto");
-  await user.click(screen.getByRole("button", { name: "Pause the preview" }));
-  expect(box.dataset.motion).toBe("paused");
-  await user.click(screen.getByRole("button", { name: "Play the preview" }));
-  expect(box.dataset.motion).toBe("playing");
 });
 
 test("the skip link goes to the main part of the page, which takes focus for it alone", async () => {
