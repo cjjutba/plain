@@ -115,8 +115,8 @@ function Kinds() {
         One library, <br />
         from icons to whole apps.
       </h2>
-      <ul role="list" className="grid gap-3 sm:grid-cols-6 sm:gap-4 lg:gap-5 4xl:grid-cols-5">
-        <HomeKind title="Products" href="/products" pro className={`${tile} sm:col-span-3 4xl:col-span-1`}>
+      <ul role="list" className="grid gap-3 sm:grid-cols-6 sm:gap-4 lg:gap-5">
+        <HomeKind title="Products" href="/products" pro className={`${tile} sm:col-span-3`}>
           <span className="absolute inset-0 flex items-center justify-center">
             {[0, 3, 6].map((from, n) => (
               <HomeSwap
@@ -128,7 +128,7 @@ function Kinds() {
             ))}
           </span>
         </HomeKind>
-        <HomeKind title="Screens" href="/screens" className={`${tile} sm:col-span-3 4xl:col-span-1`}>
+        <HomeKind title="Screens" href="/screens" className={`${tile} sm:col-span-3`}>
           <span className="absolute inset-x-0 top-7 flex justify-center gap-4">
             {[0, 1].map((from) => (
               <HomeSwap
@@ -144,13 +144,13 @@ function Kinds() {
             ))}
           </span>
         </HomeKind>
-        <HomeKind title="Blocks" href="/blocks" pro className={`${tile} sm:col-span-2 4xl:col-span-1`}>
+        <HomeKind title="Blocks" href="/blocks" pro className={`${tile} sm:col-span-2`}>
           <HomeSwap every={3000} className="absolute inset-x-6 top-1/2 aspect-[1.6] -translate-y-1/2 rounded-[18px] border border-line" items={BLOCKS.map((name) => <Thumb key={name} name={name} />)} />
         </HomeKind>
-        <HomeKind title="Components" href="/components" className={`${tile} sm:col-span-2 4xl:col-span-1`}>
+        <HomeKind title="Components" href="/components" className={`${tile} sm:col-span-2`}>
           <HomeParts />
         </HomeKind>
-        <HomeKind title="Icons" href="/icons" className={`${tile} sm:col-span-2 4xl:col-span-1`}>
+        <HomeKind title="Icons" href="/icons" className={`${tile} sm:col-span-2`}>
           <span className="grid h-full grid-cols-4 place-content-center justify-items-center gap-y-7 px-8 [&_svg]:size-[22px]">
             {ICONS.map((Icon, n) => (
               <Icon key={n} play="none" />

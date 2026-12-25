@@ -9,7 +9,7 @@ import { RecordCrmScreen, type CrmPanel, type CrmPlace } from "@/components/scre
 import { toast } from "@/components/ui/toast";
 
 import { COMMENTS, COMPANIES, DEALS, EMAILS, EVENTS, FIELDS, FILTERED, LINKS, MARKS, ME, MEMBERS, NOTES, NOW, PEOPLE, TASKS, VIEWS as SAVED } from "../samples/record-crm-screen";
-import { Asked, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Main" },
@@ -50,7 +50,7 @@ function Logo() {
   );
 }
 
-function RecordCrmScreenDemo() {
+export default function RecordCrmScreenPreview() {
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   const [tries, setTries] = useState(0);
@@ -110,13 +110,5 @@ function RecordCrmScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function RecordCrmScreenPreview() {
-  return (
-    <Asked>
-      <RecordCrmScreenDemo />
-    </Asked>
   );
 }

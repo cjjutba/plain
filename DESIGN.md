@@ -293,9 +293,10 @@ the same rules, plus a few of its own:
 
 - Dark first. The site opens dark, and the visitor's choice of mode and
   density is saved (see `lib/look.ts`).
-- The bar, the lists, the home page and the footer run across the whole window, with a small gutter
-  at the sides (`GUTTER` in `components/site/frame.tsx`). From 1800px and again from
-  2400px (`3xl` and `4xl`) a list has more in a row, so a picture never gets huge.
+- The bar, the lists, the home page, the docs and the footer run across the whole window, with a small
+  gutter at the sides (`GUTTER` in `components/site/frame.tsx`), up to 1800px (`WIDTH`). A larger window,
+  or one that is zoomed out, has empty sides and the page in the middle. At 1800px (`3xl`) a list has
+  one more in a row. Only backgrounds, lines and the moving row of screens go on to the edges.
   What is read or compared stays in a 1200px column in the middle (`COLUMN`): prices, Pro,
   the account and the talk with an agent. Docs prose keeps its own width.
   The preview of a product keeps a steady size, in the middle of a quiet card that runs from side to
@@ -358,11 +359,12 @@ the same rules, plus a few of its own:
   on the left and search, the sun and moon pair and Get started on the right. The bar and
   those controls are `surface` with a 1px `line` and a thin light edge on top. The
   highlight is `fill`: it glides to the link that is pointed at and back to the page you are on.
-- Library opens the bar itself. It grows into the panel as one shape in 480ms and back in
-  340ms, with the same 22px corners, and it can turn around halfway. The links stay where
+- Library opens the bar itself. It grows into the panel as one shape in `--motion-slow` and
+  back in `--motion-base`, on the curve the icons move on, with the same 22px corners, and it can turn around halfway. The links stay where
   they are and nothing is scaled, so no letter moves or blurs. The panel has five small
-  drawings, the same app from far to near, each with a name and a number. In a drawing one
-  thing is in the accent and moves when it is pointed at. It opens by pointing at it, with a
+  drawings, the same app from far to near, each with a name and a number. A drawing has one
+  thing in the accent. It moves for as long as its tile is pointed at, in rounds as long as
+  a swing of the icons, with their curve, that start and end at rest. It opens by pointing at it, with a
   press or with the down arrow. What is beside the bar fades when the panel needs its room.
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.
