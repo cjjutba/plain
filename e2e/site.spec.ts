@@ -559,8 +559,11 @@ test("the screens at the top stay still for less motion, and the keyboard and th
   await expect(row.getByRole("listitem").nth(1)).toBeInViewport({ ratio: 0.8 });
   /* Nothing brings the others past, so the mouse can scroll to the last one. */
   await row.getByRole("listitem").nth(1).hover();
-  await page.mouse.wheel(20000, 0);
-  await expect(row.getByRole("listitem").last()).toBeInViewport({ ratio: 0.8 });
+  /* Firefox goes no further than one width of the window for each turn of the wheel. */
+  await expect(async () => {
+    await page.mouse.wheel(1000, 0);
+    await expect(row.getByRole("listitem").last()).toBeInViewport({ ratio: 0.8, timeout: 100 });
+  }).toPass();
 });
 
 test("the home page shows a product, parts that follow the tokens and the line to install, by keyboard", async ({ page }) => {
