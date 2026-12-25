@@ -557,6 +557,9 @@ export function CounterOrdersScreen(props: CounterOrdersScreenProps) {
   const view = views.items.find((v) => v.id === kept.tab) ?? views.items[0] ?? ORDER_VIEWS[0]
   const rows = React.useMemo(() => found(orders, view, kept, now), [orders, view, kept, now])
 
+  /* A draft that is an order by now, or is deleted, does not open again to write on. */
+  const lost = before?.page === "create" && !!before.id && !all.some((o) => o.draft && o.id === list.idNow(before.id!))
+  const back: OrdersPlace | null = !lost ? before : place.page === "drafts" ? null : { page: "drafts" }
   const names = (to: OrdersPlace) =>
     to.page === "orders" ? "Orders" : to.page === "drafts" ? "Drafts" : to.page === "create" ? "Create order" : (all.find((o) => o.id === list.idNow(to.id))?.number ?? "Order")
   const nav = (
@@ -582,8 +585,8 @@ export function CounterOrdersScreen(props: CounterOrdersScreenProps) {
             appName={appName}
             logo={logo}
             draft={draft?.bar ? draft : null}
-            back={before && names(before)}
-            onBack={() => before && go(before)}
+            back={back && names(back)}
+            onBack={() => back && go(back)}
             onSearch={() => setSearching(true)}
             onMenu={() => setMenu(true)}
           />
@@ -4851,6 +4854,12 @@ function CreatePage({ draft, start, numbers, onChange }: { draft?: Order; start?
 
   const c = form.customer
   const line = (id: string, patch: Partial<OrderLine>) => set({ lines: form.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) })
+  /* Only a draft is written on here. An old address can still ask for one that is an order by now. */
+  const first = useStable(() => {
+    if (draft && !draft.draft) go({ page: "order", id: draft.id }, true)
+  })
+  React.useLayoutEffect(first, [first])
+
   const act = cn(link, "text-start max-md:min-h-10")
   return (
     <div className={wide}>
