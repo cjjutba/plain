@@ -79,7 +79,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
           </div>
         ))}
       </div>
-      <div className={cn(inside, "flex items-center justify-between gap-4 pt-[270px] pb-7 text-[14.5px] text-ink-2 sm:pt-[350px]")}>
+      <div className={cn(inside, "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-[270px] pb-7 text-[14.5px] text-ink-2 sm:pt-[350px]")}>
         <span>© 2026 Plain</span>
         <ul className="flex gap-5 sm:gap-7">
           {LEGAL.map(([href, label]) => (
