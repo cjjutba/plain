@@ -55,12 +55,14 @@ when a task leaves you a choice.
   in every style, `icon-motion.ts` has the moves, and `icon.tsx` brings them together. `lib/icons.ts` lists them with the words people search
   for, `components/docs/icon-drawings.ts` maps each name to its drawing for
   `/icons`, and each is an `icon-<name>` item in `registry.json`. `icons` is
-  the item that brings all of them. Each icon has a page at `/icons/<name>`,
+  the item with the files of all of them. Each icon has a page at `/icons/<name>`,
   built from the same list.
 - `ICON_STYLES` in `lib/icons.ts`: the styles every icon is drawn in. The pickers,
   the pages, the SVG files and the MCP server read it. A new style is a line
   there, a value in `IconVariant` in `icon.tsx`, and a case in `icon-styles.tsx`.
 - `lib/icon-svg.ts`: an icon as an SVG file, taken from its component.
+- `lib/icon-packs.ts`: on Cloudflare the files of eight icons are one, and the Worker takes the one asked for out of it.
+  Link to an icon with `components/docs/icon-link.tsx`, so a list doesn't ask for every page ahead.
 - `components/docs/icon-outlines.ts`: the drawing of an icon as data. `/icons` sends
   every outline this way. The code of the icons loads when someone reaches for
   another style.
@@ -83,6 +85,7 @@ when a task leaves you a choice.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
+  `footer-art.tsx` draws the mark behind the links of the footer, with characters.
 - `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
@@ -392,9 +395,9 @@ and the version. `pnpm check:size` fails when a page downloads more JavaScript
 than its limit, and needs a build first. CI runs the same steps and fails if the
 build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
 
-Then run `pnpm test:browsers --project=chromium`, which opens every screen and
-walks the main flows in the build you just made. GitHub runs it in the engines of
-Safari and Firefox too. Never make it pass with a retry, a fixed wait or a skip.
+Then run `pnpm test:browsers --project=chromium`, which opens what you changed and
+walks the main flows in the build you just made. GitHub adds the engines of Safari and
+Firefox for a risky change, and opens everything in all three every night. Never make it pass with a retry, a fixed wait or a skip.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with
