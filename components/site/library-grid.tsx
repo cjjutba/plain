@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { Account } from "./account/api";
 import { savedNow, useChosen } from "./account/saves";
 import { accountOnce, useWho } from "./account/who";
+import { FilterRow } from "./filter-row";
 import { PICTURES, PICTURE_SIZES } from "./frame";
 import { PagePicture } from "./page-picture";
 import { ProBadge } from "./pro-badge";
@@ -20,15 +21,19 @@ import { PartPicture } from "./pro-picture";
 import { Thumb } from "./thumb";
 
 type Tab = "latest" | "product" | "screen" | "block" | "saved";
-const TABS: { id: Tab; label: string }[] = [
+const TABS: { id: Tab; label: string; className?: string }[] = [
   { id: "latest", label: "Latest" },
   { id: "product", label: "Products" },
   { id: "screen", label: "Screens" },
   { id: "block", label: "Blocks" },
-  { id: "saved", label: "Saved" },
+  { id: "saved", label: "Saved", className: "visitor:hidden" },
 ];
-const PRICES = ["all", "free", "pro"] as const;
-type Price = (typeof PRICES)[number];
+const PRICES = [
+  { id: "all", label: "All" },
+  { id: "free", label: "Free" },
+  { id: "pro", label: "Pro" },
+] as const;
+type Price = (typeof PRICES)[number]["id"];
 
 /** How many more come at a time. */
 const STEP = 12;
@@ -178,36 +183,11 @@ export function LibraryGrid({ first }: { first: LibraryCard[] }) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <div role="group" aria-label="Show" className="-mx-1 flex max-w-full gap-5 overflow-x-auto px-1 [scrollbar-width:none]">
-          {TABS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === tab}
-              onPointerEnter={want}
-              onClick={() => pick({ tab: id })}
-              className={cn("shrink-0 border-b-[1.5px] border-transparent py-1.5 text-[15px] font-medium text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-pressed:border-ink aria-pressed:text-ink", id === "saved" && "visitor:hidden")}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Price" className="flex gap-0.5">
-          {PRICES.map((one) => (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={one === price}
-              onPointerEnter={want}
-              onClick={() => pick({ price: one })}
-              className="h-8 rounded-pill px-3 text-[14px] text-ink-2 capitalize transition-colors hover:text-ink focus-ring aria-pressed:bg-fill aria-pressed:text-ink"
-            >
-              {one}
-            </button>
-          ))}
-        </div>
-      </div>
+      <FilterRow
+        show={{ label: "Show", choices: TABS, picked: tab, onPick: (id) => pick({ tab: id }) }}
+        also={{ label: "Price", choices: PRICES, picked: price, onPick: (id) => pick({ price: id }) }}
+        onNear={want}
+      />
 
       {cards && cards.length > 0 ? (
         <ul role="list" className={GRID}>

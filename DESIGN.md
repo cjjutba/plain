@@ -406,10 +406,10 @@ the same rules, plus a few of its own:
 - Products come before parts. The products page starts with a whole product, and on
   the landing page they are the first column of the library, the first of its pictures and the first
   tile. The products page shows products only: one full picture of a
-  page each, with no box around it and only its name and the Pro badge under it, small and quiet. Three stand in a
-  row on a computer or a tablet and two on a phone, all the same size. A product's own page has no
+  page each, with no box around it and only its name and the Pro badge under it. Its title says what they are, with one line that counts them and one button to the prices. Above the pictures is the row the library home has too (`components/site/filter-row.tsx`): a menu for the kind of app and the tabs All and New on the left, and a menu for the order on the right. Three stand in a
+  row on a computer or a tablet, four from 1800px and two on a phone, all the same size. A product's own page has no
   sidebar: the name, one line and one button, lined up on the left, then tabs with the preview
-  first. The preview fills its card from edge to edge, with its controls under it and its other
+  first. The preview stands at a steady size on a card from side to side, with its controls under it and its other
   pages as a row of small pictures. A block or a component stands on its own background colour, so
   there is no box inside a box. The pages of its parts have the sidebar. A set of Pro screens is a
   group on the screens page, like the free groups.
