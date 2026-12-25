@@ -1040,6 +1040,9 @@ function DataGrid<R>({
     return change && column.id in change ? change[column.id] : valueOf(column, rows[r])
   }
 
+  const press = (r: number, c: number) =>
+    columns[c].action!.onPress({ value: read(r, c), original: valueOf(columns[c], rows[r]), row: rows[r], rowId: ids[r], columnId: columns[c].id, pending: false })
+
   const canEdit = (r: number, c: number) => !readOnly && !!columns[c] && columns[c].editable !== false && !deletedSet.has(ids[r])
 
   function putChanges(next: GridChanges) {
@@ -1049,7 +1052,7 @@ function DataGrid<R>({
     onChangesChange?.(next)
   }
 
-  function write(list: { r: number; c: number; value: unknown }[], remember = true) {
+  function write(list: { r: number; c: number; value: unknown }[]) {
     const edits: GridEdit[] = []
     for (const { r, c, value } of list) {
       if (!canEdit(r, c)) continue
@@ -1077,7 +1080,7 @@ function DataGrid<R>({
       return
     }
     const base = latest.current
-    if (remember) history.current.push(edits.map((e) => ({ rowId: e.rowId, columnId: e.columnId, had: !!base[e.rowId] && e.columnId in base[e.rowId], value: base[e.rowId]?.[e.columnId] })))
+    history.current.push(edits.map((e) => ({ rowId: e.rowId, columnId: e.columnId, had: !!base[e.rowId] && e.columnId in base[e.rowId], value: base[e.rowId]?.[e.columnId] })))
     if (history.current.length > 100) history.current.shift()
     putChanges(
       patch(
@@ -1561,8 +1564,7 @@ function DataGrid<R>({
       revert([{ r, c }])
       go(r, c)
     } else if (act === "action") {
-      const column = columns[c]
-      column.action!.onPress({ value: read(r, c), original: valueOf(column, rows[r]), row: rows[r], rowId: ids[r], columnId: column.id, pending: false })
+      press(r, c)
     } else if ((e.nativeEvent as PointerEvent).pointerType === "touch") {
       /* A tap selects. A second tap on the same cell edits. */
       if (tapped.current) edit(r, c)
@@ -1675,7 +1677,7 @@ function DataGrid<R>({
     }
     if (key === "Enter" && e.altKey) {
       done()
-      if (column.action) column.action.onPress({ value: read(r, c), original: valueOf(column, rows[r]), row: rows[r], rowId: ids[r], columnId: column.id, pending: false })
+      if (column.action) press(r, c)
       else onRowOpen?.(ids[r])
     } else if (key === "Enter" || key === "F2") {
       done()

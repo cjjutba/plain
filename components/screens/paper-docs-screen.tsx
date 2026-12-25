@@ -203,7 +203,7 @@ export type Database = { name: string; columns: Column[]; lines: Line[]; views: 
 
 export type Person = { id: string; name: string; email?: string; color?: Tint }
 export type Message = { id: string; by: string; at: string; text: string }
-/** A talk about some words of the page, or about the whole page when no text carries its id. */
+/** A talk about some words of the page, or about the whole page when it has no quote and no text carries its id. */
 export type Thread = { id: string; quote?: string; messages: Message[]; resolved?: boolean }
 export type Role = "full" | "edit" | "comment" | "view"
 export type Access = { people: { id: string; role: Role }[]; general: "invited" | "workspace" | "link" }
@@ -613,7 +613,7 @@ function insertBlocks(doc: Doc, sel: Sel, pasted: Block[]): Change {
   if (last && hasText(last)) {
     end = { leaf: last.id, at: textOf(last.text).length }
     if (tail.length) list[list.length - 1] = { ...last, text: tidy([...(last.text ?? []), ...tail]) }
-  } else if (last || tail.length) {
+  } else {
     const rest = newBlock("text", { text: tail, depth: depth || undefined })
     list.push(rest)
     end = { leaf: rest.id, at: 0 }
@@ -2026,7 +2026,6 @@ function Actions({
   const [query, setQuery] = React.useState("")
   const [active, setActive] = React.useState(placeholder ? -1 : 0)
   const [open, setOpen] = React.useState<string | null>(null)
-  const base = React.useRef<HTMLDivElement>(null)
   const words = query.trim()
   /* A search looks in the lists inside too. */
   const make = words && onMake && !items.some((item) => item.label.toLowerCase() === words.toLowerCase()) ? [{ id: "make", label: `Create “${words}”`, icon: <PlusIcon />, run: () => onMake(words) }] : []
@@ -2065,7 +2064,7 @@ function Actions({
   }
 
   return (
-    <div ref={base} className="flex max-h-[inherit] min-h-0 flex-col">
+    <div className="flex max-h-[inherit] min-h-0 flex-col">
       {placeholder && (
         <div className="p-2 pb-0">
           <input
@@ -2716,7 +2715,6 @@ function TableBlock({ editor, block, readOnly, talks }: { editor: Editor; block:
   const addColumn = (at: number) => set(rows.map((row) => [...row.slice(0, at), [], ...row.slice(at)]))
   /* The cell with the caret has the handles of its row and its column. */
   const here = useEditor(editor, (state) => (!readOnly && state.focused && state.sel && blockOf(state.sel.focus.leaf) === block.id ? state.sel.focus.leaf : ""))
-  const [, hereRow, hereColumn] = here.split("|").map(Number)
   const bar = "focus-ring absolute grid cursor-pointer place-items-center rounded-[4px] bg-hover text-ink-2 opacity-0 transition-opacity duration-150 group-hover/table:opacity-100 focus-visible:opacity-100 hover:bg-line-strong [@media(hover:none)]:opacity-100"
   const grip = "focus-ring absolute z-10 grid cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-(--popover) text-ink-2 hover:bg-hover"
 
@@ -2743,7 +2741,7 @@ function TableBlock({ editor, block, readOnly, talks }: { editor: Editor; block:
                           aria-label={`Row ${r + 1}, column ${c + 1}`}
                           className="h-full px-[9px] py-[7px]"
                         />
-                        {here === cellKey(block.id, r, c) && c === hereColumn && r === hereRow && (
+                        {here === cellKey(block.id, r, c) && (
                           <span className="contents" data-own-keys="">
                             <CellMenu
                               label="Column"
@@ -3083,7 +3081,7 @@ function LinkPanel({ editor, onDone }: { editor: Editor; onDone: () => void }) {
   const pages = desk.all.filter((page) => page.id !== desk.page && found(href ? "" : typed.trim(), titleOf(page))).slice(0, 6)
   const items: { id: string; icon: React.ReactNode; name: string; link?: string }[] = [
     ...(href && href !== now ? [{ id: "typed", icon: <GlobeIcon size={18} />, name: `Link to ${typed.trim()}`, link: href }] : []),
-    ...(!href || !typed ? pages.map((page) => ({ id: page.id, icon: <PageIcon icon={page.icon} />, name: titleOf(page), link: `#${page.id}` })) : []),
+    ...(!href ? pages.map((page) => ({ id: page.id, icon: <PageIcon icon={page.icon} />, name: titleOf(page), link: `#${page.id}` })) : []),
     ...(now ? [{ id: "remove", icon: <TrashIcon size={18} />, name: "Remove link" }] : []),
   ]
   const pick = (link?: string) => {
@@ -3425,11 +3423,7 @@ function Handles({ editor, menuOpen, onMenu }: { editor: Editor; menuOpen: strin
     const least = Math.min(depthOf(of(next)), most)
     const rtl = getComputedStyle(box).direction === "rtl"
     const wish = Math.floor(((rtl ? base.right - x : x - base.left) + 4) / 32)
-    /* After a closed toggle comes what is hidden in it. The move goes past that. */
-    const all = state.doc.blocks
-    const before = next ? next.dataset.block! : null
-    const last = above && !before ? null : before
-    return { before: last, depth: Math.max(Math.min(wish, most), Math.min(least, all.length)), top: top - base.top }
+    return { before: next ? next.dataset.block! : null, depth: Math.max(Math.min(wish, most), least), top: top - base.top }
   }
 
   function finish(done: boolean) {
@@ -3729,7 +3723,9 @@ const typedColumn = (type: ColumnType) => type === "title" || type === "text" ||
 
 function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnly: boolean; onChange: DatabaseEdit }) {
   const { people } = useDesk()
-  const view = value.views.find((one) => one.id === value.view) ?? value.views[0]
+  /* A reader's own pick stays here. Only somebody who can edit changes it for everyone. */
+  const [picked, setPicked] = React.useState(value.view)
+  const view = value.views.find((one) => one.id === (readOnly ? picked : value.view)) ?? value.views[0]
   const [query, setQuery] = React.useState<string | null>(null)
   const [peek, setPeek] = React.useState<string | null>(null)
   const [edit, setEdit] = React.useState<string | null>(null)
@@ -3859,8 +3855,10 @@ function DatabaseBlock({ value, readOnly, onChange }: { value: Database; readOnl
               type="button"
               role="tab"
               aria-selected={one.id === view.id}
-              onClick={() => (readOnly ? undefined : onChange({ ...value, view: one.id }))}
-              disabled={readOnly && one.id !== view.id}
+              onClick={() => {
+                setPicked(one.id)
+                if (!readOnly) onChange({ ...value, view: one.id })
+              }}
               className={cn("focus-ring flex h-8 cursor-pointer items-center gap-2 rounded-full px-3 text-[14px] font-medium transition-colors duration-100 max-sm:h-10", one.id === view.id ? "bg-fill text-ink" : "text-ink-2 hover:bg-hover")}
             >
               {one.type === "table" ? <TableIcon /> : <KanbanIcon />}
@@ -4140,7 +4138,7 @@ function Grid({ database, lines, people, readOnly, edit, onEdit, onCell, onOptio
                     setFirst("")
                     onEdit(key)
                   }}
-                  className={cn("focus-ring-inset relative flex shrink-0 items-center px-2 outline-none", !readOnly && "cursor-pointer", n < columns.length && "border-e border-line", column.type === "title" && "font-medium", column.type === "number" && "justify-end tabular-nums")}
+                  className={cn("focus-ring-inset relative flex shrink-0 items-center border-e border-line px-2 outline-none", !readOnly && "cursor-pointer", column.type === "title" && "font-medium", column.type === "number" && "justify-end tabular-nums")}
                   style={{ width: widthOf(column) }}
                 >
                   {column.type === "title" && <FileTextIcon size={18} className="me-1.5 shrink-0 text-ink-3" />}
@@ -4722,7 +4720,7 @@ function PageBody({ editor, readOnly, className, children, talks = "", onTalk, o
     if (readOnly) return
     const { doc: now } = editor.state
     const last = now.blocks.at(-1)
-    if (last && hasText(last) && !textOf(last.text) && last.type === "text") return editor.commit(now, { sel: caret(last.id, 0) })
+    if (last?.type === "text" && !textOf(last.text)) return editor.commit(now, { sel: caret(last.id, 0) })
     const block = newBlock()
     editor.commit(insertAt(now, now.blocks.length, block), { sel: caret(block.id, 0) })
   }
@@ -5273,7 +5271,7 @@ function PageView({ page, editor, covers, readOnly, onThreads, inside, templates
               </Pop>
             </Popover>
           )}
-          <div className={cn("flex items-center", doc.icon ? "h-3" : "h-[30px]", doc.icon && doc.cover && "h-3")}>
+          <div className={cn("flex items-center", doc.icon ? "h-3" : "h-[30px]")}>
             {!readOnly && (
               <div className={cn("-ms-2 flex transition-opacity duration-150 group-hover/head:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100", doc.icon && "-mt-7 ms-20", picker !== "cover" && "opacity-0")}>
                 {!doc.icon && (
@@ -5716,7 +5714,7 @@ function PageTree({ tree, teams, recent, current, onOpen, onCreate, onMove, onMe
         </div>
         {!shut && (
           <div role="tree" aria-label={name} className="grid grid-cols-[minmax(0,1fr)] gap-px">
-            {pages.map((page) => row(page, 0, nested && space ? "tree" : id, nested))}
+            {pages.map((page) => row(page, 0, space ? "tree" : id, nested))}
             {!pages.length && empty && <p className="flex h-[30px] items-center ps-[46px] text-[14px] text-ink-3">{empty}</p>}
           </div>
         )}

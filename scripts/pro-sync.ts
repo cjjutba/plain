@@ -39,9 +39,6 @@ type TheirProduct = {
 /* The screen that says most about a product. Without a line here, it is the one its first flow starts on. */
 const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen", vane: "vane-home-screen", parley: "parley-form-screen", coffer: "coffer-home-screen", gantry: "gantry-service-screen", tender: "tender-payment-screen" };
 
-/* Products that are in Plain Pro but not finished yet. Take one out when it is. */
-const UNFINISHED: string[] = [];
-
 /* The same for a set. The sets come in this order, what most products need first, and a new one after them. */
 const SET_COVERS: Record<string, string> = {
   billing: "brick-checkout-screen",
@@ -87,7 +84,7 @@ async function setsOf(folder: string): Promise<ProSet[]> {
 
 async function productsOf(folder: string): Promise<ProProduct[]> {
   const { PRODUCTS = [] } = await load<{ PRODUCTS: TheirProduct[] }>(folder, "lib/products.ts");
-  return PRODUCTS.filter((product) => !UNFINISHED.includes(product.name)).map((product) => ({
+  return PRODUCTS.map((product) => ({
     name: product.name,
     slug: slug(product.title),
     title: product.title,

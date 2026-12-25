@@ -528,9 +528,9 @@ export function OrchidMailScreen({
     const on = !aimed.every((thread) => thread.muted)
     act(ids, { muted: on }, many(ids.length, on ? "Muted. New answers skip the inbox" : "No longer muted", on ? "muted" : "no longer muted"))
   }
-  function remind(ids: readonly string[], when: When, noReply = false) {
+  function remind(ids: readonly string[], when: When) {
     const until = when.at === "someday" ? "someday" : new Date(fromWall(when.at, zone)).toISOString()
-    act(ids, { folder: "inbox", snoozedUntil: until, snoozeIfNoReply: noReply }, when.at === "someday" ? "Kept with no date" : `Comes back ${aheadText(when.at, nowWall)}`)
+    act(ids, { folder: "inbox", snoozedUntil: until, snoozeIfNoReply: false }, when.at === "someday" ? "Kept with no date" : `Comes back ${aheadText(when.at, nowWall)}`)
   }
   function toggleLabel(ids: readonly string[], label: MailLabel) {
     const on = !aimed.every((thread) => thread.labels?.includes(label.id))
@@ -813,9 +813,6 @@ export function OrchidMailScreen({
       action: { label: "Open", run: () => showDraft(threadId ?? draftIds.current.get(key)) },
     })
   }
-  function attached(file: File) {
-    return onAttach ? onAttach(file) : Promise.resolve({ error: "Files are off here." })
-  }
 
   /* A conversation the screen starts with has been read too. */
   const startRead = useStable(() => {
@@ -1044,8 +1041,6 @@ export function OrchidMailScreen({
     <AsideFoot
       workspace={workspace}
       onInvite={onInvite}
-      calendarHref={calendarHref}
-      onNavigate={onNavigate}
       panel={panel}
       onPanel={(next) => setPanel((old) => (old === next ? null : next))}
     />
@@ -1081,7 +1076,7 @@ export function OrchidMailScreen({
                 onWindow={openWindow}
                 onThrowAway={throwAway}
                 onLeave={escape}
-                onAttach={onAttach && attached}
+                onAttach={onAttach}
               />
             </ComposePage>
           ) : open ? (
@@ -1123,7 +1118,7 @@ export function OrchidMailScreen({
                   onWindow={openWindow}
                   onThrowAway={throwAway}
                   onLeave={escape}
-                  onAttach={onAttach && attached}
+                  onAttach={onAttach}
                 />
               )}
             </Conversation>
@@ -2700,12 +2695,10 @@ function People({
     ? people.filter((person) => person.email !== book.me && !emails.includes(person.email) && `${person.name} ${person.email}`.toLowerCase().split(/[\s@.]+/).concat(person.name.toLowerCase(), person.email.toLowerCase()).some((part) => part.startsWith(asked))).slice(0, 5)
     : NONE
   const isOpen = on && found.length > 0
-  function add(email?: string) {
-    if (!email) return false
+  function add(email: string) {
     if (!emails.includes(email)) onChange([...emails, email])
     setText("")
     setAt(0)
-    return true
   }
   const best = () => found[at]?.email ?? (isEmail(asked) ? asked : undefined)
   return (
@@ -3382,15 +3375,11 @@ function Settings({ settings, canSend, onChange, onClose }: { settings: MailSett
 function AsideFoot({
   workspace,
   onInvite,
-  calendarHref,
-  onNavigate,
   panel,
   onPanel,
 }: {
   workspace?: string
   onInvite?: () => void
-  calendarHref?: string
-  onNavigate?: (href: string) => void
   panel: "shortcuts" | "settings" | null
   onPanel: (panel: "shortcuts" | "settings") => void
 }) {
@@ -3400,18 +3389,6 @@ function AsideFoot({
       {onInvite && <IconButton label="Invite someone" icon={UserPlusIcon} onClick={onInvite} />}
       <span className="flex-1" />
       <IconButton label="Shortcuts" icon={CircleHelpIcon} keys={["?"]} aria-pressed={panel === "shortcuts"} onClick={() => onPanel("shortcuts")} />
-      {calendarHref && isLink(calendarHref) && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <a href={calendarHref} aria-label="Calendar" onClick={(event) => followLink(event, calendarHref, onNavigate)} className="grid size-6 place-items-center rounded-md text-ink-2 transition-colors duration-200 hover:text-ink focus-ring">
-              <CalendarIcon size={16} play="none" />
-            </a>
-          </TooltipTrigger>
-          <TooltipContent data-density="compact" className={cn(look, "rounded-[5px] bg-(--night) px-2 py-1.5 text-[11.5px] text-(--night-ink)")}>
-            Calendar
-          </TooltipContent>
-        </Tooltip>
-      )}
       <IconButton label="Settings" icon={SettingsIcon} aria-pressed={panel === "settings"} onClick={() => onPanel("settings")} />
     </footer>
   )
@@ -3705,8 +3682,7 @@ function shortDate(wall: number, now: number) {
   return `${date.getUTCMonth() + 1}/${date.getUTCDate()}/${date.getUTCFullYear()}`
 }
 /** A time ahead: "Sat, 8:00 AM" this week, "Jan 5, 8:00 AM" after it. */
-function aheadText(wall: number | "someday", now: number) {
-  if (wall === "someday") return "No date"
+function aheadText(wall: number, now: number) {
   const days = dayOf(wall) - dayOf(now)
   const date = new Date(wall)
   if (!days) return clockText(wall)

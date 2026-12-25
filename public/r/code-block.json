@@ -3,7 +3,6 @@
   "name": "code-block",
   "title": "Code block",
   "description": "A file or terminal snippet in a card with its name and a copy button. Takes highlighted HTML.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

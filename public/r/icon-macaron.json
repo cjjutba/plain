@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-macaron",
+  "title": "Macaron icon",
+  "description": "A little bite.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/macaron.tsx",
+      "content": "import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M2.25 6.1C2.25 3.7 4.4 2.5 8 2.5s5.75 1.2 5.75 3.6c0 .6-.25.9-.85.9H3.1c-.6 0-.85-.3-.85-.9Z\", low: true },\n  { part: \"cream\", as: \"line\", d: \"M2.5 8.5h11\", stone: true },\n  { part: \"low\", as: \"body\", d: \"M13.75 10.9C13.75 13.3 11.6 14.5 8 14.5s-5.75-1.2-5.75-3.6c0-.6 .25-.9 .85-.9l9.8 0c.6 0 .85 .3 .85 .9Z\", low: true },\n]\n\n/* A little bite. */\nconst motion: IconMotion = {\n  top: nudge(0, 0.6),\n  cream: stretch(1.06),\n  low: nudge(0, -0.6),\n}\n\nfunction MacaronIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MacaronIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/macaron.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

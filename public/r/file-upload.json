@@ -3,7 +3,6 @@
   "name": "file-upload",
   "title": "File upload",
   "description": "A drop area that is also a button. Chosen files list below it with their size and a remove button.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

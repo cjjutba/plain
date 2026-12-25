@@ -44,7 +44,9 @@ nor hardens a public page as if it held secrets. To report a problem, see
 - `/mcp` stays read only and stateless, with its limits on body size, batches
   and time.
 - A workflow asks for the fewest permissions. A job that can write runs only
-  Node's own modules, and no code from a pull request.
+  Node's own modules, and no code from a pull request. The job that publishes the
+  test website runs Wrangler too, so its key can change that one Worker and nothing
+  else, and only `main` can use it.
 - `dangerouslySetInnerHTML` takes text from this repo only. In a component we
   ship, the docs say what the caller must make safe.
 - Blocks and screens leave every check to the app's server, and never suggest

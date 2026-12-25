@@ -565,10 +565,9 @@ function PeachOnboardingScreen({
     if (!answer.ok) return answer.message
     const value: unknown = answer.value
     const address = typeof value === "object" && value !== null && "email" in value && typeof value.email === "string" ? value.email : email
-    const add = () => setAnswers((now) => ({ ...now, connected: [...now.connected, { provider, email: address }] }))
     /* They left the page and came back while it was open. It is connected all the same. */
     if (mine === run.current) move(1)
-    add()
+    setAnswers((now) => ({ ...now, connected: [...now.connected, { provider, email: address }] }))
   }
 
   const tasks = [

@@ -37,7 +37,7 @@ const fade = (id: string, way: "down" | "side" | "slant" | "round", ...stops: st
 };
 
 const FILTERS =
-  [2, 5, 12, 28].map((blur) => `<filter id="b${blur}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}"/></filter>`).join("") +
+  [2, 5, 12].map((blur) => `<filter id="b${blur}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}"/></filter>`).join("") +
   '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.55"/></filter>' +
   '<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>' +
   '<filter id="edge"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>';
@@ -382,7 +382,7 @@ const sneaker = (c: Colours, start: number) => {
           shape("M66 -30C100 -18 130 -20 146 -10C162 0 168 16 164 40L92 40Q96 -4 66 -30Z", c.b) +
           line("M-96 26C-60 -10 -10 22 54 -22", c.a, 15) +
           line("M-140 -92Q-126 -112 -100 -98Q-72 -84 -52 -104C-30 -126 -6 -120 6 -100", c.b, 11) +
-          times(6, (i) => line(`M${-34 + i * 16} ${n(-100 + i * 14)}l${26} -10`, "#fff", 6) + line(`M${-34 + i * 16} ${n(-100 + i * 14)}l${26} -10`, c.lace, 1.6)) +
+          times(6, (i) => line(`M${-34 + i * 16} ${n(-100 + i * 14)}l26 -10`, "#fff", 6) + line(`M${-34 + i * 16} ${n(-100 + i * 14)}l26 -10`, c.lace, 1.6)) +
           times(16, (i) => dot(98 + (i % 6) * 9, -8 + Math.floor(i / 6) * 10, 1.7, "#fff", 'opacity=".8"')) +
           shape("M-158 36L172 36Q180 60 160 72Q0 82 -146 72Q-164 62 -158 36Z", "#fffaf0") +
           line("M-156 54Q0 64 172 54", c.a, 4) +

@@ -46,9 +46,7 @@ function LimeOnboardingDemo() {
           ...(past("occupation") && { occupation: "Education" }),
         }}
         onStepChange={setAt}
-        onSave={async () => {
-          await later(500);
-        }}
+        onSave={() => later(500)}
         /* A number that ends in 0000 cannot get a code, to show that error. */
         onSendCode={async ({ number }) => {
           await later();

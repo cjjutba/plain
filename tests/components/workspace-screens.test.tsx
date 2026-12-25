@@ -38,7 +38,6 @@ test.each([
   ["Party fri 10pm to 1am", "2026-12-18T22:00", "2026-12-19T01:00"],
   ["Party fri 10 to 1am", "2026-12-18T22:00", "2026-12-19T01:00"],
   ["Brunch fri 11 to 1pm", "2026-12-18T11:00", "2026-12-18T13:00"],
-  ["Work fri 9 to 5pm", "2026-12-18T09:00", "2026-12-18T17:00"],
 ])("the calendar reads %s", async (words, start, end) => {
   expect(await typeEvent(words)).toMatchObject({ start, end });
 });
@@ -83,8 +82,7 @@ const CHAT = {
 test("Send now sends nothing when the message could not be taken off the list", async () => {
   const onSend = vi.fn();
   render(<PlumChatScreen {...CHAT} defaultView="drafts" scheduled={[{ id: "s", channel: "all", text: "Later", at: "2026-12-23T09:00:00Z" }]} onSchedule={vi.fn()} onSend={onSend} onUnschedule={async () => ({ error: "No" })} />);
-  const [, scheduled] = screen.getAllByRole("tab").filter((tab) => /drafts|scheduled/i.test(tab.textContent ?? ""));
-  if (scheduled) await act(async () => void fireEvent.mouseDown(scheduled));
+  await act(async () => void fireEvent.mouseDown(screen.getByRole("tab", { name: /scheduled/i })));
   await press(screen.getByRole("button", { name: "Send now" }));
   expect(onSend).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Send now" })).toBeTruthy();

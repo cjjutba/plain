@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-location-medical",
+  "title": "Clinic nearby icon",
+  "description": "It is close by.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/location-medical.tsx",
+      "content": "import { Icon, beat, hop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pin\", as: \"body\", d: \"M8 1.5C11.3 1.5 13.5 3.7 13.5 6.9C13.5 9.7 11.3 11.9 9.1 13.9C8.7 14.3 8.35 14.5 8 14.5C7.65 14.5 7.3 14.3 6.9 13.9C4.7 11.9 2.5 9.7 2.5 6.9C2.5 3.7 4.7 1.5 8 1.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 4.9v4M6 6.9h4\", cut: true, stone: true },\n]\n\n/* It is close by. */\nconst motion: IconMotion = {\n  pin: hop(0.9, \"8px 14px\"),\n  mark: beat(\"8px 6.9px\"),\n}\n\nfunction LocationMedicalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LocationMedicalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/location-medical.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -34,7 +34,7 @@ export const LAYER_SECTIONS: DocSection[] = [
     title: "What sits above what",
     body: (
       <>
-        <p>The kit uses two z-index values, 10 and 50, and leaves the rest of the scale to your app. The middle row is where your own sticky parts go.</p>
+        <p>The kit puts overlays at 50 and keeps its own layers at 20 or below, so the rest of the scale is for your app. The middle row is where your own sticky parts go.</p>
         <TokenList>
           {Z_LAYERS.map((z, n) => (
             <TokenRow

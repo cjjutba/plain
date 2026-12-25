@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-fishing-rod",
+  "title": "Fishing rod icon",
+  "description": "A fish bites.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/fishing-rod.tsx",
+      "content": "import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rod\", as: \"line\", d: \"M1.75 14.25L10.75 1.75\" },\n  { part: \"reel\", as: \"dot\", d: \"M6.6 11.25a1.2 1.2 0 1 1 -2.4 0a1.2 1.2 0 1 1 2.4 0Z\" },\n  { part: \"hook\", as: \"line\", d: \"M10.75 1.75c2.25.5 3.25 1.9 3.25 4.25v4.25a1.75 1.75 0 0 1-3.5 0V9\", stone: true },\n]\n\n/* A fish bites. */\nconst motion: IconMotion = {\n  rod: swing(5, \"2px 14px\"),\n  reel: swing(5, \"2px 14px\"),\n  hook: nudge(0, 1),\n}\n\nfunction FishingRodIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FishingRodIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/fishing-rod.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "frame", as: "line", d: "M3.9 10.75L6 6.25h4.5l-2.6 4.5h-4M6 6.25L5.6 4.5M4.5 4.25h2.25M12.1 10.75L9.9 3.25h1.85" },
 ]
 
-/* The wheels go round. */
+/* The frame darts forward, and the wheels sink a little. */
 const motion: IconMotion = {
   wheels: settle(0.3),
   frame: nudge(0.8, 0),

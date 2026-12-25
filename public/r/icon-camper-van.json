@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-camper-van",
+  "title": "Camper van icon",
+  "description": "It drives off.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/camper-van.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"van\", as: \"body\", d: \"M4 3h7c1.15 0 1.85.5 2.2 1.55l1.1 3.4c.15.45.2.85.2 1.3V11c0 .65-.35 1-1 1h-11c-.65 0-1-.35-1-1V5.5C1.5 3.85 2.35 3 4 3Z\", low: true },\n  { part: \"windows\", as: \"line\", d: \"M4 5.5h3v2.25H4ZM9.75 5.5h1.75l.75 2.25h-2.5Z\", cut: true, stone: true },\n  { part: \"wheels\", as: \"body\", d: \"M6.25 12.25a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\", over: true, low: true },\n  { part: \"wheels\", as: \"body\", d: \"M12.75 12.25a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\", over: true, low: true },\n]\n\n/* It drives off. */\nconst motion: IconMotion = {\n  van: nudge(1.1, 0),\n  windows: nudge(1.1, 0),\n  wheels: nudge(1.1, 0, { delay: 45 }),\n}\n\nfunction CamperVanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CamperVanIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/camper-van.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

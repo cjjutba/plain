@@ -17,19 +17,19 @@ type State = Bought | { state: "slow" } | { state: "unreachable"; error: string 
 const EVERY = 2_000;
 const UNTIL_SLOW = 45_000;
 
-function Message({ title, children, actions }: { title: string; children: React.ReactNode; actions?: React.ReactNode }) {
+function Message({ title, children, actions }: { title: string; children: React.ReactNode; actions: React.ReactNode }) {
   return (
     <div className="grid flex-1 content-center justify-items-center gap-3 px-5 py-28 text-center">
       <h1 className="text-[clamp(28px,3.4vw,38px)] leading-tight font-semibold tracking-[-0.03em] text-balance">{title}</h1>
       <p className="max-w-[440px] text-[16px] leading-relaxed text-pretty text-ink-2">{children}</p>
-      {actions && <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
+      <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>
     </div>
   );
 }
 
-const ToAccount = ({ children = "Sign in" }: { children?: string }) => (
-  <Button asChild size="lg">
-    <Link href="/signin?next=/account">{children}</Link>
+const ToAccount = ({ variant }: { variant?: "secondary" }) => (
+  <Button asChild size="lg" variant={variant}>
+    <Link href="/signin?next=/account">Sign in</Link>
   </Button>
 );
 
@@ -96,9 +96,7 @@ export function Welcome({ product }: { product: { name: string; title: string } 
             <Button size="lg" onClick={again}>
               Check again
             </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/signin?next=/account">Sign in</Link>
-            </Button>
+            <ToAccount variant="secondary" />
           </>
         }
       >
