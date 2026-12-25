@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { HowToGet, liveOf, stageOf } from "@/components/docs/pro-page";
 import { EyeIcon } from "@/components/icons/eye";
 import { SaveButton } from "@/components/site/account/save-button";
+import { GUTTER } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProduct, flowSlug, partsOfKind, picturesOf, piecesOf, type ProGroup, type ProProduct } from "@/lib/pro";
 import { SHOWCASE, moreLike } from "@/lib/showcase";
+import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ product: string }> };
 
@@ -33,10 +35,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ProductPage(props: Props) {
   return (
-    <div className="px-5 pt-10 pb-20 sm:px-10 sm:pt-14 sm:pb-28 lg:px-14">
-      <Suspense fallback={<div aria-busy className="min-h-dvh" />}>
-        <Content {...props} />
-      </Suspense>
+    <div className={cn(GUTTER, "pt-8 pb-20 sm:pb-28 lg:pt-5")}>
+      {/* Everything has the same two sides. On a computer they are as far apart as the whole preview, which is 16 to 10, can be with what is over it in the window. */}
+      <div className="mx-auto w-full lg:max-w-[clamp(880px,calc((100dvh-268px)*1.6),1760px)]">
+        <Suspense fallback={<div aria-busy className="min-h-dvh" />}>
+          <Content {...props} />
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -54,16 +59,16 @@ async function Content({ params }: Props) {
         <h1 className="text-[min(8vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
           {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" />
         </h1>
-        <p className="mt-2.5 text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
-        <p className="mt-2 text-[14px] text-ink-2">
-          <Link href="/pricing" className="rounded-[4px] underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-ring">
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5">
+          <p className="text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
+          <Link href="/pricing" className="rounded-[4px] text-[14px] text-ink-2 underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-ring">
             From ${PRICE.yearly} a year
           </Link>
-        </p>
+        </div>
       </header>
 
       <SizeOfPreview video={video}>
-        <div className="relative mt-6 sm:mt-8">
+        <div className="relative mt-6 lg:mt-4">
           {/* In the row of the tabs where there is room for both. */}
           <div className="mb-5 flex gap-2 lg:absolute lg:top-1 lg:right-0 lg:mb-0">
             <Button asChild size="md">
@@ -115,7 +120,7 @@ function piecesFor(product: ProProduct): Piece[] {
 }
 
 /* Three in a row on a computer. On a phone two pages fit beside each other, and a part needs the whole row. */
-const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3";
+const GRID = "grid gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 ";
 const PAGES = `${GRID} grid-cols-2`;
 
 function Flows({ product }: { product: ProProduct }) {

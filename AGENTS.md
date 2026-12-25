@@ -98,6 +98,9 @@ when a task leaves you a choice.
   Plain Pro shows up with no page to edit, but a product needs its line in
   `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
   product are, so its preview can be clicked through.
+- `components/site/frame.tsx`: how wide the site is. `GUTTER` is the room at the sides of the window,
+  `COLUMN` the column in the middle for prices and text, and `PICTURES` the grid of whole pages. Use
+  these and never a width of your own on a page.
 - `components/site/main-nav.tsx`: the links in the middle of the nav, and the panel the bar
   grows into. A new kind of thing is a line in `library-pages.tsx`, a drawing in
   `library-art.tsx` and its number in `lib/nav-counts.ts`. Those three run on the server,
@@ -112,7 +115,7 @@ when a task leaves you a choice.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
   search asks for it at `/api/library`.
 - `components/site/search-dialog.tsx`: the site search. `lib/find.ts` ranks the list
-  and reads typing mistakes, `lib/recent.ts` keeps what was opened last in the
+  and reads typing mistakes, `lib/recent.ts` keeps what was opened and searched for last in the
   browser, and `lib/list-query.ts` lets the Screens and Blocks pages follow the words
   through `?q=`. The words, `/api/library` and the pictures load when it opens.
 - `public/thumbs/`: the small pictures in the search. After new pictures in
@@ -126,7 +129,7 @@ when a task leaves you a choice.
   `components/site/inside.tsx` the cards on the pricing page that people can use.
 - `app/(site)/page.tsx`: two pages at one address. A visitor gets the landing page, and
   someone who is signed in gets the library as the whole page. Both are in the HTML.
-  `MEMBER_SCRIPT` in `lib/accounts.ts` sets `data-member` on `<html>` before the first paint, and
+  `MEMBER_SCRIPT` in `lib/member-script.ts` sets `data-member` on `<html>` before the first paint, and
   the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
 - `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
   pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order

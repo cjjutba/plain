@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
 import { openTab } from "./product-tabs";
 import { ProductVideo } from "./product-video";
 
-/** The switch between a computer and a phone. */
+/** The switch between a computer and a phone. A press on the one that is picked asks for it again. */
 export function SizeSwitch({ value, onChange, className }: { value: Size; onChange: (size: Size) => void; className?: string }) {
   return (
-    <ToggleGroup type="single" aria-label="Preview width" value={value} onValueChange={(to) => to && onChange(to as Size)} className={cn("h-9 items-center rounded-pill *:rounded-pill", className)}>
+    <ToggleGroup type="single" aria-label="Preview width" value={value} onValueChange={(to) => onChange((to || value) as Size)} className={cn("h-9 items-center rounded-pill *:rounded-pill", className)}>
       <ToggleGroupItem value="desktop" aria-label="Desktop" title="Desktop" className="px-2">
         <MonitorIcon />
       </ToggleGroupItem>

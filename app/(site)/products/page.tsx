@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
+import { GUTTER } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Showcase } from "@/components/site/showcase";
 import { PRODUCT_CARDS } from "@/lib/showcase";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -18,8 +20,7 @@ export default function ProductsPage() {
         </h1>
         <p className="mt-3 text-[16px] text-balance text-ink-2 sm:text-[17px]">Whole apps, ready to make your own.</p>
       </div>
-      {/* Wider than the column of the site, so a whole page can be read. The site layout clips what goes past the window. */}
-      <div className="relative left-1/2 mt-12 w-screen max-w-[1760px] -translate-x-1/2 px-5 sm:mt-18 sm:px-8 lg:px-10">
+      <div className={cn(GUTTER, "mt-12 sm:mt-18")}>
         <Showcase products={PRODUCT_CARDS} eager />
       </div>
     </section>

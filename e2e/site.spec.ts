@@ -218,14 +218,23 @@ test.describe("desktop", () => {
     await expect(page.getByRole("button", { name: "Payment failed" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("what was opened last is in the search until it is cleared", async ({ page }) => {
+  test("what was opened and searched for last is in the search until it is cleared", async ({ page }) => {
     await open(page, "/components/button");
     await open(page, "/icons/bell");
     await page.keyboard.press("ControlOrMeta+k");
     const search = page.getByRole("dialog", { name: "Search" });
-    const recent = search.getByRole("group", { name: "Recently viewed" });
-    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Button/]);
-    await search.getByRole("button", { name: /^Clear recently viewed/ }).click();
+    const recent = search.getByRole("group", { name: "Recent" });
+    await expect(recent.getByRole("option")).toHaveText(["Bell", "Button"]);
+    await page.keyboard.type("snackbar");
+    await expect(search.getByRole("option", { name: /^Toast/ }).first()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/components/toast");
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(recent.getByRole("option")).toHaveText(["Toast", "snackbar", "Bell", "Button"]);
+    await recent.getByRole("option", { name: "snackbar" }).click();
+    await expect(search.getByRole("combobox")).toHaveValue("snackbar");
+    await search.getByRole("button", { name: "Clear the search" }).click();
+    await search.getByRole("button", { name: /^Clear recent/ }).click();
     await expect(recent).toHaveCount(0);
     await expect(search.getByRole("combobox")).toBeFocused();
   });
@@ -311,6 +320,8 @@ test.describe("desktop", () => {
   test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
     await open(page, "/products/ai-assistant-app#flows");
     /* The switch is beside the tabs, and brings the preview back from another one. */
+    await page.getByRole("radio", { name: "Desktop" }).click();
+    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("radio", { name: "Phone" }).click();
     const preview = page.getByRole("tabpanel", { name: "Preview" });
     await expect(preview.getByRole("img", { name: "AI assistant app, The app, on a phone" })).toBeVisible();
@@ -322,6 +333,29 @@ test.describe("desktop", () => {
     await expect(now).toHaveText("Find it again");
     await preview.getByRole("button", { name: "Back to the page before" }).click();
     await expect(now).toHaveText("The app");
+  });
+
+  test("a page of a product with no links on it has a button to the next one", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "/try/product-analytics-app");
+    const now = page.getByRole("main").getByRole("status");
+    const first = await now.textContent();
+    await page.getByRole("button", { name: "Go to the next page" }).click();
+    await expect(now).not.toHaveText(first!);
+    await page.getByRole("button", { name: "Back to the page before" }).click();
+    await expect(now).toHaveText(first!);
+  });
+
+  test("the title, the tabs and the whole preview of a product line up in a laptop window", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 830 });
+    await open(page, "/products/ai-assistant-app");
+    const box = async (of: import("@playwright/test").Locator) => (await of.boundingBox())!;
+    const picture = await box(page.getByRole("tabpanel", { name: "Preview" }).getByRole("img", { name: "AI assistant app, The app" }).filter({ visible: true }));
+    const title = await box(page.getByRole("heading", { level: 1 }));
+    const size = await box(page.getByRole("group", { name: "Preview width" }).or(page.getByRole("radiogroup", { name: "Preview width" })).filter({ visible: true }));
+    expect(Math.abs(picture.x - title.x)).toBeLessThan(2);
+    expect(Math.abs(picture.x + picture.width - size.x - size.width)).toBeLessThan(2);
+    expect(picture.y + picture.height).toBeLessThanOrEqual(830);
   });
 
   test("the page of a product leads to more like it", async ({ page }) => {
@@ -883,8 +917,9 @@ test("the rings behind the headline move, stop with the button of the row, and f
   await page.evaluate(() => window.scrollTo(0, 0));
   /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
   const words = (await page.locator("[data-words]").boundingBox())!;
-  await page.mouse.move(20, words.y + 80);
-  await expect.poll(() => rings(page)).not.toBe(stopped);
+  /* The rings sleep until the browser says they are in view again, so one move right after the scroll can come too early. A hand keeps moving. */
+  let step = 0;
+  await expect.poll(async () => { await page.mouse.move(20 + (step++ % 2) * 4, words.y + 80); return rings(page); }).not.toBe(stopped);
   await page.mouse.move(120, SIZES.desktop.height - 20);
   const rested = await settledRings(page);
   await page.keyboard.press("d");
@@ -1026,4 +1061,21 @@ test("a card stands still under the mouse", async ({ page }) => {
     await link.hover();
     expect(await look(), `${href} on ${path}`).toEqual(before);
   }
+});
+
+test("the lists and the footer run across a wide window", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1300 });
+  for (const path of ["/", "/products", "/screens"]) {
+    await open(page, path);
+    /* The logo and the last link of the footer are as near to the sides as on a laptop. */
+    const logo = await page.getByRole("banner").getByRole("link").first().boundingBox();
+    const last = await page.getByRole("contentinfo").getByRole("link", { name: "License" }).boundingBox();
+    expect(logo!.x, path).toBeLessThan(40);
+    expect(last!.x + last!.width, path).toBeGreaterThan(2560 - 70);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+  await open(page, "/products");
+  /* All ten in two rows, so none of them is huge. */
+  const tops = await page.getByRole("main").getByRole("listitem").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(2);
 });

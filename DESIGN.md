@@ -293,7 +293,12 @@ the same rules, plus a few of its own:
 
 - Dark first. The site opens dark, and the visitor's choice of mode and
   density is saved (see `lib/look.ts`).
-- Marketing pages sit in a 1200px column with no rails, rules or grid behind
+- The bar, the lists, the home page and the footer run across the whole window, with a small gutter
+  at the sides (`GUTTER` in `components/site/frame.tsx`). From 1800px and again from
+  2400px (`3xl` and `4xl`) a list has more in a row, so a picture never gets huge.
+  What is read or compared stays in a 1200px column in the middle (`COLUMN`): prices, Pro,
+  the account and the talk with an agent. Docs prose keeps its own width.
+- Marketing pages have no rails, rules or grid behind
   them. Sections are set apart by space alone. The only borders on a
   marketing page belong to cards and controls.
 - Docs, design system and component pages are full width: the nav on top, a
@@ -403,9 +408,10 @@ the same rules, plus a few of its own:
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Someone who is signed in opens the library in place of the landing page: five
-  columns of names, tabs, and pictures three in a row with only their name under them. It has no
-  search field of its own, because the bar above has one. A visitor sees the top of the same
-  library in a window under the headline, with a field, and can use it there.
+  columns of names, tabs, and pictures three in a row with only their name under them. More
+  come by themselves before the end is reached, with skeletons as large as the pictures until they
+  are there. It has no search field of its own, because the bar above has one. A visitor sees the
+  top of the same library in a window under the headline, with a field, and can use it there.
 - Motion does six jobs. On the landing page a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
   finds. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small

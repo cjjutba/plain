@@ -4,6 +4,7 @@ import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, useSync
 import { useSearchParams } from "next/navigation";
 
 import { ArrowLeftIcon } from "@/components/icons/arrow-left";
+import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { ExpandIcon } from "@/components/icons/expand";
 import { MonitorIcon } from "@/components/icons/monitor";
 import { PlayIcon } from "@/components/icons/play";
@@ -73,7 +74,9 @@ function useLinks(product: string | undefined) {
 const PAGE = "relative w-full overflow-hidden bg-page after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line";
 const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
-const SIZES = "(min-width: 1200px) 1088px, 100vw";
+/* A button on top of a picture. */
+const OVER = "border border-line bg-raised text-ink shadow-float";
+const SIZES = "(min-width: 1200px) max(1152px, calc((100vh - 200px) * 1.6)), 100vw";
 
 /**
  * The preview of something in Plain Pro. Everyone sees pictures first. The links on the
@@ -174,6 +177,9 @@ export function ProStage({
   };
 
   const listed = views.filter((one) => !one.unlisted);
+  /* Some pages have no link to press, most of them at phone size. Then a button goes to the next one. The links load late, and nothing is known before. */
+  const following = listed[(listed.indexOf(view) + 1) % listed.length];
+  const stuck = Boolean(product) && Object.keys(links).length > 0 && !spots?.[phone ? "phone" : "wide"]?.some(([, , , , to]) => names.has(to));
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -182,7 +188,8 @@ export function ProStage({
           <AskedView onAsk={(id) => views.some((one) => one.id === id && one.pictures) && setAt(id)} />
         </Suspense>
       )}
-      <div ref={stage} className="scroll-mt-20">
+      {/* On a wide window the page is only as large as fits in its height. */}
+      <div ref={stage} className="mx-auto w-full max-w-[max(1152px,calc((100dvh-200px)*1.6))] scroll-mt-20">
         <div className="relative grid justify-items-center">
           {running ? (
             <BlockFrame
@@ -211,10 +218,19 @@ export function ProStage({
               )}
             </>
           )}
-          {product && before.length > 0 && (
-            <Button variant="secondary" size="icon-md" aria-label="Back to the page before" title="Back" onClick={back} className="absolute right-3 bottom-3 z-10 border border-line bg-raised text-ink shadow-float">
-              <ArrowLeftIcon />
-            </Button>
+          {product && (before.length > 0 || stuck) && (
+            <div className="absolute right-3 bottom-3 z-10 flex gap-1.5">
+              {before.length > 0 && (
+                <Button variant="secondary" size="icon-md" aria-label="Back to the page before" title="Back" onClick={back} className={OVER}>
+                  <ArrowLeftIcon />
+                </Button>
+              )}
+              {stuck && (
+                <Button variant="secondary" size="icon-md" aria-label="Go to the next page" title="Next" onClick={() => go(following.id)} className={OVER}>
+                  <ArrowRightIcon />
+                </Button>
+              )}
+            </div>
           )}
           {open && !running && (
             <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">

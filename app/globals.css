@@ -4,9 +4,19 @@
 @import "../registry/plain/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Signed in or not, for the home page. MEMBER_SCRIPT in lib/accounts.ts sets it before the first paint. */
+/* Signed in or not, for the header and the home page. MEMBER_SCRIPT in lib/member-script.ts sets it before the first paint. */
 @custom-variant member (html[data-member] &);
 @custom-variant visitor (html:not([data-member]) &);
+/* Everyone but a member without Pro. */
+@custom-variant not-free (html:not([data-member="free"]) &);
+/* The header knows what to show of someone. */
+@custom-variant faced (html[data-face] &);
+
+@theme {
+  /* Large desktop screens, 1800 and 2400 pixels, where the lists of the site get more columns. In rem like the others, or Tailwind sorts them wrong. */
+  --breakpoint-3xl: 112.5rem;
+  --breakpoint-4xl: 150rem;
+}
 
 @theme inline {
   /* fonts */
