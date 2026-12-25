@@ -4,7 +4,7 @@ import "@fontsource-variable/geist"
 
 import * as React from "react"
 
-import { problemIn, useCall, useFlow, useLatest, useResend, type Answer as Said } from "@/lib/block-hooks"
+import { checkEmail, problemIn, useCall, useFlow, useLatest, useResend, useStill, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { CircleAlertIcon } from "@/components/icons/circle-alert"
@@ -506,13 +506,6 @@ function CircuitAuthScreen({
 }
 
 /* ---- The forms ---- */
-
-/** Trims the email in place. Answers what is wrong with it. */
-function checkEmail(field: HTMLInputElement) {
-  field.value = field.value.trim()
-  if (!field.value) return "Enter your email address"
-  if (!field.validity.valid) return "That email address is not complete"
-}
 
 /** The first card of signing in or up: the providers, then the email, and a password for a new account. */
 function Entry({
@@ -1114,14 +1107,6 @@ function Submit({ pending, disabled, arrow = true, children }: { pending: boolea
 }
 
 /* ---- What the sign up shows beside the card ---- */
-
-const LESS_MOTION = "(prefers-reduced-motion: reduce)"
-function watchMotion(changed: () => void) {
-  const query = window.matchMedia(LESS_MOTION)
-  query.addEventListener("change", changed)
-  return () => query.removeEventListener("change", changed)
-}
-const useStill = () => React.useSyncExternalStore(watchMotion, () => window.matchMedia(LESS_MOTION).matches, () => false)
 
 /**
  * One highlight at a time: the old one grows, tilts and blurs away as the next

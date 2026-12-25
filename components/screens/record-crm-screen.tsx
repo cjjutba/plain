@@ -3,6 +3,7 @@
 import * as React from "react"
 import "@fontsource-variable/inter"
 
+import { useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, formatDate, initials, localDay, minorUnits, money, newId } from "@/lib/block-utils"
 import { readNumberWithUnit, writeNumber } from "@/lib/read-number"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
@@ -797,7 +798,7 @@ function RecordCrmScreen({
 
   /* One key each, and only when nobody is typing and no window is open. */
   const goKey = React.useRef(0)
-  const onKey = useStable((event: KeyboardEvent) => {
+  const onKey = useLatest((event: KeyboardEvent) => {
     const command = event.metaKey || event.ctrlKey
     const active = document.activeElement
     if (event.defaultPrevented || !root.current || (active && active !== document.body && !root.current.contains(active))) return
@@ -1954,7 +1955,7 @@ function Grid({
       if (name) update(object, [id], { name })
     } else update(object, [id], { values: { [f.id]: value } })
   }
-  const done = useStable((id: string, col: number, value?: CrmValue, go?: "down" | "next" | "before") => {
+  const done = useLatest((id: string, col: number, value?: CrmValue, go?: "down" | "next" | "before") => {
     if (value !== undefined) put(id, every[col].field, value)
     if (go) move(go === "down" ? 1 : 0, go === "next" ? 1 : go === "before" ? -1 : 0, { row: id, col })
     else focus({ row: id, col })
@@ -5303,15 +5304,6 @@ const minuteNow = () => Math.floor(Date.now() / 60000) * 60000
 /** The time in milliseconds, or null until the page runs: the server has another clock. */
 function useClock(given?: string) {
   return React.useSyncExternalStore(given ? never : everyMinute, given ? () => Date.parse(given) : minuteNow, given ? () => Date.parse(given) : () => null)
-}
-
-/** The same function every time, that runs the newest code. */
-function useStable<Args extends unknown[], Out>(run: (...args: Args) => Out) {
-  const latest = React.useRef(run)
-  React.useLayoutEffect(() => {
-    latest.current = run
-  })
-  return React.useCallback((...args: Args) => latest.current(...args), [])
 }
 
 export {

@@ -67,7 +67,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/compon
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { toast } from "@/components/ui/toast"
-import { useLatest } from "@/lib/block-hooks"
+import { useClock, useLatest } from "@/lib/block-hooks"
 import { followLink, initials, localDay, newId } from "@/lib/block-utils"
 import { readNumberWithUnit, writeNumber } from "@/lib/read-number"
 import { addItem, dropItems, emptied, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
@@ -5510,22 +5510,6 @@ function useMedia(query: string) {
     () => window.matchMedia(query).matches,
     () => false
   )
-}
-
-/** The clock of the browser, once a minute. The server has none, so nothing depends on it there. */
-function useClock(now?: string) {
-  const [clock, setClock] = React.useState<number | null>(null)
-  React.useEffect(() => {
-    if (now) return
-    const tick = () => setClock(Date.now())
-    const first = setTimeout(tick)
-    const each = setInterval(tick, 60000)
-    return () => {
-      clearTimeout(first)
-      clearInterval(each)
-    }
-  }, [now])
-  return now ? Date.parse(now) : clock
 }
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
