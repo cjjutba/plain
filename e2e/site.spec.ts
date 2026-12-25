@@ -601,32 +601,24 @@ test("the home page shows a product, parts that follow the tokens and the line t
   await page.setViewportSize(desktop);
 
   const parts = page.locator("#parts");
-  await parts.getByRole("slider", { name: "Goal" }).press("ArrowRight");
-  await expect(parts.getByText("25", { exact: true }).first()).toBeVisible();
-  /* The day at the start of the range is in the accent, and the box around the parts has the tokens. */
-  const day = parts.getByRole("button", { name: /January 12th, 2027/ });
-  const before = await day.evaluate((one) => getComputedStyle(one).backgroundColor);
+  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
+  await expect(parts.getByText("for 13 seats")).toBeVisible();
+  const lines = parts.getByLabel("The lines to write");
+  const before = await lines.textContent();
   await parts.getByRole("button", { name: "Green" }).press("Enter");
   await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
-  await expect(day).not.toHaveCSS("background-color", before);
+  await expect(lines).not.toHaveText(before!);
   await parts.getByRole("slider", { name: "Corners" }).press("Home");
-  const team = parts.getByRole("textbox", { name: "Team name" });
-  await expect(team).toHaveCSS("border-radius", "0px");
-  const tall = (await team.boundingBox())!.height;
+  await expect(lines).toContainText("--radius: 0px");
+  await expect(parts.getByRole("textbox", { name: "Team name" })).toHaveCSS("border-radius", "0px");
+  await expect(lines).toContainText("--card-radius: 0px");
   await parts.getByRole("tab", { name: "Comfortable" }).press("ArrowRight");
-  await expect.poll(async () => (await team.boundingBox())!.height).toBeLessThan(tall);
+  await expect(lines).toContainText('data-density="compact"');
 
   const start = page.locator("#start");
   await start.getByRole("tab", { name: "With your agent" }).press("ArrowRight");
   await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
   await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
-
-  /* The prices are the ones of the pricing page. */
-  const prices = async (list: ReturnType<typeof page.locator>) => (await list.innerText()).match(/\$\d+/g);
-  const home = await prices(page.locator("#price > div > ul"));
-  expect(home).toHaveLength(5);
-  await open(page, "/pricing");
-  expect(await prices(page.getByRole("list").filter({ has: page.getByRole("heading", { name: "Pro, yearly" }) }))).toEqual(home);
 });
 
 for (const size of ["desktop", "phone"] as const)

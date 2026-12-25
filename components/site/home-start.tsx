@@ -13,9 +13,8 @@ const LOGOS: Record<string, React.ComponentType<React.ComponentProps<"svg">>> = 
 
 function Line({ code, copy }: { code: string; copy: string }) {
   return (
-    /* As tall as the longest line, so nothing under it moves when the agent changes. */
-    <div className="mt-6 flex items-center gap-3 rounded-[24px] bg-fill p-4 pl-6 text-left max-sm:min-h-[124px] sm:min-h-[84px]">
-      <code className="min-w-0 flex-1 font-mono text-[13px] leading-[1.7] wrap-anywhere sm:text-[15px]">{code}</code>
+    <div className="mt-5 flex items-start gap-3 rounded-[16px] bg-fill p-4 pl-5">
+      <code className="min-h-[5.1em] min-w-0 flex-1 py-1 font-mono text-[13px] leading-[1.7] wrap-anywhere">{code}</code>
       <CopyButton value={code} label={copy} />
     </div>
   );
@@ -26,26 +25,26 @@ export function Start({ clients, item }: { clients: { id: string; label: string;
   const [at, setAt] = useState(0);
   const [runner, setRunner] = useState<Runner>("pnpm");
   return (
-    <Tabs defaultValue="agent" className="mx-auto max-w-[760px] items-center gap-0">
-      <TabsList variant="segmented" aria-label="How to install">
+    <Tabs defaultValue="agent" className="gap-0">
+      <TabsList variant="line" aria-label="How to install">
         <TabsTrigger value="agent">With your agent</TabsTrigger>
         <TabsTrigger value="hand">By hand</TabsTrigger>
       </TabsList>
-      <TabsContent value="agent" className="mt-7 w-full">
-        <div role="group" aria-label="Agent" className="flex h-12 justify-center gap-1.5">
+      <TabsContent value="agent" className="mt-5">
+        <div role="group" aria-label="Agent" className="-ml-2 flex h-10 gap-1">
           {clients.map((one, n) => {
             const Logo = LOGOS[one.id];
             return (
-              <button key={one.id} type="button" aria-label={one.label} title={one.label} aria-pressed={n === at} onClick={() => setAt(n)} className={cn("grid size-12 place-items-center rounded-[14px] opacity-55 transition-[background-color,opacity] hover:opacity-100 focus-ring", n === at && "bg-fill opacity-100")}>
-                <Logo className="size-6" />
+              <button key={one.id} type="button" aria-label={one.label} title={one.label} aria-pressed={n === at} onClick={() => setAt(n)} className={cn("grid size-10 place-items-center rounded-[12px] opacity-55 transition-[background-color,opacity] hover:opacity-100 focus-ring", n === at && "bg-fill opacity-100")}>
+                <Logo className="size-5" />
               </button>
             );
           })}
         </div>
         <Line code={clients[at].code} copy={`Copy the command for ${clients[at].label}`} />
       </TabsContent>
-      <TabsContent value="hand" className="mt-7 w-full">
-        <div role="group" aria-label="Package manager" className="flex h-12 items-center justify-center gap-1">
+      <TabsContent value="hand" className="mt-5">
+        <div role="group" aria-label="Package manager" className="-ml-2 flex h-10 items-center gap-1">
           {(Object.keys(RUNNERS) as Runner[]).map((one) => (
             <button key={one} type="button" aria-pressed={one === runner} onClick={() => setRunner(one)} className={cn("h-9 rounded-pill px-3 font-mono text-[13px] text-ink-2 transition-colors hover:text-ink focus-ring", one === runner && "bg-fill text-ink")}>
               {one}

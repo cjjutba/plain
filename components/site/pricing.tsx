@@ -24,18 +24,17 @@ const PRO = [
   "Four skills for your agent",
 ];
 
-function Plan({ name, was, price, per, note, points, children, className, checks = "text-ink-2", short }: { name: React.ReactNode; /** The price after this one, crossed out. */ was?: number; price: number; per?: string; note: string; points: string[]; children: React.ReactNode; className?: string; checks?: string; /** On the home page: under a heading of its own, and in its lighter type. */ short?: boolean }) {
-  const Name = short ? "h3" : "h2";
+function Plan({ name, was, price, per, note, points, children, className, checks = "text-ink-2" }: { name: React.ReactNode; /** The price after this one, crossed out. */ was?: number; price: number; per?: string; note: string; points: string[]; children: React.ReactNode; className?: string; checks?: string }) {
   return (
-    <li className={cn("relative flex flex-col overflow-hidden rounded-composer border p-7", !short && "lg:min-h-[500px]", className)}>
-      <Name className={cn("flex h-7 items-center gap-2 text-[17px]", short ? "font-medium" : "font-semibold")}>{name}</Name>
+    <li className={cn("relative flex flex-col overflow-hidden rounded-composer border p-7 lg:min-h-[500px]", className)}>
+      <h2 className="flex h-7 items-center gap-2 text-[17px] font-semibold">{name}</h2>
       <p className="mt-6 flex h-[60px] items-baseline gap-2.5 tabular-nums">
         {was && (
           <s className="text-[26px] font-medium tracking-[-0.02em] opacity-75">
             <span className="sr-only">Full price </span>${was}
           </s>
         )}
-        <span className={cn("leading-none tracking-[-0.04em]", short ? "text-[52px] font-medium" : "text-[60px] font-semibold")}>${price}</span>
+        <span className="text-[60px] leading-none font-semibold tracking-[-0.04em]">${price}</span>
         {per && <span className="text-[16px]">{per}</span>}
       </p>
       <p className="mt-3 text-[14.5px]">{note}</p>
@@ -80,20 +79,18 @@ function Get({ plan, className, under }: { plan: "once" | "yearly"; className?: 
 /*
  * Plain, and the two ways to pay for Pro. The one-time card is the one that
  * stands out. It is always in the light tokens, so the blue is the deep one
- * and the words on it are white in both modes. `short` is for the home page: the same
- * prices, with three points each.
+ * and the words on it are white in both modes.
  */
-export function PricingCards({ short }: { short?: boolean }) {
+export function PricingCards() {
   return (
     <ul className="grid gap-4 lg:grid-cols-3">
-      <Plan short={short} name="Plain" price={0} note="Free, also in products you sell." points={short ? [`${SCREEN_COUNT} screens and ${BLOCK_COUNT} blocks`, `${COUNT} components`, `${ICONS.length} icons`] : FREE} className="border-line">
+      <Plan name="Plain" price={0} note="Free, also in products you sell." points={FREE} className="border-line">
         <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
           <Link href="/docs/installation">Get started</Link>
         </Button>
         <p className="mt-3.5 text-center text-[13.5px] text-ink-2">No account needed</p>
       </Plan>
       <Plan
-        short={short}
         name={
           <>
             Pro, once <span className="rounded-pill border border-current px-2.5 py-0.5 text-[12.5px] font-medium">First {PRICE.earlyBuyers} buyers</span>
@@ -103,7 +100,7 @@ export function PricingCards({ short }: { short?: boolean }) {
         price={PRICE.early}
         per="once"
         note={`Then $${PRICE.full}. Nothing renews.`}
-        points={short ? [`${PRO_PRODUCTS.length} whole apps`, `${PRO_COUNT.screens} more screens`, "Every future update"] : [...PRO, "Every future update"]}
+        points={[...PRO, "Every future update"]}
         checks="text-brand-ink"
         className="light isolate border-transparent bg-brand text-brand-ink [--focus:var(--brand-ink)]!"
       >
@@ -113,7 +110,7 @@ export function PricingCards({ short }: { short?: boolean }) {
         </svg>
         <Get plan="once" className="bg-page" />
       </Plan>
-      <Plan short={short} name="Pro, yearly" price={PRICE.yearly} per="/ year" note="Renews each year." points={short ? ["Everything in Pro", "Updates while it runs", "Keep the code if you stop"] : ["Everything in Pro", "New products while it runs", "Updates while it runs", "Keep the code if you stop"]} className="border-line">
+      <Plan name="Pro, yearly" price={PRICE.yearly} per="/ year" note="Renews each year." points={["Everything in Pro", "New products while it runs", "Updates while it runs", "Keep the code if you stop"]} className="border-line">
         <Get plan="yearly" under="text-ink-2" />
       </Plan>
     </ul>

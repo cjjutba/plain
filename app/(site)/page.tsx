@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { HomeFan } from "@/components/site/home-fan";
 import { HomeProducts, type HomeProduct } from "@/components/site/home-products";
 import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { HomeScreens } from "@/components/site/home-screens";
 import { Start } from "@/components/site/home-start";
 import { HomeTheme } from "@/components/site/home-theme";
-import { PricingCards } from "@/components/site/pricing";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
+import { BLOCK_COUNT } from "@/lib/blocks";
+import { COUNT } from "@/lib/catalog";
+import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
+import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
-import { findScreen } from "@/lib/screens";
+import { filesOf, kindOf, landing, packageName, packagesOf, type Kind } from "@/lib/registry";
+import { SCREEN_COUNT, findScreen } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
 
@@ -91,10 +96,19 @@ const CLIENTS = AGENTS.flatMap((id) => {
   return client && code ? { id, label: client.label, code } : [];
 });
 
-/* The screen the line brings. */
+/* What the command writes, by folder, as the CLI does it in a project with shadcn's usual folders. */
 const ITEM = "sky-auth-screen";
+const LANDS = landing([ITEM]);
+const NAMES: Partial<Record<Kind, string>> = { screen: "The screen", block: "A block it uses", component: "Its components", icon: "Its icons", helper: "Two helpers", tokens: "Your colours and sizes" };
+const FOLDERS = (["screen", "block", "component", "icon", "helper", "tokens"] as const).flatMap((kind) => {
+  const files = [...new Set(LANDS.filter((name) => kindOf(name) === kind).flatMap(filesOf))];
+  if (!files.length) return [];
+  const one = files.length === 1;
+  return { kind, name: NAMES[kind]!, path: one ? files[0] : `${files[0].slice(0, files[0].lastIndexOf("/"))}/`, count: files.length };
+});
+const PACKAGES = [...new Set(LANDS.flatMap(packagesOf).map(packageName))];
 
-const GAP = "py-12 sm:py-16";
+const GAP = "py-14 sm:py-22";
 
 /** A short title, and at most one short line. */
 function Title({ children, line, className = "mb-9 sm:mb-12" }: { children: React.ReactNode; line?: string; className?: string }) {
@@ -137,10 +151,39 @@ function Hero() {
 function Price() {
   return (
     <Section id="price" className={GAP}>
-      <Title className="mb-9 text-center sm:mb-12" line="The free screens are yours. Pro adds whole apps.">
-        Start free. Pay once.
-      </Title>
-      <PricingCards short />
+      <div className="mb-9 flex flex-wrap items-end justify-between gap-6 sm:mb-12">
+        <Title className="" line="Pay when you need a whole app.">
+          Start free.
+        </Title>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/pricing">
+            See pricing
+            <ArrowRightIcon />
+          </Link>
+        </Button>
+      </div>
+      <div className="grid rounded-[28px] border border-line md:grid-cols-2">
+        <div className="p-7 sm:p-10">
+          <h3 className="text-[16px] font-medium">Plain</h3>
+          <p className="mt-8 text-[52px] leading-none font-medium tracking-[-0.04em]">$0</p>
+          <p className="mt-5 max-w-[34ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
+            {SCREEN_COUNT} screens, {BLOCK_COUNT} blocks, {COUNT} components and {ICONS.length} icons.
+          </p>
+        </div>
+        <div className="border-line p-7 max-md:border-t sm:p-10 md:border-l">
+          <h3 className="flex items-center gap-2 text-[16px] font-medium">
+            Plain
+            <ProBadge />
+          </h3>
+          <p className="mt-8 flex items-baseline gap-2">
+            <span className="text-[52px] leading-none font-medium tracking-[-0.04em]">${PRICE.full}</span>
+            <span className="text-[16px] text-ink-2">once</span>
+          </p>
+          <p className="mt-5 max-w-[40ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
+            Or ${PRICE.yearly} a year. The first {PRICE.earlyBuyers} buyers pay ${PRICE.early} once.{!ON_SALE && " Not on sale yet."}
+          </p>
+        </div>
+      </div>
     </Section>
   );
 }
@@ -204,11 +247,36 @@ export default function Home() {
           }
         />
       </Section>
-      <Section id="start" className={GAP}>
-        <Title className="mb-8 text-center sm:mb-10" line="The files land in your project.">
-          One line to start.
-        </Title>
-        <Start clients={CLIENTS} item={`@plain/${ITEM}`} />
+      <Section id="start" className={GAP} inner="grid gap-x-14 gap-y-10 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
+        <div>
+          <Title className="mb-8" line="The files land in your project.">
+            One line to start.
+          </Title>
+          <Start clients={CLIENTS} item={`@plain/${ITEM}`} />
+        </div>
+        <div className="lg:pt-3">
+          <h3 className="mb-2 text-[16px] font-medium">What {findScreen(ITEM)!.title} brings</h3>
+          <ul>
+          {FOLDERS.map((folder) => (
+            <li key={folder.kind} className="flex items-center justify-between gap-6 py-2.5">
+              <span className="min-w-0">
+                <span className="block font-mono text-[13px] wrap-anywhere">{folder.path}</span>
+                <span className="mt-0.5 block text-[14px] text-ink-2">{folder.name}</span>
+              </span>
+              <span className="shrink-0 text-[14px] text-ink-2 tabular-nums">
+                {folder.count} {folder.count === 1 ? "file" : "files"}
+              </span>
+            </li>
+          ))}
+          <li className="flex items-center justify-between gap-6 py-2.5">
+            <span className="min-w-0">
+              <span className="block font-mono text-[13px] wrap-anywhere">{PACKAGES.join(", ")}</span>
+              <span className="mt-0.5 block text-[14px] text-ink-2">From npm</span>
+            </span>
+            <span className="shrink-0 text-[14px] text-ink-2 tabular-nums">{PACKAGES.length} packages</span>
+          </li>
+          </ul>
+        </div>
       </Section>
       <Price />
       <Closing />
