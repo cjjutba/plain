@@ -337,6 +337,7 @@ when a task leaves you a choice.
   loads through `useOnDemand` in `components/site/on-demand.ts`. Don't import
   `motion.tsx`, `section.tsx`, a dialog or a tooltip in the nav or in `frame.tsx`.
 - Site motion goes through `components/site/motion.tsx` (`motion/react`).
+  Put `Calm` from it around a part that moves by itself. The layout has none, so a page without such a part stays lighter.
   Kit components animate with CSS only, so they install without it.
 - A route with a dynamic segment reads `params` inside `<Suspense>`, and so
   does any client part that calls `usePathname`. See
