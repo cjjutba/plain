@@ -74,7 +74,7 @@ function useLinks(product: string | undefined) {
 const PAGE = "relative w-full overflow-hidden bg-page after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line";
 const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
-const SIZES = "(min-width: 1200px) 1088px, 100vw";
+const SIZES = "(min-width: 1200px) max(1152px, calc((100vh - 200px) * 1.6)), 100vw";
 
 /** The views of a product as small pictures in one row. The one that shows is marked, and stays in sight. */
 function Strip({ label, views, at, onPick }: { label: string; views: ProView[]; at: string; onPick: (id: string) => void }) {
@@ -204,7 +204,8 @@ export function ProStage({
           <AskedView onAsk={(id) => views.some((one) => one.id === id && one.pictures) && setAt(id)} />
         </Suspense>
       )}
-      <div ref={stage} className="scroll-mt-20">
+      {/* On a wide window the page is only as large as fits in its height. */}
+      <div ref={stage} className="mx-auto w-full max-w-[max(1152px,calc((100dvh-200px)*1.6))] scroll-mt-20">
         <div className="relative grid justify-items-center">
           {running ? (
             <BlockFrame

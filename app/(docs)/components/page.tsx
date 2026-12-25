@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ComponentsPage() {
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12">
+    <div className="px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">Components</h1>
@@ -40,7 +40,7 @@ export default function ComponentsPage() {
           <h2 id={c.id} className="scroll-mt-8 text-[19px] font-semibold tracking-[-0.015em]">
             {c.label}
           </h2>
-          <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <div className="mt-5 grid gap-4 md:grid-cols-2 min-[90rem]:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5">
             {byCategory(c.id).map((item, n) => (
               <PreviewCard key={item.name} now={group === 0 && n < 3} name={item.name} title={item.title} />
             ))}

@@ -1019,3 +1019,20 @@ test("a card stands still under the mouse", async ({ page }) => {
     expect(await look(), `${href} on ${path}`).toEqual(before);
   }
 });
+
+test("the lists and the footer run across a wide window", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1300 });
+  for (const path of ["/", "/products", "/screens"]) {
+    await open(page, path);
+    /* The logo and the last link of the footer are as near to the sides as on a laptop. */
+    const logo = await page.getByRole("banner").getByRole("link").first().boundingBox();
+    const last = await page.getByRole("contentinfo").getByRole("link", { name: "License" }).boundingBox();
+    expect(logo!.x, path).toBeLessThan(40);
+    expect(last!.x + last!.width, path).toBeGreaterThan(2560 - 70);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+  await open(page, "/products");
+  /* All ten in two rows, so none of them is huge. */
+  const tops = await page.getByRole("main").getByRole("listitem").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(2);
+});
