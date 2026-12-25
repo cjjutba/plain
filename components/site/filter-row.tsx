@@ -51,7 +51,7 @@ function Choices<T extends string>({ group: { label, choices, picked, onPick }, 
 }
 
 /* Right under the bar at the top, and at the top itself while the bar is away. */
-const STUCK = "sticky top-16 z-30 bg-page/90 backdrop-blur-md transition-[top] duration-(--motion-slow) ease-plain motion-reduce:transition-none in-data-bar-away:top-0";
+const STUCK = "sticky top-16 z-30 bg-page/90 backdrop-blur-md transition-[top] duration-(--motion-slow) ease-(--motion-out) motion-reduce:transition-none in-data-bar-away:top-0";
 
 /**
  * The row above a list of pictures: what to show on the left, and one more choice on the right. The library
