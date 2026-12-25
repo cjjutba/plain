@@ -34,30 +34,27 @@ function pictureOf(name: string) {
 }
 
 /*
- * The row at the top: what a product is made of, free and Pro. A wide one and a phone take
- * turns, and no two beside each other look alike.
+ * The row at the top: what a product is made of, free and Pro, as it looks on a computer.
+ * No two beside each other look alike.
  */
-const ROW: { screen: string; title: string; phone?: boolean }[] = [
+const ROW: { screen: string; title: string }[] = [
   { screen: "wallpaper-board-screen", title: "Board" },
-  { screen: "lime-transfer-screen", title: "Send money", phone: true },
+  { screen: "cobalt-stocks-screen", title: "Investing" },
   { screen: "wave-auth-screen", title: "Sign in" },
-  { screen: "cinema-cancel-screen", title: "Subscription", phone: true },
+  { screen: "cinema-cancel-screen", title: "Subscription" },
   { screen: "mirror-booking-screen", title: "Booking" },
-  { screen: "chunky-onboarding-screen", title: "Onboarding", phone: true },
+  { screen: "chunky-onboarding-screen", title: "Onboarding" },
   { screen: "plum-chat-screen", title: "Chat" },
-  { screen: "cobalt-stocks-screen", title: "Investing", phone: true },
+  { screen: "lime-transfer-screen", title: "Send money" },
   { screen: "wharf-visa-screen", title: "Application" },
-  { screen: "brick-checkout-screen", title: "Checkout", phone: true },
+  { screen: "brick-checkout-screen", title: "Checkout" },
   { screen: "pastel-calendar-screen", title: "Calendar" },
-  { screen: "hearth-mortgage-screen", title: "Loan", phone: true },
+  { screen: "hearth-mortgage-screen", title: "Loan" },
 ];
 
-const SCREENS = ROW.map(({ screen, title, phone }): RowScreen => {
-  const { wide, ...rest } = pictureOf(screen);
-  return { id: screen, title, href: `/screens/${screen}`, pro: rest.pro, phone: rest.phone, ...(!phone && { wide }) };
-});
+const SCREENS = ROW.map(({ screen, title }): RowScreen => ({ id: screen, title, href: `/screens/${screen}`, ...pictureOf(screen) }));
 
-/* What someone meets in an app, in order: the way in, the first steps, the work, the plans and the payment. None is a phone in the row at the top. */
+/* What someone meets in an app, in order: the way in, the first steps, the work, the plans and the payment. None is in the row at the top. */
 const JOURNEY = ["sky-auth-screen", "plum-onboarding-screen", "rainbow-projects-screen", "almanac-trial-screen", "glacier-checkout-screen"].map((name) => {
   const { phone, pro } = pictureOf(name);
   return { name, title: (findProScreen(name)?.screen ?? findScreen(name))!.title, pro, picture: phone };

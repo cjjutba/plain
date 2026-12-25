@@ -80,9 +80,9 @@
 /*
  * The screens at the top of the home page move from left to right, all the time
  * (components/site/home-row.tsx). The track holds them twice and starts one copy
- * to the left, so it ends where it began without a seam. It stops for its button
- * and while the keyboard is on a link in it. For people who ask for less motion
- * there is no animation and one copy, which they scroll.
+ * to the left, so it ends where it began without a seam. It stops while the
+ * keyboard is on a link in it. For people who ask for less motion there is no
+ * animation and one copy, which they scroll.
  */
 @keyframes home-row {
   from {
@@ -100,11 +100,10 @@
     --row-height: clamp(340px, 34vw, 500px);
   }
   .home-row-track {
-    animation-duration: 140s;
+    animation-duration: 210s;
     animation-delay: -5s;
   }
 }
-.home-row[data-paused] .home-row-track,
 .home-row-track:has(:focus-visible) {
   animation-play-state: paused;
 }

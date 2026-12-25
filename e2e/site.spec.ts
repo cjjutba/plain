@@ -524,14 +524,12 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     const start = await rowAt(page);
     await expect.poll(() => rowAt(page)).toBeGreaterThan(start + 5);
 
-    /* Nothing to scroll by hand, and no arrows or dots: one button, which stops the row and starts it again. */
-    await expect(row.getByRole("button")).toHaveCount(1);
-    await row.getByRole("button", { name: "Stop the screens" }).press("Enter");
-    await expect(row.getByRole("button", { name: "Move the screens" })).toBeFocused();
-    await standsStill(page);
-    const stopped = await rowAt(page);
-    await row.getByRole("button", { name: "Move the screens" }).press("Enter");
-    await expect.poll(() => rowAt(page)).toBeGreaterThan(stopped);
+    /* Nothing to scroll by hand, and no buttons. */
+    await expect(row.getByRole("button")).toHaveCount(0);
+
+    /* Every screen as it looks on a computer, and as a phone only on a phone. */
+    const shapes = await row.locator("img").evaluateAll((all) => all.map((one) => one.clientWidth > one.clientHeight));
+    expect(new Set(shapes)).toEqual(new Set([size !== "phone"]));
 
     /* The keyboard gets to every one. The row brings it into the window and waits there. */
     const links = row.getByRole("link");

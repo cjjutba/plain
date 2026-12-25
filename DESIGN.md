@@ -388,9 +388,9 @@ the same rules, plus a few of its own:
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Motion does six jobs. The row of screens at the top of the home page moves from left
-  to right all the time, about 45px a second. It has no arrows and no dots. One small
-  button stops it, because everything that moves for more than five seconds needs one,
-  and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
+  to right all the time, about 45px a second. It has no arrows, no dots and no
+  button to stop it. It waits while the keyboard is on a link in it. It shows each screen as
+  it looks on a computer, and as a phone only in a window that narrow. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. The light on the drawing in the footer comes up once, in two seconds,

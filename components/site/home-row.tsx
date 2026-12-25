@@ -3,15 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-import { PauseIcon } from "@/components/icons/pause";
-import { PlayIcon } from "@/components/icons/play";
-import { Button } from "@/components/ui/button";
 import type { Picture } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
 import { ProBadge } from "./pro-badge";
 
-export type RowScreen = { id: string; title: string; href: string; pro?: boolean; phone: Picture; /** Left out for a screen that shows as a phone on a computer too. */ wide?: Picture };
+export type RowScreen = { id: string; title: string; href: string; pro?: boolean; wide: Picture; /** For a window as narrow as a phone. */ phone: Picture };
 
 /* How many are on screen when the page opens. */
 const FIRST = 3;
@@ -22,12 +19,11 @@ const FIRST = 3;
  * copy has the links, and the second one is only for the eye and the mouse.
  * .home-row in globals.css moves it.
  *
- * It stops for the button, and while a link in it has the keyboard's focus. For
- * people who ask for less motion it stands still, and they scroll it instead.
+ * It stops while a link in it has the keyboard's focus. For people who ask for
+ * less motion it stands still, and they scroll it instead.
  */
 export function HomeRow({ label, screens }: { label: string; screens: RowScreen[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
   /* The rest of the pictures wait until the page has loaded. A lazy one would only start when it is already in view. */
   const [rest, setRest] = useState(false);
   useEffect(() => {
@@ -51,7 +47,7 @@ export function HomeRow({ label, screens }: { label: string; screens: RowScreen[
   };
 
   return (
-    <div role="region" aria-label={label} className="home-row" data-paused={paused || undefined}>
+    <div role="region" aria-label={label} className="home-row">
       <div className="overflow-clip motion-reduce:overflow-x-auto">
         <div ref={track} className="home-row-track flex w-max motion-reduce:pl-3 motion-reduce:sm:pl-8">
           {[false, true].map((copy) => (
@@ -64,13 +60,13 @@ export function HomeRow({ label, screens }: { label: string; screens: RowScreen[
                   <li key={screen.id} onFocus={(event) => show(event.currentTarget)} className="group relative mr-3 shrink-0 sm:mr-5">
                     <div className="h-(--row-height) overflow-hidden rounded-card border border-line bg-fill">
                       <picture>
-                        {wide && <source media="(max-width: 639px)" srcSet={phone.src} width={phone.width} height={phone.height} />}
+                        <source media="(max-width: 639px)" srcSet={phone.src} width={phone.width} height={phone.height} />
                         <img
-                          src={(wide ?? phone).src}
-                          srcSet={wide?.srcSet}
-                          sizes={wide?.srcSet && "768px"}
-                          width={(wide ?? phone).width}
-                          height={(wide ?? phone).height}
+                          src={wide.src}
+                          srcSet={wide.srcSet}
+                          sizes={wide.srcSet && "768px"}
+                          width={wide.width}
+                          height={wide.height}
                           alt=""
                           draggable={false}
                           decoding="async"
@@ -93,11 +89,6 @@ export function HomeRow({ label, screens }: { label: string; screens: RowScreen[
             </ul>
           ))}
         </div>
-      </div>
-      <div className="mx-auto mt-1 flex w-full max-w-[1200px] justify-end px-3 motion-reduce:hidden sm:px-8 lg:px-12">
-        <Button variant="ghost" size="icon-md" aria-label={paused ? "Move the screens" : "Stop the screens"} onClick={() => setPaused(!paused)} className="text-ink-3 hover:text-ink">
-          {paused ? <PlayIcon /> : <PauseIcon />}
-        </Button>
       </div>
     </div>
   );
