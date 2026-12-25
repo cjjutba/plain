@@ -27,7 +27,7 @@ test("the paid cards lead to the checkout where accounts are on", async () => {
   const { PricingCards: Cards } = await import("@/components/site/pricing");
   vi.unstubAllEnvs();
   const { container } = render(<Cards />);
-  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Get Pro once", "Get Pro yearly"]);
+  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Unlock Pro once", "Unlock Pro yearly"]);
   expect([...container.querySelectorAll("form")].map((form) => [form.getAttribute("action"), form.method, new FormData(form).get("plan")])).toEqual([
     ["/api/buy", "post", "once"],
     ["/api/buy", "post", "yearly"],
@@ -40,7 +40,7 @@ test("the paid cards lead to the checkout where accounts are on", async () => {
   const stop = onJoin((what) => asked.push(what.wish));
   const sent = vi.fn((e: Event) => e.defaultPrevented);
   document.addEventListener("submit", (e) => (sent(e), e.preventDefault()));
-  const yearly = screen.getByRole("button", { name: "Get Pro yearly" });
+  const yearly = screen.getByRole("button", { name: "Unlock Pro yearly" });
   await userEvent.click(yearly);
   expect(asked).toEqual([{ buy: "yearly" }]);
   expect(document.activeElement).toBe(yearly);
