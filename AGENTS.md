@@ -103,6 +103,9 @@ when a task leaves you a choice.
   `pro-picture.tsx` is the one for a block or a component.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
   one place that decides between a picture and the real app with "Try it".
+- `components/site/page-top.tsx`, `filter-row.tsx` and `unlock-pro.tsx`: the top of a page that lists things, the row
+  over its pictures with tabs on the left and one more choice on the right, and the button to the prices. `product-list.tsx`
+  puts them to work on the products page. The tab a product is in is its `kinds` in `lib/showcase.ts`.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The

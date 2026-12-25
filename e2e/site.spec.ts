@@ -778,7 +778,7 @@ test("the library on the home page works for a visitor, and the rest of the page
   await library.getByRole("button", { name: "Blocks" }).press("Enter");
   await expect(library.getByRole("button", { name: "Blocks" })).toHaveAttribute("aria-pressed", "true");
   await expect(library.getByRole("listitem").filter({ has: page.locator("img"), visible: true })).toHaveCount(3);
-  await library.getByRole("button", { name: "free", exact: true }).press("Enter");
+  await library.getByRole("button", { name: "Free", exact: true }).press("Enter");
   await expect(library.getByText("Nothing here with this filter.")).toBeVisible();
   await library.getByRole("button", { name: "Search the library" }).press("Enter");
   await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
