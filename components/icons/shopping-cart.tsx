@@ -1,10 +1,10 @@
 import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "cart", as: "line", d: "M1.6 2.25h.55c.85 0 1.35.4 1.55 1.25l.25 1.1" },
-  { part: "cart", as: "body", d: "M3.95 4.6h8.6c1.3 0 2 .9 1.7 2.15l-.5 2.1c-.35 1.45-1.25 2.15-2.75 2.15H7.6c-1.5 0-2.4-.7-2.7-2.15Z" },
-  { part: "wheels", as: "dot", d: "M5.45 13.6a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0Z", stone: true },
-  { part: "wheels", as: "dot", d: "M10.25 13.6a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0Z", stone: true },
+  { part: "cart", as: "line", d: "M1.25 2h1c.75 0 1.25.4 1.4 1.15L4 5", low: true },
+  { part: "cart", as: "body", d: "M4 5h9c1.1 0 1.7.8 1.45 1.85l-.6 2.4C13.5 10.45 12.8 11 11.6 11H6.9c-1.2 0-1.9-.6-2.1-1.75Z" },
+  { part: "wheels", as: "dot", d: "M7.75 13.6a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z", stone: true },
+  { part: "wheels", as: "dot", d: "M12.75 13.6a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z", stone: true },
 ]
 
 /* It is pulled back, rolls off and comes home. */

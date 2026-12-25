@@ -2529,7 +2529,7 @@ function BlockBody({ editor, block, number, first, last, hollow, readOnly, talks
                   block.checked ? "bg-brand text-brand-ink" : "shadow-[inset_0_0_0_1.5px_var(--edge)] hover:bg-hover"
                 )}
               >
-                {block.checked && <CheckIcon size={12} strokeWidth={2.5} play="mount" />}
+                {block.checked && <CheckIcon size={12} strokeWidth={1.7} play="mount" />}
               </button>
             )}
             {own && (
@@ -2693,7 +2693,7 @@ function PageRow({ id }: { id: string }) {
         <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => desk.open(id)} className="focus-ring flex min-h-7 w-full cursor-pointer items-center gap-1.5 rounded-[6px] px-0.5 text-start select-none hover:bg-hover max-sm:min-h-10">
           <span className="relative">
             <PageIcon icon={desk.icon(id)} size={24} />
-            {where === "elsewhere" && <ArrowUpRightIcon size={10} strokeWidth={2} className="absolute end-0 bottom-0 rounded-[2px] bg-(--page)" />}
+            {where === "elsewhere" && <ArrowUpRightIcon size={10} strokeWidth={1.4} className="absolute end-0 bottom-0 rounded-[2px] bg-(--page)" />}
           </span>
           <span className="min-w-0 truncate font-medium underline decoration-line-strong underline-offset-[3px]">{desk.title(id)}</span>
         </button>
@@ -3679,7 +3679,7 @@ function CellValue({ column, cell, people }: { column: Column; cell: Cell; peopl
   if (column.type === "check") {
     return (
       <span aria-hidden className={cn("grid size-4 place-items-center rounded-[3px]", cell ? "bg-brand text-brand-ink" : "shadow-[inset_0_0_0_1.5px_var(--edge)]")}>
-        {cell && <CheckIcon size={12} strokeWidth={2.5} />}
+        {cell && <CheckIcon size={12} strokeWidth={1.7} />}
       </span>
     )
   }
@@ -4900,7 +4900,7 @@ function CommentBox({ placeholder, me, onSend, focus, onCancel }: { placeholder:
         className="field-sizing-content max-h-40 min-h-6 min-w-0 flex-1 resize-none bg-transparent py-0.5 text-[14px] leading-5 text-ink outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-sm:text-base"
       />
       <button type="submit" aria-label="Send" disabled={!text.trim()} className="focus-ring relative mt-0.5 grid size-5 shrink-0 cursor-pointer place-items-center rounded-full bg-brand text-brand-ink transition-colors duration-150 before:absolute before:-inset-2.5 disabled:bg-(--line-strong) disabled:text-(--page)">
-        <ArrowUpIcon size={14} strokeWidth={2} />
+        <ArrowUpIcon size={14} strokeWidth={1.4} />
       </button>
     </form>
   )
@@ -5657,7 +5657,7 @@ function PageTree({ tree, teams, recent, current, onOpen, onCreate, onMove, onMe
                 }}
                 className="absolute inset-0 grid cursor-pointer place-items-center rounded-[4px] text-ink-3 opacity-0 group-hover/row:opacity-100 hover:bg-(--line-strong) [@media(hover:none)]:hidden"
               >
-                <ChevronRightIcon size={14} strokeWidth={2} className={cn("transition-transform duration-200 ease-out motion-reduce:transition-none rtl:-scale-x-100", on && "rotate-90")} />
+                <ChevronRightIcon size={14} strokeWidth={1.4} className={cn("transition-transform duration-200 ease-out motion-reduce:transition-none rtl:-scale-x-100", on && "rotate-90")} />
               </button>
             )}
           </span>
@@ -5711,7 +5711,7 @@ function PageTree({ tree, teams, recent, current, onOpen, onCreate, onMove, onMe
           <button type="button" aria-expanded={!shut} onClick={() => setClosed((all) => ({ ...all, [id]: !shut }))} className="focus-ring flex h-6 min-w-0 cursor-pointer items-center gap-1 rounded-[4px] px-0 text-[12px] font-medium text-ink-3 hover:text-ink-2">
             {icon && <span className="me-1 text-[14px]">{icon}</span>}
             <span className="truncate">{name}</span>
-            <ChevronRightIcon size={12} strokeWidth={2} className={cn("shrink-0 opacity-0 transition-[rotate,opacity] duration-200 group-hover/row:opacity-100 motion-reduce:transition-none", !shut && "rotate-90")} />
+            <ChevronRightIcon size={12} strokeWidth={1.4} className={cn("shrink-0 opacity-0 transition-[rotate,opacity] duration-200 group-hover/row:opacity-100 motion-reduce:transition-none", !shut && "rotate-90")} />
           </button>
           {space && onCreate && (
             <span className={sideTools}>

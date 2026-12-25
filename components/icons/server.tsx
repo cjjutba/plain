@@ -1,12 +1,12 @@
 import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "top", as: "body", d: "M4.05 1.75h7.9c1.38 0 2.3 .92 2.3 2.3v.4c0 1.45-.85 2.3-2.3 2.3h-7.9c-1.45 0-2.3-.85-2.3-2.3v-.4c0-1.38 .92-2.3 2.3-2.3Z" },
-  { part: "top", as: "dot", d: "M3.9 4.25a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z", cut: true, stone: true },
-  { part: "top", as: "line", d: "M9 4.25h2.25", cut: true },
-  { part: "bottom", as: "body", d: "M4.05 9.25h7.9c1.38 0 2.3 .92 2.3 2.3v.3c0 1.51-.89 2.4-2.4 2.4h-7.7c-1.51 0-2.4-.89-2.4-2.4v-.3c0-1.38 .92-2.3 2.3-2.3Z" },
-  { part: "bottom", as: "dot", d: "M3.9 11.75a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z", cut: true, stone: true },
-  { part: "bottom", as: "line", d: "M9 11.75h2.25", cut: true },
+  { part: "top", as: "body", d: "M3.25 1.5h9.5c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z", low: true },
+  { part: "top", as: "dot", d: "M5.25 4a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z", cut: true, stone: true },
+  { part: "top", as: "line", d: "M8.5 4h3", cut: true },
+  { part: "bottom", as: "body", d: "M3.25 9.5h9.5c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z", low: true },
+  { part: "bottom", as: "dot", d: "M5.25 12a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z", cut: true, stone: true },
+  { part: "bottom", as: "line", d: "M8.5 12h3", cut: true },
 ]
 
 /* The two machines give a start and their lights blink. */

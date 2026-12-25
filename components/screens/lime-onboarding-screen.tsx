@@ -400,7 +400,7 @@ function LimeOnboardingScreen({
         <ul className="mt-10 grid gap-8">
           {(typeof features === "function" ? (country ? features(country) : []) : features).map((feature) => (
             <li key={feature.id} className="flex gap-4">
-              <Round badge={<CheckIcon play="none" className="size-2.5" strokeWidth={2} />}>{feature.icon}</Round>
+              <Round badge={<CheckIcon play="none" className="size-2.5" strokeWidth={1.4} />}>{feature.icon}</Round>
               <div className="min-w-0">
                 <h2 className="text-[18px] leading-6 font-semibold tracking-[-0.012em]">{feature.title}</h2>
                 <p className={cn(small, "mt-1")}>{feature.text}</p>
@@ -554,7 +554,7 @@ function LimeOnboardingScreen({
                 <span className="block text-[16px] leading-6 font-semibold tracking-[-0.011em]">{nextTitle}</span>
                 <span className={cn(small, "block sm:me-10")}>{nextText}</span>
               </span>
-              <ChevronRightIcon className="size-5 shrink-0" strokeWidth={1.3} />
+              <ChevronRightIcon className="size-5 shrink-0" strokeWidth={0.9} />
             </button>
           )}
           <Button type="button" className={cn(primary, "mt-6 sm:w-[300px]")} onClick={() => handOver(() => actions.onDone?.(answers))}>
@@ -674,7 +674,7 @@ function Header({
         </p>
         {onClose && (
           <Button type="button" variant="ghost" aria-label="Leave" className={cn("size-12 text-brand hover:bg-fill hover:text-brand", done !== undefined && "min-[72.5rem]:mt-1")} onClick={onClose}>
-            <XIcon className="size-8" strokeWidth={1.1} />
+            <XIcon className="size-8" strokeWidth={0.75} />
           </Button>
         )}
       </div>
@@ -1052,7 +1052,7 @@ function MethodStep({
   return (
     <div className="mx-auto w-full max-w-[534px] px-6 pt-8 pb-24">
       <Button type="button" aria-label="Back to the code" className="size-12 bg-fill text-brand hover:bg-hover" onClick={onBack}>
-        <ArrowLeftIcon className="size-6" strokeWidth={1.35} />
+        <ArrowLeftIcon className="size-6" strokeWidth={0.9} />
       </Button>
       <Heading focus={focus} className="mt-6 text-[30px] leading-[34px] font-semibold tracking-[-0.025em] text-balance">
         How do you want to get your code?
@@ -1073,7 +1073,7 @@ function MethodStep({
             >
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-fill">{channel.icon}</span>
               <span className="flex-1">{channel.label}</span>
-              {pending && picked === channel.id ? <Spinner className="size-5" /> : <ChevronRightIcon className="size-5" strokeWidth={1.3} />}
+              {pending && picked === channel.id ? <Spinner className="size-5" /> : <ChevronRightIcon className="size-5" strokeWidth={0.9} />}
             </button>
           </li>
         ))}
@@ -1677,7 +1677,7 @@ function Column({ wide = false, form = false, onBack, children }: { wide?: boole
           className="group flex cursor-pointer items-center gap-2 rounded-[2px] text-[16px] leading-6 font-semibold tracking-[-0.011em] text-brand focus-ring max-[60rem]:mb-6 min-[60rem]:absolute min-[60rem]:start-6 min-[60rem]:top-[57px]"
           onClick={onBack}
         >
-          <ArrowLeftIcon className="size-5 -ms-0.5 -me-0.5" strokeWidth={1.3} />
+          <ArrowLeftIcon className="size-5 -ms-0.5 -me-0.5" strokeWidth={0.9} />
           <span className="underline decoration-1 underline-offset-[0.28em] group-hover:decoration-2">Back</span>
         </button>
       )}
@@ -1770,7 +1770,7 @@ function Problem({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <p id={id} role="alert" className="mt-2 flex items-start gap-1 text-[14px] leading-[21px] tracking-[-0.006em] text-danger-ink motion-safe:animate-[lime-up_200ms_ease-out]">
       <span aria-hidden className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-danger text-page">
-        <XIcon play="none" className="size-2.5" strokeWidth={2.5} />
+        <XIcon play="none" className="size-2.5" strokeWidth={1.7} />
       </span>
       {children}
     </p>
@@ -1910,7 +1910,7 @@ function Picker({
       <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
         {picked ? (picked.short ?? picked.label) : showLabel || hideLabel ? "" : label}
       </span>
-      <ChevronDownIcon play="none" className="size-5 shrink-0 text-ink-2" strokeWidth={1.2} />
+      <ChevronDownIcon play="none" className="size-5 shrink-0 text-ink-2" strokeWidth={0.8} />
     </button>
   )
 

@@ -1,13 +1,14 @@
-import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "pole", as: "line", d: "M3 1.75v12.5", stone: true },
-  { part: "cloth", as: "body", d: "M3 3.1c1.75-1.2 3.5-1.2 5.25-.3 1.4.7 2.6.8 3.85.35.9-.3 1.65.2 1.65 1.15v4.1c0 .75-.35 1.25-1.05 1.5-1.6.55-3.05.45-4.7-.4C6.3 8.65 4.6 8.7 3 9.75Z" },
+  { part: "pole", as: "line", d: "M3.5 1.5v13", low: true, stone: true },
+  { part: "cloth", as: "body", d: "M3.5 2.9c1.6-.9 3.2-.85 4.8-.1 1.35.65 2.5.7 3.6.3.85-.3 1.6.2 1.6 1.1v4.2c0 .65-.3 1.1-.95 1.35-1.6.6-3.05.45-4.65-.25-1.5-.65-2.9-.65-4.4 0Z" },
 ]
 
 /* The cloth waves from the pole and dies down. */
 const motion: IconMotion = {
   cloth: swing(-9, "3px 6px"),
+  pole: settle(0.3, { delay: 260 }),
 }
 
 function FlagIcon(props: IconProps) {

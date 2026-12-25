@@ -707,7 +707,7 @@ function Trial({
       >
         You are on a free trial
         <span className={cn("grid place-items-center transition-[rotate] duration-200 motion-reduce:transition-none", open ? "size-8 rounded-[8px] bg-(--bar-3)" : "size-4 rotate-180")}>
-          <ChevronDownIcon play="none" strokeWidth={2} />
+          <ChevronDownIcon play="none" strokeWidth={1.4} />
         </span>
       </button>
       {open && (
@@ -1366,7 +1366,7 @@ function TaskRow({
             <Spinner label="Saving" className="size-5 text-ink-2" />
           ) : isDone ? (
             <span key="done" className="grid size-5 place-items-center rounded-full bg-ink text-surface motion-safe:animate-[deck-pop_260ms_ease-out]">
-              <CheckIcon play="mount" size={12} strokeWidth={2.25} />
+              <CheckIcon play="mount" size={12} strokeWidth={1.5} />
             </span>
           ) : (
             <svg viewBox="0 0 24 24" fill="none" aria-hidden className="size-6">

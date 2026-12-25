@@ -1,8 +1,8 @@
 import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "front", as: "line", d: "M8.8 3.9C9.81 5.46 10.99 6.83 12.4 8C10.99 9.17 9.81 10.54 8.8 12.1", stone: true },
-  { part: "back", as: "line", d: "M3.5 3.9C4.51 5.46 5.69 6.83 7.1 8C5.69 9.17 4.51 10.54 3.5 12.1" },
+  { part: "front", as: "line", d: "M8.5 4.25L11.8 7.55Q12.41 8 11.8 8.45L8.5 11.75", stone: true },
+  { part: "back", as: "line", d: "M3.5 4.25L6.8 7.55Q7.41 8 6.8 8.45L3.5 11.75" },
 ]
 
 /* Both arrows nudge to the right and spring back, the front one first and further. */

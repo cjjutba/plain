@@ -25,13 +25,13 @@ function Spinner({
       className={cn("size-4 shrink-0 animate-spin motion-reduce:animate-pulse", className)}
       {...props}
     >
-      <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.75" opacity="0.22" />
+      <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.4" opacity="0.22" />
       <circle
         cx="8"
         cy="8"
         r="6.25"
         stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="1.4"
         strokeLinecap="round"
         strokeDasharray="13 26.3"
       />

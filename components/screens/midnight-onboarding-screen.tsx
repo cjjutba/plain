@@ -550,7 +550,7 @@ function Row({ lead, title, text, tag, on, busy, className, ...props }: { lead?:
           {tag && <span className="mt-1.5 block w-fit rounded-full bg-(--tag) px-2 text-[11px] leading-[18px] font-semibold">{tag}</span>}
         </span>
         <span className="grid size-6 shrink-0 place-items-center text-ink-2">
-          {busy ? <Spinner label="Saving" /> : on ? <CheckIcon size={20} strokeWidth={2} className="text-ink" /> : <ChevronRightIcon size={18} strokeWidth={1.75} className="rtl:-scale-x-100" />}
+          {busy ? <Spinner label="Saving" /> : on ? <CheckIcon size={20} strokeWidth={1.4} className="text-ink" /> : <ChevronRightIcon size={18} strokeWidth={1.2} className="rtl:-scale-x-100" />}
         </span>
       </button>
     </li>
@@ -716,7 +716,7 @@ function FinderBody({ title, label, rows, find, other, onOther, onPick, onClose 
         <DialogTitle className={title ? "pb-4 text-[20px] leading-7 font-bold" : "sr-only"}>{title ?? label}</DialogTitle>
         <div className="flex items-center gap-4">
           <div className="relative min-w-0 flex-1">
-            <SearchIcon size={20} strokeWidth={1.5} className="pointer-events-none absolute start-2.5 top-2 text-ink" />
+            <SearchIcon size={20} className="pointer-events-none absolute start-2.5 top-2 text-ink" />
             <input
               {...options.input}
               ref={input}
@@ -737,7 +737,7 @@ function FinderBody({ title, label, rows, find, other, onOther, onPick, onClose 
                 }}
               >
                 <span className="grid size-[18px] place-items-center rounded-full bg-ink-2 text-(--popup)">
-                  <XIcon size={12} strokeWidth={2} />
+                  <XIcon size={12} strokeWidth={1.4} />
                 </span>
               </button>
             )}
@@ -756,7 +756,7 @@ function FinderBody({ title, label, rows, find, other, onOther, onPick, onClose 
           {state === "idle" && (
             <div className="flex min-h-[76px] items-center gap-4 px-4 text-ink-2">
               <Tile>
-                <SearchIcon size={20} strokeWidth={1.75} />
+                <SearchIcon size={20} strokeWidth={1.2} />
               </Tile>
               What you search for shows here
             </div>
@@ -797,7 +797,7 @@ function FinderBody({ title, label, rows, find, other, onOther, onPick, onClose 
                   {r.on && (
                     <>
                       <span className="sr-only">Picked</span>
-                      <CheckIcon size={20} strokeWidth={2} />
+                      <CheckIcon size={20} strokeWidth={1.4} />
                     </>
                   )}
                 </li>
@@ -834,7 +834,7 @@ function TypeField({ id, value, types, error, onChange }: { id: string; value: s
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <PickField id={id} label="Legal form" value={value} error={error} end={<ChevronDownIcon size={20} strokeWidth={1.75} className={cn("transition-[rotate] duration-200", open && "rotate-180")} />} />
+        <PickField id={id} label="Legal form" value={value} error={error} end={<ChevronDownIcon size={20} strokeWidth={1.2} className={cn("transition-[rotate] duration-200", open && "rotate-180")} />} />
       </PopoverTrigger>
       <PopoverContent
         data-density="comfortable"
@@ -879,7 +879,7 @@ function TypeList({ types, onPick, onOther }: { types: string[]; onPick: (type: 
             options.reset(event.target.value ? 0 : -1)
           }}
         />
-        <SearchIcon size={22} strokeWidth={1.5} className="pointer-events-none absolute end-[17px] top-[17px]" />
+        <SearchIcon size={22} className="pointer-events-none absolute end-[17px] top-[17px]" />
       </div>
       <ul {...options.list} aria-label="Legal forms" className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--line-field)_transparent] [scrollbar-width:thin]">
         {shown.map((type, n) => (
@@ -980,7 +980,7 @@ function OwnerForm({ start, owners, minShare, onSave, onRemove, onClose }: Omit<
     >
       <div className="relative flex h-[52px] shrink-0 items-center justify-center pt-1">
         <button type="button" aria-label="Close" className="absolute start-4 top-3 grid size-9 cursor-pointer place-items-center rounded-full transition-colors duration-300 focus-ring hover:bg-(--over)" onClick={onClose}>
-          <XIcon size={20} strokeWidth={1.75} />
+          <XIcon size={20} strokeWidth={1.2} />
         </button>
         <span aria-hidden className={cn("font-medium transition-opacity duration-100", scrolled ? "opacity-100" : "opacity-0")}>
           Personal details
@@ -1138,7 +1138,7 @@ function DropZone({ id, error, onFiles }: { id: string; error?: string; onFiles:
           onClick={() => input.current?.click()}
         >
           <Tile>
-            <PlusIcon size={20} strokeWidth={2} />
+            <PlusIcon size={20} strokeWidth={1.4} />
           </Tile>
           <span>
             <span className="block font-medium text-brand">{over ? "Drop it here" : "Add a document"}</span>
@@ -1187,7 +1187,7 @@ function SentForm({ children }: { children: React.ReactNode }) {
         {["68%", "84%", "52%", "74%"].map((width, n) => (
           <div key={width} className="flex h-4 items-center gap-3">
             <span style={{ animationDelay: `${200 + n * 110}ms` }} className="grid size-4 shrink-0 animate-[midnight-rise_300ms_backwards] place-items-center rounded-full bg-(--tint) text-brand">
-              <CheckIcon size={10} strokeWidth={2.5} />
+              <CheckIcon size={10} strokeWidth={1.7} />
             </span>
             <span className="min-w-0 flex-1">
               <span style={{ width }} className="block h-1.5 rounded-full bg-fill" />
@@ -1589,11 +1589,11 @@ function MidnightOnboardingScreen({
             <div className="flex h-6 items-center justify-between">
               {step === "country" && !editing ? (
                 <a href={homeHref} aria-label="Leave" className="-ms-2.5 grid size-10 place-items-center rounded-full transition-colors duration-300 focus-ring hover:bg-(--over)">
-                  <ArrowLeftIcon size={23} strokeWidth={1.75} className="rtl:-scale-x-100" />
+                  <ArrowLeftIcon size={23} strokeWidth={1.2} className="rtl:-scale-x-100" />
                 </a>
               ) : (
                 <button type="button" aria-label="Back" className="-ms-2.5 grid size-10 cursor-pointer place-items-center rounded-full transition-colors duration-300 focus-ring hover:bg-(--over)" onClick={back}>
-                  <ArrowLeftIcon size={23} strokeWidth={1.75} className="rtl:-scale-x-100" />
+                  <ArrowLeftIcon size={23} strokeWidth={1.2} className="rtl:-scale-x-100" />
                 </button>
               )}
               <div className="flex items-center gap-5">
@@ -1645,8 +1645,8 @@ function MidnightOnboardingScreen({
                   value={country?.name}
                   error={errors.country}
                   aria-haspopup="dialog"
-                  lead={country ? <Flag country={country} /> : <GlobeIcon size={24} strokeWidth={1.25} className="shrink-0 text-ink-2" />}
-                  end={<ChevronDownIcon size={20} strokeWidth={1.75} />}
+                  lead={country ? <Flag country={country} /> : <GlobeIcon size={24} strokeWidth={0.9} className="shrink-0 text-ink-2" />}
+                  end={<ChevronDownIcon size={20} strokeWidth={1.2} />}
                   onClick={() => setFinder("country")}
                 />
               )}
@@ -1658,7 +1658,7 @@ function MidnightOnboardingScreen({
                   {country && <Locked label="Country of registration" value={country.name} />}
                   {onSearchCompany && (
                     <div>
-                      <PickField id={field("find")} label="Search by name or number" error={errors.find} aria-haspopup="dialog" end={<SearchIcon size={22} strokeWidth={1.5} />} onClick={() => setFinder("company")} />
+                      <PickField id={field("find")} label="Search by name or number" error={errors.find} aria-haspopup="dialog" end={<SearchIcon size={22} />} onClick={() => setFinder("company")} />
                     </div>
                   )}
                   {byHand.company && (
@@ -1673,7 +1673,7 @@ function MidnightOnboardingScreen({
                         value={a.company.founded}
                         error={errors.founded}
                         max="9999-12-31"
-                        end={<CalendarIcon size={20} strokeWidth={1.5} />}
+                        end={<CalendarIcon size={20} />}
                         /* The calendar button in the field is a Tab stop of its own, and does not count as focus-visible. */
                         className="[&_input:focus-within]:focus-outline [&_input::-webkit-calendar-picker-indicator]:absolute [&_input::-webkit-calendar-picker-indicator]:end-4 [&_input::-webkit-calendar-picker-indicator]:top-4 [&_input::-webkit-calendar-picker-indicator]:size-6 [&_input::-webkit-calendar-picker-indicator]:cursor-pointer [&_input::-webkit-calendar-picker-indicator]:p-0 [&_input::-webkit-calendar-picker-indicator]:opacity-0 [&_label]:top-1.5! [&_label]:text-[12px]! [&_label]:leading-[18px]!"
                         onChange={(event) => change({ company: { ...a.company, founded: event.target.value } })}
@@ -1688,7 +1688,7 @@ function MidnightOnboardingScreen({
                   {country && <Locked label="Country of registration" value={country.name} />}
                   {onSearchAddress && (
                     <div>
-                      <PickField id={field("find")} label="Search for the address" error={errors.find} aria-haspopup="dialog" end={<SearchIcon size={22} strokeWidth={1.5} />} onClick={() => setFinder("address")} />
+                      <PickField id={field("find")} label="Search for the address" error={errors.find} aria-haspopup="dialog" end={<SearchIcon size={22} />} onClick={() => setFinder("address")} />
                     </div>
                   )}
                   {byHand.address && (
@@ -1781,7 +1781,7 @@ function MidnightOnboardingScreen({
                         <UserIcon variant="solid" size={20} />
                       </Tile>
                       <span className="flex-1">Add a person</span>
-                      <PlusIcon size={24} strokeWidth={1.25} />
+                      <PlusIcon size={24} strokeWidth={0.9} />
                     </button>
                     <Under id={field("owners-under")} error={errors.owners} />
                   </div>
@@ -1796,7 +1796,7 @@ function MidnightOnboardingScreen({
                               <span className={cn("block", quiet)}>{partOf(o)}</span>
                               {o.shareholder && <span className={cn("block", quiet)}>Owns {o.share}%</span>}
                             </span>
-                            <ChevronRightIcon size={18} strokeWidth={1.75} className="me-[3px] shrink-0 text-ink-2 rtl:-scale-x-100" />
+                            <ChevronRightIcon size={18} strokeWidth={1.2} className="me-[3px] shrink-0 text-ink-2 rtl:-scale-x-100" />
                           </button>
                         </li>
                       ))}
@@ -1942,7 +1942,7 @@ function MidnightOnboardingScreen({
                       <span className="block font-medium">{a.company.name || "Application"}</span>
                       <span className={cn("block", quiet)}>Sent</span>
                     </span>
-                    <CheckIcon size={20} strokeWidth={2} className="me-0.5 shrink-0 text-ok-ink" />
+                    <CheckIcon size={20} strokeWidth={1.4} className="me-0.5 shrink-0 text-ok-ink" />
                   </li>
                   {onUpload && wanted.length > 0 && (
                     <Row

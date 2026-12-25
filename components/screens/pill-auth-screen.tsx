@@ -243,7 +243,7 @@ function PillAuthScreen({
     ),
     changed: () => (
       <div className="grid justify-items-center">
-        <CircleCheckIcon play="mount" className="mb-8 size-16 text-ok [&_path]:stroke-[0.75]" />
+        <CircleCheckIcon play="mount" className="mb-8 size-16 text-ok [&_path]:stroke-[0.5]" />
         <Title focus={moved} text="You can log in with your new password now.">
           Password changed
         </Title>

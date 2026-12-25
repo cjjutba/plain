@@ -1742,9 +1742,9 @@ function Queue({
         <Failed error={error} onRetry={onRetry} />
       ) : !drawn.length ? (
         none ? (
-          <Nothing icon={<InboxIcon size={36} strokeWidth={1} play="none" />} title="Nobody has written yet" text="A conversation shows up here as soon as somebody writes to you." />
+          <Nothing icon={<InboxIcon size={36} strokeWidth={0.7} play="none" />} title="Nobody has written yet" text="A conversation shows up here as soon as somebody writes to you." />
         ) : (
-          <Nothing icon={<CheckCheckIcon size={36} strokeWidth={1} play="none" />} title="Nothing here" text={status === "open" ? "Every conversation in this inbox has an answer." : `No conversation in this inbox is ${status}.`}>
+          <Nothing icon={<CheckCheckIcon size={36} strokeWidth={0.7} play="none" />} title="Nothing here" text={status === "open" ? "Every conversation in this inbox has an answer." : `No conversation in this inbox is ${status}.`}>
             {status !== "any" && !!counts?.any && (
               <button type="button" className={softButton} onClick={() => onStatus("any")}>
                 Show any status
@@ -1784,7 +1784,7 @@ function Queue({
 
 function Failed({ error, onRetry }: { error: string; onRetry?: () => void }) {
   return (
-    <Nothing icon={<TriangleAlertIcon size={34} strokeWidth={1} play="none" />} title="The conversations did not load" text={error}>
+    <Nothing icon={<TriangleAlertIcon size={34} strokeWidth={0.7} play="none" />} title="The conversations did not load" text={error}>
       {onRetry && (
         <button type="button" className={softButton} onClick={onRetry}>
           Try again
@@ -1917,7 +1917,7 @@ function Tick({ picked, label, onPick, className }: { picked: boolean; label: st
       }}
       className={cn("grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-150 focus-ring max-md:after:absolute max-md:after:-inset-2.5", picked ? "border-brand bg-brand text-brand-ink" : "border-(--edge) bg-surface text-transparent hover:bg-hover", className)}
     >
-      <CheckIcon size={14} play="none" strokeWidth={2} />
+      <CheckIcon size={14} play="none" strokeWidth={1.4} />
     </button>
   )
 }
@@ -2180,7 +2180,7 @@ function TableView({
       {error && !loading ? (
         <Failed error={error} onRetry={onRetry} />
       ) : !rows.length && !loading ? (
-        <Nothing icon={<SearchIcon size={36} strokeWidth={1} play="none" />} title={searching ? "Nothing matches" : "Nothing here"} text={searching ? "Try fewer words, or take a filter off." : "No conversation in this inbox has that status."}>
+        <Nothing icon={<SearchIcon size={36} strokeWidth={0.7} play="none" />} title={searching ? "Nothing matches" : "Nothing here"} text={searching ? "Try fewer words, or take a filter off." : "No conversation in this inbox has that status."}>
           {searching && (query || any) && (
             <button type="button" className={softButton} onClick={() => { onQuery(""); onFilters({}) }}>
               Start over
@@ -3048,7 +3048,7 @@ function Composer({
           <span aria-hidden="true" className={cn("my-2 w-px", ready && "bg-current/45")} />
           <DropdownMenu open={more} onOpenChange={setMore}>
             <DropdownMenuTrigger aria-label={`More ways to ${isNote ? "add it" : "send"}`} className="grid w-9 place-items-center rounded-e-full focus-ring max-md:w-10">
-              <ChevronDownIcon size={14} play="none" strokeWidth={2} />
+              <ChevronDownIcon size={14} play="none" strokeWidth={1.4} />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-[285px] [&_[data-slot=dropdown-menu-item]]:min-h-8")} onCloseAutoFocus={backIfLost}>
               <DropdownMenuItem disabled={!ready} onSelect={() => send({ close: true })}>
@@ -3520,7 +3520,7 @@ function Section({ id, name, icon: Icon, folded, onFold, children }: { id: strin
         <button type="button" aria-expanded={!folded} onClick={() => onFold(id)} className="flex h-[44px] w-full items-center gap-2 ps-6 pe-6 text-start font-semibold focus-ring-inset">
           <Icon variant="solid" play="none" />
           <span className="flex-1">{name}</span>
-          <ChevronUpIcon size={14} play="none" strokeWidth={2} className={cn("me-px transition-transform duration-200", !folded && "rotate-180")} />
+          <ChevronUpIcon size={14} play="none" strokeWidth={1.4} className={cn("me-px transition-transform duration-200", !folded && "rotate-180")} />
         </button>
       </h3>
       {!folded && <div className="animate-[linen-in_180ms_ease-out]">{children}</div>}

@@ -1,9 +1,9 @@
 import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "top", as: "line", d: "M4.6 5V3.6c0-1.2.65-1.85 1.85-1.85h3.1c1.2 0 1.85.65 1.85 1.85V5" },
-  { part: "printer", as: "body", d: "M4.5 5.1h7c1.65 0 2.75 1.1 2.75 2.75v.9c0 1.89-1.11 3-3 3h-6.5c-1.89 0-3-1.11-3-3v-.9c0-1.65 1.1-2.75 2.75-2.75Z" },
-  { part: "sheet", as: "body", d: "M5.75 9.4h4.5c.75 0 1.25 .5 1.25 1.25v1.2c0 1.51-.89 2.4-2.4 2.4h-2.2c-1.51 0-2.4-.89-2.4-2.4v-1.2c0-.75 .5-1.25 1.25-1.25Z", over: true, stone: true },
+  { part: "top", as: "line", d: "M4.5 5.5V3.25C4.5 2 5 1.5 6.25 1.5h3.5c1.25 0 1.75.5 1.75 1.75V5.5", low: true },
+  { part: "printer", as: "body", d: "M4 5.5h8c1.55 0 2.5 .95 2.5 2.5v1.5c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-1.5c0-1.55 .95-2.5 2.5-2.5Z", low: true },
+  { part: "sheet", as: "body", d: "M5.25 9.5h5.5c.47 0 .75 .29 .75 .75v2.75c0 .93-.57 1.5-1.5 1.5h-4c-.93 0-1.5-.57-1.5-1.5v-2.75c0-.46 .29-.75 .75-.75Z", over: true, stone: true },
 ]
 
 /* The sheet is pulled in and feeds back out. */

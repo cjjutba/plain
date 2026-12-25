@@ -1,14 +1,12 @@
-import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "bolt", as: "body", d: "M8.6 2.1c.65-.85 1.75-.45 1.65.65l-.25 2.6c0 .4.2.65.6.65h1.75c1.1 0 1.6 1.05.95 1.9l-5.2 6.1c-.7.8-1.8.35-1.65-.7l.35-2.7c.05-.45-.15-.7-.55-.7H4.4c-1.1 0-1.6-1.05-.9-1.95Z" },
-  { part: "spark", as: "line", d: "M1.75 13.25h2.25", stone: true },
+  { part: "bolt", as: "body", d: "M9.38 2.08C9.52 1.16 9.24 1.04 8.66 1.77L3.35 8.37C2.89 8.94 3.06 9.3 3.8 9.3L6.9 9.3C7.15 9.3 7.28 9.45 7.24 9.7L6.62 13.92C6.48 14.84 6.76 14.96 7.34 14.23L12.65 7.63C13.11 7.06 12.94 6.7 12.2 6.7L9.1 6.7C8.85 6.7 8.72 6.55 8.76 6.3Z", stone: true },
 ]
 
 /* It draws up, strikes, and a spark flies off. */
 const motion: IconMotion = {
   bolt: nudge(-0.9, 1.6),
-  spark: stretch(0.3, "1.75px 13.25px", { delay: 80 }),
 }
 
 function ZapIcon(props: IconProps) {

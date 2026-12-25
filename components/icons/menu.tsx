@@ -1,8 +1,8 @@
 import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "top", as: "line", d: "M2.5 5.1h11" },
-  { part: "bottom", as: "line", d: "M2.5 10.9h6.75", stone: true },
+  { part: "top", as: "line", d: "M2 5.5h12" },
+  { part: "bottom", as: "line", d: "M2 10.5h8", stone: true },
 ]
 
 /* The lines come together and spring apart. */

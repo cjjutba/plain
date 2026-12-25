@@ -1,9 +1,9 @@
 import { Icon, jiggle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "face", as: "body", d: "M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z" },
-  { part: "face", as: "line", d: "M5.75 6.1v1M10.25 6.1v1", cut: true },
-  { part: "mouth", as: "line", d: "M5.4 9.8c.65 1.1 1.5 1.65 2.6 1.65s1.95-.55 2.6-1.65", cut: true, stone: true },
+  { part: "face", as: "body", d: "M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z", low: true },
+  { part: "face", as: "line", d: "M5.75 6v.9M10.25 6v.9", cut: true },
+  { part: "mouth", as: "line", d: "M5 9.5c.7 1.2 1.7 1.8 3 1.8s2.3-.6 3-1.8", cut: true, stone: true },
 ]
 
 /* It laughs: the face bobs and rocks, less each time. */

@@ -1,8 +1,8 @@
 import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "shirt", as: "body", d: "M5.5 2.1c.35 1.35 1.15 2 2.5 2s2.15-.65 2.5-2c.9.1 1.55.4 2.1.95l1.45 1.5c.6.6.6 1.3.05 1.95l-.7.8c-.4.45-.85.55-1.4.3v3.9c0 1.65-.95 2.6-2.6 2.6H6.6c-1.65 0-2.6-.95-2.6-2.6V7.6c-.55.25-1 .15-1.4-.3l-.7-.8c-.55-.65-.55-1.35.05-1.95L3.4 3.05c.55-.55 1.2-.85 2.1-.95Z" },
-  { part: "print", as: "line", d: "M6.6 8.5h2.8", cut: true, stone: true },
+  { part: "shirt", as: "body", d: "M5.5 1.75c.4 1.2 1.3 1.9 2.5 1.9s2.1-.7 2.5-1.9c.8.1 1.4.4 1.95.9l1.6 1.5c.55.55.6 1.2.1 1.8l-.75.9c-.4.45-.9.55-1.4.3V12c0 1.65-.85 2.5-2.5 2.5h-3C4.85 14.5 4 13.65 4 12V7.15c-.5.25-1 .15-1.4-.3l-.75-.9c-.5-.6-.45-1.25.1-1.8l1.6-1.5c.55-.5 1.15-.8 1.95-.9Z", low: true },
+  { part: "print", as: "line", d: "M6.5 8.5h3", cut: true, stone: true },
 ]
 
 /* The print is lifted off and stamped on the front again, and the shirt gives. */

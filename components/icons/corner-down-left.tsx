@@ -1,8 +1,8 @@
 import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "line", as: "line", d: "M13.6 3v2.1c0 2.7-1.4 4.15-4.1 4.15H3" },
-  { part: "head", as: "line", d: "M6.3 13.15C5.69 11.24 4.48 9.94 2.4 9.25C4.48 8.56 5.69 7.26 6.3 5.35", stone: true },
+  { part: "line", as: "line", d: "M13.5 2.5v4c0 2-1 3-3 3H2.25" },
+  { part: "head", as: "line", d: "M5.5 13L2.45 9.95Q1.84 9.5 2.45 9.05L5.5 6", stone: true },
 ]
 
 /* The return key: it draws back, darts to the start of the line and springs home. */

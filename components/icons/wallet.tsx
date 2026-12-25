@@ -1,9 +1,9 @@
 import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "wallet", as: "body", d: "M4.5 2.5h6.9c1 0 1.6.6 1.6 1.6v.9c.8.4 1.25 1.15 1.25 2.2v2c0 3-1.6 4.55-4.6 4.55h-3.3c-3 0-4.6-1.55-4.6-4.55V5.25C1.75 3.5 2.75 2.5 4.5 2.5Z" },
-  { part: "wallet", as: "line", d: "M4.6 5.4h5.6", cut: true },
-  { part: "clasp", as: "dot", d: "M9.62 9.2a1.38 1.38 0 1 0 2.76 0a1.38 1.38 0 1 0 -2.76 0Z", cut: true, stone: true },
+  { part: "wallet", as: "body", d: "M4 2.5h5.9c1 0 1.6.5 1.6 1.5v.5h.25c1.85 0 2.75.9 2.75 2.75v3.5c0 1.85-.9 2.75-2.75 2.75h-7.5C2.4 13.5 1.5 12.6 1.5 10.75V5C1.5 3.4 2.4 2.5 4 2.5Z", low: true },
+  { part: "wallet", as: "line", d: "M4 4.5h7.5", cut: true },
+  { part: "clasp", as: "line", d: "M14.5 7.5H12a1.5 1.5 0 0 0 0 3h2.5", cut: true, stone: true },
 ]
 
 /* It hops and the clasp snaps shut. */

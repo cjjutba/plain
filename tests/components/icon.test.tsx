@@ -8,6 +8,7 @@ import { CheckIcon } from "@/components/icons/check";
 import type { IconHandle } from "@/components/icons/icon";
 import { ThumbsUpIcon } from "@/components/icons/thumbs-up";
 import { DRAWINGS } from "@/components/docs/icon-drawings";
+import { ICON_STYLES } from "@/lib/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 test("a ref on an icon is the svg, and plays it", () => {
@@ -94,4 +95,18 @@ test("accent colours a part of an icon with a body, never all of it", () => {
     return all;
   });
   expect(painted.map(([name]) => name)).toEqual([]);
+});
+
+test("every style draws an icon with the same line thickness", () => {
+  const thicker = Object.entries(DRAWINGS).flatMap(([name, Icon]) =>
+    ICON_STYLES.filter(({ id }) => {
+      const { container, unmount } = render(<Icon variant={id} play="none" />);
+      /* Black in a mask only makes room, and a sheet of colour is one line over the whole icon. */
+      const widths = [...container.querySelectorAll("[stroke-width]:not(svg):not([mask]):not([stroke=black])")].filter((path) => !path.closest("[mask]") || path.closest("mask"));
+      const own = widths.some((path) => path.getAttribute("stroke-width") !== "1");
+      unmount();
+      return own;
+    }).map(({ id }) => `${name} ${id}`),
+  );
+  expect(thicker).toEqual([]);
 });

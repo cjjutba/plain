@@ -114,7 +114,7 @@ function CopyIcons({ on, failed }: { on: boolean; failed: boolean }) {
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.75}
+        strokeWidth={1.25}
         strokeLinecap="round"
         strokeLinejoin="round"
         className={cn(

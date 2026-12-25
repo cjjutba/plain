@@ -1,9 +1,9 @@
 import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "bag", as: "body", d: "M4.9 4.9h6.2c1.2 0 1.95.65 2.1 1.85l.4 3.1c.4 2.85-1.05 4.4-3.9 4.4H6.3c-2.85 0-4.3-1.55-3.9-4.4l.4-3.1c.15-1.2.9-1.85 2.1-1.85Z" },
-  { part: "handle", as: "line", d: "M5.4 4.9c0-2 .95-3.2 2.6-3.2s2.6 1.2 2.6 3.2" },
-  { part: "smile", as: "line", d: "M5.6 8c.6 1.3 1.4 1.9 2.4 1.9s1.8-.6 2.4-1.9", cut: true, stone: true },
+  { part: "bag", as: "body", d: "M8 4.5L11.35 4.5C12.2 4.5 12.8 5 12.9 5.85L13.5 11.2C13.75 13.3 12.75 14.5 10.7 14.5L8 14.5L5.3 14.5C3.25 14.5 2.25 13.3 2.5 11.2L3.1 5.85C3.2 5 3.8 4.5 4.65 4.5L8 4.5Z", low: true },
+  { part: "handle", as: "line", d: "M5.5 4.5V4a2.5 2.5 0 0 1 5 0v.5" },
+  { part: "smile", as: "line", d: "M5.5 7.25c0 1.5 1 2.5 2.5 2.5s2.5-1 2.5-2.5", cut: true, stone: true },
 ]
 
 /* It swings from its handle and dies down. */

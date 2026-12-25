@@ -1,16 +1,18 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "top", as: "line", d: "M1.9 4.75h5.35M12.4 4.75h1.7" },
-  { part: "one", as: "dot", d: "M7.6 4.75a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0Z", stone: true },
-  { part: "bottom", as: "line", d: "M1.9 11.25h1.7M8.75 11.25h5.35" },
-  { part: "two", as: "dot", d: "M4.1 11.25a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0Z", stone: true },
+  { part: "top", as: "line", d: "M1.5 4.5H8M12 4.5h2.5", low: true },
+  { part: "one", as: "body", d: "M12 4.5a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", stone: true },
+  { part: "bottom", as: "line", d: "M1.5 11.5H4M8 11.5h6.5", low: true },
+  { part: "two", as: "body", d: "M8 11.5a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", stone: true },
 ]
 
 /* The two knobs slide past each other and spring back. */
 const motion: IconMotion = {
   one: shift(-2, 0),
   two: shift(2, 0, { delay: 50 }),
+  top: settle(0.25, { delay: 160 }),
+  bottom: settle(0.25, { delay: 200 }),
 }
 
 function SlidersIcon(props: IconProps) {

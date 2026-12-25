@@ -2,7 +2,7 @@ import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "
 
 const drawing: IconDrawing = [
   { part: "shaft", as: "line", d: "M4 4l7.6 7.6" },
-  { part: "head", as: "line", d: "M12 5c-.5 2.3-.45 4.6 0 7-2.4-.45-4.7-.5-7 0", stone: true },
+  { part: "head", as: "line", d: "M12 5.5V11c0 .65-.35 1-1 1H5.5", stone: true },
 ]
 
 /* It draws back, darts the way it points and springs home. */

@@ -76,7 +76,7 @@ function Icon({
   motion,
   play = "hover",
   size = 16,
-  strokeWidth = 1.5,
+  strokeWidth = 1,
   ref,
   children,
   style,
@@ -164,7 +164,7 @@ function Icon({
       style={{ overflow: "visible", ...style }}
       {...props}
     >
-      {drawing ? paintIcon(drawing, variant, Number.isNaN(width) ? 1.5 : width, id) : children}
+      {drawing ? paintIcon(drawing, variant, Number.isNaN(width) ? 1 : width, id) : children}
     </svg>
   )
 }

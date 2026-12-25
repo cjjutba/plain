@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/circle-dot.tsx",
-      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M8 1.75c-4 0-6.25 2.25-6.25 6.25s2.25 6.25 6.25 6.25 6.25-2.25 6.25-6.25-2.25-6.25-6.25-6.25Z\" },\n  { part: \"dot\", as: \"dot\", d: \"M5.9 8a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z\", cut: true, stone: true },\n]\n\n/* The centre beats once and the ring feels it. */\nconst motion: IconMotion = {\n  dot: pop(0.55),\n  ring: pop(0.95, \"8px 8px\", { delay: 60 }),\n}\n\nfunction CircleDotIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleDotIcon }\n",
+      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"dot\", as: \"dot\", d: \"M10 8a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", cut: true, stone: true },\n]\n\n/* The centre beats once and the ring feels it. */\nconst motion: IconMotion = {\n  dot: pop(0.55),\n  ring: pop(0.95, \"8px 8px\", { delay: 60 }),\n}\n\nfunction CircleDotIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleDotIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/circle-dot.tsx"
     }

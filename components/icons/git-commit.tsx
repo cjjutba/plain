@@ -1,8 +1,8 @@
 import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "line", as: "line", d: "M1.4 8h2.9M11.7 8h2.9" },
-  { part: "commit", as: "body", d: "M8 4.6c-1.99 0-3.4 1.41-3.4 3.4s1.41 3.4 3.4 3.4 3.4-1.41 3.4-3.4-1.41-3.4-3.4-3.4Z", stone: true },
+  { part: "line", as: "line", d: "M1.25 8H5M11 8h3.75", low: true },
+  { part: "commit", as: "body", d: "M11 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z", stone: true },
 ]
 
 /* The commit draws back, slides along the line and springs home. */

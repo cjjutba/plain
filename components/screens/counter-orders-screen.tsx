@@ -1211,7 +1211,7 @@ function OrdersPage({
               </>
             ) : (
               <div className="border-t border-line px-4 py-16 text-center">
-                <SearchIcon size={40} strokeWidth={1} play="none" className="mx-auto text-ink-3" />
+                <SearchIcon size={40} strokeWidth={0.7} play="none" className="mx-auto text-ink-3" />
                 <h2 className="mt-4 text-[14px] font-[650]">No order fits that</h2>
                 <p className="mt-1 text-ink-2">{changed ? "Try other filters or another search word" : "Nothing is in this view right now"}</p>
                 {changed && (

@@ -103,7 +103,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const look = [
   "[font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI','Noto_Sans',Helvetica,Arial,sans-serif]",
   /* This look draws its icons to the edge of their 16px box. The line stays 1.5px. */
-  "[&_svg[data-slot=icon]]:[transform:scale(1.12)] [&_svg[data-slot=icon]]:[stroke-width:1.34]",
+  "[&_svg[data-slot=icon]]:[transform:scale(1.12)] [&_svg[data-slot=icon]]:[stroke-width:0.91]",
   "[--mono:ui-monospace,SFMono-Regular,'SF_Mono',Menlo,Consolas,'Liberation_Mono',monospace]",
   "[--page:#ffffff] [--canvas:#f6f8fa] [--surface:#ffffff] [--popover:#ffffff] [--field:#ffffff] [--fill:#818b981f] [--hover:#818b981a] [--press:#818b9833] [--raised:#ffffff] [--head:#f6f8fa]",
   "[--line:#d1d9e0] [--line-soft:#d1d9e0b3] [--line-strong:#d1d9e0] [--line-field:#818b98] [--radius:10px] [--card-radius:18px] [--edge:#818b98] [--switch-off:#818b98]",

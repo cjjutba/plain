@@ -1,7 +1,7 @@
 import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "spin", as: "line", d: "M14.25 8A6.25 6.25 0 1 1 8 1.75", stone: true },
+  { part: "spin", as: "line", d: "M14.5 8A6.5 6.5 0 1 1 8 1.5", stone: true },
 ]
 
 /* One turn. Add animate-spin to keep it going. */

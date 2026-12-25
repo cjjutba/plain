@@ -1,9 +1,9 @@
 import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "line", as: "line", d: "M14.4 12.6c-.25-3.95-2.1-6.1-5.4-6.1H6.4" },
-  { part: "near", as: "line", d: "M9.3 10.2C8.53 8.62 7.44 7.39 5.9 6.5C7.44 5.61 8.53 4.38 9.3 2.8" },
-  { part: "far", as: "line", d: "M5 10.2C4.23 8.62 3.14 7.39 1.6 6.5C3.14 5.61 4.23 4.38 5 2.8", stone: true },
+  { part: "line", as: "line", d: "M14.5 13.5v-1c0-3.6-1.9-6-5-6H6.25" },
+  { part: "near", as: "line", d: "M9.75 10.25L6.45 6.95Q5.84 6.5 6.45 6.05L9.75 2.75" },
+  { part: "far", as: "line", d: "M5.5 10.25L2.2 6.95Q1.59 6.5 2.2 6.05L5.5 2.75", stone: true },
 ]
 
 /* Both arrows dart back towards the senders, the second a beat behind the first. */

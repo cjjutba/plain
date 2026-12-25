@@ -1,8 +1,8 @@
 import { Icon, turn, twist, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "arrow", as: "line", d: "M2.6 5.1C3.7 3 5.6 1.85 8 1.85c3.9 0 6.15 2.25 6.15 6.15S11.9 14.15 8 14.15c-3.4 0-5.55-1.7-6.05-4.75M2 1.9c.05 1.35.2 2.5.55 3.6 1.1.1 2.15 0 3.3-.35" },
-  { part: "hands", as: "line", d: "M8 4.75v2.7c0 .5.2.85.6 1.1l1.65 1", stone: true },
+  { part: "arrow", as: "line", d: "M2.11 5.25A6.5 6.5 0 1 1 1.59 9.1M1.75 1.75V4.5c0 .5.25.75.75.75h2.75" },
+  { part: "hands", as: "line", d: "M8 4.5V8l2.25 1.5", stone: true },
 ]
 
 /* The hands run back a full turn as the arrow winds up, goes back with them and springs home. */

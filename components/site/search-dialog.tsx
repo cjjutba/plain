@@ -524,7 +524,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: keyof type
 
 const Shapes = ({ entry, className }: { entry: Entry; className?: string }) => (
   /* The shapes are our own, written by lib/icon-svg.ts when the site is built. */
-  <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: entry.shapes ?? "" }} />
+  <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: entry.shapes ?? "" }} />
 );
 
 /** The place of the first pictures, so nothing jumps when they come. */

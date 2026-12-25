@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/chevrons-right.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"front\", as: \"line\", d: \"M8.8 3.9C9.81 5.46 10.99 6.83 12.4 8C10.99 9.17 9.81 10.54 8.8 12.1\", stone: true },\n  { part: \"back\", as: \"line\", d: \"M3.5 3.9C4.51 5.46 5.69 6.83 7.1 8C5.69 9.17 4.51 10.54 3.5 12.1\" },\n]\n\n/* Both arrows nudge to the right and spring back, the front one first and further. */\nconst motion: IconMotion = {\n  front: nudge(1.5, 0),\n  back: nudge(1, 0, { delay: 60 }),\n}\n\nfunction ChevronsRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChevronsRightIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"front\", as: \"line\", d: \"M8.5 4.25L11.8 7.55Q12.41 8 11.8 8.45L8.5 11.75\", stone: true },\n  { part: \"back\", as: \"line\", d: \"M3.5 4.25L6.8 7.55Q7.41 8 6.8 8.45L3.5 11.75\" },\n]\n\n/* Both arrows nudge to the right and spring back, the front one first and further. */\nconst motion: IconMotion = {\n  front: nudge(1.5, 0),\n  back: nudge(1, 0, { delay: 60 }),\n}\n\nfunction ChevronsRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChevronsRightIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/chevrons-right.tsx"
     }

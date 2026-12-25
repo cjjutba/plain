@@ -521,7 +521,7 @@ function CoralOnboardingScreen({
           <div>
             {here > 0 && step !== "done" && (
               <HeaderButton onClick={() => go(pages[here - 1])}>
-                <ArrowLeftIcon className="size-3" strokeWidth={2} />
+                <ArrowLeftIcon className="size-3" strokeWidth={1.4} />
                 Back
               </HeaderButton>
             )}
@@ -1443,7 +1443,7 @@ function YesNoStep({ art, title, text, value, onChange, onNext, onUnsure }: { ar
                 setWrong("")
               }}
             />
-            {answer === "yes" ? <ThumbsUpIcon play="click" className="size-6" strokeWidth={1.25} /> : <ThumbsDownIcon play="click" className="size-6" strokeWidth={1.25} />}
+            {answer === "yes" ? <ThumbsUpIcon play="click" className="size-6" strokeWidth={0.9} /> : <ThumbsDownIcon play="click" className="size-6" strokeWidth={0.9} />}
             {answer === "yes" ? "Yes" : "No"}
           </label>
         ))}
@@ -2183,7 +2183,7 @@ function Lines({ lines, isReady = false, tall = false, className }: { lines: str
         {lines.map((line, n) => (
           <li key={line} className={cn("flex h-14 items-center gap-[18px] text-[18px] leading-6 transition-colors duration-300", n > active && "text-ink-3")}>
             <span className={cn("grid size-6 shrink-0 place-items-center rounded-full", n < active ? "bg-ok text-page" : "bg-fill text-ink-3")}>
-              {n < active ? <CheckIcon play="mount" className="size-3.5" strokeWidth={2} /> : n === active && <Spinner label="" role={undefined} />}
+              {n < active ? <CheckIcon play="mount" className="size-3.5" strokeWidth={1.4} /> : n === active && <Spinner label="" role={undefined} />}
             </span>
             {line}
           </li>
