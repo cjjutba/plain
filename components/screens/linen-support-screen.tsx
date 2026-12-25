@@ -2844,7 +2844,7 @@ function Composer({
     for (const file of Array.from(list)) {
       setComing((old) => [...old, file.name])
       const answer = await attempt(() => onAttach(file), "The file did not go up.")
-      setComing((old) => old.filter((other, n) => n !== old.indexOf(file.name)))
+      setComing((old) => old.filter((_, n) => n !== old.indexOf(file.name)))
       /* You can be in another conversation by now. The file goes to the one it was added in. */
       if (answer.ok) (left.current ? onLate : add)(answer.value)
       else onSay(`${file.name} was not added. ${answer.message}`)

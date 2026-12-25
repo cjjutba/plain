@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-font",
+  "title": "Font icon",
+  "description": "The letters stand up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/font.tsx",
+      "content": "import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"big\", as: \"line\", d: \"M1.5 12.5L5.25 3.5 9 12.5M2.75 9.5h5\" },\n  { part: \"small\", as: \"line\", d: \"M14.25 7.25v5.25M14.25 9.9c0 1.55-.85 2.6-2.1 2.6S10.1 11.45 10.1 9.9s.8-2.65 2.05-2.65 2.1 1.1 2.1 2.65Z\", stone: true },\n]\n\n/* The letters stand up. */\nconst motion: IconMotion = {\n  big: stretchY(1.05, \"8px 12.5px\"),\n  small: nudge(0, -0.6),\n}\n\nfunction FontIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FontIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/font.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -2077,7 +2077,7 @@ function useSuggestions(
       .map((item) => ({ id: item.id, insert: () => insertChip({ t: "channel", id: item.id }), view: (<><ChannelMark channel={item} /><b className="truncate font-bold">{item.name}</b></>) }))
   const here = (id: string) => !channel || id === chat.me || channel.people.includes(id)
   const found = [...chat.people.values()]
-    .filter((person) => person.name.toLowerCase().split(" ").some((part, n, all) => all.slice(n).join(" ").startsWith(words)))
+    .filter((person) => person.name.toLowerCase().split(" ").some((_, n, all) => all.slice(n).join(" ").startsWith(words)))
     .sort((a, b) => Number(here(b.id)) - Number(here(a.id)))
     .slice(0, 8)
     .map((person) => ({

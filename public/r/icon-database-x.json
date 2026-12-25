@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-database-x",
+  "title": "Database x icon",
+  "description": "It has a problem.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/database-x.tsx",
+      "content": "import { Icon, jiggle, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"data\", as: \"body\", d: \"M8 1.5c3.4 0 5.5 1 5.5 2.5v8c0 1.5-2.1 2.5-5.5 2.5S2.5 13.5 2.5 12V4C2.5 2.5 4.6 1.5 8 1.5Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M2.75 4.5C3.4 5.75 5.35 6.5 8 6.5s4.6-.75 5.25-2\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M6.6 9l2.8 2.8M9.4 9l-2.8 2.8\", cut: true, stone: true },\n]\n\n/* It has a problem. */\nconst motion: IconMotion = {\n  data: settle(0.4),\n  top: settle(0.4),\n  mark: jiggle(10, \"8px 10.4px\"),\n}\n\nfunction DatabaseXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DatabaseXIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/database-x.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

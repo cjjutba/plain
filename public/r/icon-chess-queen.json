@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-chess-queen",
+  "title": "Chess queen icon",
+  "description": "She takes a bow.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/chess-queen.tsx",
+      "content": "import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"crown\", as: \"body\", d: \"M2.25 4.5L5 7.25 6 3l2 3.75L10 3l1 4.25 2.75-2.75-1.6 7h-8.3Z\", low: true },\n  { part: \"ball\", as: \"dot\", d: \"M8.6 2a.6 .6 0 1 1 -1.2 0a.6 .6 0 1 1 1.2 0Z\", stone: true },\n  { part: \"base\", as: \"body\", d: \"M4.25 11.5h7.5c.62 0 1 .38 1 1v1c0 .62-.38 1-1 1h-7.5c-.62 0-1-.38-1-1v-1c0-.62 .38-1 1-1Z\", stone: true },\n]\n\n/* She takes a bow. */\nconst motion: IconMotion = {\n  crown: stretchY(0.9, \"8px 11.5px\"),\n  ball: nudge(0, 0.6),\n  base: settle(0.3),\n}\n\nfunction ChessQueenIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChessQueenIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/chess-queen.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

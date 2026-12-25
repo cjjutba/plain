@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-canoe",
+  "title": "Canoe icon",
+  "description": "The paddle dips in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/canoe.tsx",
+      "content": "import { Icon, stretch, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"paddle\", as: \"line\", d: \"M11.75 1.5l-6.5 10\", stone: true },\n  { part: \"canoe\", as: \"body\", d: \"M1.5 7.5c1 .9 2.35 1.25 4.25 1.25h4.5c1.9 0 3.25-.35 4.25-1.25 0 3.6-1.75 5.25-5 5.25h-3c-3.25 0-5-1.65-5-5.25Z\", low: true },\n  { part: \"sea\", as: \"line\", d: \"M3 14.75h10\" },\n]\n\n/* The paddle dips in. */\nconst motion: IconMotion = {\n  paddle: swing(-10, \"8px 8px\"),\n  canoe: swing(4, \"8px 12px\"),\n  sea: stretch(0.8, \"8px 14.75px\"),\n}\n\nfunction CanoeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CanoeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/canoe.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

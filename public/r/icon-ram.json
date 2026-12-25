@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-ram",
+  "title": "Memory icon",
+  "description": "It clicks into place.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/ram.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"stick\", as: \"body\", d: \"M2.75 4h10.5c.85 0 1.25.4 1.25 1.25v4.25c0 .35-.15.5-.5.5H2c-.35 0-.5-.15-.5-.5V5.25C1.5 4.4 1.9 4 2.75 4Z\", low: true },\n  { part: \"chips\", as: \"line\", d: \"M4.5 6.25v1.5M8 6.25v1.5M11.5 6.25v1.5\", cut: true, stone: true },\n  { part: \"pins\", as: \"line\", d: \"M3 10v2.25M5.5 10v2.25M8 10v2.25M10.5 10v2.25M13 10v2.25\" },\n]\n\n/* It clicks into place. */\nconst motion: IconMotion = {\n  stick: nudge(0, 0.8),\n  chips: nudge(0, 0.8),\n  pins: nudge(0, 0.8),\n}\n\nfunction RamIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RamIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ram.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
