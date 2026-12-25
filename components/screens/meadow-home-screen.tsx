@@ -1319,11 +1319,9 @@ function useLeaving() {
   const { tick, say, updateTodo } = useHome()
   const [ids, setIds] = React.useState<string[]>(NONE)
   const left = React.useCallback((id: string) => setIds((was) => was.filter((x) => x !== id)), [])
-  return {
-    has: (id: string) => ids.includes(id),
-    shows: (todo: HomeTodo) => !todo.done || ids.includes(todo.id),
-    left,
-    tick: (todo: HomeTodo, on: boolean) => {
+  /* Kept the same between renders, so a letter in the filter does not draw every row again. */
+  const tickOff = React.useCallback(
+    (todo: HomeTodo, on: boolean) => {
       if (on) setIds((was) => [...was, todo.id])
       else left(todo.id)
       void tick(todo, on).then((ok) => {
@@ -1331,6 +1329,13 @@ function useLeaving() {
         else if (on) say("Done. One less.", { undo: () => (left(todo.id), void updateTodo([todo.id], { done: null })) })
       })
     },
+    [tick, say, updateTodo, left]
+  )
+  return {
+    has: (id: string) => ids.includes(id),
+    shows: (todo: HomeTodo) => !todo.done || ids.includes(todo.id),
+    left,
+    tick: tickOff,
   }
 }
 

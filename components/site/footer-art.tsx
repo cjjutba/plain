@@ -107,6 +107,11 @@ export function FooterArt({ className }: { className?: string }) {
       const level = hot * (0.38 + 0.62 * dots[i].light) + (dots[i].grain - 0.5) * 0.14;
       return 4 + Math.min(RAMP.length - 1, Math.floor(between(level) * RAMP.length));
     };
+    /** The place of a dot, on whole pixels of the screen, so no edge of an old character stays behind. */
+    const cell = ({ x, y }: Point): [number, number, number, number] => {
+      const [left, top, right, bottom] = [x - step.x / 2, y - step.y / 2, x + step.x / 2, y + step.y / 2].map((side) => Math.round(side * sharp) / sharp);
+      return [left, top, right - left, bottom - top];
+    };
     const paint = (i: number) => {
       const { x, y, light, ink: strength, stone } = dots[i];
       const state = (drawn[i] = look(i));
@@ -118,7 +123,13 @@ export function FooterArt({ className }: { className?: string }) {
         pen.fill();
       } else {
         pen.globalAlpha = (0.34 + 0.5 * heat[i]) * strength;
+        /* Some fonts draw a little past the place, where nothing would wipe it. */
+        pen.save();
+        pen.beginPath();
+        pen.rect(...cell(dots[i]));
+        pen.clip();
         pen.fillText(RAMP[state - 4], x, y);
+        pen.restore();
       }
     };
     const draw = () => {
@@ -127,11 +138,6 @@ export function FooterArt({ className }: { className?: string }) {
       brand = style.getPropertyValue("--brand");
       pen.clearRect(0, 0, element.width, element.height);
       dots.forEach((_, i) => paint(i));
-    };
-    /** On whole pixels of the screen, so no edge of an old character stays behind. */
-    const clear = ({ x, y }: Point) => {
-      const [left, top, right, bottom] = [x - step.x / 2, y - step.y / 2, x + step.x / 2, y + step.y / 2].map((side) => Math.round(side * sharp) / sharp);
-      pen.clearRect(left, top, right - left, bottom - top);
     };
 
     /** Heats what lies near the line from one place to another. */
@@ -155,7 +161,7 @@ export function FooterArt({ className }: { className?: string }) {
         /* Under a mouse at rest it stops too, once nothing changes. */
         if (!mouse || !passed || Math.abs(heat[i] - was) > 0.0005) busy = true;
         if (look(i) === drawn[i]) continue;
-        clear(dots[i]);
+        pen.clearRect(...cell(dots[i]));
         paint(i);
       }
       frame = busy ? requestAnimationFrame(tick) : 0;

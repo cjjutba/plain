@@ -416,9 +416,9 @@ the same rules, plus a few of its own:
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Someone who is signed in opens the library in place of the landing page: five
-  columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. More
-  come by themselves before the end is reached, with skeletons as large as the pictures until they
-  are there. It has no search field of its own, because the search is in the bar above. A visitor sees the
+  columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. At the
+  end a row of skeletons and "Loading more" stand for half a second, and then twelve more are there. After
+  240 it waits for a press, so the footer can be reached. It has no search field of its own, because the search is in the bar above. A visitor sees the
   top of the same library in a window under the headline, with a field, and can use it there.
 - Motion does six jobs. On the landing page a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
