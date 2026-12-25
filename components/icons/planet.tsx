@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "ring", as: "line", d: "M11.9 3.6c1.75-.6 2.9-.6 3.2.1.6 1.3-2.1 4.05-6 6.05-4 2-7.6 2.6-8.2 1.3-.35-.7.3-1.75 1.65-2.9", over: true, stone: true },
 ]
 
-/* It spins in its ring. */
+/* The planet sinks a little, and its ring rocks. */
 const motion: IconMotion = {
   planet: settle(0.3),
   ring: swing(9),

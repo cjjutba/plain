@@ -99,10 +99,9 @@ describe("DataGrid", () => {
     expect(onChangesChange).not.toHaveBeenCalled();
   });
 
-  it("ticks rows and offers to delete them", async () => {
-    const onDeleteRows = vi.fn();
+  it("ticks rows, and the ones in between with Shift", async () => {
     const onSelectedChange = vi.fn();
-    show({ selectable: true, onDeleteRows, onSelectedChange });
+    show({ selectable: true, onSelectedChange });
     const ticks = screen.getAllByRole("checkbox");
     fireEvent.click(ticks[1]!);
     expect(onSelectedChange).toHaveBeenLastCalledWith(["1"]);

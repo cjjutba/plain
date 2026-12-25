@@ -828,7 +828,6 @@ function PreviewOnboardingScreen({
       <Form
         title={TITLES.invite}
         intro={[
-          `${appName} gets better with each person who joins, because everyone sees the same thing.`,
           "Start with the people you work with most. Each of them gets an email with a link and lands in this workspace, with the lists you just chose and everything you add from here on. What each person may see and change is up to you, and you can take someone out in settings.",
         ]}
         onSubmit={() => {
@@ -1300,7 +1299,7 @@ function App({ full = false, live = false, fill = 0, ...props }: Omit<Drawing, "
     <div className={cn("absolute inset-0 overflow-hidden bg-surface", !full && "rounded-[10px] shadow-(--lift)", live && "preview-live")}>
       <div className={cn("absolute inset-y-0 start-0 w-[273px] border-e border-line bg-(--side)", full && "max-md:hidden")}>
         <Head {...drawing} />
-        {[
+        {([
           [BellIcon, 44, fill > 1 && words.nav[0]],
           [CircleCheckIcon, 35, fill > 1 && words.nav[1]],
           [FileIcon, 35, fill > 1 && words.nav[2]],
@@ -1308,16 +1307,13 @@ function App({ full = false, live = false, fill = 0, ...props }: Omit<Drawing, "
           [ChevronDownIcon, 44, fill > 2 && words.records[0]],
           [UsersIcon, 67, fill > 2 && words.records[1]],
           [BoxIcon, 67, fill > 2 && words.records[2]],
-        ].map(([Mark, width, word], index) => {
-          const Drawn = Mark as typeof BellIcon
-          return (
-            <Line key={index} top={131.5 + index * 30}>
-              {index === 6 && table && <span className="preview-word absolute inset-x-2 -inset-y-1 -z-1 rounded-[8px] bg-fill" />}
-              <Drawn size={15} className={cn("shrink-0", index === 3 && "rotate-90")} />
-              <Bar width={width as number} word={word as string | false} className={index === 4 ? "text-ink-2" : undefined} />
-            </Line>
-          )
-        })}
+        ] as [typeof BellIcon, number, string | false][]).map(([Mark, width, word], index) => (
+          <Line key={index} top={131.5 + index * 30}>
+            {index === 6 && table && <span className="preview-word absolute inset-x-2 -inset-y-1 -z-1 rounded-[8px] bg-fill" />}
+            <Mark size={15} className={cn("shrink-0", index === 3 && "rotate-90")} />
+            <Bar width={width} word={word} className={index === 4 ? "text-ink-2" : undefined} />
+          </Line>
+        ))}
         <Lists {...drawing} />
         <Foot {...drawing} />
       </div>

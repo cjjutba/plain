@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
-import { tokenize, type CodeLanguage, type CodeToken } from "@/lib/code-tokens"
+import { TOKEN_COLOUR, tokenize, type CodeLanguage, type CodeToken } from "@/lib/code-tokens"
 import { cn } from "@/lib/utils"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { wasSpared } from "@/components/ui/portal-container"
@@ -74,17 +74,7 @@ function highlightVariables(isKnown?: (name: string) => boolean) {
 }
 
 /* A textarea turns every line end into \n, so the text, the marks and the caret count the same way. */
-const clean = (text: string, singleLine: boolean) => text.replace(/\r\n?/g, "\n").replace(singleLine ? /\n+/g : /$^/, "")
-
-const KIND: Record<CodeToken["kind"], string> = {
-  plain: "text-[var(--code-plain,var(--ink))]",
-  keyword: "text-[var(--code-keyword,var(--ink-2))]",
-  string: "text-[var(--code-string,var(--ink-2))]",
-  number: "text-[var(--code-number,var(--ink))]",
-  comment: "text-[var(--code-comment,var(--ink-3))]",
-  name: "text-[var(--code-name,var(--ink))]",
-  punctuation: "text-[var(--code-punctuation,var(--ink-3))]",
-}
+const clean = (text: string, singleLine: boolean) => (singleLine ? text.replace(/[\r\n]+/g, "") : text.replace(/\r\n?/g, "\n"))
 
 const WAVE = "underline decoration-wavy decoration-1 [text-decoration-skip-ink:none] underline-offset-3"
 const MARK: Record<CodeMarkTone, string> = {
@@ -236,7 +226,7 @@ const Row = React.memo(function Row({ index, number, tokens, marks, brackets, cu
           data-kind={token.kind}
           data-mark={mark?.tone}
           className={cn(
-            KIND[token.kind],
+            TOKEN_COLOUR[token.kind],
             light && LIT[light.tone ?? "variable"],
             light?.className,
             mark && MARK[mark.tone],
@@ -294,11 +284,10 @@ const Row = React.memo(function Row({ index, number, tokens, marks, brackets, cu
   )
 }, sameRow)
 
-type CodeEditorProps = Omit<React.ComponentProps<"textarea">, "value" | "defaultValue" | "onChange" | "className" | "style" | "wrap" | "children"> & {
+type CodeEditorProps = Omit<React.ComponentProps<"textarea">, "value" | "defaultValue" | "wrap" | "children"> & {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>
   language?: CodeLanguage
   /** The name of the field for a screen reader. "Code" when nothing else names it. */
   label?: string
@@ -329,8 +318,6 @@ type CodeEditorProps = Omit<React.ComponentProps<"textarea">, "value" | "default
   messagesLabel?: string
   runFailedLabel?: string
   lineLabel?: (line: number, column: number) => string
-  style?: React.CSSProperties
-  className?: string
 }
 
 /*
@@ -339,13 +326,12 @@ type CodeEditorProps = Omit<React.ComponentProps<"textarea">, "value" | "default
  * `lower()` keeps the bracket of `lower`.
  */
 function closersOver(insert: string, replaced: string, after: string) {
-  const pairs: Record<string, string> = { ")": "(", "]": "[", "}": "{" }
   const opened: { mark: string; at: number }[] = []
   const own = new Set<number>()
   for (let i = 0; i < insert.length; i++) {
     const mark = insert[i]
     const last = opened[opened.length - 1]
-    if (last && last.mark === (pairs[mark] ?? mark) && /[)\]}"'`]/.test(mark)) {
+    if (last && last.mark === (BRACKETS[mark] ?? mark) && /[)\]}"'`]/.test(mark)) {
       opened.pop()
       /* An opener that was typed already has its closer in the text. */
       if (replaced[last.at] !== last.mark) own.add(i)

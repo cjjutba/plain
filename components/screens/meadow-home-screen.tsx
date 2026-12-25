@@ -775,10 +775,7 @@ function useWork(props: MeadowHomeScreenProps, say: Say) {
       if (ok && on && list) note({ projectId: list.projectId, kind: "done", did: "finished", what: todo.title, place: { page: "todo", id: todo.id } })
       return ok
     },
-    async deleteTodo(todo: HomeTodo) {
-      const ok = await tell(todos.change({ ids: [todo.id], apply: dropItems([todo.id]), fallback: "The to-do is still there. Try again.", save: (idNow) => props.onDeleteTodo?.(idNow(todo.id)) }))
-      return ok
-    },
+    deleteTodo: (todo: HomeTodo) => tell(todos.change({ ids: [todo.id], apply: dropItems([todo.id]), fallback: "The to-do is still there. Try again.", save: (idNow) => props.onDeleteTodo?.(idNow(todo.id)) })),
     orderTodos: (listId: string, ids: string[]) => tell(todos.change({ ids, apply: inOrder(ids), fallback: "The new order was not saved.", save: (idNow) => props.onOrderTodos?.(lists.currentId(listId), ids.map(idNow)) })),
 
     async createMessage(values: Pick<HomeMessage, "projectId" | "title" | "kind" | "text">) {
@@ -1843,8 +1840,7 @@ function ToolCard({ tool, project, onRemove }: { tool: HomeTool; project: HomePr
   const { name, page } = TOOLS[tool]
   const href = page ? undefined : toolHref?.(project.id, tool)
   const cover = "rounded-[4px] after:absolute after:inset-x-0 after:bottom-0 after:top-[31px] after:rounded-[8px] hover:underline decoration-1 underline-offset-2 focus-visible:outline-none focus-visible:after:focus-outline"
-  const body = { messages: MessagesCard, todos: TodosCard, files: FilesCard, chat: ChatCard, schedule: ScheduleCard, cards: ColumnsCard, questions: QuestionsCard }[tool]
-  const Body = body
+  const Body = { messages: MessagesCard, todos: TodosCard, files: FilesCard, chat: ChatCard, schedule: ScheduleCard, cards: ColumnsCard, questions: QuestionsCard }[tool]
   const empty = {
     messages: () => !home.in(home.messages, project.id).length,
     todos: () => !home.listsIn(project.id).length,

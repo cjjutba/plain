@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-snorkel",
+  "title": "Snorkel icon",
+  "description": "It goes under.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/snorkel.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mask\", as: \"body\", d: \"M4 4.5h5c1.6 0 2.4.8 2.4 2.35v1.3c0 1.9-.95 2.85-2.3 2.85-1.2 0-1.5-1-2.6-1s-1.4 1-2.6 1c-1.35 0-2.4-.95-2.4-2.85v-1.3C1.5 5.3 2.4 4.5 4 4.5Z\", low: true },\n  { part: \"shine\", as: \"line\", d: \"M4.25 7.5l1.25-1.25\", cut: true },\n  { part: \"tube\", as: \"line\", d: \"M14 1.5V11c0 2-1 3-3 3H8.25\", stone: true },\n]\n\n/* It goes under. */\nconst motion: IconMotion = {\n  mask: nudge(0, 0.8),\n  shine: nudge(0, 0.8),\n  tube: nudge(0, 0.8),\n}\n\nfunction SnorkelIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SnorkelIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/snorkel.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

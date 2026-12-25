@@ -19,10 +19,9 @@ const fieldWrapClasses =
 const bareInputClasses =
   "min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 disabled:cursor-not-allowed md:text-[length:var(--fs-ui)]"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, ...props }: React.ComponentProps<"input">) {
   return (
     <input
-      type={type}
       data-slot="input"
       className={cn(
         fieldClasses,

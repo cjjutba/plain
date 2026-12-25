@@ -4,11 +4,11 @@ import { join } from "node:path";
 
 import { describe, expect, test } from "vitest";
 
-import { commit, git, note, proposed, read, release, root, ship } from "./repo";
+import { commit, firstOut, git, note, proposed, read, release, root, ship } from "./repo";
 
 describe("the next version", () => {
   test("a hotfix is a patch, and has to be back on main before the next release", () => {
-    ship("1.0.0");
+    firstOut();
     note("feature", "new");
     commit("Feature (#2)");
 
@@ -27,7 +27,7 @@ describe("the next version", () => {
   });
 
   test("a hotfix leaves the number of a release that waits on main, and its notes", () => {
-    ship("1.0.0");
+    firstOut();
     note("waiting", "fixed");
     commit("Waiting (#2)");
     release(["write", "1.0.1", "Waits for approval"]);
@@ -55,7 +55,7 @@ describe("the next version", () => {
   });
 
   test("a hotfix leaves the number of a release that is still a pull request", () => {
-    ship("1.0.0");
+    firstOut();
     note("waiting", "fixed");
     commit("Waiting (#2)");
     git("switch", "-q", "-c", "release/1.0.1");

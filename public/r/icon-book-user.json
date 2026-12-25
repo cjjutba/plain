@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-book-user",
+  "title": "Contact book icon",
+  "description": "Someone is in it.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/book-user.tsx",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"book\", as: \"body\", d: \"M5 1.5h6c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"spine\", as: \"line\", d: \"M5 1.75v12.5\", low: true, lined: true },\n  { part: \"spine\", as: \"body\", d: \"M4.75 1.5H5v13h-.25C3.35 14.5 2.5 13.65 2.5 12.25v-8.5C2.5 2.35 3.35 1.5 4.75 1.5Z\", over: true, low: true, filled: true },\n  { part: \"mark\", as: \"line\", d: \"M10.35 6.5a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0ZM7 10.6c.3-1.15 1.05-1.75 2.25-1.75s1.95.6 2.25 1.75\", cut: true, stone: true },\n]\n\n/* Someone is in it. */\nconst motion: IconMotion = {\n  book: settle(0.4),\n  spine: settle(0.4),\n  mark: hop(0.7, \"9.25px 10px\"),\n}\n\nfunction BookUserIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BookUserIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/book-user.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

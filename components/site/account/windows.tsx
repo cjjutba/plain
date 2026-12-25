@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 
 import { useCloseOnLeave } from "@/components/site/leave";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -14,23 +14,7 @@ import { toast } from "@/components/ui/toast";
 import { call } from "./api";
 import { AskForm } from "./email-form";
 import { Connect } from "./key";
-
-/** Closing gives the focus back to what opened the window. There is no trigger inside it that could. */
-function WindowContent(props: React.ComponentProps<typeof DialogContent>) {
-  const from = useRef<Element | null>(null);
-  return (
-    <DialogContent
-      onOpenAutoFocus={() => {
-        from.current = document.activeElement;
-      }}
-      onCloseAutoFocus={(e) => {
-        e.preventDefault();
-        if (from.current instanceof HTMLElement) from.current.focus();
-      }}
-      {...props}
-    />
-  );
-}
+import { WindowContent } from "./window-content";
 
 type Window = { open: boolean; onOpenChange: (open: boolean) => void };
 type Body<T> = Omit<T, "open" | "onOpenChange"> & { onClose: () => void };

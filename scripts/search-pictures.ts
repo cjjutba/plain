@@ -19,9 +19,10 @@ import { library } from "@/lib/library";
 import type { Mode } from "@/lib/look";
 import { THUMB_SIZE, thumbFile } from "@/lib/thumbs";
 
+import { fourAtOnce, siteUrl } from "./pictures";
+
 const args = process.argv.slice(2);
-const at = args.indexOf("--url");
-const URL = at < 0 ? "http://localhost:3000" : args.splice(at, 2)[1];
+const URL = siteUrl(args, 3000);
 const every = args.includes("--all");
 const asked = new Set(args);
 
@@ -62,11 +63,7 @@ async function run() {
     if (!source) return failed.push(`${name}: no picture to make it from`);
     await shrink(source, file, mode, page);
   };
-  await Promise.all(
-    Array.from({ length: 4 }, async () => {
-      for (let one = copies.shift(); one; one = copies.shift()) await copy(one).catch((error: Error) => failed.push(`${one!.file}: ${error.message}`));
-    }),
-  );
+  await fourAtOnce(copies, (one) => copy(one).catch((error: Error) => failed.push(`${one.file}: ${error.message}`)));
 
   if (shots.length) {
     const browser = await chromium.launch();

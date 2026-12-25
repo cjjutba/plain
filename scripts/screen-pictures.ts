@@ -16,16 +16,13 @@ import { SCALE, SMALL } from "@/lib/pro";
 import { SCREENS, type Screen } from "@/lib/screens";
 import { SHOT_SIZES, shotFile, shotModes, smallFile } from "@/lib/shots";
 
+import { HIDE, fourAtOnce, siteUrl } from "./pictures";
+
 const FOLDER = "public/shots";
-const AT_ONCE = 4;
 
 const args = process.argv.slice(2);
-const at = args.indexOf("--url");
-const URL = at < 0 ? "http://localhost:3000" : args.splice(at, 2)[1];
+const URL = siteUrl(args, 3000);
 const asked = new Set(args);
-
-/* The menu that picks a step is not part of the screen, and neither are the tools of the dev server. */
-const HIDE = '[data-react-grab], nextjs-portal, div:has(> [aria-label="View to show"]), div:has(> [aria-label="Step to show"]) { display: none !important }';
 
 type Shot = { /** For naming it on the command line. */ of: string; file: string; path: string; size: { width: number; height: number }; /** Pixels in the picture for each one of the page. */ scale: number; /** Whether the cards get a small copy of it. */ small?: boolean };
 
@@ -69,11 +66,7 @@ async function run() {
       await context.close();
     }
   };
-  await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
-      for (let shot = queue.shift(); shot; shot = queue.shift()) await take(shot).catch((error: Error) => failed.push(`${shot!.file}: ${error.message.split("\n")[0]}`));
-    }),
-  );
+  await fourAtOnce(queue, (shot) => take(shot).catch((error: Error) => failed.push(`${shot.file}: ${error.message.split("\n")[0]}`)));
   await browser.close();
   for (const { file, small } of all) if (small && existsSync(file) && !existsSync(smallFile(file))) await shrink(file);
   /* A screen that is gone takes its pictures with it. */

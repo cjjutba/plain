@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-water-glass",
+  "title": "Glass of water icon",
+  "description": "The water settles.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/water-glass.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M3.6 1.5h8.8c.65 0 .95.35.9 1l-.85 9.9c-.15 1.35-.95 2.1-2.3 2.1h-4.3c-1.35 0-2.15-.75-2.3-2.1L2.7 2.5c-.05-.65.25-1 .9-1Z\", low: true },\n  { part: \"water\", as: \"line\", d: \"M3.2 6.75c1.6-1.1 3.2-1.1 4.8 0s3.2 1.1 4.8 0\", cut: true, stone: true },\n]\n\n/* The water settles. */\nconst motion: IconMotion = {\n  glass: settle(0.2),\n  water: nudge(0, 0.8),\n}\n\nfunction WaterGlassIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WaterGlassIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/water-glass.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
