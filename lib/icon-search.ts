@@ -4,7 +4,7 @@
  */
 type Findable = { name: string; title: string; words: string };
 
-/** The icons that every word of the query fits, the best first. */
+/** The icons that every word of the query fits, the best first. When two fit as well, the shorter name wins, so "map" is the map and not the mind map. */
 export function rankIcons<T extends Findable>(icons: readonly T[], query: string, limit: number = icons.length): T[] {
   const terms = query.toLowerCase().trim().split(/[\s-]+/).filter(Boolean);
   if (!terms.length) return icons.slice(0, limit);
@@ -18,9 +18,9 @@ export function rankIcons<T extends Findable>(icons: readonly T[], query: string
     }
     return total;
   };
-  return icons.map((i) => ({ i, s: score(i) }))
+  return icons.map((i) => ({ i, s: score(i), parts: i.name.split("-").length }))
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
+    .sort((a, b) => b.s - a.s || a.parts - b.parts)
     .slice(0, limit)
     .map((x) => x.i);
 }

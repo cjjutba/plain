@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lock-plus",
+  "title": "Lock plus icon",
+  "description": "One more lock.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lock-plus.tsx",
+      "content": "import { Icon, nudge, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shackle\", as: \"line\", d: \"M4.75 6.5V4.75a3.25 3.25 0 0 1 6.5 0V6.5\" },\n  { part: \"body\", as: \"body\", d: \"M5 6.5h6c1.55 0 2.5 .95 2.5 2.5v3c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-3c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 8.75v3.5M6.25 10.5h3.5\", cut: true, stone: true },\n]\n\n/* One more lock. */\nconst motion: IconMotion = {\n  shackle: nudge(0, 0.5),\n  body: settle(0.3),\n  mark: turn(90, \"8px 10.5px\"),\n}\n\nfunction LockPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LockPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lock-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

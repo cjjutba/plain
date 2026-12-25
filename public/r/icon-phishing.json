@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-phishing",
+  "title": "Phishing icon",
+  "description": "The hook is pulled.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/phishing.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M10.5 1.5v2\" },\n  { part: \"eye\", as: \"body\", d: \"M11.75 4.75a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M10.5 6v4.75c0 2.25-1.35 3.75-3.4 3.75s-3.35-1.4-3.35-3.4V8.75l2.4 2.35\", stone: true },\n]\n\n/* The hook is pulled. */\nconst motion: IconMotion = {\n  line: nudge(0, -0.9),\n  eye: nudge(0, -0.9),\n  mark: nudge(0, -0.9),\n}\n\nfunction PhishingIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PhishingIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/phishing.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
