@@ -195,6 +195,8 @@ const box = "gap-0 rounded-[8px] text-[15px] leading-[22px] border-0 bg-page p-0
 
 /** Messages by the same person this close together, in minutes, stand under one name. */
 const TOGETHER = 5
+/** The files one message takes. */
+const MOST_FILES = 10
 /** The three a hover offers, and the ones shown first until there is a history. */
 const QUICK = ["✅", "👀", "🙌"]
 const OFTEN = ["👍", "🙌", "👀", "✅", "❤️", "😂", "🎉", "🙏", "🔥"]
@@ -352,7 +354,7 @@ type PlumChatActions = {
   /** Start a call or join the one that is on. The sound and the picture are yours. */
   onJoinCall?: (channel: string) => Answer
   onLeaveCall?: (channel: string) => Answer
-  /** The microphone or the camera of the call they are in. */
+  /** The microphone or the camera of the call they are in. A new call starts with the microphone on and the camera off. */
   onCallDevice?: (device: "microphone" | "camera", on: boolean) => void
   onSettings?: (settings: PlumChatSettings) => Answer
   onSignOut?: () => void
@@ -405,6 +407,8 @@ type PlumChatScreenProps = PlumChatActions & {
 
 const NONE: never[] = []
 const NOTHING = {}
+/** How a call starts. */
+const DEVICES = { microphone: true, camera: false }
 
 /** A place they were, for back and forward. */
 type Place = { view: PlumChatView; channel?: string; query?: string }
@@ -466,6 +470,8 @@ type Data = {
   calls: ChatCall[]
   /** The channel of the call they are in. */
   inCall: string | null
+  /** What is on in that call. */
+  devices: typeof DEVICES
   paused: string | null
   /** What they marked as not read, for the line over it. */
   line: { conversation: string; message: string } | null
@@ -476,7 +482,7 @@ const useData = () => React.useContext(DataContext)
 type Act = {
   go: (view: PlumChatView, query?: string) => void
   open: (channel: string, message?: string) => void
-  openPerson: (person: string, words?: string) => void
+  openPerson: (person: string, draft?: ChatDraft) => void
   step: (by: -1 | 1) => void
   thread: (message: string | null) => void
   person: (person: string | null) => void
@@ -499,6 +505,8 @@ type Act = {
   copy: (text: string, said: string) => void
   copyLink: (message: ChatMessage) => void
   draft: (conversation: string, draft: ChatDraft) => void
+  /** Puts more under what is already there. */
+  addDraft: (conversation: string, draft: ChatDraft) => void
   draftFiles: (conversation: string) => File[]
   typing: (conversation: string) => void
   schedule: (channel: string, text: string, at: string) => void
@@ -562,6 +570,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
   const [myStatus, setMyStatus] = React.useState<{ status?: ChatStatus; presence?: "active" | "away" }>({})
   const [paused, setPaused] = React.useState<string | null>(null)
   const [inCall, setInCall] = React.useState<string | null>(() => calls.find((call) => call.people.includes(me))?.channel ?? null)
+  const [devices, setDevices] = React.useState(DEVICES)
   const [drafts, setDrafts] = React.useState(savedDrafts)
   const [settings, setSettings] = React.useState<PlumChatSettings>({ theme: "plum", compact: false, enterSends: true, ...defaultSettings })
   const [recent, setRecent] = React.useState(OFTEN)
@@ -621,9 +630,9 @@ function PlumChatScreen(props: PlumChatScreenProps) {
   }, [rooms.items, sorted, readTo, me])
   const keptItems = keeps.items
   const data = React.useMemo<Data>(
-    () => ({ all, ...sorted, unread, read: readTo, saved: new Map(keptItems.map((item) => [item.id, item])), waiting, drafts, scheduled: timers.items.map((item) => ({ ...item, channel: channelNow(item.channel) })), typing, calls, inCall, paused, line }),
+    () => ({ all, ...sorted, unread, read: readTo, saved: new Map(keptItems.map((item) => [item.id, item])), waiting, drafts, scheduled: timers.items.map((item) => ({ ...item, channel: channelNow(item.channel) })), typing, calls, inCall, devices, paused, line }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- channelNow only gives other answers when the rooms change
-    [all, sorted, unread, readTo, keptItems, waiting, drafts, timers.items, rooms.items, typing, calls, inCall, paused, line]
+    [all, sorted, unread, readTo, keptItems, waiting, drafts, timers.items, rooms.items, typing, calls, inCall, devices, paused, line]
   )
 
   const theme = THEMES.find((item) => item.id === settings.theme) ?? THEMES[0]
@@ -704,13 +713,13 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     const answer = await list.change({ ids: [id], apply: patchItems([id], values), save })
     if (answer && !answer.replaced) say(failed, answer.error, () => void patch(id, values, save, failed))
   }
-  function openPerson(id: string, words?: string) {
+  function openPerson(id: string, draft?: ChatDraft) {
     const dm = rooms.items.find((room) => room.kind === "dm" && (id === me ? !room.people.length : room.people.length === 1 && room.people[0] === id))
-    if (words && dm) keepDraft(dm.id, { text: words, files: [] })
+    if (draft && dm) addDraft(dm.id, draft)
     if (dm) return openChannel(dm.id)
     if (!onCreateChannel) return
     const made = create({ kind: "dm", people: id === me ? [] : [id], createdAt: stamp() })
-    if (words) keepDraft(made, { text: words, files: [] })
+    if (draft) addDraft(made, draft)
   }
   /** What was kept under the first id of a conversation goes on under the one from the server. */
   function moveIn(from: string, to: string) {
@@ -775,6 +784,11 @@ function PlumChatScreen(props: PlumChatScreenProps) {
       return next
     })
     void attempt(() => onDraft?.(rooms.currentId(conversation), draft.text), "")
+  }
+  function addDraft(conversation: string, { text, files: more }: ChatDraft) {
+    if (!text && !more.length) return
+    const before = (drafts[conversation] ?? "").trimEnd()
+    keepDraft(conversation, { text: before && text ? `${before}\n${text}` : before || text, files: [...(files.current.get(conversation) ?? NONE), ...more] })
   }
   async function schedule(to: string, text: string, at: string) {
     const item: ChatScheduled = { id: newId("later"), channel: to, text, at }
@@ -885,6 +899,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
       if (messageHref) act.copy(new URL(messageHref(message), window.location.href).href, "Link copied")
     },
     draft: keepDraft,
+    addDraft,
     draftFiles: (conversation) => files.current.get(conversation) ?? NONE,
     typing: (conversation) => {
       const at = Date.now()
@@ -910,13 +925,20 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     call: (id) => {
       if (inCall === id) return
       const before = inCall
-      void swap(() => setInCall(id), () => setInCall(before), () => onJoinCall?.(id), "The call did not start")
+      const show = (call: string | null, on: typeof DEVICES) => {
+        setInCall(call)
+        setDevices(on)
+      }
+      void swap(() => show(id, DEVICES), () => show(before, devices), () => onJoinCall?.(id), "The call did not start")
     },
     hang: () => {
       const before = inCall
       if (before) void swap(() => setInCall(null), () => setInCall(before), () => props.onLeaveCall?.(before), "You are still in the call")
     },
-    device: (device, on) => onCallDevice?.(device, on),
+    device: (device, on) => {
+      setDevices((all) => ({ ...all, [device]: on }))
+      onCallDevice?.(device, on)
+    },
     status: (status) => {
       const before = myStatus
       void swap(() => setMyStatus({ ...before, status }), () => setMyStatus(before), () => onStatus?.(status), "Your status was not saved")
@@ -1056,6 +1078,12 @@ function PlumChatScreen(props: PlumChatScreenProps) {
                           </Button>
                         )}
                       </Notice>
+                    )}
+                    {/* These two have no list for it to stand under. */}
+                    {wide && (
+                      <div className="absolute start-1 bottom-1 w-[260px]">
+                        <CallCard />
+                      </div>
                     )}
                     {!blank && threads && <Thread key={threads.sentAs ?? threads.id} parent={threads} {...editor} />}
                     {!blank && pane?.type === "person" && chat.people.has(pane.id) && <Profile person={chat.people.get(pane.id)!} />}
@@ -1486,6 +1514,9 @@ const holder = (tags: string) => {
   return (node instanceof Element ? node : node?.parentElement)?.closest(`[data-editor] :is(${tags})`) ?? null
 }
 
+/** For the page around a composer: hand it files, and read what is in it. */
+type ComposerHandle = { add: (files: File[]) => void; draft: () => ChatDraft }
+
 /*
  * One composer for a conversation, a thread and a message that is changed.
  * The browser keeps the text while they type and React stays out of it, so
@@ -1500,7 +1531,7 @@ function Composer({
   channel,
   autoFocus = false,
   onSend,
-  onText,
+  ref,
   onCancel,
   onUp,
 }: {
@@ -1514,8 +1545,7 @@ function Composer({
   channel?: ChatChannel
   autoFocus?: boolean
   onSend?: (draft: ChatDraft, alsoInChannel: boolean) => void
-  /** For a new message, which has no conversation to keep a draft under yet. */
-  onText?: (text: string) => void
+  ref?: React.Ref<ComposerHandle>
   onCancel?: () => void
   /** Up in an empty composer. */
   onUp?: () => void
@@ -1565,7 +1595,6 @@ function Composer({
     const text = readText(editor.current!)
     words.current = text
     setEmpty(!text && !editor.current!.querySelector("li,blockquote,pre"))
-    onText?.(text)
     if (!kept) return
     if (text) act.typing(conversation)
     clearTimeout(saving.current)
@@ -1733,9 +1762,12 @@ function Composer({
   }
   const add = (more: File[]) => {
     if (!more.length) return
-    setFiles((files) => [...files, ...more].slice(0, 10))
-    editor.current?.focus()
+    const room = Math.max(0, MOST_FILES - files.length)
+    if (more.length > room) toast.error(`A message takes ${MOST_FILES} files`, { description: "The others were not added." })
+    setFiles([...files, ...more.slice(0, room)])
+    back()
   }
+  React.useImperativeHandle(ref, () => ({ add, draft: () => ({ text: readText(editor.current!), files }) }))
 
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.nativeEvent.isComposing) return
@@ -2793,7 +2825,7 @@ function Conversation({ channel, narrowed, came, editing, jump }: Editor & { cha
   const pins = messages.filter((message) => message.pinnedBy)
   const files = messages.filter((message) => message.files?.length)
   const [over, setOver] = React.useState(false)
-  const [dropped, setDropped] = React.useState<{ files: File[]; n: number }>({ files: NONE, n: 0 })
+  const composer = React.useRef<ComposerHandle>(null)
   const name = channelName(chat, channel)
   const draft = data.drafts[channel.id] ?? ""
 
@@ -2812,10 +2844,10 @@ function Conversation({ channel, narrowed, came, editing, jump }: Editor & { cha
         if (!over) return
         event.preventDefault()
         setOver(false)
-        /* The composer starts again with the draft and the files. */
-        const more = [...act.draftFiles(channel.id), ...event.dataTransfer.files]
-        act.draft(channel.id, { text: draft.trim(), files: more })
-        setDropped({ files: more, n: dropped.n + 1 })
+        const files = [...event.dataTransfer.files]
+        /* On Files and Pins there is no composer, so they wait in the draft. */
+        if (composer.current) composer.current.add(files)
+        else act.addDraft(channel.id, { text: "", files })
       }}
     >
       <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
@@ -2825,13 +2857,13 @@ function Conversation({ channel, narrowed, came, editing, jump }: Editor & { cha
           {chat.can.send && (
             <div className="relative px-5 pb-6 max-md:px-2 max-md:pb-2">
               <Composer
-                key={dropped.n}
+                ref={composer}
                 conversation={channel.id}
                 channel={channel}
                 label={channel.kind === "dm" ? `Message to ${name}` : `Message to #${name}`}
                 placeholder={channel.kind !== "dm" ? `Message #${name}` : channel.people.length ? `Message ${name}` : "A note to yourself"}
                 start={draft}
-                autoFocus={moved || dropped.n > 0}
+                autoFocus={moved}
                 onUp={() => act.editLast(channel.id)}
                 onSend={({ text, files }) => act.send({ channel: channel.id, text, files })}
               />
@@ -4067,19 +4099,15 @@ const RoomRow = React.memo(function RoomRow({ room, on, unread, draft, live, inS
   )
 })
 
-/** The call they are in, at the foot of the list. */
+/** The call they are in, at the foot of the list, or of a page that has none. */
 function CallCard() {
   const chat = useChat()
   const act = useAct()
-  const { inCall, calls } = useData()
-  const [on, setOn] = React.useState({ microphone: true, camera: false })
+  const { inCall, calls, devices: on } = useData()
   const channel = inCall ? chat.channels.get(inCall) : undefined
   if (!channel) return null
   const people = [...new Set([...(calls.find((call) => call.channel === inCall)?.people ?? NONE), chat.me])]
-  const flip = (device: "microphone" | "camera") => {
-    setOn({ ...on, [device]: !on[device] })
-    act.device(device, !on[device])
-  }
+  const flip = (device: "microphone" | "camera") => act.device(device, !on[device])
   const round = cn(button, "size-9 rounded-full bg-white/20 text-white hover:bg-white/30 aria-pressed:bg-white aria-pressed:text-(--night) focus-visible:outline-white! max-md:size-11")
   return (
     <section aria-label="Your call" className="m-2 mt-0 shrink-0 rounded-[8px] bg-[color-mix(in_srgb,var(--frame-2)_82%,black)] p-3 pt-0 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.12)] animate-in duration-200 fade-in-0 slide-in-from-bottom-4 motion-reduce:animate-none">
@@ -4116,7 +4144,7 @@ function CallCard() {
           </>
         )}
         <span className="flex-1" />
-        <button type="button" onClick={() => (document.querySelector<HTMLElement>("[data-call]")?.focus(), act.hang())} className={cn(button, "h-9 rounded-[6px] bg-(--leave) px-3 text-[15px] font-bold text-white hover:bg-(--leave-over) focus-visible:outline-white! max-md:h-11")}>
+        <button type="button" onClick={() => ((document.querySelector<HTMLElement>("[data-call]") ?? document.querySelector<HTMLElement>("[data-area-start]"))?.focus(), act.hang())} className={cn(button, "h-9 rounded-[6px] bg-(--leave) px-3 text-[15px] font-bold text-white hover:bg-(--leave-over) focus-visible:outline-white! max-md:h-11")}>
           Leave
         </button>
       </div>
@@ -4588,7 +4616,7 @@ function Files() {
             </button>
           ))}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto pb-10">
+        <div className={cn("min-h-0 flex-1 overflow-y-auto pb-10", data.inCall && "pb-[220px]")}>
           <FileList messages={messages} find={words} kind={kind} empty="Files people share show up here, from every conversation you are in." />
         </div>
       </div>
@@ -4704,7 +4732,7 @@ function Results({ query }: { query: string }) {
           </TabsList>
         </div>
         <div data-area-start tabIndex={0} role="region" aria-label="Results" className="min-h-0 flex-1 overflow-y-auto focus-ring-inset">
-          <div className="mx-auto w-full max-w-[1040px] px-5 pt-4 pb-12 max-md:px-3">
+          <div className={cn("mx-auto w-full max-w-[1040px] px-5 pt-4 pb-12 max-md:px-3", data.inCall && "pb-[220px]")}>
             {(tab === "messages" || tab === "files") && (
               <div className="flex flex-wrap items-center gap-2 pb-4">
                 <DropdownMenu>
@@ -4856,18 +4884,19 @@ function NewMessage() {
   const [find, setFind] = React.useState("")
   const [at, setAt] = React.useState(0)
   const [shut, setShut] = React.useState(false)
-  const [text, setText] = React.useState("")
   const id = React.useId()
+  const composer = React.useRef<ComposerHandle>(null)
   const field = React.useRef<HTMLInputElement>(null)
   const targets = useTargets(find, true)
   const n = Math.min(at, targets.length - 1)
   React.useEffect(() => field.current?.focus(), [])
   const choose = (target?: Target) => {
     if (!target) return
+    const draft = composer.current!.draft()
     if (target.channel) {
-      if (text) act.draft(target.channel.id, { text, files: NONE })
+      act.addDraft(target.channel.id, draft)
       act.open(target.channel.id)
-    } else act.openPerson(target.person!.id, text)
+    } else act.openPerson(target.person!.id, draft)
     /* On to the words. */
     setTimeout(() => document.querySelector<HTMLElement>("[data-editor]")?.focus(), 60)
   }
@@ -4924,7 +4953,7 @@ function NewMessage() {
           <p className="mx-auto max-w-[380px] text-ink-2">What you type here moves into the conversation you choose, and is kept there until you send it.</p>
         </div>
         <div className="px-5 pb-6 max-md:px-2 max-md:pb-2">
-          <Composer conversation="new" label="New message" placeholder="Start a new message" start="" mode="new" onText={setText} onSend={() => field.current?.focus()} />
+          <Composer conversation="new" label="New message" placeholder="Start a new message" start="" mode="new" ref={composer} onSend={() => field.current?.focus()} />
         </div>
       </div>
     </section>
