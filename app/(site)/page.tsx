@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { HomeProducts, type HomeProduct } from "@/components/site/home-products";
 import { HomeRow, type RowScreen } from "@/components/site/home-row";
+import { HomeScreens } from "@/components/site/home-screens";
 import { Start } from "@/components/site/home-start";
-import { HomeGroups, HomeSteps, type HomeStep } from "@/components/site/home-steps";
 import { HomeTheme } from "@/components/site/home-theme";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Section } from "@/components/site/section";
@@ -15,9 +15,9 @@ import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { PRO_PRODUCTS, PRO_SETS, findProScreen, picturesOf } from "@/lib/pro";
+import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
 import { filesOf, kindOf, landing, packageName, packagesOf, type Kind } from "@/lib/registry";
-import { SCREEN_COUNT, findScreen, screensIn, type ScreenCategory } from "@/lib/screens";
+import { SCREEN_COUNT, findScreen } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
 
@@ -61,26 +61,11 @@ const SCREENS = ROW.map(({ screen, title, phone }): RowScreen => {
   return { id: screen, title, href: `/screens/${screen}`, pro: rest.pro, phone: rest.phone, ...(!phone && { wide }) };
 });
 
-/* What someone does in an app, in order. The facts are from the notes and the views of each screen. */
-const STEPS: HomeStep[] = [
-  { title: "They sign up", name: "sky-auth-screen", facts: ["A link to confirm the email", "A code from an app", "A new password from a link"] },
-  { title: "They set up", name: "plum-onboarding-screen", facts: ["Answers stay when a save fails", "Wrong addresses turn red", "Invites can wait"] },
-  { title: "They get to work", name: "pastel-calendar-screen", facts: ["Drag, or type it in words", "A failed save goes back", "Undo from the keyboard"] },
-  { title: "They pay", name: "almanac-trial-screen", facts: ["A card that was declined", "Three days left to try", "Cancelled, then back again"] },
-].map(({ name, ...step }) => {
+/* What someone meets in an app, in order: the way in, the first steps, the work, the plans and the payment. None is a phone in the row at the top. */
+const JOURNEY = ["sky-auth-screen", "plum-onboarding-screen", "rainbow-projects-screen", "almanac-trial-screen", "glacier-checkout-screen"].map((name) => {
   const { phone, pro } = pictureOf(name);
-  return { ...step, screen: { name, title: (findProScreen(name)?.screen ?? findScreen(name))!.title, pro, picture: phone } };
+  return { name, title: (findProScreen(name)?.screen ?? findScreen(name))!.title, pro, picture: phone };
 });
-
-const FREE_GROUPS = [
-  { id: "auth", title: "Sign in" },
-  { id: "onboarding", title: "Onboarding" },
-  { id: "workspace", title: "Workspace" },
-].map((group) => ({ ...group, count: screensIn(group.id as ScreenCategory).length, href: `/screens/${group.id}` }));
-
-/* A short name where the one on the screens page is long. A new set shows up with its own. */
-const SHORT: Record<string, string> = { billing: "Billing", studio: "AI studio", console: "Console" };
-const PRO_GROUPS = PRO_SETS.map((set) => ({ id: set.id, title: SHORT[set.id] ?? set.label, count: set.screens.length, href: `/screens/${set.id}` }));
 
 /* The tile of each product, in the order of the grid: its size, and the part of a page that says most about the product. The page is the one on its card, or the one named here. Any other product comes after them as a small tile. */
 const TILES: Record<string, Pick<HomeProduct, "size" | "crop" | "row"> & { page?: string }> = {
@@ -234,9 +219,19 @@ export default function Home() {
         <HomeProducts products={PRODUCTS} />
       </Section>
       <Section id="screens" className={GAP}>
-        <Title line="Every step, error and wait is in the code.">Or take the screens you need.</Title>
-        <HomeSteps steps={STEPS} />
-        <HomeGroups free={FREE_GROUPS} pro={PRO_GROUPS} />
+        <HomeScreens
+          screens={JOURNEY}
+          heading={
+            <>
+              <Title className="" line="Every step, error and wait is in the code.">
+                Or take the screens you need.
+              </Title>
+              <Button asChild size="lg" variant="outline" className="mt-7">
+                <Link href="/screens">See all screens</Link>
+              </Button>
+            </>
+          }
+        />
       </Section>
       <Section id="parts" className={GAP}>
         <HomeTheme
