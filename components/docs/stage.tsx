@@ -15,6 +15,7 @@ import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { TabletIcon } from "@/components/icons/tablet";
 import { TerminalIcon } from "@/components/icons/terminal";
 import { ChatGPTIcon, ClaudeIcon, CursorIcon, GeminiIcon, McpIcon, V0Icon } from "@/components/site/brand-icons";
+import { useCloseOnLeave } from "@/components/site/leave";
 import { ModePair } from "@/components/site/look";
 import type { Mode } from "@/lib/look";
 import { Button } from "@/components/ui/button";
@@ -126,6 +127,9 @@ export function Stage({
   frame?: { height: number; kind: "block" | "screen"; mode?: Mode };
 }) {
   const [mcp, setMcp] = useState(false);
+  const [more, setMore] = useState(false);
+  useCloseOnLeave(mcp, setMcp);
+  useCloseOnLeave(more, setMore);
   const [tab, setTab] = useState("preview");
   const [device, setDevice] = useState<string>("");
   const [mode, setMode] = useState(frame?.mode);
@@ -200,7 +204,7 @@ export function Stage({
             </Button>
           )}
 
-          <DropdownMenu>
+          <DropdownMenu open={more} onOpenChange={setMore}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
