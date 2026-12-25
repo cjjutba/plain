@@ -387,7 +387,7 @@ the same rules, plus a few of its own:
   to right all the time, about 45px a second. It has no arrows and no dots. One small
   button stops it, because everything that moves for more than five seconds needs one,
   and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
-  into view. The active pill slides between nav links when the page changes.
+  into view, and the fan at the end of the home page opens the same way, once. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
   open and close. Nothing bounces, and nothing else moves on a loop.
 - The home page ends like it starts: one short column in the middle. Over it is a fan of
