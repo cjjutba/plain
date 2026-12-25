@@ -263,7 +263,7 @@ export type LinenSupportScreenProps = {
   attributes?: SupportAttribute[]
   /** Who is writing an answer right now: the id of the conversation, and of the teammate. */
   replying?: Record<string, string>
-  /** The time it is, ISO. It runs on from there. Without it, the time of the newest message. */
+  /** The time it is, ISO. It runs on from there. Without it, the time of the newest message until the page runs, then the clock of the device. */
   now?: string
   /** Where the clock is, such as "Europe/Lisbon". */
   timeZone?: string

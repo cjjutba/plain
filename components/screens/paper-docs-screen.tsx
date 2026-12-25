@@ -203,7 +203,7 @@ export type Database = { name: string; columns: Column[]; lines: Line[]; views: 
 
 export type Person = { id: string; name: string; email?: string; color?: Tint }
 export type Message = { id: string; by: string; at: string; text: string }
-/** A talk about some words of the page, or about the whole page when no text carries its id. */
+/** A talk about some words of the page, or about the whole page when it has no quote and no text carries its id. */
 export type Thread = { id: string; quote?: string; messages: Message[]; resolved?: boolean }
 export type Role = "full" | "edit" | "comment" | "view"
 export type Access = { people: { id: string; role: Role }[]; general: "invited" | "workspace" | "link" }

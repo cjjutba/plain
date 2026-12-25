@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
   { part: "feet", as: "line", d: "M4 13v.75M12 13v.75" },
 ]
 
-/* The food goes round inside. */
+/* The window pulses and the buttons blink. */
 const motion: IconMotion = {
   oven: settle(0.3),
   window: pop(0.9, "6.75px 7.75px"),

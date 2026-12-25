@@ -335,10 +335,11 @@ the same rules, plus a few of its own:
   visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
-- A list shows screens and blocks as pictures, so it stays quick. A free one has a
-  small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
+- A list shows screens and blocks as pictures, taken from the real thing, so it stays quick.
+  A free one has a small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
-  its page. A page never runs more than one live frame.
+  its page. A live frame is a whole page to load, so there is one at a time: on the
+  screen's own page, or beside the sidebar.
 - A screen preview is a window of its own (`/view/<name>`), laid out at 1280,
   768 or 390px and scaled down to fit, so its breakpoints are real. A screen
   page is wider than a component page and has no "On this page".
@@ -368,17 +369,14 @@ the same rules, plus a few of its own:
   the dots around it in `brand` and leaves small rings, and so does a tap. The dots fade
   out before every word, button and picture. They are for computers: a touch screen or a window under 1024px has none. This and the footer are the only drawings of
   this kind on the site.
-- Section headings are two-tone: the claim in `ink`, the detail after it in
-  `ink-2`, in one sentence run.
+- Section headings are in `ink`. On the Pro page they are two-tone: the claim in
+  `ink`, the detail after it in `ink-2`, in one sentence run.
 - No textures but the ones in the footer and behind the headline of the home page. A component preview sits on plain `page`, so nothing competes
   with the component. No gradients, glows, grids, dots or blurred blobs.
 - Live components, not mock-ups. The cards on the components page and the preview
   on every page of something free are the real thing, and respond to the mode and
   density switches. No mock app windows. A whole app only shows up as one of the
   screens the kit ships.
-- A list of blocks or screens shows pictures, taken from the real thing. A live
-  frame is a whole page to load, so there is one at a time: on the
-  screen's own page, or beside the sidebar.
 - Plain Pro is the exception: it shows as pictures, because a live preview would
   send its code to everyone. A picture is AVIF, follows the site's mode or keeps
   the mode of a screen with its own look, and is never touched up. On a phone it is

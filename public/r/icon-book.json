@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-book",
   "title": "Book icon",
-  "description": "It tips off the shelf and back, and the title is written in again.",
+  "description": "It tips off the shelf and back.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/book.tsx",
-      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"book\", as: \"body\", d: \"M5.25 10.5h8.25v2c0 1.35-.65 2-2 2H4.75c-1.5 0-2.25-.75-2.25-2 0-1.35 1-2 2.75-2Z\", low: true },\n  { part: \"book\", as: \"body\", d: \"M5 1.5h6c1.65 0 2.5.85 2.5 2.5v6.5H5c-1.5 0-2.5.75-2.5 2V4C2.5 2.35 3.35 1.5 5 1.5Z\", over: true },\n  { part: \"title\", as: \"line\", d: \"M6 5h4\", cut: true, stone: true },\n]\n\n/* It tips off the shelf and back, and the title is written in again. */\nconst motion: IconMotion = {\n  book: swing(-7, \"3px 14px\"),\n  title: swing(-7, \"3px 14px\"),\n}\n\nfunction BookIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BookIcon }\n",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"book\", as: \"body\", d: \"M5.25 10.5h8.25v2c0 1.35-.65 2-2 2H4.75c-1.5 0-2.25-.75-2.25-2 0-1.35 1-2 2.75-2Z\", low: true },\n  { part: \"book\", as: \"body\", d: \"M5 1.5h6c1.65 0 2.5.85 2.5 2.5v6.5H5c-1.5 0-2.5.75-2.5 2V4C2.5 2.35 3.35 1.5 5 1.5Z\", over: true },\n  { part: \"title\", as: \"line\", d: \"M6 5h4\", cut: true, stone: true },\n]\n\n/* It tips off the shelf and back. */\nconst motion: IconMotion = {\n  book: swing(-7, \"3px 14px\"),\n  title: swing(-7, \"3px 14px\"),\n}\n\nfunction BookIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BookIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/book.tsx"
     }

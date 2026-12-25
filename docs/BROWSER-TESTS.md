@@ -79,6 +79,8 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
 - **The site** (`site.spec.ts`): the links at the top, the search and the
   list pages that follow it, copying a command and
   pasting it, the saved mode, and the menu on a phone.
+- **Accounts** (`accounts.spec.ts`): signing in, the account and paying, with a small
+  stand-in for the server.
 - **Accessibility** (`accessibility.spec.ts`): an axe scan of the same pages, in
   Chromium. `KNOWN` in the file lists what we have not fixed.
 

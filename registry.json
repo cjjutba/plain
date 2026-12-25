@@ -6055,7 +6055,7 @@
       "name": "icon-bike",
       "type": "registry:component",
       "title": "Bike icon",
-      "description": "The wheels go round.",
+      "description": "The frame darts forward, and the wheels sink a little.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -6455,7 +6455,7 @@
       "name": "icon-bone",
       "type": "registry:component",
       "title": "Bone icon",
-      "description": "It flips over in the air.",
+      "description": "It rocks and comes to rest.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -6471,7 +6471,7 @@
       "name": "icon-book",
       "type": "registry:component",
       "title": "Book icon",
-      "description": "It tips off the shelf and back, and the title is written in again.",
+      "description": "It tips off the shelf and back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -10215,7 +10215,7 @@
       "name": "icon-clover",
       "type": "registry:component",
       "title": "Clover icon",
-      "description": "It spins for luck.",
+      "description": "The leaves open and the stem sways.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -10743,7 +10743,7 @@
       "name": "icon-cookie",
       "type": "registry:component",
       "title": "Cookie icon",
-      "description": "A bite is taken and it bounces back.",
+      "description": "It rocks from side to side.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -13319,7 +13319,7 @@
       "name": "icon-fingerprint",
       "type": "registry:component",
       "title": "Fingerprint icon",
-      "description": "The ridges are drawn from the inside out.",
+      "description": "The ridges pulse, and the one in the middle is drawn again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -14375,7 +14375,7 @@
       "name": "icon-frown",
       "type": "registry:component",
       "title": "Frown icon",
-      "description": "It blinks, and its mouth drops.",
+      "description": "It blinks, and its mouth widens.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -18183,7 +18183,7 @@
       "name": "icon-magnet",
       "type": "registry:component",
       "title": "Magnet icon",
-      "description": "It pulls, and the ends buzz.",
+      "description": "It pulls and springs back.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -18311,7 +18311,7 @@
       "name": "icon-mail-open",
       "type": "registry:component",
       "title": "Mail open icon",
-      "description": "The letter slides up out of the envelope.",
+      "description": "The flap folds, and the envelope sinks a little.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -18695,7 +18695,7 @@
       "name": "icon-meh",
       "type": "registry:component",
       "title": "Meh icon",
-      "description": "It blinks, and nothing else happens.",
+      "description": "It blinks, and its mouth narrows.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -19111,7 +19111,7 @@
       "name": "icon-microwave",
       "type": "registry:component",
       "title": "Microwave icon",
-      "description": "The food goes round inside.",
+      "description": "The window pulses and the buttons blink.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -20295,7 +20295,7 @@
       "name": "icon-package-check",
       "type": "registry:component",
       "title": "Package check icon",
-      "description": "The lid drops back, and the tick is drawn on the parcel again.",
+      "description": "The parcel hops, and the tick is drawn on it again.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -20839,7 +20839,7 @@
       "name": "icon-parking",
       "type": "registry:component",
       "title": "Parking icon",
-      "description": "The sign swings.",
+      "description": "The sign shrinks a little, and the letter hops.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -20903,7 +20903,7 @@
       "name": "icon-passport",
       "type": "registry:component",
       "title": "Passport icon",
-      "description": "It is opened for the stamp.",
+      "description": "The globe turns on the cover.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -21479,7 +21479,7 @@
       "name": "icon-pill",
       "type": "registry:component",
       "title": "Pill icon",
-      "description": "The capsule rolls over on its side.",
+      "description": "The capsule rocks and comes to rest.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -21495,7 +21495,7 @@
       "name": "icon-pill-bottle",
       "type": "registry:component",
       "title": "Pill bottle icon",
-      "description": "The cap pops up and turns shut.",
+      "description": "The cap pops up and lands on the bottle.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -21719,7 +21719,7 @@
       "name": "icon-planet",
       "type": "registry:component",
       "title": "Planet icon",
-      "description": "It spins in its ring.",
+      "description": "The planet sinks a little, and its ring rocks.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -27575,7 +27575,7 @@
       "name": "icon-toilet",
       "type": "registry:component",
       "title": "Toilet icon",
-      "description": "The lid bounces.",
+      "description": "The tank and the bowl sink a little and come back up.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -29079,7 +29079,7 @@
       "name": "icon-voicemail",
       "type": "registry:component",
       "title": "Voicemail icon",
-      "description": "The two reels turn.",
+      "description": "The two reels shrink and spring back, one after the other.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -29751,7 +29751,7 @@
       "name": "icon-window",
       "type": "registry:component",
       "title": "Window icon",
-      "description": "The light moves over the glass.",
+      "description": "The frame sinks, and the sill narrows under it.",
       "registryDependencies": [
         "@plain/icon"
       ],
@@ -30055,7 +30055,7 @@
       "name": "icon-zap",
       "type": "registry:component",
       "title": "Zap icon",
-      "description": "It draws up, strikes, and a spark flies off.",
+      "description": "It draws up and strikes.",
       "registryDependencies": [
         "@plain/icon"
       ],
