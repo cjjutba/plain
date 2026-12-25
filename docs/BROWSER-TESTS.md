@@ -1,12 +1,27 @@
 # Browser tests
 
 `e2e/` opens the built site in the engines of Chrome, Safari and Firefox and uses
-it the way a person would. GitHub runs it on every pull request, and every night
-on `main` with every step of every screen.
+it the way a person would. GitHub runs it in three ways:
+
+| When | What opens | Where |
+| --- | --- | --- |
+| A pull request | What the change reaches, and the flows | Chrome |
+| A risky pull request | The same | All three |
+| Every night on `main`, and a release | Every step of every screen | All three |
+
+A change is risky when it touches signing in, the account or paying, a file under 12 or more
+screens and blocks, or something on every page, such as the bar at the top, the tokens or a package. The
+job "Build the site" prints which browsers it chose and why. `e2e/changed.ts` has the
+rules. A bug that shows only in Safari's engine or Firefox can wait until the night to be found,
+so fix what the night finds first. A change that no browser can show, such as one to the docs in
+`docs/`, opens nothing.
+
+To run everything by hand, open **Actions, Browsers, Run workflow** on GitHub. Pick the branch,
+or leave it on `main`.
 
 ```bash
 pnpm build
-pnpm test:browsers --project=chromium                       # every screen's first step, and every step of the ones you changed
+pnpm test:browsers --project=chromium                       # what you changed, and the flows
 pnpm test:browsers --project=chromium -g wave-auth-screen   # one screen, all the steps this run has
 pnpm test:browsers --project=chromium flows                 # only the whole flows
 pnpm test:browsers --last-failed --trace=on                 # what failed, recorded
@@ -17,7 +32,7 @@ uses a server that is already running, so build again after a change.
 
 | Setting | What it does |
 | --- | --- |
-| `E2E_STEPS=first` | Opens only the first step of each screen |
+| `E2E_STEPS=first` | Opens every page, and the first step of each screen |
 | `E2E_STEPS=all` | Opens every step of every screen, at both sizes in both modes, as the night does |
 | `E2E_BASE=<commit>` | What your change is compared with. `origin/main` by default |
 | `E2E_PORT=3300` | Another port, when a second checkout is testing too |
@@ -48,8 +63,8 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
 
 ## What is covered
 
-- **Opening** (`open.spec.ts`): the site's pages, every block, every screen and the page
-  of each component a change reaches (all of them at night), at
+- **Opening** (`open.spec.ts`): the site's pages, blocks, screens and component pages
+  that a change reaches (all of them at night), at
   1280 and 390 wide, in light and dark. Each has to load without an error in the
   console or a missing file, show words, pictures and fonts, and not scroll sideways.
 - **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;
