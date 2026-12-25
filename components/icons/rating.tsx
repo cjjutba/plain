@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The stars light up. */
 const motion: IconMotion = {
   bubble: settle(0.3),
-  mark: turn(72, "8px 7px"),
+  mark: turn(72, "8px 7.2px"),
 }
 
 function RatingIcon(props: IconProps) {

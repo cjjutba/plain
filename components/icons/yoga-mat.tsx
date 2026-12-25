@@ -10,8 +10,8 @@ const drawing: IconDrawing = [
 /* It unrolls. */
 const motion: IconMotion = {
   mat: stretch(1.05, "1.5px 9px"),
-  roll: turn(180, "4.75px 9px"),
-  swirl: turn(180, "4.75px 9px"),
+  roll: turn(360, "4.75px 9px", { duration: 900 }),
+  swirl: turn(360, "4.75px 9px", { duration: 900 }),
   strap: nudge(0.5, 0),
 }
 

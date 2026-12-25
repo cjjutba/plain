@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-angry",
+  "title": "Angry face icon",
+  "description": "It shakes with anger.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/angry.tsx",
+      "content": "import { Icon, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"face\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M4.6 5.5l2.15 1M11.4 5.5l-2.15 1M6 8v.1M10 8v.1\", cut: true },\n  { part: \"mouth\", as: \"line\", d: \"M5.5 11.6c.6-.9 1.45-1.35 2.5-1.35s1.9.45 2.5 1.35\", cut: true, stone: true },\n]\n\n/* It shakes with anger. */\nconst motion: IconMotion = {\n  face: jiggle(6),\n  eyes: jiggle(6),\n  mouth: jiggle(6),\n}\n\nfunction AngryIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AngryIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/angry.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

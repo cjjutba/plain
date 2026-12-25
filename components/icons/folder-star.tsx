@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The star twinkles. */
 const motion: IconMotion = {
   folder: settle(0.4),
-  mark: turn(72, "8px 8.9px"),
+  mark: turn(72, "8px 9.05px"),
 }
 
 function FolderStarIcon(props: IconProps) {

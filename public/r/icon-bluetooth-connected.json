@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bluetooth-connected",
+  "title": "Bluetooth connected icon",
+  "description": "The two sides light up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bluetooth-connected.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sign\", as: \"line\", d: \"M4.75 4.75l6.5 6L8 14V2l3.25 3.25L4.75 11.25\" },\n  { part: \"dots\", as: \"line\", d: \"M1.75 8h.1M14.15 8h.1\", stone: true },\n]\n\n/* The two sides light up. */\nconst motion: IconMotion = {\n  sign: settle(0.3),\n  dots: stretch(1.12),\n}\n\nfunction BluetoothConnectedIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BluetoothConnectedIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bluetooth-connected.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

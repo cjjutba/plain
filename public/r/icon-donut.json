@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "icon-donut",
   "title": "Doughnut icon",
-  "description": "It rolls a little way and back.",
+  "description": "It rolls round once.",
   "registryDependencies": [
     "@plain/icon"
   ],
   "files": [
     {
       "path": "components/icons/donut.tsx",
-      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dough\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"hole\", as: \"body\", d: \"M9.9 8a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0Z\", cut: true },\n  { part: \"sprinkles\", as: \"line\", d: \"M4.4 6.1l.8.5M8.2 3.4l-.4.8M11.9 6.2l-.8.4M11.4 10.7l-.7-.6M7.5 12.5l.3-.9M4.3 10.1l.9-.2\", cut: true, stone: true },\n]\n\n/* It rolls a little way and back. */\nconst motion: IconMotion = {\n  dough: turn(60),\n  hole: turn(60),\n  sprinkles: turn(60),\n}\n\nfunction DonutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DonutIcon }\n",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dough\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"hole\", as: \"body\", d: \"M9.9 8a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0Z\", cut: true },\n  { part: \"sprinkles\", as: \"line\", d: \"M4.4 6.1l.8.5M8.2 3.4l-.4.8M11.9 6.2l-.8.4M11.4 10.7l-.7-.6M7.5 12.5l.3-.9M4.3 10.1l.9-.2\", cut: true, stone: true },\n]\n\n/* It rolls round once. */\nconst motion: IconMotion = {\n  dough: turn(360, \"8px 8px\", { duration: 900 }),\n  hole: turn(360, \"8px 8px\", { duration: 900 }),\n  sprinkles: turn(360, \"8px 8px\", { duration: 900 }),\n}\n\nfunction DonutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DonutIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/donut.tsx"
     }

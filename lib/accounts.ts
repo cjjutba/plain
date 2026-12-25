@@ -11,6 +11,14 @@ export const ACCOUNT_PAGES = process.env.NEXT_PUBLIC_ACCOUNTS === "1" || !LIVE;
 /** The button to join, the one to save and the ones to buy. Off on every copy that doesn't ask for them. */
 export const ACCOUNTS_ON = process.env.NEXT_PUBLIC_ACCOUNTS === "1";
 
+/*
+ * The account server leaves a cookie that says only whether someone is signed in and has Pro.
+ * MEMBER_SCRIPT runs in <head> before the first paint and puts it on <html>, so the home page
+ * opens as the right one of its two (the `member:` and `visitor:` classes of globals.css).
+ */
+export const WHO_COOKIE = /(?:^|; )plain_account=(free|pro)(?:;|$)/;
+export const MEMBER_SCRIPT = `(function(){if(${WHO_COOKIE}.test(document.cookie))document.documentElement.setAttribute("data-member","")})()`;
+
 /** People join or sign in before the checkout. When false they pay first, and paying makes the account. */
 export const JOIN_BEFORE_BUYING = true;
 

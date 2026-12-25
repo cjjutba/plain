@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The star twinkles. */
 const motion: IconMotion = {
   shield: settle(0.4),
-  mark: turn(72, "8px 7.75px"),
+  mark: turn(72, "8px 7.9px"),
 }
 
 function ShieldStarIcon(props: IconProps) {
