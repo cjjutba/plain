@@ -119,11 +119,11 @@ export function SearchDialog(props: Props) {
             e.preventDefault();
             if (before.current?.isConnected) before.current.focus({ preventScroll: true });
           }}
-/* A phone is all search. Elsewhere it is one card under the header, and as tall with one result as with a hundred. */
+/* A phone is all search. Elsewhere it is one card under the header, or at the top when a keyboard leaves little room, and as tall with one result as with a hundred. */
           className={cn(
             "search-box fixed top-(--above,0px) left-[calc(50%-var(--wide)/2)] z-50 h-(--tall) w-(--wide) overflow-clip bg-surface text-[length:var(--fs-ui)] text-ink outline-none [--tall:var(--seen,100dvh)] [--wide:100vw]",
-            "sm:top-[calc(var(--above,0px)+76px)] sm:rounded-[24px] sm:shadow-[0_0_0_1px_var(--line-strong),var(--elev-pop)] sm:[--wide:min(840px,100vw-32px)]",
-            list ? "sm:[--tall:min(440px,56dvh)]" : known ? "sm:[--tall:min(640px,var(--seen,100dvh)-100px)]" : "sm:[--tall:min(568px,var(--seen,100dvh)-100px)]",
+            "sm:[--head:clamp(8px,var(--seen,100dvh)-400px,76px)] sm:top-[calc(var(--above,0px)+var(--head))] sm:rounded-[24px] sm:shadow-[0_0_0_1px_var(--line-strong),var(--elev-pop)] sm:[--wide:min(840px,100vw-32px)]",
+            list ? "sm:[--tall:min(440px,56dvh,var(--seen,100dvh)-var(--head)-8px)]" : known ? "sm:[--tall:min(640px,var(--seen,100dvh)-var(--head)-24px)]" : "sm:[--tall:min(568px,var(--seen,100dvh)-var(--head)-24px)]",
           )}
         >
           {/* It has its full size from the start, so nothing in it moves apart while the card grows. */}
