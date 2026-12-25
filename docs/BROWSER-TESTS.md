@@ -18,7 +18,7 @@ so fix what the night finds first. A change that no browser can show, such as on
 
 For a pull request GitHub builds the site without every icon page, product part and share picture
 made ahead (`PLAIN_QUICK_BUILD=1`, `lib/ahead.ts`). The server makes one when a test opens it. The Build
-job of the CI workflow makes them all, and so does the night.
+job of the CI workflow does the same. After the merge `main` makes them all, and so do the night and a release.
 
 To run everything by hand, open **Actions, Browsers, Run workflow** on GitHub. Pick the branch,
 or leave it on `main`.

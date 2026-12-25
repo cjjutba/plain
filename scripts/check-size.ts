@@ -102,15 +102,16 @@ for (const page of pages.filter((page) => !page.scripts)) problems.push(`${page.
 for (const page of pages.filter((page) => !page.sheets)) problems.push(`${page.address} has no stylesheet, so this check can no longer read the built pages`);
 console.log(`${pages.filter((page) => page.kb <= GOAL).length} of ${pages.length} pages are within the goal of ${GOAL} KB.`);
 
-/* Counted from this build, because CI doesn't make the one for Cloudflare. It comes within one in a hundred. */
+/* Counted from this build, because CI doesn't make the one for Cloudflare. It comes within one in a hundred. A quick build has too few pages to tell. */
 const filesIn = (folder: string, keep?: (name: string) => boolean) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && (!keep || keep(entry.name))).length;
 const markdown = COMPONENTS.length + SCREENS.length;
 /* The files of the icons are in packs, so one icon is an eighth of a file. */
 const icons = pages.filter((page) => page.address.startsWith("/icons/")).length;
 const packs = new Set(ICONS.map(({ name }) => packOf(`/icons/${name}`))).size;
 const files = (pages.length - icons) * FILES_PER_PAGE + packs + markdown + filesIn("public", (name) => !packOf(`/r/${name}`)) + filesIn(".next/static") + filesIn(PAGES, (name) => /^opengraph-image.*\.body$/.test(name)) - icons;
-console.log(`About ${files} files on Cloudflare, of ${FILE_LIMIT}.`);
-if (files > FILE_LIMIT) problems.push(`The site is about ${files} files on Cloudflare, over ${FILE_LIMIT}. The free plan takes 20,000. docs/CLOUDFLARE.md says what makes them`);
+const quick = process.env.PLAIN_QUICK_BUILD === "1";
+console.log(quick ? "A quick build, so the files on Cloudflare are not counted. main counts them." : `About ${files} files on Cloudflare, of ${FILE_LIMIT}.`);
+if (!quick && files > FILE_LIMIT) problems.push(`The site is about ${files} files on Cloudflare, over ${FILE_LIMIT}. The free plan takes 20,000. docs/CLOUDFLARE.md says what makes them`);
 
 if (problems.length) {
   console.error(`\n${problems.map((p) => `- ${p}`).join("\n")}\n\nMake it smaller, or say in the pull request why the limit in scripts/check-size.ts has to go up.`);
