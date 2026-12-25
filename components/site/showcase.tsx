@@ -1,54 +1,25 @@
 import Link from "next/link";
 
-import { ProBadge } from "@/components/site/pro-badge";
-import { ProductIcon } from "@/components/site/product-icon";
-import { ScreenPicture } from "@/components/site/screen-picture";
-import { picturesOf, type ProProduct } from "@/lib/pro";
-import { SHOWCASE } from "@/lib/showcase";
+import type { Pictures } from "@/lib/pro";
 
-/* The page stands on the lower edge of its panel, and comes up a little when the card is pointed at. */
-const PAGE = "mx-auto w-[86%] max-w-[250px] overflow-hidden rounded-t-[18px] border border-b-0 border-line-strong bg-page shadow-pop transition-[translate] duration-(--motion-slow) ease-plain group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 sm:max-w-none sm:rounded-t-[10px]";
+import { PagePicture } from "./page-picture";
 
-/* How wide the picture in a card is, so it downloads the small copy. */
-const SIZES = "(min-width: 1200px) 300px, (min-width: 1024px) 27vw, 40vw";
+export type ShowcaseItem = { href: string; title: string; pictures: Pictures };
 
-/** The products as cards that lead to them, three in a row on a computer. */
-export function Showcase({ products }: { products: ProProduct[] }) {
+const SIZES = "(min-width: 1760px) 550px, (min-width: 768px) 31vw, 46vw";
+
+/** The products as whole pages. The picture is the link, with only its name under it. */
+export function Showcase({ products }: { products: ShowcaseItem[] }) {
   return (
-    <ul className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((product, n) => {
-        const { line, cover } = SHOWCASE[product.slug];
-        const { light, dark, phone } = picturesOf(`${product.name}-flow-${cover}`);
-        return (
-          <li key={product.slug} className="group relative min-w-0">
-            <div className="aspect-[5/4] overflow-hidden rounded-[20px] bg-fill pt-7 sm:aspect-[16/10] sm:pt-[8%]">
-              <div className={PAGE}>
-                {light && dark ? (
-                  <>
-                    {/* The site opens dark, and a phone has one picture for both modes, so this is the one to load first. */}
-                    <ScreenPicture sizes={SIZES} wide={dark} phone={phone} eager={n === 0} className="hidden max-sm:block dark:block" />
-                    <ScreenPicture sizes={SIZES} wide={light} className="max-sm:hidden dark:hidden" />
-                  </>
-                ) : (
-                  <ScreenPicture sizes={SIZES} wide={(light ?? dark)!} phone={phone} eager={n === 0} className="block" />
-                )}
-              </div>
-            </div>
-            <div className="mt-3.5 flex items-center gap-3">
-              <ProductIcon slug={product.slug} className="size-10 rounded-[11px]" />
-              <div className="min-w-0">
-                <h2 className="flex items-center gap-2 text-[15px] leading-snug font-semibold tracking-[-0.015em]">
-                  <Link href={`/products/${product.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:focus-outline">
-                    {product.title}
-                  </Link>
-                  <ProBadge />
-                </h2>
-                <p className="truncate text-[13.5px] leading-snug text-ink-2">{line}</p>
-              </div>
-            </div>
-          </li>
-        );
-      })}
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12">
+      {products.map(({ href, title, pictures }, n) => (
+        <li key={href} className="min-w-0">
+          <Link href={href} className="group block rounded-[14px] focus-ring sm:rounded-card">
+            <PagePicture pictures={pictures} sizes={SIZES} eager={n === 0} />
+            <span className="mt-2.5 block truncate text-[13.5px] leading-5 text-ink-2 transition-colors group-hover:text-ink group-focus-visible:text-ink sm:mt-3">{title}</span>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }
