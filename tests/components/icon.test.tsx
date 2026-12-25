@@ -54,7 +54,9 @@ test("only an icon inside a control listens for the focus, because a browser mak
 test("a press that also turns an icon solid keeps moving, on the new drawing", async () => {
   const playing: { on: Element; cancelled: boolean; currentTime: number }[] = [];
   const animate = vi.spyOn(Element.prototype, "animate").mockImplementation(function (this: Element) {
-    const play = { on: this, cancelled: false, currentTime: 120, playState: "running", cancel: () => (play.cancelled = true) };
+    /* The old drawing is on its way, and the new one starts from the beginning unless it takes the time over. */
+    const currentTime = playing.some((one) => one.cancelled) ? 0 : 120;
+    const play = { on: this, cancelled: false, currentTime, playState: "running", cancel: () => (play.cancelled = true) };
     playing.push(play);
     return play as unknown as Animation;
   });
