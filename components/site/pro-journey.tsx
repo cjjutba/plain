@@ -8,7 +8,7 @@ import type { Stop } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 
 import { ProBadge } from "./pro-badge";
-import { ProPicture } from "./pro-picture";
+import { phonePictures, ProPicture } from "./pro-picture";
 
 export type Journey = { id: string; title: string; href: string; stops: Stop[]; /** The step it opens on. */ start: number };
 
@@ -84,7 +84,7 @@ export function ProJourney({ products }: { products: Journey[] }) {
                       <ProPicture pictures={stop.pictures} alt={`${stop.title} in the ${one.title}`} sizes="(min-width: 1024px) 900px, 100vw" />
                     </div>
                     <div className="sm:hidden">
-                      <ProPicture pictures={{ light: stop.pictures.phone }} alt={`${stop.title} in the ${one.title}, on a phone`} />
+                      <ProPicture pictures={phonePictures(stop.pictures)} alt={`${stop.title} in the ${one.title}, on a phone`} />
                     </div>
                   </div>
                 )

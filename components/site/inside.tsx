@@ -6,7 +6,7 @@ import Link from "next/link";
 import { PlusIcon } from "@/components/icons/plus";
 import { AGENT_LOGOS } from "@/components/site/brand-icons";
 import { ProBadge } from "@/components/site/pro-badge";
-import { ProPicture } from "@/components/site/pro-picture";
+import { phonePictures, ProPicture } from "@/components/site/pro-picture";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -60,7 +60,7 @@ function Products({ stops, title, text, href }: { stops: Stop[]; title: string; 
       {/* A page made for a wide window can't be read on a phone, so a phone gets the page at its own size. */}
       <div className="mx-auto w-[250px] pt-6 sm:hidden">
         <div key={stop.id} className="h-[330px] animate-in overflow-hidden rounded-t-composer border border-b-0 border-line duration-300 fade-in">
-          <ProPicture pictures={{ light: stop.pictures.phone }} alt={`${stop.title} in ${title}, on a phone`} />
+          <ProPicture pictures={phonePictures(stop.pictures)} alt={`${stop.title} in ${title}, on a phone`} />
         </div>
       </div>
     </Card>

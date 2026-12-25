@@ -10,7 +10,7 @@ import { MonitorIcon } from "@/components/icons/monitor";
 import { PlayIcon } from "@/components/icons/play";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { ModePair, useLook } from "@/components/site/look";
-import { PartPicture, ProPicture } from "@/components/site/pro-picture";
+import { PartPicture, phonePictures, ProPicture } from "@/components/site/pro-picture";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Mode } from "@/lib/look";
@@ -161,7 +161,8 @@ export function ProStage({
   /* The picture of the next page is on its way before the press, so the page changes at once. */
   const reach = (to: string) => {
     const next = names.get(to)?.pictures;
-    const picture = phone ? next?.phone : next?.[mode];
+    const shown = phone && next ? phonePictures(next) : next;
+    const picture = shown?.[mode] ?? (phone ? shown?.light : undefined);
     if (!picture) return;
     const img = new Image();
     if (picture.srcSet) {
@@ -211,7 +212,7 @@ export function ProStage({
               )}
               {(follows || phone) && (
                 <div className={cn(PAGE, NARROW, follows && "sm:hidden")}>
-                  <ProPicture pictures={{ light: pictures.phone }} alt={`${title}, ${view.label}, on a phone`} eager={!follows} />
+                  <ProPicture pictures={phonePictures(pictures)} mode={mode} alt={`${title}, ${view.label}, on a phone`} eager={!follows} />
                   {layer("phone")}
                 </div>
               )}
