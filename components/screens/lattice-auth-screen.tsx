@@ -5,7 +5,7 @@ import "@fontsource-variable/dm-sans"
 
 import * as React from "react"
 
-import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
+import { checkEmail, problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -171,7 +171,19 @@ function LatticeAuthScreen({
 
   const withSso: Provider[] = actions.onSso ? [...providers, "sso"] : providers
 
-  const hasOthers = Boolean(actions.onSso) || Boolean(actions.onProvider && providers.length)
+  function orLogIn(list: Provider[], busy: boolean) {
+    const buttons = others("Sign in with", list, busy)
+    return (
+      buttons && (
+        <>
+          <div className="my-5 flex items-center gap-3 text-[12px] leading-4 text-ink-2 before:h-px before:flex-1 before:bg-(--line-soft) after:h-px after:flex-1 after:bg-(--line-soft)">
+            Or log in with
+          </div>
+          {buttons}
+        </>
+      )
+    )
+  }
 
   const backToLogIn = (
     <button type="button" className={cn(quiet, "mx-auto mt-6 block text-[14px] leading-5 font-medium text-ink")} onClick={() => go("log-in")}>
@@ -206,16 +218,7 @@ function LatticeAuthScreen({
             done()
           }}
         >
-          {(busy) =>
-            hasOthers && (
-              <>
-                <div className="my-5 flex items-center gap-3 text-[12px] leading-4 text-ink-2 before:h-px before:flex-1 before:bg-(--line-soft) after:h-px after:flex-1 after:bg-(--line-soft)">
-                  Or log in with
-                </div>
-                {others("Sign in with", withSso, busy)}
-              </>
-            )
-          }
+          {(busy) => orLogIn(withSso, busy)}
         </AccountForm>
       </>
     ),
@@ -233,18 +236,7 @@ function LatticeAuthScreen({
           submit="Sign in with SSO"
           onSend={async (typed) => actions.onSso?.(typed)}
         >
-          {(busy) =>
-            hasOthers ? (
-              <>
-                <div className="my-5 flex items-center gap-3 text-[12px] leading-4 text-ink-2 before:h-px before:flex-1 before:bg-(--line-soft) after:h-px after:flex-1 after:bg-(--line-soft)">
-                  Or log in with
-                </div>
-                {others("Sign in with", [...providers, "email"], busy)}
-              </>
-            ) : (
-              backToLogIn
-            )
-          }
+          {(busy) => orLogIn([...providers, "email"], busy)}
         </EmailForm>
       </>
     ),
@@ -419,13 +411,6 @@ function LatticeAuthScreen({
 }
 
 /* ---- The forms ---- */
-
-/** Trims the email in place. Answers what is wrong with it. */
-function checkEmail(field: HTMLInputElement) {
-  field.value = field.value.trim()
-  if (!field.value) return "Enter your email address"
-  if (!field.validity.valid) return "That email address is not complete"
-}
 
 /** An email and a password, to log in or to sign up. What the server says goes in a box over both. */
 function AccountForm({
