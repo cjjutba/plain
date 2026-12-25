@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-glucose-meter",
+  "title": "Glucose meter icon",
+  "description": "A drop, and a number.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/glucose-meter.tsx",
+      "content": "import { Icon, blink, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"meter\", as: \"body\", d: \"M6.5 1.5h3c1.55 0 2.5 .95 2.5 2.5v5c0 1.55-.95 2.5-2.5 2.5h-3c-1.55 0-2.5-.95-2.5-2.5v-5c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"screen\", as: \"line\", d: \"M6.6 3.75h2.8c.37 0 .6 .23 .6 .6v1.55c0 .37-.23 .6-.6 .6h-2.8c-.37 0-.6-.23-.6-.6v-1.55c0-.37 .23-.6 .6-.6Z\", cut: true },\n  { part: \"button\", as: \"dot\", d: \"M8.8 9a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", cut: true },\n  { part: \"drop\", as: \"dot\", d: \"M8 12C8.75 12.85 9.1 13.35 9.1 13.85C9.1 14.5 8.6 14.95 8 14.95C7.4 14.95 6.9 14.5 6.9 13.85C6.9 13.35 7.25 12.85 8 12Z\", stone: true },\n]\n\n/* A drop, and a number. */\nconst motion: IconMotion = {\n  meter: settle(0.2),\n  screen: blink(\"8px 5px\"),\n  button: settle(0.2),\n  drop: nudge(0, -0.7),\n}\n\nfunction GlucoseMeterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GlucoseMeterIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/glucose-meter.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
