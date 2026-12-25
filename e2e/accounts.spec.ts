@@ -324,6 +324,42 @@ test("the picture from Google is in the header, the menu and the account, and go
   expect(await page.evaluate(() => localStorage.getItem("plain-face"))).toBeNull();
 });
 
+test("the menu opens each part of the account, from the account itself, from another page and with Back", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
+  await server(page, { email: "mara@example.com", purchase: YEARLY });
+  const button = page.getByRole("button", { name: "Your account" });
+  const tab = (name: string) => expect(page.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+  const PARTS = [["Saved", "Saved"], ["Settings", "Settings"], ["License key", "Pro"]] as const;
+  await open(page, "/account");
+  await tab("Pro");
+  for (const [item, name] of PARTS) {
+    await button.click();
+    await page.getByRole("menuitem", { name: item }).click();
+    await tab(name);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  }
+  /* A tab pressed by hand, and then the menu back to where it was. */
+  await page.getByRole("tab", { name: "Saved" }).click();
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "License key" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await tab("Pro");
+  await page.goBack();
+  await tab("Saved");
+  await page.goForward();
+  await tab("Pro");
+  for (const [item, name] of PARTS) {
+    await open(page, "/pricing");
+    await button.click();
+    await page.getByRole("menuitem", { name: item }).click();
+    await page.waitForURL("**/account#*");
+    await tab(name);
+    await page.reload();
+    await tab(name);
+  }
+});
+
 test("without a picture, or with one that doesn't load, the header shows letters", async ({ page, context, baseURL }) => {
   await page.route("https://lh3.googleusercontent.com/**", (route) => route.abort());
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);

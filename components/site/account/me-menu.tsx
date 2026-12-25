@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { BookmarkIcon } from "@/components/icons/bookmark";
 import { KeyIcon } from "@/components/icons/key";
@@ -15,6 +15,15 @@ import { cn } from "@/lib/utils";
 import type { Account } from "./api";
 import { faceOf, FacePicture } from "./face";
 import { accountOnce, signOut } from "./who";
+
+/*
+ * Next moves to a tab of the page someone is on without telling the page (no hashchange). So
+ * there the browser follows the link itself. From any other page Next is faster.
+ */
+function TabLink({ tab, ...props }: { tab: "pro" | "saved" | "settings" } & Omit<React.ComponentProps<"a">, "href">) {
+  const href = `/account#${tab}`;
+  return usePathname() === "/account" ? <a {...props} href={href} /> : <Link {...props} href={href} />;
+}
 
 /** What the round button in the header opens. nav-account.tsx loads it when someone reaches for it. */
 export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; open: boolean; onOpenChange: (open: boolean) => void; children: React.ReactNode }) {
@@ -38,23 +47,23 @@ export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; op
         <DropdownMenuSeparator />
         {pro && (
           <DropdownMenuItem asChild>
-            <Link href="/account#pro">
+            <TabLink tab="pro">
               <KeyIcon />
               License key
-            </Link>
+            </TabLink>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
-          <Link href="/account#saved">
+          <TabLink tab="saved">
             <BookmarkIcon />
             Saved
-          </Link>
+          </TabLink>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/account#settings">
+          <TabLink tab="settings">
             <SettingsIcon />
             Settings
-          </Link>
+          </TabLink>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

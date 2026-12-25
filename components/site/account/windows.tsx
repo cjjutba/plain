@@ -171,8 +171,8 @@ export function DeleteWindow({ bought, onDeleted, ...props }: Window & { bought:
     onDeleted();
   }
   const lines = bought
-    ? ["Your key stops, so Pro can't be installed or updated.", "A yearly plan ends now, and Pro paid once doesn't come back if you join again.", "Your saved items and email go.", "The code in your projects stays yours."]
-    : ["Your saved items and email go.", "The free kit keeps working, with no account."];
+    ? ["Your key stops, so Pro can't be installed or updated.", "A yearly plan ends now, and Pro paid once doesn't come back if you join again.", "Your name, email and saved items go.", "The code in your projects stays yours."]
+    : ["Your name, email and saved items go.", "The free kit keeps working, with no account."];
   return (
     <Dialog {...props}>
       <WindowContent>

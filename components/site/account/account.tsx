@@ -89,7 +89,7 @@ export function Account({ products }: { products: Product[] }) {
     );
   if (now === "deleted")
     return (
-      <Middle title="Your account is deleted" text="Your email and what you saved are gone. The free kit still works, with no account.">
+      <Middle title="Your account is deleted" text="Your name, email and what you saved are gone. The free kit still works, with no account.">
         <Button asChild size="lg">
           <Link href="/">Back to Plain</Link>
         </Button>
@@ -127,7 +127,8 @@ export function Account({ products }: { products: Product[] }) {
         value={on}
         onValueChange={(to) => {
           setTab(to as Tab);
-          window.history.replaceState(null, "", `#${to}`);
+          /* Not through Next, which writes the address a second time a moment later, over a link pressed in between. */
+          History.prototype.replaceState.call(window.history, window.history.state, "", `#${to}`);
         }}
         className="mt-7 gap-8"
       >
