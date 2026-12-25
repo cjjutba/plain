@@ -117,15 +117,19 @@ when a task leaves you a choice.
 - `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ
   decides both. `components/site/pricing.tsx` has the price cards and the table, and
   `components/site/inside.tsx` the cards on the pricing page that people can use.
-- `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
-  screens that moves by itself (`home-row`), the products as a grid of
-  pictures (`home-products`), five
-  screens around their heading (`home-screens`), three tokens to change over
-  working parts (`home-theme`) and the ways to install
-  (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
+- `app/(site)/page.tsx`: two pages at one address. A visitor gets the landing page, and
+  someone who is signed in gets the library as the whole page. Both are in the HTML.
+  `MEMBER_SCRIPT` in `lib/accounts.ts` sets `data-member` on `<html>` before the first paint, and
+  the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
+- `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
+  pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order
+  of "Latest" and what the other tabs show. Add a line there with a new set of screens.
+- `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
+  (`home-swap`), a search that types itself over a row of screens (`home-search`), a tile for each
+  kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the
+  fan at the end (`home-fan`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
-  read with `lib/shots.ts`. `home-fan` is the fan of free screens at the end. A new product in Plain Pro shows up by itself. In the grid
-  of products it is a small tile at the end, until `TILES` in that file has a place and a crop for it.
+  read with `lib/shots.ts`. `seen.ts` stops what moves when nobody looks, for less motion and with the button.
 - `public/shots/`: pictures of the free screens. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
