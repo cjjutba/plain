@@ -154,6 +154,26 @@ describe("a closed Select", () => {
     expect(onValueChange.mock.calls).toEqual([["a"], ["c"]]);
   });
 
+  it("knows every option when a key comes in the same moment as the focus", () => {
+    render(<Fruit defaultValue="banana" />);
+    act(() => {
+      trigger().focus();
+      expect(mounted.size).toBe(1);
+      fireEvent.keyDown(trigger(), { key: "d" });
+    });
+    expect(trigger().textContent).toBe("Damson");
+  });
+
+  it("does not wait for its options when Tab passes by", () => {
+    render(<Fruit defaultValue="banana" />);
+    act(() => {
+      trigger().focus();
+      fireEvent.keyDown(trigger(), { key: "Tab" });
+      expect(mounted.size).toBe(1);
+    });
+    expect(mounted.size).toBe(FRUIT.length);
+  });
+
   it.each([
     ["the mouse", () => press(trigger())],
     ["a click", () => fireEvent.click(trigger())],
