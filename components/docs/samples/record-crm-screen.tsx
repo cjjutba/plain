@@ -1,4 +1,4 @@
-import { CRM_FIELDS, type CrmComment, type CrmEmail, type CrmEvent, type CrmField, type CrmLink, type CrmMember, type CrmNote, type CrmObject, type CrmOption, type CrmRecord, type CrmTask, type CrmValue, type CrmView } from "@/components/screens/record-crm-screen";
+import { CRM_FIELDS, type CrmComment, type CrmEmail, type CrmEvent, type CrmField, type CrmLink, type CrmMember, type CrmNote, type CrmObject, type CrmOption, type CrmRecord, type CrmTask, type CrmView } from "@/components/screens/record-crm-screen";
 
 /* Acme makes shelf labels that change their price by themselves. These are the shops it sells them to. All made up. */
 
@@ -247,7 +247,7 @@ export const VIEWS: CrmView[] = [
   { id: "deals", name: "All deals", object: "deals", layout: "table", columns: summed("stage company amount owner next close", "amount"), sorts: [{ field: "amount", down: true }], filters: [] },
 ];
 /** The main view with a filter that has just been made. */
-export const FILTERED: CrmView[] = VIEWS.map((view) => (view.id === "all" ? { ...view, filters: [{ field: "size", test: "less" as const, value: "1K-5K" as CrmValue }] } : view));
+export const FILTERED: CrmView[] = VIEWS.map((view) => (view.id === "all" ? { ...view, filters: [{ field: "size", test: "less" as const, value: "1K-5K" }] } : view));
 
 export const LINKS = (icons: Record<"calls" | "reports", React.ReactNode>): CrmLink[] => [
   { label: "Calls", href: "/calls", icon: icons.calls },

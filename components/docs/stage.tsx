@@ -282,7 +282,7 @@ export function Stage({
 
       {frame ? (
         <TabsContent value="preview" className={cn("bg-page", PANEL)}>
-          <BlockFrame name={name} src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
+          <BlockFrame src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
         </TabsContent>
       ) : (
         <TabsContent value="preview" className={cn("grid min-h-[380px] grid-cols-1 bg-page", !flush && "place-items-center p-6 sm:p-10", PANEL)}>

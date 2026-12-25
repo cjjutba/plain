@@ -738,7 +738,6 @@ function PillField({
   error,
   end,
   up = false,
-  id,
   className,
   "aria-describedby": describedBy,
   ...props
@@ -750,8 +749,7 @@ function PillField({
   /** Keep the label on the border, for a date, which is never empty to look at. */
   up?: boolean
 }) {
-  const auto = React.useId()
-  const field = id ?? auto
+  const field = React.useId()
 
   return (
     <div>
@@ -913,16 +911,8 @@ function Or() {
   return <OrDivider className="my-6 gap-4 text-[13px] leading-4 font-medium text-ink">OR</OrDivider>
 }
 
-function TextLink({ className, ...props }: React.ComponentProps<"a">) {
-  return (
-    <a
-      className={cn(
-        "rounded-sm underline underline-offset-2 focus-ring hover:text-ink",
-        className
-      )}
-      {...props}
-    />
-  )
+function TextLink(props: React.ComponentProps<"a">) {
+  return <a className="rounded-sm underline underline-offset-2 focus-ring hover:text-ink" {...props} />
 }
 
 export { PillAuthScreen, type CodeReason, type PillAuthActions, type PillAuthStep }

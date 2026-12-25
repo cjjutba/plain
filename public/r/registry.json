@@ -1856,7 +1856,6 @@
         "@plain/icon-check",
         "@plain/icon-chevron-left",
         "@plain/icon-chevron-right",
-        "@plain/icon-clock",
         "@plain/icon-copy",
         "@plain/icon-download",
         "@plain/icon-eye",
@@ -1900,7 +1899,6 @@
         "@plain/switch",
         "@plain/toast",
         "@plain/tooltip",
-        "@plain/icon-archive",
         "@plain/icon-arrow-down",
         "@plain/icon-arrow-left",
         "@plain/icon-arrow-up",
@@ -2175,7 +2173,6 @@
         "@plain/icon-settings",
         "@plain/icon-sliders",
         "@plain/icon-smile",
-        "@plain/icon-sparkles",
         "@plain/icon-star",
         "@plain/icon-strikethrough",
         "@plain/icon-table",
@@ -2785,6 +2782,7 @@
         "@plain/icon-folder-plus",
         "@plain/icon-globe",
         "@plain/icon-grid",
+        "@plain/icon-hard-drive",
         "@plain/icon-hash",
         "@plain/icon-home",
         "@plain/icon-info",
@@ -3274,7 +3272,6 @@
         "@plain/icon-more",
         "@plain/icon-plus",
         "@plain/icon-send",
-        "@plain/icon-sparkles",
         "@plain/icon-triangle-alert",
         "@plain/icon-x"
       ],
@@ -24918,7 +24915,7 @@
     {
       "name": "icon-smartphone",
       "type": "registry:component",
-      "title": "Phone icon",
+      "title": "Smartphone icon",
       "description": "It buzzes, less each time.",
       "registryDependencies": [
         "@plain/icon"

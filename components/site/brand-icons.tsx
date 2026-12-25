@@ -81,3 +81,6 @@ export function V0Icon(props: Props) {
 export function VSCodeIcon(props: Props) {
   return <Mark {...props} d={PATHS.vscode} viewBox="0 0 16 16" fill="#1F9CF0" />;
 }
+
+/** The logos of the agents that run in a terminal or an editor, by the id of their client in lib/mcp-clients.ts. */
+export const AGENT_LOGOS: Record<string, React.ComponentType<Props>> = { "claude-code": ClaudeCodeIcon, "grok-build": CursorIcon, vscode: VSCodeIcon, codex: CodexIcon, gemini: GeminiIcon };

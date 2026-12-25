@@ -262,7 +262,6 @@ function NeonOnboardingScreen({
         answers={answers}
         photoUrl={photoUrl}
         onChange={change}
-        onPhoto={(photo) => change({ photo })}
         onCheck={actions.onCheckUsername}
         onNext={(patch) => save(patch, "genres")}
       />
@@ -491,13 +490,13 @@ const POOL: React.CSSProperties = {
 }
 
 /** The main button. While it works it keeps the focus and turns a ring. */
-function Aura({ busy, busyLabel = "Saving", className, children, ...props }: React.ComponentProps<"button"> & { busy?: boolean; busyLabel?: string }) {
+function Aura({ busy, className, children, ...props }: React.ComponentProps<"button"> & { busy?: boolean }) {
   return (
     <Button
       type="submit"
       aria-disabled={busy || undefined}
       className={cn(
-        "group/aura relative isolate h-14 w-full overflow-hidden rounded-full bg-(--ember) px-6 text-[17px] font-medium text-white hover:bg-(--ember) disabled:opacity-50 aria-disabled:opacity-100 forced-colors:border-[ButtonText]",
+        "group/aura relative isolate h-14 w-full overflow-hidden rounded-full bg-(--ember) px-6 text-[17px] font-medium text-white hover:bg-(--ember) aria-disabled:opacity-100 forced-colors:border-[ButtonText]",
         className
       )}
       {...props}
@@ -511,7 +510,7 @@ function Aura({ busy, busyLabel = "Saving", className, children, ...props }: Rea
       {busy ? (
         <>
           <Spinner className="size-5" label="" />
-          {busyLabel}
+          Saving
         </>
       ) : (
         children
@@ -784,14 +783,12 @@ function ProfileStep({
   answers,
   photoUrl,
   onChange,
-  onPhoto,
   onCheck,
   onNext,
 }: Heading & {
   answers: NeonOnboardingAnswers
   photoUrl: string
   onChange: (patch: Partial<NeonOnboardingAnswers>) => void
-  onPhoto: (photo: File | null) => void
   onCheck?: (username: string) => SaveAnswer
   onNext: (patch: Partial<NeonOnboardingAnswers>) => Promise<string | undefined>
 }) {
@@ -844,7 +841,7 @@ function ProfileStep({
     const why = !photo.type.startsWith("image/") ? "That file is not a picture." : photo.size > MAX_PHOTO * 1024 * 1024 ? `Pick a picture under ${MAX_PHOTO} MB.` : ""
     setErrors((all) => ({ ...all, photo: why }))
     if (why) return
-    onPhoto(photo)
+    onChange({ photo })
   }
 
   return (
@@ -864,7 +861,7 @@ function ProfileStep({
         pattern={answers.pattern}
         url={photoUrl}
         onBroken={() => {
-          onPhoto(null)
+          onChange({ photo: null })
           setErrors((all) => ({ ...all, photo: "That picture could not be opened." }))
         }}
       />
@@ -877,9 +874,8 @@ function ProfileStep({
           variant="secondary"
           className={cn(quiet, "max-sm:px-6")}
           onClick={() => {
-            onPhoto(null)
             setErrors((all) => ({ ...all, photo: undefined }))
-            onChange({ pattern: answers.pattern + 1 })
+            onChange({ photo: null, pattern: answers.pattern + 1 })
           }}
         >
           Shuffle
@@ -1433,9 +1429,7 @@ const ROLES: NeonRole[] = [
   { id: "professional", label: "I write, play or produce for a living" },
 ]
 
-const GENRES = [
-  ..."Indie,Soul,House,Jazz,Folk,Hip hop,Ambient,Pop,Punk,Amapiano,Classical,Disco,R&B,Shoegaze,Techno,Bossa nova,Country,Metal,Gospel,Reggae,Film scores,K-pop,Garage,Salsa,Blues,Synth pop".split(","),
-]
+const GENRES = "Indie,Soul,House,Jazz,Folk,Hip hop,Ambient,Pop,Punk,Amapiano,Classical,Disco,R&B,Shoegaze,Techno,Bossa nova,Country,Metal,Gospel,Reggae,Film scores,K-pop,Garage,Salsa,Blues,Synth pop".split(",")
 
 /* Samples. Put your own plans and prices here, or pass them as `plans`. */
 const PLANS: NeonPlan[] = [

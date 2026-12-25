@@ -5,7 +5,7 @@ import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { LogView, type LogLine, type LogSelection } from "@/components/ui/log-view"
 
-export function First() {
+export function PickedLines() {
   const [picked, setPicked] = React.useState<LogSelection | null>({ from: "r3", to: "r4" })
   const lines: LogLine[] = [
     { id: "r1", time: "14:02:11", source: "web-1", text: "GET /api/orders 200 in 38ms" },
@@ -23,7 +23,7 @@ export function First() {
   )
 }
 
-export function Second() {
+export function Wrapped() {
   const [wrap, setWrap] = React.useState(true)
   const lines: LogLine[] = Array.from({ length: 10000 }, (_, i) => ({
     id: `q${i}`,
@@ -55,11 +55,11 @@ export function Second() {
   )
 }
 
-export function Third() {
+export function Waiting() {
   return <LogView className="h-44 w-full max-w-md" aria-label="Function log" lines={[]} waiting />
 }
 
-export function Fourth() {
+export function FailedDeploy() {
   const lines: LogLine[] = [
     { id: "s1", text: "Pulling image shop-api:42", level: "ok" },
     { id: "s2", text: "Starting on port 8080" },

@@ -508,7 +508,6 @@ function AccountForm({
             label="Enter password"
             gap={isNew ? "mt-2" : "mt-1"}
             autoComplete={isNew ? "new-password" : "current-password"}
-            placeholder="••••••••••••••••"
             aria-describedby={listed ? rules : undefined}
             error={passwordError}
             attached={listed}
@@ -919,7 +918,7 @@ function Submit({
     <Button type="submit" size="lg" aria-disabled={pending || disabled} className={cn(main, (pending || disabled) && "pointer-events-none opacity-30", className)}>
       {pending ? (
         <>
-          <Spinner label="Checking" />
+          <Spinner label="" role={undefined} />
           Loading...
         </>
       ) : (

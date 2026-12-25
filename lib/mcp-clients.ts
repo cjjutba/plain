@@ -117,3 +117,11 @@ export const MCP_CLIENTS: McpClient[] = [
     docs: "https://www.npmjs.com/package/mcp-remote",
   },
 ];
+
+/** The clients that take one command in the terminal, for the home and pricing pages. */
+export const terminalClients = () =>
+  ["claude-code", "codex", "grok-build", "gemini", "vscode"].flatMap((id) => {
+    const client = MCP_CLIENTS.find((one) => one.id === id);
+    const code = client?.blocks.find((block) => block.name === "terminal")?.code;
+    return client && code ? { id, label: client.label, code } : [];
+  });

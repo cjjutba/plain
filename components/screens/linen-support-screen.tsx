@@ -3056,7 +3056,7 @@ function Composer({
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-[285px] [&_[data-slot=dropdown-menu-item]]:min-h-8")} onCloseAutoFocus={backIfLost}>
               <DropdownMenuItem disabled={!ready} onSelect={() => send({ close: true })}>
-                <SendCloseSign /> {words} and close <Keys signs={[mod, "Shift", "Enter"]} />
+                <SendCloseSign /> {words} and close <Keys signs={[mod, "⇧", "Enter"]} />
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="pt-2 text-[13.5px] font-semibold">{words} and snooze</DropdownMenuLabel>

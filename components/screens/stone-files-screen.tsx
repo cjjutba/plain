@@ -33,6 +33,7 @@ import { FolderOpenIcon } from "@/components/icons/folder-open"
 import { FolderPlusIcon } from "@/components/icons/folder-plus"
 import { GlobeIcon } from "@/components/icons/globe"
 import { GridIcon } from "@/components/icons/grid"
+import { HardDriveIcon } from "@/components/icons/hard-drive"
 import { HashIcon } from "@/components/icons/hash"
 import { HomeIcon } from "@/components/icons/home"
 import { InfoIcon } from "@/components/icons/info"
@@ -745,7 +746,7 @@ export function StoneFilesScreen({
       if (next && !from?.closest("[role=dialog]")) back.current = from
       setOpen(next)
     },
-    info: (next) => setTab(next),
+    info: setTab,
     menu: (ids, at) => {
       back.current = at.from ?? null
       setMenu({ ids, x: at.x, y: at.y, n: (count.current += 1) })
@@ -1141,7 +1142,7 @@ export function StoneFilesScreen({
               tab={tab}
               onTab={setTab}
               onClose={closeFile}
-              onItem={(id) => setFile(id)}
+              onItem={setFile}
               activity={activity}
               talk={talk.items.filter((one) => one.file === opened.id)}
               onComment={onComment && ((comment) => talk.change({ ids: [comment.id], after: comment.reply ? [comment.reply] : [], creates: true, apply: addItem(comment, true), save: (id) => onComment({ ...comment, reply: comment.reply && id(comment.reply) }) }))}
@@ -1858,7 +1859,7 @@ function Storage({ used, total, href }: { used: number; total: number; href?: st
           <circle cx="14" cy="14" r="12.5" fill="none" stroke="var(--store-track)" strokeWidth="2.5" />
           <circle cx="14" cy="14" r="12.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.max(1, part * 100)} 100`} className="transition-[stroke-dasharray] duration-400" />
         </svg>
-        <ClockIcon play="none" size={13} />
+        <HardDriveIcon play="none" size={13} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-4 font-semibold">{full ? "Almost full" : "Team storage"}</span>
@@ -2575,7 +2576,7 @@ function Files({
   const template = `minmax(0,366fr) ${columns.map((column) => WIDTHS[column]).join(" ")}`
   const stop = rows.some((item) => item.id === cursor) ? cursor : rows[0].id
   const Arrow = sort.up ? ArrowUpIcon : ArrowDownIcon
-  const names = { name: "Name", modified: "Last modified", size: "Size", type: "Type", access: "Access" }
+  const names = { name: "Name", modified: "Last modified", size: "Size", type: "Type", access: "Who can open it" }
   const flip = (by: Sort["by"]) => onSort({ by, up: sort.by === by ? !sort.up : by === "name" || by === "type" })
   const head = "flex h-full min-w-0 items-center gap-1 rounded-[6px] text-start hover:text-ink focus-ring"
   const all = chosen.length === rows.length ? true : chosen.length ? "indeterminate" : false
@@ -3073,7 +3074,7 @@ function Deleted({ items, loading }: { items: StoneFilesItem[]; loading: boolean
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-10 pb-24 max-lg:px-6 max-md:px-4 max-md:pb-32">
       <h1 className={cn(wide, "pt-[18px] text-[24px] leading-8 font-[450]")}>Deleted files</h1>
       <p className="mt-6 text-ink-2">
-        Bring back what you or your team deleted. After a year it is gone for good.
+        Bring back what you or your team deleted.
       </p>
       <div className="mt-9 flex h-10 items-center gap-2 max-md:mt-6">
         {chosen.length > 0 ? (
@@ -3109,7 +3110,7 @@ function Deleted({ items, loading }: { items: StoneFilesItem[]; loading: boolean
       {loading ? (
         <Skeleton shape="list" />
       ) : !rows.length ? (
-        <NoMatch text="Nothing deleted" hint={mine ? "You have not deleted anything this year." : "What someone deletes waits here for a year."} />
+        <NoMatch text="Nothing deleted" hint={mine ? "You have not deleted anything." : "What someone deletes waits here."} />
       ) : (
         <div role="table" aria-label="Deleted files" className="mt-3">
           <div role="row" className={cn(cols, "h-[43px] border-b border-line-strong text-ink-2")}>
@@ -3871,7 +3872,7 @@ function Comments({ file, film, talk, onComment, onUpdateComment, onDeleteCommen
                 <Said
                   one={one}
                   line={answers.length > 0}
-                  onTime={film.current || file.kind === "video" ? (to) => film.current?.seek(to) : undefined}
+                  onTime={file.kind === "video" ? (to) => film.current?.seek(to) : undefined}
                   onResolve={can.commentEdit ? () => void onUpdateComment(one.id, { resolved: !one.resolved }).then((failed) => complain(failed)) : undefined}
                   onReply={onComment ? () => (setReply(one.id), setFocus((n) => n + 1)) : undefined}
                   onEdit={(text) => void onUpdateComment(one.id, { text }).then((failed) => complain(failed))}
@@ -4160,8 +4161,7 @@ function Tray({
       void attempt(() => latest.send(row, { progress, signal: stop.signal }), "Try again.").then((done) => {
         if (jobs.current.get(row.id) !== stop) return
         jobs.current.delete(row.id)
-        if (stop.signal.aborted) patch(row.id, { state: "skipped" })
-        else if (done.ok) patch(row.id, { state: "done", part: 1, made: latest.done(row, done.value as Partial<StoneFilesItem> | void) })
+        if (done.ok) patch(row.id, { state: "done", part: 1, made: latest.done(row, done.value as Partial<StoneFilesItem> | void) })
         else patch(row.id, { state: "failed", why: done.message })
         pump()
       })
@@ -4375,9 +4375,7 @@ function Snack({ note, onClose }: { note: (Note & { n: number }) | null; onClose
             <button
               type="button"
               className={cn(wide, press, "h-8 shrink-0 rounded-[8px] px-3 text-[14px] underline underline-offset-4 hover:bg-(--night-2) focus-ring max-md:h-10")}
-              onClick={() => {
-                note.undo?.()
-              }}
+              onClick={() => note.undo?.()}
             >
               Undo
             </button>
@@ -4604,8 +4602,8 @@ function Windows({
             }}
             className={cn(look, "gap-0 border-0 p-8 text-[14px] leading-5 max-sm:p-5", width[now.name], high && "sm:mt-[min(102px,10.8svh)] sm:mb-auto sm:max-h-[calc(100dvh-min(102px,10.8svh)-24px)]")}
           >
-            {now.name === "folder" && <FolderWindow parent={now.parent ?? undefined} workspace={workspace} onClose={onClose} onCreate={onCreate} time={time} />}
-            {now.name === "link" && <LinkWindow parent={now.parent ?? undefined} onClose={onClose} onCreate={onCreate} time={time} />}
+            {now.name === "folder" && <FolderWindow parent={now.parent} workspace={workspace} onClose={onClose} onCreate={onCreate} time={time} />}
+            {now.name === "link" && <LinkWindow parent={now.parent} onClose={onClose} onCreate={onCreate} time={time} />}
             {now.name === "share" && (byId.get(now.id) ? <ShareWindow key={now.id} item={byId.get(now.id) as StoneFilesItem} first={now.step} onClose={onClose} workspace={workspace} linkTo={linkTo} /> : <DialogTitle>That file is gone</DialogTitle>)}
             {now.name === "invite" && <InviteWindow onInvite={onInvite} onClose={onClose} workspace={workspace} />}
             {now.name === "place" && <PlaceWindow mode={now.mode} ids={now.ids} start={byId.get(now.ids[0])?.parent ?? place} onClose={onClose} onCreate={onCreate} time={time} />}
@@ -5076,7 +5074,7 @@ function ShareWindow({ item, first, onClose, workspace, linkTo }: { item: StoneF
         </>
       ) : (
         <p className="mt-4 flex-1 text-ink-2">
-          {chips.length === 1 ? name(chips[0]) : `These ${chips.length} people`} will see this {what} under Shared and get a message about it.
+          {chips.length === 1 ? name(chips[0]) : `These ${chips.length} people`} will see this {what} under Shared.
         </p>
       )}
       <div className="mt-6 flex justify-between gap-2">

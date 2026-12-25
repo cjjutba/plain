@@ -27,6 +27,8 @@ import sharp from "sharp";
 import { SCALE, SMALL, hasSmall, type ProCatalogue, type ProLink, type ProLinks, type ProProduct, type ProScreen } from "@/lib/pro";
 import type { Mode } from "@/lib/look";
 
+import { HIDE, fourAtOnce, siteUrl } from "./pictures";
+
 const FOLDER = "public/pro";
 const SIZES = "content/pro/pictures.json";
 const LINKS = "content/pro/links";
@@ -34,11 +36,9 @@ const WIDE = { width: 1440, height: 900 };
 /* Tall enough to hold every close-up. */
 const CLOSE = { width: 1440, height: 1000 };
 const PHONE = { width: 390, height: 780 };
-const AT_ONCE = 4;
 
 const args = process.argv.slice(2);
-const at = args.indexOf("--url");
-const URL = at < 0 ? "http://localhost:3001" : args.splice(at, 2)[1];
+const URL = siteUrl(args, 3001);
 const only = args.indexOf("--links");
 const onlyLinks = only >= 0 && args.splice(only, 1).length > 0;
 const asked = new Set(args);
@@ -64,9 +64,6 @@ type Shot = {
   /** Only this part of the page, in pixels, at twice the size. */
   clip?: { x: number; y: number; width: number; height: number };
 };
-
-/* The menu that picks a view is not part of the screen, and neither are the tools of the dev server. */
-const HIDE = '[data-react-grab], nextjs-portal, div:has(> [aria-label="View to show"]), div:has(> [aria-label="Step to show"]) { display: none !important }';
 
 /* A screen that types or moves before it is worth a picture, and how long that takes. */
 const SLOW: Record<string, number> = { "bubble-insurance-screen": 9000, "claret-checkout-screen": 6000, "atelier-product-screen": 9000, "ember-dashboard-screen": 6000, "slides-deck-screen": 6000, "yard-canvas-screen": 5000 };
@@ -426,11 +423,7 @@ async function take(browser: Browser, shot: Shot) {
 /** The small copy of each wide picture that has none, and of each one that was just taken. */
 async function shrink(files: string[]) {
   const queue = files.map((file) => [join(FOLDER, `${file}.avif`), join(FOLDER, `${file}-small.avif`)]).filter(([from, to]) => existsSync(from) && (!existsSync(to) || taken.has(from)));
-  await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
-      for (let one = queue.shift(); one; one = queue.shift()) await sharp(one[0]).resize({ width: SMALL }).avif({ quality: 50, effort: 3 }).toFile(one[1]);
-    }),
-  );
+  await fourAtOnce(queue, ([from, to]) => sharp(from).resize({ width: SMALL }).avif({ quality: 50, effort: 3 }).toFile(to));
 }
 
 async function run() {
@@ -439,11 +432,7 @@ async function run() {
   console.log(`${queue.length} of ${all.length} pictures to ${onlyLinks ? "read the links of" : "take"}`);
   const browser = await chromium.launch();
   const failed: string[] = [];
-  await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
-      for (let shot = queue.shift(); shot; shot = queue.shift()) await take(browser, shot).catch((error: Error) => failed.push(`${shot!.file}: ${error.message.split("\n")[0]}`));
-    }),
-  );
+  await fourAtOnce(queue, (shot) => take(browser, shot).catch((error: Error) => failed.push(`${shot.file}: ${error.message.split("\n")[0]}`)));
   await browser.close();
   mkdirSync(LINKS, { recursive: true });
   for (const product of catalogue.products) connect(product);

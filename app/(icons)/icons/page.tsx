@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { IconLibrary } from "@/components/docs/icon-library";
 import { drawingOf, drawingsOf } from "@/components/docs/icon-outlines";
-import { A, List, Table } from "@/components/docs/page";
+import { A, List, PropsTable } from "@/components/docs/page";
 import { Jump } from "@/components/docs/jump";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
@@ -84,16 +84,7 @@ export function Example() {
           />
         </div>
         <div className="mt-3 min-w-0 text-[14.5px] text-ink-2 lg:col-span-2">
-          <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "29%", "14%", "38%"]}>
-            {ICON_PROPS.map(([prop, type, fallback, text]) => (
-              <tr key={prop}>
-                <td className="font-mono text-[12.5px] text-ink">{prop}</td>
-                <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-                <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
-                <td>{text}</td>
-              </tr>
-            ))}
-          </Table>
+          <PropsTable props={ICON_PROPS} cols={["19%", "29%", "14%", "38%"]} />
         </div>
       </section>
     </div>

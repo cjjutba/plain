@@ -337,7 +337,7 @@ async function live(version: string) {
   };
 
   /* Vercel builds one deployment at a time, so previews can be ahead of this one. */
-  const until = Date.now() + Number(env.LIVE_TIMEOUT_SECONDS ?? 1500) * 1000;
+  const until = Date.now() + 1_500_000;
   for (;;) {
     const found = await problem().catch((error: Error) => `${SITE_URL} did not answer: ${error.message}`);
     if (!found) return console.log(`${SITE_URL} serves ${version}.`);
