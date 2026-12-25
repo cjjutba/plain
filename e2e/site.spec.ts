@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 
+import type { Page } from "@playwright/test";
+
 import { SIZES, expect, open, ready, test } from "./test";
 
 /* What people come to the site for: to find a part and copy its command. */
@@ -499,125 +501,106 @@ test("the menu on a phone opens a page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
 });
 
-test("a second press counts from where the row is, not from what was last drawn", async ({ page }) => {
-  await open(page, "/");
-  const row = page.getByRole("region", { name: "Screens from Plain" });
-  await row.getByRole("button", { name: "Next screen" }).click();
-  await row.getByRole("button", { name: "Next screen" }).click();
-  await expect(row.getByText(/, 3 of \d+$/)).toBeAttached();
-  /* Both presses and the scroll between them, before React draws again. */
-  await row.evaluate((el) => {
-    const list = el.querySelector("ul")!;
-    const previous = el.querySelector<HTMLButtonElement>('button[aria-label="Previous screen"]')!;
-    list.style.scrollBehavior = "auto";
-    previous.click();
-    list.dispatchEvent(new Event("scroll"));
-    previous.click();
-  });
-  await expect(row.getByText(/, 1 of \d+$/)).toBeAttached();
-});
+/* How far the row at the top of the home page has moved to the left of where it ends. */
+const rowAt = (page: Page) => page.locator(".home-row-track").evaluate((el) => el.getBoundingClientRect().left);
+/* Safari's engine puts a row that stops a pixel or two back, a moment later. */
+const standsStill = (page: Page) =>
+  expect
+    .poll(async () => {
+      const before = await rowAt(page);
+      await page.waitForTimeout(300);
+      return (await rowAt(page)) - before;
+    })
+    .toBe(0);
 
 for (const [size, viewport] of Object.entries(SIZES)) {
-  test(`the screens at the top of the home page go sideways, ${size}`, async ({ page }) => {
+  test(`the screens at the top of the home page move to the right by themselves, ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await open(page, "/");
     const row = page.getByRole("region", { name: "Screens from Plain" });
-    const next = row.getByRole("button", { name: "Next screen" });
-    const previous = row.getByRole("button", { name: "Previous screen" });
-    const middle = (name: string) => expect(row.getByRole("listitem").filter({ hasText: name })).toBeInViewport({ ratio: 0.5 });
-    /* Only the one in the middle and the one next to it have a picture. */
-    await expect(row.locator("li:has(img)")).toHaveCount(2);
-    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    const start = await rowAt(page);
+    await expect.poll(() => rowAt(page)).toBeGreaterThan(start + 5);
 
-    await next.click();
-    await expect(row.getByText(/, 2 of \d+$/)).toBeAttached();
-    await middle("Booking");
-    await expect(row.locator("li:has(img)")).toHaveCount(3);
-    await next.press("ArrowRight");
-    await expect(row.getByText("Sign in, 3 of")).toBeAttached();
-    /* Two quick presses count as two, also when the end of the scroll before them comes in late. */
-    await previous.click();
-    await row.getByRole("list").dispatchEvent("scrollend");
-    await previous.click();
-    await expect(row.getByText(/, 1 of \d+$/)).toBeAttached();
+    /* Nothing to scroll by hand, and no arrows or dots: one button, which stops the row and starts it again. */
+    await expect(row.getByRole("button")).toHaveCount(1);
+    await row.getByRole("button", { name: "Stop the screens" }).press("Enter");
+    await expect(row.getByRole("button", { name: "Move the screens" })).toBeFocused();
+    await standsStill(page);
+    const stopped = await rowAt(page);
+    await row.getByRole("button", { name: "Move the screens" }).press("Enter");
+    await expect.poll(() => rowAt(page)).toBeGreaterThan(stopped);
 
-    /* Back before the row has got there. */
-    await next.click();
-    await previous.click();
-    await expect.poll(() => row.getByRole("list").evaluate((el) => el.scrollLeft)).toBe(0);
-    await expect(row.getByText(/, 1 of \d+$/)).toBeAttached();
-
-    /* A swipe or a trackpad scrolls the row, and it comes to rest on a screen. */
-    await row.getByRole("list").evaluate((el) => el.scrollBy({ left: el.querySelector("li")!.clientWidth * 0.8 }));
-    await expect(row.getByText("Booking, 2 of")).toBeAttached();
-    await row.getByRole("link", { name: "Booking" }).press("Enter");
-    await page.waitForURL("**/screens/mirror-booking-screen");
+    /* The keyboard gets to every one. The row brings it into the window and waits there. */
+    const links = row.getByRole("link");
+    const count = await links.count();
+    await links.first().focus();
+    for (let n = 0; n < count; n++) {
+      if (n) await page.keyboard.press("Tab");
+      await expect(links.nth(n)).toBeFocused();
+      await expect(row.getByRole("listitem").nth(n)).toBeInViewport({ ratio: 0.8 });
+    }
+    await standsStill(page);
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/screens/*");
   });
 }
 
-test("the home page shows a product, the screens for a job and parts that work, by keyboard", async ({ page }) => {
+test("the screens at the top stay still for less motion, and the keyboard and the mouse still get to them", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/");
-
-  const product = page.locator("#products");
-  const pages = product.getByRole("group", { name: /^Page of / });
-  /* Every product has pages to pick from. */
-  for (const one of await product.getByRole("group", { name: "Product to show" }).getByRole("button").all()) {
-    await one.press("Enter");
-    await expect(pages.getByRole("button")).toHaveCount(6);
-  }
-  await pages.getByRole("button").nth(1).press("Enter");
-  await expect(pages.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
-  await expect(product.getByRole("link", { name: "Look inside" })).toHaveAttribute("href", /^\/products\//);
-
-  const screens = page.locator("#screens");
-  await screens.getByRole("button", { name: "Booking" }).press("Enter");
-  await expect(screens.getByRole("link", { name: "See all" }).filter({ visible: true })).toHaveAttribute("href", "/screens/booking");
-  await expect(screens.getByRole("listitem").getByRole("link").filter({ visible: true })).toHaveCount(3);
-
-  /* A mouse that rests on a word picks it. One that only crosses it changes nothing, so the events come at once, with no time between them. */
-  await screens.getByRole("link", { name: "See all" }).filter({ visible: true }).hover();
-  const crossed = screens.getByRole("button", { name: "Money" });
-  await crossed.evaluate((el) => {
-    new MutationObserver(() => (el.dataset.picked = "yes")).observe(el, { attributeFilter: ["aria-pressed"] });
-    for (const clientX of [1, 2]) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX }));
-    el.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: el.closest("ul") }));
-  });
-  const rested = screens.getByRole("button", { name: "Console" });
-  await rested.hover();
-  /* A hand moves more than once. The first move after the page scrolled only says where the mouse is. */
-  const { x, y } = (await rested.boundingBox())!;
-  await page.mouse.move(x + 20, y + 10, { steps: 3 });
-  await expect(screens.getByRole("button", { pressed: true })).toHaveText(/^Console/);
-  await expect(crossed).not.toHaveAttribute("data-picked");
-
-  const parts = page.locator("#parts");
-  await parts.getByRole("textbox", { name: "Reply" }).fill("Yes, all set.");
-  await page.keyboard.press("Enter");
-  await expect(parts.getByText("Yes, all set.")).toBeVisible();
-  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
-  await expect(parts.getByText("for 13 seats")).toBeVisible();
-  await parts.getByRole("textbox", { name: "Six digit code" }).fill("204815");
-  await expect(parts.getByText("Code accepted")).toBeVisible();
-  await parts.getByRole("button", { name: "Green" }).press("Enter");
-  await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
-
-  const start = page.locator("#start");
-  await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
-  await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+  const row = page.getByRole("region", { name: "Screens from Plain" });
+  const start = await rowAt(page);
+  await page.waitForTimeout(300);
+  expect(await rowAt(page)).toBe(start);
+  await expect(row.getByRole("button")).toHaveCount(0);
+  await row.getByRole("link").first().focus();
+  await page.keyboard.press("Tab");
+  await expect(row.getByRole("listitem").nth(1)).toBeInViewport({ ratio: 0.8 });
+  /* Nothing brings the others past, so the mouse can scroll to the last one. */
+  await row.getByRole("listitem").nth(1).hover();
+  /* Firefox goes no further than one width of the window for each turn of the wheel. */
+  await expect(async () => {
+    await page.mouse.wheel(1000, 0);
+    await expect(row.getByRole("listitem").last()).toBeInViewport({ ratio: 0.8, timeout: 100 });
+  }).toPass();
 });
 
-test("on a phone, a job stays under the finger when the one above it closes", async ({ page }) => {
-  await page.setViewportSize(SIZES.phone);
+test("the home page shows a product, parts that follow the tokens and the line to install, by keyboard", async ({ page }) => {
   await open(page, "/");
-  const row = page.locator("#screens").getByRole("button", { name: "Billing" });
-  /* The section rises as it comes into view, which would count as moving. */
-  await row.scrollIntoViewIfNeeded();
-  await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
-  /* The press itself may scroll the row into view first, so where it was is read as it is pressed. */
-  await row.evaluate((el) => el.addEventListener("pointerdown", () => (el.dataset.top = String(el.getBoundingClientRect().top)), { once: true }));
-  await row.click();
-  await expect(row).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => row.evaluate((el) => Math.abs(el.getBoundingClientRect().top - Number(el.dataset.top)))).toBeLessThan(3);
+
+  /* The product with the focus shows its pages, and the link opens it. */
+  const products = page.locator("#products");
+  const clinic = products.getByRole("link", { name: /^Clinic notes app/ });
+  await clinic.focus();
+  await expect(products.getByText("Check the note").filter({ visible: true })).toHaveCount(1);
+  await expect(clinic).toHaveAttribute("href", "/products/clinic-notes-app");
+  /* So does the one the mouse rests on. */
+  await products.getByRole("link", { name: /^Payments app/ }).hover();
+  await expect(products.getByText("Send an invoice").filter({ visible: true })).toHaveCount(1);
+  await expect(products.getByText("Check the note").filter({ visible: true })).toHaveCount(0);
+
+  await expect(page.locator("#screens").getByRole("link", { name: /^Booking/ })).toHaveAttribute("href", "/screens/booking");
+
+  const parts = page.locator("#parts");
+  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
+  await expect(parts.getByText("for 13 seats")).toBeVisible();
+  const lines = parts.getByLabel("The lines to write");
+  const before = await lines.textContent();
+  await parts.getByRole("button", { name: "Green" }).press("Enter");
+  await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
+  await expect(lines).not.toHaveText(before!);
+  await parts.getByRole("slider", { name: "Corners" }).press("Home");
+  await expect(lines).toContainText("--radius: 0px");
+  await expect(parts.getByRole("textbox", { name: "Team name" })).toHaveCSS("border-radius", "0px");
+  await expect(lines).toContainText("--card-radius: 0px");
+  await parts.getByRole("tab", { name: "Comfortable" }).press("ArrowRight");
+  await expect(lines).toContainText('data-density="compact"');
+
+  const start = page.locator("#start");
+  await start.getByRole("tab", { name: "With your agent" }).press("ArrowRight");
+  await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
+  await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
 });
 
 for (const size of ["desktop", "phone"] as const)
@@ -644,9 +627,12 @@ test("the address of a step opens that step, live", async ({ page }) => {
   await expect(page.locator("iframe")).toHaveAttribute("src", /step=sign-up/);
 });
 
-test("the picture in the middle of the home page can be tried, and a name nobody has is not found", async ({ page, request }) => {
+test("a free screen on the home page can be tried, and a name nobody has is not found", async ({ page, request }) => {
   await open(page, "/");
   const slide = page.getByRole("link", { name: /^Try / }).first();
+  /* The section rises as it comes into view, and a click on something that moves can miss. */
+  await slide.scrollIntoViewIfNeeded();
+  await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
   await slide.click();
   await page.waitForURL("**/try/*");
   await expect(page.locator("iframe")).toBeVisible();

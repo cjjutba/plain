@@ -326,7 +326,7 @@ the same rules, plus a few of its own:
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
 - A list shows blocks and screens as pictures, so it stays quick. A free one has a
-  small "Try it" button in the corner of its picture, always visible, which
+  small "Try it" button in the corner of its picture, always visible except in the row that moves, which
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
   its page. A page never runs more than one live frame.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
@@ -371,12 +371,15 @@ the same rules, plus a few of its own:
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
-- Motion does four jobs. A section fades up 16px the first time it scrolls
+- Motion does five jobs. The row of screens at the top of the home page moves from left
+  to right all the time, about 45px a second. It has no arrows and no dots. One small
+  button stops it, because everything that moves for more than five seconds needs one,
+  and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
   into view. The active pill slides between nav links when the page changes.
   An animated icon moves when its control is used. Overlays keep the kit's own
-  open and close. Nothing bounces, and nothing moves on a loop.
+  open and close. Nothing bounces, and nothing else moves on a loop.
 - A link in "On this page" scrolls to its section, and the line beside the
   current section slides to it. Under `prefers-reduced-motion` both jump.
 - Under `prefers-reduced-motion` the pill jumps instead of sliding, and
-  sections only fade. With JavaScript off, every section is
+  sections only fade. The row of screens stands still. With JavaScript off, every section is
   visible from the start.

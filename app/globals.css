@@ -78,40 +78,38 @@
 }
 
 /*
- * Two rows of component tiles drift sideways on the home hero. Each row
- * holds its tiles twice, so moving it by one copy loops without a seam.
- * A button under them stops both. Until it is used, they also stop while the
- * pointer is over them or the button has focus. They never start for people who
- * ask for less motion.
+ * The screens at the top of the home page move from left to right, all the time
+ * (components/site/home-row.tsx). The track holds them twice and starts one copy
+ * to the left, so it ends where it began without a seam. It stops for its button
+ * and while the keyboard is on a link in it. For people who ask for less motion
+ * there is no animation and one copy, which they scroll.
  */
-@keyframes marquee {
-  to {
-    transform: translateX(calc(-100% - var(--marquee-gap)));
+@keyframes home-row {
+  from {
+    transform: translateX(-50%);
   }
 }
-.marquee {
-  --marquee-gap: 14px;
-  display: flex;
-  gap: var(--marquee-gap);
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+.home-row {
+  --row-height: 400px;
 }
-.marquee-track {
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--marquee-gap);
-  animation: marquee var(--marquee-duration, 70s) linear infinite;
+.home-row-track {
+  animation: home-row 80s -6s linear infinite;
 }
-.marquee[data-reverse="true"] .marquee-track {
-  animation-direction: reverse;
+@media (min-width: 640px) {
+  .home-row {
+    --row-height: clamp(340px, 34vw, 500px);
+  }
+  .home-row-track {
+    animation-duration: 140s;
+    animation-delay: -5s;
+  }
 }
-.marquee:hover .marquee-track,
-.marquee-box[data-motion="auto"]:focus-within .marquee-track,
-.marquee-box[data-motion="paused"] .marquee-track {
+.home-row[data-paused] .home-row-track,
+.home-row-track:has(:focus-visible) {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .home-row-track {
     animation: none;
   }
 }
