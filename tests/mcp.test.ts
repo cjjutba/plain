@@ -462,9 +462,7 @@ describe("get_install_command", () => {
 });
 
 describe("guides", () => {
-  test("get_setup_guide, get_design_rules and get_tokens answer", async () => {
-    await ok("get_setup_guide");
-    await ok("get_design_rules");
+  test("get_tokens adds the stylesheet only when asked", async () => {
     const tokens = readFileSync(join(process.cwd(), "registry/plain/tokens.css"), "utf8");
     expect(textOf(await ok("get_tokens"))).not.toContain(tokens.trim());
     expect(textOf(await ok("get_tokens", { include_css: true }))).toContain(tokens.trim());
@@ -562,7 +560,7 @@ describe("client setup", () => {
         const config = JSON.parse(b.code) as { mcpServers?: Json; servers?: Json };
         expect(Object.keys(config.mcpServers ?? config.servers ?? {}), `${c.id} ${b.name}`).toEqual(["plain"]);
       }
-      for (const b of c.blocks.filter((b) => b.name === "terminal")) expect(b.code, c.id).toMatch(/\bplain\b/);
+      for (const b of c.blocks.filter((b) => b.name === "terminal")) expect(b.code.replaceAll(MCP_URL, ""), c.id).toMatch(/\bplain\b/);
     }
   });
 

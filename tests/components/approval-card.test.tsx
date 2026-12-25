@@ -87,7 +87,8 @@ test("a long command folded at an emoji does not look like it hides something", 
 
 test("a long command folded inside a joined emoji does not look like it hides something", () => {
   for (const emoji of ["\u{1f468}\u200d\u{1f469}\u200d\u{1f467}", "1\ufe0f\u20e3", "\u2764\ufe0f\u200d\u{1f525}"]) {
-    for (let at = 890; at <= 900; at++) {
+    /* The longest is 8 long, so an earlier start does not reach the fold at 900. */
+    for (let at = 893; at <= 900; at++) {
       const { unmount } = render(<ApprovalCard title="Run this?" command={`${"x".repeat(at)}${emoji}${"y".repeat(3000)}`} />);
       expect(document.querySelector("pre")!.textContent, `${emoji} at ${at}`).not.toContain("U+");
       unmount();

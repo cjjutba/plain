@@ -68,9 +68,12 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
 ## What is covered
 
 - **Opening** (`open.spec.ts`): the site's pages, blocks, screens and component pages
-  that a change reaches (all of them at night), at
-  1280 and 390 wide, in light and dark. Each has to load without an error in the
+  that a change reaches, 1280 wide in light and 390 wide in dark. At night all of them, at
+  both sizes in both modes. Each has to load without an error in the
   console or a missing file, show words, pictures and fonts, and not scroll sideways.
+- **Accessibility** (also in `open.spec.ts`): an axe scan of each page while it is open on a
+  desktop in Chromium. Then the page turns dark and its colours are scanned again. At
+  night the whole scan runs in dark too. `KNOWN` in the file lists what we have not fixed.
 - **Flows** (`flows.spec.ts`): sign up with a password and a wrong and a right code;
   a whole onboarding with Back and Forward, an address that is taken and an invite
   that fails; an icon picked from a list; an issue made, changed, deleted and undone. Each by keyboard alone, with
@@ -79,8 +82,6 @@ is not Safari on a Mac or an iPhone. Say "Safari's engine" when you report it.
 - **The site** (`site.spec.ts`): the links at the top, the search and the
   list pages that follow it, copying a command and
   pasting it, the saved mode, and the menu on a phone.
-- **Accessibility** (`accessibility.spec.ts`): an axe scan of the same pages, in
-  Chromium. `KNOWN` in the file lists what we have not fixed.
 
 Not covered: a real iPhone, Android or Mac, a screen reader, compact density, how a
 page looks, and the flows inside the other screens.
@@ -103,5 +104,5 @@ turn the check green.
 
 ## Known bugs
 
-None that the flows step around. `KNOWN` in `accessibility.spec.ts` lists what the scan
+None that the flows step around. `KNOWN` in `open.spec.ts` lists what the scan
 found and we left as it is.

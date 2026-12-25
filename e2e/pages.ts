@@ -6,7 +6,7 @@ import { SCREENS } from "@/lib/screens";
 
 import { ownChange, touched, touchedDemo } from "./changed";
 
-/** `later` is a page that opens twice on a pull request and not four times, such as a step after the first one. */
+/** `later` is a page the scan for accessibility leaves out, such as a step after the first one. */
 export type Opened = { name: string; path: string; later?: boolean };
 
 /** The pages of the site itself that the change reaches. One component, block and screen page stand for the rest, which are built the same way. */

@@ -16,8 +16,8 @@ test("only the page of a thing, the window to try it in and the sidebar run it l
       .map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
       .filter((file) => file.endsWith(".tsx") && !file.startsWith("components/screens/") && /<iframe|<BlockFrame/.test(readFileSync(file, "utf8"))),
   );
-  /* Each frame is a whole page to load and run. The last two are the demo of the showcase app. */
-  const known = ["components/docs/block-frame.tsx", "components/docs/peek.tsx", "components/docs/pro-stage.tsx", "components/docs/stage.tsx", "components/site/try-window.tsx", "components/site/starter.tsx", "app/(site)/showcase/page.tsx"];
+  /* Each frame is a whole page to load and run. */
+  const known = ["components/docs/block-frame.tsx", "components/docs/peek.tsx", "components/docs/pro-stage.tsx", "components/docs/stage.tsx", "components/site/try-window.tsx"];
   expect(live.filter((file) => !known.includes(file))).toEqual([]);
 });
 

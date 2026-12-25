@@ -10,10 +10,16 @@ const items: Notice[] = [
 ];
 
 test("with no items the bell has no dot and the list says so", () => {
-  render(<NotificationPanel defaultOpen />);
+  const { unmount } = render(<NotificationPanel items={items} />);
+  expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Notifications, 2 unread");
+  expect(screen.getByRole("button").querySelector("span")).toBeTruthy();
+  unmount();
+  render(<NotificationPanel defaultOpen onRead={() => {}} />);
+  const bell = screen.getByRole("button", { name: "Notifications", hidden: true });
+  expect(bell.querySelector("span")).toBeNull();
   expect(screen.getByText(/^Nothing yet/)).toBeTruthy();
   expect(screen.queryByRole("link")).toBeNull();
-  expect(screen.queryByRole("button", { name: "Mark all read" })).toBeNull();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Mark all read" }).disabled).toBe(true);
 });
 
 test("a failed save turns them unread again", async () => {

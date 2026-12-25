@@ -289,7 +289,7 @@ describe.each(FLOWS)("$name", (flow) => {
     expect(onStepChange.mock.calls[0]).toEqual([flow.next])
   })
 
-  test.runIf(flow.back)("an answer that comes late does not move someone who went back", async () => {
+  if (flow.back) test("an answer that comes late does not move someone who went back", async () => {
     const { call, answer } = held()
     const onStepChange = vi.fn()
     show(flow, { ...start, [flow.call]: call, onStepChange })
@@ -338,7 +338,7 @@ describe.each(FLOWS)("$name", (flow) => {
     expect(onStepChange).toHaveBeenCalledWith(flow.next)
   })
 
-  test.runIf(flow.setup)("sets up once, also when the page hides and comes back", async () => {
+  if (flow.setup) test("sets up once, also when the page hides and comes back", async () => {
     const { step, call: name, next, ready } = flow.setup!
     const { call, answer } = held()
     const onStepChange = vi.fn()
@@ -364,7 +364,7 @@ describe.each(FLOWS)("$name", (flow) => {
     else expect(onStepChange).toHaveBeenCalledWith(next)
   })
 
-  test.runIf(flow.last)("opens the app once, and again for someone who comes back", async () => {
+  if (flow.last) test("opens the app once, and again for someone who comes back", async () => {
     const { step, button: name, answers } = flow.last!
     const onDone = vi.fn()
     const { leaveAndReturn } = show(flow, { defaultStep: step, defaultAnswers: answers ?? flow.answers, onDone })
@@ -433,7 +433,7 @@ describe.each(FLOWS)("$name and the browser", (flow) => {
     expect(window.history.state).toBeNull()
   })
 
-  test.runIf(flow.setup && !flow.setup.ready)("Back does not open what is set up already", async () => {
+  if (flow.setup && !flow.setup.ready) test("Back does not open what is set up already", async () => {
     const onStepChange = vi.fn()
     show(flow, { defaultStep: flow.setup!.step, onStepChange, [flow.setup!.call]: nothing })
     await pass(8000)
@@ -968,6 +968,8 @@ test("no part that ships needs a newer React than the docs say", () => {
   const files = ["components/ui", "components/blocks", "components/screens", "components/icons"].flatMap((folder) =>
     readdirSync(folder).map((file) => `${folder}/${file}`),
   )
-  const newer = [...files, "lib/block-hooks.ts", "lib/block-utils.ts"].filter((file) => /\buseEffectEvent\(|\bReact\.Activity\b|import \{[^}]*\bActivity\b[^}]*\} from "react"/.test(readFileSync(file, "utf8")))
+  const libs = new Set(readFileSync("registry.json", "utf8").match(/(?<="path": ")lib\/[^"]+/g))
+  expect(libs).toContain("lib/block-hooks.ts")
+  const newer = [...files, ...libs].filter((file) => /\buseEffectEvent\(|\bReact\.Activity\b|import \{[^}]*\bActivity\b[^}]*\} from "react"/.test(readFileSync(file, "utf8")))
   expect(newer).toEqual([])
 })

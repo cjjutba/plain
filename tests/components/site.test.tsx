@@ -1,6 +1,6 @@
 /*
- * The site's own controls: the D key, the sun and moon pair, the pause button
- * over the moving rows, the skip link and the one-demo-at-a-time loader.
+ * The site's own controls: the D key, the sun and moon pair,
+ * the search, the list of icons, the skip link and the one-demo-at-a-time loader.
  */
 import { readFileSync } from "node:fs";
 

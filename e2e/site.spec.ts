@@ -11,8 +11,13 @@ test.describe("desktop", () => {
 
   test("the links at the top open their pages", async ({ page }) => {
     await open(page, "/");
+    const main = page.getByRole("navigation", { name: "Main" });
     for (const name of ["Products", "Screens", "Blocks", "Components", "Icons", "Pro", "Pricing", "Docs"]) {
-      const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
+      await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", `/${name.toLowerCase()}`);
+    }
+    /* open.spec.ts opens the page of each. */
+    for (const name of ["Components", "Pricing", "Docs"]) {
+      const link = main.getByRole("link", { name, exact: true });
       const href = (await link.getAttribute("href"))!;
       await link.click();
       await page.waitForURL(`**${href}`);

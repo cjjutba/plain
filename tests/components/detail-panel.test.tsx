@@ -79,12 +79,15 @@ test("closing beside the list gives the focus back to the row", async () => {
   row.remove();
 });
 
-test("the link to the page goes to the router, and a middle click does not", () => {
+test("the link to the page goes to the router, and a click that opens a new tab does not", () => {
   wide(true);
   const onNavigate = vi.fn();
   render(<DetailPanel item={ITEM} onClose={() => {}} onNavigate={onNavigate} />);
   const link = screen.getByRole("link", { name: "Open the page" });
-  link.addEventListener("click", (event) => event.preventDefault());
+  /* jsdom can't open a page. This runs after the panel, so the panel still sees a click nobody stopped. */
+  window.addEventListener("click", (event) => event.preventDefault(), { once: true });
   fireEvent.click(link, { ctrlKey: true });
   expect(onNavigate).not.toHaveBeenCalled();
+  fireEvent.click(link);
+  expect(onNavigate).toHaveBeenCalledExactlyOnceWith(link.getAttribute("href"));
 });
