@@ -2616,7 +2616,8 @@ function Files({
               key={item.id}
               item={item}
               on={picked.has(item.id)}
-              some={chosen.length > 0}
+              /* Only a phone draws a row in another way once something is picked, so elsewhere the first pick draws one row. */
+              some={phone && chosen.length > 0}
               stop={stop === item.id}
               naming={renaming === item.id}
               lifted={moving.includes(item.id)}

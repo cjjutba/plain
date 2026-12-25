@@ -140,7 +140,7 @@ export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How ma
           onMore={() => show({ tab, price, count: cards.length + STEP })}
           grid={GRID}
           /* As many as the widest row has. */
-          skeletons={cardPlaceholders(tab === "block", 6)}
+          skeletons={cardPlaceholders(tab === "block", 4)}
           className="visitor:hidden"
         />
       )}

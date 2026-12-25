@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import "@fontsource/lato/400.css"
 import "@fontsource/lato/400-italic.css"
@@ -2353,11 +2354,12 @@ function useJump(scroller: React.RefObject<HTMLDivElement | null>, jump: Jump, s
   }, [jump, scroller, show])
 }
 
-/** Up and down between the messages of a list, from the one that has the focus. */
-function moveInList(event: React.KeyboardEvent<HTMLElement>) {
+/** Up and down between the messages of a list, from the one that has the focus. `drawAll` runs before Home looks for the first one. */
+function moveInList(event: React.KeyboardEvent<HTMLElement>, drawAll?: () => void) {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
   const target = event.target as HTMLElement
   if (target.isContentEditable || target.closest("input,[role=menu],[role=dialog]")) return
+  if (event.key === "Home") drawAll?.()
   const rows = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-id]")]
   const at = rows.indexOf(target.closest<HTMLElement>("[data-id]")!)
   const next = { ArrowUp: at < 0 ? rows.length - 1 : at - 1, ArrowDown: at < 0 ? -1 : at + 1, Home: 0, End: rows.length - 1 }[event.key]
@@ -2798,15 +2800,15 @@ function JoinButton({ channel }: { channel: string }) {
 
 /* --------------------------------------------------------- Conversation */
 
-type Day = { key: string; rows: { message: ChatMessage; joined: boolean }[] }
+type Day = { key: string; /** Where its first message is in the list. */ at: number; rows: { message: ChatMessage; joined: boolean }[] }
 
 function daysOf(messages: ChatMessage[], times: Chat["times"], line?: string): Day[] {
   const days: Day[] = []
   let before: ChatMessage | undefined
-  for (const message of messages) {
+  for (const [at, message] of messages.entries()) {
     const key = times.day(message.at)
     let day = days.at(-1)
-    if (day?.key !== key) days.push((day = { key, rows: [] }))
+    if (day?.key !== key) days.push((day = { key, at, rows: [] }))
     const joined = !!before && day.rows.length > 0 && message.id !== line && before.from === message.from && !before.kind && !message.kind && !message.replyTo && !message.pinnedBy && Date.parse(message.at) - Date.parse(before.at) < TOGETHER * 60000
     day.rows.push({ message, joined })
     before = message
@@ -3047,6 +3049,58 @@ function Typing({ ids }: { ids?: string[] }) {
   )
 }
 
+/** Where a row ends inside its list, wherever the list is scrolled to. */
+const placeOf = (row: HTMLElement, list: HTMLElement) => row.getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop
+
+/** How many messages a conversation starts with, and how many come with each step up. */
+const STEP = 60
+/** How close to the top they get, in pixels, before the next ones are drawn. */
+const NEAR = 1000
+
+/**
+ * Draws a long conversation from its end, so it opens as fast as a short one. Earlier messages come
+ * as they scroll up and then stay. The messages in `reach` are always drawn, with a few before them.
+ */
+function useEarlier(messages: ChatMessage[], reach: (string | null | undefined)[], scroller: React.RefObject<HTMLDivElement | null>) {
+  /* The first one drawn. It is kept by its key, so messages that come in at either end don't move it. */
+  const [first, setFirst] = React.useState<{ key?: string; at: number }>({ at: Infinity })
+  let start = messages.findIndex((message) => keyOf(message) === first.key)
+  if (start < 0) start = Math.max(0, Math.min(first.at, messages.length - STEP))
+  for (const id of reach) {
+    const at = id ? messages.findIndex((message) => message.id === id) : -1
+    if (at >= 0 && at < start) start = Math.max(0, at - 20)
+  }
+  const drawFrom = (at: number) => setFirst({ key: keyOf(messages[at]), at })
+  if (messages.length && (first.at !== start || first.key !== keyOf(messages[start]))) drawFrom(start)
+
+  const held = React.useRef<{ row: HTMLElement; at: number; focus: boolean } | null>(null)
+  function earlier() {
+    const row = scroller.current!.querySelector<HTMLElement>("[data-id]")
+    if (!start || held.current || !row) return
+    held.current = { row, at: placeOf(row, scroller.current!), focus: !!document.activeElement?.matches("[data-earlier]") }
+    /* Some browsers hold the place themselves, but not at the very top, and not all do. So only we do it here. */
+    scroller.current!.style.setProperty("overflow-anchor", "none")
+    drawFrom(Math.max(0, start - STEP))
+  }
+  /* What they were reading stays where it was. */
+  React.useLayoutEffect(() => {
+    const was = held.current
+    if (!was) return
+    held.current = null
+    const list = scroller.current!
+    if (was.row.isConnected) list.scrollBy({ top: placeOf(was.row, list) - was.at, behavior: "instant" })
+    list.style.removeProperty("overflow-anchor")
+    /* The button is far above now, or gone, so its focus goes on from the message that was under it. */
+    if (was.focus) was.row.focus({ preventScroll: true })
+  }, [start, scroller])
+  const near = () => {
+    if (start && scroller.current!.clientHeight && scroller.current!.scrollTop < NEAR) earlier()
+  }
+  /* When what is drawn doesn't fill a tall window, nothing scrolls, so look here too. */
+  React.useLayoutEffect(near)
+  return { start, drawFrom, earlier, near }
+}
+
 function MessageList({ channel, messages, editing, jump }: Editor & { channel: ChatChannel; messages: ChatMessage[] }) {
   const chat = useChat()
   const act = useAct()
@@ -3063,6 +3117,7 @@ function MessageList({ channel, messages, editing, jump }: Editor & { channel: C
   const [above, setAbove] = React.useState(false)
   const last = messages.at(-1)
   const days = React.useMemo(() => daysOf(messages, chat.times, line), [messages, chat.times, line])
+  const { start, drawFrom, earlier, near } = useEarlier(messages, [line, jump?.id, editing], scroller)
   const threads = useSummaries(messages)
   const late = away && seen ? after(messages, seen).filter((message) => message.from !== chat.me).length : 0
   const newer = line ? messages.slice(messages.findIndex((message) => message.id === line)).filter((message) => message.from !== chat.me).length : 0
@@ -3096,12 +3151,26 @@ function MessageList({ channel, messages, editing, jump }: Editor & { channel: C
   }, [act, away, channel.id, lastId])
 
   function scrolled() {
+    near()
     if (onScroll()) setSeen(undefined)
     else if (!away) setSeen(last?.id)
     const mark = scroller.current!.querySelector("[data-line]")
     setAbove(!!mark && mark.getBoundingClientRect().top < scroller.current!.getBoundingClientRect().top)
   }
-  const goTo = (day: string) => scroller.current!.querySelector(`[data-day="${day}"]`)?.scrollIntoView({ block: "start" })
+  const goTo = (day: string) => {
+    const at = days.find((item) => item.key === day)?.at ?? 0
+    if (at < start) flushSync(() => drawFrom(at))
+    const section = scroller.current!.querySelector<HTMLElement>(`[data-day="${day}"]`)
+    if (!section) return
+    show(section, 0)
+    onScroll()
+    section.querySelector("button")?.focus({ preventScroll: true })
+  }
+  const drawAll = () => {
+    if (!start) return
+    flushSync(() => drawFrom(0))
+    show(content.current!, 0)
+  }
   const readAll = () => {
     if (lastId) act.read(channel.id, lastId)
     setCleared(line ?? null)
@@ -3118,21 +3187,27 @@ function MessageList({ channel, messages, editing, jump }: Editor & { channel: C
         onScroll={scrolled}
         onKeyDown={(event) => {
           if (event.key === "Escape" && !event.shiftKey && line && !(event.target as HTMLElement).isContentEditable) readAll()
-          moveInList(event)
+          moveInList(event, drawAll)
         }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-ring-inset"
       >
         <div ref={content} className="flex min-h-full flex-col justify-end pb-[17px] max-md:pb-2">
-          <Intro channel={channel} />
-          {days.map((day) => (
+          {start ? (
+            <button type="button" data-earlier onClick={earlier} className={cn(linkText, "mx-auto my-3 text-[13px] max-md:h-10")}>
+              Show earlier messages
+            </button>
+          ) : (
+            <Intro channel={channel} />
+          )}
+          {days.filter((day) => day.at + day.rows.length > start).map((day) => (
             <section key={day.key} data-day={day.key} className="relative">
               <div className="relative z-10 pt-3" />
-              <DayLine day={day.key} days={days} onGo={goTo} onEnd={toEnd} fresh={!!line && day.rows[0].message.id === line} />
+              <DayLine day={day.key} days={days} onGo={goTo} onEnd={() => (toEnd(), scroller.current!.focus({ preventScroll: true }))} fresh={!!line && day.rows[0].message.id === line} />
               {day.rows[0].message.id === line && <span data-line className="absolute top-0" />}
               <div role="list" aria-label={chat.times.dayName(day.key, chat.now)}>
-                {day.rows.map(({ message, joined }, n) => (
+                {day.rows.slice(Math.max(0, start - day.at)).map(({ message, joined }) => (
                   <React.Fragment key={keyOf(message)}>
-                    {message.id === line && n > 0 && <NewLine />}
+                    {message.id === line && message !== day.rows[0].message && <NewLine />}
                     <Row
                       message={message}
                       joined={joined}
@@ -3199,6 +3274,8 @@ function useSummaries(messages: ChatMessage[]) {
 
 function DayLine({ day, days, fresh, onGo, onEnd }: { day: string; days: Day[]; fresh: boolean; onGo: (day: string) => void; onEnd: () => void }) {
   const chat = useChat()
+  /* The menu gives the focus back when it closes, which scrolls to where it was opened. So go after that. */
+  const go = React.useRef<(() => void) | null>(null)
   return (
     <>
       <span aria-hidden className={cn("absolute inset-x-0 top-[26px] border-t", fresh ? "border-(--mark)" : "border-line")}>
@@ -3210,16 +3287,26 @@ function DayLine({ day, days, fresh, onGo, onEnd }: { day: string; days: Day[]; 
             {chat.times.dayName(day, chat.now)}
             <ChevronDownIcon play="none" size={12} />
           </DropdownMenuTrigger>
-          <DropdownMenuContent data-density="compact" align="center" className={cn(chat.pop, menuBox)}>
+          <DropdownMenuContent
+            data-density="compact"
+            align="center"
+            className={cn(chat.pop, menuBox)}
+            onCloseAutoFocus={(event) => {
+              if (!go.current) return
+              event.preventDefault()
+              go.current()
+              go.current = null
+            }}
+          >
             <DropdownMenuLabel className="px-6 pb-1 text-[13px] text-ink-2">Jump to</DropdownMenuLabel>
-            <DropdownMenuItem className={menuRow} onSelect={onEnd}>
+            <DropdownMenuItem className={menuRow} onSelect={() => void (go.current = onEnd)}>
               The latest message
             </DropdownMenuItem>
             {days
               .slice(-8)
               .reverse()
               .map((item) => (
-                <DropdownMenuItem key={item.key} className={menuRow} onSelect={() => onGo(item.key)}>
+                <DropdownMenuItem key={item.key} className={menuRow} onSelect={() => void (go.current = () => onGo(item.key))}>
                   {chat.times.dayName(item.key, chat.now)}
                 </DropdownMenuItem>
               ))}
@@ -3379,7 +3466,7 @@ function ThreadBody({ parent, channel, editing, jump, inCard = false }: Editor &
   const shown = all ? replies : replies.slice(-2)
   return (
     <>
-      <div ref={scroller} {...(!inCard && { "data-area-start": true, tabIndex: 0, role: "region", "aria-label": "Replies" })} onScroll={onScroll} onKeyDown={moveInList} className={cn(!inCard && "min-h-0 overflow-y-auto overscroll-contain focus-ring-inset")}>
+      <div ref={scroller} {...(!inCard && { "data-area-start": true, tabIndex: 0, role: "region", "aria-label": "Replies" })} onScroll={onScroll} onKeyDown={(event) => moveInList(event)} className={cn(!inCard && "min-h-0 overflow-y-auto overscroll-contain focus-ring-inset")}>
         <div ref={content} className="pt-3 pb-1">
           <div role="list" aria-label="First message" className="[&>[data-id]]:px-4">
             {row(parent)}
