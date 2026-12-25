@@ -26,8 +26,8 @@ function Tile({ product: { name, href, pictures, crop, size, row } }: { product:
   );
   return (
     <li className={cn("min-w-0", TILES[size].tile, row && "max-sm:col-span-2")}>
-      <Link href={href} className="group flex h-full flex-col rounded-card focus-ring">
-        <span className={cn("block min-h-0 overflow-hidden rounded-card border border-line bg-fill sm:flex-1", row ? "max-sm:aspect-[7/6]" : "max-sm:aspect-square")}>
+      <Link href={href} className="group relative block rounded-card focus-ring sm:h-full">
+        <span className={cn("block overflow-hidden rounded-card border border-line bg-fill sm:h-full", row ? "max-sm:aspect-[7/6]" : "max-sm:aspect-square")}>
           <span
             className="block origin-center transition-[scale] duration-(--motion-slow) ease-plain group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             style={{ "--w": percent(zoom), "--x": percent(-crop.x / crop.width), "--y": percent(-crop.y / crop.width), "--p": percent(-(crop.phone ?? 0) / (phone?.width ?? 390)) } as React.CSSProperties}
@@ -42,18 +42,18 @@ function Tile({ product: { name, href, pictures, crop, size, row } }: { product:
             )}
           </span>
         </span>
-        <span className="mt-2.5 block text-[14.5px] leading-5 font-medium">{name}</span>
+        <span className="sr-only">{name}</span>
       </Link>
     </li>
   );
 }
 
-/** Every finished product as a picture of the part that says most about it, in tiles of different sizes. */
+/** Every finished product as a picture of the part that says most about it, in tiles of different sizes. The name is there for screen readers only, so the picture has to say what the product is. */
 export function HomeProducts({ products }: { products: HomeProduct[] }) {
   return (
     <div className="@container">
-      {/* A row is a part of the width and the line for the name, so a tile keeps its shape, and its picture always fills it. */}
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:auto-rows-[calc(19.5cqw+30px)] sm:grid-cols-6 sm:gap-x-4 sm:gap-y-5 lg:gap-x-5">
+      {/* A row is a part of the width, so a tile keeps its shape, and its picture always fills it. */}
+      <ul className="grid grid-cols-2 gap-3 sm:auto-rows-[19.5cqw] sm:grid-cols-6 sm:gap-4 lg:gap-5">
         {products.map((product) => (
           <Tile key={product.slug} product={product} />
         ))}
