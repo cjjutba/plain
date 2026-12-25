@@ -60,7 +60,7 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
   /* The search shows what was opened last. */
   useEffect(() => addRecent(path), [path]);
   return (
-    <header ref={bar} data-site-bar className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
+    <header data-site-bar ref={bar} className={cn("sticky top-0 z-40 bg-page/80 backdrop-blur-md", wide && "border-b border-line")}>
       {/* Three columns from lg up, so the links sit in the middle whatever is on either side. */}
       <div
         className={cn(
