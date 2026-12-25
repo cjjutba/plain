@@ -10,10 +10,11 @@ import { LogOutIcon } from "@/components/icons/log-out";
 import { SettingsIcon } from "@/components/icons/settings";
 import { ProBadge } from "@/components/site/pro-badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import type { Account } from "./api";
-import { faceOf, FacePicture } from "./face";
+import { faceOf, FacePicture, useFace } from "./face";
 import { accountOnce, signOut } from "./who";
 
 /*
@@ -42,6 +43,7 @@ function TabLink({ tab, onClick, ...props }: { tab: "pro" | "saved" | "settings"
 /** What the round button in the header opens. nav-account.tsx loads it when someone reaches for it. */
 export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; open: boolean; onOpenChange: (open: boolean) => void; children: React.ReactNode }) {
   const [me, setMe] = useState<Account>();
+  const face = useFace();
   const router = useRouter();
   useEffect(() => {
     void accountOnce().then((account) => account && setMe(account));
@@ -51,11 +53,19 @@ export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; op
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="flex min-h-12 items-center gap-2.5">
-          {me && <FacePicture face={faceOf(me)} className="size-9 text-[13px]" />}
-          <span className="grid min-w-0">
-            {me?.name && <span className="truncate text-[14px] font-medium text-ink">{me.name}</span>}
-            <span className={cn("truncate", !me?.name && "text-ink")}>{me?.email}</span>
-          </span>
+          {/* The header knows the picture already. The name and the email come from the server. */}
+          <FacePicture face={me ? faceOf(me) : face} className="size-9 text-[13px]" />
+          {me ? (
+            <span className="grid min-w-0">
+              {me.name && <span className="truncate text-[14px] font-medium text-ink">{me.name}</span>}
+              <span className={cn("truncate", !me.name && "text-ink")}>{me.email}</span>
+            </span>
+          ) : (
+            <span className="grid gap-1.5">
+              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-3 w-28" />
+            </span>
+          )}
           {pro && <ProBadge className="ml-auto" />}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
