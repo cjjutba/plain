@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import { IconLibrary } from "@/components/docs/icon-library";
-import { OUTLINES } from "@/components/docs/icon-outlines";
+import { drawingOf } from "@/components/docs/icon-outlines";
 import { ICONS, ICON_CATEGORIES } from "@/lib/icons";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {}, replace() {} }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/icons" }));
@@ -30,6 +30,7 @@ vi.hoisted(() => {
   );
 });
 
+const OUTLINES = Object.fromEntries(ICONS.map(({ name }) => [name, drawingOf(name)]));
 const list = () => render(<IconLibrary icons={ICONS} outlines={OUTLINES} />);
 const drawn = () => document.querySelectorAll("li a[href^='/icons/'] svg").length;
 const cardOf = (name: string) => document.querySelector(`li a[href^='/icons/${name}']`)!;
