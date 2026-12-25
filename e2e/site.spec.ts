@@ -588,7 +588,15 @@ test("the home page shows a product, parts that follow the tokens and the line t
     }
   }
 
-  await expect(page.locator("#screens").getByRole("link", { name: /^Booking/ })).toHaveAttribute("href", "/screens/booking");
+  /* The screens are links too, and the row on a phone brings the one with the focus into view. */
+  const screens = page.locator("#screens").getByRole("listitem").getByRole("link");
+  await expect(screens).toHaveCount(5);
+  await expect(page.locator("#screens").getByRole("link", { name: "See all screens" })).toHaveAttribute("href", "/screens");
+  await page.setViewportSize({ width: 390, height: desktop.height });
+  await screens.last().focus();
+  await expect(screens.last()).toBeInViewport({ ratio: 0.5 });
+  await expect.poll(() => screens.last().locator("img").evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0)).toBe(true);
+  await page.setViewportSize(desktop);
 
   const parts = page.locator("#parts");
   await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
@@ -635,14 +643,16 @@ test("the address of a step opens that step, live", async ({ page }) => {
   await expect(page.locator("iframe")).toHaveAttribute("src", /step=sign-up/);
 });
 
-test("a free screen on the home page can be tried, and a name nobody has is not found", async ({ page, request }) => {
+test("a free screen on the home page can be tried from its page, and a name nobody has is not found", async ({ page, request }) => {
   await open(page, "/");
-  const slide = page.getByRole("link", { name: /^Try / }).first();
+  const phone = page.locator("#screens").getByRole("link", { name: "Sky auth" });
   /* The section rises as it comes into view, and a click on something that moves can miss. */
-  await slide.scrollIntoViewIfNeeded();
+  await phone.scrollIntoViewIfNeeded();
   await expect(page.locator("#screens > [data-reveal]")).toHaveCSS("transform", "none");
-  await slide.click();
-  await page.waitForURL("**/try/*");
+  await phone.click();
+  await page.waitForURL("**/screens/sky-auth-screen");
+  await page.getByRole("link", { name: /^Open .* in the whole window$/ }).first().click();
+  await page.waitForURL("**/try/sky-auth-screen*");
   await expect(page.locator("iframe")).toBeVisible();
   expect((await request.get("/try/nope")).status()).toBe(404);
   expect((await request.get("/try/till-checkout-screen")).status()).toBe(404);

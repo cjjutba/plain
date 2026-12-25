@@ -74,8 +74,8 @@ when a task leaves you a choice.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
   preview and the overview card with a picture that blocks and screens share.
   The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
-  which opens it live. Put it on every new list of free pictures. The row at the top of
-  the home page has none, because it moves.
+  which opens it live. Put it on every new list of free pictures. The home page has
+  none: its pictures are quiet, and the page of a screen opens it live.
 - `components/docs/overview.tsx`: the page with every screen or block, and the page
   of one group (`/screens/auth`, `/blocks/data`). `groups.tsx` says what the groups
   hold. A group never has the name of a block or a screen, because they share one
@@ -110,8 +110,8 @@ when a task leaves you a choice.
   `components/site/inside.tsx` the cards on the pricing page that people can use.
 - `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
   screens that moves by itself (`home-row`), the products as a grid of
-  pictures (`home-products`), the screens
-  for each step (`home-steps`), the tokens to change (`home-theme`) and the ways to install
+  pictures (`home-products`), five
+  screens around their heading (`home-screens`), the tokens to change (`home-theme`) and the ways to install
   (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
   read with `lib/shots.ts`. A new product in Plain Pro shows up by itself. In the grid

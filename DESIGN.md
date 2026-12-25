@@ -332,7 +332,7 @@ the same rules, plus a few of its own:
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
 - A list shows blocks and screens as pictures, so it stays quick. A free one has a
-  small "Try it" button in the corner of its picture, always visible except in the row that moves, which
+  small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
   its page. A page never runs more than one live frame.
 - A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
@@ -371,7 +371,8 @@ the same rules, plus a few of its own:
 - Products come before parts. The products page starts with a whole product, and on
   the home page it comes right after the row of screens. There every product is a picture in a grid
   of tiles of three sizes, cropped to the part that says what it is, with no words around it. Its
-  name is there for screen readers. The
+  name is there for screen readers. After it come five screens as whole phones around their
+  heading, with only the Pro badge on the ones of Pro. The
   products page shows products only: one large card each, with the page standing on the lower edge of a `fill` panel, then the icon, the name and
   one line. One product takes the whole row, more stand two in a row. A
   product's own page has no sidebar: the icon, the name, one line, three facts and two
