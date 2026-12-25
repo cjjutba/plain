@@ -1,0 +1,139 @@
+name: Test website
+
+# Builds the site for Cloudflare and publishes the test copy at
+# https://plain-site.dev-cjjutba.workers.dev (docs/CLOUDFLARE.md). Cloudflare only
+# keeps the files. Vercel and the production branch have nothing to do with this.
+#
+# Every merge builds at once on a machine of its own, so none waits for another. They
+# are published one at a time, and one that is older than what is online is left out.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # This one runs the code of every package, so it never gets the key.
+  build:
+    name: Build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # What makes it the test copy. All of them can be read in the pages, so none is a secret.
+    env:
+      NEXT_PUBLIC_SITE_URL: https://plain-site.dev-cjjutba.workers.dev
+      NEXT_PUBLIC_PREVIEW: "1"
+      NEXT_PUBLIC_ACCOUNTS: "1"
+      NEXT_PUBLIC_PRO_URL: https://plain-pro-demos.dev-cjjutba.workers.dev
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build:cloudflare
+
+      # The files that are the same in public/ come with the checkout of the next job. Pages are nearly alike, so a long window makes them tiny.
+      - name: Pack what was built
+        run: |
+          (cd public && find . -type f | sort) > "$RUNNER_TEMP/public"
+          (cd out && find . -type f | sort) > "$RUNNER_TEMP/out"
+          comm -12 "$RUNNER_TEMP/public" "$RUNNER_TEMP/out" > .cloudflare/from-public
+          comm -13 "$RUNNER_TEMP/public" "$RUNNER_TEMP/out" | sed "s|^\./|out/|" > "$RUNNER_TEMP/made"
+          tar --create --use-compress-program="zstd -T0 -3 --long=27" --file=site.tar.zst .cloudflare --verbatim-files-from --files-from="$RUNNER_TEMP/made"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: test-site
+      queue: max
+    # Only main can use this environment, so no pull request can read the key.
+    environment:
+      name: test-site
+      url: https://plain-site.dev-cjjutba.workers.dev
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      # Builds that ran side by side can end in another order than they were merged.
+      - name: Is something newer online already
+        id: order
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::notice::There is no CLOUDFLARE_API_TOKEN in the environment test-site yet, so nothing was published. docs/CLOUDFLARE.md says how to add it."
+            exit 0
+          fi
+          online=""
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=test-site&per_page=20" --jq '.[].id'); do
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state')" = success ]; then
+              online="$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq .sha)"
+              break
+            fi
+          done
+          if [ -n "$online" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/compare/$online...$GITHUB_SHA" --jq .status)" = behind ]; then
+            echo "::notice::$online is online already and is newer, so this one is left out."
+          else
+            echo "publish=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.order.outputs.publish
+
+      - uses: pnpm/action-setup@v6
+        if: steps.order.outputs.publish
+
+      - uses: actions/setup-node@v7
+        if: steps.order.outputs.publish
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        if: steps.order.outputs.publish
+
+      - uses: actions/download-artifact@v8
+        if: steps.order.outputs.publish
+        with:
+          name: site
+
+      - name: Unpack
+        if: steps.order.outputs.publish
+        run: |
+          tar --extract --use-compress-program="zstd -d --long=27" --file=site.tar.zst
+          tar --create --directory=public --verbatim-files-from --files-from=.cloudflare/from-public | tar --extract --directory=out
+          rm .cloudflare/from-public
+
+      # Wrangler sends only the files that Cloudflare doesn't have yet.
+      - name: Publish
+        if: steps.order.outputs.publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: pnpm exec wrangler deploy --message "$(head -n 1 <<< "${MESSAGE:-Started by hand}" | cut -c 1-100)"
+
+      - name: It is online and hidden from search engines
+        if: steps.order.outputs.publish
+        run: |
+          curl --silent --show-error --fail --head --retry 5 https://plain-site.dev-cjjutba.workers.dev/ | grep -i "x-robots-tag: noindex"
