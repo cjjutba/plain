@@ -381,6 +381,8 @@ export function OrchidMailScreen({
   const pen = React.useRef<{ writing: Writing; draft: MailDraft } | null>(null)
   const penTimer = React.useRef(0)
   const draftIds = React.useRef(new Map<string, string>())
+  /** Drafts whose words are on their way out, so a first save of one that fails is no news. */
+  const posted = React.useRef(new Set<string>())
   const undos = React.useRef<{ id: number; run: () => void }[]>([])
   const sending = React.useRef(new Map<string, () => void>())
   const counter = React.useRef(0)
@@ -669,8 +671,9 @@ export function OrchidMailScreen({
       void list.change({ ids: [thread.id], creates: true, apply: addItem(thread), save: onCreate && (() => onCreate(thread)) }).then((failed) => {
         if (!failed) return
         /* It was never made, so the next save makes it, and a send does not look for it. */
-        if (draftIds.current.get(writing.key) === thread.id) draftIds.current.delete(writing.key)
-        say(`The draft was not saved. ${failed.error}`, { bad: true })
+        for (const [key, id] of draftIds.current) if (id === thread.id) draftIds.current.delete(key)
+        /* A message that waits to go out keeps its notice, with the Undo. */
+        if (!posted.current.has(thread.id)) say(`The draft was not saved. ${failed.error}`, { bad: true })
       })
     }
   }
@@ -719,8 +722,9 @@ export function OrchidMailScreen({
     if (!onSend) return
     window.clearTimeout(penTimer.current)
     pen.current = null
-    const threadId = from.threadId ?? draftIds.current.get(from.key)
-    const id = threadId ? list.currentId(threadId) : newId("mail")
+    let threadId = from.threadId ?? draftIds.current.get(from.key)
+    let id = threadId ? list.currentId(threadId) : newId("mail")
+    if (threadId) posted.current.add(threadId)
     const before = keptDraft(id)
     /** What was written, back in the fields. What was written in the conversation since goes under it. */
     const whole = () => {
@@ -783,24 +787,36 @@ export function OrchidMailScreen({
     const who = together(mail.to.map((email) => nameOf(book, email)))
     const run = () => {
       takenBack = true
+      if (threadId) posted.current.delete(threadId)
       sending.current.get(key)?.()
       if (alsoDone) void put([{ id: list.currentId(id), values: { folder: "inbox" } }])
       again()
     }
     const undoId = settings.undoSend ? sayWithUndo(mail.sendAt ? `Goes out ${aheadText(toWall(Date.parse(mail.sendAt), zone), nowWall)}` : "Message sent", run) : say("Message sent")
 
-    const failed = await list.change({
-      ids: [id],
-      creates: true,
-      apply: threadId ? (all, now) => all.map((thread) => (thread.id === now(id) ? change(thread) : thread)) : addItem(fresh),
-      save: async (now) => {
-        await wait
-        sending.current.delete(key)
-        if (takenBack) return { error: "Taken back" }
-        dropUndo(undoId)
-        return onSend({ ...mail, threadId: threadId && now(id), forward: from.mode === "forward" || undefined })
-      },
-    })
+    let ran = false
+    const post = (apply: (all: MailThread[], now: (id: string) => string) => MailThread[]) =>
+      list.change({
+        ids: [id],
+        creates: true,
+        apply,
+        save: async (now) => {
+          ran = true
+          await wait
+          sending.current.delete(key)
+          if (takenBack) return { error: "Taken back" }
+          dropUndo(undoId)
+          return onSend({ ...mail, threadId: threadId && now(id), forward: from.mode === "forward" || undefined })
+        },
+      })
+    let failed = await post(threadId ? (all, now) => all.map((thread) => (thread.id === now(id) ? change(thread) : thread)) : addItem(fresh))
+    /* The first save of its draft failed while it waited, so the list did not send it. It goes without that draft. */
+    if (!ran && !takenBack && from.mode === "new") {
+      from = { ...from, threadId: undefined }
+      threadId = undefined
+      id = newId("mail")
+      failed = await post(addItem({ ...fresh, id }))
+    }
     if (takenBack || !failed) return
     /* What was written is never lost: it goes back to being a draft. */
     const back = whole()

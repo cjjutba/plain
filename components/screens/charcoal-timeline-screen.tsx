@@ -968,7 +968,7 @@ function Screen({
             tasks={tasks.items}
             projects={saved.items}
             onTask={(id) => {
-              if (view === "projects" || view === "overview") setView("timeline")
+              if (view === "projects" || view === "overview") show("timeline")
               requestAnimationFrame(() => acts.current.open(id, true))
             }}
             onProject={goTo}
@@ -1040,7 +1040,7 @@ function Screen({
                         onFilterOpen={setFilterOpen}
                         found={found}
                         onCreate={can.create ? (values) => setDraft(values) : undefined}
-                        onSection={can.addSection ? () => (setView("list"), requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("[data-add-section]")?.click())) : undefined}
+                        onSection={can.addSection ? () => (view !== "list" && show("list"), requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("[data-add-section]")?.click())) : undefined}
                         onSave={onViewSave ? () => void saveView() : undefined}
                         changed={JSON.stringify(settings) !== JSON.stringify(kept)}
                         onReset={resetView}
@@ -2349,6 +2349,8 @@ function TopBar({
   appName: string
   logo?: React.ReactNode
 }) {
+  /* Add section runs when its menu has closed, or the menu takes the focus back from the new field. */
+  const adding = React.useRef(false)
   const { me, person } = useKit()
   const self = person(me)
   return (
@@ -2368,7 +2370,15 @@ function TopBar({
               Create
             </button>
           </DropdownMenuTrigger>
-          <Menu className="w-52">
+          <Menu
+            className="w-52"
+            onCloseAutoFocus={(event) => {
+              if (!adding.current) return
+              adding.current = false
+              event.preventDefault()
+              onSection?.()
+            }}
+          >
             <MenuItem onSelect={() => onCreate({})}>
               <CircleCheckIcon play="none" />
               Task
@@ -2379,7 +2389,7 @@ function TopBar({
               Milestone
             </MenuItem>
             {onSection && (
-              <MenuItem onSelect={onSection}>
+              <MenuItem onSelect={() => (adding.current = true)}>
                 <ListIcon play="none" />
                 Section
               </MenuItem>
@@ -2934,6 +2944,8 @@ function Toolbar({
   changed: boolean
   onReset: () => void
 }) {
+  /* Add section runs when its menu has closed, or the menu takes the focus back from the new field. */
+  const adding = React.useRef(false)
   const count = countFilter(settings.filter)
   const zoom = zoomOf(dw)
   const track = view === "timeline"
@@ -2952,13 +2964,21 @@ function Toolbar({
                 <ChevronDownIcon play="none" />
               </button>
             </DropdownMenuTrigger>
-            <Menu className="w-48">
+            <Menu
+              className="w-48"
+              onCloseAutoFocus={(event) => {
+                if (!adding.current) return
+                adding.current = false
+                event.preventDefault()
+                onSection?.()
+              }}
+            >
               <MenuItem onSelect={() => onCreate({ milestone: true })}>
                 <Gem className="size-4 text-ink-2" />
                 Add milestone
               </MenuItem>
               {onSection && (
-                <MenuItem onSelect={onSection}>
+                <MenuItem onSelect={() => (adding.current = true)}>
                   <ListIcon play="none" />
                   Add section
                 </MenuItem>
@@ -3987,7 +4007,7 @@ function TaskPane({ task, wide, onWide, onClose, projectName, projectColor }: { 
                           {spanOf(one) ? sayRange(spanOf(one)!, today) : <CalendarIcon play="none" className="size-3.5!" />}
                         </button>
                       </DatePicker>
-                      <PersonPicker value={one.assigneeId} onPick={(assigneeId) => acts.current.patch(one.id, { assigneeId }, "Change assignee")}>
+                      <PersonPicker value={one.assigneeId} onPick={(id) => acts.current.patch(one.id, { assigneeId: id }, "Change assignee", id ? `gave this task to ${person(id)?.name}` : "took the assignee off")}>
                         <button type="button" disabled={!can.edit} aria-label={person(one.assigneeId) ? `Assignee: ${person(one.assigneeId)?.name}` : `Pick an assignee for ${one.name}`} className="cursor-pointer rounded-full focus-ring">
                           {person(one.assigneeId) ? <Face person={person(one.assigneeId)!} /> : <span className={cn(dashed, "size-6")}><UserIcon play="none" className="size-3" /></span>}
                         </button>
