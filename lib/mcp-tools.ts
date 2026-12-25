@@ -82,7 +82,7 @@ export const TOOLS = [
     description:
       "Get everything needed to use one Plain screen: the install command, the blocks and components it brings, a usage example, its props, what is left to you and the full source file. Take the name from list_screens.",
     args: [
-      ["name", "string", "The registry name, for example overview-screen or settings-screen."],
+      ["name", "string", "The registry name, for example pill-auth-screen or meadow-home-screen."],
       ["include_source", "boolean", "Optional. Set false to leave the source file out. Default true."],
     ],
   },

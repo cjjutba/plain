@@ -83,6 +83,9 @@ const nextConfig: NextConfig = {
       /* The single sign in and sign up pages became whole flows. */
       { source: "/blocks/:name(sign-in|email-sign-in|sign-up|forgot-password|check-email|auth-layout)", destination: "/screens/auth", permanent: true },
       { source: "/screens/:name(sign-in-screen|email-sign-in-screen|split-sign-in-screen|sign-up-screen|forgot-password-screen|check-email-screen)", destination: "/screens/auth", permanent: true },
+      /* The first screens, in Plain's own look. The ones with a look of their own took their place. */
+      { source: "/screens/onboarding-screen", destination: "/screens/onboarding", permanent: true },
+      { source: "/screens/:name(overview-screen|inbox-screen|issues-screen|issue-detail-screen|board-screen|projects-screen|calendar-screen|ask-screen|chat-screen|settings-screen|plans-screen|status-screen)", destination: "/screens", permanent: true },
       /* Ten design system pages became five. */
       { source: "/design-system/:name(shadows|layers)", destination: "/design-system/colour#:name", permanent: true },
       { source: "/design-system/spacing", destination: "/design-system/typography#grid", permanent: true },

@@ -239,7 +239,7 @@ export function createServer() {
     {
       ...meta("get_screen"),
       inputSchema: z.object({
-        name: z.string().trim().min(1).max(60).describe('The registry name, for example "overview-screen". "@plain/overview-screen" works too.'),
+        name: z.string().trim().min(1).max(60).describe('The registry name, for example "meadow-home-screen". "@plain/meadow-home-screen" works too.'),
         include_source: z.boolean().optional().describe("Set false to leave the source file out. Default true."),
       }),
     },

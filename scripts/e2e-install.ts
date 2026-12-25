@@ -335,12 +335,14 @@ async function main() {
 /*
  * One of each kind: a component with a second file, one with an npm package, a
  * block with shared helpers, a screen and an icon. The nightly test adds them from
- * the live site too, so name only items the last release has.
+ * the live site too, so name only items the last release has. No screen is in both
+ * until the next one, so the screen is the first of these that is there.
  */
-const ALONE = ["button", "calendar", "team-members", "status-screen", "icon-bell"];
+const screenIn = (items: RegistryItem[]) => ["pill-auth-screen", "status-screen"].find((name) => items.some((item) => item.name === name))!;
+const alone = (items: RegistryItem[]) => ["button", "calendar", "team-members", screenIn(items), "icon-bell"];
 
 async function addAlone(items: RegistryItem[], source: string) {
-  for (const name of ALONE) {
+  for (const name of alone(items)) {
     step("shadcn add @plain/" + name + " alone");
     const copy = join(work, "alone-" + name);
     /* The packages are installed again, from pnpm's store, so nothing is left over from another item. */
@@ -429,12 +431,14 @@ function checkImports(base: string, home = app, label?: string) {
 
 /* A page that uses a component, a block, a screen and an icon, so the build has to compile and style them. */
 function writeSmokePage(items: RegistryItem[], base: string) {
+  const screen = screenIn(items);
+  const Screen = screen === "pill-auth-screen" ? "PillAuthScreen" : "StatusScreen";
   const page = `"use client"
 
 import { Button } from "${importOf(items, "button")}"
 import { Badge } from "${importOf(items, "badge")}"
 import { ProviderButtons } from "${importOf(items, "provider-buttons")}"
-import { StatusScreen } from "${importOf(items, "status-screen")}"
+import { ${Screen} } from "${importOf(items, screen)}"
 import { CheckIcon } from "${importOf(items, "icon-check")}"
 
 export default function Page() {
@@ -445,7 +449,7 @@ export default function Page() {
       </Button>
       <Badge>installed</Badge>
       <ProviderButtons onProvider={async () => {}} />
-      <StatusScreen />
+      <${Screen} />
     </main>
   )
 }

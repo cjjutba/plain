@@ -38,7 +38,7 @@ export const SITE: Opened[] = [
   "/screens/pill-auth-screen",
   "/screens/auth",
   "/screens/billing",
-  "/try/issues-screen",
+  "/try/focus-issues-screen",
   "/icons",
   "/icons/lock",
   "/signin",
@@ -55,16 +55,11 @@ export const SITE: Opened[] = [
 /** The page of every component a change reaches, with its live demo and examples. All of them at night. */
 export const COMPONENT_PAGES: Opened[] = COMPONENTS.filter(({ name }) => touchedDemo(name)).map(({ name }) => ({ name, path: `/components/${name}`, later: true }));
 
-/* Pages a demo opens by an address that is not in its list of steps. */
-const MORE: Record<string, string[]> = {
-  "settings-screen": ["", "?page=members", "?page=billing"],
-};
-
 /** The steps or views the menu on a demo lists, read from its source so that a new one is never forgotten. */
 function views(screen: string) {
   const source = readFileSync(`components/docs/screen-demos/${screen}.tsx`, "utf8");
   const list = source.match(/^const (STEPS|VIEWS)\b[^=]*= \[\n([\s\S]*?)^\]/m);
-  if (!list) return MORE[screen] ?? [];
+  if (!list) return [];
   const values = [...list[2].matchAll(/^ {2}\{ value: "([^"]+)"/gm)].map((match) => match[1]);
   if (!values.length) throw new Error(`Can't read the steps of ${screen}. Its demo no longer looks the way e2e/pages.ts expects`);
   return values.map((value) => `?${list[1] === "STEPS" ? "step" : "view"}=${value}`);

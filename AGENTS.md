@@ -269,7 +269,6 @@ when a task leaves you a choice.
   listing every block and component it imports, an entry in `lib/screens.ts`
   and a demo in `screen-demos/`. Build it from blocks. If a block needs a
   small prop for it, add the prop to the block instead of copying its markup.
-  A screen inside the app shell takes `shell`, and passes it to `AppShell`.
 - A new screen looks like a real product: its steps, layout, sizes, spacing,
   colours, corners and type. Never average several looks into one.
 - Never name a reference in this repo: no company or product that a screen was

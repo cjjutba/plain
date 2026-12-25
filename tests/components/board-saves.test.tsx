@@ -3,8 +3,6 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { expect, test } from "vitest";
 
 import { Board, moveCard, type BoardCard } from "@/components/blocks/board";
-import { BoardScreen } from "@/components/screens/board-screen";
-import { TooltipProvider } from "@/components/ui/tooltip";
 
 /*
  * The moves a board sends against a small server that gets to them late, in any
@@ -86,14 +84,6 @@ const APPS: Record<string, (props: { server: Server; own: { cards?: BoardCard[] 
       setCards((all) => moveCard(all, id, column, before));
     };
     return <Board columns={COLUMNS} cards={cards} onMove={move} />;
-  },
-  "the board screen": function Screen({ server }) {
-    const [issues] = useState(() => server.cards.map((card) => ({ id: card.id, title: card.title, status: card.column as "open", assignee: "Ana Cruz", updated: "2026-01-02" })));
-    return (
-      <TooltipProvider>
-        <BoardScreen defaultIssues={issues} onMove={server.save} onCreate={(issue) => server.add(issue.status, issue.title)} />
-      </TooltipProvider>
-    );
   },
 };
 
